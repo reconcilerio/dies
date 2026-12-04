@@ -32,7 +32,7 @@
 				},
 				// the lessons read as documents
 				"workbench.editorAssociations": {
-					"tutorials/**/README.md": "vscode.markdown.preview.editor"
+					"**/tutorials/**/README.md": "vscode.markdown.preview.editor"
 				}
 			}
 		}
