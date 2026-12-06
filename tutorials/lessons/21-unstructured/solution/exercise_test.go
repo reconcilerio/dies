@@ -105,4 +105,25 @@ func TestUnstructured(t *testing.T) {
 		check.Equal(t, "Its intent should be only the image.", die.Intent(d),
 			`set .spec.template.spec.containers[name=app].image = "app:2"`)
 	})
+
+	t.Run("task 6: a canary", func(t *testing.T) {
+		web := widget(t)
+		d, err := check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Canary(web, "app:2") })
+		check.NoError(t, "Canary should succeed.", err)
+		check.Todo(t, 6, d != nil)
+		check.Equal(t, "The canary should be in the widget's namespace.", d.GetNamespace(), "default",
+			"Widget, of task 1, makes it: d.GetNamespace() and d.GetName() read the widget's.")
+		check.Equal(t, "The canary should be named web-canary.", d.GetName(), "web-canary")
+		replicas, _ := nodes.Replicas(d)
+		check.Equal(t, "The canary should have 1 replica.", replicas, int64(1))
+		check.Equal(t, "The canary should have the widget's http port, 80.", node(d, "spec", "ports").Item("name", "http").Field("port").Get(), any(int64(80)),
+			"range over the widget's .spec.ports, for i := range ports.Len(), reading each ports.Index(i)'s name and port, and add each with WithPort, of task 3.")
+		check.Equal(t, "The canary should run app:2.", nodes.AppImage(d), "app:2",
+			"WithAppImage, of task 5, sets it.")
+		check.Equal(t, "The widget should still run app:1.", nodes.AppImage(web), "app:1")
+		d, err = check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Canary(web, "app:1") })
+		check.NoError(t, "Canary of the image the widget runs should succeed.", err)
+		check.True(t, "Canary of the image the widget runs should return nil.", d == nil,
+			"AppImage, of task 4, reads what the widget runs.")
+	})
 }

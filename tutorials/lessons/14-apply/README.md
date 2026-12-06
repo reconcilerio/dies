@@ -6,9 +6,9 @@
 - field managers, and why a controller builds what it applies from a blank
 - conflicts between managers, and forcing ownership
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Saying what you want
+## Saying what you want
 
 A server-side apply sends the fields a **field manager**, such as a controller, wants, and the server merges them with everyone else's. The server records which manager owns each field. A manager's apply is **all** its intent: a field it applied before and leaves out now is one it no longer wants, which the server removes, if nobody else owns it.
 
@@ -24,7 +24,9 @@ desired, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.Deployment
 })
 ```
 
-### Applying with the client
+**Task 1.** `Desired` returns a Deployment from a blank: its namespace and name, a selector and pod labels of `app: <name>`, and an `app` container running an image.
+
+## Applying with the client
 
 `die.ReleaseApplyConfiguration(d)` releases a die's intent as an apply configuration, which the client's `Apply` sends. An apply needs a field manager, `client.FieldOwner`:
 
@@ -35,7 +37,9 @@ applied, err := deployments.Apply(ctx, ac, client.FieldOwner("my-controller"))
 
 The object's namespace and name say what to apply to. The server creates it if it isn't there.
 
-### Conflicts
+**Task 2.** `Apply` applies a Deployment as `Manager`, and returns it as the server has it.
+
+## Conflicts
 
 Two managers may own the same field only if they agree on its value. When a manager applies a different value to a field another owns, the server refuses with a **conflict**, `apierrors.IsConflict(err)`, naming the other manager:
 
@@ -45,14 +49,15 @@ Apply failed with 1 conflict: conflict with "autoscaler": .spec.replicas
 
 A conflict means two controllers disagree. Usually one of them shouldn't set that field: a Deployment's controller leaves the replicas to its autoscaler. When a manager really should take a field over, `client.ForceOwnership` takes it from the others.
 
-## Your task
+**Task 3.** `Scale` applies only a Deployment's replicas, as another manager. It returns the server's conflict if another manager owns them.
 
-Fill in the functions in [`exercise.go`](exercise.go).
+**Task 4.** `ForceScale` is `Scale`, taking the replicas from whoever owns them.
 
-1. `Desired` returns a Deployment from a blank: its namespace and name, a selector and pod labels of `app: <name>`, and an `app` container running an image.
-2. `Apply` applies a Deployment as `Manager`, and returns it as the server has it.
-3. `Scale` applies only a Deployment's replicas, as another manager. It returns the server's conflict if another manager owns them.
-4. `ForceScale` is `Scale`, taking the replicas from whoever owns them.
+## Put it together
+
+A deploy tool rolls out an image, and scales the Deployment. It applies the Deployment as `Manager`, and the replicas as a manager of their own, `ScaleManager`: if `Manager` applied them, its next apply of the Deployment, without them, would remove them. When an autoscaler owns the replicas, the tool leaves them to it, and still rolls out the image, unless it's told to force them.
+
+**Task 5.** `Deploy` rolls out an image and scales a Deployment, and returns it as the server has it. Without force, a conflict over the replicas leaves them as they are, and isn't an error. Build it from your functions of the tasks above.
 
 ## Check it
 

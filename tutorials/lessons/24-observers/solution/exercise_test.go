@@ -113,4 +113,39 @@ func TestObservers(t *testing.T) {
 		check.NoError(t, "A Try that succeeds should succeed.", err)
 		check.Equal(t, "After a successful Try, the gizmo should be Ready.", status(m, "Ready"), metav1.ConditionTrue)
 	})
+
+	t.Run("task 5: a reconcile's step", func(t *testing.T) {
+		at := metav1.Unix(1000, 0)
+		now := func() metav1.Time { return at }
+		g := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
+			dietesting.NoError(t, m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue))
+		})
+		d, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) {
+			return observers.Reconcile(g, now, func(m *gizmov2.GizmoDieMut) error {
+				mark(t, m, "Deployed", metav1.ConditionTrue)
+				return nil
+			})
+		})
+		check.NoError(t, "A reconcile whose step succeeds should succeed.", err)
+		check.Todo(t, 5, d != nil)
+		conditions := d.Status().Conditions()
+		check.Equal(t, "After deploying, the gizmo should be Ready.", conditions.At("Ready").Status().Get(), metav1.ConditionTrue,
+			"register ReadyWhen, of task 2, on a mutable copy of the gizmo, g.DieMutable(), before the step writes.")
+		check.Equal(t, "Deployed's lastTransitionTime should be now.", conditions.At("Deployed").LastTransitionTime().Get().Time, at.Time,
+			"register TrackTransitions, of task 3, too.")
+		check.Equal(t, "Ready's lastTransitionTime should be now, as ReadyWhen's write cascades.", conditions.At("Ready").LastTransitionTime().Get().Time, at.Time)
+		check.Equal(t, "The gizmo given to Reconcile should have no Ready condition.", g.Status().Conditions().Has("Ready"), false,
+			"observe a mutable copy of the gizmo, and return an immutable copy of it.")
+
+		failed := errors.New("the deploy failed")
+		d, err = check.Call2(t, func() (*gizmov2.GizmoDie, error) {
+			return observers.Reconcile(g, now, func(m *gizmov2.GizmoDieMut) error {
+				mark(t, m, "Deployed", metav1.ConditionTrue)
+				return failed
+			})
+		})
+		check.True(t, "A reconcile whose step fails should return its error.", errors.Is(err, failed),
+			"run the step with Try, of task 4, and return its error.")
+		check.True(t, "A reconcile whose step fails should return no gizmo.", d == nil)
+	})
 }

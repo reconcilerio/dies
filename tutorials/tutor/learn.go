@@ -23,7 +23,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -124,7 +126,7 @@ func (c *course) test(args []string) (bool, error) {
 	}
 	fmt.Println()
 	if p.Result != "pass" {
-		fmt.Printf("%d of %d tasks done. Stuck? tutor hint\n", done, total)
+		fmt.Printf("%d of %d tasks done. Stuck? tutor hint %d\n", done, total, l.Number)
 		return false, nil
 	}
 	if err := c.State.markDone(l); err != nil {
@@ -234,38 +236,89 @@ func modified(l lesson) (time.Time, error) {
 	return latest, err
 }
 
+// hint reveals the next hint of a task: the one an argument names, after
+// the lesson, or else the first whose tests fail.
 func (c *course) hint(args []string) error {
 	l, err := c.current(args)
 	if err != nil {
 		return err
 	}
-	b, err := os.ReadFile(filepath.Join(l.Lesson(), "HINTS.md"))
+	hints, err := lessonHints(l)
 	if err != nil {
 		return err
 	}
-	var hints []string
-	for _, h := range strings.Split("\n"+string(b), "\n## ")[1:] {
-		_, body, _ := strings.Cut(h, "\n")
-		hints = append(hints, strings.TrimSpace(body))
+	var n int
+	if len(args) > 1 {
+		if n, err = strconv.Atoi(args[1]); err != nil {
+			return fmt.Errorf("%q isn't a task's number", args[1])
+		}
+	} else if n, err = c.stuckOn(l); err != nil {
+		return err
 	}
-	if len(hints) == 0 {
-		return fmt.Errorf("%s has no hints", l)
+	all := hints[n]
+	if len(all) == 0 {
+		return fmt.Errorf("task %d of %s has no hints", n, l)
 	}
-	n := min(c.State.Hints[l.Dir]+1, len(hints))
-	c.State.Hints[l.Dir] = n
+	revealed := c.State.reveal(l, n, len(all))
 	if err := c.State.save(); err != nil {
 		return err
 	}
-	fmt.Printf("%s\n", bold(l.String()))
-	for i, h := range hints[:n] {
-		fmt.Printf("\nHint %d of %d:\n%s\n", i+1, len(hints), indent(strings.Split(h, "\n"), "  "))
+	fmt.Printf("%s, task %d\n", bold(l.String()), n)
+	for i, h := range all[:revealed] {
+		fmt.Printf("\nHint %d of %d:\n%s\n", i+1, len(all), indent(strings.Split(h, "\n"), "  "))
 	}
-	if n < len(hints) {
-		fmt.Println(dim("tutor hint again for the next one."))
+	if revealed < len(all) {
+		fmt.Println(dim(fmt.Sprintf("tutor hint %d %d again for the next one.", l.Number, n)))
 	} else {
-		fmt.Println(dim("That's every hint. tutor solution shows a finished version."))
+		fmt.Println(dim("That's every hint of the task. tutor solution shows a finished version."))
 	}
 	return nil
+}
+
+// stuckOn returns the first task of a lesson whose tests fail, or, of code
+// that doesn't build yet, the first task.
+func (c *course) stuckOn(l lesson) (int, error) {
+	fmt.Println(dim("Finding the task you're on…"))
+	r, err := c.testLesson(l, 0)
+	if err != nil {
+		return 0, err
+	}
+	if r.Kind == "tested" {
+		for _, t := range r.Tasks {
+			if t.Result != "pass" {
+				return t.Task, nil
+			}
+		}
+		return 0, fmt.Errorf("every task of %s passes: tutor hint %d N shows task N's hints", l, l.Number)
+	}
+	ts, err := tasks(l)
+	if err != nil || len(ts) == 0 {
+		return 0, fmt.Errorf("%s has no tasks", l)
+	}
+	return ts[0].Number, nil
+}
+
+var hintHeading = regexp.MustCompile(`^Task (\d+)$`)
+
+// lessonHints returns a lesson's hints by task, each task's in order: each
+// a section of its HINTS.md headed "## Task N". A task may have several,
+// which reveal one at a time.
+func lessonHints(l lesson) (map[int][]string, error) {
+	b, err := os.ReadFile(filepath.Join(l.Lesson(), "HINTS.md"))
+	if err != nil {
+		return nil, err
+	}
+	hints := map[int][]string{}
+	for _, h := range strings.Split("\n"+string(b), "\n## ")[1:] {
+		heading, body, _ := strings.Cut(h, "\n")
+		m := hintHeading.FindStringSubmatch(strings.TrimSpace(heading))
+		if m == nil {
+			return nil, fmt.Errorf("%s: a hint's heading is \"## Task N\", not \"## %s\"", filepath.Join(l.Lesson(), "HINTS.md"), heading)
+		}
+		n, _ := strconv.Atoi(m[1])
+		hints[n] = append(hints[n], strings.TrimSpace(body))
+	}
+	return hints, nil
 }
 
 // sources returns the Go files of a solution the learner writes, by name:

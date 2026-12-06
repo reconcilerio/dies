@@ -57,3 +57,12 @@ func NoPodLabels(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
 	// TODO(6): make the pod template's labels present and empty.
 	return nil, nil
 }
+
+// Promote returns a copy of a Deployment promoted to a tier: labeled with
+// it, without its canary label, and annotated previous-tier with the tier it
+// had, if it had one.
+func Promote(d *dieappsv1.DeploymentDie, tier string) (*dieappsv1.DeploymentDie, error) {
+	// TODO(7): read the tier it had, then annotate it, label it, and remove
+	// its canary label, with your functions above.
+	return nil, nil
+}

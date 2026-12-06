@@ -106,4 +106,36 @@ func TestMaps(t *testing.T) {
 		check.True(t, "The pods' labels should be present, as labels: {}.", labels.Get() != nil,
 			"Clear() removes a map, so it isn't there at all; Empty() leaves it there, with nothing in it.")
 	})
+
+	t.Run("task 7: promoting", func(t *testing.T) {
+		canary := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.Metadata().Labels().Set("canary", "true"))
+		})
+		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Promote(canary, "backend") })
+		check.NoError(t, "Promote should succeed.", err)
+		check.Todo(t, 7, d != nil)
+		labels, annotations := d.Metadata().Labels(), d.Metadata().Annotations()
+		check.Equal(t, "The Deployment Promote returns should be labeled tier: backend.", labels.At("tier"), "backend",
+			"Labeled, of task 1, sets the label.")
+		check.Equal(t, "The Deployment Promote returns should have no canary label.", labels.Has("canary"), false,
+			"Unlabeled, of task 2, removes it.")
+		check.Equal(t, "The Deployment Promote returns should keep its app label.", labels.At("app"), "web")
+		check.Equal(t, "The Deployment Promote returns should be annotated with the tier it had.", annotations.At("previous-tier"), "frontend",
+			"read the tier with Tier, of task 3, before you label it, and annotate it with Annotated, of task 5.")
+		check.Equal(t, "The Deployment Promote returns should keep its owner annotation.", annotations.At("owner"), "team-a")
+
+		empty := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.Metadata().Labels().Set("tier", ""))
+		})
+		d, _ = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Promote(empty, "backend") })
+		check.Equal(t, "Promote of a Deployment with an empty tier should annotate it with the empty tier.", d.Metadata().Annotations().Has("previous-tier"), true,
+			"an empty tier is a tier: Tier reports whether the label is there, not whether it's empty.")
+
+		untiered := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.Metadata().Labels().Remove("tier"))
+		})
+		d, _ = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Promote(untiered, "backend") })
+		check.Equal(t, "Promote of a Deployment without a tier shouldn't annotate it.", d.Metadata().Annotations().Has("previous-tier"), false,
+			"annotate only when Tier says there was a tier.")
+	})
 }

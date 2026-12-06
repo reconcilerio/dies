@@ -56,3 +56,11 @@ func Recolor(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie
 	// TODO(5): get it, stamp the change, and patch it with the stamp's intent.
 	return nil, nil
 }
+
+// EnsureColor makes sure a ConfigMap has a color, creating it or recoloring
+// it as it must, and reports what it did: created, recolored or unchanged.
+func EnsureColor(ctx context.Context, c client.Client, namespace, name, color string) (string, error) {
+	// TODO(6): read the color, then create the ConfigMap, recolor it, or
+	// leave it, with your functions above.
+	return "", nil
+}

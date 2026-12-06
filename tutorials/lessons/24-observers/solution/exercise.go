@@ -17,6 +17,8 @@ limitations under the License.
 package observers
 
 import (
+	"errors"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
@@ -79,4 +81,18 @@ func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) error {
 func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
 	_, err := m.DieStampAtomic(fn)
 	return err
+}
+
+// Reconcile returns a copy of a gizmo after a step, its Ready condition and
+// its conditions' lastTransitionTimes kept as the step writes, or the
+// step's error when it fails.
+func Reconcile(g *gizmov2.GizmoDie, now func() metav1.Time, step func(m *gizmov2.GizmoDieMut) error) (*gizmov2.GizmoDie, error) {
+	m := g.DieMutable()
+	if err := errors.Join(ReadyWhen(m), TrackTransitions(m, now)); err != nil {
+		return nil, err
+	}
+	if err := Try(m, step); err != nil {
+		return nil, err
+	}
+	return m.DieImmutable(), nil
 }

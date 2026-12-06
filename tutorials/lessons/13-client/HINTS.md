@@ -1,19 +1,59 @@
-## Hint
+## Task 1
 
-`client.For[*diecorev1.ConfigMapDie](c)` makes a typed client: the type parameter says what it reads and writes.
+`client.For` makes a typed client of a client of any kind: its type parameter says what it reads and writes.
 
-## Hint
+## Task 1
 
-`cm, err := cms.Get(ctx, client.ObjectKey{Namespace: namespace, Name: name})`, then check `err` before reading `cm.Data().At("color")`.
+`return client.For[*diecorev1.ConfigMapDie](c)`.
 
-## Hint
+## Task 2
 
-`apierrors "k8s.io/apimachinery/pkg/api/errors"` has `apierrors.IsNotFound(err)`. Call your `Color`, and return the default when it's not found.
+A typed client's `Get` takes a `client.ObjectKey` of the namespace and name, and returns a die.
 
-## Hint
+## Task 2
 
-Stamp the blank with a namespace, a name and the color, then `return cms.Create(ctx, cm)`.
+`cm, err := cms.Get(ctx, client.ObjectKey{Namespace: namespace, Name: name})`, then check `err` before returning `cm.Data().At("color")`.
 
-## Hint
+## Task 3
 
-After the `Get` and a stamp of what it returned: `return cms.Patch(ctx, client.KeyOf(update), client.Intent(update))`.
+Call your `Color`, of task 2. The client's error of an object that isn't there is a not found error, which `apierrors.IsNotFound(err)` tells from others. Import `apierrors "k8s.io/apimachinery/pkg/api/errors"`.
+
+## Task 3
+
+`color, err := Color(…)`. If `apierrors.IsNotFound(err)`, return the default and no error; otherwise return what `Color` did.
+
+## Task 4
+
+Stamp the ConfigMap blank with a namespace, a name and the color in its data, then create it with the client.
+
+## Task 4
+
+Join the three writes with `errors.Join`, check the stamp's error, then `return cms.Create(ctx, cm)`: it returns the ConfigMap as the server has it.
+
+## Task 5
+
+Get the ConfigMap, then set its color in a stamp of what `Get` returned: that change is the die's intent, and `client.Intent` patches only that.
+
+## Task 5
+
+`return cms.Patch(ctx, client.KeyOf(update), client.Intent(update))`.
+
+## Task 6
+
+Make a typed client with `ConfigMaps(c)`, of task 1, and read the color with `Color`, of task 2. Its error tells a palette that isn't there, as `ColorOr`, of task 3, does with `apierrors.IsNotFound`: then `CreatePalette`, of task 4.
+
+## Task 6
+
+```go
+switch {
+case apierrors.IsNotFound(err):
+	_, err := CreatePalette(ctx, cms, namespace, name, color)
+	return "created", err
+case err != nil:
+	return "", err
+case current == color:
+	return "unchanged", nil
+}
+```
+
+Otherwise `Recolor` it, of task 5, and return `"recolored"`.

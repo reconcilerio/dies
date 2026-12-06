@@ -6,9 +6,9 @@
 - conditions
 - listing, by namespace and by label
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### The status subresource
+## The status subresource
 
 An object's spec is what its user wants, and its status what a controller has observed. Most kinds keep them apart, with status as a **subresource**: the server ignores status in a write of the object, and a write to its `/status` endpoint changes only the status. So a user's write can't overwrite what the controller reported, and a controller's status write can't change the spec.
 
@@ -21,7 +21,9 @@ applied, err := deployments.SubResource("status").Apply(ctx, ac, client.FieldOwn
 
 Build the apply from a blank of the object's identity, as lesson 14 did: it says only what this controller reports.
 
-### Conditions
+**Task 1.** `ReportReady` applies a Deployment's ready replicas to its status.
+
+## Conditions
 
 Many kinds report what they've observed as **conditions**: a list map keyed by type, each with a status, `True`, `False` or `Unknown`, a reason and a message. A Deployment's include `Available` and `Progressing`:
 
@@ -35,7 +37,9 @@ err := errors.Join(
 
 As conditions merge by type, a controller applies only the conditions it owns, and others' survive.
 
-### Lists
+**Task 2.** `MarkAvailable` applies a Deployment's `Available` condition, true, with a reason.
+
+## Lists
 
 `List` returns a **list die**, such as `*dieappsv1.DeploymentListDie`, whose `Items` are dies:
 
@@ -48,14 +52,15 @@ for _, d := range list.Items {
 
 Without `client.InNamespace`, `List` lists every namespace. `client.MatchingLabels` selects by labels, and `client.HasLabels`, `client.MatchingFields` and `client.Limit` narrow and page a list too.
 
-## Your task
+**Task 3.** `Names` returns the names of the Deployments in a namespace.
 
-Fill in the functions in [`exercise.go`](exercise.go). The tests' fake server has four Deployments: `web` (tier frontend), `api` and `cache` (tier backend) in `default`, and `db` in `other`.
+**Task 4.** `Tier` returns the names of a namespace's Deployments with a `tier` label.
 
-1. `ReportReady` applies a Deployment's ready replicas to its status.
-2. `MarkAvailable` applies a Deployment's `Available` condition, true, with a reason.
-3. `Names` returns the names of the Deployments in a namespace.
-4. `Tier` returns the names of a namespace's Deployments with a `tier` label.
+## Put it together
+
+A health checker has found a tier of a namespace healthy, and marks each of its Deployments available, with a reason. It leaves the other tiers' Deployments alone, and what other managers report in their status, such as the Deployment controller's ready replicas: its apply says only what it owns. An apply is all of a manager's intent (lesson 14), though, so the health checker reports all its status in each apply, as `MarkAvailable` does, and never a part of it.
+
+**Task 5.** `MarkTierAvailable` marks each Deployment of a namespace's tier available, with a reason, and returns their names. Build it from your functions of the tasks above.
 
 ## Check it
 

@@ -1,4 +1,10 @@
 {
   "title": "Server-side apply",
-  "minutes": 20
+  "minutes": 20,
+  "fragments": {
+    "5": [
+      "ScaleManager",
+      "Deploy"
+    ]
+  }
 }

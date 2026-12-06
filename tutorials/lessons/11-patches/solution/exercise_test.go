@@ -110,4 +110,28 @@ func TestPatches(t *testing.T) {
 		patch(t, "The scale patch should send only the replicas.", b, `{"spec":{"replicas":3}}`,
 			"die.Only(locations...) keeps the intent at those locations: die.Only(d.Spec().Replicas()).")
 	})
+
+	t.Run("task 6: the requests of an update", func(t *testing.T) {
+		labeled := update.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.Metadata().Labels().Set("tier", "web"))
+		})
+		requests, err := check.Call2(t, func() ([]patches.Request, error) { return patches.Requests(labeled) })
+		check.NoError(t, "Requests should succeed.", err)
+		check.Todo(t, 6, requests != nil)
+		var subresources []string
+		for _, r := range requests {
+			subresources = append(subresources, r.Subresource)
+		}
+		if !check.DeepEqual(t, "Requests should return requests of the main resource, the status, and the scale, in that order.", subresources, []string{"", "status", "scale"}) {
+			return
+		}
+		patch(t, "The main resource's apply should send everything but the status and the replicas.", requests[0].Patch,
+			`{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"name":"web","namespace":"prod","labels":{"tier":"web"}}}`,
+			"scopes passed together each narrow what the one before kept: die.MainResource(), then die.Except(d.Spec().Replicas()).")
+		patch(t, "The status's apply should send only the status.", requests[1].Patch,
+			`{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"name":"web","namespace":"prod"},"status":{"readyReplicas":3}}`,
+			"StatusApply, of task 3, releases it.")
+		patch(t, "The scale's patch should send only the replicas.", requests[2].Patch, `{"spec":{"replicas":3}}`,
+			"ScalePatch, of task 5, releases it.")
+	})
 }

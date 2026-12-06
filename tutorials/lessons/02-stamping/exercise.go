@@ -45,3 +45,12 @@ func Snapshot(m *dieappsv1.DeploymentDieMut) *dieappsv1.DeploymentDie {
 	// TODO(4): copy m into an immutable die.
 	return nil
 }
+
+// Rollout returns a new Deployment with a name, at each step of scaling it
+// from 1 replica up to a number, in order.
+func Rollout(name string, replicas int32) ([]*dieappsv1.DeploymentDie, error) {
+	// TODO(5): make the named Deployment, then scale a mutable copy of it a
+	// replica at a time, keeping a snapshot of each step, with your
+	// functions above.
+	return nil, nil
+}

@@ -52,3 +52,11 @@ func Tier(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploym
 	// TODO(4): list the namespace's Deployments labeled tier: tier.
 	return nil, nil
 }
+
+// MarkTierAvailable marks each Deployment of a namespace's tier available,
+// with a reason, and returns their names.
+func MarkTierAvailable(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, tier, reason string) ([]string, error) {
+	// TODO(5): list the tier's Deployments, and mark each available, with
+	// your functions above.
+	return nil, nil
+}

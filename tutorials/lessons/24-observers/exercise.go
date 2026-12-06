@@ -51,3 +51,12 @@ func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
 	// TODO(4): stamp atomically.
 	return nil
 }
+
+// Reconcile returns a copy of a gizmo after a step, its Ready condition and
+// its conditions' lastTransitionTimes kept as the step writes, or the
+// step's error when it fails.
+func Reconcile(g *gizmov2.GizmoDie, now func() metav1.Time, step func(m *gizmov2.GizmoDieMut) error) (*gizmov2.GizmoDie, error) {
+	// TODO(5): register your observers on a mutable copy of the gizmo, and
+	// run the step, all or nothing, with your functions above.
+	return nil, nil
+}

@@ -36,7 +36,8 @@ const usage = `tutor runs the dies tutorials.
   tutor list                 every lesson, and your progress
   tutor test [lesson]        check your work on a lesson (the next, by default)
   tutor watch [lesson]       check it again each time you save
-  tutor hint [lesson]        reveal the lesson's next hint
+  tutor hint [lesson] [task] reveal a task's next hint: by default, the
+                             first task whose tests fail
   tutor solution [lesson]    show how the solution differs from your code
   tutor solution --apply [lesson]
                              replace your code with the solution, keeping yours
@@ -45,6 +46,12 @@ const usage = `tutor runs the dies tutorials.
                              .progress/backup
 
 A lesson is its number, such as 3, or its name, such as handles.
+
+In VS Code:
+  tutor vscode               install the tutorials' VS Code extension, which
+                             shows each lesson as a page, with an editor of
+                             each task, and opens it
+  tutor serve --stdio        serve that page to the extension, which runs it
 
 For maintainers:
   tutor verify               every solution passes, and every lesson's stub
@@ -85,6 +92,10 @@ func main() {
 		err = c.solution(args)
 	case "reset":
 		err = c.reset(args)
+	case "serve":
+		err = c.serve(args)
+	case "vscode":
+		err = c.vscode(args)
 	case "verify":
 		err = c.verify()
 	case "sync":

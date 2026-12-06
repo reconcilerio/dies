@@ -51,7 +51,7 @@ func Shape(molds *dieunstructured.Molds, d *dieunstructured.Object) (*dieunstruc
 // Reweigh returns a server-side apply of a change to the weight of one of
 // a widget's hosts, which the server keeps as one atomic list.
 func Reweigh(molds *dieunstructured.Molds, d *dieunstructured.Object, host string, weight int64) ([]byte, error) {
-	shaped, err := molds.Cast(d)
+	shaped, err := Shape(molds, d)
 	if err != nil {
 		return nil, err
 	}

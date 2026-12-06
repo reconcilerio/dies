@@ -91,3 +91,18 @@ func names(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 	}
 	return names, nil
 }
+
+// MarkTierAvailable marks each Deployment of a namespace's tier available,
+// with a reason, and returns their names.
+func MarkTierAvailable(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, tier, reason string) ([]string, error) {
+	names, err := Tier(ctx, deployments, namespace, tier)
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range names {
+		if _, err := MarkAvailable(ctx, deployments, namespace, name, reason); err != nil {
+			return nil, err
+		}
+	}
+	return names, nil
+}

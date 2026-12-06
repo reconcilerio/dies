@@ -1,8 +1,16 @@
-## Hint
+## Task 1
 
-Stamp `diecorev1.ConfigMapBlank`, setting `m.Metadata().Namespace()` and `Name()` from the gizmo's, and `m.Data().Set("diameter", strconv.Itoa(int(gizmo.Spec().Diameter().Get())))` and `m.Data().Set("tags", strings.Join(gizmo.Spec().Tags().Get(), ","))`. Then `ref, err := client.ControllerReferenceOf(c, gizmo, cm)`, and stamp again: `m.Metadata().OwnerReferences().Set(ref)`.
+Stamp `diecorev1.ConfigMapBlank`, as in lesson 14, with the gizmo's namespace and name, and its data: `strconv.Itoa` formats the diameter, and `strings.Join` the tags.
 
-## Hint
+## Task 1
+
+The controller reference needs the ConfigMap, so make it after the first stamp: `ref, err := client.ControllerReferenceOf(c, gizmo, cm)`, then stamp `cm` again with `m.Metadata().OwnerReferences().Set(ref)`.
+
+## Task 2
+
+Apply as in lesson 14, with a typed client of ConfigMaps, `client.For[*diecorev1.ConfigMapDie](c)`, and the options of a manager that takes its fields.
+
+## Task 2
 
 ```go
 ac, err := die.ReleaseApplyConfiguration(desired)
@@ -12,10 +20,22 @@ if err != nil {
 return client.For[*diecorev1.ConfigMapDie](c).Apply(ctx, ac, client.FieldOwner(Manager), client.ForceOwnership)
 ```
 
-## Hint
+## Task 3
 
-In `gizmo.DieStampE`, first register the observer: `m.Status().Conditions().DieObserveEach(…)`, as lesson 24's `TrackTransitions`, setting `condition.LastTransitionTime()` to `now()`. Then set `m.Status().ObservedGeneration()` to `m.Metadata().Generation().Get()`, and `Status()`, `Reason()` and `Message()` of `m.Status().Conditions().At("Ready")`.
+In one stamp of the gizmo, register an observer of the conditions first, as lesson 24's `TrackTransitions`, so it sees the writes after it. Then write the status.
 
-## Hint
+## Task 3
 
-`gizmos := client.For[*gizmov2.GizmoDie](c)`; `gizmos.Get(ctx, key)`, returning nil when `apierrors.IsNotFound(err)`. Get the ConfigMap of `client.KeyOf(gizmo)`: if it exists and `client.ControllerOf(existing) != nil && !client.IsControlledBy(existing, gizmo)`, the error is `&client.AlreadyOwnedError{Object: client.KeyOf(existing), Owner: *client.ControllerOf(existing)}`. Otherwise `Desired`, then `Apply`. Either way, `Status(gizmo, err, now)`, then `gizmos.SubResource("status").Apply` of `die.ReleaseApplyConfiguration(gizmo, die.Subresource("status"))`, and return the ConfigMap's error.
+`m.Status().Conditions().DieObserveEach(…)`, setting `condition.LastTransitionTime()` to `now()`. Then set `m.Status().ObservedGeneration()` to `m.Metadata().Generation().Get()`, and the `Status()`, `Reason()` and `Message()` of `m.Status().Conditions().At("Ready")`, as `reconcileErr` decides.
+
+## Task 4
+
+Get the gizmo with `client.For[*gizmov2.GizmoDie](c)`. One that's not found, `apierrors.IsNotFound(err)`, needs nothing: return nil. Return nil too when `gizmo.Spec().Paused().Get()`.
+
+## Task 4
+
+Get the ConfigMap of `client.KeyOf(gizmo)`. If it exists and `client.ControllerOf(existing) != nil && !client.IsControlledBy(existing, gizmo)`, its error is `&client.AlreadyOwnedError{Object: client.KeyOf(existing), Owner: *client.ControllerOf(existing)}`. Otherwise `Desired`, then `Apply`, and keep their error.
+
+## Task 4
+
+Either way, `Status(gizmo, err, now)` of the ConfigMap's error, then `gizmos.SubResource("status").Apply` of `die.ReleaseApplyConfiguration(gizmo, die.Subresource("status"))`, as `client.FieldOwner(Manager)`. Return the ConfigMap's error last.

@@ -7,9 +7,9 @@
 - validating an update against the old value
 - a fake server that defaults and validates by your dies
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. [`types.go`](types.go) has an order of items, already marked for dies.
 
-### Methods of your dies
+## Methods of your dies
 
 Some rules need code. A die package can add methods to its generated dies, in a file of its own beside them:
 
@@ -27,7 +27,9 @@ func (d *OrderItemDieMut) DieDefault(ctx context.Context) error {
 }
 ```
 
-### Errors where they are
+**Task 1.** `DieDefault` defaults an item's quantity to 1.
+
+## Errors where they are
 
 `reconciler.io/dies/v2/die/validation` makes apimachinery's field errors at a location, a die or a handle, rather than a path you spell out: `Invalid`, `Required`, `Forbidden`, `NotSupported` and more. A die knows where it is, so the error's path is from the root, and an element of a list map is at its index, as the API server reports it:
 
@@ -36,7 +38,9 @@ errs = append(errs, validation.Invalid(d.Quantity(), "is more than 10"))
 // spec.items[1].quantity: Invalid value: 12: is more than 10
 ```
 
-### Updates
+**Task 2.** `DieValidate` returns an error at the quantity of an item of more than 10.
+
+## Updates
 
 `die.ValidateUpdate(ctx, d, old)` validates a change. Each die it walks is paired with the old die at the same place: a field by name, and a list map's element by its key, wherever it moved. `die.OldOf(d, op)` returns it, as the die's own type, and false in a create, where there's none:
 
@@ -48,18 +52,19 @@ if old, ok := die.OldOf(d, op); ok && old.Name().Get() != d.Name().Get() {
 
 `op` is a `die.Operation`, which also says whether it's a create, an update or a delete.
 
-### A fake server that checks
+**Task 3.** In an update, `DieValidate` also forbids an item's quantity going down.
+
+## A fake server that checks
 
 The fake client of lesson 13 validates objects of kinds with dies, as `die.ValidateCreate` and `die.ValidateUpdate` do, so a test sees what a webhook would refuse. Defaulting is off unless asked, `fake.WithDefaulting(gvk)`, as a die's defaults only approximate the server's. A generated die package has a `SchemeGroupVersion`, so `SchemeGroupVersion.WithKind("Order")` is the kind of its orders.
 
-## Your task
+**Task 4.** `Kitchen` returns a fake server that defaults orders, as well as validating them.
 
-[`types.go`](types.go) has an order of items, already marked for dies. Fill in [`exercise.go`](exercise.go):
+## Put it together
 
-1. `DieDefault` defaults an item's quantity to 1.
-2. `DieValidate` returns an error at the quantity of an item of more than 10.
-3. In an update, `DieValidate` also forbids an item's quantity going down.
-4. `Kitchen` returns a fake server that defaults orders, as well as validating them.
+A waiter's app changes an order on the kitchen's server as a table asks: more of an item, or a new one. It patches only that item's quantity, and the server applies your rules: a new item without a quantity is 1, no item is more than 10, and an item already ordered can't go down. The app shows the server's refusal as it is.
+
+**Task 5.** `Serve` sets the quantity of an item of an order on a server, and returns the order as the server has it, or the server's error. Your methods run in the server, so `Serve` needs none of them itself: test it against your `Kitchen`.
 
 ## Check it
 

@@ -17,6 +17,8 @@ limitations under the License.
 package blanks
 
 import (
+	"fmt"
+
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 )
 
@@ -41,4 +43,15 @@ func Replicas(d *dieappsv1.DeploymentDie) (replicas int32, set bool) {
 // string such as ".metadata.name".
 func ReplicasPath() string {
 	return dieappsv1.DeploymentBlank.Spec().Replicas().DiePath().String()
+}
+
+// Summary returns a Deployment's line on a dashboard: the image its app
+// runs, and how many pods it runs, and, when its replicas aren't set, where
+// they're missing.
+func Summary(d *dieappsv1.DeploymentDie) string {
+	image := AppImage(d)
+	if replicas, set := Replicas(d); set {
+		return fmt.Sprintf("%s runs %d", image, replicas)
+	}
+	return fmt.Sprintf("%s runs 1, as %s isn't set", image, ReplicasPath())
 }

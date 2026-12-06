@@ -52,3 +52,19 @@ func ScalePatch(d *dieappsv1.DeploymentDie) ([]byte, error) {
 	// TODO(5): release a merge patch, scoped to only the replicas.
 	return nil, nil
 }
+
+// Request is a request of an update: a patch, to the main resource, when
+// Subresource is "", or else to a subresource, such as "status".
+type Request struct {
+	Subresource string
+	Patch       []byte
+}
+
+// Requests returns the requests of a Deployment's update: an apply of the
+// main resource without the replicas, an apply of the status, and a merge
+// patch of the replicas to the scale subresource.
+func Requests(d *dieappsv1.DeploymentDie) ([]Request, error) {
+	// TODO(6): release each patch, with your functions above for the status
+	// and the scale, and scopes passed together for the main resource.
+	return nil, nil
+}

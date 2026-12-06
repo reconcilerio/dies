@@ -17,6 +17,8 @@ limitations under the License.
 package lists
 
 import (
+	"slices"
+
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	dierbacv1 "reconciler.io/dies/apis/v2/rbac/v1"
 )
@@ -65,4 +67,28 @@ func WithRules(role *dierbacv1.RoleDie, read, write *dierbacv1.PolicyRuleDie) (*
 	return role.DieStampE(func(m *dierbacv1.RoleDieMut) error {
 		return m.Rules().Set(read, write)
 	})
+}
+
+// Revoke returns a copy of a Role without access to a resource: rules that
+// grant only it are removed, and others no longer list it.
+func Revoke(role *dierbacv1.RoleDie, resource string) (*dierbacv1.RoleDie, error) {
+	for i := role.Rules().Len() - 1; i >= 0; i-- {
+		resources := role.Rules().At(i).Resources().Get()
+		if !slices.Contains(resources, resource) {
+			continue
+		}
+		var err error
+		rest := slices.DeleteFunc(slices.Clone(resources), func(r string) bool { return r == resource })
+		if len(rest) == 0 {
+			role, err = WithoutRule(role, i)
+		} else {
+			role, err = role.DieStampE(func(m *dierbacv1.RoleDieMut) error {
+				return m.Rules().At(i).Resources().SetValue(rest...)
+			})
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	return role, nil
 }

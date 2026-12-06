@@ -103,4 +103,20 @@ func TestListMaps(t *testing.T) {
 			"a list map's Set(element) replaces the element with its key whole: fields it doesn't have are cleared.")
 		check.Equal(t, "The Deployment should still have 2 containers.", d.Spec().Template().Spec().Containers().Len(), 2)
 	})
+
+	t.Run("task 7: deploying a release", func(t *testing.T) {
+		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return listmaps.Deploy(web, map[string]string{"app": "app:2", "logs": "fluent:1", "cache": "redis:7"})
+		})
+		check.NoError(t, "Deploy should succeed.", err)
+		check.Todo(t, 7, d != nil)
+		check.DeepEqual(t, "The Deployment Deploy returns should have the release's containers: app, then the new ones by name.", listmaps.ContainerNames(d), []string{"app", "cache", "logs"},
+			"Without, of task 4, removes each container ContainerNames, of task 2, lists that the release doesn't name.",
+			"WithImage, of task 1, adds a container that isn't there to the end: add them in the order of their names, as slices.Sorted(maps.Keys(release)) has them.")
+		check.DeepEqual(t, "Each container should run the release's image.", listmaps.Images(d), map[string]string{"app": "app:2", "logs": "fluent:1", "cache": "redis:7"})
+		check.DeepEqual(t, "The app container should keep its args.", d.Spec().Template().Spec().Containers().At("app").Args().Get(), []string{"--port=8080"},
+			"set each container's image with WithImage, which writes through At, rather than replacing it whole.")
+		check.DeepEqual(t, "The Deployment given to Deploy should keep its containers.", listmaps.ContainerNames(web), []string{"app", "proxy"},
+			"each of your functions returns a copy: carry on from what it returns.")
+	})
 }

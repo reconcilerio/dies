@@ -21,11 +21,23 @@ go run ./tutor        # or: alias tutor='go run ./tutor'
 
 The first run compiles the Kubernetes types the lessons use, which takes a minute. `go run ./tutor warm` does that ahead of time.
 
+### In VS Code, a page a lesson
+
+The tutorials' VS Code extension shows each lesson as a page: its explanation, with an editor of each task in place of its list of tasks. Each editor shows the part of `exercise.go` its task changes and saves to the file as you type. It completes and checks your Go as VS Code does, and **Run** checks just that task, turning it green when it passes.
+
+In the Codespace it's installed already: it opens as the Codespace starts, or select **Dies Tutorials** in the status bar. On your own machine, install it once, then run **Dies Tutorials: Open** from the command palette:
+
+```sh
+go run ./tutor vscode
+```
+
+It needs gopls, which VS Code's Go extension installs, and the internet, for its editor. It runs `tutor serve --stdio` and talks to it through VS Code, so it opens no network port.
+
 ## How a lesson works
 
 Each lesson is a directory of [`lessons/`](lessons):
 
-- `README.md` explains the topic, then lists your tasks.
+- `README.md` explains the topic a section at a time, each with a task to try its idea, and ends with a task that puts them together.
 - `exercise.go` has a function for each task, with a `TODO` to replace.
 - `exercise_test.go` checks your work. You don't need to read it: `tutor test` explains each failure.
 
@@ -36,12 +48,12 @@ Work through the README, edit `exercise.go`, and check it:
 | `tutor`                     | Your progress, and the lesson to do next                             |
 | `tutor test`                | Checks the lesson you're on, and moves you on when it passes         |
 | `tutor watch`               | Checks it again each time you save                                   |
-| `tutor hint`                | Reveals a hint, one more each time                                   |
+| `tutor hint`                | Reveals a hint of the task you're on, one more each time             |
 | `tutor solution`            | Shows how a finished version differs from your code                  |
 | `tutor solution --apply`    | Replaces your code with the finished version, keeping yours          |
 | `tutor reset`               | Starts the lesson over, keeping your code                            |
 
-Each takes a lesson, such as `tutor test 2`, to work on one out of order. Your progress, and any code `tutor` replaces, is kept in `.progress/`, which git ignores. Each lesson's finished version is in its `solution/` directory, if you'd rather read it there. Its tests build only with `-tags solution`, so `go test ./...` runs just yours.
+Each takes a lesson, such as `tutor test 2`, to work on one out of order, and `tutor hint` a task after it, such as `tutor hint 2 3`. Your progress, and any code `tutor` replaces, is kept in `.progress/`, which git ignores. Each lesson's finished version is in its `solution/` directory, if you'd rather read it there. Its tests build only with `-tags solution`, so `go test ./...` runs just yours.
 
 ## Lessons
 
@@ -99,4 +111,8 @@ A new lesson needs:
 
 A lesson whose learner generates dies sets `"generate": true` in `lesson.json`, so `tutor test` runs diegen on the learner's package first. If its stub has no markers yet, and so doesn't build, `"expectBuildError"` is a pattern every build error of the stub must match; if it has them, `tutor verify` generates its dies to test it. `go generate` in this directory, which `make generate` runs, generates the dies of [`course/`](course) and of every solution.
 
-Its tests are subtests named `task N: …`, one for each `TODO(N)`, and use [`internal/check`](internal/check), whose failures say what should be true and how to get there.
+Its README introduces an idea in each `##` section, followed by its tasks, each a paragraph that starts `**Task N.**`, and ends with a `## Put it together` section, whose task builds on the others' functions in a scenario of its own. Its tests are subtests named `task N: …`, one for each `TODO(N)`, and use [`internal/check`](internal/check), whose failures say what should be true and how to get there.
+
+Its `HINTS.md` has the hints of each task, a section headed `## Task N` each, revealed one at a time in the order they're written: a nudge toward the idea first, then the code. A hint is of its task alone, even if that repeats another task's. `tutor verify` checks every task has a hint, and every hint a task.
+
+The VS Code extension's page shows each task's editor with the top-level declarations whose doc or body has its `TODO(N)`, with the comments above them, such as markers. A task whose `TODO` doesn't sit in each declaration it changes, or needs another declaration in view, such as a type it uses, names them in `lesson.json`, as `"fragments": {"1": ["Recipe", "RecipeSpec"]}`. `tutor verify` checks every task has code to show. The page is in [`tutor/web`](tutor/web), and the extension, which `tutor vscode` packs and installs, in [`vscode`](vscode).

@@ -94,4 +94,18 @@ func TestBlanks(t *testing.T) {
 			"every die and handle knows where it is: DiePath() returns its location, and String() spells it.",
 			"you don't need a Deployment of your own to find a location: the blank has the same fields.")
 	})
+
+	t.Run("task 5: a dashboard's line", func(t *testing.T) {
+		three, zero := int32(3), int32(0)
+		line := check.Call(t, func() string { return blanks.Summary(web(t, &three)) })
+		check.Todo(t, 5, line != "")
+		check.Equal(t, "Summary of a Deployment with 3 replicas should say its app runs 3.", line, "web:1.4 runs 3",
+			"AppImage, of task 2, reads the image, and Replicas, of task 3, the replicas: fmt.Sprintf(\"%s runs %d\", …) formats them.")
+		line = check.Call(t, func() string { return blanks.Summary(web(t, &zero)) })
+		check.Equal(t, "Summary of a Deployment with replicas: 0 should say its app runs 0.", line, "web:1.4 runs 0",
+			"replicas: 0 is set: check whether they're set, as Replicas reports, not whether they're 0.")
+		line = check.Call(t, func() string { return blanks.Summary(web(t, nil)) })
+		check.Equal(t, "Summary of a Deployment without replicas should say it runs the default, and where the replicas are missing.", line, "web:1.4 runs 1, as .spec.replicas isn't set",
+			"when Replicas says they aren't set, the server runs 1: ReplicasPath, of task 4, says where they'd be.")
+	})
 }

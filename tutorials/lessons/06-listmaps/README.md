@@ -7,9 +7,9 @@
 - elements of more than one key, such as ports
 - replacing an element whole
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Lists with keys
+## Lists with keys
 
 Many Kubernetes lists are really maps: a pod's containers are found by name, and two containers can't share one. Such a list is a **list map**, and its key is the field or fields that tell its elements apart. The server merges a list map element by element, so two controllers can each own a container of the same pod.
 
@@ -22,7 +22,7 @@ A die's list map is a `die.ListMap`, and its elements are dies:
 | `Keys()`: the keys, in order  | `Remove(key)`: remove an element                  |
 | `Len()`, `All()`, `Get()`     | `Clear()`, `Empty()`, as other handles            |
 
-### At
+## At
 
 `At` finds an element by its key. Reading an element that isn't there reads zero values, like any absent field. Writing to one adds it to the end of the list, with its key already set:
 
@@ -33,7 +33,9 @@ err := m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
 
 There's no index to keep track of, and no way to add a second `app`.
 
-### Ranging
+**Task 1.** `WithImage` returns a copy of a Deployment whose container runs an image, adding the container if it isn't there.
+
+## Ranging
 
 `All()` is an iterator of each key and its element's die, in the list's order:
 
@@ -43,7 +45,15 @@ for name, c := range d.Spec().Template().Spec().Containers().All() {
 }
 ```
 
-### Keys of more than one field
+**Task 2.** `ContainerNames` returns the names of the containers, in order.
+
+**Task 3.** `Images` returns each container's image, by its name.
+
+`Remove(key)` removes an element by its key.
+
+**Task 4.** `Without` returns a copy of a Deployment without a container.
+
+## Keys of more than one field
 
 A container's ports are keyed by both the port and its protocol, as port 53 may be both TCP and UDP. A list map of more than one key takes a generated key type, such as `diecorev1.ContainerPortKey`:
 
@@ -53,20 +63,19 @@ ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080})
 
 A key field with a default, such as the protocol, which defaults to TCP, matches whether it's set or not: `ContainerPortKey{ContainerPort: 8080}` finds the TCP port 8080.
 
-### Replacing an element whole
+**Task 5.** `Exposed` returns a copy whose container has a named TCP port.
+
+## Replacing an element whole
 
 `Set(element)` takes a Go value of an element, such as a `corev1.Container`. It adds the element if there's none with its key, or replaces the one that's there whole, clearing the fields the new element doesn't have.
 
-## Your task
+**Task 6.** `Replaced` returns a copy with a container replaced whole, or added.
 
-Fill in the functions in [`exercise.go`](exercise.go).
+## Put it together
 
-1. `WithImage` returns a copy of a Deployment whose container runs an image, adding the container if it isn't there.
-2. `ContainerNames` returns the names of the containers, in order.
-3. `Images` returns each container's image, by its name.
-4. `Without` returns a copy of a Deployment without a container.
-5. `Exposed` returns a copy whose container has a named TCP port.
-6. `Replaced` returns a copy with a container replaced whole, or added.
+A release names the image of each container a Deployment should run. Deploying it makes the Deployment's containers those of the release: each runs its image, keeping the rest of what it has, such as its args, a container the release adds is added, and one it doesn't name is removed.
+
+**Task 7.** `Deploy` returns a copy of a Deployment with a release's images, a map of each container's image by its name. It adds new containers in the order of their names. Build it from your functions of the tasks above.
 
 ## Check it
 

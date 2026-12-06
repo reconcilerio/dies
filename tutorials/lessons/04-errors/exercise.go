@@ -45,3 +45,12 @@ func IsImmutable(err error) bool {
 	// TODO(4): use errors.Is with die.ErrImmutable.
 	return false
 }
+
+// Import loads Deployments into a namespace, returning those it loaded and,
+// joined, an error of each it couldn't, naming it.
+func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.DeploymentDie, error) {
+	// TODO(5): load each with your function above and set its namespace,
+	// skipping those that fail, and join their errors, each wrapped with its
+	// name.
+	return nil, nil
+}

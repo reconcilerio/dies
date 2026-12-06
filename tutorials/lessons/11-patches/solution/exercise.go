@@ -48,3 +48,29 @@ func MainApply(d *dieappsv1.DeploymentDie) ([]byte, error) {
 func ScalePatch(d *dieappsv1.DeploymentDie) ([]byte, error) {
 	return die.ReleaseMergePatch(d, die.Only(d.Spec().Replicas()))
 }
+
+// Request is a request of an update: a patch, to the main resource, when
+// Subresource is "", or else to a subresource, such as "status".
+type Request struct {
+	Subresource string
+	Patch       []byte
+}
+
+// Requests returns the requests of a Deployment's update: an apply of the
+// main resource without the replicas, an apply of the status, and a merge
+// patch of the replicas to the scale subresource.
+func Requests(d *dieappsv1.DeploymentDie) ([]Request, error) {
+	main, err := die.ReleaseApplyPatch(d, die.MainResource(), die.Except(d.Spec().Replicas()))
+	if err != nil {
+		return nil, err
+	}
+	status, err := StatusApply(d)
+	if err != nil {
+		return nil, err
+	}
+	scale, err := ScalePatch(d)
+	if err != nil {
+		return nil, err
+	}
+	return []Request{{"", main}, {"status", status}, {"scale", scale}}, nil
+}

@@ -83,4 +83,28 @@ func TestJSONPath(t *testing.T) {
 		check.Equal(t, "The migrate init container should run pinned:1.", spec.InitContainers().At("migrate").Image().Get(), "pinned:1",
 			"a union of fields, ['containers','initContainers'], finds both lists' containers.")
 	})
+
+	t.Run("task 5: a mirror", func(t *testing.T) {
+		mirrors := map[string]string{"prod": "mirror.prod", "staging": "mirror.staging"}
+		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Mirror(web, mirrors) })
+		check.NoError(t, "Mirror should succeed.", err)
+		check.Todo(t, 5, d != nil)
+		images, _ := paths.Images(d)
+		check.DeepEqual(t, "The Deployment Mirror returns should pull every container's image but app's through mirror.prod.", images,
+			[]string{"app:1", "mirror.prod/envoy:1", "mirror.prod/fluent:1"},
+			"Namespace, of task 2, of d.Spec().Template().Spec(), finds the namespace, prod, whose mirror is mirror.prod.",
+			"write through the images of the containers that aren't app, with a filter, as Sidecars, of task 3, finds them, and a union, as Pin, of task 4, writes them.")
+		check.Equal(t, "Its init container should pull through mirror.prod too.", d.Spec().Template().Spec().InitContainers().At("migrate").Image().Get(), "mirror.prod/migrate:1",
+			"a union, ['containers','initContainers'], finds both lists' elements.")
+		images, _ = paths.Images(web)
+		check.DeepEqual(t, "The Deployment given to Mirror should keep its images.", images, []string{"app:1", "envoy:1", "fluent:1"})
+		d, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return paths.Mirror(web, map[string]string{"staging": "mirror.staging"})
+		})
+		check.NoError(t, "Mirror of a namespace without a mirror should succeed.", err)
+		if d != nil {
+			images, _ = paths.Images(d)
+			check.DeepEqual(t, "Mirror of a namespace without a mirror should leave the images as they are.", images, []string{"app:1", "envoy:1", "fluent:1"})
+		}
+	})
 }

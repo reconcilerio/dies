@@ -47,3 +47,12 @@ func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) (*dieappsv1.Dep
 	// TODO(4): stamp the Go value, adding the finalizer with AddFinalizer.
 	return nil, nil
 }
+
+// Update returns a merge patch that makes the current Deployment's labels
+// and spec the desired ones, with a finalizer, or nil when the current
+// Deployment needs no change.
+func Update(current, desired *dieappsv1.DeploymentDie, finalizer string) ([]byte, error) {
+	// TODO(5): sync the labels and the spec, add the finalizer, with your
+	// functions above, and release a merge patch, unless it's {}.
+	return nil, nil
+}

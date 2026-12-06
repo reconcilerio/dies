@@ -1,15 +1,31 @@
-## Hint
+## Task 1
 
-`os.ReadFile(file)`, then `dieunstructured.NewMolds(dieunstructured.StaticSpecs{WidgetKind.GroupVersion(): doc})`.
+Read the file with `os.ReadFile`. `dieunstructured.StaticSpecs` is a map of each group version's saved document, which `dieunstructured.NewMolds` makes molds of.
 
-## Hint
+## Task 1
 
-`return molds.Blank(WidgetKind)`
+`return dieunstructured.NewMolds(dieunstructured.StaticSpecs{WidgetKind.GroupVersion(): doc}), nil`, after checking the read's error.
 
-## Hint
+## Task 2
 
-`return molds.Cast(d)`
+Molds make blanks of their kinds, in their shape.
 
-## Hint
+## Task 2
 
-Cast `d`, stamp what `Cast` returns with `m.Node().Field("spec").Field("hosts").Item("name", host).Field("weight").Set(weight)`, and return `die.ReleaseApplyPatch` of the stamp.
+`return molds.Blank(WidgetKind)`.
+
+## Task 3
+
+Putting a die into its mold is casting it.
+
+## Task 3
+
+`return molds.Cast(d)`.
+
+## Task 4
+
+Shape `d` first, with your `Shape` of task 3: in its mold, the die knows the server keeps the hosts as one atomic list, and so its apply sends them all.
+
+## Task 4
+
+Stamp what `Shape` returns with `m.Node().Field("spec").Field("hosts").Item("name", host).Field("weight").Set(weight)`, check its error, and `return die.ReleaseApplyPatch(update)`.

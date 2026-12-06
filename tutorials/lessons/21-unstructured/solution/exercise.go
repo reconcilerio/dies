@@ -61,3 +61,26 @@ func WithAppImage(d *dieunstructured.Object, image string) (*dieunstructured.Obj
 		return spec.Containers().At("app").Image().Set(image)
 	})
 }
+
+// Canary returns a new widget beside a widget, named <name>-canary, with 1
+// replica, the widget's ports, and its app container running an image, or
+// nil when the widget's app runs the image already.
+func Canary(d *dieunstructured.Object, image string) (*dieunstructured.Object, error) {
+	if AppImage(d) == image {
+		return nil, nil
+	}
+	canary, err := Widget(d.GetNamespace(), d.GetName()+"-canary", 1)
+	if err != nil {
+		return nil, err
+	}
+	ports := d.Node().Field("spec").Field("ports")
+	for i := range ports.Len() {
+		port := ports.Index(i)
+		name, _ := port.Field("name").Get().(string)
+		number, _ := port.Field("port").Get().(int64)
+		if canary, err = WithPort(canary, name, number); err != nil {
+			return nil, err
+		}
+	}
+	return WithAppImage(canary, image)
+}

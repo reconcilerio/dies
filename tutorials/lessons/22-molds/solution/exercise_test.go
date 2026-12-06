@@ -116,6 +116,6 @@ func TestMolds(t *testing.T) {
 		_ = json.Unmarshal([]byte(`{"apiVersion": "example.dev/v1", "kind": "Widget", "metadata": {"namespace": "default", "name": "web"},
 			"spec": {"hosts": [{"name": "a", "weight": 5}, {"name": "b", "weight": 2}]}}`), &want)
 		check.DeepEqual(t, "Reweigh should apply both hosts, a's weight changed.", got, want,
-			"cast the widget into its mold first, then stamp the weight, and release die.ReleaseApplyPatch of the stamp.")
+			"Shape the widget into its mold first, with your function of task 3, then stamp the weight, and release die.ReleaseApplyPatch of the stamp.")
 	})
 }

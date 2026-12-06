@@ -14,6 +14,11 @@
 	// Codespaces prebuild runs, unlike postCreateCommand
 	"updateContentCommand": "go -C tutorials run ./tutor warm",
 	"postCreateCommand": "for rc in ~/.bashrc ~/.zshrc; do echo \"alias tutor='go -C ${containerWorkspaceFolder}/tutorials run ./tutor'\" >> $rc; done",
+	// installs the tutorials' extension, which shows each lesson as a page
+	// with an editor of each task: in postAttachCommand, where VS Code's code
+	// command is there to install it. It talks to tutor over stdio, so the
+	// container forwards no port.
+	"postAttachCommand": "go -C ${containerWorkspaceFolder}/tutorials run ./tutor vscode",
 	"customizations": {
 		"codespaces": {
 			"openFiles": [

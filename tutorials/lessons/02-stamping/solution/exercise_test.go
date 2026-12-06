@@ -21,6 +21,7 @@ limitations under the License.
 package stamping_test
 
 import (
+	"fmt"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -75,5 +76,21 @@ func TestStamping(t *testing.T) {
 		dietesting.NoError(t, m.Spec().Replicas().Set(7))
 		check.Equal(t, "The snapshot should keep its 2 replicas after m is scaled to 7.", d.Spec().Replicas().Get(), int32(2),
 			"DieImmutable copies a mutable die: the copy never sees later writes. DieReadOnly, which shares m's state, would.")
+	})
+
+	t.Run("task 5: a rollout", func(t *testing.T) {
+		steps, err := check.Call2(t, func() ([]*dieappsv1.DeploymentDie, error) { return stamping.Rollout("web", 3) })
+		check.NoError(t, "Rollout should succeed.", err)
+		check.Todo(t, 5, steps != nil)
+		if !check.Equal(t, "Rollout(\"web\", 3) should return 3 steps.", len(steps), 3,
+			"scale a replica at a time, from 1 up to 3, keeping each step.") {
+			return
+		}
+		for i, d := range steps {
+			check.Equal(t, fmt.Sprintf("Step %d should be named \"web\".", i+1), d.Metadata().Name().Get(), "web",
+				"start from Named, of task 1, and scale a mutable copy of what it returns: DieMutable() makes one.")
+			check.Equal(t, fmt.Sprintf("Step %d should have %d replicas.", i+1, i+1), d.Spec().Replicas().Get(), int32(i+1),
+				"keep each step with Snapshot, of task 4: a copy that later steps' writes don't change.")
+		}
 	})
 }

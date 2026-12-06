@@ -64,3 +64,24 @@ func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) (*dieappsv1.Dep
 		})
 	})
 }
+
+// Update returns a merge patch that makes the current Deployment's labels
+// and spec the desired ones, with a finalizer, or nil when the current
+// Deployment needs no change.
+func Update(current, desired *dieappsv1.DeploymentDie, finalizer string) ([]byte, error) {
+	update, err := SyncLabels(current, desired)
+	if err == nil {
+		update, err = SyncSpec(update, desired)
+	}
+	if err == nil {
+		update, err = WithFinalizer(update, finalizer)
+	}
+	if err != nil {
+		return nil, err
+	}
+	patch, err := die.ReleaseMergePatch(update)
+	if err != nil || string(patch) == "{}" {
+		return nil, err
+	}
+	return patch, nil
+}

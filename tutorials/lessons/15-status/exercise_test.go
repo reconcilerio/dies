@@ -25,6 +25,7 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/fake"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
@@ -99,5 +100,38 @@ func TestStatus(t *testing.T) {
 		slices.Sort(names)
 		check.DeepEqual(t, "Tier should return the backend Deployments of the default namespace.", names, []string{"api", "cache"},
 			"client.MatchingLabels{\"tier\": tier} selects by label, with client.InNamespace(namespace).")
+	})
+
+	t.Run("task 5: marking a tier", func(t *testing.T) {
+		c := server()
+		// the Deployment controller reports each Deployment's ready replicas
+		for _, name := range []string{"web", "api", "cache"} {
+			ready := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+				dietesting.NoError(t, m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set(name), m.Status().ReadyReplicas().Set(3))
+			})
+			_, err := c.SubResource("status").Apply(ctx, die.MustReleaseApplyConfiguration(ready, die.Subresource("status")), client.FieldOwner("deployment-controller"))
+			dietesting.NoError(t, err)
+		}
+		names, err := check.Call2(t, func() ([]string, error) {
+			return status.MarkTierAvailable(ctx, c, "default", "backend", "HealthCheckPassed")
+		})
+		check.NoError(t, "MarkTierAvailable should succeed.", err)
+		check.Todo(t, 5, names != nil)
+		slices.Sort(names)
+		check.DeepEqual(t, "MarkTierAvailable should mark the backend tier of the default namespace.", names, []string{"api", "cache"},
+			"Tier, of task 4, lists the names of the tier's Deployments.")
+		for _, name := range []string{"api", "cache"} {
+			d, err := c.Get(ctx, client.ObjectKey{Namespace: "default", Name: name})
+			dietesting.NoError(t, err)
+			available := d.Status().Conditions().At(dieappsv1.DeploymentAvailable)
+			check.Equal(t, name+" should be available.", available.Status().Get(), diecorev1.ConditionTrue,
+				"MarkAvailable, of task 2, marks each.")
+			check.Equal(t, name+"'s Available condition should have the reason.", available.Reason().Get(), "HealthCheckPassed")
+			check.Equal(t, name+" should keep the Deployment controller's 3 ready replicas.", d.Status().ReadyReplicas().Get(), int32(3),
+				"apply only the condition, from a blank: an apply leaves the fields other managers own.")
+		}
+		web := get(t, c)
+		check.Equal(t, "web, of the frontend tier, should have no conditions.", web.Status().Conditions().Len(), 0,
+			"mark only the tier's Deployments.")
 	})
 }

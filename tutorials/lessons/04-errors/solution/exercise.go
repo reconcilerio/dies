@@ -18,6 +18,7 @@ package errs
 
 import (
 	"errors"
+	"fmt"
 
 	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -52,4 +53,25 @@ func IsDieError(err error) bool {
 // IsImmutable reports whether an error is from a write to an immutable die.
 func IsImmutable(err error) bool {
 	return errors.Is(err, die.ErrImmutable)
+}
+
+// Import loads Deployments into a namespace, returning those it loaded and,
+// joined, an error of each it couldn't, naming it.
+func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.DeploymentDie, error) {
+	var loaded []*dieappsv1.DeploymentDie
+	var errs []error
+	for _, deployment := range deployments {
+		d, err := Load(deployment)
+		if err == nil {
+			d, err = d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+				return m.Metadata().Namespace().Set(namespace)
+			})
+		}
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", deployment.Name, err))
+			continue
+		}
+		loaded = append(loaded, d)
+	}
+	return loaded, errors.Join(errs...)
 }

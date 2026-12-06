@@ -46,3 +46,12 @@ func ReplicasPath() string {
 	// TODO(4): ask a die where its replicas are.
 	return ""
 }
+
+// Summary returns a Deployment's line on a dashboard: the image its app
+// runs, and how many pods it runs, and, when its replicas aren't set, where
+// they're missing.
+func Summary(d *dieappsv1.DeploymentDie) string {
+	// TODO(5): read the app's image and the replicas, with your functions
+	// above, and format the line.
+	return ""
+}

@@ -51,3 +51,12 @@ func HasPodSecurityContext(d *dieappsv1.DeploymentDie) bool {
 	// TODO(5): report whether .spec.template.spec.securityContext is present.
 	return false
 }
+
+// Suspend returns a copy of a Deployment that's suspended, paused and scaled
+// to 0, and the replicas it ran before: the server's default, 1, when they
+// weren't set.
+func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32, error) {
+	// TODO(6): read the replicas it ran, then pause it and scale it to 0,
+	// with your functions above.
+	return nil, 0, nil
+}

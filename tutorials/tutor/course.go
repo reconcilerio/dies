@@ -65,6 +65,11 @@ type lesson struct {
 	// are generated, a pattern every build error of the stub must match, for
 	// tutor verify.
 	ExpectBuildError string `json:"expectBuildError"`
+	// Fragments names, by a task's number, the declarations the web view
+	// shows in the task's editor, for a task whose TODO isn't in each
+	// declaration it changes. Without it, a task's editor shows the
+	// declarations with its TODO.
+	Fragments map[string][]string `json:"fragments,omitempty"`
 }
 
 // Lesson is the lesson's directory, relative to the module.
@@ -211,8 +216,9 @@ type state struct {
 	Base string `json:"base,omitempty"`
 	// Done is the lessons whose tests have passed.
 	Done []string `json:"done,omitempty"`
-	// Hints is how many hints each lesson has revealed.
-	Hints map[string]int `json:"hints,omitempty"`
+	// Hints is how many hints each lesson's tasks have revealed, by lesson,
+	// then task.
+	Hints map[string]map[int]int `json:"taskHints,omitempty"`
 }
 
 const stateDir = ".progress"
@@ -220,7 +226,7 @@ const stateDir = ".progress"
 var stateFile = filepath.Join(stateDir, "state.json")
 
 func loadState() (*state, error) {
-	s := &state{Hints: map[string]int{}}
+	s := &state{Hints: map[string]map[int]int{}}
 	b, err := os.ReadFile(stateFile)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
@@ -231,7 +237,7 @@ func loadState() (*state, error) {
 			return nil, fmt.Errorf("%s: %w", stateFile, err)
 		}
 		if s.Hints == nil {
-			s.Hints = map[string]int{}
+			s.Hints = map[string]map[int]int{}
 		}
 	}
 	if s.Base == "" {
@@ -262,4 +268,21 @@ func (s *state) markDone(l lesson) error {
 	}
 	s.Done = append(s.Done, l.Dir)
 	return s.save()
+}
+
+// revealed returns how many hints of a lesson's task have been revealed, of
+// the count it has.
+func (s *state) revealed(l lesson, task, count int) int {
+	return min(s.Hints[l.Dir][task], count)
+}
+
+// reveal reveals one more hint of a lesson's task, of the count it has, and
+// returns how many are revealed.
+func (s *state) reveal(l lesson, task, count int) int {
+	if s.Hints[l.Dir] == nil {
+		s.Hints[l.Dir] = map[int]int{}
+	}
+	n := min(s.Hints[l.Dir][task]+1, count)
+	s.Hints[l.Dir][task] = n
+	return n
 }

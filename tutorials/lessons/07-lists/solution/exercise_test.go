@@ -103,4 +103,27 @@ func TestLists(t *testing.T) {
 		check.DeepEqual(t, "Its first rule should get.", r.Rules().At(0).Verbs().Get(), []string{"get"})
 		check.DeepEqual(t, "Its second rule should update.", r.Rules().At(1).Verbs().Get(), []string{"update"})
 	})
+
+	t.Run("task 7: revoking a resource", func(t *testing.T) {
+		role := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
+			dietesting.NoError(t, m.Rules().SetValue(
+				rbacv1.PolicyRule{Resources: []string{"configmaps"}, Verbs: []string{"get"}},
+				rbacv1.PolicyRule{Resources: []string{"deployments", "configmaps"}, Verbs: []string{"list"}},
+				rbacv1.PolicyRule{Resources: []string{"secrets"}, Verbs: []string{"get"}},
+				rbacv1.PolicyRule{Resources: []string{"configmaps"}, Verbs: []string{"watch"}},
+			))
+		})
+		d, err := check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.Revoke(role, "configmaps") })
+		check.NoError(t, "Revoke should succeed.", err)
+		check.Todo(t, 7, d != nil)
+		check.DeepEqual(t, "The Role Revoke returns should grant only deployments and secrets.", lists.Resources(d), []string{"deployments", "secrets"},
+			"remove each rule whose only resource is configmaps with WithoutRule, of task 5, going from the last rule to the first, so the indexes still to come don't move.",
+			"a rule that grants deployments too keeps them: write its resources without configmaps, through At(i).")
+		if check.Equal(t, "The Role Revoke returns should have 2 rules.", d.Rules().Len(), 2) {
+			check.DeepEqual(t, "The rule that granted deployments too should keep its verbs.", d.Rules().At(0).Verbs().Get(), []string{"list"})
+			check.DeepEqual(t, "The rule of secrets should keep its verbs.", d.Rules().At(1).Verbs().Get(), []string{"get"})
+		}
+		check.Equal(t, "The Role given to Revoke should keep its 4 rules.", role.Rules().Len(), 4,
+			"each of your functions returns a copy: carry on from what it returns.")
+	})
 }

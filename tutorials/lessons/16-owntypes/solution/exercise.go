@@ -20,6 +20,7 @@ import (
 	"errors"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"reconciler.io/dies/v2/die"
 )
 
 // +die:object:apiVersion=kitchen.example.dev/v1,kind=Recipe
@@ -64,4 +65,26 @@ func Pancakes() (*RecipeDie, error) {
 			ingredients.At("egg").Amount().Set("2"),
 		)
 	})
+}
+
+// Publish returns the requests that publish Pancakes with a rating: an
+// apply of the recipe's main resource, and a merge patch of its status.
+func Publish(rating int32) (recipe, status []byte, err error) {
+	d, err := Pancakes()
+	if err != nil {
+		return nil, nil, err
+	}
+	d, err = d.DieStampE(func(m *RecipeDieMut) error {
+		return m.Status().Rating().Set(rating)
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if recipe, err = die.ReleaseApplyPatch(d, die.MainResource()); err != nil {
+		return nil, nil, err
+	}
+	if status, err = die.ReleaseMergePatch(d, die.Subresource("status")); err != nil {
+		return nil, nil, err
+	}
+	return recipe, status, nil
 }

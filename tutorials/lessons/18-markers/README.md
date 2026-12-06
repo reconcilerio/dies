@@ -6,9 +6,9 @@
 - the markers that validate: ranges, required fields, formats, enums and sets
 - CEL rules
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. [`exercise.go`](exercise.go) has the types of a booking, already marked for dies, and the tasks add markers to them. `tutor test` generates the dies with your markers, then tests them.
 
-### Validating before you send
+## Validating before you send
 
 A custom resource is validated by the API server, by the schema in its CRD, which controller-gen builds from markers on its Go types. The same markers are read by diegen, so a die can check a value before you send it, in a test or a webhook, with the server's own validators and messages:
 
@@ -19,7 +19,7 @@ errs, err := die.ValidateCreate(ctx, booking) // a field.ErrorList
 
 `errs` is the value's problems, as apimachinery's `field.ErrorList`, each at its field's path. `err` is for a validation that couldn't run at all. Built-in kinds are validated by their markers too, as far as they have them.
 
-### Markers that validate
+## Markers that validate
 
 | Marker                                          | Checks                                           |
 | ----------------------------------------------- | ------------------------------------------------ |
@@ -32,7 +32,15 @@ errs, err := die.ValidateCreate(ctx, booking) // a field.ErrorList
 
 Both kubebuilder's markers and Kubernetes' declarative validation (`+k8s:…`) are read. Some, such as `+listType`, also shape the die (lesson 16).
 
-### CEL rules
+**Task 1.** Mark a booking to have at least 1 guest and at most 12.
+
+**Task 2.** Mark its table required, and a short name, such as `window-2`.
+
+**Task 3.** Mark its seating `indoor` or `outdoor`.
+
+**Task 4.** Mark its requests a set.
+
+## CEL rules
 
 A rule across fields is a CEL expression, `+kubebuilder:validation:XValidation`, on a field or a type, where `self` is its value:
 
@@ -48,17 +56,13 @@ A rule that reads an optional field checks it's there first, with `has`: reading
 
 CEL brings much of the API server with it, so its rules are checked by a package of their own, `reconciler.io/dies/client/v2/validation/cel`, whose `ValidateCreate` is `die.ValidateCreate` with the rules' errors too.
 
-## Your task
+**Task 5.** Mark `BookingSpec` with a CEL rule: an outdoor table seats at most 6.
 
-[`exercise.go`](exercise.go) has the types of a booking, already marked for dies. Add markers so that:
+## Put it together
 
-1. a booking has at least 1 guest and at most 12;
-2. its table is required, and a short name, such as `window-2`;
-3. its seating is `indoor` or `outdoor`;
-4. its requests are a set;
-5. an outdoor table seats at most 6, which a CEL rule on `BookingSpec` checks.
+A restaurant's booking form checks a booking before it's sent, with the server's own rules, so a guest sees every problem at once, each at its field, rather than one at a time from the server. `field.ErrorList`'s `ToAggregate()` is one error of them all, or nil when there are none.
 
-`tutor test` generates the dies with your markers, then tests them.
+**Task 6.** `Book` returns a die of a booking, a Go value as a form fills it in, or an error of all its problems: your markers' and the CEL rule's.
 
 ## Check it
 

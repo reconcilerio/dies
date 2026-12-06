@@ -1,8 +1,16 @@
-## Hint
+## Task 1
 
-`dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error { … })`. Within it, `m.SetNamespace` and `m.SetName`, then `return m.Node().Field("spec").Field("replicas").Set(replicas)`.
+`dieunstructured.BlankFor` returns a blank of a kind by its API version and kind, which stamps as any blank does: `dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error { … })`.
 
-## Hint
+## Task 1
+
+Within it, `m.SetNamespace(namespace)` and `m.SetName(name)`, then `return m.Node().Field("spec").Field("replicas").Set(replicas)`.
+
+## Task 2
+
+`d.Node().Field("spec").Field("replicas")` is the node. Its `Get()` returns an `any`: a type assertion reads an `int64` from it, and `Has()` says whether it's there.
+
+## Task 2
 
 ```go
 n := d.Node().Field("spec").Field("replicas")
@@ -10,14 +18,34 @@ replicas, ok := n.Get().(int64)
 return replicas, ok && n.Has()
 ```
 
-## Hint
+## Task 3
 
-`m.Node().Field("spec").Field("ports").Item("name", name).Field("port").Set(port)`, in a stamp of `d`.
+`Item(key, value)` is the item of a list whose key field has a value, added when it isn't there. Stamp `d`, as in task 1.
 
-## Hint
+## Task 3
 
-`dieunstructured.JigAs[*diecorev1.PodSpecDie](d.Node().Field("spec").Field("template").Field("spec"))` is a pod spec's die of that node: read `.Containers().At("app").Image().Get()`.
+`return m.Node().Field("spec").Field("ports").Item("name", name).Field("port").Set(port)`.
 
-## Hint
+## Task 4
 
-In a stamp of `d`, `dieunstructured.JigAsMut[*diecorev1.PodSpecDieMut](m.Node().Field("spec").Field("template").Field("spec"))`, then set the image through it.
+`dieunstructured.JigAs` reads a node through a typed die: its type parameter is the die. The template's spec is a pod spec, at `.spec.template.spec`.
+
+## Task 4
+
+`spec := dieunstructured.JigAs[*diecorev1.PodSpecDie](d.Node().Field("spec").Field("template").Field("spec"))`, then `return spec.Containers().At("app").Image().Get()`.
+
+## Task 5
+
+Writing through a typed die needs a mutable one: `dieunstructured.JigAsMut`, of a node of a stamp of `d`.
+
+## Task 5
+
+`spec := dieunstructured.JigAsMut[*diecorev1.PodSpecDieMut](m.Node().Field("spec").Field("template").Field("spec"))`, then `return spec.Containers().At("app").Image().Set(image)`.
+
+## Task 6
+
+Return nil when `AppImage(d)`, of task 4, is the image already. Otherwise make the canary with `Widget(d.GetNamespace(), d.GetName()+"-canary", 1)`, of task 1, and finish with `WithAppImage`, of task 5.
+
+## Task 6
+
+Copy the ports between: `ports := d.Node().Field("spec").Field("ports")`, then `for i := range ports.Len()`, read `ports.Index(i).Field("name").Get().(string)` and `….Field("port").Get().(int64)`, and add each with `WithPort`, of task 3.

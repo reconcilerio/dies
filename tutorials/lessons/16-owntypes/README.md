@@ -6,9 +6,9 @@
 - the markers that make a die an object's, a list a list map, and status a subresource
 - the tests diegen generates
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. [`exercise.go`](exercise.go) has the types of a recipe, without markers. `tutor test` generates your dies, then tests them. Their files are only yours: git ignores them.
 
-### diegen
+## diegen
 
 Every die so far was generated, from Kubernetes' Go types, by `diegen`. It generates dies for your types too, such as a custom resource's: you mark the types, and it writes their dies beside them.
 
@@ -24,7 +24,7 @@ go get -tool reconciler.io/dies/v2/diegen
 
 In this lesson, `tutor test` runs it for you: `go tool diegen ./lessons/16-owntypes`.
 
-### Markers
+## Markers
 
 Markers are comments that start with `+`, just above a type or a field, as controller-gen reads them:
 
@@ -60,7 +60,13 @@ A struct field whose type has no die is a plain value, so mark every type you wa
 
 The markers are the same as Kubernetes' and kubebuilder's, so the types of a custom resource need few new ones: a list a CRD merges by key is already marked so.
 
-### What diegen writes
+**Task 1.** Mark `Recipe` for an object's die, of `kitchen.example.dev/v1` and kind `Recipe`, and each of the other types for a die. Until then, the tests can't compile: they use `RecipeBlank`, which doesn't exist yet.
+
+**Task 2.** Make the ingredients a list map, keyed by name.
+
+**Task 3.** Give `Recipe` a status subresource.
+
+## What diegen writes
 
 For each package, diegen writes:
 
@@ -69,16 +75,15 @@ For each package, diegen writes:
 
 Don't edit them: generate them again when the types change.
 
-## Your task
+Your dies are used as any others: `RecipeBlank` stamps, and `m.Spec().Ingredients()` is a list map.
 
-[`exercise.go`](exercise.go) has the types of a recipe, without markers.
+**Task 4.** Write `Pancakes`, which returns a recipe for pancakes, for 4: 200g of flour and 2 eggs, in that order.
 
-1. Mark `Recipe` for an object's die, of `kitchen.example.dev/v1` and kind `Recipe`, and each of the other types for a die. Until then, the tests can't compile: they use `RecipeBlank`, which doesn't exist yet.
-2. Make the ingredients a list map, keyed by name.
-3. Give `Recipe` a status subresource.
-4. Write `Pancakes`, which returns a recipe for pancakes, for 4: 200g of flour and 2 eggs, in that order.
+## Put it together
 
-`tutor test` generates your dies, then tests them. Their files are only yours: git ignores them.
+A kitchen app publishes a recipe with its first rating. The recipe is the app's to apply, but the rating is status, which a write of the recipe ignores: it goes to `/status`, as a patch of its own. Each of your markers shows in the two: the apply has the recipe's `apiVersion` and `kind`, its ingredients merge by name, and the status is apart.
+
+**Task 5.** `Publish` returns the requests that publish your pancakes with a rating: an apply of the recipe's main resource, and a merge patch of its status. Build it from your `Pancakes`.
 
 ## Check it
 

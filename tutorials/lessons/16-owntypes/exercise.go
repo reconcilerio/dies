@@ -53,3 +53,10 @@ func Pancakes() (*RecipeDie, error) {
 	// TODO(4): stamp the blank, once its dies are generated.
 	return nil, nil
 }
+
+// Publish returns the requests that publish Pancakes with a rating: an
+// apply of the recipe's main resource, and a merge patch of its status.
+func Publish(rating int32) (recipe, status []byte, err error) {
+	// TODO(5): rate your pancakes, and release each request with a scope.
+	return nil, nil, nil
+}

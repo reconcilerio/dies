@@ -117,4 +117,38 @@ func TestApply(t *testing.T) {
 		check.Todo(t, 4, d != nil)
 		check.Equal(t, "The Deployment ForceScale returns should have 3 replicas.", d.Spec().Replicas().Get(), int32(3))
 	})
+
+	t.Run("task 5: deploying", func(t *testing.T) {
+		image := func(d *dieappsv1.DeploymentDie) string {
+			return d.Spec().Template().Spec().Containers().At("app").Image().Get()
+		}
+		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.Deploy(ctx, deployments(), "default", "web", "app:2", 3, false)
+		})
+		check.NoError(t, "Deploy of a new Deployment should succeed.", err)
+		check.Todo(t, 5, d != nil)
+		check.Equal(t, "The new Deployment should run app:2.", image(d), "app:2",
+			"apply Desired, of task 1, with Apply, of task 2.")
+		check.Equal(t, "The new Deployment should have 3 replicas.", d.Spec().Replicas().Get(), int32(3),
+			"then Scale, of task 3, as ScaleManager, and return what it returns.")
+
+		d, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.Deploy(ctx, applied(t, true), "default", "web", "app:2", 3, false)
+		})
+		check.NoError(t, "Deploy, without force, of a Deployment whose replicas the autoscaler owns should succeed.", err,
+			"a conflict over the replicas, apierrors.IsConflict(err), isn't Deploy's error: return the Deployment Apply returned.")
+		if d != nil {
+			check.Equal(t, "It should run app:2.", image(d), "app:2")
+			check.Equal(t, "It should keep the autoscaler's 2 replicas.", d.Spec().Replicas().Get(), int32(2))
+		}
+
+		d, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.Deploy(ctx, applied(t, true), "default", "web", "app:2", 3, true)
+		})
+		check.NoError(t, "Deploy, with force, of a Deployment whose replicas the autoscaler owns should succeed.", err)
+		if d != nil {
+			check.Equal(t, "It should have 3 replicas, forced.", d.Spec().Replicas().Get(), int32(3),
+				"with force, scale with ForceScale, of task 4.")
+		}
+	})
 }

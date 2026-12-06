@@ -72,4 +72,20 @@ func TestOwnTypes(t *testing.T) {
 			{Name: "egg", Amount: "2"},
 		}, "with the ingredients a list map, m.Spec().Ingredients().At(\"flour\").Amount().Set(\"200g\") adds the flour.")
 	})
+
+	t.Run("task 5: publishing", func(t *testing.T) {
+		recipe, status, err := check.Call3(t, func() ([]byte, []byte, error) { return recipes.Publish(5) })
+		check.NoError(t, "Publish should succeed.", err)
+		check.Todo(t, 5, recipe != nil || status != nil)
+		var got, want any
+		check.NoError(t, "The recipe's apply should be JSON.", json.Unmarshal(recipe, &got))
+		_ = json.Unmarshal([]byte(`{"apiVersion":"kitchen.example.dev/v1","kind":"Recipe","metadata":{"name":"pancakes"},"spec":{"servings":4,"ingredients":[{"name":"flour","amount":"200g"},{"name":"egg","amount":"2"}]}}`), &want)
+		check.DeepEqual(t, "The recipe's apply should be of Pancakes, without its status.", got, want,
+			"stamp what Pancakes, of task 4, returns with the rating, then die.ReleaseApplyPatch(d, die.MainResource()).")
+		got = nil
+		check.NoError(t, "The status's patch should be JSON.", json.Unmarshal(status, &got))
+		_ = json.Unmarshal([]byte(`{"status":{"rating":5}}`), &want)
+		check.DeepEqual(t, "The status's patch should be of only the rating.", got, want,
+			"die.ReleaseMergePatch(d, die.Subresource(\"status\")) keeps only the status's intent.")
+	})
 }

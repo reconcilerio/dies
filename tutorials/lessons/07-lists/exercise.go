@@ -58,3 +58,12 @@ func WithRules(role *dierbacv1.RoleDie, read, write *dierbacv1.PolicyRuleDie) (*
 	// TODO(6): set the rules to read, then write.
 	return nil, nil
 }
+
+// Revoke returns a copy of a Role without access to a resource: rules that
+// grant only it are removed, and others no longer list it.
+func Revoke(role *dierbacv1.RoleDie, resource string) (*dierbacv1.RoleDie, error) {
+	// TODO(7): from the last rule to the first, remove each rule that grants
+	// only the resource, with your function above, and take the resource out
+	// of the others that grant it.
+	return nil, nil
+}

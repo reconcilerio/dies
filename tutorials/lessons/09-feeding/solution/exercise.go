@@ -59,5 +59,5 @@ func Rescale(data []byte, replicas int32) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return die.ReleaseJSON(d)
+	return ToJSON(d)
 }

@@ -56,3 +56,19 @@ func ReplicasOr(d *dieappsv1.DeploymentDie, def int32) int32 {
 func HasPodSecurityContext(d *dieappsv1.DeploymentDie) bool {
 	return die.Has(d.Spec().Template().Spec().SecurityContext())
 }
+
+// Suspend returns a copy of a Deployment that's suspended, paused and scaled
+// to 0, and the replicas it ran before: the server's default, 1, when they
+// weren't set.
+func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32, error) {
+	ran := ReplicasOr(d, 1)
+	paused, err := Paused(d)
+	if err != nil {
+		return nil, 0, err
+	}
+	suspended, err := ScaledToZero(paused)
+	if err != nil {
+		return nil, 0, err
+	}
+	return suspended, ran, nil
+}

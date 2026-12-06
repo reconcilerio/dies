@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/v2/die"
@@ -80,4 +81,29 @@ func scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 		return nil, err
 	}
 	return deployments.Apply(ctx, ac, opts...)
+}
+
+// ScaleManager is the field manager Deploy applies the replicas as.
+const ScaleManager = "tutorial-scale"
+
+// Deploy applies a Deployment running an image as Manager, then its
+// replicas as ScaleManager, forcing them if it's told to, and returns it as
+// the server has it. Without force, it leaves replicas another manager owns.
+func Deploy(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, image string, replicas int32, force bool) (*dieappsv1.DeploymentDie, error) {
+	desired, err := Desired(namespace, name, image)
+	if err != nil {
+		return nil, err
+	}
+	applied, err := Apply(ctx, deployments, desired)
+	if err != nil {
+		return nil, err
+	}
+	if force {
+		return ForceScale(ctx, deployments, namespace, name, ScaleManager, replicas)
+	}
+	scaled, err := Scale(ctx, deployments, namespace, name, ScaleManager, replicas)
+	if apierrors.IsConflict(err) {
+		return applied, nil
+	}
+	return scaled, err
 }

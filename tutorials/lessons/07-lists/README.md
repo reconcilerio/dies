@@ -6,9 +6,9 @@
 - setting, appending to and removing from them
 - writing to an element by its index
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Lists the server replaces whole
+## Lists the server replaces whole
 
 Not every list has keys. A container's `args` are a list of strings, in order, and a role's `rules` are a list of rules that nothing tells apart. The server treats such a list as one value, an **atomic** list: a change to any element sends the whole list.
 
@@ -21,7 +21,7 @@ A die's atomic list is a `fields.List`. Its elements are found by index:
 |                          | `AppendValue(values...)`, `Append(dies...)`      |
 |                          | `Remove(i)`, `Clear()`, `Empty()`                |
 
-### Values and dies
+## Values and dies
 
 An element whose type has a die, such as a `PolicyRule`, is read as a die: `role.Rules().At(0)` is a `*PolicyRuleDie`. An element without one, such as a string, is read through a handle: `args.At(0).Get()`.
 
@@ -37,11 +37,11 @@ err := errors.Join(
 )
 ```
 
-### Indexes
+**Task 1.** `WithArgs` returns a copy of a Deployment whose app container runs with args, in place of any it had.
 
-`At(i)` and `Remove(i)` take an index, as a slice does. Reading an index past the end reads zero values. Writing one panics, as indexing a slice past its end does: that's a mistake in the code, not in the data. `Remove(i)` moves the elements after `i` down one.
+**Task 2.** `Verbose` returns a copy whose app container's args end with `--verbose`.
 
-### Ranging
+## Ranging
 
 `All()` is an iterator of each index and its element, as ranging over a slice gives:
 
@@ -51,16 +51,23 @@ for i, rule := range role.Rules().All() {
 }
 ```
 
-## Your task
+**Task 3.** `Resources` returns the resources of each of a Role's rules, in order.
 
-Fill in the functions in [`exercise.go`](exercise.go).
+## Indexes
 
-1. `WithArgs` returns a copy of a Deployment whose app container runs with args, in place of any it had.
-2. `Verbose` returns a copy whose app container's args end with `--verbose`.
-3. `Resources` returns the resources of each of a Role's rules, in order.
-4. `GrantWatch` returns a copy of a Role whose rule at an index may also `watch`.
-5. `WithoutRule` returns a copy of a Role without its rule at an index.
-6. `WithRules` returns a copy of a Role with two rules, from dies, in place of any it had.
+`At(i)` and `Remove(i)` take an index, as a slice does. Reading an index past the end reads zero values. Writing one panics, as indexing a slice past its end does: that's a mistake in the code, not in the data. `Remove(i)` moves the elements after `i` down one.
+
+**Task 4.** `GrantWatch` returns a copy of a Role whose rule at an index may also `watch`.
+
+**Task 5.** `WithoutRule` returns a copy of a Role without its rule at an index.
+
+**Task 6.** `WithRules` returns a copy of a Role with two rules, from dies, in place of any it had: `Set` takes dies, as above.
+
+## Put it together
+
+Revoking a Role's access to a resource takes it out of every rule. A rule that grants only that resource goes, and one that grants others too keeps them. Removing a rule moves the rules after it down, so going from the last rule to the first keeps the indexes of those still to come.
+
+**Task 7.** `Revoke` returns a copy of a Role without access to a resource. Build it from your functions of the tasks above, and the writes of this lesson.
 
 ## Check it
 

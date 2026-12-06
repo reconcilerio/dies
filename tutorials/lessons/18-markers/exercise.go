@@ -17,6 +17,8 @@ limitations under the License.
 package bookings
 
 import (
+	"context"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -49,4 +51,11 @@ type BookingSpec struct {
 	// Requests are each of the guests' requests, such as vegan, each once.
 	// TODO(4): make it a set.
 	Requests []string `json:"requests,omitempty"`
+}
+
+// Book returns a die of a booking, or an error of every problem of it, as
+// the server would find them.
+func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
+	// TODO(6): feed the booking to a die, and validate it, CEL rules too.
+	return nil, nil
 }

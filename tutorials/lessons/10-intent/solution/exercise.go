@@ -18,6 +18,7 @@ package intent
 
 import (
 	"errors"
+	"fmt"
 
 	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -53,4 +54,35 @@ func Retry(update *dieappsv1.DeploymentDie, latest *appsv1.Deployment) (*dieapps
 	return update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		return die.Rebase(m, latest)
 	})
+}
+
+// ErrConflict is Send's error when the Deployment changed on the server
+// since the update was read.
+var ErrConflict = errors.New("conflict")
+
+// Send sends an update to the server. When it conflicts, it returns
+// ErrConflict, and the server's latest Deployment.
+type Send func(update *dieappsv1.DeploymentDie) (latest *appsv1.Deployment, err error)
+
+// Scale scales a Deployment from the server, sending the update at most 3
+// times, retrying it on the latest Deployment after each conflict, and
+// returns it settled.
+func Scale(server *appsv1.Deployment, replicas int32, send Send) (*dieappsv1.DeploymentDie, error) {
+	update, err := Update(server, replicas)
+	if err != nil {
+		return nil, err
+	}
+	for range 3 {
+		latest, err := send(update)
+		if err == nil {
+			return Settled(update), nil
+		}
+		if !errors.Is(err, ErrConflict) {
+			return nil, err
+		}
+		if update, err = Retry(update, latest); err != nil {
+			return nil, err
+		}
+	}
+	return nil, fmt.Errorf("gave up after 3 conflicts: %s: %w", Describe(update), ErrConflict)
 }

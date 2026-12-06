@@ -6,9 +6,9 @@
 - releasing a die: to a Go value or JSON
 - why a die keeps fields its Go type doesn't have
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Feeding
+## Feeding
 
 Dies exchange values with the code around them: a Go value from a library, JSON from a server, YAML from a file. Putting a value into a die is **feeding** it, and taking one out is **releasing** it.
 
@@ -24,7 +24,11 @@ They're functions, rather than methods of each die, so that Go compiles them onc
 
 For test fixtures, `die.FeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/web.yaml")` reads a file into a new immutable die, with no stamp to write, and `die.MustFeedYAMLFile` panics on an error, for fixtures in package variables.
 
-### Releasing
+**Task 1.** `FromYAML` returns a die of a Deployment's YAML.
+
+**Task 2.** `FromFile` returns a die of a Deployment in a YAML file.
+
+## Releasing
 
 Every die releases, mutable or immutable:
 
@@ -36,21 +40,21 @@ Every die releases, mutable or immutable:
 
 A release is a copy: changing the Go value you get back doesn't change the die.
 
-### Fields a Go type doesn't have
+**Task 3.** `Value` returns a die's Deployment, as a Go value.
+
+**Task 4.** `ToJSON` returns a Deployment's JSON.
+
+## Fields a Go type doesn't have
 
 Kubernetes adds fields to its types with each release. A program built against an older `k8s.io/api` reads an object from a newer server, changes one field, and writes it back. Through a Go struct, the new fields are dropped on the way in, and lost on the way out.
 
 A die keeps them. When it decodes JSON or YAML, it keeps the fields its Go type doesn't have, and encodes them again: what comes out of `die.ReleaseJSON` is what went into `die.FeedJSON`, plus your changes. `DieRelease` returns a Go value, so it can't keep them.
 
-## Your task
+## Put it together
 
-Fill in the functions in [`exercise.go`](exercise.go).
+An autoscaler reads a Deployment's JSON from a newer server than it was built for, sets its replicas, and sends the JSON back. It mustn't drop the fields its version of Kubernetes doesn't know, or it would erase what others set.
 
-1. `FromYAML` returns a die of a Deployment's YAML.
-2. `FromFile` returns a die of a Deployment in a YAML file.
-3. `Value` returns a die's Deployment, as a Go value.
-4. `ToJSON` returns a Deployment's JSON.
-5. `Rescale` reads a Deployment's JSON, sets its replicas, and returns its JSON, keeping every field, even those this version of Kubernetes doesn't know.
+**Task 5.** `Rescale` reads a Deployment's JSON, sets its replicas, and returns its JSON, keeping every field, even those this version of Kubernetes doesn't know. Feed and write in one stamp, and release it with your `ToJSON`.
 
 ## Check it
 

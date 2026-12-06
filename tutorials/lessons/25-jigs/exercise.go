@@ -62,3 +62,11 @@ func Inject(d die.MutableDie) (bool, error) {
 	// TODO(4): hold the die in the jig, and inject the sidecar if it's held.
 	return false, nil
 }
+
+// InjectAll injects a sidecar into each die the jig holds whose pods aren't
+// annotated injected already, and returns the names of those it injected.
+func InjectAll(objects []die.MutableDie) ([]string, error) {
+	// TODO(6): hold each die in the jig, skip those it doesn't hold or that
+	// are injected already, and inject the rest, with your function above.
+	return nil, nil
+}

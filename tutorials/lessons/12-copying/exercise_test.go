@@ -18,6 +18,7 @@ package copying_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -94,5 +95,24 @@ func TestCopying(t *testing.T) {
 			"die.StampValue(m, func(d *appsv1.Deployment) { … }) passes a copy of the die's value to Go code: call AddFinalizer there.")
 		check.Equal(t, "Its intent should be only the finalizers.", die.Intent(d), `set .metadata.finalizers = ["example.com/cleanup"]`,
 			"StampValue records what the function changed as intent, so stamp the current Deployment, not a blank.")
+	})
+
+	t.Run("task 5: a controller's update", func(t *testing.T) {
+		b, err := check.Call2(t, func() ([]byte, error) { return copying.Update(current, desired, "example.com/cleanup") })
+		check.NoError(t, "Update should succeed.", err)
+		check.Todo(t, 5, b != nil)
+		var got, want any
+		check.NoError(t, "Update should return JSON.", json.Unmarshal(b, &got))
+		_ = json.Unmarshal([]byte(`{"metadata":{"finalizers":["example.com/cleanup"],"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":0,"replicas":3}}`), &want)
+		check.DeepEqual(t, "The patch should send what differs, and the finalizer.", got, want,
+			"SyncLabels, of task 1, then SyncSpec, of task 2, of what it returns, then WithFinalizer, of task 4: each carries on from the one before.")
+
+		settled := die.Tare(desired.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.Metadata().Finalizers().SetValue("example.com/cleanup"))
+		}))
+		b, err = check.Call2(t, func() ([]byte, error) { return copying.Update(settled, desired, "example.com/cleanup") })
+		check.NoError(t, "Update of a Deployment as it should be should succeed.", err)
+		check.True(t, "Update of a Deployment as it should be should return nil.", b == nil,
+			fmt.Sprintf("its merge patch is {}: return nil instead. It returned %s.", b))
 	})
 }

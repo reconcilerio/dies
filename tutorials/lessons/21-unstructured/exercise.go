@@ -54,3 +54,12 @@ func WithAppImage(d *dieunstructured.Object, image string) (*dieunstructured.Obj
 	// TODO(5): write through a mutable typed die of the template's spec.
 	return nil, nil
 }
+
+// Canary returns a new widget beside a widget, named <name>-canary, with 1
+// replica, the widget's ports, and its app container running an image, or
+// nil when the widget's app runs the image already.
+func Canary(d *dieunstructured.Object, image string) (*dieunstructured.Object, error) {
+	// TODO(6): make a new widget, copy each port, and set the app's image,
+	// with your functions above.
+	return nil, nil
+}

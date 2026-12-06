@@ -117,4 +117,29 @@ func TestJigs(t *testing.T) {
 			"jigs.BindPath(workload.WorkloadBlank.Template(), \".spec.template\") binds by path, for an unstructured die of any kind.")
 		check.Equal(t, "Its sidecar should run proxy:1.", containers.Item("name", "sidecar").Field("image").Get(), any("proxy:1"))
 	})
+
+	t.Run("task 6: injecting a namespace", func(t *testing.T) {
+		web := die.Tare(deployment(t)).DieMutable()
+		nightly := die.Tare(cronJob(t).DieStamp(func(m *diebatchv1.CronJobDieMut) {
+			dietesting.NoError(t, m.Spec().JobTemplate().Spec().Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true"))
+		})).DieMutable()
+		widget := dieunstructured.BlankFor("example.dev/v1", "Widget").DieMutable()
+		dietesting.NoError(t, die.FeedJSON(widget, []byte(`{
+			"apiVersion": "example.dev/v1", "kind": "Widget", "metadata": {"name": "gadget"},
+			"spec": {"template": {"spec": {"containers": [{"name": "app", "image": "app:1"}]}}}
+		}`)))
+		settings := diecorev1.ConfigMapBlank.DieMutable()
+		names, err := check.Call2(t, func() ([]string, error) {
+			return workloads.InjectAll([]die.MutableDie{web, nightly, settings, widget})
+		})
+		check.NoError(t, "InjectAll should succeed.", err)
+		check.Todo(t, 6, names != nil)
+		check.DeepEqual(t, "InjectAll should inject web and gadget.", names, []string{"web", "gadget"},
+			"hold each die with Jig.HoldMut: skip those it doesn't hold, such as a ConfigMap, and those whose pods are annotated sidecar.example.dev/injected: \"true\" already.",
+			"a Workload's Metadata() is the held object's: its Name() is the name to report.")
+		check.True(t, "web should have a sidecar.", web.Spec().Template().Spec().Containers().Has("sidecar"),
+			"InjectSidecar, of task 3, injects the workload HoldMut returns, and its writes go to the die it holds.")
+		check.Equal(t, "nightly, injected already, should be left as it is.", die.Intent(nightly), "",
+			"read the annotation through the workload, w.Template().Metadata().Annotations(), before injecting.")
+	})
 }

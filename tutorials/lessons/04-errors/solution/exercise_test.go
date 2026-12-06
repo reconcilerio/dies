@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -84,5 +85,41 @@ func TestErrors(t *testing.T) {
 		got = check.Call(t, func() bool { return errs.IsImmutable(dup) })
 		check.Equal(t, "IsImmutable of another die error, a duplicate key, should report false.", got, false,
 			"errors.Is(err, die.ErrImmutable) asks about that one error, where errors.As asks about any die error.")
+	})
+
+	t.Run("task 5: importing what can be loaded", func(t *testing.T) {
+		named := func(name string, containers ...string) *appsv1.Deployment {
+			d := &appsv1.Deployment{}
+			d.Name = name
+			for _, c := range containers {
+				d.Spec.Template.Spec.Containers = append(d.Spec.Template.Spec.Containers, corev1.Container{Name: c})
+			}
+			return d
+		}
+		imported, err := check.Call2(t, func() ([]*dieappsv1.DeploymentDie, error) {
+			return errs.Import("staging", []*appsv1.Deployment{named("web", "app"), named("broken", "app", "app"), named("worker", "app")})
+		})
+		check.Todo(t, 5, imported != nil || err != nil)
+		names := []string{}
+		for _, d := range imported {
+			names = append(names, d.Metadata().Name().Get())
+			check.Equal(t, fmt.Sprintf("%s should be imported into the namespace \"staging\".", d.Metadata().Name().Get()), d.Metadata().Namespace().Get(), "staging",
+				"after Load, of task 2, stamp what it returns with the namespace.")
+		}
+		check.DeepEqual(t, "Import should return the Deployments it could load, in order.", names, []string{"web", "worker"},
+			"skip a Deployment Load can't load, and go on with the next.")
+		if !check.True(t, "Import should return an error of the Deployment it couldn't load.", err != nil,
+			"collect each error, and return errors.Join of them.") {
+			return
+		}
+		check.True(t, "Import's error should name the Deployment it couldn't load.", strings.HasPrefix(err.Error(), "broken: "),
+			"fmt.Errorf(\"%s: %w\", deployment.Name, err) wraps an error with the name.")
+		check.True(t, "IsDieError of Import's error should report true.", errs.IsDieError(err),
+			"wrap each error with %w, not %v, so errors.As still finds the die's error.")
+		_, err = check.Call2(t, func() ([]*dieappsv1.DeploymentDie, error) {
+			return errs.Import("staging", []*appsv1.Deployment{named("web", "app")})
+		})
+		check.NoError(t, "Import of Deployments it can all load should succeed.", err,
+			"errors.Join of no errors is nil.")
 	})
 }

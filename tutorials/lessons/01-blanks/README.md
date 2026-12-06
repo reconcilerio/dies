@@ -7,9 +7,9 @@
 - reading fields through their handles, and telling an unset field from one set to zero
 - every die and field knows where it is
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### A die wraps a Kubernetes object
+## A die wraps a Kubernetes object
 
 A die holds a Kubernetes value, such as an `appsv1.Deployment`, and gives you an accessor for each of its fields. The dies for Kubernetes' own types are in `reconciler.io/dies/apis/v2`, one package for each API group and version. The packages mirror `k8s.io/api`, so the dies for `k8s.io/api/apps/v1` are in `reconciler.io/dies/apis/v2/apps/v1`:
 
@@ -19,7 +19,7 @@ import dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 
 Each type has two dies: an immutable one, such as `*dieappsv1.DeploymentDie`, and a mutable one, `*dieappsv1.DeploymentDieMut`. This lesson only reads, so it only needs the immutable kind. The next lesson writes.
 
-### Blanks
+## Blanks
 
 Every die starts from a **blank**: an empty, immutable die of its type. An object's blank already has its type metadata, its `apiVersion` and `kind`, as a Kubernetes object needs them:
 
@@ -29,7 +29,9 @@ d := dieappsv1.DeploymentBlank // a *DeploymentDie: an empty Deployment
 
 A blank can't be changed, so it's safe to share. Every die you make starts from one.
 
-### Reading fields
+**Task 1.** `BlankKind` returns the kind the Deployment blank has.
+
+## Reading fields
 
 Each field has an accessor of the same name. A field that holds a struct, such as a Deployment's `spec`, returns that struct's die, so you can follow the accessors down, as you'd follow a YAML path:
 
@@ -54,7 +56,11 @@ d.Spec().Template().Spec().Containers().At("app").Image().Get()
 
 Lesson 6 has the rest of what lists do. For now, it's enough that **reads never fail**: reading something that isn't there, such as a container the pod doesn't have, reads its zero value.
 
-### Every die knows where it is
+**Task 2.** `AppImage` returns the image of the container named `app`. The Deployment has a sidecar too, listed first.
+
+**Task 3.** `Replicas` returns the replicas and whether they're set. A Deployment with `replicas: 0` has them set, to 0. One without replicas doesn't have them set.
+
+## Every die knows where it is
 
 Each die and handle knows its location within the object it's part of, as a path such as `.spec.template.spec`. `DiePath()` returns it:
 
@@ -64,22 +70,25 @@ d.Spec().Template().DiePath().String() // ".spec.template"
 
 Locations come up again later: they choose what a patch sends, and where a validation error is.
 
-## Your task
+**Task 4.** `ReplicasPath` returns where a Deployment's replicas are, such as `.metadata.name` for its name.
 
-Fill in the functions in [`exercise.go`](exercise.go). Each `TODO(n)` matches a task below.
+## Put it together
 
-1. `BlankKind` returns the kind the Deployment blank has.
-2. `AppImage` returns the image of the container named `app`. The Deployment has a sidecar too, listed first.
-3. `Replicas` returns the replicas and whether they're set. A Deployment with `replicas: 0` has them set, to 0. One without replicas doesn't have them set.
-4. `ReplicasPath` returns where a Deployment's replicas are, such as `.metadata.name` for its name.
+A dashboard shows a line for each Deployment: what its app runs, and how many pods. A Deployment without replicas runs the server's default, 1, and the line says so, and where the field it's missing is, so that someone can set it:
+
+| The Deployment                 | Its line                                      |
+| ------------------------------ | --------------------------------------------- |
+| app `web:1.4`, `replicas: 3`   | `web:1.4 runs 3`                              |
+| app `web:1.4`, `replicas: 0`   | `web:1.4 runs 0`                              |
+| app `web:1.4`, no replicas     | `web:1.4 runs 1, as .spec.replicas isn't set` |
+
+**Task 5.** `Summary` returns a Deployment's line. Build it from your functions of the tasks above.
 
 ## Check it
 
 ```sh
 tutor test
 ```
-
-Stuck? `tutor hint` reveals a hint at a time, and `tutor solution` shows a finished version.
 
 ## Going further
 

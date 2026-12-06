@@ -119,4 +119,25 @@ func TestMarkers(t *testing.T) {
 		check.NoError(t, "Validating with CEL should succeed.", err)
 		check.Equal(t, "An indoor booking of 8 should be valid.", len(errs), 0, fmt.Sprint(errs))
 	})
+
+	t.Run("task 6: a booking form", func(t *testing.T) {
+		d, err := check.Call2(t, func() (*bookings.BookingDie, error) {
+			return bookings.Book(ctx, &bookings.Booking{Spec: bookings.BookingSpec{Guests: 4, Table: "patio-1", Seating: "outdoor"}})
+		})
+		check.NoError(t, "Book of a valid booking should succeed.", err)
+		check.Todo(t, 6, d != nil)
+		check.Equal(t, "The booking Book returns should be at patio-1.", d.Spec().Table().Get(), "patio-1",
+			"feed the booking to a die: BookingBlank.DieStampE(…), with m.DieFeed(booking).")
+
+		_, err = check.Call2(t, func() (*bookings.BookingDie, error) {
+			return bookings.Book(ctx, &bookings.Booking{Spec: bookings.BookingSpec{Guests: 8, Table: "Patio 1", Seating: "outdoor", Requests: []string{"vegan", "vegan"}}})
+		})
+		if check.True(t, "Book of an invalid booking should return an error.", err != nil,
+			"cel.ValidateCreate(ctx, d) returns its problems, as a field.ErrorList: return its ToAggregate() when there are any.") {
+			for _, want := range []string{"spec.table", "spec.requests[1]", "at most 6"} {
+				check.True(t, "Book's error should report every problem: "+want+".", strings.Contains(err.Error(), want),
+					"validate with cel.ValidateCreate, which has the CEL rules' errors too, and return them all, aggregated.")
+			}
+		}
+	})
 }

@@ -1,16 +1,32 @@
-## Hint
+## Task 1
 
-A handle's `Replace` takes another handle of the same type, from any die: `m.Metadata().Labels().Replace(desired.Metadata().Labels())`, in a stamp of `current`.
+A handle's `Replace` takes another handle of the same type, from any die, and changes only what differs. Call it in a stamp of `current`.
 
-## Hint
+## Task 1
 
-A die's replace is a function: `die.Replace(m.Spec(), desired.Spec())`.
+`return m.Metadata().Labels().Replace(desired.Metadata().Labels())`.
 
-## Hint
+## Task 2
 
-Join both replaces in one stamp of `current`, check its error, and return `die.ReleaseMergePatch` of the die it returns.
+A spec is a die, not a handle, so its replace is a function of the `die` package, in a stamp of `current`.
 
-## Hint
+## Task 2
+
+`return die.Replace(m.Spec(), desired.Spec())`.
+
+## Task 3
+
+`Reconcile` is tasks 1 and 2 in one stamp of `current`, then a merge patch, as in lesson 11, of the die it returns.
+
+## Task 3
+
+Join both replaces with `errors.Join`, check the stamp's error, then `return die.ReleaseMergePatch(update)`.
+
+## Task 4
+
+`die.StampValue` runs Go code over a mutable die's value, as a `*appsv1.Deployment`, and records what it changes.
+
+## Task 4
 
 ```go
 return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
@@ -19,3 +35,11 @@ return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 	})
 })
 ```
+
+## Task 5
+
+Chain your functions, each on what the one before returned: `SyncLabels(current, desired)`, then `SyncSpec(update, desired)`, then `WithFinalizer(update, finalizer)`. Then release a merge patch of the result, as `Reconcile` does.
+
+## Task 5
+
+`patch, err := die.ReleaseMergePatch(update)`. When `string(patch) == "{}"`, there's nothing to send: return `nil, nil`.

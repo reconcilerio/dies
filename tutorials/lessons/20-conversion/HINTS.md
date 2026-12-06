@@ -1,19 +1,39 @@
-## Hint
+## Task 1
 
-A binding takes a location of the spoke, then of the hub, from their blanks: `jigs.Bind(gizmov1.GizmoBlank.Spec().Size(), gizmov2.GizmoBlank.Spec().Diameter())`.
+A binding takes a location of the spoke, v1, then of the hub, v2. There's no gizmo to start from, so take both from their blanks.
 
-## Hint
+## Task 1
 
-`To` is `strings.Join(tags, ",")`. `From` is `strings.Split(tags, ",")`, except for `""`, which is `nil`: `strings.Split("", ",")` is `[""]`, one empty tag, which wouldn't round trip.
+`jigs.Bind(gizmov1.GizmoBlank.Spec().Size(), gizmov2.GizmoBlank.Spec().Diameter())`.
 
-## Hint
+## Task 2
 
-`jigs.BindVia(gizmov1.GizmoBlank.Spec().Tags(), gizmov2.GizmoBlank.Spec().Tags(), Tags)`: the spoke's location, the hub's, and the transform from the hub's value to the spoke's.
+`To` turns v2's tags into v1's string, and `From` turns v1's string back into v2's tags. `strings.Join` and `strings.Split` do most of it.
 
-## Hint
+## Task 2
 
-Bind `Status().ObservedGeneration()` and `Status().Conditions()` with `jigs.Bind`, as they're the same in both.
+`strings.Split("", ",")` is `[""]`, one empty tag, which wouldn't round trip: `From` returns `nil` for `""`, and `strings.Split(tags, ",")` otherwise.
 
-## Hint
+## Task 3
 
-`return Conversion.Convert(gizmo, to)`
+The tags' shape changes between the versions, so their binding goes through your transform, of task 2: `jigs.BindVia` takes one after the two locations.
+
+## Task 3
+
+`jigs.BindVia(gizmov1.GizmoBlank.Spec().Tags(), gizmov2.GizmoBlank.Spec().Tags(), Tags)`.
+
+## Task 4
+
+The status's fields are the same in both versions, so they bind as the size does, in task 1: one `jigs.Bind` each.
+
+## Task 4
+
+Bind `Status().ObservedGeneration()` and `Status().Conditions()`, each from `gizmov1.GizmoBlank` to `gizmov2.GizmoBlank`.
+
+## Task 5
+
+`Conversion`, with its bindings, converts JSON for you.
+
+## Task 5
+
+`return Conversion.Convert(gizmo, to)`.

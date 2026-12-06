@@ -104,4 +104,43 @@ func TestLogic(t *testing.T) {
 		check.True(t, "The server should refuse an order of 12 bread as invalid.", apierrors.IsInvalid(err),
 			"the fake validates by your dies, unless told not to.")
 	})
+
+	t.Run("task 5: a waiter's app", func(t *testing.T) {
+		kitchen := func(t *testing.T) *fake.Client {
+			c := orders.Kitchen()
+			if c == nil {
+				check.True(t, "Kitchen should return a server, to serve orders.", false,
+					"this task's tests run against Kitchen, of task 4: do it first.")
+				t.FailNow()
+			}
+			_, err := client.For[*orders.OrderDie](c).Create(ctx, order(t, "bread", 3))
+			dietesting.NoError(t, err)
+			return c
+		}
+		key := client.ObjectKey{Namespace: "default", Name: "table-4"}
+		c := kitchen(t)
+		d, err := check.Call2(t, func() (*orders.OrderDie, error) { return orders.Serve(ctx, c, key, "soup", 2) })
+		check.NoError(t, "Ordering 2 soup should succeed.", err)
+		check.Todo(t, 5, d != nil)
+		check.DeepEqual(t, "The order should have 3 bread and 2 soup.", quantities(d), map[string]int32{"bread": 3, "soup": 2},
+			"get the order, stamp it with the item's quantity, m.Spec().Items().At(item).Quantity().Set(quantity), and patch it with client.Intent, as in lesson 13.")
+
+		d, err = check.Call2(t, func() (*orders.OrderDie, error) { return orders.Serve(ctx, c, key, "bread", 5) })
+		check.NoError(t, "Ordering 5 bread, more than the 3 ordered, should succeed.", err)
+		check.Equal(t, "The order should have 5 bread.", quantities(d)["bread"], int32(5))
+
+		_, err = check.Call2(t, func() (*orders.OrderDie, error) { return orders.Serve(ctx, c, key, "bread", 1) })
+		check.True(t, "Ordering 1 bread, fewer than the 5 ordered, should be refused as invalid.", apierrors.IsInvalid(err),
+			"return the server's error as it is: your DieValidate, of task 3, refuses it.")
+		_, err = check.Call2(t, func() (*orders.OrderDie, error) { return orders.Serve(ctx, c, key, "wine", 11) })
+		check.True(t, "Ordering 11 wine should be refused as invalid.", apierrors.IsInvalid(err),
+			"your DieValidate, of task 2, refuses it.")
+
+		d, err = check.Call2(t, func() (*orders.OrderDie, error) { return orders.Serve(ctx, c, key, "tea", 0) })
+		check.NoError(t, "Ordering tea without a quantity should succeed.", err)
+		if d != nil {
+			check.Equal(t, "The server should default the tea's quantity to 1.", quantities(d)["tea"], int32(1),
+				"your DieDefault, of task 1, runs in the server, as Kitchen, of task 4, has it default orders.")
+		}
+	})
 }

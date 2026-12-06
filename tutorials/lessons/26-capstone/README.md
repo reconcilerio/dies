@@ -6,9 +6,9 @@
 - applying what an object should have, built from a blank, as its controller
 - reporting status from the object you read, with an observer keeping its conditions' times
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. The tests run your functions against the fake client, with the course's Gizmo kind.
 
-### A reconcile
+## A reconcile
 
 A controller **reconciles** an object: it makes the world match what the object asks for, then says how that went in the object's status. A gizmo asks for a ConfigMap of its diameter and tags, so its reconcile is:
 
@@ -19,7 +19,7 @@ A controller **reconciles** an object: it makes the world match what the object 
 
 Each runs again and again, so each should do the same thing, given the same gizmo: it applies what should be, whatever is, rather than changing what it finds.
 
-### What it should have, as its controller
+## What it should have, as its controller
 
 The desired ConfigMap is a blank with only what the controller sets: its identity, its data, and an **owner reference** to the gizmo, so that Kubernetes deletes it with the gizmo. `client.ControllerReferenceOf` makes the reference, from the client's scheme, and checks the gizmo can own it:
 
@@ -35,9 +35,13 @@ cm, err = cm.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
 
 A list map's `Set` writes an element by its key, here the reference's uid.
 
+**Task 1.** `Desired` returns the ConfigMap a gizmo should have: of its namespace and name, with data `diameter` and `tags` (comma separated), and the gizmo as its controller.
+
 A controller applies as its own field manager, and with `client.ForceOwnership`: what it applies is what should be, so it takes the fields from any other manager rather than failing on the conflict. It shouldn't take an object another controller owns, though: before applying, read what's there, and leave it if `client.ControllerOf(existing)` is another's.
 
-### Status from what you read
+**Task 2.** `Apply` applies it as `Manager`, taking its fields from any other manager.
+
+## Status from what you read
 
 Lesson 15 applied status from a blank. A reconciler has the gizmo it read, though, and its status: its conditions, with their times. Decoding discards intent, so the gizmo a client returns has none, and stamping it gives intent of just what you write. Its status apply sends just that:
 
@@ -52,18 +56,17 @@ ac, err := die.ReleaseApplyConfiguration(gizmo, die.Subresource("status"))
 
 A condition's `lastTransitionTime` changes only when its status does, so it can't simply be set each time. An observer, as in lesson 24, set before the conditions are written, sets it when a condition is added or its status changes. Status reads the gizmo's conditions as they were from the gizmo itself, so it needs nothing else.
 
-### Errors are status too
+## Errors are status too
 
 A reconcile that fails says so in its status, as well as returning the error, which a controller retries: the Ready condition, False, with a reason a program can match and a message a person can read.
 
-## Your task
+**Task 3.** `Status` returns the gizmo with its status reporting a reconcile: `observedGeneration`, and `Ready` True with the reason `ConfigMapApplied`, or, for an error, False with the reason `ReconcileFailed` and the error as its message. A condition's `lastTransitionTime` is now when it's added or its status changes.
 
-Fill in the functions in [`exercise.go`](exercise.go). The tests run them against the fake client, with the course's Gizmo kind.
+## Put it together
 
-1. `Desired` returns the ConfigMap a gizmo should have: of its namespace and name, with data `diameter` and `tags` (comma separated), and the gizmo as its controller.
-2. `Apply` applies it as `Manager`, taking its fields from any other manager.
-3. `Status` returns the gizmo with its status reporting a reconcile: `observedGeneration`, and `Ready` True with the reason `ConfigMapApplied`, or, for an error, False with the reason `ReconcileFailed` and the error as its message. A condition's `lastTransitionTime` is now when it's added or its status changes.
-4. `Reconcile` puts them together: get the gizmo (one that doesn't exist needs nothing), do nothing more if it's paused, apply its ConfigMap unless another controller has it, then apply its status, and return any error of the ConfigMap.
+A reconcile is the steps above, in order, each from your functions. A paused gizmo asks for nothing more than to be read. A ConfigMap of another controller is left as it is, and its error is reported, in the gizmo's status, and returned, so the controller retries.
+
+**Task 4.** `Reconcile` puts them together: get the gizmo (one that doesn't exist needs nothing), do nothing more if it's paused, apply its ConfigMap unless another controller has it, then apply its status, and return any error of the ConfigMap.
 
 ## Check it
 

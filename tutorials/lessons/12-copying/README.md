@@ -6,9 +6,9 @@
 - the usual shape of a controller's update: current, desired, and the difference
 - using code written for Go types on a die
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Current and desired
+## Current and desired
 
 A controller compares two objects: the **current** one, as the server has it, and the **desired** one, built from a blank, as it should be. It sends the difference.
 
@@ -25,7 +25,11 @@ update, err := current.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 
 The source may be any die or handle of the same type, mutable or immutable, from any root.
 
-### The copy is the difference
+**Task 1.** `SyncLabels` returns a copy of the current Deployment with the desired one's labels, as only the labels that differ.
+
+**Task 2.** `SyncSpec` returns a copy of the current Deployment with the desired one's spec.
+
+## The copy is the difference
 
 Replace doesn't overwrite the value whole. It records what differs as intent, as if you'd made each change by hand:
 
@@ -37,7 +41,9 @@ So a merge patch of the update (lesson 11) sends only the difference, and nothin
 
 The copy shares nothing with the source, so later writes to one aren't seen in the other.
 
-### Go code over a die
+**Task 3.** `Reconcile` returns a merge patch that makes the current Deployment's labels and spec the desired ones.
+
+## Go code over a die
 
 Some code is written for Go types: a library's `func AddFinalizer(d *appsv1.Deployment, f string)`, for example. `die.StampValue` passes a copy of a mutable die's Go value to such code, and records what it changed as intent, as Replace does:
 
@@ -49,14 +55,13 @@ err := die.StampValue(m, func(d *appsv1.Deployment) {
 
 Use it for code you can't change. Writing through the die's own handles is clearer, and doesn't compare the whole value afterward.
 
-## Your task
+**Task 4.** `WithFinalizer` returns a copy of a Deployment with a finalizer, added by `AddFinalizer`.
 
-Fill in the functions in [`exercise.go`](exercise.go). [`library.go`](library.go) has `AddFinalizer`, code written for an `*appsv1.Deployment`.
+## Put it together
 
-1. `SyncLabels` returns a copy of the current Deployment with the desired one's labels, as only the labels that differ.
-2. `SyncSpec` returns a copy of the current Deployment with the desired one's spec.
-3. `Reconcile` returns a merge patch that makes the current Deployment's labels and spec the desired ones.
-4. `WithFinalizer` returns a copy of a Deployment with a finalizer, added by `AddFinalizer`.
+A controller reconciles a Deployment again and again, and most times nothing has changed. Its update makes the current Deployment's labels and spec the desired ones, and adds its finalizer, so it can clean up when the Deployment is deleted. When the current Deployment is as it should be already, its merge patch is `{}`, and the controller sends nothing at all.
+
+**Task 5.** `Update` returns the merge patch of a controller's update of the current Deployment, with its finalizer, or nil when there's nothing to change. Build it from your functions of the tasks above.
 
 ## Check it
 

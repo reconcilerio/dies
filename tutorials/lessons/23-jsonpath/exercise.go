@@ -46,3 +46,13 @@ func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, er
 	// each.
 	return nil, nil
 }
+
+// Mirror returns a copy of a Deployment whose containers and init containers
+// but app pull their images through its namespace's mirror, as
+// <mirror>/<image>: mirrors are by namespace.
+func Mirror(d *dieappsv1.DeploymentDie, mirrors map[string]string) (*dieappsv1.DeploymentDie, error) {
+	// TODO(5): find the pod spec's namespace with your function above, and
+	// write through the images of every container but app with an
+	// expression.
+	return nil, nil
+}

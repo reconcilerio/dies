@@ -19,6 +19,8 @@ package nesting_test
 import (
 	"testing"
 
+	appsv1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
@@ -85,5 +87,31 @@ func TestNesting(t *testing.T) {
 			"m.HTTPGet().Path().Set(path)")
 		check.Equal(t, "The probe HTTPProbe returns should no longer exec a command.", die.Has(p.Exec()), false,
 			"a probe's handler is a union: setting httpGet clears exec. Stamp the probe you're given, so there's an exec to clear.")
+	})
+
+	t.Run("task 6: securing a Deployment", func(t *testing.T) {
+		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.DieFeed(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
+				Containers: []corev1.Container{{Name: "app", LivenessProbe: &corev1.Probe{ProbeHandler: corev1.ProbeHandler{
+					Exec: &corev1.ExecAction{Command: []string{"check"}},
+				}}}},
+			}}}}))
+		})
+		secured, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return nesting.Secure(d, "web-sa", 1000) })
+		check.NoError(t, "Secure should succeed.", err)
+		check.Todo(t, 6, secured != nil)
+		pod := secured.Spec().Template().Spec()
+		check.Equal(t, "The pods of the Deployment Secure returns should run as \"web-sa\".", pod.ServiceAccountName().Get(), "web-sa",
+			"WithServiceAccount, of task 1, sets it: stamp what it returns for the rest.")
+		check.Equal(t, "The pods of the Deployment Secure returns should run as non-root.", pod.SecurityContext().RunAsNonRoot().Get(), true,
+			"Harden, of task 3, takes a mutable Deployment: call it within a stamp.")
+		check.Equal(t, "The pods of the Deployment Secure returns should run as user 1000.", pod.SecurityContext().RunAsUser().Get(), int64(1000))
+		probe := pod.Containers().At("app").LivenessProbe()
+		check.Equal(t, "The app container's liveness probe should check /healthz over HTTP.", probe.HTTPGet().Path().Get(), "/healthz",
+			"….Containers().At(\"app\").LivenessProbe() is the probe's die: set its HTTPGet().Path(), as HTTPProbe, of task 5, does.")
+		check.Equal(t, "The app container's liveness probe should no longer run a command.", die.Has(probe.Exec()), false,
+			"a probe is a union: writing httpGet clears exec, as it does in task 5.")
+		check.Equal(t, "The Deployment given to Secure should keep its exec probe.", die.Has(d.Spec().Template().Spec().Containers().At("app").LivenessProbe().Exec()), true,
+			"stamps return copies: the Deployment Secure is given stays as it was.")
 	})
 }

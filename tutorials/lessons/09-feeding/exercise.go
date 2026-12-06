@@ -49,6 +49,7 @@ func ToJSON(d *dieappsv1.DeploymentDie) ([]byte, error) {
 // again, keeping every field, even those this version of Kubernetes doesn't
 // know.
 func Rescale(data []byte, replicas int32) ([]byte, error) {
-	// TODO(5): feed the JSON, set the replicas, and release the JSON.
+	// TODO(5): feed the JSON and set the replicas, in one stamp, then
+	// release its JSON with your function above.
 	return nil, nil
 }

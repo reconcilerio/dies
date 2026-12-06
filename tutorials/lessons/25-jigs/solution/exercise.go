@@ -71,3 +71,23 @@ func Inject(d die.MutableDie) (bool, error) {
 	}
 	return true, InjectSidecar(w)
 }
+
+// InjectAll injects a sidecar into each die the jig holds whose pods aren't
+// annotated injected already, and returns the names of those it injected.
+func InjectAll(objects []die.MutableDie) ([]string, error) {
+	injected := []string{}
+	for _, d := range objects {
+		w, ok, err := Jig.HoldMut(d)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || w.Template().Metadata().Annotations().At("sidecar.example.dev/injected") == "true" {
+			continue
+		}
+		if err := InjectSidecar(w); err != nil {
+			return nil, err
+		}
+		injected = append(injected, w.Metadata().Name().Get())
+	}
+	return injected, nil
+}

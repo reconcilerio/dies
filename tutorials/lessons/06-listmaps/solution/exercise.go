@@ -17,6 +17,9 @@ limitations under the License.
 package listmaps
 
 import (
+	"maps"
+	"slices"
+
 	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
@@ -65,4 +68,24 @@ func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) (*dieappsv1.Deploy
 	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().Containers().Set(c)
 	})
+}
+
+// Deploy returns a copy of a Deployment whose containers are a release's:
+// each runs its image, new containers are added in the order of their
+// names, and containers the release doesn't name are removed.
+func Deploy(d *dieappsv1.DeploymentDie, release map[string]string) (*dieappsv1.DeploymentDie, error) {
+	var err error
+	for _, name := range ContainerNames(d) {
+		if _, ok := release[name]; !ok {
+			if d, err = Without(d, name); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(release)) {
+		if d, err = WithImage(d, name, release[name]); err != nil {
+			return nil, err
+		}
+	}
+	return d, nil
 }

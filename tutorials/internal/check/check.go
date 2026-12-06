@@ -161,6 +161,13 @@ func Call2[A, B any](t testing.TB, fn func() (A, B)) (a A, b B) {
 	return fn()
 }
 
+// Call3 is [Call] for a function of three results.
+func Call3[A, B, C any](t testing.TB, fn func() (A, B, C)) (a A, b B, c C) {
+	t.Helper()
+	defer recovered(t)
+	return fn()
+}
+
 // Do is [Call] for a function that returns nothing but an error, or
 // nothing at all.
 func Do(t testing.TB, fn func() error) (err error) {

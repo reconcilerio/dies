@@ -17,6 +17,8 @@ limitations under the License.
 package intent
 
 import (
+	"errors"
+
 	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 )
@@ -46,5 +48,23 @@ func Settled(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 // Deployment, keeping the update's intent.
 func Retry(update *dieappsv1.DeploymentDie, latest *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
 	// TODO(4): rebase the update onto latest.
+	return nil, nil
+}
+
+// ErrConflict is Send's error when the Deployment changed on the server
+// since the update was read.
+var ErrConflict = errors.New("conflict")
+
+// Send sends an update to the server. When it conflicts, it returns
+// ErrConflict, and the server's latest Deployment.
+type Send func(update *dieappsv1.DeploymentDie) (latest *appsv1.Deployment, err error)
+
+// Scale scales a Deployment from the server, sending the update at most 3
+// times, retrying it on the latest Deployment after each conflict, and
+// returns it settled.
+func Scale(server *appsv1.Deployment, replicas int32, send Send) (*dieappsv1.DeploymentDie, error) {
+	// TODO(5): make the update, send it, retry it on a conflict, and settle
+	// it when it succeeds, with your functions above. After 3 conflicts,
+	// return an error that wraps ErrConflict and describes the update.
 	return nil, nil
 }

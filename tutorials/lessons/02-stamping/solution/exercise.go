@@ -45,3 +45,21 @@ func ScaleInPlace(m *dieappsv1.DeploymentDieMut, replicas int32) error {
 func Snapshot(m *dieappsv1.DeploymentDieMut) *dieappsv1.DeploymentDie {
 	return m.DieImmutable()
 }
+
+// Rollout returns a new Deployment with a name, at each step of scaling it
+// from 1 replica up to a number, in order.
+func Rollout(name string, replicas int32) ([]*dieappsv1.DeploymentDie, error) {
+	d, err := Named(name)
+	if err != nil {
+		return nil, err
+	}
+	m := d.DieMutable()
+	var steps []*dieappsv1.DeploymentDie
+	for r := int32(1); r <= replicas; r++ {
+		if err := ScaleInPlace(m, r); err != nil {
+			return nil, err
+		}
+		steps = append(steps, Snapshot(m))
+	}
+	return steps, nil
+}

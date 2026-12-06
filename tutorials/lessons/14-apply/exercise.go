@@ -54,3 +54,15 @@ func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.D
 	// TODO(4): as Scale, forcing ownership.
 	return nil, nil
 }
+
+// ScaleManager is the field manager Deploy applies the replicas as.
+const ScaleManager = "tutorial-scale"
+
+// Deploy applies a Deployment running an image as Manager, then its
+// replicas as ScaleManager, forcing them if it's told to, and returns it as
+// the server has it. Without force, it leaves replicas another manager owns.
+func Deploy(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, image string, replicas int32, force bool) (*dieappsv1.DeploymentDie, error) {
+	// TODO(5): apply the desired Deployment, then scale it, with your
+	// functions above, leaving the replicas on a conflict unless forced.
+	return nil, nil
+}

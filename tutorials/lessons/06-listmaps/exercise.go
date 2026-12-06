@@ -58,3 +58,12 @@ func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) (*dieappsv1.Deploy
 	// TODO(6): set the container, whole.
 	return nil, nil
 }
+
+// Deploy returns a copy of a Deployment whose containers are a release's:
+// each runs its image, new containers are added in the order of their
+// names, and containers the release doesn't name are removed.
+func Deploy(d *dieappsv1.DeploymentDie, release map[string]string) (*dieappsv1.DeploymentDie, error) {
+	// TODO(7): remove the containers the release doesn't name, then set each
+	// image, with your functions above.
+	return nil, nil
+}

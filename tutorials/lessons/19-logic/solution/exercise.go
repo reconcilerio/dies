@@ -20,6 +20,7 @@ import (
 	"context"
 
 	"k8s.io/apimachinery/pkg/util/validation/field"
+	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/fake"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
@@ -51,4 +52,21 @@ func (d *OrderItemDie) DieValidate(ctx context.Context, op die.Operation) (field
 // validating them.
 func Kitchen() *fake.Client {
 	return fake.New(schemes.Default(), fake.WithDefaulting(SchemeGroupVersion.WithKind("Order")))
+}
+
+// Serve sets the quantity of an item of an order, by patching only it, and
+// returns the order as the server has it, or the server's error.
+func Serve(ctx context.Context, c client.Client, key client.ObjectKey, item string, quantity int32) (*OrderDie, error) {
+	orders := client.For[*OrderDie](c)
+	order, err := orders.Get(ctx, key)
+	if err != nil {
+		return nil, err
+	}
+	update, err := order.DieStampE(func(m *OrderDieMut) error {
+		return m.Spec().Items().At(item).Quantity().Set(quantity)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return orders.Patch(ctx, client.KeyOf(update), client.Intent(update))
 }

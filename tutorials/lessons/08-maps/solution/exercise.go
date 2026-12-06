@@ -66,3 +66,19 @@ func NoPodLabels(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
 		return m.Spec().Template().Metadata().Labels().Empty()
 	})
 }
+
+// Promote returns a copy of a Deployment promoted to a tier: labeled with
+// it, without its canary label, and annotated previous-tier with the tier it
+// had, if it had one.
+func Promote(d *dieappsv1.DeploymentDie, tier string) (*dieappsv1.DeploymentDie, error) {
+	var err error
+	if previous, ok := Tier(d); ok {
+		if d, err = Annotated(d, map[string]string{"previous-tier": previous}); err != nil {
+			return nil, err
+		}
+	}
+	if d, err = Labeled(d, "tier", tier); err != nil {
+		return nil, err
+	}
+	return Unlabeled(d, "canary")
+}

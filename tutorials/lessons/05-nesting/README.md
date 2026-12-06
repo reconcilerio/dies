@@ -7,9 +7,9 @@
 - stamping part of a die
 - unions: fields of which only one may be set
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Dies within dies
+## Dies within dies
 
 A field that's a struct with a die of its own returns that die, a **child**, so a chain of accessors reaches any field:
 
@@ -25,14 +25,18 @@ err := m.Spec().Template().Spec().ServiceAccountName().Set("web-sa")
 
 Nothing is copied: a child is a view of its root, and writing to a mutable child changes the root.
 
-### Root and path
+**Task 1.** `WithServiceAccount` returns a copy of a Deployment whose pods run as a service account: `.spec.template.spec.serviceAccountName`.
+
+## Root and path
 
 Every die knows where it is:
 
 - `DieRoot()` returns the root, as a `die.Die`, an interface of any die. A type assertion gets its type back: `spec.DieRoot().(*dieappsv1.DeploymentDie)`.
 - `DiePath()` returns the path from the root, such as `.spec.template.spec`, as in lesson 1. A root's path is `.`.
 
-### Stamping a child
+**Task 2.** `Owner` returns the Deployment a pod spec is within.
+
+## Stamping a child
 
 `DieStamp` and `DieStampE` work on children too:
 
@@ -48,7 +52,11 @@ Every die knows where it is:
 
 - **On an immutable child,** the stamp copies the child into a new root, a die of its own, and returns it. The object it came from doesn't change, and the new die's path is `.`.
 
-### Unions
+**Task 3.** `Harden` sets a mutable Deployment's pod security context to run as non-root, as a user, in one stamp of the security context.
+
+**Task 4.** `PodSpecOf` returns a copy of a Deployment's pod spec, as a die of its own, with its service account set. The Deployment doesn't change.
+
+## Unions
 
 Some structs hold one of several fields, such as a probe, which checks with `exec`, `httpGet`, `tcpSocket` or `grpc`, and only one of them. Such a set of fields is a **union**. Writing to one member of a union clears the others, so a die never holds two:
 
@@ -60,15 +68,13 @@ p, err := probe.DieStampE(func(m *diecorev1.ProbeDieMut) error {
 
 A cleared member is a removal, as `Clear()` makes, so it's sent to the server too.
 
-## Your task
+**Task 5.** `HTTPProbe` returns a copy of a probe that checks an HTTP path, whatever it checked before.
 
-Fill in the functions in [`exercise.go`](exercise.go).
+## Put it together
 
-1. `WithServiceAccount` returns a copy of a Deployment whose pods run as a service account: `.spec.template.spec.serviceAccountName`.
-2. `Owner` returns the Deployment a pod spec is within.
-3. `Harden` sets a mutable Deployment's pod security context to run as non-root, as a user, in one stamp of the security context.
-4. `PodSpecOf` returns a copy of a Deployment's pod spec, as a die of its own, with its service account set. The Deployment doesn't change.
-5. `HTTPProbe` returns a copy of a probe that checks an HTTP path, whatever it checked before.
+A platform team secures each Deployment before it ships: its pods run as their own service account, as a user who isn't root, and its app container's liveness probe checks `/healthz` over HTTP, whatever it checked before, so the platform's health checks see it.
+
+**Task 6.** `Secure` returns a secured copy of a Deployment, with a service account and a user. Build it from your functions of the tasks above: the probe is a union within the Deployment, as it is within a probe of its own.
 
 ## Check it
 

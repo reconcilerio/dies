@@ -6,9 +6,9 @@
 - subresources: sending the status apart from the rest
 - scopes: choosing which changes to send
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Patches from intent
+## Patches from intent
 
 Lesson 10's intent is what a patch sends. The two you'll use most:
 
@@ -22,7 +22,11 @@ body, err := die.ReleaseMergePatch(update)
 
 Both encode the intent, never the whole Go value, so a field you set to its zero value, such as `replicas: 0`, is sent, and one you never touched isn't, even when its Go type would encode it as `null`.
 
-### Subresources
+**Task 1.** `MergePatch` returns a merge patch of the changes.
+
+**Task 2.** `ApplyPatch` returns a server-side apply of the changes.
+
+## Subresources
 
 A Deployment's status is a **subresource**: the server takes changes to it only through its own endpoint, `/status`, and ignores them in a write of the rest. A controller that updates both sends two patches. A **scope** picks the part of the intent to send:
 
@@ -34,7 +38,11 @@ status, err := die.ReleaseApplyPatch(d, die.Subresource("status"))
 spec, err := die.ReleaseApplyPatch(d, die.MainResource())
 ```
 
-### Only and Except
+**Task 3.** `StatusApply` returns a server-side apply of only the status.
+
+**Task 4.** `MainApply` returns a server-side apply of everything but the status.
+
+## Only and Except
 
 `die.Only(locations...)` and `die.Except(locations...)` keep or drop the intent at locations, which are dies and handles of the die being released:
 
@@ -44,15 +52,13 @@ body, err := die.ReleaseMergePatch(d, die.Only(d.Spec().Replicas(), d.Metadata()
 
 A scope is part of the release, not of the die: the die keeps all its intent, so you can release it again with another scope. Scopes passed together each narrow what the one before kept.
 
-## Your task
+**Task 5.** `ScalePatch` returns a merge patch of only the replicas.
 
-Fill in the functions in [`exercise.go`](exercise.go). Each takes an update of a Deployment, as lesson 10's `Update` made, with 3 replicas, its `canary` label removed, and 3 ready replicas in its status.
+## Put it together
 
-1. `MergePatch` returns a merge patch of the changes.
-2. `ApplyPatch` returns a server-side apply of the changes.
-3. `StatusApply` returns a server-side apply of only the status.
-4. `MainApply` returns a server-side apply of everything but the status.
-5. `ScalePatch` returns a merge patch of only the replicas.
+A Deployment has a second subresource, `/scale`, which takes the replicas as a merge patch, `{"spec":{"replicas":3}}`, as a Deployment's own patch has them. An autoscaler's permission is often to that alone, so a controller sends the replicas there, and leaves them out of the rest.
+
+**Task 6.** `Requests` returns the requests that send a Deployment's update: an apply of the main resource without the replicas, an apply of the status to `/status`, and a merge patch of the replicas to `/scale`, in that order. Build it from your functions of the tasks above, and scopes passed together.
 
 ## Check it
 

@@ -6,9 +6,9 @@
 - observing a die, a location, and each element of a list map
 - atomic stamps, which make several writes one change, or none
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
 
-### Rules that keep themselves
+## Rules that keep themselves
 
 Some fields follow from others: a Ready condition from the conditions it depends on, a condition's `lastTransitionTime` from its status. Code that writes the others has to remember to update them, every time. An **observer** does it for you: a function a die calls after each change to what it observes, which may write in response.
 
@@ -21,7 +21,9 @@ err := m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Chan
 
 The observer gets the die, mutable, to write, and a `die.Change` of immutable dies of it, `Before` and `After`, to read.
 
-### Three ways to observe
+**Task 1.** `PauseAtZero` keeps a Deployment paused while its replicas are present and 0. It registers an observer on a mutable die, which the tests then write to, as do the tasks after it.
+
+## Three ways to observe
 
 | Register                                   | Observes                                         |
 | ------------------------------------------ | ------------------------------------------------ |
@@ -41,14 +43,18 @@ err := die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMap
 
 `DieObserveEach`'s change is of one element: for an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is.
 
-### How they run
+**Task 2.** `ReadyWhen` keeps a gizmo's `Ready` condition the aggregate of its `Configured` and `Deployed` conditions: True when both are True, False when either is False, and Unknown otherwise.
+
+**Task 3.** `TrackTransitions` sets a condition's `lastTransitionTime` to now when it's added, or its status changes.
+
+## How they run
 
 - **A change is compared, not just written.** An observer is called only if what it observes is different from what it last saw.
 - **Observers cascade.** An observer's writes notify the other observers: Ready's observer adds a Ready condition, and a lastTransitionTime observer stamps its time.
 - **Observers settle.** An observer isn't called for its own writes while it runs, but it is called again afterward if its location changed, until it stops changing. So an observer writes only when what it would write differs, or it never settles.
 - **Copies keep them.** A die's observers are copied to its stamps and copies.
 
-### Atomic stamps
+## Atomic stamps
 
 Observers see each write as it's made, so writing a condition's status, then its reason, calls them twice, the first time half done. `DieStampAtomic` holds the notifications until its function returns, so its writes are one change. If the function fails, it rolls back everything: its writes, and what the observers wrote in response.
 
@@ -58,14 +64,13 @@ _, err := m.DieStampAtomic(func(m *gizmov2.GizmoDieMut) error {
 })
 ```
 
-## Your task
+**Task 4.** `Try` runs a function's writes, and its observers', as one change, kept only if it succeeds.
 
-Fill in the functions in [`exercise.go`](exercise.go). Each registers observers on a mutable die, which the tests then write to.
+## Put it together
 
-1. `PauseAtZero` keeps a Deployment paused while its replicas are present and 0.
-2. `ReadyWhen` keeps a gizmo's `Ready` condition the aggregate of its `Configured` and `Deployed` conditions: True when both are True, False when either is False, and Unknown otherwise.
-3. `TrackTransitions` sets a condition's `lastTransitionTime` to now when it's added, or its status changes.
-4. `Try` runs a function's writes, and its observers', as one change, kept only if it succeeds.
+A gizmo's controller reconciles it a step at a time, and each step writes some of its conditions. The controller's rules keep the rest: Ready follows the others, and each condition's lastTransitionTime follows its status, Ready's too, as observers cascade. A step that fails leaves the gizmo as it was, so the next reconcile starts from what's true.
+
+**Task 5.** `Reconcile` returns a copy of a gizmo after a step, with Ready and every lastTransitionTime kept by your rules, or nil and the step's error when it fails. Build it from your functions of the tasks above.
 
 ## Check it
 

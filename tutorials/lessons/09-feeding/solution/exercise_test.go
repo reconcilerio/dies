@@ -92,6 +92,6 @@ func TestFeeding(t *testing.T) {
 		check.NoError(t, "Rescale should return JSON.", json.Unmarshal(b, &got))
 		check.Equal(t, "The JSON Rescale returns should have 4 replicas.", got.Spec["replicas"], any(float64(4)))
 		check.Equal(t, "The JSON Rescale returns should keep spec.futureField, which Deployments don't have yet.", got.Spec["futureField"], any("keep me"),
-			"feed the JSON to a die with die.FeedJSON, which keeps fields its type doesn't have, and release it with die.ReleaseJSON: a Go value would drop them.")
+			"feed the JSON to a die with die.FeedJSON, which keeps fields its type doesn't have, and release it with ToJSON, of task 4: Value, of task 3, returns a Go value, which would drop them.")
 	})
 }

@@ -63,3 +63,19 @@ func HTTPProbe(p *diecorev1.ProbeDie, path string) (*diecorev1.ProbeDie, error) 
 		return m.HTTPGet().Path().Set(path)
 	})
 }
+
+// Secure returns a copy of a Deployment whose pods run as a service account,
+// as a user who isn't root, and whose app container's liveness probe checks
+// /healthz over HTTP.
+func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) (*dieappsv1.DeploymentDie, error) {
+	d, err := WithServiceAccount(d, serviceAccount)
+	if err != nil {
+		return nil, err
+	}
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			Harden(m, user),
+			m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz"),
+		)
+	})
+}

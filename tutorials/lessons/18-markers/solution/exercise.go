@@ -17,7 +17,10 @@ limitations under the License.
 package bookings
 
 import (
+	"context"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"reconciler.io/dies/client/v2/validation/cel"
 )
 
 // +die:object:apiVersion=kitchen.example.dev/v1,kind=Booking
@@ -50,4 +53,23 @@ type BookingSpec struct {
 	// Requests are each of the guests' requests, such as vegan, each once.
 	// +listType=set
 	Requests []string `json:"requests,omitempty"`
+}
+
+// Book returns a die of a booking, or an error of every problem of it, as
+// the server would find them.
+func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
+	d, err := BookingBlank.DieStampE(func(m *BookingDieMut) error {
+		return m.DieFeed(booking)
+	})
+	if err != nil {
+		return nil, err
+	}
+	errs, err := cel.ValidateCreate(ctx, d)
+	if err != nil {
+		return nil, err
+	}
+	if err := errs.ToAggregate(); err != nil {
+		return nil, err
+	}
+	return d, nil
 }

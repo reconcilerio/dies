@@ -66,3 +66,28 @@ func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, er
 		return errors.Join(errs...)
 	})
 }
+
+// Mirror returns a copy of a Deployment whose containers and init containers
+// but app pull their images through its namespace's mirror, as
+// <mirror>/<image>: mirrors are by namespace.
+func Mirror(d *dieappsv1.DeploymentDie, mirrors map[string]string) (*dieappsv1.DeploymentDie, error) {
+	namespace, err := Namespace(d.Spec().Template().Spec())
+	if err != nil {
+		return nil, err
+	}
+	mirror, ok := mirrors[namespace]
+	if !ok {
+		return d, nil
+	}
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")
+		if err != nil {
+			return err
+		}
+		var errs []error
+		for _, v := range found {
+			errs = append(errs, v.Set(mirror+"/"+v.Get()))
+		}
+		return errors.Join(errs...)
+	})
+}

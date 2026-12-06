@@ -1,15 +1,39 @@
-## Hint
+## Task 1
 
-`die.Intent(d)`, from `reconciler.io/dies/v2/die`.
+The `die` package has a function that describes a die's intent.
 
-## Hint
+## Task 1
 
-In one stamp of the blank: `errors.Join(m.DieFeed(server), m.Spec().Replicas().Set(replicas))`. The order matters: a feed discards the intent before it.
+`return die.Intent(d)`. Import `reconciler.io/dies/v2/die`.
 
-## Hint
+## Task 2
 
-`die.Tare(d)` returns a new immutable die.
+Feed the server's Deployment, then set the replicas, in one stamp of the blank. The order matters: a feed discards the intent before it.
 
-## Hint
+## Task 2
 
-In a stamp of the update: `return die.Rebase(m, latest)`.
+`return errors.Join(m.DieFeed(server), m.Spec().Replicas().Set(replicas))`.
+
+## Task 3
+
+Folding intent into a die's value is taring it, as a scale is tared: the `die` package has a function of it.
+
+## Task 3
+
+`return die.Tare(d)`. It returns a new immutable die.
+
+## Task 4
+
+Rebasing moves intent onto another value. It writes to a die, so it needs a stamp of the update.
+
+## Task 4
+
+`return update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`.
+
+## Task 5
+
+Make the update with `Update(server, replicas)`, of task 2. Then send it, at most 3 times: `for range 3 { … }`. A send that succeeds ends it, and one that returns `ErrConflict` goes round again with `Retry(update, latest)`, of task 4.
+
+## Task 5
+
+When a send succeeds, `return Settled(update), nil`, of task 3. Another error than a conflict, `!errors.Is(err, ErrConflict)`, returns as it is. After the loop: `return nil, fmt.Errorf("gave up after 3 conflicts: %s: %w", Describe(update), ErrConflict)`.

@@ -18,15 +18,19 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"go/format"
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -97,8 +101,14 @@ func (c *course) verify() error {
 		if err := samePackage(l); err != nil {
 			problem(l, "%v", err)
 		}
-		if _, err := os.Stat(filepath.Join(l.Lesson(), "HINTS.md")); err != nil {
-			problem(l, "it has no HINTS.md")
+		if err := checkHints(l); err != nil {
+			problem(l, "%v", err)
+		}
+		if err := checkFragments(l); err != nil {
+			problem(l, "%v", err)
+		}
+		if err := checkReadmeTasks(l); err != nil {
+			problem(l, "%v", err)
 		}
 		unformatted, err := unformatted(l.Lesson())
 		if err != nil {
@@ -383,4 +393,108 @@ func unformatted(dir string) ([]string, error) {
 func within(rel, dir string) bool {
 	rel = filepath.ToSlash(rel)
 	return rel == dir || strings.HasPrefix(rel, dir+"/")
+}
+
+// checkFragments checks the web view has code to show of each of a
+// lesson's tasks: its TODO, or the declarations lesson.json names.
+func checkFragments(l lesson) error {
+	names, err := learnerFiles(l)
+	if err != nil {
+		return err
+	}
+	files, err := readFiles(l.Lesson(), names)
+	if err != nil {
+		return err
+	}
+	frags, err := fragments(l, files, nil)
+	if err != nil {
+		return err
+	}
+	ts, err := tasks(l)
+	if err != nil {
+		return err
+	}
+	var missing []string
+	for _, t := range ts {
+		if f := frags[t.Number]; f == nil || len(f.Spans) == 0 {
+			missing = append(missing, fmt.Sprintf("TODO(%d)", t.Number))
+		}
+	}
+	if len(missing) > 0 {
+		return fmt.Errorf("its files have no %s, for the web view to show: add one, or name its declarations in lesson.json's fragments", strings.Join(missing, ", "))
+	}
+	return nil
+}
+
+// readmeTask is a task in a lesson's README, after the idea it tries: a
+// paragraph that starts **Task N.**
+var readmeTask = regexp.MustCompile(`(?m)^\*\*Task (\d+)\.\*\*`)
+
+// checkReadmeTasks checks a README that places its tasks among its ideas
+// places each of them, once.
+func checkReadmeTasks(l lesson) error {
+	b, err := os.ReadFile(filepath.Join(l.Lesson(), "README.md"))
+	if err != nil {
+		return err
+	}
+	placed := map[string]int{}
+	for _, m := range readmeTask.FindAllStringSubmatch(string(b), -1) {
+		placed[m[1]]++
+	}
+	if len(placed) == 0 {
+		// a README that lists its tasks under "Your task"
+		return nil
+	}
+	ts, err := tasks(l)
+	if err != nil {
+		return err
+	}
+	var problems []string
+	for _, t := range ts {
+		switch n := placed[strconv.Itoa(t.Number)]; n {
+		case 1:
+		case 0:
+			problems = append(problems, fmt.Sprintf("its README doesn't place task %d: add **Task %d.** after the idea it tries", t.Number, t.Number))
+		default:
+			problems = append(problems, fmt.Sprintf("its README places task %d %d times", t.Number, n))
+		}
+		delete(placed, strconv.Itoa(t.Number))
+	}
+	for n := range placed {
+		problems = append(problems, fmt.Sprintf("its README has a task %s its tests don't", n))
+	}
+	if len(problems) > 0 {
+		return errors.New(strings.Join(problems, "; "))
+	}
+	return nil
+}
+
+// checkHints checks each of a lesson's tasks has a hint, and each hint is of
+// one of its tasks.
+func checkHints(l lesson) error {
+	hints, err := lessonHints(l)
+	if err != nil {
+		return err
+	}
+	ts, err := tasks(l)
+	if err != nil {
+		return err
+	}
+	var problems []string
+	known := map[int]bool{}
+	for _, t := range ts {
+		known[t.Number] = true
+		if len(hints[t.Number]) == 0 {
+			problems = append(problems, fmt.Sprintf("task %d has no hint in HINTS.md", t.Number))
+		}
+	}
+	for _, n := range slices.Sorted(maps.Keys(hints)) {
+		if !known[n] {
+			problems = append(problems, fmt.Sprintf("HINTS.md has hints of task %d, which its tests don't have", n))
+		}
+	}
+	if len(problems) > 0 {
+		return errors.New(strings.Join(problems, "; "))
+	}
+	return nil
 }

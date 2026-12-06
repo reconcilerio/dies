@@ -54,3 +54,13 @@ func HTTPProbe(p *diecorev1.ProbeDie, path string) (*diecorev1.ProbeDie, error) 
 	// TODO(5): set the path of the probe's httpGet.
 	return nil, nil
 }
+
+// Secure returns a copy of a Deployment whose pods run as a service account,
+// as a user who isn't root, and whose app container's liveness probe checks
+// /healthz over HTTP.
+func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) (*dieappsv1.DeploymentDie, error) {
+	// TODO(6): set the service account, then, in a stamp of what that
+	// returns, harden the pods and set the app container's liveness probe,
+	// with your functions above.
+	return nil, nil
+}

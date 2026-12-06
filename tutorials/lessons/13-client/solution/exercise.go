@@ -81,3 +81,21 @@ func Recolor(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie
 	}
 	return cms.Patch(ctx, client.KeyOf(update), client.Intent(update))
 }
+
+// EnsureColor makes sure a ConfigMap has a color, creating it or recoloring
+// it as it must, and reports what it did: created, recolored or unchanged.
+func EnsureColor(ctx context.Context, c client.Client, namespace, name, color string) (string, error) {
+	cms := ConfigMaps(c)
+	current, err := Color(ctx, cms, namespace, name)
+	switch {
+	case apierrors.IsNotFound(err):
+		_, err := CreatePalette(ctx, cms, namespace, name, color)
+		return "created", err
+	case err != nil:
+		return "", err
+	case current == color:
+		return "unchanged", nil
+	}
+	_, err = Recolor(ctx, cms, namespace, name, color)
+	return "recolored", err
+}

@@ -105,4 +105,34 @@ func TestClient(t *testing.T) {
 		check.Equal(t, "Recolor should send one patch.", len(patches), 1,
 			"cms.Patch(ctx, client.KeyOf(update), client.Intent(update)) sends a merge patch of the update's intent: only the color.")
 	})
+
+	t.Run("task 6: ensuring a color", func(t *testing.T) {
+		configMaps := diecorev1.SchemeGroupVersion.WithKind("ConfigMap")
+		c := server()
+		did, err := check.Call2(t, func() (string, error) { return typed.EnsureColor(ctx, c, "default", "palette", "green") })
+		check.NoError(t, "EnsureColor of a blue palette should succeed.", err)
+		check.Todo(t, 6, did != "")
+		check.Equal(t, "EnsureColor of a blue palette should report it recolored it.", did, "recolored",
+			"read the color with Color, of task 2, through ConfigMaps(c), of task 1, and when it differs, Recolor it, of task 5.")
+		check.Equal(t, "EnsureColor should recolor it with one patch.", len(c.ActionsOf(configMaps, "patch")), 1)
+		cm, _ := client.For[*diecorev1.ConfigMapDie](c).Get(ctx, client.ObjectKey{Namespace: "default", Name: "palette"})
+		check.Equal(t, "The palette should be green.", cm.Data().At("color"), "green")
+
+		c = server()
+		did, err = check.Call2(t, func() (string, error) { return typed.EnsureColor(ctx, c, "default", "palette", "blue") })
+		check.NoError(t, "EnsureColor of a palette that's blue already should succeed.", err)
+		check.Equal(t, "EnsureColor of a palette that's blue already should report it unchanged.", did, "unchanged",
+			"when the color is already the one it should be, there's nothing to send.")
+		check.Equal(t, "EnsureColor of a palette that's blue already should send no patch.", len(c.ActionsOf(configMaps, "patch")), 0)
+
+		c = server()
+		did, err = check.Call2(t, func() (string, error) { return typed.EnsureColor(ctx, c, "default", "sky", "red") })
+		check.NoError(t, "EnsureColor of a palette that isn't there should succeed.", err)
+		check.Equal(t, "EnsureColor of a palette that isn't there should report it created it.", did, "created",
+			"Color's error of a palette that isn't there is a not found error, as ColorOr, of task 3, tells: then CreatePalette, of task 4.")
+		cm, err = client.For[*diecorev1.ConfigMapDie](c).Get(ctx, client.ObjectKey{Namespace: "default", Name: "sky"})
+		if check.NoError(t, "The palette EnsureColor created should be on the server.", err) {
+			check.Equal(t, "The palette EnsureColor created should be red.", cm.Data().At("color"), "red")
+		}
+	})
 }

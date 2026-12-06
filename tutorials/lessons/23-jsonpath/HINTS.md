@@ -1,15 +1,39 @@
-## Hint
+## Task 1
 
-`found, err := jsonpath.FindValues[string](d, ".spec.template.spec.containers[*].image")`, then `Get()` each.
+`jsonpath.FindValues[string]` finds the handles of the values a path matches, from a die. `[*]` matches every element of a list.
 
-## Hint
+## Task 1
 
-`jsonpath.FindValues[string](spec, "$.metadata.namespace")` finds one value, if the root has it.
+`found, err := jsonpath.FindValues[string](d, ".spec.template.spec.containers[*].image")`, then `Get()` each handle, in order.
 
-## Hint
+## Task 2
 
-`return jsonpath.FindDies[*diecorev1.ContainerDie](spec, ".containers[?(@.name!='app')]")`
+A path that starts with `$` starts at the root of the object the die is part of, not the die itself.
 
-## Hint
+## Task 2
 
-In a stamp: `jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")`, then `Set(image)` each, joining their errors.
+`found, err := jsonpath.FindValues[string](spec, "$.metadata.namespace")` finds one value, if the root has it: return `found[0].Get()`, or `""` when there's none.
+
+## Task 3
+
+`jsonpath.FindDies` finds dies, where `FindValues` finds handles. A filter, `[?(…)]`, matches the elements it's true of, and `@` is the element.
+
+## Task 3
+
+`return jsonpath.FindDies[*diecorev1.ContainerDie](spec, ".containers[?(@.name!='app')]")`.
+
+## Task 4
+
+Writing through matches needs a mutable die, in a stamp of `d`, and `jsonpath.FindValuesMut`. A union, `['a','b']`, matches each field it names.
+
+## Task 4
+
+`found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")`, then `Set(image)` each, joining their errors with `errors.Join`.
+
+## Task 5
+
+`Namespace(d.Spec().Template().Spec())`, of task 2, finds the namespace through `$`, from the pod spec. Look its mirror up in the map, and return `d` as it is when there's none.
+
+## Task 5
+
+In a stamp of `d`, combine the union of task 4 with the filter of task 3: `jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")`, then `v.Set(mirror + "/" + v.Get())` each, joining their errors.

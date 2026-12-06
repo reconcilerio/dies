@@ -16,6 +16,11 @@ limitations under the License.
 
 package ovens
 
+import (
+	"maps"
+	"slices"
+)
+
 // Preheat returns a copy of an oven, set to a temperature.
 func Preheat(o *OvenDie, temperature int32) (*OvenDie, error) {
 	return o.DieStampE(func(m *OvenDieMut) error {
@@ -28,4 +33,25 @@ func Bake(o *OvenDie, level int32, dish string) (*OvenDie, error) {
 	return o.DieStampE(func(m *OvenDieMut) error {
 		return m.Spec().Racks().At(level).Dish().Set(dish)
 	})
+}
+
+// Dinner returns a copy of an oven, preheated to a temperature, with each
+// dish on the rack at its level, adding racks in the order of their levels.
+func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, error) {
+	o, err := OvenBlank.DieStampE(func(m *OvenDieMut) error {
+		return m.DieFeed(oven)
+	})
+	if err == nil {
+		o, err = Preheat(o, temperature)
+	}
+	for _, level := range slices.Sorted(maps.Keys(dishes)) {
+		if err != nil {
+			break
+		}
+		o, err = Bake(o, level, dishes[level])
+	}
+	if err != nil {
+		return nil, err
+	}
+	return o.DieRelease(), nil
 }

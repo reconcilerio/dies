@@ -91,4 +91,33 @@ func TestHandles(t *testing.T) {
 		got = check.Call(t, func() bool { return handles.HasPodSecurityContext(web(t)) })
 		check.Equal(t, "HasPodSecurityContext of pods without a security context should report false.", got, false)
 	})
+
+	t.Run("task 6: suspending a Deployment", func(t *testing.T) {
+		d := web(t)
+		var ran int32
+		suspended, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			s, r, err := handles.Suspend(d)
+			ran = r
+			return s, err
+		})
+		check.NoError(t, "Suspend should succeed.", err)
+		check.Todo(t, 6, suspended != nil)
+		check.Equal(t, "The Deployment Suspend returns should be paused.", suspended.Spec().Paused().Get(), true,
+			"Paused, of task 1, pauses a copy: suspend what it returns.")
+		check.Equal(t, "The Deployment Suspend returns should have its replicas set.", suspended.Spec().Replicas().Has(), true,
+			"ScaledToZero, of task 2, sets the replicas to 0, which is present: removing them would run the default, 1.")
+		check.Equal(t, "The Deployment Suspend returns should have 0 replicas.", suspended.Spec().Replicas().Get(), int32(0))
+		check.Equal(t, "Suspend of a Deployment with 3 replicas should report it ran 3.", ran, int32(3),
+			"read the replicas before you change anything, with ReplicasOr, of task 4.")
+		check.Equal(t, "The Deployment given to Suspend should still have 3 replicas.", d.Spec().Replicas().Get(), int32(3),
+			"each stamp returns a copy: the Deployment Suspend is given stays as it was.")
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			s, r, err := handles.Suspend(dieappsv1.DeploymentBlank)
+			ran = r
+			return s, err
+		})
+		check.NoError(t, "Suspend of a Deployment without replicas should succeed.", err)
+		check.Equal(t, "Suspend of a Deployment without replicas should report it ran the default, 1.", ran, int32(1),
+			"ReplicasOr(d, 1) reads the default when the replicas aren't there.")
+	})
 }

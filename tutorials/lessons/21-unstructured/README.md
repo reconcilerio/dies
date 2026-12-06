@@ -6,9 +6,9 @@
 - reading and writing them through nodes
 - reaching into part of one with a typed die
 
-## Concepts
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. The functions are of `example.dev/v1` Widgets, which have no Go types.
 
-### Kinds without types
+## Kinds without types
 
 You can't always import a kind's Go types: they may be another project's, or there may be none. Kubernetes code uses `unstructured.Unstructured` for those, a map of maps. `reconciler.io/dies/v2/die/unstructured` has dies of them: `dieunstructured.Object`, immutable, and `dieunstructured.ObjectMut`, mutable. They record intent and release patches like any other die, and they're `metav1.Object`s and `runtime.Unstructured`s, so clients take them.
 
@@ -20,7 +20,9 @@ d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m 
 })
 ```
 
-### Nodes
+**Task 1.** `Widget` returns a new widget with a namespace, a name and replicas.
+
+## Nodes
 
 An unstructured die has no accessors of its own fields, as it doesn't know them. You walk it through **nodes**: `Node()` is its root, and each step returns another node:
 
@@ -32,7 +34,11 @@ An unstructured die has no accessors of its own fields, as it doesn't know them.
 
 A node reads with `Get()`, an `any` of JSON's types (`int64` for integers, `string`, `bool`, `map[string]any`, `[]any`), and `Has()`, `Keys()`, `Len()` and `Type()`. A mutable die's node writes too: `Set(v)`, `Clear()`, `EmptyObject()` and `EmptyList()`. Writing to an item that isn't there adds it, as `At` does in a list map.
 
-### A typed die of a part
+**Task 2.** `Replicas` returns a widget's replicas, and whether it has any.
+
+**Task 3.** `WithPort` returns a copy of a widget with a named port, in `.spec.ports`, a list keyed by name.
+
+## A typed die of a part
 
 Often the kind is unknown, but part of it isn't: a pod template is a pod template, whatever it's in. `dieunstructured.JigAs` reads a node through a typed die, with all its accessors, and `JigAsMut` writes through one, to the unstructured die, as intent:
 
@@ -43,15 +49,15 @@ err := spec.Containers().At("app").Image().Set("app:2")
 
 Such a die is a **jig**: it holds nothing of its own, and its reads and writes go to the die it's of. Lesson 25 makes jigs of your own.
 
-## Your task
+**Task 4.** `AppImage` returns the image of the app container of a widget's pod template, at `.spec.template`, read through a typed die.
 
-Fill in the functions in [`exercise.go`](exercise.go), of `example.dev/v1` Widgets, which have no Go types.
+**Task 5.** `WithAppImage` returns a copy of a widget whose app container runs an image, written through a typed die.
 
-1. `Widget` returns a new widget with a namespace, a name and replicas.
-2. `Replicas` returns a widget's replicas, and whether it has any.
-3. `WithPort` returns a copy of a widget with a named port, in `.spec.ports`, a list keyed by name.
-4. `AppImage` returns the image of the app container of a widget's pod template, at `.spec.template`, read through a typed die.
-5. `WithAppImage` returns a copy of a widget whose app container runs an image, written through a typed die.
+## Put it together
+
+A rollout tries a new image on a canary before the whole widget: a new widget beside it, named `<name>-canary` in its namespace, with 1 replica, the same ports, and its app container running the new image. A widget whose app runs the image already needs no canary.
+
+**Task 6.** `Canary` returns the canary of a widget for an image, or nil when it needs none. Build it from your functions of the tasks above: a list node's `Len()` and `Index(i)` range over the widget's ports.
 
 ## Check it
 
