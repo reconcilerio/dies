@@ -169,6 +169,9 @@
 			});
 			const client = this;
 			const doc = (model) => ({ uri: model.uri.toString() });
+			// isDeep reports whether a completion reaches through another
+			// name, as gopls labels them: Method().Field, pkg.Var.Field
+			const isDeep = (item) => (item.filterText || item.label).includes('.');
 
 			monaco.languages.registerCompletionItemProvider('go', {
 				triggerCharacters: ['.'],
@@ -198,8 +201,13 @@
 								insertTextRules: item.insertTextFormat === 2 ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet : undefined,
 								range,
 								filterText: item.filterText,
-								sortText: item.sortText,
-								preselect: item.preselect,
+								// gopls's deep completions (Method().Field, chained to
+								// reach the expected type) can outrank the bare
+								// name; keep its order but put them after the
+								// direct candidates
+								sortText: (isDeep(item) ? '1' : '0') + (item.sortText || item.label),
+								// no preselect: Monaco would select gopls's pick
+								// ahead of the sort order above
 								tags: item.deprecated ? [monaco.languages.CompletionItemTag.Deprecated] : undefined,
 								additionalTextEdits: (item.additionalTextEdits || []).map(toEdit),
 							};

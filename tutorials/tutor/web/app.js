@@ -503,6 +503,9 @@
 					}
 				}
 				this.setSaveStatus(this.dirty.size ? 'Unsaved…' : `Saved to ${file}`);
+				if (!this.dirty.size) {
+					this.autoCheck();
+				}
 			} catch (err) {
 				this.setSaveStatus(`Couldn't save: ${err.message}`);
 			}
@@ -560,6 +563,7 @@
 			if (r) {
 				this.applyFragments(r.fragments, r.imports);
 			}
+			this.autoCheck();
 		}
 
 		generated(p) {
@@ -616,14 +620,37 @@
 
 		// checkQuietly runs every task's tests as the page opens, to show
 		// what's done already, without reporting what isn't.
-		async checkQuietly() {
+		checkQuietly() {
+			this.autoCheck();
+		}
+
+		// autoCheck runs every task's tests quietly, as the page opens and
+		// after each save: a task that passes turns green, and one that
+		// doesn't reports nothing until it's run. A check asked for while one
+		// runs runs once more after it, and a result of code that's changed
+		// since it started is dropped, as the next check replaces it.
+		async autoCheck() {
+			this.autoPending = true;
+			if (this.autoRunning) {
+				return;
+			}
+			this.autoRunning = true;
 			try {
-				const r = await call('test', { dir: this.dir, task: 0 });
-				if (page === this) {
-					this.applyReport(r, 0, true);
+				while (this.autoPending && page === this && !this.dirty.size) {
+					this.autoPending = false;
+					let r;
+					try {
+						r = await call('test', { dir: this.dir, task: 0 });
+					} catch (err) {
+						// shown when a task is run
+						continue;
+					}
+					if (page === this && !this.autoPending && !this.dirty.size) {
+						this.applyReport(r, 0, true);
+					}
 				}
-			} catch (err) {
-				// shown when a task is run
+			} finally {
+				this.autoRunning = false;
 			}
 		}
 
@@ -635,6 +662,13 @@
 					const card = this.cards.get(t.task);
 					if (card) {
 						card.showTest(t, quiet && t.task !== n);
+					}
+				}
+			} else {
+				// the tests didn't run, so nothing can be said to pass
+				for (const card of this.cards.values()) {
+					if (card.n !== n) {
+						card.unpass();
 					}
 				}
 			}
@@ -650,6 +684,7 @@
 			}
 			if (quiet) {
 				if (r.done) {
+					this.data.done = true;
 					this.summary.replaceChildren(this.doneBanner(r));
 				}
 				return;
@@ -1049,21 +1084,33 @@
 		showTest(t, quiet) {
 			if (t.result === 'pass') {
 				this.setState('pass');
-				if (!quiet) {
+				// quietly, only in place of a result already shown, such as
+				// the errors of a run before the fix
+				if (!quiet || this.resultEl.childElementCount > 0) {
 					this.resultEl.replaceChildren(el('div', { class: 'headline pass' }, `✓ Task ${this.n} passes`));
 				}
 				return;
 			}
 			if (quiet) {
-				if (this.state === 'pass') {
-					this.setState('todo');
-				}
+				// no errors until the task's run, but no longer a pass
+				this.unpass();
 				return;
 			}
 			this.setState('fail');
 			this.resultEl.replaceChildren(
 				el('div', { class: 'headline fail' }, '✗ Not yet'),
 				...(t.failures || []).map(failureEl));
+		}
+
+		// unpass takes away a pass that no longer holds, and the result
+		// that reported it. Errors of a run stay until the next run.
+		unpass() {
+			if (this.state === 'pass') {
+				this.setState('todo');
+				if (!this.running) {
+					this.resultEl.replaceChildren();
+				}
+			}
 		}
 
 		showProblem(r) {
