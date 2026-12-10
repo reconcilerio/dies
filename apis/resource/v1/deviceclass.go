@@ -26,6 +26,7 @@ type _ = resourcev1.DeviceClass
 // +die
 // +die:field:name=Selectors,die=DeviceSelectorDie,listType=atomic
 // +die:field:name=Config,die=DeviceClassConfigurationDie,listType=atomic
+// +die:field:name=ExtendedResourceRequest,die=ExtendedResourceRequestDie,pointer=true
 type _ = resourcev1.DeviceClassSpec
 
 // +die
@@ -37,6 +38,10 @@ type _ = resourcev1.CELDeviceSelector
 
 // +die
 type _ = resourcev1.DeviceClassConfiguration
+
+// +die
+// +die:field:name=Capacity,die=CapacityRequirementsDie,pointer=true
+type _ = resourcev1.ExtendedResourceRequest
 
 // OpaqueDie mutates Opaque as a die.
 //

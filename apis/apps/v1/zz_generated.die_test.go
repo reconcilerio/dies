@@ -116,6 +116,15 @@ func TestRollingUpdateDeploymentDie_MissingMethods(t *testingx.T) {
 	}
 }
 
+func TestDeploymentSchedulingConfigurationDie_MissingMethods(t *testingx.T) {
+	die := DeploymentSchedulingConfigurationBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for DeploymentSchedulingConfigurationDie: %s", diff.List())
+	}
+}
+
 func TestDeploymentStatusDie_MissingMethods(t *testingx.T) {
 	die := DeploymentStatusBlank
 	ignore := []string{}

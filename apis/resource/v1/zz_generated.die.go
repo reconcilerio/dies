@@ -685,6 +685,27 @@ func (d *DeviceClassSpecDie) ConfigDie(v ...*DeviceClassConfigurationDie) *Devic
 	})
 }
 
+// ExtendedResourceRequestDie mutates ExtendedResourceRequest as a die.
+//
+// extendedResourceRequest defines how the scheduler populates the
+//
+// device request of each ResourceClaim it synthesizes to satisfy
+//
+// the extended resource of this class.
+//
+// # This is an alpha field and requires enabling the
+//
+// # DRAExtendedResourceCapacity feature gate, which depends on
+//
+// DRAConsumableCapacity.
+func (d *DeviceClassSpecDie) ExtendedResourceRequestDie(fn func(d *ExtendedResourceRequestDie)) *DeviceClassSpecDie {
+	return d.DieStamp(func(r *resourcev1.DeviceClassSpec) {
+		d := ExtendedResourceRequestBlank.DieImmutable(false).DieFeedPtr(r.ExtendedResourceRequest)
+		fn(d)
+		r.ExtendedResourceRequest = d.DieReleasePtr()
+	})
+}
+
 // selectors is the list of device selectors. Each selector must be satisfied by a device which is claimed via this class.
 func (d *DeviceClassSpecDie) Selectors(v ...resourcev1.DeviceSelector) *DeviceClassSpecDie {
 	return d.DieStamp(func(r *resourcev1.DeviceClassSpec) {
@@ -723,6 +744,23 @@ func (d *DeviceClassSpecDie) Config(v ...resourcev1.DeviceClassConfiguration) *D
 func (d *DeviceClassSpecDie) ExtendedResourceName(v *string) *DeviceClassSpecDie {
 	return d.DieStamp(func(r *resourcev1.DeviceClassSpec) {
 		r.ExtendedResourceName = v
+	})
+}
+
+// extendedResourceRequest defines how the scheduler populates the
+//
+// device request of each ResourceClaim it synthesizes to satisfy
+//
+// the extended resource of this class.
+//
+// # This is an alpha field and requires enabling the
+//
+// # DRAExtendedResourceCapacity feature gate, which depends on
+//
+// DRAConsumableCapacity.
+func (d *DeviceClassSpecDie) ExtendedResourceRequest(v *resourcev1.ExtendedResourceRequest) *DeviceClassSpecDie {
+	return d.DieStamp(func(r *resourcev1.DeviceClassSpec) {
+		r.ExtendedResourceRequest = v
 	})
 }
 
@@ -1600,6 +1638,314 @@ func (d *DeviceClassConfigurationDie) DiePatch(patchType types.PatchType) ([]byt
 func (d *DeviceClassConfigurationDie) DeviceConfiguration(v resourcev1.DeviceConfiguration) *DeviceClassConfigurationDie {
 	return d.DieStamp(func(r *resourcev1.DeviceClassConfiguration) {
 		r.DeviceConfiguration = v
+	})
+}
+
+var ExtendedResourceRequestBlank = (&ExtendedResourceRequestDie{}).DieFeed(resourcev1.ExtendedResourceRequest{})
+
+type ExtendedResourceRequestDie struct {
+	mutable bool
+	r       resourcev1.ExtendedResourceRequest
+	seal    resourcev1.ExtendedResourceRequest
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *ExtendedResourceRequestDie) DieImmutable(immutable bool) *ExtendedResourceRequestDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *ExtendedResourceRequestDie) DieFeed(r resourcev1.ExtendedResourceRequest) *ExtendedResourceRequestDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &ExtendedResourceRequestDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *ExtendedResourceRequestDie) DieFeedPtr(r *resourcev1.ExtendedResourceRequest) *ExtendedResourceRequestDie {
+	if r == nil {
+		r = &resourcev1.ExtendedResourceRequest{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *ExtendedResourceRequestDie) DieFeedDuck(v any) *ExtendedResourceRequestDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *ExtendedResourceRequestDie) DieFeedJSON(j []byte) *ExtendedResourceRequestDie {
+	r := resourcev1.ExtendedResourceRequest{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *ExtendedResourceRequestDie) DieFeedYAML(y []byte) *ExtendedResourceRequestDie {
+	r := resourcev1.ExtendedResourceRequest{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *ExtendedResourceRequestDie) DieFeedYAMLFile(name string) *ExtendedResourceRequestDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *ExtendedResourceRequestDie) DieFeedRawExtension(raw runtime.RawExtension) *ExtendedResourceRequestDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *ExtendedResourceRequestDie) DieRelease() resourcev1.ExtendedResourceRequest {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *ExtendedResourceRequestDie) DieReleasePtr() *resourcev1.ExtendedResourceRequest {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *ExtendedResourceRequestDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *ExtendedResourceRequestDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *ExtendedResourceRequestDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *ExtendedResourceRequestDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *ExtendedResourceRequestDie) DieStamp(fn func(r *resourcev1.ExtendedResourceRequest)) *ExtendedResourceRequestDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *ExtendedResourceRequestDie) DieStampAt(jp string, fn interface{}) *ExtendedResourceRequestDie {
+	return d.DieStamp(func(r *resourcev1.ExtendedResourceRequest) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *ExtendedResourceRequestDie) DieWith(fns ...func(d *ExtendedResourceRequestDie)) *ExtendedResourceRequestDie {
+	nd := ExtendedResourceRequestBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *ExtendedResourceRequestDie) DeepCopy() *ExtendedResourceRequestDie {
+	r := *d.r.DeepCopy()
+	return &ExtendedResourceRequestDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *ExtendedResourceRequestDie) DieSeal() *ExtendedResourceRequestDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *ExtendedResourceRequestDie) DieSealFeed(r resourcev1.ExtendedResourceRequest) *ExtendedResourceRequestDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *ExtendedResourceRequestDie) DieSealFeedPtr(r *resourcev1.ExtendedResourceRequest) *ExtendedResourceRequestDie {
+	if r == nil {
+		r = &resourcev1.ExtendedResourceRequest{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *ExtendedResourceRequestDie) DieSealRelease() resourcev1.ExtendedResourceRequest {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *ExtendedResourceRequestDie) DieSealReleasePtr() *resourcev1.ExtendedResourceRequest {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *ExtendedResourceRequestDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *ExtendedResourceRequestDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// CapacityDie mutates Capacity as a die.
+//
+// capacity defines the fixed capacity amounts that the scheduler
+//
+// requests on every ResourceClaim it synthesizes to satisfy the
+//
+// extended resource of this class.
+//
+// # The value is copied, unmodified, onto the capacity of each device
+//
+// request synthesized for this class, so it has the same
+//
+// semantics as DeviceRequest.capacity: it applies to each device
+//
+// allocation. A pod requesting more than one device through the
+//
+// extended resource gets that capacity once per device, not once
+//
+// per pod.
+//
+// # The devices selected by this class must advertise the referenced
+//
+// capacities. Otherwise the extended resource requests cannot be
+//
+// satisfied, the same way as with a selector that matches no devices.
+func (d *ExtendedResourceRequestDie) CapacityDie(fn func(d *CapacityRequirementsDie)) *ExtendedResourceRequestDie {
+	return d.DieStamp(func(r *resourcev1.ExtendedResourceRequest) {
+		d := CapacityRequirementsBlank.DieImmutable(false).DieFeedPtr(r.Capacity)
+		fn(d)
+		r.Capacity = d.DieReleasePtr()
+	})
+}
+
+// capacity defines the fixed capacity amounts that the scheduler
+//
+// requests on every ResourceClaim it synthesizes to satisfy the
+//
+// extended resource of this class.
+//
+// # The value is copied, unmodified, onto the capacity of each device
+//
+// request synthesized for this class, so it has the same
+//
+// semantics as DeviceRequest.capacity: it applies to each device
+//
+// allocation. A pod requesting more than one device through the
+//
+// extended resource gets that capacity once per device, not once
+//
+// per pod.
+//
+// # The devices selected by this class must advertise the referenced
+//
+// capacities. Otherwise the extended resource requests cannot be
+//
+// satisfied, the same way as with a selector that matches no devices.
+func (d *ExtendedResourceRequestDie) Capacity(v *resourcev1.CapacityRequirements) *ExtendedResourceRequestDie {
+	return d.DieStamp(func(r *resourcev1.ExtendedResourceRequest) {
+		r.Capacity = v
 	})
 }
 
@@ -7890,6 +8236,110 @@ func (d *DeviceRequestAllocationResultDie) TolerationsDie(v ...*DeviceToleration
 	})
 }
 
+// ConsumedCounterDie mutates a single item in ConsumedCounters matched by the nested field CounterSet, appending a new item if no match is found.
+//
+// consumedCounters records resolved valueFrom consumption for the single device
+//
+// identified by this allocation result, grouped by counter set in that
+//
+// device's pool. Each result records only its own request-dependent amounts.
+//
+// The scheduler sums these amounts across non-admin allocation results,
+//
+// including multiple shares of the same device. Releasing one allocation
+//
+// releases its recorded amounts without changing those of other allocations.
+//
+// # Quantities are resolved at allocation time from the matching claim capacity
+//
+// requests, including consumptionPolicy rounding. They may therefore be greater
+//
+// than the requested amounts. If the claim omits a mapped capacity request,
+//
+// consumption uses the shared counter's policy default, or its full value
+//
+// when no default is defined. All resolved valueFrom counters are included,
+//
+// even when their quantity is zero.
+//
+// # The recorded amounts and counter set references remain authoritative if
+//
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+//
+// not move an existing allocation's consumption to a different counter set.
+//
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+//
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+//
+// rounding, and counts it once per (driver, pool, device) with at least one
+//
+// non-admin allocation. If the device definition is missing, its fixed
+//
+// consumption is not counted.
+//
+// # Current fixed consumption is added to the recorded request-dependent
+//
+// consumption; changing a counter from valueFrom to value does not replace
+//
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+//
+// counter below its recorded consumption prevents further counter consumption;
+//
+// existing allocation results are not changed.
+//
+// # Recorded amounts are still counted if the allocated device is no longer
+//
+// present in current ResourceSlices. Amounts that refer to a missing counter
+//
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+//
+// Drivers must ensure that updates remain compatible with existing allocations,
+//
+// or arrange for affected allocations to be released first.
+//
+// # This field is populated only for non-admin allocations when
+//
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+//
+// request-dependent consumption was recorded, including for allocations
+//
+// made before the feature was enabled.
+//
+// # If this field is absent, the scheduler counts this allocation's
+//
+// request-dependent counter consumption as zero. It does not reconstruct
+//
+// that consumption from the device's current valueFrom mappings.
+//
+// # The list contains at most 2 counter sets (the maximum a device may consume
+//
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+//
+// to the order of counter sets or devices in ResourceSlices.
+func (d *DeviceRequestAllocationResultDie) ConsumedCounterDie(v string, fn func(d *CounterSetConsumptionDie)) *DeviceRequestAllocationResultDie {
+	return d.DieStamp(func(r *resourcev1.DeviceRequestAllocationResult) {
+		for i := range r.ConsumedCounters {
+			if v == r.ConsumedCounters[i].CounterSet {
+				d := CounterSetConsumptionBlank.DieImmutable(false).DieFeed(r.ConsumedCounters[i])
+				fn(d)
+				r.ConsumedCounters[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := CounterSetConsumptionBlank.DieImmutable(false).DieFeed(resourcev1.CounterSetConsumption{CounterSet: v})
+		fn(d)
+		r.ConsumedCounters = append(r.ConsumedCounters, d.DieRelease())
+	})
+}
+
 // request is the name of the request in the claim which caused this
 //
 // device to be allocated. If it references a subrequest in the
@@ -8017,6 +8467,352 @@ func (d *DeviceRequestAllocationResultDie) ShareID(v *types.UID) *DeviceRequestA
 func (d *DeviceRequestAllocationResultDie) SkipNodeOperations(v ...resourcev1.SkipNodeOperation) *DeviceRequestAllocationResultDie {
 	return d.DieStamp(func(r *resourcev1.DeviceRequestAllocationResult) {
 		r.SkipNodeOperations = v
+	})
+}
+
+// consumedCounters records resolved valueFrom consumption for the single device
+//
+// identified by this allocation result, grouped by counter set in that
+//
+// device's pool. Each result records only its own request-dependent amounts.
+//
+// The scheduler sums these amounts across non-admin allocation results,
+//
+// including multiple shares of the same device. Releasing one allocation
+//
+// releases its recorded amounts without changing those of other allocations.
+//
+// # Quantities are resolved at allocation time from the matching claim capacity
+//
+// requests, including consumptionPolicy rounding. They may therefore be greater
+//
+// than the requested amounts. If the claim omits a mapped capacity request,
+//
+// consumption uses the shared counter's policy default, or its full value
+//
+// when no default is defined. All resolved valueFrom counters are included,
+//
+// even when their quantity is zero.
+//
+// # The recorded amounts and counter set references remain authoritative if
+//
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+//
+// not move an existing allocation's consumption to a different counter set.
+//
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+//
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+//
+// rounding, and counts it once per (driver, pool, device) with at least one
+//
+// non-admin allocation. If the device definition is missing, its fixed
+//
+// consumption is not counted.
+//
+// # Current fixed consumption is added to the recorded request-dependent
+//
+// consumption; changing a counter from valueFrom to value does not replace
+//
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+//
+// counter below its recorded consumption prevents further counter consumption;
+//
+// existing allocation results are not changed.
+//
+// # Recorded amounts are still counted if the allocated device is no longer
+//
+// present in current ResourceSlices. Amounts that refer to a missing counter
+//
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+//
+// Drivers must ensure that updates remain compatible with existing allocations,
+//
+// or arrange for affected allocations to be released first.
+//
+// # This field is populated only for non-admin allocations when
+//
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+//
+// request-dependent consumption was recorded, including for allocations
+//
+// made before the feature was enabled.
+//
+// # If this field is absent, the scheduler counts this allocation's
+//
+// request-dependent counter consumption as zero. It does not reconstruct
+//
+// that consumption from the device's current valueFrom mappings.
+//
+// # The list contains at most 2 counter sets (the maximum a device may consume
+//
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+//
+// to the order of counter sets or devices in ResourceSlices.
+func (d *DeviceRequestAllocationResultDie) ConsumedCounters(v ...resourcev1.CounterSetConsumption) *DeviceRequestAllocationResultDie {
+	return d.DieStamp(func(r *resourcev1.DeviceRequestAllocationResult) {
+		r.ConsumedCounters = v
+	})
+}
+
+var CounterSetConsumptionBlank = (&CounterSetConsumptionDie{}).DieFeed(resourcev1.CounterSetConsumption{})
+
+type CounterSetConsumptionDie struct {
+	mutable bool
+	r       resourcev1.CounterSetConsumption
+	seal    resourcev1.CounterSetConsumption
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *CounterSetConsumptionDie) DieImmutable(immutable bool) *CounterSetConsumptionDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *CounterSetConsumptionDie) DieFeed(r resourcev1.CounterSetConsumption) *CounterSetConsumptionDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &CounterSetConsumptionDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *CounterSetConsumptionDie) DieFeedPtr(r *resourcev1.CounterSetConsumption) *CounterSetConsumptionDie {
+	if r == nil {
+		r = &resourcev1.CounterSetConsumption{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *CounterSetConsumptionDie) DieFeedDuck(v any) *CounterSetConsumptionDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *CounterSetConsumptionDie) DieFeedJSON(j []byte) *CounterSetConsumptionDie {
+	r := resourcev1.CounterSetConsumption{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *CounterSetConsumptionDie) DieFeedYAML(y []byte) *CounterSetConsumptionDie {
+	r := resourcev1.CounterSetConsumption{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *CounterSetConsumptionDie) DieFeedYAMLFile(name string) *CounterSetConsumptionDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CounterSetConsumptionDie) DieFeedRawExtension(raw runtime.RawExtension) *CounterSetConsumptionDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *CounterSetConsumptionDie) DieRelease() resourcev1.CounterSetConsumption {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *CounterSetConsumptionDie) DieReleasePtr() *resourcev1.CounterSetConsumption {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *CounterSetConsumptionDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *CounterSetConsumptionDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *CounterSetConsumptionDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CounterSetConsumptionDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *CounterSetConsumptionDie) DieStamp(fn func(r *resourcev1.CounterSetConsumption)) *CounterSetConsumptionDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *CounterSetConsumptionDie) DieStampAt(jp string, fn interface{}) *CounterSetConsumptionDie {
+	return d.DieStamp(func(r *resourcev1.CounterSetConsumption) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *CounterSetConsumptionDie) DieWith(fns ...func(d *CounterSetConsumptionDie)) *CounterSetConsumptionDie {
+	nd := CounterSetConsumptionBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *CounterSetConsumptionDie) DeepCopy() *CounterSetConsumptionDie {
+	r := *d.r.DeepCopy()
+	return &CounterSetConsumptionDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *CounterSetConsumptionDie) DieSeal() *CounterSetConsumptionDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *CounterSetConsumptionDie) DieSealFeed(r resourcev1.CounterSetConsumption) *CounterSetConsumptionDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *CounterSetConsumptionDie) DieSealFeedPtr(r *resourcev1.CounterSetConsumption) *CounterSetConsumptionDie {
+	if r == nil {
+		r = &resourcev1.CounterSetConsumption{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *CounterSetConsumptionDie) DieSealRelease() resourcev1.CounterSetConsumption {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *CounterSetConsumptionDie) DieSealReleasePtr() *resourcev1.CounterSetConsumption {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *CounterSetConsumptionDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *CounterSetConsumptionDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// counterSet identifies a counter set in the pool named by the containing
+//
+// allocation result.
+func (d *CounterSetConsumptionDie) CounterSet(v string) *CounterSetConsumptionDie {
+	return d.DieStamp(func(r *resourcev1.CounterSetConsumption) {
+		r.CounterSet = v
 	})
 }
 
@@ -11068,7 +11864,7 @@ func (d *DeviceAttributeDie) VersionValue(v *string) *DeviceAttributeDie {
 
 // ints is a non-empty list of numbers.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) IntValues(v ...int64) *DeviceAttributeDie {
 	return d.DieStamp(func(r *resourcev1.DeviceAttribute) {
 		r.IntValues = v
@@ -11076,6 +11872,8 @@ func (d *DeviceAttributeDie) IntValues(v ...int64) *DeviceAttributeDie {
 }
 
 // bools is a non-empty list of true/false values.
+//
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) BoolValues(v ...bool) *DeviceAttributeDie {
 	return d.DieStamp(func(r *resourcev1.DeviceAttribute) {
 		r.BoolValues = v
@@ -11086,7 +11884,7 @@ func (d *DeviceAttributeDie) BoolValues(v ...bool) *DeviceAttributeDie {
 //
 // Each string must not be longer than 64 characters.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) StringValues(v ...string) *DeviceAttributeDie {
 	return d.DieStamp(func(r *resourcev1.DeviceAttribute) {
 		r.StringValues = v
@@ -11097,7 +11895,7 @@ func (d *DeviceAttributeDie) StringValues(v ...string) *DeviceAttributeDie {
 //
 // Each version string must not be longer than 64 characters.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) VersionValues(v ...string) *DeviceAttributeDie {
 	return d.DieStamp(func(r *resourcev1.DeviceAttribute) {
 		r.VersionValues = v
@@ -12375,17 +13173,21 @@ func (d *NodeAllocatableOverheadDie) PerPodString(s string) *NodeAllocatableOver
 //
 // Quantity = PerPod + (PerContainer * NumReferences)
 //
-// Kubelet accounts for this overhead in cgroups:
+// The scheduler records this overhead in the pod's `status.extraNodeAllocatableResources`:
 //
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
+// - The pod level entry (requests and limits) gets PerPod + (PerContainer * NumReferences).
 //
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
+// # PerContainer of a non-restartable init container counts towards the pod's peak resource
 //
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
+// calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
 //
-// # PerContainer overhead of a claim referenced by a non-restartable init container is counted towards
+// - The container entry of each referencing container gets PerContainer in its requests,
 //
-// the pod's peak resource calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
+// and PerPod + PerContainer in its limits.
+//
+// # This allows any single container to use the pod level overhead, while the pod level entry caps
+//
+// the total usage to account for PerPod exactly once.
 func (d *NodeAllocatableOverheadDie) PerContainer(v *resource.Quantity) *NodeAllocatableOverheadDie {
 	return d.DieStamp(func(r *resourcev1.NodeAllocatableOverhead) {
 		r.PerContainer = v
@@ -12404,17 +13206,21 @@ func (d *NodeAllocatableOverheadDie) PerContainer(v *resource.Quantity) *NodeAll
 //
 // Quantity = PerPod + (PerContainer * NumReferences)
 //
-// Kubelet accounts for this overhead in cgroups:
+// The scheduler records this overhead in the pod's `status.extraNodeAllocatableResources`:
 //
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
+// - The pod level entry (requests and limits) gets PerPod + (PerContainer * NumReferences).
 //
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
+// # PerContainer of a non-restartable init container counts towards the pod's peak resource
 //
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
+// calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
 //
-// # PerContainer overhead of a claim referenced by a non-restartable init container is counted towards
+// - The container entry of each referencing container gets PerContainer in its requests,
 //
-// the pod's peak resource calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
+// and PerPod + PerContainer in its limits.
+//
+// # This allows any single container to use the pod level overhead, while the pod level entry caps
+//
+// the total usage to account for PerPod exactly once.
 func (d *NodeAllocatableOverheadDie) PerContainerString(s string) *NodeAllocatableOverheadDie {
 	q := resource.MustParse(s)
 	return d.PerContainer(&q)
@@ -13603,6 +14409,29 @@ func (d *CounterDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 	return patch.Create(d.seal, d.r, patchType)
 }
 
+// ConsumptionPolicyDie mutates ConsumptionPolicy as a die.
+//
+// consumptionPolicy defines how devices consume this counter. The consumed
+//
+// amount is rounded up according to the policy and must satisfy its limits.
+//
+// If unset, devices can consume any amount up to the available counter value.
+//
+// # If and only if the required amount is unspecified, then the policy default is used
+//
+// (if set) or the full counter value (if not set).
+//
+// # Fixed consumption of already allocated devices is resolved using the
+//
+// current policy and counted even if it violates the policy's limits.
+func (d *CounterDie) ConsumptionPolicyDie(fn func(d *CapacityRequestPolicyDie)) *CounterDie {
+	return d.DieStamp(func(r *resourcev1.Counter) {
+		d := CapacityRequestPolicyBlank.DieImmutable(false).DieFeedPtr(r.ConsumptionPolicy)
+		fn(d)
+		r.ConsumptionPolicy = d.DieReleasePtr()
+	})
+}
+
 // value defines how much of a certain device counter is available.
 func (d *CounterDie) Value(v resource.Quantity) *CounterDie {
 	return d.DieStamp(func(r *resourcev1.Counter) {
@@ -13616,6 +14445,25 @@ func (d *CounterDie) Value(v resource.Quantity) *CounterDie {
 func (d *CounterDie) ValueString(s string) *CounterDie {
 	q := resource.MustParse(s)
 	return d.Value(q)
+}
+
+// consumptionPolicy defines how devices consume this counter. The consumed
+//
+// amount is rounded up according to the policy and must satisfy its limits.
+//
+// If unset, devices can consume any amount up to the available counter value.
+//
+// # If and only if the required amount is unspecified, then the policy default is used
+//
+// (if set) or the full counter value (if not set).
+//
+// # Fixed consumption of already allocated devices is resolved using the
+//
+// current policy and counted even if it violates the policy's limits.
+func (d *CounterDie) ConsumptionPolicy(v *resourcev1.CapacityRequestPolicy) *CounterDie {
+	return d.DieStamp(func(r *resourcev1.Counter) {
+		r.ConsumptionPolicy = v
+	})
 }
 
 var CounterSetBlank = (&CounterSetDie{}).DieFeed(resourcev1.CounterSet{})
@@ -13870,6 +14718,570 @@ func (d *CounterSetDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 func (d *CounterSetDie) Name(v string) *CounterSetDie {
 	return d.DieStamp(func(r *resourcev1.CounterSet) {
 		r.Name = v
+	})
+}
+
+var CounterRequirementBlank = (&CounterRequirementDie{}).DieFeed(resourcev1.CounterRequirement{})
+
+type CounterRequirementDie struct {
+	mutable bool
+	r       resourcev1.CounterRequirement
+	seal    resourcev1.CounterRequirement
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *CounterRequirementDie) DieImmutable(immutable bool) *CounterRequirementDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *CounterRequirementDie) DieFeed(r resourcev1.CounterRequirement) *CounterRequirementDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &CounterRequirementDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *CounterRequirementDie) DieFeedPtr(r *resourcev1.CounterRequirement) *CounterRequirementDie {
+	if r == nil {
+		r = &resourcev1.CounterRequirement{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *CounterRequirementDie) DieFeedDuck(v any) *CounterRequirementDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *CounterRequirementDie) DieFeedJSON(j []byte) *CounterRequirementDie {
+	r := resourcev1.CounterRequirement{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *CounterRequirementDie) DieFeedYAML(y []byte) *CounterRequirementDie {
+	r := resourcev1.CounterRequirement{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *CounterRequirementDie) DieFeedYAMLFile(name string) *CounterRequirementDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CounterRequirementDie) DieFeedRawExtension(raw runtime.RawExtension) *CounterRequirementDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *CounterRequirementDie) DieRelease() resourcev1.CounterRequirement {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *CounterRequirementDie) DieReleasePtr() *resourcev1.CounterRequirement {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *CounterRequirementDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *CounterRequirementDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *CounterRequirementDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CounterRequirementDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *CounterRequirementDie) DieStamp(fn func(r *resourcev1.CounterRequirement)) *CounterRequirementDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *CounterRequirementDie) DieStampAt(jp string, fn interface{}) *CounterRequirementDie {
+	return d.DieStamp(func(r *resourcev1.CounterRequirement) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *CounterRequirementDie) DieWith(fns ...func(d *CounterRequirementDie)) *CounterRequirementDie {
+	nd := CounterRequirementBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *CounterRequirementDie) DeepCopy() *CounterRequirementDie {
+	r := *d.r.DeepCopy()
+	return &CounterRequirementDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *CounterRequirementDie) DieSeal() *CounterRequirementDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *CounterRequirementDie) DieSealFeed(r resourcev1.CounterRequirement) *CounterRequirementDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *CounterRequirementDie) DieSealFeedPtr(r *resourcev1.CounterRequirement) *CounterRequirementDie {
+	if r == nil {
+		r = &resourcev1.CounterRequirement{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *CounterRequirementDie) DieSealRelease() resourcev1.CounterRequirement {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *CounterRequirementDie) DieSealReleasePtr() *resourcev1.CounterRequirement {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *CounterRequirementDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *CounterRequirementDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// ValueFromDie mutates ValueFrom as a die.
+//
+// valueFrom looks up the requested capacity value in a ResourceClaim via
+//
+// the capacity name. That value is then consumed from the counter instead
+//
+// of using a static value defined by the driver.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDie) ValueFromDie(fn func(d *CounterValueFromDie)) *CounterRequirementDie {
+	return d.DieStamp(func(r *resourcev1.CounterRequirement) {
+		d := CounterValueFromBlank.DieImmutable(false).DieFeedPtr(r.ValueFrom)
+		fn(d)
+		r.ValueFrom = d.DieReleasePtr()
+	})
+}
+
+// value defines the statically consumed amount.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDie) Value(v *resource.Quantity) *CounterRequirementDie {
+	return d.DieStamp(func(r *resourcev1.CounterRequirement) {
+		r.Value = v
+	})
+}
+
+// ValueString sets Value by parsing the string as a Quantity. Panics if the string is not parsable.
+//
+// value defines the statically consumed amount.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDie) ValueString(s string) *CounterRequirementDie {
+	q := resource.MustParse(s)
+	return d.Value(&q)
+}
+
+// valueFrom looks up the requested capacity value in a ResourceClaim via
+//
+// the capacity name. That value is then consumed from the counter instead
+//
+// of using a static value defined by the driver.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDie) ValueFrom(v *resourcev1.CounterValueFrom) *CounterRequirementDie {
+	return d.DieStamp(func(r *resourcev1.CounterRequirement) {
+		r.ValueFrom = v
+	})
+}
+
+var CounterValueFromBlank = (&CounterValueFromDie{}).DieFeed(resourcev1.CounterValueFrom{})
+
+type CounterValueFromDie struct {
+	mutable bool
+	r       resourcev1.CounterValueFrom
+	seal    resourcev1.CounterValueFrom
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *CounterValueFromDie) DieImmutable(immutable bool) *CounterValueFromDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *CounterValueFromDie) DieFeed(r resourcev1.CounterValueFrom) *CounterValueFromDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &CounterValueFromDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *CounterValueFromDie) DieFeedPtr(r *resourcev1.CounterValueFrom) *CounterValueFromDie {
+	if r == nil {
+		r = &resourcev1.CounterValueFrom{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *CounterValueFromDie) DieFeedDuck(v any) *CounterValueFromDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *CounterValueFromDie) DieFeedJSON(j []byte) *CounterValueFromDie {
+	r := resourcev1.CounterValueFrom{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *CounterValueFromDie) DieFeedYAML(y []byte) *CounterValueFromDie {
+	r := resourcev1.CounterValueFrom{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *CounterValueFromDie) DieFeedYAMLFile(name string) *CounterValueFromDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CounterValueFromDie) DieFeedRawExtension(raw runtime.RawExtension) *CounterValueFromDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *CounterValueFromDie) DieRelease() resourcev1.CounterValueFrom {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *CounterValueFromDie) DieReleasePtr() *resourcev1.CounterValueFrom {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *CounterValueFromDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *CounterValueFromDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *CounterValueFromDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CounterValueFromDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *CounterValueFromDie) DieStamp(fn func(r *resourcev1.CounterValueFrom)) *CounterValueFromDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *CounterValueFromDie) DieStampAt(jp string, fn interface{}) *CounterValueFromDie {
+	return d.DieStamp(func(r *resourcev1.CounterValueFrom) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *CounterValueFromDie) DieWith(fns ...func(d *CounterValueFromDie)) *CounterValueFromDie {
+	nd := CounterValueFromBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *CounterValueFromDie) DeepCopy() *CounterValueFromDie {
+	r := *d.r.DeepCopy()
+	return &CounterValueFromDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *CounterValueFromDie) DieSeal() *CounterValueFromDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *CounterValueFromDie) DieSealFeed(r resourcev1.CounterValueFrom) *CounterValueFromDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *CounterValueFromDie) DieSealFeedPtr(r *resourcev1.CounterValueFrom) *CounterValueFromDie {
+	if r == nil {
+		r = &resourcev1.CounterValueFrom{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *CounterValueFromDie) DieSealRelease() resourcev1.CounterValueFrom {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *CounterValueFromDie) DieSealReleasePtr() *resourcev1.CounterValueFrom {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *CounterValueFromDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *CounterValueFromDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// capacityName is the name of a capacity that can be requested in a ResourceClaim.
+//
+// The counter value then defines a capacity that is shared between devices,
+//
+// in contrast to the per-device capacity defined in the device's capacity map.
+//
+// # Typically a capacity is either shared or per-device, but it is also
+//
+// valid to use the same capacity name in both places. Requests then
+//
+// need to be satisfied by both.
+//
+// # If this name has no domain prefix, the driver
+//
+// name from the ResourceSlice is used as the domain when matching against
+//
+// capacity requests.
+func (d *CounterValueFromDie) CapacityName(v resourcev1.QualifiedName) *CounterValueFromDie {
+	return d.DieStamp(func(r *resourcev1.CounterValueFrom) {
+		r.CapacityName = v
 	})
 }
 

@@ -112,7 +112,8 @@ func (d *PersistentVolumeClaimStatusDie) AddAllocatedResourceStatus(name corev1.
 type _ corev1.ModifyVolumeStatus
 
 // +die
-// +die:field:name=HealthConditions,die=VolumeHealthConditionDie,listType=map,listMapKey=Reason
+// fallback to atomic map as compound keys are not supported
+// +die:field:name=HealthConditions,die=VolumeHealthConditionDie,listType=atomic
 type _ corev1.VolumeHealthStatus
 
 // +die

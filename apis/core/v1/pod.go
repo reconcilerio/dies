@@ -90,13 +90,16 @@ type _ = corev1.PodSchedulingGroup
 type _ = corev1.EvictionResponder
 
 // +die
+// +die:field:name=HostIPs,die=HostIPDie,listType=map,listMapKey=IP
+// +die:field:name=PodIPs,die=PodIPDie,listType=map,listMapKey=IP
 // +die:field:name=InitContainerStatuses,method=InitContainerStatusDie,die=ContainerStatusDie,listType=map
 // +die:field:name=ContainerStatuses,method=ContainerStatusDie,die=ContainerStatusDie,listType=map
 // +die:field:name=EphemeralContainerStatuses,method=EphemeralContainerStatusDie,die=ContainerStatusDie,listType=map
+// +die:field:name=ResourceClaimStatuses,die=PodResourceClaimStatusDie,listType=map
 // +die:field:name=ExtendedResourceClaimStatus,die=PodExtendedResourceClaimStatusDie,pointer=true
 // +die:field:name=Resources,die=ResourceRequirementsDie,pointer=true
-// +die:field:name=NodeAllocatableResourceClaimStatuses,die=NodeAllocatableResourceClaimStatusDie,listType=atomic
-// +die:field:name=VolumeHealth,die=PodVolumeHealthDie,listType=map
+// +die:field:name=ExtraNodeAllocatableResources,die=ExtraNodeAllocatableResourceDie,listType=map,listMapKey=ContainerName
+// +die:field:name=VolumeStatuses,die=PodVolumeStatusDie,listType=map
 type _ = corev1.PodStatus
 
 func (d *PodStatusDie) ConditionsDie(conditions ...*diemetav1.ConditionDie) *PodStatusDie {
@@ -116,6 +119,15 @@ func (d *PodStatusDie) ConditionsDie(conditions ...*diemetav1.ConditionDie) *Pod
 }
 
 // +die
+type _ = corev1.HostIP
+
+// +die
+type _ = corev1.PodIP
+
+// +die
+type _ = corev1.PodResourceClaimStatus
+
+// +die
 // +die:field:name=RequestMappings,die=ContainerExtendedResourceRequestDie,listType=atomic
 type _ = corev1.PodExtendedResourceClaimStatus
 
@@ -123,16 +135,8 @@ type _ = corev1.PodExtendedResourceClaimStatus
 type _ = corev1.ContainerExtendedResourceRequest
 
 // +die
-// +die:field:name=Mapping,die=NodeAllocatableMappedResourcesDie,listType=map,listMapKeyPackage=k8s.io/api/core/v1,listMapKeyType=ResourceName
-// +die:field:name=Overhead,die=NodeAllocatableOverheadResourcesDie,listType=map,listMapKeyPackage=k8s.io/api/core/v1,listMapKeyType=ResourceName
-type _ = corev1.NodeAllocatableResourceClaimStatus
+type _ = corev1.ExtraNodeAllocatableResource
 
 // +die
-type _ = corev1.NodeAllocatableMappedResources
-
-// +die
-type _ = corev1.NodeAllocatableOverheadResources
-
-// +die
-// +die:field:name=HealthConditions,die=VolumeHealthConditionDie,listType=atomic
-type _ = corev1.PodVolumeHealth
+// +die:field:name=HealthStatus,die=VolumeHealthStatusDie,pointer=true
+type _ = corev1.PodVolumeStatus

@@ -26,6 +26,7 @@ import (
 	cmp "github.com/google/go-cmp/cmp"
 	appsv1 "k8s.io/api/apps/v1"
 	apicorev1 "k8s.io/api/core/v1"
+	apischedulingv1 "k8s.io/api/scheduling/v1"
 	apismetav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	unstructured "k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -37,6 +38,7 @@ import (
 	osx "os"
 	corev1 "reconciler.io/dies/apis/core/v1"
 	metav1 "reconciler.io/dies/apis/meta/v1"
+	schedulingv1 "reconciler.io/dies/apis/scheduling/v1"
 	patch "reconciler.io/dies/patch"
 	reflectx "reflect"
 	yaml "sigs.k8s.io/yaml"
@@ -2882,6 +2884,37 @@ func (d *DeploymentSpecDie) StrategyDie(fn func(d *DeploymentStrategyDie)) *Depl
 	})
 }
 
+// SchedulingDie mutates Scheduling as a die.
+//
+// scheduling defines the Workload-aware Scheduling configuration for this Deployment.
+//
+// # When set, it specifies the scheduling policy (basic or gang), topology
+//
+// constraints, disruption mode, and shared resource claims.
+//
+// # When spec.scheduling is omitted, no Workload or PodGroup is created and the
+//
+// Deployment uses standard pod-by-pod scheduling.
+//
+// This field is gated by the WorkloadWithDeployment feature gate.
+//
+// Once set, this field is immutable except for schedulingPolicy.gang.minCount.
+//
+// - The scheduling field can only be set when the Deployment is created.
+//
+// - A gang schedulingPolicy requires strategy.type Recreate.
+//
+// - When schedulingPolicy.gang.minCount is set, replicas must be 0 or at least minCount.
+//
+// - template.spec.schedulingGroup must be unset.
+func (d *DeploymentSpecDie) SchedulingDie(fn func(d *DeploymentSchedulingConfigurationDie)) *DeploymentSpecDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSpec) {
+		d := DeploymentSchedulingConfigurationBlank.DieImmutable(false).DieFeedPtr(r.Scheduling)
+		fn(d)
+		r.Scheduling = d.DieReleasePtr()
+	})
+}
+
 // replicas is the desired number of pods. This is a pointer to distinguish
 //
 // between explicit zero and not specified. Defaults to 1.
@@ -2961,6 +2994,33 @@ func (d *DeploymentSpecDie) Paused(v bool) *DeploymentSpecDie {
 func (d *DeploymentSpecDie) ProgressDeadlineSeconds(v *int32) *DeploymentSpecDie {
 	return d.DieStamp(func(r *appsv1.DeploymentSpec) {
 		r.ProgressDeadlineSeconds = v
+	})
+}
+
+// scheduling defines the Workload-aware Scheduling configuration for this Deployment.
+//
+// # When set, it specifies the scheduling policy (basic or gang), topology
+//
+// constraints, disruption mode, and shared resource claims.
+//
+// # When spec.scheduling is omitted, no Workload or PodGroup is created and the
+//
+// Deployment uses standard pod-by-pod scheduling.
+//
+// This field is gated by the WorkloadWithDeployment feature gate.
+//
+// Once set, this field is immutable except for schedulingPolicy.gang.minCount.
+//
+// - The scheduling field can only be set when the Deployment is created.
+//
+// - A gang schedulingPolicy requires strategy.type Recreate.
+//
+// - When schedulingPolicy.gang.minCount is set, replicas must be 0 or at least minCount.
+//
+// - template.spec.schedulingGroup must be unset.
+func (d *DeploymentSpecDie) Scheduling(v *appsv1.DeploymentSchedulingConfiguration) *DeploymentSpecDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSpec) {
+		r.Scheduling = v
 	})
 }
 
@@ -3633,6 +3693,389 @@ func (d *RollingUpdateDeploymentDie) MaxSurgeString(s string) *RollingUpdateDepl
 	return d.DieStamp(func(r *appsv1.RollingUpdateDeployment) {
 		v := intstr.FromString(s)
 		r.MaxSurge = &v
+	})
+}
+
+var DeploymentSchedulingConfigurationBlank = (&DeploymentSchedulingConfigurationDie{}).DieFeed(appsv1.DeploymentSchedulingConfiguration{})
+
+type DeploymentSchedulingConfigurationDie struct {
+	mutable bool
+	r       appsv1.DeploymentSchedulingConfiguration
+	seal    appsv1.DeploymentSchedulingConfiguration
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *DeploymentSchedulingConfigurationDie) DieImmutable(immutable bool) *DeploymentSchedulingConfigurationDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *DeploymentSchedulingConfigurationDie) DieFeed(r appsv1.DeploymentSchedulingConfiguration) *DeploymentSchedulingConfigurationDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &DeploymentSchedulingConfigurationDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *DeploymentSchedulingConfigurationDie) DieFeedPtr(r *appsv1.DeploymentSchedulingConfiguration) *DeploymentSchedulingConfigurationDie {
+	if r == nil {
+		r = &appsv1.DeploymentSchedulingConfiguration{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieFeedDuck(v any) *DeploymentSchedulingConfigurationDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieFeedJSON(j []byte) *DeploymentSchedulingConfigurationDie {
+	r := appsv1.DeploymentSchedulingConfiguration{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieFeedYAML(y []byte) *DeploymentSchedulingConfigurationDie {
+	r := appsv1.DeploymentSchedulingConfiguration{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieFeedYAMLFile(name string) *DeploymentSchedulingConfigurationDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieFeedRawExtension(raw runtime.RawExtension) *DeploymentSchedulingConfigurationDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *DeploymentSchedulingConfigurationDie) DieRelease() appsv1.DeploymentSchedulingConfiguration {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *DeploymentSchedulingConfigurationDie) DieReleasePtr() *appsv1.DeploymentSchedulingConfiguration {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *DeploymentSchedulingConfigurationDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *DeploymentSchedulingConfigurationDie) DieStamp(fn func(r *appsv1.DeploymentSchedulingConfiguration)) *DeploymentSchedulingConfigurationDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *DeploymentSchedulingConfigurationDie) DieStampAt(jp string, fn interface{}) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *DeploymentSchedulingConfigurationDie) DieWith(fns ...func(d *DeploymentSchedulingConfigurationDie)) *DeploymentSchedulingConfigurationDie {
+	nd := DeploymentSchedulingConfigurationBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *DeploymentSchedulingConfigurationDie) DeepCopy() *DeploymentSchedulingConfigurationDie {
+	r := *d.r.DeepCopy()
+	return &DeploymentSchedulingConfigurationDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *DeploymentSchedulingConfigurationDie) DieSeal() *DeploymentSchedulingConfigurationDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *DeploymentSchedulingConfigurationDie) DieSealFeed(r appsv1.DeploymentSchedulingConfiguration) *DeploymentSchedulingConfigurationDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *DeploymentSchedulingConfigurationDie) DieSealFeedPtr(r *appsv1.DeploymentSchedulingConfiguration) *DeploymentSchedulingConfigurationDie {
+	if r == nil {
+		r = &appsv1.DeploymentSchedulingConfiguration{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *DeploymentSchedulingConfigurationDie) DieSealRelease() appsv1.DeploymentSchedulingConfiguration {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *DeploymentSchedulingConfigurationDie) DieSealReleasePtr() *appsv1.DeploymentSchedulingConfiguration {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *DeploymentSchedulingConfigurationDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *DeploymentSchedulingConfigurationDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// SchedulingPolicyDie mutates SchedulingPolicy as a die.
+//
+// schedulingPolicy defines the scheduling policy for this Deployment. If
+//
+// spec.scheduling.schedulingPolicy is omitted, the Basic policy is used.
+//
+// Otherwise, exactly one of Basic or Gang must be set. For Gang, minCount may
+//
+// be omitted to derive it from replicas.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingPolicyDie(fn func(d *schedulingv1.WorkloadPodGroupSchedulingPolicyDie)) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		d := schedulingv1.WorkloadPodGroupSchedulingPolicyBlank.DieImmutable(false).DieFeedPtr(r.SchedulingPolicy)
+		fn(d)
+		r.SchedulingPolicy = d.DieReleasePtr()
+	})
+}
+
+// SchedulingConstraintsDie mutates SchedulingConstraints as a die.
+//
+// schedulingConstraints defines optional scheduling constraints (e.g. topology)
+//
+// for the Deployment's pods.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingConstraintsDie(fn func(d *schedulingv1.WorkloadPodGroupSchedulingConstraintsDie)) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		d := schedulingv1.WorkloadPodGroupSchedulingConstraintsBlank.DieImmutable(false).DieFeedPtr(r.SchedulingConstraints)
+		fn(d)
+		r.SchedulingConstraints = d.DieReleasePtr()
+	})
+}
+
+// DisruptionModeDie mutates DisruptionMode as a die.
+//
+// disruptionMode defines the mode in which the Deployment's pods can be disrupted.
+//
+// One of Single or All.
+//
+// If omitted, standard per-pod disruption behavior is used.
+//
+// The All mode requires a gang schedulingPolicy.
+//
+// disruptionMode affects scheduler preemption only. It does not affect
+//
+// eviction or PodDisruptionBudgets.
+func (d *DeploymentSchedulingConfigurationDie) DisruptionModeDie(fn func(d *schedulingv1.WorkloadPodGroupDisruptionModeDie)) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		d := schedulingv1.WorkloadPodGroupDisruptionModeBlank.DieImmutable(false).DieFeedPtr(r.DisruptionMode)
+		fn(d)
+		r.DisruptionMode = d.DieReleasePtr()
+	})
+}
+
+// ResourceClaimDie mutates a single item in ResourceClaims matched by the nested field Name, appending a new item if no match is found.
+//
+// resourceClaims defines which ResourceClaims may be shared among Pods in
+//
+// the Deployment. Pods consume the devices allocated to a PodGroup's claim by
+//
+// defining a claim in its own Spec.ResourceClaims that matches the
+//
+// PodGroup's claim exactly. The claim must have the same name and refer to
+//
+// the same ResourceClaim or ResourceClaimTemplate.
+//
+// At most 4 claims may be set, matching the limit on the resulting PodGroup.
+func (d *DeploymentSchedulingConfigurationDie) ResourceClaimDie(v string, fn func(d *schedulingv1.WorkloadPodGroupResourceClaimDie)) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		for i := range r.ResourceClaims {
+			if v == r.ResourceClaims[i].Name {
+				d := schedulingv1.WorkloadPodGroupResourceClaimBlank.DieImmutable(false).DieFeed(r.ResourceClaims[i])
+				fn(d)
+				r.ResourceClaims[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := schedulingv1.WorkloadPodGroupResourceClaimBlank.DieImmutable(false).DieFeed(apischedulingv1.WorkloadPodGroupResourceClaim{Name: v})
+		fn(d)
+		r.ResourceClaims = append(r.ResourceClaims, d.DieRelease())
+	})
+}
+
+// schedulingPolicy defines the scheduling policy for this Deployment. If
+//
+// spec.scheduling.schedulingPolicy is omitted, the Basic policy is used.
+//
+// Otherwise, exactly one of Basic or Gang must be set. For Gang, minCount may
+//
+// be omitted to derive it from replicas.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingPolicy(v *apischedulingv1.WorkloadPodGroupSchedulingPolicy) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		r.SchedulingPolicy = v
+	})
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology)
+//
+// for the Deployment's pods.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingConstraints(v *apischedulingv1.WorkloadPodGroupSchedulingConstraints) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		r.SchedulingConstraints = v
+	})
+}
+
+// disruptionMode defines the mode in which the Deployment's pods can be disrupted.
+//
+// One of Single or All.
+//
+// If omitted, standard per-pod disruption behavior is used.
+//
+// The All mode requires a gang schedulingPolicy.
+//
+// disruptionMode affects scheduler preemption only. It does not affect
+//
+// eviction or PodDisruptionBudgets.
+func (d *DeploymentSchedulingConfigurationDie) DisruptionMode(v *apischedulingv1.WorkloadPodGroupDisruptionMode) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		r.DisruptionMode = v
+	})
+}
+
+// resourceClaims defines which ResourceClaims may be shared among Pods in
+//
+// the Deployment. Pods consume the devices allocated to a PodGroup's claim by
+//
+// defining a claim in its own Spec.ResourceClaims that matches the
+//
+// PodGroup's claim exactly. The claim must have the same name and refer to
+//
+// the same ResourceClaim or ResourceClaimTemplate.
+//
+// At most 4 claims may be set, matching the limit on the resulting PodGroup.
+func (d *DeploymentSchedulingConfigurationDie) ResourceClaims(v ...apischedulingv1.WorkloadPodGroupResourceClaim) *DeploymentSchedulingConfigurationDie {
+	return d.DieStamp(func(r *appsv1.DeploymentSchedulingConfiguration) {
+		r.ResourceClaims = v
 	})
 }
 

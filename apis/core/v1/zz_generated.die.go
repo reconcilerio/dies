@@ -384,7 +384,7 @@ func (d *BindingDie) MetadataDie(fn func(d *metav1.ObjectMetaDie)) *BindingDie {
 
 // TargetDie mutates Target as a die.
 //
-// target is the target object that you want to bind to the standard object.
+// target is the node that you want to bind the pod to.
 func (d *BindingDie) TargetDie(fn func(d *ObjectReferenceDie)) *BindingDie {
 	return d.DieStamp(func(r *corev1.Binding) {
 		d := ObjectReferenceBlank.DieImmutable(false).DieFeed(r.Target)
@@ -393,7 +393,7 @@ func (d *BindingDie) TargetDie(fn func(d *ObjectReferenceDie)) *BindingDie {
 	})
 }
 
-// target is the target object that you want to bind to the standard object.
+// target is the node that you want to bind the pod to.
 func (d *BindingDie) Target(v corev1.ObjectReference) *BindingDie {
 	return d.DieStamp(func(r *corev1.Binding) {
 		r.Target = v
@@ -3887,6 +3887,37 @@ func (d *ContainerDie) ImagePullPolicy(v corev1.PullPolicy) *ContainerDie {
 func (d *ContainerDie) SecurityContext(v *corev1.SecurityContext) *ContainerDie {
 	return d.DieStamp(func(r *corev1.Container) {
 		r.SecurityContext = v
+	})
+}
+
+// hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+//
+// # If true, the container shares the cgroup namespace with the host, so cgroups
+//
+// other than the container's own cgroup are visible to the container.
+//
+// # If false, a new cgroup namespace rooted at the container's own cgroup is created
+//
+// for the container.
+//
+// If unset, the container runtime selects the behavior.
+//
+// Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+//
+// Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+//
+// unless securityContext.privileged is true.
+//
+// Must not be set when spec.os.name is windows.
+//
+// # The runtime handler must support cgroup namespaces, otherwise the container will
+//
+// fail to start.
+//
+// Cannot be updated.
+func (d *ContainerDie) HostCgroupNamespace(v *bool) *ContainerDie {
+	return d.DieStamp(func(r *corev1.Container) {
+		r.HostCgroupNamespace = v
 	})
 }
 
@@ -12628,6 +12659,21 @@ func (d *SecurityContextDie) SeccompProfile(v *corev1.SeccompProfile) *SecurityC
 func (d *SecurityContextDie) AppArmorProfile(v *corev1.AppArmorProfile) *SecurityContextDie {
 	return d.DieStamp(func(r *corev1.SecurityContext) {
 		r.AppArmorProfile = v
+	})
+}
+
+// cgroupOptions holds the cgroup options for this container.
+//
+// # If mountMode is specified, the scheduler only places the pod on a node
+//
+// whose status.declaredFeatures includes CgroupOptions.
+//
+// (Alpha) This field requires the CgroupOptions feature gate to be enabled.
+//
+// This field cannot be set for ephemeral containers or when spec.os.name is windows.
+func (d *SecurityContextDie) CgroupOptions(v *corev1.CgroupOptions) *SecurityContextDie {
+	return d.DieStamp(func(r *corev1.SecurityContext) {
+		r.CgroupOptions = v
 	})
 }
 
@@ -23073,7 +23119,7 @@ func (d *NodeSpecDie) TaintDie(v string, fn func(d *TaintDie)) *NodeSpecDie {
 //
 // podPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
 //
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodeSpecDie) PodPreemptionPolicyDie(fn func(d *NodePodPreemptionPolicyDie)) *NodeSpecDie {
 	return d.DieStamp(func(r *corev1.NodeSpec) {
 		d := NodePodPreemptionPolicyBlank.DieImmutable(false).DieFeedPtr(r.PodPreemptionPolicy)
@@ -23141,7 +23187,7 @@ func (d *NodeSpecDie) DoNotUseExternalID(v string) *NodeSpecDie {
 
 // podPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
 //
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodeSpecDie) PodPreemptionPolicy(v *corev1.NodePodPreemptionPolicy) *NodeSpecDie {
 	return d.DieStamp(func(r *corev1.NodeSpec) {
 		r.PodPreemptionPolicy = v
@@ -23680,7 +23726,7 @@ func (d *NodePodPreemptionPolicyDie) DiePatch(patchType types.PatchType) ([]byte
 //
 // If this list is non-empty, resize-induced preemption is disabled on this node.
 //
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodePodPreemptionPolicyDie) DisableResizePreemption(v ...string) *NodePodPreemptionPolicyDie {
 	return d.DieStamp(func(r *corev1.NodePodPreemptionPolicy) {
 		r.DisableResizePreemption = v
@@ -27632,6 +27678,15 @@ func (d *NodeRuntimeHandlerFeaturesDie) RecursiveReadOnlyMounts(v *bool) *NodeRu
 func (d *NodeRuntimeHandlerFeaturesDie) UserNamespaces(v *bool) *NodeRuntimeHandlerFeaturesDie {
 	return d.DieStamp(func(r *corev1.NodeRuntimeHandlerFeatures) {
 		r.UserNamespaces = v
+	})
+}
+
+// cgroupNamespaces is set to true if the runtime handler supports specifying
+//
+// whether to use the host cgroup namespace for privileged and non-privileged containers.
+func (d *NodeRuntimeHandlerFeaturesDie) CgroupNamespaces(v *bool) *NodeRuntimeHandlerFeaturesDie {
+	return d.DieStamp(func(r *corev1.NodeRuntimeHandlerFeatures) {
+		r.CgroupNamespaces = v
 	})
 }
 
@@ -35113,6 +35168,8 @@ func (d *PersistentVolumeClaimStatusDie) ModifyVolumeStatusDie(fn func(d *Modify
 // healthStatus contains the latest controller-reported health information
 //
 // for the volume bound to this claim.
+//
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *PersistentVolumeClaimStatusDie) HealthStatusDie(fn func(d *VolumeHealthStatusDie)) *PersistentVolumeClaimStatusDie {
 	return d.DieStamp(func(r *corev1.PersistentVolumeClaimStatus) {
 		d := VolumeHealthStatusBlank.DieImmutable(false).DieFeedPtr(r.HealthStatus)
@@ -35323,6 +35380,8 @@ func (d *PersistentVolumeClaimStatusDie) ModifyVolumeStatus(v *corev1.ModifyVolu
 // healthStatus contains the latest controller-reported health information
 //
 // for the volume bound to this claim.
+//
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *PersistentVolumeClaimStatusDie) HealthStatus(v *corev1.VolumeHealthStatus) *PersistentVolumeClaimStatusDie {
 	return d.DieStamp(func(r *corev1.PersistentVolumeClaimStatus) {
 		r.HealthStatus = v
@@ -35853,42 +35912,44 @@ func (d *VolumeHealthStatusDie) DiePatch(patchType types.PatchType) ([]byte, err
 	return patch.Create(d.seal, d.r, patchType)
 }
 
-// HealthConditionDie mutates a single item in HealthConditions matched by the nested field Reason, appending a new item if no match is found.
+// HealthConditionsDie replaces HealthConditions by collecting the released value from each die passed.
 //
-// healthConditions is the set of adverse conditions reported by
+// healthConditions is the set of health conditions reported by
 //
-// the CSI controller plugin. An empty list means no adverse condition.
+// a CSI plugin. At most 16 conditions may be reported.
 //
-// At most 16 conditions may be reported.
-func (d *VolumeHealthStatusDie) HealthConditionDie(v string, fn func(d *VolumeHealthConditionDie)) *VolumeHealthStatusDie {
+// # An empty list means the CSI driver either does not support volume health
+//
+// or has not reported it yet. If the driver supports volume health and the
+//
+// volume is healthy, a Healthy condition is reported.
+func (d *VolumeHealthStatusDie) HealthConditionsDie(v ...*VolumeHealthConditionDie) *VolumeHealthStatusDie {
 	return d.DieStamp(func(r *corev1.VolumeHealthStatus) {
-		for i := range r.HealthConditions {
-			if v == r.HealthConditions[i].Reason {
-				d := VolumeHealthConditionBlank.DieImmutable(false).DieFeed(r.HealthConditions[i])
-				fn(d)
-				r.HealthConditions[i] = d.DieRelease()
-				return
-			}
+		r.HealthConditions = make([]corev1.VolumeHealthCondition, len(v))
+		for i := range v {
+			r.HealthConditions[i] = v[i].DieRelease()
 		}
-
-		d := VolumeHealthConditionBlank.DieImmutable(false).DieFeed(corev1.VolumeHealthCondition{Reason: v})
-		fn(d)
-		r.HealthConditions = append(r.HealthConditions, d.DieRelease())
 	})
 }
 
-// healthConditions is the set of adverse conditions reported by
+// healthConditions is the set of health conditions reported by
 //
-// the CSI controller plugin. An empty list means no adverse condition.
+// a CSI plugin. At most 16 conditions may be reported.
 //
-// At most 16 conditions may be reported.
+// # An empty list means the CSI driver either does not support volume health
+//
+// or has not reported it yet. If the driver supports volume health and the
+//
+// volume is healthy, a Healthy condition is reported.
 func (d *VolumeHealthStatusDie) HealthConditions(v ...corev1.VolumeHealthCondition) *VolumeHealthStatusDie {
 	return d.DieStamp(func(r *corev1.VolumeHealthStatus) {
 		r.HealthConditions = v
 	})
 }
 
-// lastTransitionTime is when the current set of conditions first appeared.
+// lastTransitionTime is when the current set of (status, reason) pairs first appeared.
+//
+// lastTransitionTime remains unchanged when only message associated with healthConditions change.
 func (d *VolumeHealthStatusDie) LastTransitionTime(v apismetav1.Time) *VolumeHealthStatusDie {
 	return d.DieStamp(func(r *corev1.VolumeHealthStatus) {
 		r.LastTransitionTime = v
@@ -36143,13 +36204,29 @@ func (d *VolumeHealthConditionDie) DiePatch(patchType types.PatchType) ([]byte, 
 
 // status is the machine-parseable health category.
 //
-// Possible values:
+// Possible values are:
+//
+// - "Unknown": the driver reported an unknown health status, or a status Kubernetes does not recognize. The volume must not be considered healthy.
 //
 // - "Inaccessible": the volume cannot be accessed.
 //
 // - "DataLoss": data loss has been detected on the volume.
 //
 // - "Degraded": the volume is functioning with reduced capability.
+//
+// - "Healthy": the volume is healthy.
+//
+// This field allows additional enum values to be added to VolumeHealthStatusType via CSI spec change.
+//
+// A future version of a CSI driver may emit health conditions that Kubernetes components are not aware of.
+//
+// # A writer which does not know how to handle incoming new VolumeHealthStatusType may classify the status
+//
+// as unknown.
+//
+// # A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
+//
+// purposes.
 func (d *VolumeHealthConditionDie) Status(v corev1.VolumeHealthStatusType) *VolumeHealthConditionDie {
 	return d.DieStamp(func(r *corev1.VolumeHealthCondition) {
 		r.Status = v
@@ -37196,6 +37273,8 @@ func (d *PodSpecDie) DNSConfigDie(fn func(d *PodDNSConfigDie)) *PodSpecDie {
 // - spec.containers[*].securityContext.runAsUser
 //
 // - spec.containers[*].securityContext.runAsGroup
+//
+// - spec.containers[*].securityContext.cgroupOptions
 func (d *PodSpecDie) OSDie(fn func(d *PodOSDie)) *PodSpecDie {
 	return d.DieStamp(func(r *corev1.PodSpec) {
 		d := PodOSBlank.DieImmutable(false).DieFeedPtr(r.OS)
@@ -37710,6 +37789,10 @@ func (d *PodSpecDie) NodeName(v string) *PodSpecDie {
 // and unspecified `hostPort` fields in port definitions are defaulted to match `containerPort`.
 //
 // Default to false.
+//
+// When true, podNetwork may not be set: the pod has no network namespace
+//
+// of its own.
 func (d *PodSpecDie) HostNetwork(v bool) *PodSpecDie {
 	return d.DieStamp(func(r *corev1.PodSpec) {
 		r.HostNetwork = v
@@ -38066,6 +38149,8 @@ func (d *PodSpecDie) SetHostnameAsFQDN(v *bool) *PodSpecDie {
 // - spec.containers[*].securityContext.runAsUser
 //
 // - spec.containers[*].securityContext.runAsGroup
+//
+// - spec.containers[*].securityContext.cgroupOptions
 func (d *PodSpecDie) OS(v *corev1.PodOS) *PodSpecDie {
 	return d.DieStamp(func(r *corev1.PodSpec) {
 		r.OS = v
@@ -38230,6 +38315,29 @@ func (d *PodSpecDie) SchedulingGroup(v *corev1.PodSchedulingGroup) *PodSpecDie {
 func (d *PodSpecDie) EvictionResponders(v ...corev1.EvictionResponder) *PodSpecDie {
 	return d.DieStamp(func(r *corev1.PodSpec) {
 		r.EvictionResponders = v
+	})
+}
+
+// podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
+//
+// "Default" attaches the pod to the pod network. "Isolated" gives
+//
+// the pod an isolated network namespace with only the loopback interface
+//
+// configured, not attached to the pod network.
+//
+// This field must be unset if hostNetwork is true. For non-hostNetwork
+//
+// pods, this behaves as if it was set to "Default" if it is not set.
+//
+// If a pod is "Isolated", hostPort and network-based probes and lifecycle
+//
+// handlers are not allowed.
+//
+// This field is immutable on Pods.
+func (d *PodSpecDie) PodNetwork(v *corev1.PodNetwork) *PodSpecDie {
+	return d.DieStamp(func(r *corev1.PodSpec) {
+		r.PodNetwork = v
 	})
 }
 
@@ -42506,6 +42614,56 @@ func (d *PodStatusDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 	return patch.Create(d.seal, d.r, patchType)
 }
 
+// HostIPDie mutates a single item in HostIPs matched by the nested field IP, appending a new item if no match is found.
+//
+// hostIPs holds the IP addresses allocated to the host. If this field is specified, the first entry must
+//
+// match the hostIP field. This list is empty if the pod has not started yet.
+//
+// # A pod can be assigned to a node that has a problem in kubelet which in turns means that HostIPs will
+//
+// not be updated even if there is a node is assigned to this pod.
+func (d *PodStatusDie) HostIPDie(v string, fn func(d *HostIPDie)) *PodStatusDie {
+	return d.DieStamp(func(r *corev1.PodStatus) {
+		for i := range r.HostIPs {
+			if v == r.HostIPs[i].IP {
+				d := HostIPBlank.DieImmutable(false).DieFeed(r.HostIPs[i])
+				fn(d)
+				r.HostIPs[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := HostIPBlank.DieImmutable(false).DieFeed(corev1.HostIP{IP: v})
+		fn(d)
+		r.HostIPs = append(r.HostIPs, d.DieRelease())
+	})
+}
+
+// PodIPDie mutates a single item in PodIPs matched by the nested field IP, appending a new item if no match is found.
+//
+// podIPs holds the IP addresses allocated to the pod. If this field is specified, the 0th entry must
+//
+// match the podIP field. Pods may be allocated at most 1 value for each of IPv4 and IPv6. This list
+//
+// is empty if no IPs have been allocated yet.
+func (d *PodStatusDie) PodIPDie(v string, fn func(d *PodIPDie)) *PodStatusDie {
+	return d.DieStamp(func(r *corev1.PodStatus) {
+		for i := range r.PodIPs {
+			if v == r.PodIPs[i].IP {
+				d := PodIPBlank.DieImmutable(false).DieFeed(r.PodIPs[i])
+				fn(d)
+				r.PodIPs[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := PodIPBlank.DieImmutable(false).DieFeed(corev1.PodIP{IP: v})
+		fn(d)
+		r.PodIPs = append(r.PodIPs, d.DieRelease())
+	})
+}
+
 // InitContainerStatusDie mutates a single item in InitContainerStatuses matched by the nested field Name, appending a new item if no match is found.
 //
 // Statuses of init containers in this pod. The most recent successful non-restartable
@@ -42612,6 +42770,26 @@ func (d *PodStatusDie) EphemeralContainerStatusDie(v string, fn func(d *Containe
 	})
 }
 
+// ResourceClaimStatuseDie mutates a single item in ResourceClaimStatuses matched by the nested field Name, appending a new item if no match is found.
+//
+// Status of resource claims.
+func (d *PodStatusDie) ResourceClaimStatuseDie(v string, fn func(d *PodResourceClaimStatusDie)) *PodStatusDie {
+	return d.DieStamp(func(r *corev1.PodStatus) {
+		for i := range r.ResourceClaimStatuses {
+			if v == r.ResourceClaimStatuses[i].Name {
+				d := PodResourceClaimStatusBlank.DieImmutable(false).DieFeed(r.ResourceClaimStatuses[i])
+				fn(d)
+				r.ResourceClaimStatuses[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := PodResourceClaimStatusBlank.DieImmutable(false).DieFeed(corev1.PodResourceClaimStatus{Name: v})
+		fn(d)
+		r.ResourceClaimStatuses = append(r.ResourceClaimStatuses, d.DieRelease())
+	})
+}
+
 // ExtendedResourceClaimStatusDie mutates ExtendedResourceClaimStatus as a die.
 //
 // Status of extended resource claim backed by DRA.
@@ -42629,7 +42807,11 @@ func (d *PodStatusDie) ExtendedResourceClaimStatusDie(fn func(d *PodExtendedReso
 //
 // applied at the pod level if pod-level requests or limits are set in
 //
-// PodSpec.Resources
+// # PodSpec.Resources, plus pod.spec.overhead if specified (for limits, only added
+//
+// to non-zero limits; kubelets prior to v1.38 may omit overhead from memory and
+//
+// hugepages requests when set in PodSpec.Resources).
 func (d *PodStatusDie) ResourcesDie(fn func(d *ResourceRequirementsDie)) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
 		d := ResourceRequirementsBlank.DieImmutable(false).DieFeedPtr(r.Resources)
@@ -42638,45 +42820,65 @@ func (d *PodStatusDie) ResourcesDie(fn func(d *ResourceRequirementsDie)) *PodSta
 	})
 }
 
-// NodeAllocatableResourceClaimStatusesDie replaces NodeAllocatableResourceClaimStatuses by collecting the released value from each die passed.
+// ExtraNodeAllocatableResourceDie mutates a single item in ExtraNodeAllocatableResources matched by the nested field ContainerName, appending a new item if no match is found.
 //
-// # NodeAllocatableResourceClaimStatuses contains the status of node-allocatable resources
+// extraNodeAllocatableResources lists node allocatable resources that the pod and its containers
 //
-// that were allocated for this pod through DRA claims. This includes resources currently
+// use in addition to their spec, for example for the devices allocated to the pod's DRA claims.
 //
-// reported in v1.Node `status.allocatable` that are not extended resources
+// The scheduler sets them before it binds the pod. Allowed are the resources that v1.Node reports
 //
-// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources).
+// in `status.allocatable` that are not extended resources
 //
-// Examples include "cpu", "memory", "ephemeral-storage", and hugepages.
-func (d *PodStatusDie) NodeAllocatableResourceClaimStatusesDie(v ...*NodeAllocatableResourceClaimStatusDie) *PodStatusDie {
+// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources),
+//
+// such as "cpu", "memory", "ephemeral-storage", and "hugepages-<size>".
+//
+// # The list has one pod entry, with an empty containerName, and at most one entry for each init
+//
+// or regular container. The pod's total footprint is its spec plus the pod entry, so the pod entry
+//
+// must cover what the container entries add to the peak of the spec, across the init, sidecar,
+//
+// and regular containers. For resources that the pod level resources (`spec.resources`) set, that
+//
+// value is the footprint and must already include the extra resources.
+func (d *PodStatusDie) ExtraNodeAllocatableResourceDie(v string, fn func(d *ExtraNodeAllocatableResourceDie)) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
-		r.NodeAllocatableResourceClaimStatuses = make([]corev1.NodeAllocatableResourceClaimStatus, len(v))
-		for i := range v {
-			r.NodeAllocatableResourceClaimStatuses[i] = v[i].DieRelease()
-		}
-	})
-}
-
-// VolumeHealthDie mutates a single item in VolumeHealth matched by the nested field Name, appending a new item if no match is found.
-//
-// volumeHealth contains node-reported health for each volume the pod is using.
-//
-// Populated by the kubelet on the pod's node.
-func (d *PodStatusDie) VolumeHealthDie(v string, fn func(d *PodVolumeHealthDie)) *PodStatusDie {
-	return d.DieStamp(func(r *corev1.PodStatus) {
-		for i := range r.VolumeHealth {
-			if v == r.VolumeHealth[i].Name {
-				d := PodVolumeHealthBlank.DieImmutable(false).DieFeed(r.VolumeHealth[i])
+		for i := range r.ExtraNodeAllocatableResources {
+			if v == r.ExtraNodeAllocatableResources[i].ContainerName {
+				d := ExtraNodeAllocatableResourceBlank.DieImmutable(false).DieFeed(r.ExtraNodeAllocatableResources[i])
 				fn(d)
-				r.VolumeHealth[i] = d.DieRelease()
+				r.ExtraNodeAllocatableResources[i] = d.DieRelease()
 				return
 			}
 		}
 
-		d := PodVolumeHealthBlank.DieImmutable(false).DieFeed(corev1.PodVolumeHealth{Name: v})
+		d := ExtraNodeAllocatableResourceBlank.DieImmutable(false).DieFeed(corev1.ExtraNodeAllocatableResource{ContainerName: v})
 		fn(d)
-		r.VolumeHealth = append(r.VolumeHealth, d.DieRelease())
+		r.ExtraNodeAllocatableResources = append(r.ExtraNodeAllocatableResources, d.DieRelease())
+	})
+}
+
+// VolumeStatuseDie mutates a single item in VolumeStatuses matched by the nested field Name, appending a new item if no match is found.
+//
+// VolumeStatuses contains the status of individual volumes used by this pod.
+//
+// This is an alpha field and requires enabling the CSIVolumeHealth or DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodStatusDie) VolumeStatuseDie(v string, fn func(d *PodVolumeStatusDie)) *PodStatusDie {
+	return d.DieStamp(func(r *corev1.PodStatus) {
+		for i := range r.VolumeStatuses {
+			if v == r.VolumeStatuses[i].Name {
+				d := PodVolumeStatusBlank.DieImmutable(false).DieFeed(r.VolumeStatuses[i])
+				fn(d)
+				r.VolumeStatuses[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := PodVolumeStatusBlank.DieImmutable(false).DieFeed(corev1.PodVolumeStatus{Name: v})
+		fn(d)
+		r.VolumeStatuses = append(r.VolumeStatuses, d.DieRelease())
 	})
 }
 
@@ -42932,11 +43134,11 @@ func (d *PodStatusDie) ExtendedResourceClaimStatus(v *corev1.PodExtendedResource
 	})
 }
 
-// AllocatedResources is the total requests allocated for this pod by the node.
+// AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 //
 // # If pod-level requests are not set, this will be the total requests aggregated
 //
-// across containers in the pod.
+// across containers in the pod, plus pod.spec.overhead if specified.
 func (d *PodStatusDie) AllocatedResources(v corev1.ResourceList) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
 		r.AllocatedResources = v
@@ -42945,11 +43147,11 @@ func (d *PodStatusDie) AllocatedResources(v corev1.ResourceList) *PodStatusDie {
 
 // AddAllocatedResource sets a single quantity on the AllocatedResources resource list.
 //
-// AllocatedResources is the total requests allocated for this pod by the node.
+// AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 //
 // # If pod-level requests are not set, this will be the total requests aggregated
 //
-// across containers in the pod.
+// across containers in the pod, plus pod.spec.overhead if specified.
 func (d *PodStatusDie) AddAllocatedResource(name corev1.ResourceName, quantity resource.Quantity) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
 		if r.AllocatedResources == nil {
@@ -42961,11 +43163,11 @@ func (d *PodStatusDie) AddAllocatedResource(name corev1.ResourceName, quantity r
 
 // AddAllocatedResourceString parses the quantity setting a single value on the AllocatedResources resource list. Panics if the string is not parsable.
 //
-// AllocatedResources is the total requests allocated for this pod by the node.
+// AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 //
 // # If pod-level requests are not set, this will be the total requests aggregated
 //
-// across containers in the pod.
+// across containers in the pod, plus pod.spec.overhead if specified.
 func (d *PodStatusDie) AddAllocatedResourceString(name corev1.ResourceName, quantity string) *PodStatusDie {
 	q := resource.MustParse(quantity)
 	return d.AddAllocatedResource(name, q)
@@ -42975,34 +43177,836 @@ func (d *PodStatusDie) AddAllocatedResourceString(name corev1.ResourceName, quan
 //
 // applied at the pod level if pod-level requests or limits are set in
 //
-// PodSpec.Resources
+// # PodSpec.Resources, plus pod.spec.overhead if specified (for limits, only added
+//
+// to non-zero limits; kubelets prior to v1.38 may omit overhead from memory and
+//
+// hugepages requests when set in PodSpec.Resources).
 func (d *PodStatusDie) Resources(v *corev1.ResourceRequirements) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
 		r.Resources = v
 	})
 }
 
-// NodeAllocatableResourceClaimStatuses contains the status of node-allocatable resources
+// extraNodeAllocatableResources lists node allocatable resources that the pod and its containers
 //
-// that were allocated for this pod through DRA claims. This includes resources currently
+// use in addition to their spec, for example for the devices allocated to the pod's DRA claims.
 //
-// reported in v1.Node `status.allocatable` that are not extended resources
+// The scheduler sets them before it binds the pod. Allowed are the resources that v1.Node reports
 //
-// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources).
+// in `status.allocatable` that are not extended resources
 //
-// Examples include "cpu", "memory", "ephemeral-storage", and hugepages.
-func (d *PodStatusDie) NodeAllocatableResourceClaimStatuses(v ...corev1.NodeAllocatableResourceClaimStatus) *PodStatusDie {
+// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources),
+//
+// such as "cpu", "memory", "ephemeral-storage", and "hugepages-<size>".
+//
+// # The list has one pod entry, with an empty containerName, and at most one entry for each init
+//
+// or regular container. The pod's total footprint is its spec plus the pod entry, so the pod entry
+//
+// must cover what the container entries add to the peak of the spec, across the init, sidecar,
+//
+// and regular containers. For resources that the pod level resources (`spec.resources`) set, that
+//
+// value is the footprint and must already include the extra resources.
+func (d *PodStatusDie) ExtraNodeAllocatableResources(v ...corev1.ExtraNodeAllocatableResource) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
-		r.NodeAllocatableResourceClaimStatuses = v
+		r.ExtraNodeAllocatableResources = v
 	})
 }
 
-// volumeHealth contains node-reported health for each volume the pod is using.
+// VolumeStatuses contains the status of individual volumes used by this pod.
 //
-// Populated by the kubelet on the pod's node.
-func (d *PodStatusDie) VolumeHealth(v ...corev1.PodVolumeHealth) *PodStatusDie {
+// This is an alpha field and requires enabling the CSIVolumeHealth or DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodStatusDie) VolumeStatuses(v ...corev1.PodVolumeStatus) *PodStatusDie {
 	return d.DieStamp(func(r *corev1.PodStatus) {
-		r.VolumeHealth = v
+		r.VolumeStatuses = v
+	})
+}
+
+var HostIPBlank = (&HostIPDie{}).DieFeed(corev1.HostIP{})
+
+type HostIPDie struct {
+	mutable bool
+	r       corev1.HostIP
+	seal    corev1.HostIP
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *HostIPDie) DieImmutable(immutable bool) *HostIPDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *HostIPDie) DieFeed(r corev1.HostIP) *HostIPDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &HostIPDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *HostIPDie) DieFeedPtr(r *corev1.HostIP) *HostIPDie {
+	if r == nil {
+		r = &corev1.HostIP{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *HostIPDie) DieFeedDuck(v any) *HostIPDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *HostIPDie) DieFeedJSON(j []byte) *HostIPDie {
+	r := corev1.HostIP{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *HostIPDie) DieFeedYAML(y []byte) *HostIPDie {
+	r := corev1.HostIP{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *HostIPDie) DieFeedYAMLFile(name string) *HostIPDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *HostIPDie) DieFeedRawExtension(raw runtime.RawExtension) *HostIPDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *HostIPDie) DieRelease() corev1.HostIP {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *HostIPDie) DieReleasePtr() *corev1.HostIP {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *HostIPDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *HostIPDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *HostIPDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *HostIPDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *HostIPDie) DieStamp(fn func(r *corev1.HostIP)) *HostIPDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *HostIPDie) DieStampAt(jp string, fn interface{}) *HostIPDie {
+	return d.DieStamp(func(r *corev1.HostIP) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *HostIPDie) DieWith(fns ...func(d *HostIPDie)) *HostIPDie {
+	nd := HostIPBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *HostIPDie) DeepCopy() *HostIPDie {
+	r := *d.r.DeepCopy()
+	return &HostIPDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *HostIPDie) DieSeal() *HostIPDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *HostIPDie) DieSealFeed(r corev1.HostIP) *HostIPDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *HostIPDie) DieSealFeedPtr(r *corev1.HostIP) *HostIPDie {
+	if r == nil {
+		r = &corev1.HostIP{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *HostIPDie) DieSealRelease() corev1.HostIP {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *HostIPDie) DieSealReleasePtr() *corev1.HostIP {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *HostIPDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *HostIPDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// ip is the IP address assigned to the host
+func (d *HostIPDie) IP(v string) *HostIPDie {
+	return d.DieStamp(func(r *corev1.HostIP) {
+		r.IP = v
+	})
+}
+
+var PodIPBlank = (&PodIPDie{}).DieFeed(corev1.PodIP{})
+
+type PodIPDie struct {
+	mutable bool
+	r       corev1.PodIP
+	seal    corev1.PodIP
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *PodIPDie) DieImmutable(immutable bool) *PodIPDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *PodIPDie) DieFeed(r corev1.PodIP) *PodIPDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &PodIPDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *PodIPDie) DieFeedPtr(r *corev1.PodIP) *PodIPDie {
+	if r == nil {
+		r = &corev1.PodIP{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *PodIPDie) DieFeedDuck(v any) *PodIPDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *PodIPDie) DieFeedJSON(j []byte) *PodIPDie {
+	r := corev1.PodIP{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *PodIPDie) DieFeedYAML(y []byte) *PodIPDie {
+	r := corev1.PodIP{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *PodIPDie) DieFeedYAMLFile(name string) *PodIPDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *PodIPDie) DieFeedRawExtension(raw runtime.RawExtension) *PodIPDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *PodIPDie) DieRelease() corev1.PodIP {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *PodIPDie) DieReleasePtr() *corev1.PodIP {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *PodIPDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *PodIPDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *PodIPDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *PodIPDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *PodIPDie) DieStamp(fn func(r *corev1.PodIP)) *PodIPDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *PodIPDie) DieStampAt(jp string, fn interface{}) *PodIPDie {
+	return d.DieStamp(func(r *corev1.PodIP) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *PodIPDie) DieWith(fns ...func(d *PodIPDie)) *PodIPDie {
+	nd := PodIPBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *PodIPDie) DeepCopy() *PodIPDie {
+	r := *d.r.DeepCopy()
+	return &PodIPDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *PodIPDie) DieSeal() *PodIPDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *PodIPDie) DieSealFeed(r corev1.PodIP) *PodIPDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *PodIPDie) DieSealFeedPtr(r *corev1.PodIP) *PodIPDie {
+	if r == nil {
+		r = &corev1.PodIP{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *PodIPDie) DieSealRelease() corev1.PodIP {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *PodIPDie) DieSealReleasePtr() *corev1.PodIP {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *PodIPDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *PodIPDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// ip is the IP address assigned to the pod
+func (d *PodIPDie) IP(v string) *PodIPDie {
+	return d.DieStamp(func(r *corev1.PodIP) {
+		r.IP = v
+	})
+}
+
+var PodResourceClaimStatusBlank = (&PodResourceClaimStatusDie{}).DieFeed(corev1.PodResourceClaimStatus{})
+
+type PodResourceClaimStatusDie struct {
+	mutable bool
+	r       corev1.PodResourceClaimStatus
+	seal    corev1.PodResourceClaimStatus
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *PodResourceClaimStatusDie) DieImmutable(immutable bool) *PodResourceClaimStatusDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *PodResourceClaimStatusDie) DieFeed(r corev1.PodResourceClaimStatus) *PodResourceClaimStatusDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &PodResourceClaimStatusDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *PodResourceClaimStatusDie) DieFeedPtr(r *corev1.PodResourceClaimStatus) *PodResourceClaimStatusDie {
+	if r == nil {
+		r = &corev1.PodResourceClaimStatus{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *PodResourceClaimStatusDie) DieFeedDuck(v any) *PodResourceClaimStatusDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *PodResourceClaimStatusDie) DieFeedJSON(j []byte) *PodResourceClaimStatusDie {
+	r := corev1.PodResourceClaimStatus{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *PodResourceClaimStatusDie) DieFeedYAML(y []byte) *PodResourceClaimStatusDie {
+	r := corev1.PodResourceClaimStatus{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *PodResourceClaimStatusDie) DieFeedYAMLFile(name string) *PodResourceClaimStatusDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *PodResourceClaimStatusDie) DieFeedRawExtension(raw runtime.RawExtension) *PodResourceClaimStatusDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *PodResourceClaimStatusDie) DieRelease() corev1.PodResourceClaimStatus {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *PodResourceClaimStatusDie) DieReleasePtr() *corev1.PodResourceClaimStatus {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *PodResourceClaimStatusDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *PodResourceClaimStatusDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *PodResourceClaimStatusDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *PodResourceClaimStatusDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *PodResourceClaimStatusDie) DieStamp(fn func(r *corev1.PodResourceClaimStatus)) *PodResourceClaimStatusDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *PodResourceClaimStatusDie) DieStampAt(jp string, fn interface{}) *PodResourceClaimStatusDie {
+	return d.DieStamp(func(r *corev1.PodResourceClaimStatus) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *PodResourceClaimStatusDie) DieWith(fns ...func(d *PodResourceClaimStatusDie)) *PodResourceClaimStatusDie {
+	nd := PodResourceClaimStatusBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *PodResourceClaimStatusDie) DeepCopy() *PodResourceClaimStatusDie {
+	r := *d.r.DeepCopy()
+	return &PodResourceClaimStatusDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *PodResourceClaimStatusDie) DieSeal() *PodResourceClaimStatusDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *PodResourceClaimStatusDie) DieSealFeed(r corev1.PodResourceClaimStatus) *PodResourceClaimStatusDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *PodResourceClaimStatusDie) DieSealFeedPtr(r *corev1.PodResourceClaimStatus) *PodResourceClaimStatusDie {
+	if r == nil {
+		r = &corev1.PodResourceClaimStatus{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *PodResourceClaimStatusDie) DieSealRelease() corev1.PodResourceClaimStatus {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *PodResourceClaimStatusDie) DieSealReleasePtr() *corev1.PodResourceClaimStatus {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *PodResourceClaimStatusDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *PodResourceClaimStatusDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// name uniquely identifies this resource claim inside the pod.
+//
+// This must match the name of an entry in pod.spec.resourceClaims,
+//
+// which implies that the string must be a DNS_LABEL.
+func (d *PodResourceClaimStatusDie) Name(v string) *PodResourceClaimStatusDie {
+	return d.DieStamp(func(r *corev1.PodResourceClaimStatus) {
+		r.Name = v
+	})
+}
+
+// resourceClaimName is the name of the ResourceClaim that was
+//
+// generated for the Pod in the namespace of the Pod.
+//
+// # When the DRAWorkloadResourceClaims feature is enabled and the
+//
+// corresponding PodResourceClaim matches a PodGroupResourceClaim
+//
+// made by the Pod's PodGroup, then this is the name of the
+//
+// ResourceClaim generated and reserved for the PodGroup.
+//
+// # If this is unset, then generating a ResourceClaim was not
+//
+// necessary. The pod.spec.resourceClaims entry can be ignored in
+//
+// this case.
+func (d *PodResourceClaimStatusDie) ResourceClaimName(v *string) *PodResourceClaimStatusDie {
+	return d.DieStamp(func(r *corev1.PodResourceClaimStatus) {
+		r.ResourceClaimName = v
 	})
 }
 
@@ -43551,16 +44555,16 @@ func (d *ContainerExtendedResourceRequestDie) RequestName(v string) *ContainerEx
 	})
 }
 
-var NodeAllocatableResourceClaimStatusBlank = (&NodeAllocatableResourceClaimStatusDie{}).DieFeed(corev1.NodeAllocatableResourceClaimStatus{})
+var ExtraNodeAllocatableResourceBlank = (&ExtraNodeAllocatableResourceDie{}).DieFeed(corev1.ExtraNodeAllocatableResource{})
 
-type NodeAllocatableResourceClaimStatusDie struct {
+type ExtraNodeAllocatableResourceDie struct {
 	mutable bool
-	r       corev1.NodeAllocatableResourceClaimStatus
-	seal    corev1.NodeAllocatableResourceClaimStatus
+	r       corev1.ExtraNodeAllocatableResource
+	seal    corev1.ExtraNodeAllocatableResource
 }
 
 // DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
-func (d *NodeAllocatableResourceClaimStatusDie) DieImmutable(immutable bool) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieImmutable(immutable bool) *ExtraNodeAllocatableResourceDie {
 	if d.mutable == !immutable {
 		return d
 	}
@@ -43570,12 +44574,12 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieImmutable(immutable bool) *No
 }
 
 // DieFeed returns a new die with the provided resource.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeed(r corev1.NodeAllocatableResourceClaimStatus) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieFeed(r corev1.ExtraNodeAllocatableResource) *ExtraNodeAllocatableResourceDie {
 	if d.mutable {
 		d.r = r
 		return d
 	}
-	return &NodeAllocatableResourceClaimStatusDie{
+	return &ExtraNodeAllocatableResourceDie{
 		mutable: d.mutable,
 		r:       r,
 		seal:    d.seal,
@@ -43583,15 +44587,15 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieFeed(r corev1.NodeAllocatable
 }
 
 // DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeedPtr(r *corev1.NodeAllocatableResourceClaimStatus) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieFeedPtr(r *corev1.ExtraNodeAllocatableResource) *ExtraNodeAllocatableResourceDie {
 	if r == nil {
-		r = &corev1.NodeAllocatableResourceClaimStatus{}
+		r = &corev1.ExtraNodeAllocatableResource{}
 	}
 	return d.DieFeed(*r)
 }
 
 // DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeedDuck(v any) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieFeedDuck(v any) *ExtraNodeAllocatableResourceDie {
 	data, err := json.Marshal(v)
 	if err != nil {
 		panic(err)
@@ -43600,8 +44604,8 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieFeedDuck(v any) *NodeAllocata
 }
 
 // DieFeedJSON returns a new die with the provided JSON. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeedJSON(j []byte) *NodeAllocatableResourceClaimStatusDie {
-	r := corev1.NodeAllocatableResourceClaimStatus{}
+func (d *ExtraNodeAllocatableResourceDie) DieFeedJSON(j []byte) *ExtraNodeAllocatableResourceDie {
+	r := corev1.ExtraNodeAllocatableResource{}
 	if err := json.Unmarshal(j, &r); err != nil {
 		panic(err)
 	}
@@ -43609,8 +44613,8 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieFeedJSON(j []byte) *NodeAlloc
 }
 
 // DieFeedYAML returns a new die with the provided YAML. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeedYAML(y []byte) *NodeAllocatableResourceClaimStatusDie {
-	r := corev1.NodeAllocatableResourceClaimStatus{}
+func (d *ExtraNodeAllocatableResourceDie) DieFeedYAML(y []byte) *ExtraNodeAllocatableResourceDie {
+	r := corev1.ExtraNodeAllocatableResource{}
 	if err := yaml.Unmarshal(y, &r); err != nil {
 		panic(err)
 	}
@@ -43618,7 +44622,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieFeedYAML(y []byte) *NodeAlloc
 }
 
 // DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeedYAMLFile(name string) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieFeedYAMLFile(name string) *ExtraNodeAllocatableResourceDie {
 	y, err := osx.ReadFile(name)
 	if err != nil {
 		panic(err)
@@ -43627,7 +44631,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieFeedYAMLFile(name string) *No
 }
 
 // DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieFeedRawExtension(raw runtime.RawExtension) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieFeedRawExtension(raw runtime.RawExtension) *ExtraNodeAllocatableResourceDie {
 	j, err := json.Marshal(raw)
 	if err != nil {
 		panic(err)
@@ -43636,7 +44640,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieFeedRawExtension(raw runtime.
 }
 
 // DieRelease returns the resource managed by the die.
-func (d *NodeAllocatableResourceClaimStatusDie) DieRelease() corev1.NodeAllocatableResourceClaimStatus {
+func (d *ExtraNodeAllocatableResourceDie) DieRelease() corev1.ExtraNodeAllocatableResource {
 	if d.mutable {
 		return d.r
 	}
@@ -43644,13 +44648,13 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieRelease() corev1.NodeAllocata
 }
 
 // DieReleasePtr returns a pointer to the resource managed by the die.
-func (d *NodeAllocatableResourceClaimStatusDie) DieReleasePtr() *corev1.NodeAllocatableResourceClaimStatus {
+func (d *ExtraNodeAllocatableResourceDie) DieReleasePtr() *corev1.ExtraNodeAllocatableResource {
 	r := d.DieRelease()
 	return &r
 }
 
 // DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseDuck(v any) any {
+func (d *ExtraNodeAllocatableResourceDie) DieReleaseDuck(v any) any {
 	data := d.DieReleaseJSON()
 	if err := json.Unmarshal(data, v); err != nil {
 		panic(err)
@@ -43659,7 +44663,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseDuck(v any) any {
 }
 
 // DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseJSON() []byte {
+func (d *ExtraNodeAllocatableResourceDie) DieReleaseJSON() []byte {
 	r := d.DieReleasePtr()
 	j, err := json.Marshal(r)
 	if err != nil {
@@ -43669,7 +44673,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseJSON() []byte {
 }
 
 // DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseYAML() []byte {
+func (d *ExtraNodeAllocatableResourceDie) DieReleaseYAML() []byte {
 	r := d.DieReleasePtr()
 	y, err := yaml.Marshal(r)
 	if err != nil {
@@ -43679,7 +44683,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseYAML() []byte {
 }
 
 // DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseRawExtension() runtime.RawExtension {
+func (d *ExtraNodeAllocatableResourceDie) DieReleaseRawExtension() runtime.RawExtension {
 	j := d.DieReleaseJSON()
 	raw := runtime.RawExtension{}
 	if err := json.Unmarshal(j, &raw); err != nil {
@@ -43689,7 +44693,7 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieReleaseRawExtension() runtime
 }
 
 // DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
-func (d *NodeAllocatableResourceClaimStatusDie) DieStamp(fn func(r *corev1.NodeAllocatableResourceClaimStatus)) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieStamp(fn func(r *corev1.ExtraNodeAllocatableResource)) *ExtraNodeAllocatableResourceDie {
 	r := d.DieRelease()
 	fn(&r)
 	return d.DieFeed(r)
@@ -43698,8 +44702,8 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieStamp(fn func(r *corev1.NodeA
 // Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
 //
 // Future iterations will improve type coercion from the resource to the callback argument.
-func (d *NodeAllocatableResourceClaimStatusDie) DieStampAt(jp string, fn interface{}) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
+func (d *ExtraNodeAllocatableResourceDie) DieStampAt(jp string, fn interface{}) *ExtraNodeAllocatableResourceDie {
+	return d.DieStamp(func(r *corev1.ExtraNodeAllocatableResource) {
 		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
 			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
 		}
@@ -43734,8 +44738,8 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieStampAt(jp string, fn interfa
 }
 
 // DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
-func (d *NodeAllocatableResourceClaimStatusDie) DieWith(fns ...func(d *NodeAllocatableResourceClaimStatusDie)) *NodeAllocatableResourceClaimStatusDie {
-	nd := NodeAllocatableResourceClaimStatusBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+func (d *ExtraNodeAllocatableResourceDie) DieWith(fns ...func(d *ExtraNodeAllocatableResourceDie)) *ExtraNodeAllocatableResourceDie {
+	nd := ExtraNodeAllocatableResourceBlank.DieFeed(d.DieRelease()).DieImmutable(false)
 	for _, fn := range fns {
 		if fn != nil {
 			fn(nd)
@@ -43745,9 +44749,9 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieWith(fns ...func(d *NodeAlloc
 }
 
 // DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
-func (d *NodeAllocatableResourceClaimStatusDie) DeepCopy() *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DeepCopy() *ExtraNodeAllocatableResourceDie {
 	r := *d.r.DeepCopy()
-	return &NodeAllocatableResourceClaimStatusDie{
+	return &ExtraNodeAllocatableResourceDie{
 		mutable: d.mutable,
 		r:       r,
 		seal:    d.seal,
@@ -43755,12 +44759,12 @@ func (d *NodeAllocatableResourceClaimStatusDie) DeepCopy() *NodeAllocatableResou
 }
 
 // DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
-func (d *NodeAllocatableResourceClaimStatusDie) DieSeal() *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieSeal() *ExtraNodeAllocatableResourceDie {
 	return d.DieSealFeed(d.r)
 }
 
 // DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
-func (d *NodeAllocatableResourceClaimStatusDie) DieSealFeed(r corev1.NodeAllocatableResourceClaimStatus) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieSealFeed(r corev1.ExtraNodeAllocatableResource) *ExtraNodeAllocatableResourceDie {
 	if !d.mutable {
 		d = d.DeepCopy()
 	}
@@ -43769,1001 +44773,486 @@ func (d *NodeAllocatableResourceClaimStatusDie) DieSealFeed(r corev1.NodeAllocat
 }
 
 // DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
-func (d *NodeAllocatableResourceClaimStatusDie) DieSealFeedPtr(r *corev1.NodeAllocatableResourceClaimStatus) *NodeAllocatableResourceClaimStatusDie {
+func (d *ExtraNodeAllocatableResourceDie) DieSealFeedPtr(r *corev1.ExtraNodeAllocatableResource) *ExtraNodeAllocatableResourceDie {
 	if r == nil {
-		r = &corev1.NodeAllocatableResourceClaimStatus{}
+		r = &corev1.ExtraNodeAllocatableResource{}
 	}
 	return d.DieSealFeed(*r)
 }
 
 // DieSealRelease returns the sealed resource managed by the die.
-func (d *NodeAllocatableResourceClaimStatusDie) DieSealRelease() corev1.NodeAllocatableResourceClaimStatus {
+func (d *ExtraNodeAllocatableResourceDie) DieSealRelease() corev1.ExtraNodeAllocatableResource {
 	return *d.seal.DeepCopy()
 }
 
 // DieSealReleasePtr returns the sealed resource pointer managed by the die.
-func (d *NodeAllocatableResourceClaimStatusDie) DieSealReleasePtr() *corev1.NodeAllocatableResourceClaimStatus {
+func (d *ExtraNodeAllocatableResourceDie) DieSealReleasePtr() *corev1.ExtraNodeAllocatableResource {
 	r := d.DieSealRelease()
 	return &r
 }
 
 // DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
-func (d *NodeAllocatableResourceClaimStatusDie) DieDiff(opts ...cmp.Option) string {
+func (d *ExtraNodeAllocatableResourceDie) DieDiff(opts ...cmp.Option) string {
 	return cmp.Diff(d.seal, d.r, opts...)
 }
 
 // DiePatch generates a patch between the current value of the die and the sealed value.
-func (d *NodeAllocatableResourceClaimStatusDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+func (d *ExtraNodeAllocatableResourceDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 	return patch.Create(d.seal, d.r, patchType)
 }
 
-// MappingDie mutates a single item in Mapping matched by the nested field Name, appending a new item if no match is found.
+// containerName is the name of the init or regular container that these resources are added to.
 //
-// mapping contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].mapping` field.
+// An empty name marks the pod entry, whose requests and limits apply to the entire pod.
+func (d *ExtraNodeAllocatableResourceDie) ContainerName(v string) *ExtraNodeAllocatableResourceDie {
+	return d.DieStamp(func(r *corev1.ExtraNodeAllocatableResource) {
+		r.ContainerName = v
+	})
+}
+
+// requests are added to the requests of the pod or container, as described in containerName.
 //
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDie) MappingDie(v corev1.ResourceName, fn func(d *NodeAllocatableMappedResourcesDie)) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
-		for i := range r.Mapping {
-			if v == r.Mapping[i].Name {
-				d := NodeAllocatableMappedResourcesBlank.DieImmutable(false).DieFeed(r.Mapping[i])
-				fn(d)
-				r.Mapping[i] = d.DieRelease()
-				return
-			}
+// A resource that is missing from requests counts as zero; it is not defaulted from limits.
+//
+// The kubelet applies them as follows:
+//
+// - Pod cgroup: the requests of the pod entry are added to the aggregate of the containers'
+//
+// spec requests, unless the pod level resources (`spec.resources`) set the resource. That value
+//
+// is then used as is and must already include the extra resources.
+//
+// - Container cgroup: the requests of the container entry are added to the container's spec
+//
+// requests.
+func (d *ExtraNodeAllocatableResourceDie) Requests(v corev1.ResourceList) *ExtraNodeAllocatableResourceDie {
+	return d.DieStamp(func(r *corev1.ExtraNodeAllocatableResource) {
+		r.Requests = v
+	})
+}
+
+// AddRequest sets a single quantity on the Requests resource list.
+//
+// requests are added to the requests of the pod or container, as described in containerName.
+//
+// A resource that is missing from requests counts as zero; it is not defaulted from limits.
+//
+// The kubelet applies them as follows:
+//
+// - Pod cgroup: the requests of the pod entry are added to the aggregate of the containers'
+//
+// spec requests, unless the pod level resources (`spec.resources`) set the resource. That value
+//
+// is then used as is and must already include the extra resources.
+//
+// - Container cgroup: the requests of the container entry are added to the container's spec
+//
+// requests.
+func (d *ExtraNodeAllocatableResourceDie) AddRequest(name corev1.ResourceName, quantity resource.Quantity) *ExtraNodeAllocatableResourceDie {
+	return d.DieStamp(func(r *corev1.ExtraNodeAllocatableResource) {
+		if r.Requests == nil {
+			r.Requests = corev1.ResourceList{}
+		}
+		r.Requests[name] = quantity
+	})
+}
+
+// AddRequestString parses the quantity setting a single value on the Requests resource list. Panics if the string is not parsable.
+//
+// requests are added to the requests of the pod or container, as described in containerName.
+//
+// A resource that is missing from requests counts as zero; it is not defaulted from limits.
+//
+// The kubelet applies them as follows:
+//
+// - Pod cgroup: the requests of the pod entry are added to the aggregate of the containers'
+//
+// spec requests, unless the pod level resources (`spec.resources`) set the resource. That value
+//
+// is then used as is and must already include the extra resources.
+//
+// - Container cgroup: the requests of the container entry are added to the container's spec
+//
+// requests.
+func (d *ExtraNodeAllocatableResourceDie) AddRequestString(name corev1.ResourceName, quantity string) *ExtraNodeAllocatableResourceDie {
+	q := resource.MustParse(quantity)
+	return d.AddRequest(name, q)
+}
+
+// limits are added to the limits of the pod or container, as described in containerName.
+//
+// The kubelet applies them as follows:
+//
+// - Pod cgroup: the limits of the pod entry are added to the aggregate of the containers' spec
+//
+// limits when they are set, unless the pod level resources (`spec.resources`) set the resource.
+//
+// That value is then used as is and must already include the extra resources.
+//
+// - Container cgroup: the limits of the container entry are added to the container's spec limits.
+//
+// For cpu and memory only when the container spec sets a limit; for hugepages also when it does
+//
+// not, unless the pod level resources (`spec.resources`) set a hugepages limit.
+//
+// - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
+//
+// and the pod's limits that kubelet eviction uses, when the spec sets one.
+func (d *ExtraNodeAllocatableResourceDie) Limits(v corev1.ResourceList) *ExtraNodeAllocatableResourceDie {
+	return d.DieStamp(func(r *corev1.ExtraNodeAllocatableResource) {
+		r.Limits = v
+	})
+}
+
+// AddLimit sets a single quantity on the Limits resource list.
+//
+// limits are added to the limits of the pod or container, as described in containerName.
+//
+// The kubelet applies them as follows:
+//
+// - Pod cgroup: the limits of the pod entry are added to the aggregate of the containers' spec
+//
+// limits when they are set, unless the pod level resources (`spec.resources`) set the resource.
+//
+// That value is then used as is and must already include the extra resources.
+//
+// - Container cgroup: the limits of the container entry are added to the container's spec limits.
+//
+// For cpu and memory only when the container spec sets a limit; for hugepages also when it does
+//
+// not, unless the pod level resources (`spec.resources`) set a hugepages limit.
+//
+// - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
+//
+// and the pod's limits that kubelet eviction uses, when the spec sets one.
+func (d *ExtraNodeAllocatableResourceDie) AddLimit(name corev1.ResourceName, quantity resource.Quantity) *ExtraNodeAllocatableResourceDie {
+	return d.DieStamp(func(r *corev1.ExtraNodeAllocatableResource) {
+		if r.Limits == nil {
+			r.Limits = corev1.ResourceList{}
+		}
+		r.Limits[name] = quantity
+	})
+}
+
+// AddLimitString parses the quantity setting a single value on the Limits resource list. Panics if the string is not parsable.
+//
+// limits are added to the limits of the pod or container, as described in containerName.
+//
+// The kubelet applies them as follows:
+//
+// - Pod cgroup: the limits of the pod entry are added to the aggregate of the containers' spec
+//
+// limits when they are set, unless the pod level resources (`spec.resources`) set the resource.
+//
+// That value is then used as is and must already include the extra resources.
+//
+// - Container cgroup: the limits of the container entry are added to the container's spec limits.
+//
+// For cpu and memory only when the container spec sets a limit; for hugepages also when it does
+//
+// not, unless the pod level resources (`spec.resources`) set a hugepages limit.
+//
+// - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
+//
+// and the pod's limits that kubelet eviction uses, when the spec sets one.
+func (d *ExtraNodeAllocatableResourceDie) AddLimitString(name corev1.ResourceName, quantity string) *ExtraNodeAllocatableResourceDie {
+	q := resource.MustParse(quantity)
+	return d.AddLimit(name, q)
+}
+
+var PodVolumeStatusBlank = (&PodVolumeStatusDie{}).DieFeed(corev1.PodVolumeStatus{})
+
+type PodVolumeStatusDie struct {
+	mutable bool
+	r       corev1.PodVolumeStatus
+	seal    corev1.PodVolumeStatus
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *PodVolumeStatusDie) DieImmutable(immutable bool) *PodVolumeStatusDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *PodVolumeStatusDie) DieFeed(r corev1.PodVolumeStatus) *PodVolumeStatusDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &PodVolumeStatusDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *PodVolumeStatusDie) DieFeedPtr(r *corev1.PodVolumeStatus) *PodVolumeStatusDie {
+	if r == nil {
+		r = &corev1.PodVolumeStatus{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *PodVolumeStatusDie) DieFeedDuck(v any) *PodVolumeStatusDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *PodVolumeStatusDie) DieFeedJSON(j []byte) *PodVolumeStatusDie {
+	r := corev1.PodVolumeStatus{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *PodVolumeStatusDie) DieFeedYAML(y []byte) *PodVolumeStatusDie {
+	r := corev1.PodVolumeStatus{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *PodVolumeStatusDie) DieFeedYAMLFile(name string) *PodVolumeStatusDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *PodVolumeStatusDie) DieFeedRawExtension(raw runtime.RawExtension) *PodVolumeStatusDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *PodVolumeStatusDie) DieRelease() corev1.PodVolumeStatus {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *PodVolumeStatusDie) DieReleasePtr() *corev1.PodVolumeStatus {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *PodVolumeStatusDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *PodVolumeStatusDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *PodVolumeStatusDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *PodVolumeStatusDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *PodVolumeStatusDie) DieStamp(fn func(r *corev1.PodVolumeStatus)) *PodVolumeStatusDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *PodVolumeStatusDie) DieStampAt(jp string, fn interface{}) *PodVolumeStatusDie {
+	return d.DieStamp(func(r *corev1.PodVolumeStatus) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
 		}
 
-		d := NodeAllocatableMappedResourcesBlank.DieImmutable(false).DieFeed(corev1.NodeAllocatableMappedResources{Name: v})
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *PodVolumeStatusDie) DieWith(fns ...func(d *PodVolumeStatusDie)) *PodVolumeStatusDie {
+	nd := PodVolumeStatusBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *PodVolumeStatusDie) DeepCopy() *PodVolumeStatusDie {
+	r := *d.r.DeepCopy()
+	return &PodVolumeStatusDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *PodVolumeStatusDie) DieSeal() *PodVolumeStatusDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *PodVolumeStatusDie) DieSealFeed(r corev1.PodVolumeStatus) *PodVolumeStatusDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *PodVolumeStatusDie) DieSealFeedPtr(r *corev1.PodVolumeStatus) *PodVolumeStatusDie {
+	if r == nil {
+		r = &corev1.PodVolumeStatus{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *PodVolumeStatusDie) DieSealRelease() corev1.PodVolumeStatus {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *PodVolumeStatusDie) DieSealReleasePtr() *corev1.PodVolumeStatus {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *PodVolumeStatusDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *PodVolumeStatusDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// HealthStatusDie mutates HealthStatus as a die.
+//
+// healthStatus contains health reported by the CSI node plugin for this volume
+//
+// on the pod's node. Populated by the kubelet.
+//
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
+func (d *PodVolumeStatusDie) HealthStatusDie(fn func(d *VolumeHealthStatusDie)) *PodVolumeStatusDie {
+	return d.DieStamp(func(r *corev1.PodVolumeStatus) {
+		d := VolumeHealthStatusBlank.DieImmutable(false).DieFeedPtr(r.HealthStatus)
 		fn(d)
-		r.Mapping = append(r.Mapping, d.DieRelease())
+		r.HealthStatus = d.DieReleasePtr()
 	})
 }
 
-// OverheadDie mutates a single item in Overhead matched by the nested field Name, appending a new item if no match is found.
+// name matches an entry in pod.spec.volumes, or the name of a dynamically removed
 //
-// overhead contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].overhead` field.
-//
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDie) OverheadDie(v corev1.ResourceName, fn func(d *NodeAllocatableOverheadResourcesDie)) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
-		for i := range r.Overhead {
-			if v == r.Overhead[i].Name {
-				d := NodeAllocatableOverheadResourcesBlank.DieImmutable(false).DieFeed(r.Overhead[i])
-				fn(d)
-				r.Overhead[i] = d.DieRelease()
-				return
-			}
-		}
-
-		d := NodeAllocatableOverheadResourcesBlank.DieImmutable(false).DieFeed(corev1.NodeAllocatableOverheadResources{Name: v})
-		fn(d)
-		r.Overhead = append(r.Overhead, d.DieRelease())
-	})
-}
-
-// resourceClaimName is the resource claim referenced by the pod that resulted in this node allocatable resource allocation.
-func (d *NodeAllocatableResourceClaimStatusDie) ResourceClaimName(v string) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
-		r.ResourceClaimName = v
-	})
-}
-
-// containers lists the names of all containers in this pod that reference the claim.
-func (d *NodeAllocatableResourceClaimStatusDie) Containers(v ...string) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
-		r.Containers = v
-	})
-}
-
-// mapping contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].mapping` field.
-//
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDie) Mapping(v ...corev1.NodeAllocatableMappedResources) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
-		r.Mapping = v
-	})
-}
-
-// overhead contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].overhead` field.
-//
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDie) Overhead(v ...corev1.NodeAllocatableOverheadResources) *NodeAllocatableResourceClaimStatusDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableResourceClaimStatus) {
-		r.Overhead = v
-	})
-}
-
-var NodeAllocatableMappedResourcesBlank = (&NodeAllocatableMappedResourcesDie{}).DieFeed(corev1.NodeAllocatableMappedResources{})
-
-type NodeAllocatableMappedResourcesDie struct {
-	mutable bool
-	r       corev1.NodeAllocatableMappedResources
-	seal    corev1.NodeAllocatableMappedResources
-}
-
-// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
-func (d *NodeAllocatableMappedResourcesDie) DieImmutable(immutable bool) *NodeAllocatableMappedResourcesDie {
-	if d.mutable == !immutable {
-		return d
-	}
-	d = d.DeepCopy()
-	d.mutable = !immutable
-	return d
-}
-
-// DieFeed returns a new die with the provided resource.
-func (d *NodeAllocatableMappedResourcesDie) DieFeed(r corev1.NodeAllocatableMappedResources) *NodeAllocatableMappedResourcesDie {
-	if d.mutable {
-		d.r = r
-		return d
-	}
-	return &NodeAllocatableMappedResourcesDie{
-		mutable: d.mutable,
-		r:       r,
-		seal:    d.seal,
-	}
-}
-
-// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
-func (d *NodeAllocatableMappedResourcesDie) DieFeedPtr(r *corev1.NodeAllocatableMappedResources) *NodeAllocatableMappedResourcesDie {
-	if r == nil {
-		r = &corev1.NodeAllocatableMappedResources{}
-	}
-	return d.DieFeed(*r)
-}
-
-// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieFeedDuck(v any) *NodeAllocatableMappedResourcesDie {
-	data, err := json.Marshal(v)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedJSON(data)
-}
-
-// DieFeedJSON returns a new die with the provided JSON. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieFeedJSON(j []byte) *NodeAllocatableMappedResourcesDie {
-	r := corev1.NodeAllocatableMappedResources{}
-	if err := json.Unmarshal(j, &r); err != nil {
-		panic(err)
-	}
-	return d.DieFeed(r)
-}
-
-// DieFeedYAML returns a new die with the provided YAML. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieFeedYAML(y []byte) *NodeAllocatableMappedResourcesDie {
-	r := corev1.NodeAllocatableMappedResources{}
-	if err := yaml.Unmarshal(y, &r); err != nil {
-		panic(err)
-	}
-	return d.DieFeed(r)
-}
-
-// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieFeedYAMLFile(name string) *NodeAllocatableMappedResourcesDie {
-	y, err := osx.ReadFile(name)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedYAML(y)
-}
-
-// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieFeedRawExtension(raw runtime.RawExtension) *NodeAllocatableMappedResourcesDie {
-	j, err := json.Marshal(raw)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedJSON(j)
-}
-
-// DieRelease returns the resource managed by the die.
-func (d *NodeAllocatableMappedResourcesDie) DieRelease() corev1.NodeAllocatableMappedResources {
-	if d.mutable {
-		return d.r
-	}
-	return *d.r.DeepCopy()
-}
-
-// DieReleasePtr returns a pointer to the resource managed by the die.
-func (d *NodeAllocatableMappedResourcesDie) DieReleasePtr() *corev1.NodeAllocatableMappedResources {
-	r := d.DieRelease()
-	return &r
-}
-
-// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieReleaseDuck(v any) any {
-	data := d.DieReleaseJSON()
-	if err := json.Unmarshal(data, v); err != nil {
-		panic(err)
-	}
-	return v
-}
-
-// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieReleaseJSON() []byte {
-	r := d.DieReleasePtr()
-	j, err := json.Marshal(r)
-	if err != nil {
-		panic(err)
-	}
-	return j
-}
-
-// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieReleaseYAML() []byte {
-	r := d.DieReleasePtr()
-	y, err := yaml.Marshal(r)
-	if err != nil {
-		panic(err)
-	}
-	return y
-}
-
-// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *NodeAllocatableMappedResourcesDie) DieReleaseRawExtension() runtime.RawExtension {
-	j := d.DieReleaseJSON()
-	raw := runtime.RawExtension{}
-	if err := json.Unmarshal(j, &raw); err != nil {
-		panic(err)
-	}
-	return raw
-}
-
-// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
-func (d *NodeAllocatableMappedResourcesDie) DieStamp(fn func(r *corev1.NodeAllocatableMappedResources)) *NodeAllocatableMappedResourcesDie {
-	r := d.DieRelease()
-	fn(&r)
-	return d.DieFeed(r)
-}
-
-// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
-//
-// Future iterations will improve type coercion from the resource to the callback argument.
-func (d *NodeAllocatableMappedResourcesDie) DieStampAt(jp string, fn interface{}) *NodeAllocatableMappedResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableMappedResources) {
-		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
-			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
-		}
-		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
-			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
-		}
-
-		cp := jsonpath.New("")
-		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
-			panic(err)
-		}
-		cr, err := cp.FindResults(r)
-		if err != nil {
-			// errors are expected if a path is not found
-			return
-		}
-		for _, cv := range cr[0] {
-			arg0t := reflectx.ValueOf(fn).Type().In(0)
-
-			var args []reflectx.Value
-			if cv.Type().AssignableTo(arg0t) {
-				args = []reflectx.Value{cv}
-			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
-				args = []reflectx.Value{cv.Addr()}
-			} else {
-				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
-			}
-
-			reflectx.ValueOf(fn).Call(args)
-		}
-	})
-}
-
-// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
-func (d *NodeAllocatableMappedResourcesDie) DieWith(fns ...func(d *NodeAllocatableMappedResourcesDie)) *NodeAllocatableMappedResourcesDie {
-	nd := NodeAllocatableMappedResourcesBlank.DieFeed(d.DieRelease()).DieImmutable(false)
-	for _, fn := range fns {
-		if fn != nil {
-			fn(nd)
-		}
-	}
-	return d.DieFeed(nd.DieRelease())
-}
-
-// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
-func (d *NodeAllocatableMappedResourcesDie) DeepCopy() *NodeAllocatableMappedResourcesDie {
-	r := *d.r.DeepCopy()
-	return &NodeAllocatableMappedResourcesDie{
-		mutable: d.mutable,
-		r:       r,
-		seal:    d.seal,
-	}
-}
-
-// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
-func (d *NodeAllocatableMappedResourcesDie) DieSeal() *NodeAllocatableMappedResourcesDie {
-	return d.DieSealFeed(d.r)
-}
-
-// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
-func (d *NodeAllocatableMappedResourcesDie) DieSealFeed(r corev1.NodeAllocatableMappedResources) *NodeAllocatableMappedResourcesDie {
-	if !d.mutable {
-		d = d.DeepCopy()
-	}
-	d.seal = *r.DeepCopy()
-	return d
-}
-
-// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
-func (d *NodeAllocatableMappedResourcesDie) DieSealFeedPtr(r *corev1.NodeAllocatableMappedResources) *NodeAllocatableMappedResourcesDie {
-	if r == nil {
-		r = &corev1.NodeAllocatableMappedResources{}
-	}
-	return d.DieSealFeed(*r)
-}
-
-// DieSealRelease returns the sealed resource managed by the die.
-func (d *NodeAllocatableMappedResourcesDie) DieSealRelease() corev1.NodeAllocatableMappedResources {
-	return *d.seal.DeepCopy()
-}
-
-// DieSealReleasePtr returns the sealed resource pointer managed by the die.
-func (d *NodeAllocatableMappedResourcesDie) DieSealReleasePtr() *corev1.NodeAllocatableMappedResources {
-	r := d.DieSealRelease()
-	return &r
-}
-
-// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
-func (d *NodeAllocatableMappedResourcesDie) DieDiff(opts ...cmp.Option) string {
-	return cmp.Diff(d.seal, d.r, opts...)
-}
-
-// DiePatch generates a patch between the current value of the die and the sealed value.
-func (d *NodeAllocatableMappedResourcesDie) DiePatch(patchType types.PatchType) ([]byte, error) {
-	return patch.Create(d.seal, d.r, patchType)
-}
-
-// name is the name of the resource (e.g., cpu, memory).
-func (d *NodeAllocatableMappedResourcesDie) Name(v corev1.ResourceName) *NodeAllocatableMappedResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableMappedResources) {
+// volume that is still unmounting on the node.
+func (d *PodVolumeStatusDie) Name(v string) *PodVolumeStatusDie {
+	return d.DieStamp(func(r *corev1.PodVolumeStatus) {
 		r.Name = v
 	})
 }
 
-// quantity is the total node allocatable resource capacity allocated for the claim.
+// healthStatus contains health reported by the CSI node plugin for this volume
 //
-// This claim's allocated devices is shared by all the containers referencing the claim.
+// on the pod's node. Populated by the kubelet.
 //
-// Kubelet adds this value to both requests and limits at the pod-level cgroup, and to limits at the container-level cgroup for each container referencing the claim.
-func (d *NodeAllocatableMappedResourcesDie) Quantity(v *resource.Quantity) *NodeAllocatableMappedResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableMappedResources) {
-		r.Quantity = v
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
+func (d *PodVolumeStatusDie) HealthStatus(v *corev1.VolumeHealthStatus) *PodVolumeStatusDie {
+	return d.DieStamp(func(r *corev1.PodVolumeStatus) {
+		r.HealthStatus = v
 	})
 }
 
-// QuantityString sets Quantity by parsing the string as a Quantity. Panics if the string is not parsable.
+// hostPhase represents the host-level preparation phase of the volume:
 //
-// quantity is the total node allocatable resource capacity allocated for the claim.
+// Pending, HostMounted, Unmounting. Currently populated only for node-local
 //
-// This claim's allocated devices is shared by all the containers referencing the claim.
+// ephemeral volume types supported for dynamic updates (configMap, secret,
 //
-// Kubelet adds this value to both requests and limits at the pod-level cgroup, and to limits at the container-level cgroup for each container referencing the claim.
-func (d *NodeAllocatableMappedResourcesDie) QuantityString(s string) *NodeAllocatableMappedResourcesDie {
-	q := resource.MustParse(s)
-	return d.Quantity(&q)
-}
-
-var NodeAllocatableOverheadResourcesBlank = (&NodeAllocatableOverheadResourcesDie{}).DieFeed(corev1.NodeAllocatableOverheadResources{})
-
-type NodeAllocatableOverheadResourcesDie struct {
-	mutable bool
-	r       corev1.NodeAllocatableOverheadResources
-	seal    corev1.NodeAllocatableOverheadResources
-}
-
-// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
-func (d *NodeAllocatableOverheadResourcesDie) DieImmutable(immutable bool) *NodeAllocatableOverheadResourcesDie {
-	if d.mutable == !immutable {
-		return d
-	}
-	d = d.DeepCopy()
-	d.mutable = !immutable
-	return d
-}
-
-// DieFeed returns a new die with the provided resource.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeed(r corev1.NodeAllocatableOverheadResources) *NodeAllocatableOverheadResourcesDie {
-	if d.mutable {
-		d.r = r
-		return d
-	}
-	return &NodeAllocatableOverheadResourcesDie{
-		mutable: d.mutable,
-		r:       r,
-		seal:    d.seal,
-	}
-}
-
-// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeedPtr(r *corev1.NodeAllocatableOverheadResources) *NodeAllocatableOverheadResourcesDie {
-	if r == nil {
-		r = &corev1.NodeAllocatableOverheadResources{}
-	}
-	return d.DieFeed(*r)
-}
-
-// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeedDuck(v any) *NodeAllocatableOverheadResourcesDie {
-	data, err := json.Marshal(v)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedJSON(data)
-}
-
-// DieFeedJSON returns a new die with the provided JSON. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeedJSON(j []byte) *NodeAllocatableOverheadResourcesDie {
-	r := corev1.NodeAllocatableOverheadResources{}
-	if err := json.Unmarshal(j, &r); err != nil {
-		panic(err)
-	}
-	return d.DieFeed(r)
-}
-
-// DieFeedYAML returns a new die with the provided YAML. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeedYAML(y []byte) *NodeAllocatableOverheadResourcesDie {
-	r := corev1.NodeAllocatableOverheadResources{}
-	if err := yaml.Unmarshal(y, &r); err != nil {
-		panic(err)
-	}
-	return d.DieFeed(r)
-}
-
-// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeedYAMLFile(name string) *NodeAllocatableOverheadResourcesDie {
-	y, err := osx.ReadFile(name)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedYAML(y)
-}
-
-// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieFeedRawExtension(raw runtime.RawExtension) *NodeAllocatableOverheadResourcesDie {
-	j, err := json.Marshal(raw)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedJSON(j)
-}
-
-// DieRelease returns the resource managed by the die.
-func (d *NodeAllocatableOverheadResourcesDie) DieRelease() corev1.NodeAllocatableOverheadResources {
-	if d.mutable {
-		return d.r
-	}
-	return *d.r.DeepCopy()
-}
-
-// DieReleasePtr returns a pointer to the resource managed by the die.
-func (d *NodeAllocatableOverheadResourcesDie) DieReleasePtr() *corev1.NodeAllocatableOverheadResources {
-	r := d.DieRelease()
-	return &r
-}
-
-// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieReleaseDuck(v any) any {
-	data := d.DieReleaseJSON()
-	if err := json.Unmarshal(data, v); err != nil {
-		panic(err)
-	}
-	return v
-}
-
-// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieReleaseJSON() []byte {
-	r := d.DieReleasePtr()
-	j, err := json.Marshal(r)
-	if err != nil {
-		panic(err)
-	}
-	return j
-}
-
-// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieReleaseYAML() []byte {
-	r := d.DieReleasePtr()
-	y, err := yaml.Marshal(r)
-	if err != nil {
-		panic(err)
-	}
-	return y
-}
-
-// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *NodeAllocatableOverheadResourcesDie) DieReleaseRawExtension() runtime.RawExtension {
-	j := d.DieReleaseJSON()
-	raw := runtime.RawExtension{}
-	if err := json.Unmarshal(j, &raw); err != nil {
-		panic(err)
-	}
-	return raw
-}
-
-// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
-func (d *NodeAllocatableOverheadResourcesDie) DieStamp(fn func(r *corev1.NodeAllocatableOverheadResources)) *NodeAllocatableOverheadResourcesDie {
-	r := d.DieRelease()
-	fn(&r)
-	return d.DieFeed(r)
-}
-
-// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+// projected, emptyDir, and image).
 //
-// Future iterations will improve type coercion from the resource to the callback argument.
-func (d *NodeAllocatableOverheadResourcesDie) DieStampAt(jp string, fn interface{}) *NodeAllocatableOverheadResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableOverheadResources) {
-		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
-			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
-		}
-		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
-			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
-		}
-
-		cp := jsonpath.New("")
-		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
-			panic(err)
-		}
-		cr, err := cp.FindResults(r)
-		if err != nil {
-			// errors are expected if a path is not found
-			return
-		}
-		for _, cv := range cr[0] {
-			arg0t := reflectx.ValueOf(fn).Type().In(0)
-
-			var args []reflectx.Value
-			if cv.Type().AssignableTo(arg0t) {
-				args = []reflectx.Value{cv}
-			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
-				args = []reflectx.Value{cv.Addr()}
-			} else {
-				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
-			}
-
-			reflectx.ValueOf(fn).Call(args)
-		}
-	})
-}
-
-// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
-func (d *NodeAllocatableOverheadResourcesDie) DieWith(fns ...func(d *NodeAllocatableOverheadResourcesDie)) *NodeAllocatableOverheadResourcesDie {
-	nd := NodeAllocatableOverheadResourcesBlank.DieFeed(d.DieRelease()).DieImmutable(false)
-	for _, fn := range fns {
-		if fn != nil {
-			fn(nd)
-		}
-	}
-	return d.DieFeed(nd.DieRelease())
-}
-
-// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
-func (d *NodeAllocatableOverheadResourcesDie) DeepCopy() *NodeAllocatableOverheadResourcesDie {
-	r := *d.r.DeepCopy()
-	return &NodeAllocatableOverheadResourcesDie{
-		mutable: d.mutable,
-		r:       r,
-		seal:    d.seal,
-	}
-}
-
-// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
-func (d *NodeAllocatableOverheadResourcesDie) DieSeal() *NodeAllocatableOverheadResourcesDie {
-	return d.DieSealFeed(d.r)
-}
-
-// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
-func (d *NodeAllocatableOverheadResourcesDie) DieSealFeed(r corev1.NodeAllocatableOverheadResources) *NodeAllocatableOverheadResourcesDie {
-	if !d.mutable {
-		d = d.DeepCopy()
-	}
-	d.seal = *r.DeepCopy()
-	return d
-}
-
-// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
-func (d *NodeAllocatableOverheadResourcesDie) DieSealFeedPtr(r *corev1.NodeAllocatableOverheadResources) *NodeAllocatableOverheadResourcesDie {
-	if r == nil {
-		r = &corev1.NodeAllocatableOverheadResources{}
-	}
-	return d.DieSealFeed(*r)
-}
-
-// DieSealRelease returns the sealed resource managed by the die.
-func (d *NodeAllocatableOverheadResourcesDie) DieSealRelease() corev1.NodeAllocatableOverheadResources {
-	return *d.seal.DeepCopy()
-}
-
-// DieSealReleasePtr returns the sealed resource pointer managed by the die.
-func (d *NodeAllocatableOverheadResourcesDie) DieSealReleasePtr() *corev1.NodeAllocatableOverheadResources {
-	r := d.DieSealRelease()
-	return &r
-}
-
-// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
-func (d *NodeAllocatableOverheadResourcesDie) DieDiff(opts ...cmp.Option) string {
-	return cmp.Diff(d.seal, d.r, opts...)
-}
-
-// DiePatch generates a patch between the current value of the die and the sealed value.
-func (d *NodeAllocatableOverheadResourcesDie) DiePatch(patchType types.PatchType) ([]byte, error) {
-	return patch.Create(d.seal, d.r, patchType)
-}
-
-// name is the name of the resource (e.g., cpu, memory).
-func (d *NodeAllocatableOverheadResourcesDie) Name(v corev1.ResourceName) *NodeAllocatableOverheadResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableOverheadResources) {
-		r.Name = v
-	})
-}
-
-// perPod is the flat overhead quantity allocated per pod.
-//
-// Adding to each container limit allows individual containers to utilize the overhead, while the parent pod-level cgroup limit caps the total usage at the pod boundary where the overhead is accounted for exactly once.
-//
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-func (d *NodeAllocatableOverheadResourcesDie) PerPod(v *resource.Quantity) *NodeAllocatableOverheadResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableOverheadResources) {
-		r.PerPod = v
-	})
-}
-
-// PerPodString sets PerPod by parsing the string as a Quantity. Panics if the string is not parsable.
-//
-// perPod is the flat overhead quantity allocated per pod.
-//
-// Adding to each container limit allows individual containers to utilize the overhead, while the parent pod-level cgroup limit caps the total usage at the pod boundary where the overhead is accounted for exactly once.
-//
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-func (d *NodeAllocatableOverheadResourcesDie) PerPodString(s string) *NodeAllocatableOverheadResourcesDie {
-	q := resource.MustParse(s)
-	return d.PerPod(&q)
-}
-
-// perContainer is the variable overhead quantity applied for each container referencing the claim.
-//
-// The container references are recorded in `nodeAllocatableResourceClaimStatuses.containers`.
-//
-// The total overhead quantity allocated for the claim is computed as:
-//
-// Quantity = PerPod + (PerContainer * NumReferences)
-//
-// Kubelet accounts for this overhead in cgroups:
-//
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
-//
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
-//
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
-//
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-//
-// # PerContainer overhead of a claim referenced by a non-restartable init container is counted towards
-//
-// the pod's peak resource calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
-func (d *NodeAllocatableOverheadResourcesDie) PerContainer(v *resource.Quantity) *NodeAllocatableOverheadResourcesDie {
-	return d.DieStamp(func(r *corev1.NodeAllocatableOverheadResources) {
-		r.PerContainer = v
-	})
-}
-
-// PerContainerString sets PerContainer by parsing the string as a Quantity. Panics if the string is not parsable.
-//
-// perContainer is the variable overhead quantity applied for each container referencing the claim.
-//
-// The container references are recorded in `nodeAllocatableResourceClaimStatuses.containers`.
-//
-// The total overhead quantity allocated for the claim is computed as:
-//
-// Quantity = PerPod + (PerContainer * NumReferences)
-//
-// Kubelet accounts for this overhead in cgroups:
-//
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
-//
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
-//
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
-//
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-//
-// # PerContainer overhead of a claim referenced by a non-restartable init container is counted towards
-//
-// the pod's peak resource calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
-func (d *NodeAllocatableOverheadResourcesDie) PerContainerString(s string) *NodeAllocatableOverheadResourcesDie {
-	q := resource.MustParse(s)
-	return d.PerContainer(&q)
-}
-
-var PodVolumeHealthBlank = (&PodVolumeHealthDie{}).DieFeed(corev1.PodVolumeHealth{})
-
-type PodVolumeHealthDie struct {
-	mutable bool
-	r       corev1.PodVolumeHealth
-	seal    corev1.PodVolumeHealth
-}
-
-// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
-func (d *PodVolumeHealthDie) DieImmutable(immutable bool) *PodVolumeHealthDie {
-	if d.mutable == !immutable {
-		return d
-	}
-	d = d.DeepCopy()
-	d.mutable = !immutable
-	return d
-}
-
-// DieFeed returns a new die with the provided resource.
-func (d *PodVolumeHealthDie) DieFeed(r corev1.PodVolumeHealth) *PodVolumeHealthDie {
-	if d.mutable {
-		d.r = r
-		return d
-	}
-	return &PodVolumeHealthDie{
-		mutable: d.mutable,
-		r:       r,
-		seal:    d.seal,
-	}
-}
-
-// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
-func (d *PodVolumeHealthDie) DieFeedPtr(r *corev1.PodVolumeHealth) *PodVolumeHealthDie {
-	if r == nil {
-		r = &corev1.PodVolumeHealth{}
-	}
-	return d.DieFeed(*r)
-}
-
-// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
-func (d *PodVolumeHealthDie) DieFeedDuck(v any) *PodVolumeHealthDie {
-	data, err := json.Marshal(v)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedJSON(data)
-}
-
-// DieFeedJSON returns a new die with the provided JSON. Panics on error.
-func (d *PodVolumeHealthDie) DieFeedJSON(j []byte) *PodVolumeHealthDie {
-	r := corev1.PodVolumeHealth{}
-	if err := json.Unmarshal(j, &r); err != nil {
-		panic(err)
-	}
-	return d.DieFeed(r)
-}
-
-// DieFeedYAML returns a new die with the provided YAML. Panics on error.
-func (d *PodVolumeHealthDie) DieFeedYAML(y []byte) *PodVolumeHealthDie {
-	r := corev1.PodVolumeHealth{}
-	if err := yaml.Unmarshal(y, &r); err != nil {
-		panic(err)
-	}
-	return d.DieFeed(r)
-}
-
-// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
-func (d *PodVolumeHealthDie) DieFeedYAMLFile(name string) *PodVolumeHealthDie {
-	y, err := osx.ReadFile(name)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedYAML(y)
-}
-
-// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *PodVolumeHealthDie) DieFeedRawExtension(raw runtime.RawExtension) *PodVolumeHealthDie {
-	j, err := json.Marshal(raw)
-	if err != nil {
-		panic(err)
-	}
-	return d.DieFeedJSON(j)
-}
-
-// DieRelease returns the resource managed by the die.
-func (d *PodVolumeHealthDie) DieRelease() corev1.PodVolumeHealth {
-	if d.mutable {
-		return d.r
-	}
-	return *d.r.DeepCopy()
-}
-
-// DieReleasePtr returns a pointer to the resource managed by the die.
-func (d *PodVolumeHealthDie) DieReleasePtr() *corev1.PodVolumeHealth {
-	r := d.DieRelease()
-	return &r
-}
-
-// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
-func (d *PodVolumeHealthDie) DieReleaseDuck(v any) any {
-	data := d.DieReleaseJSON()
-	if err := json.Unmarshal(data, v); err != nil {
-		panic(err)
-	}
-	return v
-}
-
-// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
-func (d *PodVolumeHealthDie) DieReleaseJSON() []byte {
-	r := d.DieReleasePtr()
-	j, err := json.Marshal(r)
-	if err != nil {
-		panic(err)
-	}
-	return j
-}
-
-// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
-func (d *PodVolumeHealthDie) DieReleaseYAML() []byte {
-	r := d.DieReleasePtr()
-	y, err := yaml.Marshal(r)
-	if err != nil {
-		panic(err)
-	}
-	return y
-}
-
-// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
-func (d *PodVolumeHealthDie) DieReleaseRawExtension() runtime.RawExtension {
-	j := d.DieReleaseJSON()
-	raw := runtime.RawExtension{}
-	if err := json.Unmarshal(j, &raw); err != nil {
-		panic(err)
-	}
-	return raw
-}
-
-// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
-func (d *PodVolumeHealthDie) DieStamp(fn func(r *corev1.PodVolumeHealth)) *PodVolumeHealthDie {
-	r := d.DieRelease()
-	fn(&r)
-	return d.DieFeed(r)
-}
-
-// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
-//
-// Future iterations will improve type coercion from the resource to the callback argument.
-func (d *PodVolumeHealthDie) DieStampAt(jp string, fn interface{}) *PodVolumeHealthDie {
-	return d.DieStamp(func(r *corev1.PodVolumeHealth) {
-		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
-			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
-		}
-		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
-			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
-		}
-
-		cp := jsonpath.New("")
-		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
-			panic(err)
-		}
-		cr, err := cp.FindResults(r)
-		if err != nil {
-			// errors are expected if a path is not found
-			return
-		}
-		for _, cv := range cr[0] {
-			arg0t := reflectx.ValueOf(fn).Type().In(0)
-
-			var args []reflectx.Value
-			if cv.Type().AssignableTo(arg0t) {
-				args = []reflectx.Value{cv}
-			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
-				args = []reflectx.Value{cv.Addr()}
-			} else {
-				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
-			}
-
-			reflectx.ValueOf(fn).Call(args)
-		}
-	})
-}
-
-// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
-func (d *PodVolumeHealthDie) DieWith(fns ...func(d *PodVolumeHealthDie)) *PodVolumeHealthDie {
-	nd := PodVolumeHealthBlank.DieFeed(d.DieRelease()).DieImmutable(false)
-	for _, fn := range fns {
-		if fn != nil {
-			fn(nd)
-		}
-	}
-	return d.DieFeed(nd.DieRelease())
-}
-
-// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
-func (d *PodVolumeHealthDie) DeepCopy() *PodVolumeHealthDie {
-	r := *d.r.DeepCopy()
-	return &PodVolumeHealthDie{
-		mutable: d.mutable,
-		r:       r,
-		seal:    d.seal,
-	}
-}
-
-// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
-func (d *PodVolumeHealthDie) DieSeal() *PodVolumeHealthDie {
-	return d.DieSealFeed(d.r)
-}
-
-// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
-func (d *PodVolumeHealthDie) DieSealFeed(r corev1.PodVolumeHealth) *PodVolumeHealthDie {
-	if !d.mutable {
-		d = d.DeepCopy()
-	}
-	d.seal = *r.DeepCopy()
-	return d
-}
-
-// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
-func (d *PodVolumeHealthDie) DieSealFeedPtr(r *corev1.PodVolumeHealth) *PodVolumeHealthDie {
-	if r == nil {
-		r = &corev1.PodVolumeHealth{}
-	}
-	return d.DieSealFeed(*r)
-}
-
-// DieSealRelease returns the sealed resource managed by the die.
-func (d *PodVolumeHealthDie) DieSealRelease() corev1.PodVolumeHealth {
-	return *d.seal.DeepCopy()
-}
-
-// DieSealReleasePtr returns the sealed resource pointer managed by the die.
-func (d *PodVolumeHealthDie) DieSealReleasePtr() *corev1.PodVolumeHealth {
-	r := d.DieSealRelease()
-	return &r
-}
-
-// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
-func (d *PodVolumeHealthDie) DieDiff(opts ...cmp.Option) string {
-	return cmp.Diff(d.seal, d.r, opts...)
-}
-
-// DiePatch generates a patch between the current value of the die and the sealed value.
-func (d *PodVolumeHealthDie) DiePatch(patchType types.PatchType) ([]byte, error) {
-	return patch.Create(d.seal, d.r, patchType)
-}
-
-// HealthConditionsDie replaces HealthConditions by collecting the released value from each die passed.
-//
-// healthConditions is the set of adverse conditions reported by
-//
-// the CSI node plugin for this volume on this node.
-//
-// At most 16 conditions may be reported.
-func (d *PodVolumeHealthDie) HealthConditionsDie(v ...*VolumeHealthConditionDie) *PodVolumeHealthDie {
-	return d.DieStamp(func(r *corev1.PodVolumeHealth) {
-		r.HealthConditions = make([]corev1.VolumeHealthCondition, len(v))
-		for i := range v {
-			r.HealthConditions[i] = v[i].DieRelease()
-		}
-	})
-}
-
-// name matches an entry in pod.spec.volumes.
-func (d *PodVolumeHealthDie) Name(v string) *PodVolumeHealthDie {
-	return d.DieStamp(func(r *corev1.PodVolumeHealth) {
-		r.Name = v
-	})
-}
-
-// healthConditions is the set of adverse conditions reported by
-//
-// the CSI node plugin for this volume on this node.
-//
-// At most 16 conditions may be reported.
-func (d *PodVolumeHealthDie) HealthConditions(v ...corev1.VolumeHealthCondition) *PodVolumeHealthDie {
-	return d.DieStamp(func(r *corev1.PodVolumeHealth) {
-		r.HealthConditions = v
-	})
-}
-
-// lastTransitionTime is when the current set of conditions first appeared.
-func (d *PodVolumeHealthDie) LastTransitionTime(v apismetav1.Time) *PodVolumeHealthDie {
-	return d.DieStamp(func(r *corev1.PodVolumeHealth) {
-		r.LastTransitionTime = v
+// This is an alpha field and requires enabling the DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodVolumeStatusDie) HostPhase(v corev1.PodVolumeHostPhase) *PodVolumeStatusDie {
+	return d.DieStamp(func(r *corev1.PodVolumeStatus) {
+		r.HostPhase = v
 	})
 }
 

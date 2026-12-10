@@ -29,6 +29,7 @@ type _ = appsv1.Deployment
 // +die:field:name=Selector,package=_/meta/v1,die=LabelSelectorDie,pointer=true
 // +die:field:name=Template,package=_/core/v1,die=PodTemplateSpecDie
 // +die:field:name=Strategy,die=DeploymentStrategyDie
+// +die:field:name=Scheduling,die=DeploymentSchedulingConfigurationDie,pointer=true
 type _ = appsv1.DeploymentSpec
 
 // +die
@@ -52,6 +53,13 @@ func (d *DeploymentStrategyDie) RollingUpdateDie(fn func(d *RollingUpdateDeploym
 
 // +die
 type _ = appsv1.RollingUpdateDeployment
+
+// +die
+// +die:field:name=SchedulingPolicy,package=_/scheduling/v1,die=WorkloadPodGroupSchedulingPolicyDie,pointer=true
+// +die:field:name=SchedulingConstraints,package=_/scheduling/v1,die=WorkloadPodGroupSchedulingConstraintsDie,pointer=true
+// +die:field:name=DisruptionMode,package=_/scheduling/v1,die=WorkloadPodGroupDisruptionModeDie,pointer=true
+// +die:field:name=ResourceClaims,package=_/scheduling/v1,die=WorkloadPodGroupResourceClaimDie,listType=map
+type _ = appsv1.DeploymentSchedulingConfiguration
 
 // +die
 type _ = appsv1.DeploymentStatus

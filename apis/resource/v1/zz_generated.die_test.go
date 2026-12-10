@@ -71,6 +71,15 @@ func TestDeviceClassConfigurationDie_MissingMethods(t *testingx.T) {
 	}
 }
 
+func TestExtendedResourceRequestDie_MissingMethods(t *testingx.T) {
+	die := ExtendedResourceRequestBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for ExtendedResourceRequestDie: %s", diff.List())
+	}
+}
+
 func TestDeviceConfigurationDie_MissingMethods(t *testingx.T) {
 	die := DeviceConfigurationBlank
 	ignore := []string{}
@@ -242,6 +251,15 @@ func TestDeviceRequestAllocationResultDie_MissingMethods(t *testingx.T) {
 	}
 }
 
+func TestCounterSetConsumptionDie_MissingMethods(t *testingx.T) {
+	die := CounterSetConsumptionBlank
+	ignore := []string{"Counters"}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for CounterSetConsumptionDie: %s", diff.List())
+	}
+}
+
 func TestDeviceAllocationConfigurationDie_MissingMethods(t *testingx.T) {
 	die := DeviceAllocationConfigurationBlank
 	ignore := []string{}
@@ -401,6 +419,24 @@ func TestCounterSetDie_MissingMethods(t *testingx.T) {
 	diff := testing.DieFieldDiff(die).Delete(ignore...)
 	if diff.Len() != 0 {
 		t.Errorf("found missing fields for CounterSetDie: %s", diff.List())
+	}
+}
+
+func TestCounterRequirementDie_MissingMethods(t *testingx.T) {
+	die := CounterRequirementBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for CounterRequirementDie: %s", diff.List())
+	}
+}
+
+func TestCounterValueFromDie_MissingMethods(t *testingx.T) {
+	die := CounterValueFromBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for CounterValueFromDie: %s", diff.List())
 	}
 }
 

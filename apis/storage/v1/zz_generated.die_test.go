@@ -80,6 +80,15 @@ func TestCSINodeDriverDie_MissingMethods(t *testingx.T) {
 	}
 }
 
+func TestCSINodeDriverRegistrationDie_MissingMethods(t *testingx.T) {
+	die := CSINodeDriverRegistrationBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for CSINodeDriverRegistrationDie: %s", diff.List())
+	}
+}
+
 func TestVolumeNodeResourcesDie_MissingMethods(t *testingx.T) {
 	die := VolumeNodeResourcesBlank
 	ignore := []string{}

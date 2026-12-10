@@ -1888,6 +1888,10 @@ func (d *CSINodeSpecDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 // drivers is a list of information of all CSI Drivers existing on a node.
 //
 // If all drivers in the list are uninstalled, this can become empty.
+//
+// # A driver in driverRegistrations may be missing from this list until
+//
+// external-attacher adds it.
 func (d *CSINodeSpecDie) DriversDie(v ...*CSINodeDriverDie) *CSINodeSpecDie {
 	return d.DieStamp(func(r *storagev1.CSINodeSpec) {
 		r.Drivers = make([]storagev1.CSINodeDriver, len(v))
@@ -1897,12 +1901,67 @@ func (d *CSINodeSpecDie) DriversDie(v ...*CSINodeDriverDie) *CSINodeSpecDie {
 	})
 }
 
+// DriverRegistrationDie mutates a single item in DriverRegistrations matched by the nested field Name, appending a new item if no match is found.
+//
+// driverRegistrations lists CSI drivers on this node whose topology and volume
+//
+// attachment limit are reported by the CSI controller instead of the node.
+//
+// kubelet adds an entry with the node ID returned by the driver's NodeGetInfo call,
+//
+// and external-attacher then adds the driver to drivers using ControllerGetNodeInfo.
+//
+// An entry's nodeID must match the nodeID of the drivers entry with the same name,
+//
+// if one exists.
+//
+// This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
+func (d *CSINodeSpecDie) DriverRegistrationDie(v string, fn func(d *CSINodeDriverRegistrationDie)) *CSINodeSpecDie {
+	return d.DieStamp(func(r *storagev1.CSINodeSpec) {
+		for i := range r.DriverRegistrations {
+			if v == r.DriverRegistrations[i].Name {
+				d := CSINodeDriverRegistrationBlank.DieImmutable(false).DieFeed(r.DriverRegistrations[i])
+				fn(d)
+				r.DriverRegistrations[i] = d.DieRelease()
+				return
+			}
+		}
+
+		d := CSINodeDriverRegistrationBlank.DieImmutable(false).DieFeed(storagev1.CSINodeDriverRegistration{Name: v})
+		fn(d)
+		r.DriverRegistrations = append(r.DriverRegistrations, d.DieRelease())
+	})
+}
+
 // drivers is a list of information of all CSI Drivers existing on a node.
 //
 // If all drivers in the list are uninstalled, this can become empty.
+//
+// # A driver in driverRegistrations may be missing from this list until
+//
+// external-attacher adds it.
 func (d *CSINodeSpecDie) Drivers(v ...storagev1.CSINodeDriver) *CSINodeSpecDie {
 	return d.DieStamp(func(r *storagev1.CSINodeSpec) {
 		r.Drivers = v
+	})
+}
+
+// driverRegistrations lists CSI drivers on this node whose topology and volume
+//
+// attachment limit are reported by the CSI controller instead of the node.
+//
+// kubelet adds an entry with the node ID returned by the driver's NodeGetInfo call,
+//
+// and external-attacher then adds the driver to drivers using ControllerGetNodeInfo.
+//
+// An entry's nodeID must match the nodeID of the drivers entry with the same name,
+//
+// if one exists.
+//
+// This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
+func (d *CSINodeSpecDie) DriverRegistrations(v ...storagev1.CSINodeDriverRegistration) *CSINodeSpecDie {
+	return d.DieStamp(func(r *storagev1.CSINodeSpec) {
+		r.DriverRegistrations = v
 	})
 }
 
@@ -2209,6 +2268,10 @@ func (d *CSINodeDriverDie) NodeID(v string) *CSINodeDriverDie {
 //
 // on its own node object.
 //
+// # For a driver in spec.driverRegistrations, external-attacher adds these
+//
+// labels instead.
+//
 // # When Kubernetes does topology aware provisioning, it can use this list to
 //
 // determine which labels it should retrieve from the node object and pass
@@ -2230,6 +2293,270 @@ func (d *CSINodeDriverDie) TopologyKeys(v ...string) *CSINodeDriverDie {
 func (d *CSINodeDriverDie) Allocatable(v *storagev1.VolumeNodeResources) *CSINodeDriverDie {
 	return d.DieStamp(func(r *storagev1.CSINodeDriver) {
 		r.Allocatable = v
+	})
+}
+
+var CSINodeDriverRegistrationBlank = (&CSINodeDriverRegistrationDie{}).DieFeed(storagev1.CSINodeDriverRegistration{})
+
+type CSINodeDriverRegistrationDie struct {
+	mutable bool
+	r       storagev1.CSINodeDriverRegistration
+	seal    storagev1.CSINodeDriverRegistration
+}
+
+// DieImmutable returns a new die for the current die's state that is either mutable (`false`) or immutable (`true`).
+func (d *CSINodeDriverRegistrationDie) DieImmutable(immutable bool) *CSINodeDriverRegistrationDie {
+	if d.mutable == !immutable {
+		return d
+	}
+	d = d.DeepCopy()
+	d.mutable = !immutable
+	return d
+}
+
+// DieFeed returns a new die with the provided resource.
+func (d *CSINodeDriverRegistrationDie) DieFeed(r storagev1.CSINodeDriverRegistration) *CSINodeDriverRegistrationDie {
+	if d.mutable {
+		d.r = r
+		return d
+	}
+	return &CSINodeDriverRegistrationDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieFeedPtr returns a new die with the provided resource pointer. If the resource is nil, the empty value is used instead.
+func (d *CSINodeDriverRegistrationDie) DieFeedPtr(r *storagev1.CSINodeDriverRegistration) *CSINodeDriverRegistrationDie {
+	if r == nil {
+		r = &storagev1.CSINodeDriverRegistration{}
+	}
+	return d.DieFeed(*r)
+}
+
+// DieFeedDuck returns a new die with the provided value converted into the underlying type. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieFeedDuck(v any) *CSINodeDriverRegistrationDie {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(data)
+}
+
+// DieFeedJSON returns a new die with the provided JSON. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieFeedJSON(j []byte) *CSINodeDriverRegistrationDie {
+	r := storagev1.CSINodeDriverRegistration{}
+	if err := json.Unmarshal(j, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAML returns a new die with the provided YAML. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieFeedYAML(y []byte) *CSINodeDriverRegistrationDie {
+	r := storagev1.CSINodeDriverRegistration{}
+	if err := yaml.Unmarshal(y, &r); err != nil {
+		panic(err)
+	}
+	return d.DieFeed(r)
+}
+
+// DieFeedYAMLFile returns a new die loading YAML from a file path. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieFeedYAMLFile(name string) *CSINodeDriverRegistrationDie {
+	y, err := osx.ReadFile(name)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedYAML(y)
+}
+
+// DieFeedRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieFeedRawExtension(raw runtime.RawExtension) *CSINodeDriverRegistrationDie {
+	j, err := json.Marshal(raw)
+	if err != nil {
+		panic(err)
+	}
+	return d.DieFeedJSON(j)
+}
+
+// DieRelease returns the resource managed by the die.
+func (d *CSINodeDriverRegistrationDie) DieRelease() storagev1.CSINodeDriverRegistration {
+	if d.mutable {
+		return d.r
+	}
+	return *d.r.DeepCopy()
+}
+
+// DieReleasePtr returns a pointer to the resource managed by the die.
+func (d *CSINodeDriverRegistrationDie) DieReleasePtr() *storagev1.CSINodeDriverRegistration {
+	r := d.DieRelease()
+	return &r
+}
+
+// DieReleaseDuck releases the value into the passed value and returns the same. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieReleaseDuck(v any) any {
+	data := d.DieReleaseJSON()
+	if err := json.Unmarshal(data, v); err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// DieReleaseJSON returns the resource managed by the die as JSON. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieReleaseJSON() []byte {
+	r := d.DieReleasePtr()
+	j, err := json.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return j
+}
+
+// DieReleaseYAML returns the resource managed by the die as YAML. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieReleaseYAML() []byte {
+	r := d.DieReleasePtr()
+	y, err := yaml.Marshal(r)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
+// DieReleaseRawExtension returns the resource managed by the die as an raw extension. Panics on error.
+func (d *CSINodeDriverRegistrationDie) DieReleaseRawExtension() runtime.RawExtension {
+	j := d.DieReleaseJSON()
+	raw := runtime.RawExtension{}
+	if err := json.Unmarshal(j, &raw); err != nil {
+		panic(err)
+	}
+	return raw
+}
+
+// DieStamp returns a new die with the resource passed to the callback function. The resource is mutable.
+func (d *CSINodeDriverRegistrationDie) DieStamp(fn func(r *storagev1.CSINodeDriverRegistration)) *CSINodeDriverRegistrationDie {
+	r := d.DieRelease()
+	fn(&r)
+	return d.DieFeed(r)
+}
+
+// Experimental: DieStampAt uses a JSON path (http://goessner.net/articles/JsonPath/) expression to stamp portions of the resource. The callback is invoked with each JSON path match. Panics if the callback function does not accept a single argument of the same type or a pointer to that type as found on the resource at the target location.
+//
+// Future iterations will improve type coercion from the resource to the callback argument.
+func (d *CSINodeDriverRegistrationDie) DieStampAt(jp string, fn interface{}) *CSINodeDriverRegistrationDie {
+	return d.DieStamp(func(r *storagev1.CSINodeDriverRegistration) {
+		if ni := reflectx.ValueOf(fn).Type().NumIn(); ni != 1 {
+			panic(fmtx.Errorf("callback function must have 1 input parameters, found %d", ni))
+		}
+		if no := reflectx.ValueOf(fn).Type().NumOut(); no != 0 {
+			panic(fmtx.Errorf("callback function must have 0 output parameters, found %d", no))
+		}
+
+		cp := jsonpath.New("")
+		if err := cp.Parse(fmtx.Sprintf("{%s}", jp)); err != nil {
+			panic(err)
+		}
+		cr, err := cp.FindResults(r)
+		if err != nil {
+			// errors are expected if a path is not found
+			return
+		}
+		for _, cv := range cr[0] {
+			arg0t := reflectx.ValueOf(fn).Type().In(0)
+
+			var args []reflectx.Value
+			if cv.Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv}
+			} else if cv.CanAddr() && cv.Addr().Type().AssignableTo(arg0t) {
+				args = []reflectx.Value{cv.Addr()}
+			} else {
+				panic(fmtx.Errorf("callback function must accept value of type %q, found type %q", cv.Type(), arg0t))
+			}
+
+			reflectx.ValueOf(fn).Call(args)
+		}
+	})
+}
+
+// DieWith returns a new die after passing the current die to the callback function. The passed die is mutable.
+func (d *CSINodeDriverRegistrationDie) DieWith(fns ...func(d *CSINodeDriverRegistrationDie)) *CSINodeDriverRegistrationDie {
+	nd := CSINodeDriverRegistrationBlank.DieFeed(d.DieRelease()).DieImmutable(false)
+	for _, fn := range fns {
+		if fn != nil {
+			fn(nd)
+		}
+	}
+	return d.DieFeed(nd.DieRelease())
+}
+
+// DeepCopy returns a new die with equivalent state. Useful for snapshotting a mutable die.
+func (d *CSINodeDriverRegistrationDie) DeepCopy() *CSINodeDriverRegistrationDie {
+	r := *d.r.DeepCopy()
+	return &CSINodeDriverRegistrationDie{
+		mutable: d.mutable,
+		r:       r,
+		seal:    d.seal,
+	}
+}
+
+// DieSeal returns a new die for the current die's state that is sealed for comparison in future diff and patch operations.
+func (d *CSINodeDriverRegistrationDie) DieSeal() *CSINodeDriverRegistrationDie {
+	return d.DieSealFeed(d.r)
+}
+
+// DieSealFeed returns a new die for the current die's state that uses a specific resource for comparison in future diff and patch operations.
+func (d *CSINodeDriverRegistrationDie) DieSealFeed(r storagev1.CSINodeDriverRegistration) *CSINodeDriverRegistrationDie {
+	if !d.mutable {
+		d = d.DeepCopy()
+	}
+	d.seal = *r.DeepCopy()
+	return d
+}
+
+// DieSealFeedPtr returns a new die for the current die's state that uses a specific resource pointer for comparison in future diff and patch operations. If the resource is nil, the empty value is used instead.
+func (d *CSINodeDriverRegistrationDie) DieSealFeedPtr(r *storagev1.CSINodeDriverRegistration) *CSINodeDriverRegistrationDie {
+	if r == nil {
+		r = &storagev1.CSINodeDriverRegistration{}
+	}
+	return d.DieSealFeed(*r)
+}
+
+// DieSealRelease returns the sealed resource managed by the die.
+func (d *CSINodeDriverRegistrationDie) DieSealRelease() storagev1.CSINodeDriverRegistration {
+	return *d.seal.DeepCopy()
+}
+
+// DieSealReleasePtr returns the sealed resource pointer managed by the die.
+func (d *CSINodeDriverRegistrationDie) DieSealReleasePtr() *storagev1.CSINodeDriverRegistration {
+	r := d.DieSealRelease()
+	return &r
+}
+
+// DieDiff uses cmp.Diff to compare the current value of the die with the sealed value.
+func (d *CSINodeDriverRegistrationDie) DieDiff(opts ...cmp.Option) string {
+	return cmp.Diff(d.seal, d.r, opts...)
+}
+
+// DiePatch generates a patch between the current value of the die and the sealed value.
+func (d *CSINodeDriverRegistrationDie) DiePatch(patchType types.PatchType) ([]byte, error) {
+	return patch.Create(d.seal, d.r, patchType)
+}
+
+// name is the name of the CSI driver. This MUST be the same name returned by
+//
+// the CSI GetPluginInfo() call for that driver. This field is required.
+func (d *CSINodeDriverRegistrationDie) Name(v string) *CSINodeDriverRegistrationDie {
+	return d.DieStamp(func(r *storagev1.CSINodeDriverRegistration) {
+		r.Name = v
+	})
+}
+
+// nodeID is the ID of the node from the driver's point of view, as returned
+//
+// by the driver's NodeGetInfo call. This field is required.
+func (d *CSINodeDriverRegistrationDie) NodeID(v string) *CSINodeDriverRegistrationDie {
+	return d.DieStamp(func(r *storagev1.CSINodeDriverRegistration) {
+		r.NodeID = v
 	})
 }
 
@@ -2741,6 +3068,8 @@ func (d *CSINodeStatusDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 // StorageHealthDie mutates a single item in StorageHealth matched by the nested field Name, appending a new item if no match is found.
 //
 // storageHealth contains backend health reports for CSI drivers registered on the node.
+//
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *CSINodeStatusDie) StorageHealthDie(v string, fn func(d *StorageHealthDie)) *CSINodeStatusDie {
 	return d.DieStamp(func(r *storagev1.CSINodeStatus) {
 		for i := range r.StorageHealth {
@@ -2759,6 +3088,8 @@ func (d *CSINodeStatusDie) StorageHealthDie(v string, fn func(d *StorageHealthDi
 }
 
 // storageHealth contains backend health reports for CSI drivers registered on the node.
+//
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *CSINodeStatusDie) StorageHealth(v ...storagev1.StorageHealth) *CSINodeStatusDie {
 	return d.DieStamp(func(r *storagev1.CSINodeStatus) {
 		r.StorageHealth = v
@@ -3013,9 +3344,15 @@ func (d *StorageHealthDie) DiePatch(patchType types.PatchType) ([]byte, error) {
 
 // HealthConditionsDie replaces HealthConditions by collecting the released value from each die passed.
 //
-// healthConditions are the adverse storage backend conditions reported by the CSI driver.
+// healthConditions are the storage backend conditions reported by the CSI driver.
 //
 // At most 16 conditions may be reported.
+//
+// # An empty list means the CSI driver either does not support storage health
+//
+// or has not reported it yet. If the driver supports storage health and its
+//
+// storage backend is healthy, the kubelet reports a StorageHealthy condition.
 func (d *StorageHealthDie) HealthConditionsDie(v ...*StorageHealthConditionDie) *StorageHealthDie {
 	return d.DieStamp(func(r *storagev1.StorageHealth) {
 		r.HealthConditions = make([]storagev1.StorageHealthCondition, len(v))
@@ -3032,9 +3369,15 @@ func (d *StorageHealthDie) Name(v string) *StorageHealthDie {
 	})
 }
 
-// healthConditions are the adverse storage backend conditions reported by the CSI driver.
+// healthConditions are the storage backend conditions reported by the CSI driver.
 //
 // At most 16 conditions may be reported.
+//
+// # An empty list means the CSI driver either does not support storage health
+//
+// or has not reported it yet. If the driver supports storage health and its
+//
+// storage backend is healthy, the kubelet reports a StorageHealthy condition.
 func (d *StorageHealthDie) HealthConditions(v ...storagev1.StorageHealthCondition) *StorageHealthDie {
 	return d.DieStamp(func(r *storagev1.StorageHealth) {
 		r.HealthConditions = v
@@ -3289,7 +3632,23 @@ func (d *StorageHealthConditionDie) DiePatch(patchType types.PatchType) ([]byte,
 
 // status is the health status category.
 //
-// One of "StorageUnreachable", "StorageDegraded".
+// Possible values are:
+//
+// - "StorageHealthUnknown": the driver reported an unknown health status, or a status Kubernetes does not recognize; the backend must not be considered healthy.
+//
+// - "StorageUnreachable": the storage backend is unreachable.
+//
+// - "StorageDegraded": the storage backend is functioning with reduced capability.
+//
+// - "StorageHealthy": the storage backend is healthy as seen from this node.
+//
+// Additional values may be introduced as the CSI specification evolves.
+//
+// Writers that do not recognize a status may classify it as StorageHealthUnknown.
+//
+// # Readers that do not recognize a status must use it only for health reporting
+//
+// and observability.
 func (d *StorageHealthConditionDie) Status(v storagev1.StorageHealthStatusType) *StorageHealthConditionDie {
 	return d.DieStamp(func(r *storagev1.StorageHealthCondition) {
 		r.Status = v
@@ -3329,6 +3688,8 @@ func (d *StorageHealthConditionDie) VolumeMode(v *corev1.PersistentVolumeMode) *
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
+//
+// lastTransitionTime remains unchanged when only the message changes.
 func (d *StorageHealthConditionDie) LastTransitionTime(v apismetav1.Time) *StorageHealthConditionDie {
 	return d.DieStamp(func(r *storagev1.StorageHealthCondition) {
 		r.LastTransitionTime = v

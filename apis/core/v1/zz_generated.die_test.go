@@ -1214,6 +1214,33 @@ func TestPodStatusDie_MissingMethods(t *testingx.T) {
 	}
 }
 
+func TestHostIPDie_MissingMethods(t *testingx.T) {
+	die := HostIPBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for HostIPDie: %s", diff.List())
+	}
+}
+
+func TestPodIPDie_MissingMethods(t *testingx.T) {
+	die := PodIPBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for PodIPDie: %s", diff.List())
+	}
+}
+
+func TestPodResourceClaimStatusDie_MissingMethods(t *testingx.T) {
+	die := PodResourceClaimStatusBlank
+	ignore := []string{}
+	diff := testing.DieFieldDiff(die).Delete(ignore...)
+	if diff.Len() != 0 {
+		t.Errorf("found missing fields for PodResourceClaimStatusDie: %s", diff.List())
+	}
+}
+
 func TestPodExtendedResourceClaimStatusDie_MissingMethods(t *testingx.T) {
 	die := PodExtendedResourceClaimStatusBlank
 	ignore := []string{}
@@ -1232,39 +1259,21 @@ func TestContainerExtendedResourceRequestDie_MissingMethods(t *testingx.T) {
 	}
 }
 
-func TestNodeAllocatableResourceClaimStatusDie_MissingMethods(t *testingx.T) {
-	die := NodeAllocatableResourceClaimStatusBlank
+func TestExtraNodeAllocatableResourceDie_MissingMethods(t *testingx.T) {
+	die := ExtraNodeAllocatableResourceBlank
 	ignore := []string{}
 	diff := testing.DieFieldDiff(die).Delete(ignore...)
 	if diff.Len() != 0 {
-		t.Errorf("found missing fields for NodeAllocatableResourceClaimStatusDie: %s", diff.List())
+		t.Errorf("found missing fields for ExtraNodeAllocatableResourceDie: %s", diff.List())
 	}
 }
 
-func TestNodeAllocatableMappedResourcesDie_MissingMethods(t *testingx.T) {
-	die := NodeAllocatableMappedResourcesBlank
+func TestPodVolumeStatusDie_MissingMethods(t *testingx.T) {
+	die := PodVolumeStatusBlank
 	ignore := []string{}
 	diff := testing.DieFieldDiff(die).Delete(ignore...)
 	if diff.Len() != 0 {
-		t.Errorf("found missing fields for NodeAllocatableMappedResourcesDie: %s", diff.List())
-	}
-}
-
-func TestNodeAllocatableOverheadResourcesDie_MissingMethods(t *testingx.T) {
-	die := NodeAllocatableOverheadResourcesBlank
-	ignore := []string{}
-	diff := testing.DieFieldDiff(die).Delete(ignore...)
-	if diff.Len() != 0 {
-		t.Errorf("found missing fields for NodeAllocatableOverheadResourcesDie: %s", diff.List())
-	}
-}
-
-func TestPodVolumeHealthDie_MissingMethods(t *testingx.T) {
-	die := PodVolumeHealthBlank
-	ignore := []string{}
-	diff := testing.DieFieldDiff(die).Delete(ignore...)
-	if diff.Len() != 0 {
-		t.Errorf("found missing fields for PodVolumeHealthDie: %s", diff.List())
+		t.Errorf("found missing fields for PodVolumeStatusDie: %s", diff.List())
 	}
 }
 
