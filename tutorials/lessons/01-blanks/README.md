@@ -7,7 +7,14 @@
 - reading fields through their handles, and telling an unset field from one set to zero
 - every die and field knows where it is
 
+<!-- cli -->
+
 Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
 
 ## A die wraps a Kubernetes object
 

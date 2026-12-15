@@ -6,7 +6,16 @@
 - applying what an object should have, built from a blank, as its controller
 - reporting status from the object you read, with an observer keeping its conditions' times
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. The tests run your functions against the fake client, with the course's Gizmo kind.
+<!-- cli -->
+
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
+
+The tests run your functions against the fake client, with the course's Gizmo kind.
 
 ## A reconcile
 

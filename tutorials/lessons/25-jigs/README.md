@@ -6,7 +6,16 @@
 - binding a jig's locations to each kind's, by die or by path
 - writing through a jig, as intent of the die it holds
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. [`exercise.go`](exercise.go)'s `Jig` presents Deployments, CronJobs and other kinds as `Workload`s.
+<!-- cli -->
+
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
+
+[`exercise.go`](exercise.go)'s `Jig` presents Deployments, CronJobs and other kinds as `Workload`s.
 
 ## Holding different kinds as one
 

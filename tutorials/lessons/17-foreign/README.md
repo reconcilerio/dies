@@ -6,7 +6,16 @@
 - aliased types: one import for the types and their dies
 - adding markers the other package doesn't have
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. [`course/kitchen`](../../course/kitchen) is a library of Go types without dies: an `Oven`, with a temperature and racks, each at a level. This lesson's package is a die package for it, and `tutor test` generates the dies, and their aliases, then tests them.
+<!-- cli -->
+
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
+
+[`course/kitchen`](../../course/kitchen) is a library of Go types without dies: an `Oven`, with a temperature and racks, each at a level. This lesson's package is a die package for it, and <!-- cli -->`tutor test`<!-- /cli --><!-- gui **Run** --> generates the dies, and their aliases, then tests them.
 
 ## A die package for another package
 

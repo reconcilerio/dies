@@ -6,7 +6,14 @@
 - observing a die, a location, and each element of a list map
 - atomic stamps, which make several writes one change, or none
 
+<!-- cli -->
+
 Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
 
 ## Rules that keep themselves
 

@@ -234,6 +234,39 @@
 		}
 	}
 
+	// forPage swaps a README's text for the terminal for its text for this
+	// page. Both are HTML comments, which GitHub hides: what's between
+	// <!-- cli --> and <!-- /cli --> is removed, and <!-- gui text --> is
+	// replaced by its text, as markdown. Either may be blocks or inline.
+	function forPage(container) {
+		const walker = document.createTreeWalker(container, NodeFilter.SHOW_COMMENT);
+		const comments = [];
+		while (walker.nextNode()) {
+			comments.push(walker.currentNode);
+		}
+		for (const c of comments) {
+			const text = c.data.trim();
+			if (text === 'cli') {
+				let n = c.nextSibling;
+				while (n && !(n.nodeType === Node.COMMENT_NODE && n.data.trim() === '/cli')) {
+					const next = n.nextSibling;
+					n.remove();
+					n = next;
+				}
+				if (n) {
+					n.remove();
+				}
+				c.remove();
+			} else if (/^gui\s/.test(text)) {
+				const md = text.replace(/^gui\s+/, '');
+				const block = c.parentNode === container;
+				const tmpl = document.createElement('template');
+				tmpl.innerHTML = block ? marked.parse(md) : marked.parseInline(md);
+				c.replaceWith(tmpl.content);
+			}
+		}
+	}
+
 	function colorize(container) {
 		for (const code of container.querySelectorAll('pre > code.language-go')) {
 			monaco.editor.colorize(code.textContent.replace(/\n+$/, ''), 'go', { tabSize: 4 }).then((html) => {
@@ -328,6 +361,7 @@
 			}
 
 			const article = el('article', { class: 'readme', html: marked.parse(data.readme) });
+			forPage(article);
 			rewriteLinks(article, data.path);
 			colorize(article);
 

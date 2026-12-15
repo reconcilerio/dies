@@ -7,7 +7,14 @@
 - why every write returns an error
 - converting between the two kinds
 
+<!-- cli -->
+
 Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
 
 ## Two kinds of die
 

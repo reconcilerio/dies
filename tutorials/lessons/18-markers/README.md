@@ -6,7 +6,16 @@
 - the markers that validate: ranges, required fields, formats, enums and sets
 - CEL rules
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. [`exercise.go`](exercise.go) has the types of a booking, already marked for dies, and the tasks add markers to them. `tutor test` generates the dies with your markers, then tests them.
+<!-- cli -->
+
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
+
+[`exercise.go`](exercise.go) has the types of a booking, already marked for dies, and the tasks add markers to them. <!-- cli -->`tutor test`<!-- /cli --><!-- gui **Run** --> generates the dies with your markers, then tests them.
 
 ## Validating before you send
 

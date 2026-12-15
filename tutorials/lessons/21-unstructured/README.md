@@ -6,7 +6,16 @@
 - reading and writing them through nodes
 - reaching into part of one with a typed die
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go. The functions are of `example.dev/v1` Widgets, which have no Go types.
+<!-- cli -->
+
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
+
+The functions are of `example.dev/v1` Widgets, which have no Go types.
 
 ## Kinds without types
 

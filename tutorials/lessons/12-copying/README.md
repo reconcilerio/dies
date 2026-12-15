@@ -6,7 +6,14 @@
 - the usual shape of a controller's update: current, desired, and the difference
 - using code written for Go types on a die
 
+<!-- cli -->
+
 Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+
+<!-- /cli -->
+<!-- gui
+Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
+-->
 
 ## Current and desired
 
