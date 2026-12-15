@@ -156,6 +156,43 @@ button.secondary:hover {
 	transition: width 0.3s;
 }
 
+/* a lesson's navigation, title and progress, pinned to the top as the page
+   scrolls, unless the window is too short to spare the room */
+
+.lesson-head {
+	position: sticky;
+	/* scrolls the top of its padding away before it pins */
+	top: -1em;
+	z-index: 10;
+	/* across main's padding, so the page doesn't show beside it */
+	margin: -1.5em -2em 0;
+	padding: 1.5em 2em 0;
+	background: var(--vscode-editor-background);
+	border-bottom: 1px solid var(--border);
+}
+
+.lesson-head h1 {
+	margin-bottom: 0.2em;
+}
+
+.lesson-head .progress {
+	margin: 0.3em 0 0.8em;
+}
+
+html {
+	scroll-padding-top: calc(var(--head-height, 0px) - 0.5em);
+}
+
+@media (max-height: 560px) {
+	.lesson-head {
+		position: static;
+	}
+
+	html {
+		scroll-padding-top: 0;
+	}
+}
+
 /* the course */
 
 .course h2 {

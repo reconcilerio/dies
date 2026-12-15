@@ -319,6 +319,20 @@
 			el('span', { class: 'label' }, label));
 	}
 
+	// pinned keeps the page's scroll targets, such as a task scrolled to,
+	// clear of a header that's pinned to the top: --head-height is its
+	// height, which the stylesheet's scroll-padding-top uses.
+	let headObserver;
+	function pinned(head) {
+		if (headObserver) {
+			headObserver.disconnect();
+		}
+		headObserver = new ResizeObserver(() => {
+			document.documentElement.style.setProperty('--head-height', `${head.offsetHeight}px`);
+		});
+		headObserver.observe(head);
+	}
+
 	// ---- a lesson ----
 
 	class LessonPage {
@@ -371,18 +385,16 @@
 				data.prev ? el('a', { onclick: () => navigate({ page: 'lesson', dir: data.prev }) }, '‹ Previous') : null,
 				data.next ? el('a', { onclick: () => navigate({ page: 'lesson', dir: data.next }) }, 'Next ›') : null);
 
+			// the navigation, title and progress stay at the top as the page
+			// scrolls, unless the window is too short for them to
 			this.progressEl = el('div');
-			const h1 = article.querySelector('h1');
-			if (h1) {
-				h1.after(this.progressEl);
-			} else {
-				article.prepend(this.progressEl);
-			}
+			const head = el('header', { class: 'lesson-head' }, nav, article.querySelector('h1'), this.progressEl);
+			pinned(head);
 
 			this.placeTasks(article);
 			this.placeCheck(article);
 
-			const nodes = [nav];
+			const nodes = [head];
 			if (data.fragmentError) {
 				nodes.push(el('p', { class: 'notice error' }, `The lesson's editors couldn't be cut: ${data.fragmentError}`));
 			}
