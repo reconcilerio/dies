@@ -35,17 +35,23 @@ import (
 func TestMarkers(t *testing.T) {
 	ctx := context.Background()
 	booking := func(t *testing.T, fn func(m *bookings.BookingSpecDieMut) error) *bookings.BookingDie {
-		return bookings.BookingBlank.DieStamp(func(m *bookings.BookingDieMut) {
-			dietesting.NoError(t,
+		stamped, err := bookings.BookingBlank.DieStamp(func(m *bookings.BookingDieMut) error {
+			return errors.Join(
 				m.Metadata().Name().Set("dinner"),
 				m.Spec().Guests().Set(2),
 				m.Spec().Table().Set("window-2"),
 				fn(m.Spec()),
 			)
 		})
+		dietesting.
+
+			// at returns the errors at a field, and fails the test for errors
+			// elsewhere
+			NoError(t, err)
+		return stamped
+
 	}
-	// at returns the errors at a field, and fails the test for errors
-	// elsewhere
+
 	at := func(t *testing.T, d *bookings.BookingDie, path string) field.ErrorList {
 		t.Helper()
 		errs, err := check.Call2(t, func() (field.ErrorList, error) { return die.ValidateCreate(ctx, d) })
@@ -123,7 +129,7 @@ func TestMarkers(t *testing.T) {
 		check.NoError(t, "Book of a valid booking should succeed.", err)
 		check.Todo(t, 6, d != nil)
 		check.Equal(t, "The booking Book returns should be at patio-1.", d.Spec().Table().Get(), "patio-1",
-			"feed the booking to a die: BookingBlank.DieStampE(…), with m.DieFeed(booking).")
+			"feed the booking to a die: BookingBlank.DieStamp(…), with m.DieFeed(booking).")
 
 		_, err = check.Call2(t, func() (*bookings.BookingDie, error) {
 			return bookings.Book(ctx, &bookings.Booking{Spec: bookings.BookingSpec{Guests: 8, Table: "Patio 1", Seating: "outdoor", Requests: []string{"vegan", "vegan"}}})

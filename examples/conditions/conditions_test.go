@@ -17,6 +17,7 @@ limitations under the License.
 package conditions_test
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -50,7 +51,7 @@ func widgetConditions(m *widgetv1.WidgetDieMut) *conditions.Conditions {
 //	C + F -> G
 //
 // with the observers registered in order, or in reverse.
-func cascade(reverse bool) *widgetv1.WidgetDie {
+func cascade(t testing.TB, reverse bool) *widgetv1.WidgetDie {
 	sets := func(set conditions.ConditionSet) func(m *widgetv1.WidgetDieMut) error {
 		return observes(set)
 	}
@@ -63,7 +64,7 @@ func cascade(reverse bool) *widgetv1.WidgetDie {
 	if reverse {
 		slices.Reverse(observers)
 	}
-	return must(widgetv1.WidgetBlank.DieStampE(observers...))
+	return stamp(t, widgetv1.WidgetBlank, observers...)
 }
 
 // observes observes a widget's conditions with a condition set.
@@ -78,10 +79,23 @@ func eachTransitions(now func() metav1.Time) func(m *widgetv1.WidgetDieMut) erro
 	}
 }
 
-func must[D any](d D, err error) D {
-	if err != nil {
-		panic(err)
+// all runs each fn in order, stopping at the first error.
+func all(fns ...func(m *widgetv1.WidgetDieMut) error) func(m *widgetv1.WidgetDieMut) error {
+	return func(m *widgetv1.WidgetDieMut) error {
+		for _, fn := range fns {
+			if err := fn(m); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
+}
+
+// stamp stamps d with each fn in order, failing t on an error.
+func stamp(t testing.TB, d *widgetv1.WidgetDie, fns ...func(m *widgetv1.WidgetDieMut) error) *widgetv1.WidgetDie {
+	t.Helper()
+	d, err := d.DieStamp(all(fns...))
+	dietesting.NoError(t, err)
 	return d
 }
 
@@ -110,14 +124,11 @@ func transitioned(before, after *widgetv1.WidgetDie) string {
 }
 
 // mark writes a condition's status and reason in one write.
-func mark(t, status, reason string) func(d *widgetv1.WidgetDieMut) {
-	return func(d *widgetv1.WidgetDieMut) {
-		err := die.StampValue(d.Status().Conditions().At(t), func(c *metav1.Condition) {
+func mark(t, status, reason string) func(d *widgetv1.WidgetDieMut) error {
+	return func(d *widgetv1.WidgetDieMut) error {
+		return die.StampValue(d.Status().Conditions().At(t), func(c *metav1.Condition) {
 			c.Status, c.Reason = metav1.ConditionStatus(status), reason
 		})
-		if err != nil {
-			panic(err)
-		}
 	}
 }
 
@@ -127,7 +138,7 @@ func mark(t, status, reason string) func(d *widgetv1.WidgetDieMut) {
 func TestConditionsCascade(t *testing.T) {
 	steps := []struct {
 		name          string
-		mark          func(d *widgetv1.WidgetDieMut)
+		mark          func(d *widgetv1.WidgetDieMut) error
 		want, changed string
 	}{
 		{"B -> C -> G", mark("B", "False", "Broken"),
@@ -143,13 +154,13 @@ func TestConditionsCascade(t *testing.T) {
 	}
 	for _, reverse := range []bool{false, true} {
 		t.Run(fmt.Sprintf("reverse=%t", reverse), func(t *testing.T) {
-			d := cascade(reverse).DieStamp(
+			d := stamp(t, cascade(t, reverse),
 				mark("A", "True", "Ready"), mark("B", "True", "Ready"),
 				mark("D", "True", "Ready"), mark("E", "True", "Ready"),
 			)
 			assertSummary(t, d, "A=True(Ready) B=True(Ready) C=True(C) D=True(Ready) E=True(Ready) F=True(F) G=True(G)")
 			for _, step := range steps {
-				next := d.DieStamp(step.mark)
+				next := stamp(t, d, step.mark)
 				if got := summary(next); got != step.want {
 					t.Errorf("%s:\n got: %s\nwant: %s", step.name, got, step.want)
 				}
@@ -171,25 +182,32 @@ func assertSummary(t *testing.T, d *widgetv1.WidgetDie, want string) {
 
 // The happy condition observes the oldest generation its dependents do.
 func TestConditionSetObservesTheOldestGeneration(t *testing.T) {
-	ready := must(widgetv1.WidgetBlank.DieStampE(observes(conditions.NewConditionSet("Ready", "Configured", "Deployed"))))
-	d := ready.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Metadata().Generation().Set(3))
+	ready := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured", "Deployed")))
+	d, err := ready.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		if err := d.Metadata().Generation().Set(3); err != nil {
+			return err
+		}
 		for _, c := range []struct {
 			t   string
 			gen int64
 		}{{"Configured", 3}, {"Deployed", 2}} {
 			dc := d.Status().Conditions().At(c.t)
-			dietesting.NoError(t, dc.Status().Set(metav1.ConditionTrue))
-			dietesting.NoError(t, dc.Reason().Set("Done"))
-			dietesting.NoError(t, dc.ObservedGeneration().Set(c.gen))
+			if err := errors.Join(
+				dc.Status().Set(metav1.ConditionTrue),
+				dc.Reason().Set("Done"),
+				dc.ObservedGeneration().Set(c.gen)); err != nil {
+				return err
+			}
 		}
+		return nil
 	})
+	dietesting.NoError(t, err)
 	happy := d.Status().Conditions().At("Ready")
 	if !happy.IsTrue() || happy.ObservedGeneration().Get() != 2 || !happy.IsStale() {
 		t.Errorf("Ready %+v, want True of generation 2, stale", *happy.DieRelease())
 	}
 	// a missing dependent makes it Unknown
-	d = ready.DieStamp(mark("Configured", "True", "Done"))
+	d = stamp(t, ready, mark("Configured", "True", "Done"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsUnknown() || happy.Reason().Get() != "Initializing" {
 		t.Errorf("Ready %+v, want Unknown for Deployed", *happy.DieRelease())
 	}
@@ -197,8 +215,8 @@ func TestConditionSetObservesTheOldestGeneration(t *testing.T) {
 
 // The happy condition is the aggregate of its dependents, whatever writes it.
 func TestConditionSetKeepsTheHappyCondition(t *testing.T) {
-	d := must(widgetv1.WidgetBlank.DieStampE(observes(conditions.NewConditionSet("Ready", "Configured")))).
-		DieStamp(mark("Configured", "False", "Invalid"), mark("Ready", "True", "Forced"))
+	d := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")))
+	d = stamp(t, d, mark("Configured", "False", "Invalid"), mark("Ready", "True", "Forced"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsFalse() || happy.Reason().Get() != "Invalid" {
 		t.Errorf("Ready %+v, want False for Configured", *happy.DieRelease())
 	}
@@ -210,27 +228,27 @@ func TestLastTransitionTime(t *testing.T) {
 	ltt := func(d *widgetv1.WidgetDie) int64 {
 		return d.Status().Conditions().At("Ready").LastTransitionTime().Get().Unix()
 	}
-	d := must(widgetv1.WidgetBlank.DieStampE(eachTransitions(clock()))).
-		DieStamp(mark("Ready", "True", "Done"))
+	d := stamp(t, widgetv1.WidgetBlank, eachTransitions(clock()))
+	d = stamp(t, d, mark("Ready", "True", "Done"))
 	if got := ltt(d); got != 1 {
 		t.Errorf("added at %d, want 1", got)
 	}
 	// only the observed generation changes
-	d = d.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Status().Conditions().At("Ready").ObservedGeneration().Set(2))
+	d = stamp(t, d, func(d *widgetv1.WidgetDieMut) error {
+		return d.Status().Conditions().At("Ready").ObservedGeneration().Set(2)
 	})
 	if got := ltt(d); got != 1 {
 		t.Errorf("transitioned at %d for a new observed generation, want 1", got)
 	}
-	d = d.DieStamp(mark("Ready", "True", "Redone"))
+	d = stamp(t, d, mark("Ready", "True", "Redone"))
 	if got := ltt(d); got != 2 {
 		t.Errorf("transitioned at %d for a new reason, want 2", got)
 	}
 	// the change sets it
-	d = d.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, die.StampValue(d.Status().Conditions().At("Ready"), func(c *metav1.Condition) {
+	d = stamp(t, d, func(d *widgetv1.WidgetDieMut) error {
+		return die.StampValue(d.Status().Conditions().At("Ready"), func(c *metav1.Condition) {
 			c.Status, c.LastTransitionTime = metav1.ConditionFalse, metav1.Unix(100, 0)
-		}))
+		})
 	})
 	if got := ltt(d); got != 100 {
 		t.Errorf("transitioned at %d, want the 100 the change set", got)
@@ -240,7 +258,7 @@ func TestLastTransitionTime(t *testing.T) {
 // Within an atomic stamp, a condition written field by field is one change:
 // it transitions once, and the conditions that aggregate it update once.
 func TestConditionsOfAnAtomicStamp(t *testing.T) {
-	ready := must(widgetv1.WidgetBlank.DieStampE(observes(conditions.NewConditionSet("Ready", "Configured")), eachTransitions(clock())))
+	ready := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")), eachTransitions(clock()))
 	d, err := ready.DieStampAtomic(func(d *widgetv1.WidgetDieMut) error {
 		c := d.Status().Conditions().At("Configured")
 		if err := c.Status().Set(metav1.ConditionFalse); err != nil {

@@ -32,7 +32,7 @@ func WithImage(d *dieappsv1.DeploymentDie, container, image string) (*dieappsv1.
 	// TODO(1): set the image of the container with the name.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().Containers().At(container).Image().Set(image)
 	})
 	/*tutor:end*/
@@ -68,7 +68,7 @@ func Without(d *dieappsv1.DeploymentDie, container string) (*dieappsv1.Deploymen
 	// TODO(4): remove the container.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().Containers().Remove(container)
 	})
 	/*tutor:end*/
@@ -80,7 +80,7 @@ func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) (*d
 	// TODO(5): set the name of the container's TCP port.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		ports := m.Spec().Template().Spec().Containers().At(container).Ports()
 		return ports.At(diecorev1.ContainerPortKey{ContainerPort: port}).Name().Set(name)
 	})
@@ -94,7 +94,7 @@ func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) (*dieappsv1.Deploy
 	// TODO(6): set the container, whole.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().Containers().Set(c)
 	})
 	/*tutor:end*/

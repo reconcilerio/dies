@@ -21,6 +21,7 @@ limitations under the License.
 package workloads_test
 
 import (
+	"errors"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -37,20 +38,26 @@ import (
 
 func TestJigs(t *testing.T) {
 	deployment := func(t *testing.T) *dieappsv1.DeploymentDie {
-		return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t,
+		stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+			return errors.Join(
 				m.Metadata().Name().Set("web"),
 				m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
 			)
 		})
+		dietesting.NoError(t, err)
+		return stamped
+
 	}
 	cronJob := func(t *testing.T) *diebatchv1.CronJobDie {
-		return diebatchv1.CronJobBlank.DieStamp(func(m *diebatchv1.CronJobDieMut) {
-			dietesting.NoError(t,
+		stamped2, err := diebatchv1.CronJobBlank.DieStamp(func(m *diebatchv1.CronJobDieMut) error {
+			return errors.Join(
 				m.Metadata().Name().Set("nightly"),
 				m.Spec().JobTemplate().Spec().Template().Spec().Containers().At("backup").Image().Set("backup:1"),
 			)
 		})
+		dietesting.NoError(t, err)
+		return stamped2
+
 	}
 
 	t.Run("task 1: a jig of a Deployment", func(t *testing.T) {
@@ -130,9 +137,11 @@ func TestJigs(t *testing.T) {
 
 	t.Run("task 6: injecting a namespace", func(t *testing.T) {
 		web := die.Tare(deployment(t)).DieMutable()
-		nightly := die.Tare(cronJob(t).DieStamp(func(m *diebatchv1.CronJobDieMut) {
-			dietesting.NoError(t, m.Spec().JobTemplate().Spec().Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true"))
-		})).DieMutable()
+		stamped3, err := cronJob(t).DieStamp(func(m *diebatchv1.CronJobDieMut) error {
+			return m.Spec().JobTemplate().Spec().Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")
+		})
+		dietesting.NoError(t, err)
+		nightly := die.Tare(stamped3).DieMutable()
 		widget := dieunstructured.BlankFor("example.dev/v1", "Widget").DieMutable()
 		dietesting.NoError(t, die.FeedJSON(widget, []byte(`{
 			"apiVersion": "example.dev/v1", "kind": "Widget", "metadata": {"name": "gadget"},

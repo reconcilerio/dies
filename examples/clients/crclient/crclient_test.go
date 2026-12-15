@@ -49,17 +49,29 @@ import (
 
 var key = client.ObjectKey{Namespace: "default", Name: "web"}
 
-func deployment(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut)) *dieappsv1.DeploymentDie {
+func deployment(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut) error) *dieappsv1.DeploymentDie {
 	t.Helper()
-	return dieappsv1.DeploymentBlank.DieStamp(append([]func(*dieappsv1.DeploymentDieMut){func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
-		// a valid deployment, as the fake validates it
-		dietesting.NoError(t, d.Spec().Selector().MatchLabels().Set("app", "web"))
-		dietesting.NoError(t, d.Spec().Template().Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}}, fns...)...)
+	out, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Replicas().Set(2),
+			// a valid deployment, as the fake validates it
+			d.Spec().Selector().MatchLabels().Set("app", "web"),
+			d.Spec().Template().Metadata().Labels().Set("app", "web"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		); err != nil {
+			return err
+		}
+		for _, fn := range fns {
+			if err := fn(d); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	dietesting.NoError(t, err)
+	return out
 }
 
 func newClient(t *testing.T, objs ...client.Object) client.WithWatch {
@@ -105,10 +117,14 @@ func TestObjects(t *testing.T) {
 	}
 
 	// a patch of a die's intent, of the status subresource
-	status := mut.DieImmutable().DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Status().ObservedGeneration().Set(5))
-		dietesting.NoError(t, d.Spec().Replicas().Set(9))
-	}).DieMutable()
+	stamped, err := mut.DieImmutable().DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Status().ObservedGeneration().Set(5),
+			d.Spec().Replicas().Set(9),
+		)
+	})
+	dietesting.NoError(t, err)
+	status := stamped.DieMutable()
 	dietesting.NoError(t, c.Status().Patch(ctx, status, crclient.Intent()))
 	if status.Status().ObservedGeneration().Get() != 5 || status.Spec().Replicas().Get() != 3 {
 		t.Errorf("status patch: observedGeneration %d, replicas %d", status.Status().ObservedGeneration().Get(), status.Spec().Replicas().Get())
@@ -231,8 +247,8 @@ func TestApply(t *testing.T) {
 	}
 
 	// and of the status subresource, with a scoped die
-	st := deployment(t, func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Status().ObservedGeneration().Set(4))
+	st := deployment(t, func(d *dieappsv1.DeploymentDieMut) error {
+		return d.Status().ObservedGeneration().Set(4)
 	}).DieMustReleaseApplyConfiguration(die.Subresource("status"))
 	dietesting.NoError(t, c.Status().Apply(ctx, st, client.FieldOwner("c")))
 	if got := st.MustApplied().Status().ObservedGeneration().Get(); got != 4 {

@@ -37,7 +37,7 @@ func Desired(namespace, name, image string) (*dieappsv1.DeploymentDie, error) {
 	// labels of app: name, and an app container running the image.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			m.Metadata().Namespace().Set(namespace),
 			m.Metadata().Name().Set(name),
@@ -86,7 +86,7 @@ func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.D
 }
 
 func scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name string, replicas int32, opts ...client.PatchOption) (*dieappsv1.DeploymentDie, error) {
-	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			m.Metadata().Namespace().Set(namespace),
 			m.Metadata().Name().Set(name),

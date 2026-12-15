@@ -37,7 +37,7 @@ func CRDs() ([]*apiextensionsv1.CustomResourceDefinition, error) {
 // WidgetCRD is the CRD for examples/widget/v1, with the list maps its markers
 // declare, so the server merges them as the dies do.
 func WidgetCRD() (*apiextensionsv1.CustomResourceDefinition, error) {
-	schema, err := dieapiextensionsv1.JSONSchemaPropsBlank.DieStampE(func(d *dieapiextensionsv1.JSONSchemaPropsDieMut) error {
+	schema, err := dieapiextensionsv1.JSONSchemaPropsBlank.DieStamp(func(d *dieapiextensionsv1.JSONSchemaPropsDieMut) error {
 		return die.FeedYAML(d, []byte(`
 type: object
 properties:
@@ -85,7 +85,7 @@ properties:
 	if err != nil {
 		return nil, err
 	}
-	version, err := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieStampE(func(d *dieapiextensionsv1.CustomResourceDefinitionVersionDieMut) error {
+	version, err := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionVersionDieMut) error {
 		return errors.Join(
 			d.Name().Set("v1"),
 			d.Served().Set(true),
@@ -97,7 +97,7 @@ properties:
 	if err != nil {
 		return nil, err
 	}
-	crd, err := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStampE(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) error {
+	crd, err := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) error {
 		names := d.Spec().Names()
 		return errors.Join(
 			d.Metadata().Name().Set("widgets.example.dev"),
@@ -122,7 +122,7 @@ properties:
 // install it.
 func SprocketCRD(url string, caBundle []byte) (*apiextensionsv1.CustomResourceDefinition, error) {
 	version := func(name string, storage bool, spec string) (*dieapiextensionsv1.CustomResourceDefinitionVersionDie, error) {
-		schema, err := dieapiextensionsv1.JSONSchemaPropsBlank.DieStampE(func(d *dieapiextensionsv1.JSONSchemaPropsDieMut) error {
+		schema, err := dieapiextensionsv1.JSONSchemaPropsBlank.DieStamp(func(d *dieapiextensionsv1.JSONSchemaPropsDieMut) error {
 			return die.FeedYAML(d, []byte(`
 type: object
 properties:
@@ -139,7 +139,7 @@ properties:
 		if err != nil {
 			return nil, err
 		}
-		return dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieStampE(func(d *dieapiextensionsv1.CustomResourceDefinitionVersionDieMut) error {
+		return dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionVersionDieMut) error {
 			return errors.Join(
 				d.Name().Set(name),
 				d.Served().Set(true),
@@ -167,7 +167,7 @@ properties:
 	if err != nil {
 		return nil, err
 	}
-	crd, err := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStampE(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) error {
+	crd, err := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) error {
 		names := d.Spec().Names()
 		webhook := d.Spec().Conversion().Webhook()
 		return errors.Join(

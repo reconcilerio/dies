@@ -38,11 +38,14 @@ import (
 
 // comparisons are on numbers
 func TestFilterComparisons(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		ports := d.Spec().Template().Spec().Containers().At("app").Ports()
-		dietesting.NoError(t, ports.At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"))
-		dietesting.NoError(t, ports.At(diecorev1.ContainerPortKey{ContainerPort: 8443}).Name().Set("https"))
+		return errors.Join(
+			ports.At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"),
+			ports.At(diecorev1.ContainerPortKey{ContainerPort: 8443}).Name().Set("https"),
+		)
 	})
+	dietesting.NoError(t, err)
 	for expr, want := range map[string][]string{
 		"$..ports[?(@.containerPort > 1024)].name": {".spec.template.spec.containers[name=app].ports[containerPort=8443,protocol=TCP].name"},
 		"$..ports[?(@.containerPort <= 80)].name":  {".spec.template.spec.containers[name=app].ports[containerPort=80,protocol=TCP].name"},
@@ -56,14 +59,21 @@ func TestFilterComparisons(t *testing.T) {
 }
 
 func web(t testing.TB) *dieappsv1.DeploymentDie {
-	return die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Metadata().Labels().Set("app", "web"))
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Name().Set("web"),
+			d.Metadata().Labels().Set("app", "web")); err != nil {
+			return err
+		}
 		spec := d.Spec().Template().Spec()
-		dietesting.NoError(t, spec.Containers().At("app").Image().Set("app:1"))
-		dietesting.NoError(t, spec.Containers().At("proxy").Image().Set("proxy:1"))
-		dietesting.NoError(t, spec.Tolerations().SetValue([]upstreamcorev1.Toleration{{Key: "a"}, {Key: "b"}}...))
-	}))
+		return errors.Join(
+			spec.Containers().At("app").Image().Set("app:1"),
+			spec.Containers().At("proxy").Image().Set("proxy:1"),
+			spec.Tolerations().SetValue([]upstreamcorev1.Toleration{{Key: "a"}, {Key: "b"}}...),
+		)
+	})
+	dietesting.NoError(t, err)
+	return die.Tare(stamped)
 
 }
 
@@ -144,26 +154,31 @@ func TestFind(t *testing.T) {
 
 // Writes through matches are intent, keyed as accessors key them.
 func TestWritesThroughMatches(t *testing.T) {
-	d := web(t).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d, err := web(t).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		images, err := jsonpath.FindValuesMut[string](d, "$.spec.template.spec.containers[?(@.name=='app')].image")
 		if err != nil || len(images) != 1 {
 			t.Fatalf("images %v, %v", images, err)
 		}
-		dietesting.NoError(t, images[0].Set("app:2"))
+		if err := images[0].Set("app:2"); err != nil {
+			return err
+		}
 
 		// a definite path finds a value that isn't set, to set it
 		ready, err := jsonpath.FindValuesMut[int32](d, "$.spec.minReadySeconds")
 		if err != nil {
 			t.Fatal(err)
 		}
-		dietesting.NoError(t, ready[0].Set(5))
+		if err := ready[0].Set(5); err != nil {
+			return err
+		}
 
 		containers, err := jsonpath.FindDiesMut[*diecorev1.ContainerDieMut](d, "$..containers[*]")
 		if err != nil || len(containers) != 2 {
 			t.Fatalf("containers %v, %v", containers, err)
 		}
-		dietesting.NoError(t, containers[1].Args().SetValue([]string{"--verbose"}...))
+		return containers[1].Args().SetValue([]string{"--verbose"}...)
 	})
+	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"},
@@ -184,12 +199,14 @@ func TestWritesThroughMatches(t *testing.T) {
 
 // Unstructured dies find nodes.
 func TestUnstructuredFind(t *testing.T) {
-	d := die.Tare(unstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *unstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("spec").Field("containers").Set([]any{
+	stamped, err := unstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *unstructured.ObjectMut) error {
+		return d.Node().Field("spec").Field("containers").Set([]any{
 			map[string]any{"name": "app", "image": "app:1"},
 			map[string]any{"name": "proxy", "image": "proxy:1"},
-		}))
-	}))
+		})
+	})
+	dietesting.NoError(t, err)
+	d := die.Tare(stamped)
 
 	find := func(d *unstructured.Object, expr string) []*unstructured.Node {
 		t.Helper()
@@ -219,18 +236,24 @@ func TestUnstructuredFind(t *testing.T) {
 		t.Errorf("images %v", got)
 	}
 
-	d = d.DieStamp(func(d *unstructured.ObjectMut) {
-		dietesting.NoError(t, findMut(d, "$.spec.containers[?(@.name=='app')].image")[0].Set("app:2"))
-		// a definite path finds a node with no value, to set it
-		dietesting.NoError(t, findMut(d, "$.spec.replicas")[0].Set(3))
+	stamped2, err := d.DieStamp(func(d *unstructured.ObjectMut) error {
+		return errors.Join(
+			findMut(d, "$.spec.containers[?(@.name=='app')].image")[0].Set("app:2"),
+			// a definite path finds a node with no value, to set it
+			findMut(d, "$.spec.replicas")[0].Set(3),
+		)
 	})
+	dietesting.NoError(t, err)
+	d = stamped2
+
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"replicas": 3, "containers": [{"name": "app", "image": "app:2"}, {"name": "proxy", "image": "proxy:1"}]}}`)
 
 	// the items of an unstructured list, as dies
-	list := unstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(l *unstructured.ObjectMut) {
-		dietesting.NoError(t, l.Node().Field("items").Set([]any{map[string]any{"metadata": map[string]any{"name": "a"}}}))
+	list, err := unstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(l *unstructured.ObjectMut) error {
+		return l.Node().Field("items").Set([]any{map[string]any{"metadata": map[string]any{"name": "a"}}})
 	})
+	dietesting.NoError(t, err)
 	items, err := jsonpath.FindDies[*unstructured.Object](list, "$.items[*]")
 	if err != nil || len(items) != 1 || items[0].GetName() != "a" {
 		t.Errorf("items %v, %v", items, err)
@@ -300,10 +323,14 @@ func TestValidatingInTheContextOfTheObject(t *testing.T) {
 		{Kind: dierbacv1.ServiceAccountKind, Name: "builder"},
 		{Kind: dierbacv1.ServiceAccountKind, Name: "deployer", Namespace: "prod"},
 	}
-	binding := dierbacv1.RoleBindingBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("prod"))
-		dietesting.NoError(t, d.Subjects().SetValue(subjects...))
-	}).DieMutable()
+	stamped, err := dierbacv1.RoleBindingBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("prod"),
+			d.Subjects().SetValue(subjects...),
+		)
+	})
+	dietesting.NoError(t, err)
+	binding := stamped.DieMutable()
 	if err := validateSubjects(binding); err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -318,9 +345,11 @@ func TestValidatingInTheContextOfTheObject(t *testing.T) {
 	}
 
 	// a cluster role binding has no namespace, and constrains none
-	cluster := dierbacv1.ClusterRoleBindingBlank.DieStamp(func(d *dierbacv1.ClusterRoleBindingDieMut) {
-		dietesting.NoError(t, d.Subjects().SetValue(subjects...))
-	}).DieMutable()
+	stamped2, err := dierbacv1.ClusterRoleBindingBlank.DieStamp(func(d *dierbacv1.ClusterRoleBindingDieMut) error {
+		return d.Subjects().SetValue(subjects...)
+	})
+	dietesting.NoError(t, err)
+	cluster := stamped2.DieMutable()
 	if err := validateSubjects(cluster); err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -332,10 +361,13 @@ func TestValidatingInTheContextOfTheObject(t *testing.T) {
 // A value outside the die queried reads as any does; writing it needs a
 // mutable die.
 func TestValuesOutsideTheDie(t *testing.T) {
-	binding := dierbacv1.RoleBindingBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("prod"))
-		dietesting.NoError(t, d.Subjects().SetValue([]upstreamrbacv1.Subject{{Kind: dierbacv1.ServiceAccountKind, Name: "builder"}}...))
+	binding, err := dierbacv1.RoleBindingBlank.DieStamp(func(d *dierbacv1.RoleBindingDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("prod"),
+			d.Subjects().SetValue([]upstreamrbacv1.Subject{{Kind: dierbacv1.ServiceAccountKind, Name: "builder"}}...),
+		)
 	})
+	dietesting.NoError(t, err)
 	subjects, err := jsonpath.FindDies[*dierbacv1.SubjectDie](binding, "$.subjects[*]")
 	if err != nil {
 		t.Fatal(err)

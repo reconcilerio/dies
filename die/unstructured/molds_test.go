@@ -18,6 +18,7 @@ package unstructured_test
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
@@ -127,25 +128,28 @@ func TestMoldsApplyPatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := serverThing(t, blank).DieStamp(func(d *dieunstructured.ObjectMut) {
+	d, err := serverThing(t, blank).DieStamp(func(d *dieunstructured.ObjectMut) error {
 		spec := d.Node().Field("spec")
 		// an object's nullable field: null; a custom resource's validation
 		// rejects null for another, which is left out
-		dietesting.NoError(t, spec.Field("minReady").Clear())
-		dietesting.NoError(t, spec.Field("count").Clear())
-		// a map entry: left out
-		dietesting.NoError(t, d.Node().Field("metadata").Field("labels").Field("team").Clear())
-		dietesting.NoError(t, spec.Field("selector").Field("app").Clear())
-		// an atomic list: whole
-		dietesting.NoError(t, spec.Field("args").Index(1).Set("b"))
-		// an atomic struct: whole, a granular one: only what changed
-		dietesting.NoError(t, spec.Field("ref").Field("key").Set("colour"))
-		dietesting.NoError(t, spec.Field("granularRef").Field("key").Set("colour"))
-		// a list map: by key
-		dietesting.NoError(t, spec.Field("ports").Item("name", "metrics").Field("port").Set(int64(9090)))
-		// below preserve-unknown-fields, as without a schema: a map
-		dietesting.NoError(t, spec.Field("template").Field("spec").Field("replicas").Clear())
+		return errors.Join(
+			spec.Field("minReady").Clear(),
+			spec.Field("count").Clear(),
+			// a map entry: left out
+			d.Node().Field("metadata").Field("labels").Field("team").Clear(),
+			spec.Field("selector").Field("app").Clear(),
+			// an atomic list: whole
+			spec.Field("args").Index(1).Set("b"),
+			// an atomic struct: whole, a granular one: only what changed
+			spec.Field("ref").Field("key").Set("colour"),
+			spec.Field("granularRef").Field("key").Set("colour"),
+			// a list map: by key
+			spec.Field("ports").Item("name", "metrics").Field("port").Set(int64(9090)),
+			// below preserve-unknown-fields, as without a schema: a map
+			spec.Field("template").Field("spec").Field("replicas").Clear(),
+		)
 	})
+	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "acme.dev/v1", "kind": "Thing",
@@ -162,11 +166,14 @@ func TestMoldsApplyPatches(t *testing.T) {
 	// without a schema, the same intent is guessed at: the field is a map
 	// entry, left out, and so is every other removal; the atomic list is sent
 	// as the element written, and the atomic struct as the field written
-	plain := serverThing(t, dieunstructured.Blank).DieStamp(func(d *dieunstructured.ObjectMut) {
+	plain, err := serverThing(t, dieunstructured.Blank).DieStamp(func(d *dieunstructured.ObjectMut) error {
 		spec := d.Node().Field("spec")
-		dietesting.NoError(t, spec.Field("minReady").Clear())
-		dietesting.NoError(t, spec.Field("ref").Field("key").Set("colour"))
+		return errors.Join(
+			spec.Field("minReady").Clear(),
+			spec.Field("ref").Field("key").Set("colour"),
+		)
 	})
+	dietesting.NoError(t, err)
 	got, err = die.ReleaseApplyPatch(plain)
 	assertJSON(t, got, err, `{
 		"apiVersion": "acme.dev/v1", "kind": "Thing",
@@ -185,9 +192,11 @@ func TestMoldsAreKept(t *testing.T) {
 	}
 	clearsAsNull := func(t *testing.T, d *dieunstructured.Object) {
 		t.Helper()
-		got, err := die.ReleaseApplyPatch(d.DieStamp(func(d *dieunstructured.ObjectMut) {
-			dietesting.NoError(t, d.Node().Field("spec").Field("minReady").Clear())
-		}))
+		stamped, err := d.DieStamp(func(d *dieunstructured.ObjectMut) error {
+			return d.Node().Field("spec").Field("minReady").Clear()
+		})
+		dietesting.NoError(t, err)
+		got, err := die.ReleaseApplyPatch(stamped)
 		if err != nil || !strings.Contains(string(got), `"minReady":null`) {
 			t.Errorf("apply %s, %v; want the schema's null", got, err)
 		}
@@ -197,7 +206,7 @@ func TestMoldsAreKept(t *testing.T) {
 	clearsAsNull(t, serverThing(t, blank).DeepCopy())
 
 	// a client zeroes the object it decodes into, holder and all
-	read, err := blank.DieStampE(func(d *dieunstructured.ObjectMut) error {
+	read, err := blank.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		*d = dieunstructured.ObjectMut{}
 		return json.Unmarshal([]byte(`{"apiVersion": "acme.dev/v1", "kind": "Thing", "spec": {"minReady": 5}}`), d)
 	})
@@ -236,9 +245,11 @@ func TestMoldsGoTypedKinds(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got, err := die.ReleaseApplyPatch(serverThing(t, blank).DieStamp(func(d *dieunstructured.ObjectMut) {
-				dietesting.NoError(t, d.Node().Field("spec").Field("count").Clear())
-			}))
+			stamped, err := serverThing(t, blank).DieStamp(func(d *dieunstructured.ObjectMut) error {
+				return d.Node().Field("spec").Field("count").Clear()
+			})
+			dietesting.NoError(t, err)
+			got, err := die.ReleaseApplyPatch(stamped)
 			if err != nil || strings.Contains(string(got), `"count":null`) != c.null {
 				t.Errorf("apply %s, %v; want null %v", got, err, c.null)
 			}

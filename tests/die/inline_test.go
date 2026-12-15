@@ -18,6 +18,7 @@ package die_test
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
@@ -31,10 +32,13 @@ import (
 // A struct another inlines, as a volume inlines its source, is a die at the
 // other's location, of its fields: written as a whole, only they change.
 func TestInlinedStruct(t *testing.T) {
-	vol := diecorev1.VolumeBlank.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.Name().Set("data"))
-		dietesting.NoError(t, m.Secret().SecretName().Set("creds"))
+	vol, err := diecorev1.VolumeBlank.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return errors.Join(
+			m.Name().Set("data"),
+			m.Secret().SecretName().Set("creds"),
+		)
 	})
+	dietesting.NoError(t, err)
 	src := vol.VolumeSource()
 	if !die.Has(src) || src.Secret().SecretName().Get() != "creds" {
 		t.Errorf("source %v", src.DieRelease())
@@ -55,52 +59,63 @@ func TestInlinedStruct(t *testing.T) {
 	}
 
 	// a write within is the volume's
-	changed := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.VolumeSource().Secret().Optional().Set(true))
+	changed, err := vol.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return m.VolumeSource().Secret().Optional().Set(true)
 	})
+	dietesting.NoError(t, err)
 	if !changed.Secret().Optional().Get() || !strings.Contains(die.Intent(changed), ".secret.optional") {
 		t.Errorf("intent %s", die.Intent(changed))
 	}
 
 	// a feed of it whole replaces its fields, not the volume's own
-	fed := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.VolumeSource().DieFeed(&corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}}))
+	fed, err := vol.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return m.VolumeSource().DieFeed(&corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}})
 	})
+	dietesting.NoError(t, err)
 	if r := fed.DieRelease(); r.Name != "data" || r.Secret != nil || r.EmptyDir == nil {
 		t.Errorf("fed %+v", r)
 	}
 	// a clear clears them
-	cleared := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, die.Clear(m.VolumeSource()))
+	cleared, err := vol.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return die.Clear(m.VolumeSource())
 	})
+	dietesting.NoError(t, err)
 	if r := cleared.DieRelease(); r.Name != "data" || r.Secret != nil {
 		t.Errorf("cleared %+v", r)
 	}
 	// a replace from another volume's source records what differs
-	other := diecorev1.VolumeBlank.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.Name().Set("other"))
-		dietesting.NoError(t, m.ConfigMap().Name().Set("settings"))
+	other, err := diecorev1.VolumeBlank.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return errors.Join(
+			m.Name().Set("other"),
+			m.ConfigMap().Name().Set("settings"),
+		)
 	})
-	replaced := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, die.Replace(m.VolumeSource(), other.VolumeSource()))
+	dietesting.NoError(t, err)
+	replaced, err := vol.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return die.Replace(m.VolumeSource(), other.VolumeSource())
 	})
+	dietesting.NoError(t, err)
 	if r := replaced.DieRelease(); r.Name != "data" || r.Secret != nil || r.ConfigMap == nil || r.ConfigMap.Name != "settings" {
 		t.Errorf("replaced %+v", r)
 	}
 	// and a stamp of it, of the source's value
-	stamped := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, die.StampValue(m.VolumeSource(), func(s *corev1.VolumeSource) {
+	stamped, err := vol.DieStamp(func(m *diecorev1.VolumeDieMut) error {
+		return die.StampValue(m.VolumeSource(), func(s *corev1.VolumeSource) {
 			s.Secret.SecretName = "rotated"
-		}))
+		})
 	})
+	dietesting.NoError(t, err)
 	if r := stamped.DieRelease(); r.Name != "data" || r.Secret.SecretName != "rotated" {
 		t.Errorf("stamped %+v", r)
 	}
 	// the probe's handler, as another inlined struct
-	probe := diecorev1.ProbeBlank.DieStamp(func(m *diecorev1.ProbeDieMut) {
-		dietesting.NoError(t, m.PeriodSeconds().Set(10))
-		dietesting.NoError(t, m.ProbeHandler().HTTPGet().Path().Set("/healthz"))
+	probe, err := diecorev1.ProbeBlank.DieStamp(func(m *diecorev1.ProbeDieMut) error {
+		return errors.Join(
+			m.PeriodSeconds().Set(10),
+			m.ProbeHandler().HTTPGet().Path().Set("/healthz"),
+		)
 	})
+	dietesting.NoError(t, err)
 	if probe.HTTPGet().Path().Get() != "/healthz" || probe.PeriodSeconds().Get() != 10 {
 		t.Errorf("probe %+v", probe.DieRelease())
 	}

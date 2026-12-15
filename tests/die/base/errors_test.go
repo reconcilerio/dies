@@ -70,31 +70,28 @@ func TestFluentAndEVariants(t *testing.T) {
 	_ = dieError(t, func() { _, _ = die.ReleaseApplyPatch(blank.Spec()) })
 }
 
-// DieStampE returns the first error of its functions, such as a write's, with
-// the die as they left it.
-func TestDieStampEReturnsErrors(t *testing.T) {
-	got, err := dieappsv1.DeploymentBlank.DieStampE(
-		func(d *dieappsv1.DeploymentDieMut) error {
-			return d.Spec().Replicas().Set(2)
-		},
-		func(d *dieappsv1.DeploymentDieMut) error {
-			return die.FeedJSON(d, []byte(`{"spec": "not an object"}`))
-		},
-		func(d *dieappsv1.DeploymentDieMut) error { t.Error("ran after an error"); return nil },
-	)
+// DieStamp returns its function's error, such as a write's, with the die as the
+// function left it.
+func TestDieStampReturnsErrors(t *testing.T) {
+	got, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := d.Spec().Replicas().Set(2); err != nil {
+			return err
+		}
+		return die.FeedJSON(d, []byte(`{"spec": "not an object"}`))
+	})
 	if _, ok := errors.AsType[*base.Error](err); !ok {
 		t.Errorf("error %T %v, want a *base.Error", err, err)
 	}
 	if got.Spec().Replicas().Get() != 2 {
-		t.Errorf("replicas %d, want the die as the functions left it", got.Spec().Replicas().Get())
+		t.Errorf("replicas %d, want the die as the function left it", got.Spec().Replicas().Get())
 	}
 
 	// on a die within an immutable one, it runs on a copy, a new root
-	spec, err := dieappsv1.DeploymentBlank.Spec().DieStampE(func(d *dieappsv1.DeploymentSpecDieMut) error {
+	spec, err := dieappsv1.DeploymentBlank.Spec().DieStamp(func(d *dieappsv1.DeploymentSpecDieMut) error {
 		return d.Replicas().Set(3)
 	})
 	if err != nil || spec.Replicas().Get() != 3 || len(spec.DiePath()) != 0 || dieappsv1.DeploymentBlank.Spec().Replicas().Has() {
-		t.Errorf("DieStampE on a child of an immutable die: %v, replicas %d at %s", err, spec.Replicas().Get(), spec.DiePath())
+		t.Errorf("DieStamp on a child of an immutable die: %v, replicas %d at %s", err, spec.Replicas().Get(), spec.DiePath())
 	}
 }
 

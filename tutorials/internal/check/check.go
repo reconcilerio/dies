@@ -21,7 +21,7 @@ limitations under the License.
 //	✗ The Deployment should have 3 replicas.
 //	    got:  1
 //	    want: 3
-//	    Hint: set them on the mutable die, inside DieStampE.
+//	    Hint: set them on the mutable die, inside DieStamp.
 //
 // tutor verify, which checks that every lesson's stub fails through these
 // assertions rather than with a panic or a typo, runs the tests with
@@ -198,9 +198,9 @@ func recovered(t testing.TB) {
 func errorHints(err error) []string {
 	switch {
 	case errors.Is(err, die.ErrImmutableChild):
-		return []string{"you wrote through a child of an immutable die. Write inside DieStamp or DieStampE, to the mutable die it passes your function."}
+		return []string{"you wrote through a child of an immutable die. Write inside DieStamp, to the mutable die it passes your function."}
 	case errors.Is(err, die.ErrImmutable):
-		return []string{"you wrote to an immutable die. Write inside DieStamp or DieStampE, or to a DieMutable() copy."}
+		return []string{"you wrote to an immutable die. Write inside DieStamp, or to a DieMutable() copy."}
 	case errors.Is(err, die.ErrReadOnlyJig):
 		return []string{"you wrote through a jig of an immutable die. Hold a mutable die with HoldMut to write through it."}
 	case strings.Contains(err.Error(), "is not bound in this jig"):

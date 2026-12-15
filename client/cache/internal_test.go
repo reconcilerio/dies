@@ -18,6 +18,7 @@ package cache
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -34,10 +35,14 @@ import (
 func TestOneSourceEach(t *testing.T) {
 	var objs []client.Object
 	for _, ns := range []string{"a", "b", "c"} {
-		objs = append(objs, diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-			dietesting.NoError(t, m.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, m.Metadata().Name().Set("web"))
-		}))
+		stamped, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+			return errors.Join(
+				m.Metadata().Namespace().Set(ns),
+				m.Metadata().Name().Set("web"),
+			)
+		})
+		dietesting.NoError(t, err)
+		objs = append(objs, stamped)
 	}
 	c := New(fake.New(schemes.Default(), fake.WithObjects(objs...)))
 	gvk := schema.GroupVersionKind{Version: "v1", Kind: "Pod"}

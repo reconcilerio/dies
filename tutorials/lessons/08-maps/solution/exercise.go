@@ -28,7 +28,7 @@ func Labeled(d *dieappsv1.DeploymentDie, key, value string) (*dieappsv1.Deployme
 	// TODO(1): set the label.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Metadata().Labels().Set(key, value)
 	})
 	/*tutor:end*/
@@ -40,7 +40,7 @@ func Unlabeled(d *dieappsv1.DeploymentDie, key string) (*dieappsv1.DeploymentDie
 	// TODO(2): remove the label.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Metadata().Labels().Remove(key)
 	})
 	/*tutor:end*/
@@ -74,7 +74,7 @@ func Annotated(d *dieappsv1.DeploymentDie, annotations map[string]string) (*diea
 	// TODO(5): set each annotation.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		var errs []error
 		for k, v := range annotations {
 			errs = append(errs, m.Metadata().Annotations().Set(k, v))
@@ -91,7 +91,7 @@ func NoPodLabels(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
 	// TODO(6): make the pod template's labels present and empty.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Metadata().Labels().Empty()
 	})
 	/*tutor:end*/

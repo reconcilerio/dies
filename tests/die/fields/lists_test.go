@@ -33,22 +33,28 @@ import (
 
 func rule(t *testing.T, verbs ...string) *dierbacv1.PolicyRuleDie {
 	t.Helper()
-	return dierbacv1.PolicyRuleBlank.DieStamp(func(d *dierbacv1.PolicyRuleDieMut) {
-		dietesting.NoError(t, errors.Join(
+	stamped, err := dierbacv1.PolicyRuleBlank.DieStamp(func(d *dierbacv1.PolicyRuleDieMut) error {
+		return errors.Join(
 			d.APIGroups().SetValue("apps"),
 			d.Resources().SetValue("deployments"),
 			d.Verbs().SetValue(verbs...),
-		))
+		)
 	})
+	dietesting.
+
+		// A list is set from dies and handles of either mutability, mixed, or from
+		// values, and appended to alike.
+		NoError(t, err)
+	return stamped
+
 }
 
-// A list is set from dies and handles of either mutability, mixed, or from
-// values, and appended to alike.
 func TestListSetAndAppend(t *testing.T) {
 	role := dierbacv1.ClusterRoleBlank.DieMutable()
-	other := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
-		dietesting.NoError(t, d.Rules().SetValue(rbacv1.PolicyRule{Verbs: []string{"watch"}}))
+	other, err := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) error {
+		return d.Rules().SetValue(rbacv1.PolicyRule{Verbs: []string{"watch"}})
 	})
+	dietesting.NoError(t, err)
 	dietesting.NoError(t, role.Rules().Set(rule(t, "get"), rule(t, "list").DieMutable(), other.Rules().At(0)))
 	if got := verbsOf(role.Rules().Get()); !reflect.DeepEqual(got, []string{"get", "list", "watch"}) {
 		t.Errorf("verbs %v", got)
@@ -135,10 +141,11 @@ func TestListAt(t *testing.T) {
 
 // An element's die and handle are at its index, for validation errors.
 func TestListElementPath(t *testing.T) {
-	role := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
-		dietesting.NoError(t, d.Rules().Set(rule(t, "get"), rule(t, "frobnicate")))
+	role, err := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) error {
+		return d.Rules().Set(rule(t, "get"), rule(t, "frobnicate"))
 	})
-	err := validation.Invalid(role.Rules().At(1).Verbs().At(0), "is not a verb")
+	dietesting.NoError(t, err)
+	err = validation.Invalid(role.Rules().At(1).Verbs().At(0), "is not a verb")
 	want := field.Invalid(field.NewPath("rules").Index(1).Child("verbs").Index(0), "frobnicate", "is not a verb")
 	if err.Error() != want.Error() {
 		t.Errorf("got %v\nwant %v", err, want)

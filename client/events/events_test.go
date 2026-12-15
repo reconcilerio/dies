@@ -18,6 +18,7 @@ package events_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -38,12 +39,15 @@ import (
 func TestRecorder(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("web"))
+	pod, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("web"),
+		)
 	})
+	dietesting.NoError(t, err)
 	c := fake.New(schemes.Default(), fake.WithObjects(pod))
-	pod, err := client.For[*diecorev1.PodDie](c).Get(ctx, client.KeyOf(pod))
+	pod, err = client.For[*diecorev1.PodDie](c).Get(ctx, client.KeyOf(pod))
 	dietesting.NoError(t, err)
 
 	recorder := events.New(ctx, c, "tester")

@@ -22,6 +22,7 @@ package apply_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 
@@ -43,8 +44,8 @@ func TestApply(t *testing.T) {
 		return client.For[*dieappsv1.DeploymentDie](fake.New(schemes.Default()))
 	}
 	// what Desired returns, for the tasks after it
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t,
+	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
 			m.Metadata().Namespace().Set("default"),
 			m.Metadata().Name().Set("web"),
 			m.Spec().Selector().MatchLabels().Set("app", "web"),
@@ -52,16 +53,20 @@ func TestApply(t *testing.T) {
 			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
 		)
 	})
-	// applied returns a client of a server the desired Deployment is applied
-	// to, as the tutorial, and with 2 replicas, as an autoscaler
+	dietesting.
+		// applied returns a client of a server the desired Deployment is applied
+		// to, as the tutorial, and with 2 replicas, as an autoscaler
+		NoError(t, err)
+
 	applied := func(t *testing.T, replicas bool) client.TypedClient[*dieappsv1.DeploymentDie] {
 		c := deployments()
 		_, err := c.Apply(ctx, die.MustReleaseApplyConfiguration(desired), client.FieldOwner(apply.Manager))
 		dietesting.NoError(t, err)
 		if replicas {
-			two := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-				dietesting.NoError(t, m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(2))
+			two, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+				return errors.Join(m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(2))
 			})
+			dietesting.NoError(t, err)
 			_, err = c.Apply(ctx, die.MustReleaseApplyConfiguration(two), client.FieldOwner("autoscaler"))
 			dietesting.NoError(t, err)
 		}

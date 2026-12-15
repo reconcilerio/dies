@@ -18,6 +18,7 @@ package base_test
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 
 	upstreamappsv1 "k8s.io/api/apps/v1"
@@ -32,12 +33,15 @@ import (
 // A value set whole has the presence a Go value can have: nil and omitempty
 // zero fields are absent, never null.
 func TestCodecSetWhole(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Template().DieFeed(&upstreamcorev1.PodTemplateSpec{
-			Spec: upstreamcorev1.PodSpec{ServiceAccountName: "sa"},
-		}))
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set("web"),
+			d.Spec().Template().DieFeed(&upstreamcorev1.PodTemplateSpec{
+				Spec: upstreamcorev1.PodSpec{ServiceAccountName: "sa"},
+			}),
+		)
 	})
+	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"},
@@ -107,7 +111,8 @@ func TestCodecPresenceThroughWrites(t *testing.T) {
 	assertJSON(t, got, err, `{"spec": {"minReadySeconds": 0, "revisionHistoryLimit": 0}}`)
 
 	// a value fed from Go has the presence the Go rule gives it
-	fed := dieappsv1.DeploymentBlank.DieStamp(func(f *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, f.DieFeed(d.DieRelease())) })
+	fed, err := dieappsv1.DeploymentBlank.DieStamp(func(f *dieappsv1.DeploymentDieMut) error { return f.DieFeed(d.DieRelease()) })
+	dietesting.NoError(t, err)
 	if fed.Spec().MinReadySeconds().Has() || !fed.Spec().RevisionHistoryLimit().Has() {
 		t.Errorf("fed: minReadySeconds %v, revisionHistoryLimit %v", fed.Spec().MinReadySeconds().Has(), fed.Spec().RevisionHistoryLimit().Has())
 	}

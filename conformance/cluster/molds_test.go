@@ -19,6 +19,7 @@ package cluster_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -47,20 +48,24 @@ var (
 func TestUnstructuredBuiltInAppliesAsTyped(t *testing.T) {
 	ns := harness.Namespace(t, dies)
 	blank := harness.MoldedBlank(t, harness.Molds(t, config), deploymentGVK)
-	change := func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(0))
-		dietesting.NoError(t, d.Spec().Paused().Set(true))
-		dietesting.NoError(t, d.Spec().MinReadySeconds().Clear())
-		dietesting.NoError(t, d.Spec().Selector().MatchLabels().Set("app", "web"))
-		dietesting.NoError(t, d.Spec().Template().Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:1"))
+	change := func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Replicas().Set(0),
+			d.Spec().Paused().Set(true),
+			d.Spec().MinReadySeconds().Clear(),
+			d.Spec().Selector().MatchLabels().Set("app", "web"),
+			d.Spec().Template().Metadata().Labels().Set("app", "web"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:1"),
+		)
 	}
-	typed := dieappsv1.DeploymentBlank.DieStamp(change)
-	u := blank.DieStamp(func(u *dieunstructured.ObjectMut) {
-		change(dieunstructured.JigAsMut[*dieappsv1.DeploymentDieMut](u.Node()))
+	typed, err := dieappsv1.DeploymentBlank.DieStamp(change)
+	dietesting.NoError(t, err)
+	u, err := blank.DieStamp(func(u *dieunstructured.ObjectMut) error {
+		return change(dieunstructured.JigAsMut[*dieappsv1.DeploymentDieMut](u.Node()))
 	})
+	dietesting.NoError(t, err)
 
 	want, _ := die.ReleaseApplyPatch(typed)
 	got, err := die.ReleaseApplyPatch(u)
@@ -78,23 +83,33 @@ func TestUnstructuredBuiltInAppliesAsTyped(t *testing.T) {
 // removed.
 func TestUnstructuredCustomResource(t *testing.T) {
 	ns := harness.Namespace(t, dies)
-	blank := harness.MoldedBlank(t, harness.Molds(t, config), widgetGVK).DieStamp(func(d *dieunstructured.ObjectMut) {
+	blank, err := harness.MoldedBlank(t, harness.Molds(t, config), widgetGVK).DieStamp(func(d *dieunstructured.ObjectMut) error {
 		d.SetNamespace(ns)
 		d.SetName("web")
+		return nil
 	})
-	apply(t, blank.DieStamp(func(d *dieunstructured.ObjectMut) {
+	dietesting.NoError(t, err)
+	stamped, err := blank.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		match := d.Node().Field("spec").Field("match")
-		dietesting.NoError(t, match.Field("equal").Set(true))
-		dietesting.NoError(t, match.Field("note").Set("set by matcher"))
-		dietesting.NoError(t, d.Node().Field("spec").Field("ports").Item("name", "http").Field("port").Set(int64(80)))
-	}), "matcher", false)
+		return errors.Join(
+			match.Field("equal").Set(true),
+			match.Field("note").Set("set by matcher"),
+			d.Node().Field("spec").Field("ports").Item("name", "http").Field("port").Set(int64(80)),
+		)
+	})
+	dietesting.NoError(t, err)
+	apply(t, stamped, "matcher", false)
 
-	got := apply(t, blank.DieStamp(func(d *dieunstructured.ObjectMut) {
+	stamped2, err := blank.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		match := d.Node().Field("spec").Field("match")
-		dietesting.NoError(t, match.Field("equal").Clear())
-		dietesting.NoError(t, match.Field("note").Clear())
-		dietesting.NoError(t, d.Node().Field("spec").Field("ports").Item("name", "metrics").Field("port").Set(int64(9090)))
-	}), "clearer", false)
+		return errors.Join(
+			match.Field("equal").Clear(),
+			match.Field("note").Clear(),
+			d.Node().Field("spec").Field("ports").Item("name", "metrics").Field("port").Set(int64(9090)),
+		)
+	})
+	dietesting.NoError(t, err)
+	got := apply(t, stamped2, "clearer", false)
 	spec := got.Node().Field("spec")
 	if spec.Field("match").Field("note").Has() || !spec.Field("match").Field("equal").Has() {
 		t.Errorf("match %v, want note removed and equal kept", spec.Field("match").Get())
@@ -124,24 +139,32 @@ func wardle(t *testing.T) *dieunstructured.Molds {
 func TestAggregatedAPI(t *testing.T) {
 	molds := wardle(t)
 	ns := harness.Namespace(t, dies)
-	flunder := harness.MoldedBlank(t, molds, flunderGVK).DieStamp(func(d *dieunstructured.ObjectMut) {
+	flunder, err := harness.MoldedBlank(t, molds, flunderGVK).DieStamp(func(d *dieunstructured.ObjectMut) error {
 		d.SetNamespace(ns)
 		d.SetName("web")
+		return nil
 	})
-	apply(t, flunder.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("spec").Field("reference").Set("other"))
-	}), "referrer", false)
-	got := apply(t, flunder.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("spec").Field("referenceType").Set("Flunder"))
-	}), "typer", false)
+	dietesting.NoError(t, err)
+	stamped, err := flunder.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("spec").Field("reference").Set("other")
+	})
+	dietesting.NoError(t, err)
+	apply(t, stamped, "referrer", false)
+	stamped2, err := flunder.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("spec").Field("referenceType").Set("Flunder")
+	})
+	dietesting.NoError(t, err)
+	got := apply(t, stamped2, "typer", false)
 	if spec := got.Node().Field("spec"); spec.Field("reference").Get() != "other" || spec.Field("referenceType").Get() != "Flunder" {
 		t.Errorf("spec %v, want each manager's field", spec.Get())
 	}
 	harness.AssertOwned(t, got, "typer", "", ".spec.referenceType")
 
-	got = apply(t, flunder.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("spec").Field("reference").Clear())
-	}), "clearer", false)
+	stamped3, err := flunder.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("spec").Field("reference").Clear()
+	})
+	dietesting.NoError(t, err)
+	got = apply(t, stamped3, "clearer", false)
 	if got.Node().Field("spec").Field("reference").Has() {
 		t.Errorf("spec %v, want reference removed", got.Node().Field("spec").Get())
 	}
@@ -154,19 +177,27 @@ func TestAggregatedAPIAtomicList(t *testing.T) {
 	molds := wardle(t)
 	name := "dies-" + strings.ToLower(strings.ReplaceAll(t.Name(), "/", "-"))
 	// cluster scoped, so it's labeled and deleted after, as namespaces are
-	fischer := harness.MoldedBlank(t, molds, fischerGVK).DieStamp(func(d *dieunstructured.ObjectMut) {
+	fischer, err := harness.MoldedBlank(t, molds, fischerGVK).DieStamp(func(d *dieunstructured.ObjectMut) error {
 		d.SetName(name)
 		d.SetLabels(map[string]string{harness.Label: "true"})
+		return nil
 	})
-	actual := apply(t, fischer.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("disallowedFlunders").Set([]any{"a", "b"}))
-	}), "app", false)
-	// t.Context is done by the time cleanups run
+	dietesting.NoError(t, err)
+	stamped, err := fischer.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("disallowedFlunders").Set([]any{"a", "b"})
+	})
+	dietesting.NoError(
+		// t.Context is done by the time cleanups run
+		t, err)
+	actual := apply(t, stamped, "app", false)
+
 	t.Cleanup(func() { _ = dies.Delete(context.Background(), actual.DieMutable()) })
 
-	got := apply(t, actual.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("disallowedFlunders").Index(1).Set("c"))
-	}), "app", false)
+	stamped2, err := actual.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("disallowedFlunders").Index(1).Set("c")
+	})
+	dietesting.NoError(t, err)
+	got := apply(t, stamped2, "app", false)
 	if list := got.Node().Field("disallowedFlunders").Get(); !reflect.DeepEqual(list, []any{"a", "c"}) {
 		t.Errorf("disallowedFlunders %v, want [a c]", list)
 	}

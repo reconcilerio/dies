@@ -30,7 +30,7 @@ func WithArgs(d *dieappsv1.DeploymentDie, args ...string) (*dieappsv1.Deployment
 	// TODO(1): set the app container's args.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().Containers().At("app").Args().SetValue(args...)
 	})
 	/*tutor:end*/
@@ -43,7 +43,7 @@ func Verbose(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
 	// TODO(2): append --verbose to the app container's args.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().Containers().At("app").Args().AppendValue("--verbose")
 	})
 	/*tutor:end*/
@@ -69,7 +69,7 @@ func GrantWatch(role *dierbacv1.RoleDie, i int) (*dierbacv1.RoleDie, error) {
 	// TODO(4): append "watch" to the verbs of the rule at index i.
 	return nil, nil
 	*/
-	return role.DieStampE(func(m *dierbacv1.RoleDieMut) error {
+	return role.DieStamp(func(m *dierbacv1.RoleDieMut) error {
 		return m.Rules().At(i).Verbs().AppendValue("watch")
 	})
 	/*tutor:end*/
@@ -81,7 +81,7 @@ func WithoutRule(role *dierbacv1.RoleDie, i int) (*dierbacv1.RoleDie, error) {
 	// TODO(5): remove the rule at index i.
 	return nil, nil
 	*/
-	return role.DieStampE(func(m *dierbacv1.RoleDieMut) error {
+	return role.DieStamp(func(m *dierbacv1.RoleDieMut) error {
 		return m.Rules().Remove(i)
 	})
 	/*tutor:end*/
@@ -93,7 +93,7 @@ func WithRules(role *dierbacv1.RoleDie, read, write *dierbacv1.PolicyRuleDie) (*
 	// TODO(6): set the rules to read, then write.
 	return nil, nil
 	*/
-	return role.DieStampE(func(m *dierbacv1.RoleDieMut) error {
+	return role.DieStamp(func(m *dierbacv1.RoleDieMut) error {
 		return m.Rules().Set(read, write)
 	})
 	/*tutor:end*/
@@ -118,7 +118,7 @@ func Revoke(role *dierbacv1.RoleDie, resource string) (*dierbacv1.RoleDie, error
 		if len(rest) == 0 {
 			role, err = WithoutRule(role, i)
 		} else {
-			role, err = role.DieStampE(func(m *dierbacv1.RoleDieMut) error {
+			role, err = role.DieStamp(func(m *dierbacv1.RoleDieMut) error {
 				return m.Rules().At(i).Resources().SetValue(rest...)
 			})
 		}

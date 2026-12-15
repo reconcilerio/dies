@@ -1,6 +1,6 @@
 ## Task 1
 
-`Paused` is a stamp of `d`, as in lesson 2, with one write: `return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`.
+`Paused` is a stamp of `d`, as in lesson 2, with one write: `return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { … })`.
 
 ## Task 1
 

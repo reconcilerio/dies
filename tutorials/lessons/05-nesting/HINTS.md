@@ -16,19 +16,19 @@ A type assertion gets the Deployment: `d, _ := spec.DieRoot().(*dieappsv1.Deploy
 
 ## Task 3
 
-A child die stamps too: `m.Spec().Template().Spec().SecurityContext().DieStampE(func(sc *diecorev1.PodSecurityContextDieMut) error { … })`. On a mutable die, the function writes to the die itself.
+A child die stamps too: `m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) error { … })`. On a mutable die, the function writes to the die itself.
 
 ## Task 3
 
-Inside it, set `sc.RunAsNonRoot()` and `sc.RunAsUser()`, joined with `errors.Join`. `DieStampE` returns the die and an error: return just the error, `_, err := …`.
+Inside it, set `sc.RunAsNonRoot()` and `sc.RunAsUser()`, joined with `errors.Join`. `DieStamp` returns the die and an error: return just the error, `_, err := …`.
 
 ## Task 4
 
-On an immutable die, `DieStampE` copies the child into a new root of its own, so the Deployment doesn't change.
+On an immutable die, `DieStamp` copies the child into a new root of its own, so the Deployment doesn't change.
 
 ## Task 4
 
-`return d.Spec().Template().Spec().DieStampE(func(m *diecorev1.PodSpecDieMut) error { return m.ServiceAccountName().Set(serviceAccount) })`.
+`return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) error { return m.ServiceAccountName().Set(serviceAccount) })`.
 
 ## Task 5
 

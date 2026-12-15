@@ -23,10 +23,10 @@ Every write returns an error, even `Set`, which rarely fails. Linters such as er
 
 ## Many writes, one error
 
-`DieStampE` returns the first error your function returns. Within it, `errors.Join` checks a block of writes at once:
+`DieStamp` returns the error your function returns. Within it, `errors.Join` checks a block of writes at once:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return errors.Join(
 		m.Metadata().Name().Set("web"),
 		m.Spec().Replicas().Set(3),
@@ -38,12 +38,13 @@ Every write runs, as each is an argument, and `errors.Join` returns nil when all
 
 **Task 1.** `Release` returns a new Deployment with a name, a namespace and replicas, returning the error of any of the writes.
 
-`DieStamp`, without the E, takes a function that returns nothing. It suits code that can't fail, or a test, where `dietesting.NoError(t, …)` fails the test with the first error:
+In a test, `dietesting.NoError(t, …)` fails the test with the stamp's error:
 
 ```go
-d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-	dietesting.NoError(t, m.Spec().Replicas().Set(3))
+d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+	return m.Spec().Replicas().Set(3)
 })
+dietesting.NoError(t, err)
 ```
 
 ## Feeding a value
@@ -51,7 +52,7 @@ d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 `DieFeed` replaces a mutable die's value with a Go value. It's a write, so it returns an error:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return m.DieFeed(deployment) // a *appsv1.Deployment
 })
 ```

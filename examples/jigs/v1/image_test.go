@@ -17,6 +17,7 @@ limitations under the License.
 package v1_test
 
 import (
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -67,11 +68,15 @@ func TestLossyTransformIsRejected(t *testing.T) {
 // Jigs compose: the workload jig finds the containers, and the container
 // jig presents each image in parts. Setting a tag rewrites only the image.
 func TestRetagThroughJigs(t *testing.T) {
-	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example:5000/team/app:v1@sha256:abc"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("proxy").Image().Set("proxy:1"))
-	})).
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set("web"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example:5000/team/app:v1@sha256:abc"),
+			d.Spec().Template().Spec().Containers().At("proxy").Image().Set("proxy:1"),
+		)
+	})
+	dietesting.NoError(t, err)
+	deploy := die.Tare(stamped).
 		DieMutable()
 
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)

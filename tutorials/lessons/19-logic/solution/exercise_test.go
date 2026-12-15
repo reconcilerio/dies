@@ -22,6 +22,7 @@ package orders_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 
@@ -40,12 +41,20 @@ func TestLogic(t *testing.T) {
 	ctx := context.Background()
 	// order returns an order of items, each of a quantity, in order
 	order := func(t *testing.T, items ...any) *orders.OrderDie {
-		return orders.OrderBlank.DieStamp(func(m *orders.OrderDieMut) {
-			dietesting.NoError(t, m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set("table-4"))
-			for i := 0; i < len(items); i += 2 {
-				dietesting.NoError(t, m.Spec().Items().At(items[i].(string)).Quantity().Set(int32(items[i+1].(int))))
+		stamped, err := orders.OrderBlank.DieStamp(func(m *orders.OrderDieMut) error {
+			if err := errors.Join(m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set("table-4")); err != nil {
+				return err
 			}
+			for i := 0; i < len(items); i += 2 {
+				if err := m.Spec().Items().At(items[i].(string)).Quantity().Set(int32(items[i+1].(int))); err != nil {
+					return err
+				}
+			}
+			return nil
 		})
+		dietesting.NoError(t, err)
+		return stamped
+
 	}
 	quantities := func(d *orders.OrderDie) map[string]int32 {
 		q := map[string]int32{}

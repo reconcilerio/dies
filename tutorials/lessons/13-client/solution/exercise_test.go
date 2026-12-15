@@ -22,6 +22,7 @@ package typed_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
@@ -37,15 +38,18 @@ import (
 
 func TestClient(t *testing.T) {
 	ctx := context.Background()
-	palette := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
-		dietesting.NoError(t,
+	palette, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
+		return errors.Join(
 			m.Metadata().Namespace().Set("default"),
 			m.Metadata().Name().Set("palette"),
 			m.Data().Set("color", "blue"),
 			m.Data().Set("shade", "dark"),
 		)
 	})
-	// a fake API server, in memory, holding the palette
+	dietesting.
+		// a fake API server, in memory, holding the palette
+		NoError(t, err)
+
 	server := func() *fake.Client { return fake.New(schemes.Default(), fake.WithObjects(palette)) }
 	cms := func() client.TypedClient[*diecorev1.ConfigMapDie] {
 		return client.For[*diecorev1.ConfigMapDie](server())

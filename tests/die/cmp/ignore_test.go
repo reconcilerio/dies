@@ -17,6 +17,7 @@ limitations under the License.
 package cmp_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -57,34 +58,44 @@ func assertDiffs(t *testing.T, what string, x, y any, contains string, opts ...c
 
 func TestIgnoreFields(t *testing.T) {
 	blank := dieappsv1.DeploymentBlank
-	with := func(fn func(d *deploy)) *dieappsv1.DeploymentDie { return named(t, "web").DieStamp(fn) }
+	with := func(fn func(d *deploy) error) *dieappsv1.DeploymentDie {
+		d, err := named(t, "web").DieStamp(fn)
+		dietesting.NoError(t, err)
+		return d
+	}
 
-	x := with(func(d *deploy) {
-		dietesting.NoError(t, d.Metadata().ResourceVersion().Set("1"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(1))
+	x := with(func(d *deploy) error {
+		return errors.Join(
+			d.Metadata().ResourceVersion().Set("1"),
+			d.Spec().Replicas().Set(1),
+		)
 	})
-	y := with(func(d *deploy) {
-		dietesting.NoError(t, d.Metadata().ResourceVersion().Set("2"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(1))
+	y := with(func(d *deploy) error {
+		return errors.Join(
+			d.Metadata().ResourceVersion().Set("2"),
+			d.Spec().Replicas().Set(1),
+		)
 	})
 	assertDiffs(t, "resource versions", x, y, "2")
 	assertNoDiffs(t, "resource versions, ignored", x, y, diecmp.IgnoreFields(blank.Metadata().ResourceVersion()))
 	assertNoDiffs(t, "resource versions, metadata ignored", x, y, diecmp.IgnoreFields(blank.Metadata()))
 
 	// only what's ignored
-	z := with(func(d *deploy) {
-		dietesting.NoError(t, d.Metadata().ResourceVersion().Set("2"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
+	z := with(func(d *deploy) error {
+		return errors.Join(
+			d.Metadata().ResourceVersion().Set("2"),
+			d.Spec().Replicas().Set(2),
+		)
 	})
 	assertDiffs(t, "replicas", x, z, "2", diecmp.IgnoreFields(blank.Metadata().ResourceVersion()))
 
 	// an inline field
-	api := with(func(d *deploy) { dietesting.NoError(t, d.APIVersion().Set("apps/v2")) })
+	api := with(func(d *deploy) error { return d.APIVersion().Set("apps/v2") })
 	assertDiffs(t, "apiVersion", named(t, "web"), api, "apps/v2")
 	assertNoDiffs(t, "apiVersion, ignored", named(t, "web"), api, diecmp.IgnoreFields(blank.APIVersion()))
 
 	// a subresource
-	ready := with(func(d *deploy) { dietesting.NoError(t, d.Status().ReadyReplicas().Set(1)) })
+	ready := with(func(d *deploy) error { return d.Status().ReadyReplicas().Set(1) })
 	assertNoDiffs(t, "status, ignored", named(t, "web"), ready, diecmp.IgnoreFields(blank.Status()))
 
 	// a list-map element by its key, present on either side or both
@@ -99,10 +110,11 @@ func TestIgnoreFields(t *testing.T) {
 		}
 	}
 	both := func(fns ...func(d *deploy)) *dieappsv1.DeploymentDie {
-		return with(func(d *deploy) {
+		return with(func(d *deploy) error {
 			for _, fn := range fns {
 				fn(d)
 			}
+			return nil
 		})
 	}
 	ignoreSidecar := diecmp.IgnoreFields(blank.Spec().Template().Spec().Containers().At("sidecar"))
@@ -122,7 +134,9 @@ func TestIgnoreFields(t *testing.T) {
 // A location within a blank applies to dies of the blank's type only.
 func TestIgnoreFieldsByType(t *testing.T) {
 	cron := func(name string) *diebatchv1.CronJobDie {
-		return diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) { dietesting.NoError(t, d.Metadata().Name().Set(name)) })
+		stamped, err := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) error { return d.Metadata().Name().Set(name) })
+		dietesting.NoError(t, err)
+		return stamped
 	}
 	type pair struct {
 		Deployment *dieappsv1.DeploymentDie
@@ -137,7 +151,9 @@ func TestIgnoreFieldsByType(t *testing.T) {
 	list := func(names ...string) *dieappsv1.DeploymentListDieMut {
 		var items []*deploy
 		for _, n := range names {
-			items = append(items, named(t, "web").DieStamp(func(d *deploy) { dietesting.NoError(t, d.Metadata().ResourceVersion().Set(n)) }).DieMutable())
+			stamped2, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Metadata().ResourceVersion().Set(n) })
+			dietesting.NoError(t, err)
+			items = append(items, stamped2.DieMutable())
 		}
 		return dieappsv1.NewDeploymentListMut(items...)
 	}
@@ -147,10 +163,15 @@ func TestIgnoreFieldsByType(t *testing.T) {
 // Unstructured dies are ignored by the locations of unstructured blanks.
 func TestIgnoreFieldsOfUnstructured(t *testing.T) {
 	obj := func(size int64) *unstructured.Object {
-		return unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *unstructured.ObjectMut) {
-			dietesting.NoError(t, d.Node().Field("spec").Field("size").Set(size))
-			dietesting.NoError(t, d.Node().Field("spec").Field("color").Set("blue"))
+		stamped, err := unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *unstructured.ObjectMut) error {
+			return errors.Join(
+				d.Node().Field("spec").Field("size").Set(size),
+				d.Node().Field("spec").Field("color").Set("blue"),
+			)
 		})
+		dietesting.NoError(t, err)
+		return stamped
+
 	}
 	assertDiffs(t, "sizes", obj(1), obj(2), "2")
 	assertNoDiffs(t, "sizes, ignored", obj(1), obj(2), diecmp.IgnoreFields(unstructured.Blank.Node().Field("spec").Field("size")))

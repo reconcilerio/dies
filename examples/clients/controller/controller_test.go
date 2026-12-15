@@ -18,6 +18,7 @@ package controller_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -39,18 +40,25 @@ import (
 var deploymentGVK = schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
 
 func deployment(t *testing.T, name string, replicas int32) *dieappsv1.DeploymentDie {
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set(name))
-		dietesting.NoError(t, m.Spec().Replicas().Set(replicas))
-		dietesting.NoError(t, m.Spec().Selector().MatchLabels().Set("app", name))
-		dietesting.NoError(t, m.Spec().Template().Metadata().Labels().Set("app", name))
-		dietesting.NoError(t, m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set(name),
+			m.Spec().Replicas().Set(replicas),
+			m.Spec().Selector().MatchLabels().Set("app", name),
+			m.Spec().Template().Metadata().Labels().Set("app", name),
+			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
 	})
+	dietesting.
+
+		// The controller reports each Deployment's replicas, retrying a conflict,
+		// and reports them again when they change.
+		NoError(t, err)
+	return stamped
+
 }
 
-// The controller reports each Deployment's replicas, retrying a conflict,
-// and reports them again when they change.
 func TestController(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

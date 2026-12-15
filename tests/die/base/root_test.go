@@ -17,6 +17,7 @@ limitations under the License.
 package base_test
 
 import (
+	"errors"
 	"testing"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -30,10 +31,14 @@ import (
 
 // A die within another returns its root die, sharing its state.
 func TestDieRoot(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-	}).DieMutable()
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+		)
+	})
+	dietesting.NoError(t, err)
+	d := stamped.DieMutable()
 	spec := d.Spec().Template().Spec()
 
 	root, ok := spec.DieRoot().(*dieappsv1.DeploymentDieMut)

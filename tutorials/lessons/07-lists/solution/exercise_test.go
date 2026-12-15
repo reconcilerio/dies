@@ -21,6 +21,7 @@ limitations under the License.
 package lists_test
 
 import (
+	"errors"
 	"testing"
 
 	rbacv1 "k8s.io/api/rbac/v1"
@@ -34,15 +35,17 @@ import (
 )
 
 func TestLists(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().Template().Spec().Containers().At("app").Args().SetValue("--port=8080"))
+	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().Template().Spec().Containers().At("app").Args().SetValue("--port=8080")
 	})
-	role := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
-		dietesting.NoError(t, m.Rules().SetValue(
+	dietesting.NoError(t, err)
+	role, err := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) error {
+		return m.Rules().SetValue(
 			rbacv1.PolicyRule{APIGroups: []string{""}, Resources: []string{"configmaps"}, Verbs: []string{"get", "list"}},
 			rbacv1.PolicyRule{APIGroups: []string{"apps"}, Resources: []string{"deployments", "replicasets"}, Verbs: []string{"get"}},
-		))
+		)
 	})
+	dietesting.NoError(t, err)
 	args := func(d *dieappsv1.DeploymentDie) []string {
 		return d.Spec().Template().Spec().Containers().At("app").Args().Get()
 	}
@@ -58,7 +61,7 @@ func TestLists(t *testing.T) {
 			return lists.WithArgs(check.Failing(web), "--port=9090", "--tls")
 		})
 		check.Propagated(t, "When its write fails, WithArgs should return the error.", err,
-			"return what DieStampE returns: the stamped die, or the error your function returned.")
+			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: appending", func(t *testing.T) {
@@ -70,7 +73,7 @@ func TestLists(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return lists.Verbose(check.Failing(web)) })
 		check.Propagated(t, "When its write fails, Verbose should return the error.", err,
-			"AppendValue is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"AppendValue is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 3: ranging over a list", func(t *testing.T) {
@@ -90,7 +93,7 @@ func TestLists(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.GrantWatch(check.Failing(role), 1) })
 		check.Propagated(t, "When its write fails, GrantWatch should return the error.", err,
-			"return the error of the verbs' write, from the function you give DieStampE.")
+			"return the error of the verbs' write, from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: removing by index", func(t *testing.T) {
@@ -104,16 +107,18 @@ func TestLists(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithoutRule(check.Failing(role), 0) })
 		check.Propagated(t, "When its write fails, WithoutRule should return the error.", err,
-			"Remove is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"Remove is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 6: setting a list of dies", func(t *testing.T) {
-		read := dierbacv1.PolicyRuleBlank.DieStamp(func(m *dierbacv1.PolicyRuleDieMut) {
-			dietesting.NoError(t, m.Resources().SetValue("secrets"), m.Verbs().SetValue("get"))
+		read, err := dierbacv1.PolicyRuleBlank.DieStamp(func(m *dierbacv1.PolicyRuleDieMut) error {
+			return errors.Join(m.Resources().SetValue("secrets"), m.Verbs().SetValue("get"))
 		})
-		write := read.DieStamp(func(m *dierbacv1.PolicyRuleDieMut) {
-			dietesting.NoError(t, m.Verbs().SetValue("update"))
+		dietesting.NoError(t, err)
+		write, err := read.DieStamp(func(m *dierbacv1.PolicyRuleDieMut) error {
+			return m.Verbs().SetValue("update")
 		})
+		dietesting.NoError(t, err)
 		r, err := check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithRules(role, read, write) })
 		check.NoError(t, "WithRules should succeed.", err)
 		check.Todo(t, 6, r != nil)
@@ -124,18 +129,19 @@ func TestLists(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithRules(check.Failing(role), read, write) })
 		check.Propagated(t, "When its write fails, WithRules should return the error.", err,
-			"Set is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"Set is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 7: revoking a resource", func(t *testing.T) {
-		role := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) {
-			dietesting.NoError(t, m.Rules().SetValue(
+		role, err := dierbacv1.RoleBlank.DieStamp(func(m *dierbacv1.RoleDieMut) error {
+			return m.Rules().SetValue(
 				rbacv1.PolicyRule{Resources: []string{"configmaps"}, Verbs: []string{"get"}},
 				rbacv1.PolicyRule{Resources: []string{"deployments", "configmaps"}, Verbs: []string{"list"}},
 				rbacv1.PolicyRule{Resources: []string{"secrets"}, Verbs: []string{"get"}},
 				rbacv1.PolicyRule{Resources: []string{"configmaps"}, Verbs: []string{"watch"}},
-			))
+			)
 		})
+		dietesting.NoError(t, err)
 		d, err := check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.Revoke(role, "configmaps") })
 		check.NoError(t, "Revoke should succeed.", err)
 		check.Todo(t, 7, d != nil)

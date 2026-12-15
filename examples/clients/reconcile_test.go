@@ -47,14 +47,14 @@ import (
 // status this controller owns, and apply only that, from a blank, to the
 // status subresource.
 func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error {
-	actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	actual, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key, d)
 	})
 	if err != nil {
 		return err
 	}
 
-	status, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	status, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		available := d.Status().Conditions().At(dieappsv1.DeploymentAvailable)
 		return errors.Join(
 			d.Metadata().Namespace().Set(actual.GetNamespace()),
@@ -73,7 +73,7 @@ func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error
 		return err
 	}
 	// the client decodes the server's response into the die it's given
-	applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	applied, err := status.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("litmus"), client.ForceOwnership)
 	})
 	if err != nil {
@@ -111,22 +111,29 @@ func TestReconcileAppliesOnlyWhatItOwns(t *testing.T) {
 }
 
 func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.T, seed client.Object) client.Client) {
-	seed := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	})).
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Replicas().Set(2),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
+	})
+	dietesting.NoError(t, err)
+	seed := die.Tare(stamped).
 		DieMutable()
 	c := newClient(t, seed)
 	ctx := context.Background()
 
 	// another controller owns a condition of its own
-	other := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Status().Conditions().At(dieappsv1.DeploymentProgressing).Status().Set(diecorev1.ConditionTrue))
+	other, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+			d.Status().Conditions().At(dieappsv1.DeploymentProgressing).Status().Set(diecorev1.ConditionTrue),
+		)
 	})
+	dietesting.NoError(t, err)
 	body, err := die.ReleaseApplyPatch(other, die.Subresource("status"))
 	if err != nil {
 		t.Fatal(err)
@@ -229,12 +236,15 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).WithReturnManagedFields().Build()
 	ctx := context.Background()
 
-	applied := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	applied, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Replicas().Set(2),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
 	})
+	dietesting.NoError(t, err)
 	if err := c.Apply(ctx, applied.DieMustReleaseApplyConfiguration(), client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
@@ -252,7 +262,8 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mine := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, d.DieFeedApplyConfiguration(owned)) })
+	mine, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return d.DieFeedApplyConfiguration(owned) })
+	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(mine)
 	if err != nil {
 		t.Fatal(err)
@@ -292,11 +303,14 @@ func TestApplyingAnyDie(t *testing.T) {
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).Build()
 	ctx := context.Background()
 
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	deploy, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
 	})
+	dietesting.NoError(t, err)
 	ac := deploy.DieMustReleaseApplyConfiguration()
 	if err := c.Apply(ctx, ac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
@@ -319,11 +333,12 @@ func TestApplyingAnyDie(t *testing.T) {
 		t.Errorf("result %s", mac.Result())
 	}
 
-	workload := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
+	workload, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
 		d.SetNamespace("default")
 		d.SetName("web")
-		dietesting.NoError(t, d.Node().Field("spec").Field("replicas").Set(2))
+		return d.Node().Field("spec").Field("replicas").Set(2)
 	})
+	dietesting.NoError(t, err)
 	wac := workload.DieMustReleaseApplyConfiguration()
 	if err := c.Apply(ctx, wac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)

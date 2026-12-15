@@ -68,9 +68,12 @@ func BenchmarkDeepCopyBaseline(b *testing.B) {
 // A read of a scalar walks the path; it does not materialize the object.
 func BenchmarkReadLeaf(b *testing.B) {
 	for _, n := range []int{1, 10, 50} {
-		d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(b, d.DieFeed(new(largeDeployment(n)))) }).DieStamp(func(d *DeploymentDieMut) {
-			dietesting.NoError(b, d.Spec().Template().Spec().Containers().At("c0").Image().Set("busybox:2"))
+		stamped, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error { return d.DieFeed(new(largeDeployment(n))) })
+		dietesting.NoError(b, err)
+		d, err := stamped.DieStamp(func(d *DeploymentDieMut) error {
+			return d.Spec().Template().Spec().Containers().At("c0").Image().Set("busybox:2")
 		})
+		dietesting.NoError(b, err)
 		b.Run(fmt.Sprintf("size=%d", n), func(b *testing.B) {
 			for b.Loop() {
 				_ = d.Spec().Template().Spec().Containers().At("c0").Image().Get()

@@ -12,7 +12,7 @@ The generated dies are your package's, as your own types' were in lesson 16: `Pr
 
 ## Task 2
 
-`return o.DieStampE(func(m *OvenDieMut) error { return m.Spec().Temperature().Set(temperature) })`.
+`return o.DieStamp(func(m *OvenDieMut) error { return m.Spec().Temperature().Set(temperature) })`.
 
 ## Task 3
 
@@ -37,7 +37,7 @@ With the racks a list map, of task 3, `At(level)` is the rack at a level, as a d
 
 ## Task 5
 
-Your package's `Oven` is the kitchen's, so a die feeds it as it is: `o, err := OvenBlank.DieStampE(func(m *OvenDieMut) error { return m.DieFeed(oven) })`. Then `Preheat` it, of task 2.
+Your package's `Oven` is the kitchen's, so a die feeds it as it is: `o, err := OvenBlank.DieStamp(func(m *OvenDieMut) error { return m.DieFeed(oven) })`. Then `Preheat` it, of task 2.
 
 ## Task 5
 

@@ -27,10 +27,10 @@ Most code keeps immutable dies, and writes only briefly, to a mutable copy.
 
 ## Stamping
 
-`DieStampE` is how you change an immutable die. It copies the die into a mutable die, passes that to your function to write, and returns an immutable die of the result. The die you called it on doesn't change:
+`DieStamp` is how you change an immutable die. It copies the die into a mutable die, passes that to your function to write, and returns an immutable die of the result. The die you called it on doesn't change:
 
 ```go
-web, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return m.Metadata().Name().Set("web")
 })
 // web is a new, immutable Deployment named "web"; the blank is still blank
@@ -39,7 +39,7 @@ web, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieM
 A stamp starts from the die it's called on, so stamping `web` again keeps its name:
 
 ```go
-scaled, err := web.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+scaled, err := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return m.Spec().Replicas().Set(3)
 })
 // scaled is named "web" and has 3 replicas; web still has none
@@ -51,12 +51,12 @@ scaled, err := web.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 
 ## Writes return errors
 
-A mutable handle writes with `Set`, and every write returns an error. Most writes can't fail, but some can: a value a field can't hold, or a list with two items of the same key. So you check them, and `DieStampE` returns the error your function returns, alongside the die as your function left it.
+A mutable handle writes with `Set`, and every write returns an error. Most writes can't fail, but some can: a value a field can't hold, or a list with two items of the same key. So you check them, and `DieStamp` returns the error your function returns, alongside the die as your function left it.
 
 With more than one write, `errors.Join` checks them all at once:
 
 ```go
-d, err := web.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return errors.Join(
 		m.Spec().Replicas().Set(3),
 		m.Spec().Paused().Set(true),
@@ -64,7 +64,7 @@ d, err := web.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 })
 ```
 
-Lesson 4 is about errors in depth. `DieStamp`, without the E, is the same for a function that returns nothing. It's handy in tests, where `dietesting.NoError(t, …)` checks each write.
+Lesson 4 is about errors in depth.
 
 ## Converting between the two
 

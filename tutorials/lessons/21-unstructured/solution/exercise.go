@@ -29,7 +29,7 @@ func Widget(namespace, name string, replicas int64) (*dieunstructured.Object, er
 	// .spec.replicas.
 	return nil, nil
 	*/
-	return dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+	return dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) error {
 		m.SetNamespace(namespace)
 		m.SetName(name)
 		return m.Node().Field("spec").Field("replicas").Set(replicas)
@@ -56,7 +56,7 @@ func WithPort(d *dieunstructured.Object, name string, port int64) (*dieunstructu
 	// TODO(3): set the port of the item named name.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieunstructured.ObjectMut) error {
+	return d.DieStamp(func(m *dieunstructured.ObjectMut) error {
 		return m.Node().Field("spec").Field("ports").Item("name", name).Field("port").Set(port)
 	})
 	/*tutor:end*/
@@ -81,7 +81,7 @@ func WithAppImage(d *dieunstructured.Object, image string) (*dieunstructured.Obj
 	// TODO(5): write through a mutable typed die of the template's spec.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieunstructured.ObjectMut) error {
+	return d.DieStamp(func(m *dieunstructured.ObjectMut) error {
 		spec := dieunstructured.JigAsMut[*diecorev1.PodSpecDieMut](m.Node().Field("spec").Field("template").Field("spec"))
 		return spec.Containers().At("app").Image().Set(image)
 	})

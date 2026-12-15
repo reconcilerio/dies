@@ -1,6 +1,6 @@
 ## Task 1
 
-`dieunstructured.BlankFor` returns a blank of a kind by its API version and kind, which stamps as any blank does: `dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error { … })`.
+`dieunstructured.BlankFor` returns a blank of a kind by its API version and kind, which stamps as any blank does: `dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) error { … })`.
 
 ## Task 1
 

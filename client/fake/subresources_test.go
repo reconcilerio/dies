@@ -18,6 +18,7 @@ package fake_test
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -44,18 +45,25 @@ import (
 
 func deployment(t *testing.T) *dieappsv1.DeploymentDie {
 	t.Helper()
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("web"))
-		dietesting.NoError(t, m.Spec().Replicas().Set(2))
-		dietesting.NoError(t, m.Spec().Selector().MatchLabels().Set("app", "web"))
-		dietesting.NoError(t, m.Spec().Template().Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("web"),
+			m.Spec().Replicas().Set(2),
+			m.Spec().Selector().MatchLabels().Set("app", "web"),
+			m.Spec().Template().Metadata().Labels().Set("app", "web"),
+			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
 	})
+	dietesting.
+
+		// A deployment's scale is a Scale of its replicas and selector, which an
+		// update or patch of it sets.
+		NoError(t, err)
+	return stamped
+
 }
 
-// A deployment's scale is a Scale of its replicas and selector, which an
-// update or patch of it sets.
 func TestScale(t *testing.T) {
 	ctx := context.Background()
 	c := fake.New(scheme(t), fake.WithObjects(deployment(t)))
@@ -68,9 +76,11 @@ func TestScale(t *testing.T) {
 		t.Errorf("scale %s", s.DieRelease())
 	}
 
-	s, err = scale.Update(ctx, client.KeyOf(deployment(t)), s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) {
-		dietesting.NoError(t, m.Spec().Replicas().Set(5))
-	}), client.FieldOwner("hpa"))
+	stamped, err := s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) error {
+		return m.Spec().Replicas().Set(5)
+	})
+	dietesting.NoError(t, err)
+	s, err = scale.Update(ctx, client.KeyOf(deployment(t)), stamped, client.FieldOwner("hpa"))
 	dietesting.NoError(t, err)
 	got, err := deployments.Get(ctx, client.KeyOf(deployment(t)))
 	dietesting.NoError(t, err)
@@ -84,9 +94,10 @@ func TestScale(t *testing.T) {
 	}
 
 	// a patch, of the Scale's intent
-	s = s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) {
-		dietesting.NoError(t, m.Spec().Replicas().Set(7))
+	s, err = s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) error {
+		return m.Spec().Replicas().Set(7)
 	})
+	dietesting.NoError(t, err)
 	s, err = scale.Patch(ctx, client.KeyOf(deployment(t)), client.Intent(s))
 	dietesting.NoError(t, err)
 	if s.Spec().Replicas().Get() != 7 {
@@ -94,10 +105,13 @@ func TestScale(t *testing.T) {
 	}
 
 	// a stale scale conflicts
-	stale := s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) {
-		dietesting.NoError(t, m.Metadata().ResourceVersion().Set("1"))
-		dietesting.NoError(t, m.Spec().Replicas().Set(1))
+	stale, err := s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) error {
+		return errors.Join(
+			m.Metadata().ResourceVersion().Set("1"),
+			m.Spec().Replicas().Set(1),
+		)
 	})
+	dietesting.NoError(t, err)
 	if _, err := scale.Update(ctx, client.KeyOf(deployment(t)), stale); !apierrors.IsConflict(err) {
 		t.Errorf("a stale scale: %v", err)
 	}
@@ -128,9 +142,11 @@ func TestScaleOfCustomPaths(t *testing.T) {
 	if s.Spec().Replicas().Get() != 3 || s.Status().Replicas().Get() != 2 || s.Status().Selector().Get() != "fleet=web" {
 		t.Errorf("scale %s", s.DieRelease())
 	}
-	_, err = scale.Update(ctx, client.KeyOf(fleet), s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) {
-		dietesting.NoError(t, m.Spec().Replicas().Set(4))
-	}))
+	stamped, err := s.DieStamp(func(m *dieautoscalingv1.ScaleDieMut) error {
+		return m.Spec().Replicas().Set(4)
+	})
+	dietesting.NoError(t, err)
+	_, err = scale.Update(ctx, client.KeyOf(fleet), stamped)
 	dietesting.NoError(t, err)
 	got, err := fleets.Get(ctx, client.KeyOf(fleet))
 	dietesting.NoError(t, err)
@@ -142,8 +158,8 @@ func TestScaleOfCustomPaths(t *testing.T) {
 // An eviction deletes the pod, as a delete would.
 func TestEviction(t *testing.T) {
 	ctx := context.Background()
-	held := pod(t, "held", func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Finalizers().SetValue("example.dev/x"))
+	held := pod(t, "held", func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Finalizers().SetValue("example.dev/x")
 	})
 	c := fake.New(scheme(t), fake.WithObjects(pod(t, "web"), held))
 	evictions := client.SubResourceFor[*diepolicyv1.EvictionDie](client.For[*diecorev1.PodDie](c).SubResource("eviction"))
@@ -172,10 +188,15 @@ func TestBinding(t *testing.T) {
 	c := fake.New(scheme(t), fake.WithObjects(pod(t, "web")))
 	bindings := client.SubResourceFor[*diecorev1.BindingDie](client.For[*diecorev1.PodDie](c).SubResource("binding"))
 	to := func(node string) *diecorev1.BindingDie {
-		return diecorev1.BindingBlank.DieStamp(func(m *diecorev1.BindingDieMut) {
-			dietesting.NoError(t, m.Target().Kind().Set("Node"))
-			dietesting.NoError(t, m.Target().Name().Set(node))
+		stamped, err := diecorev1.BindingBlank.DieStamp(func(m *diecorev1.BindingDieMut) error {
+			return errors.Join(
+				m.Target().Kind().Set("Node"),
+				m.Target().Name().Set(node),
+			)
 		})
+		dietesting.NoError(t, err)
+		return stamped
+
 	}
 	_, err := bindings.Create(ctx, client.KeyOf(pod(t, "web")), to("node-1"))
 	dietesting.NoError(t, err)
@@ -192,15 +213,20 @@ func TestBinding(t *testing.T) {
 // A service account's token is of a counter, expiring as asked.
 func TestToken(t *testing.T) {
 	ctx := context.Background()
-	sa := diecorev1.ServiceAccountBlank.DieStamp(func(m *diecorev1.ServiceAccountDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("robot"))
+	sa, err := diecorev1.ServiceAccountBlank.DieStamp(func(m *diecorev1.ServiceAccountDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("robot"),
+		)
 	})
+	dietesting.NoError(t, err)
 	c := fake.New(scheme(t), fake.WithObjects(sa), fake.WithClock(clocktesting.NewFakePassiveClock(epoch)))
 	tokens := client.SubResourceFor[*dieauthenticationv1.TokenRequestDie](client.For[*diecorev1.ServiceAccountDie](c).SubResource("token"))
-	got, err := tokens.Create(ctx, client.KeyOf(sa), dieauthenticationv1.TokenRequestBlank.DieStamp(func(m *dieauthenticationv1.TokenRequestDieMut) {
-		dietesting.NoError(t, m.Spec().ExpirationSeconds().Set(600))
-	}))
+	stamped, err := dieauthenticationv1.TokenRequestBlank.DieStamp(func(m *dieauthenticationv1.TokenRequestDieMut) error {
+		return m.Spec().ExpirationSeconds().Set(600)
+	})
+	dietesting.NoError(t, err)
+	got, err := tokens.Create(ctx, client.KeyOf(sa), stamped)
 	dietesting.NoError(t, err)
 	if got.Status().Token().Get() != "fake-token-default-robot-001" || !got.Status().ExpirationTimestamp().Get().Time.Equal(epoch.Add(10*time.Minute)) {
 		t.Errorf("token %q, expires %v", got.Status().Token().Get(), got.Status().ExpirationTimestamp().Get())
@@ -218,25 +244,36 @@ func TestSameTypeSubresources(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("finalize", func(t *testing.T) {
-		ns := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
-			dietesting.NoError(t, m.Metadata().Name().Set("team"))
-			dietesting.NoError(t, m.Spec().Finalizers().SetValue(corev1.FinalizerKubernetes))
+		ns, err := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) error {
+			return errors.Join(
+				m.Metadata().Name().Set("team"),
+				m.Spec().Finalizers().SetValue(corev1.FinalizerKubernetes),
+			)
 		})
+		dietesting.NoError(t, err)
 		namespaces := client.For[*diecorev1.NamespaceDie](fake.New(scheme(t), fake.WithObjects(ns)))
 		got, err := namespaces.Get(ctx, client.KeyOf(ns))
 		dietesting.NoError(t, err)
-		kept, err := namespaces.Update(ctx, got.DieStamp(func(m *diecorev1.NamespaceDieMut) {
-			dietesting.NoError(t, m.Spec().Finalizers().Clear())
-			dietesting.NoError(t, m.Metadata().Labels().Set("team", "a"))
-		}))
+		stamped, err := got.DieStamp(func(m *diecorev1.NamespaceDieMut) error {
+			return errors.Join(
+				m.Spec().Finalizers().Clear(),
+				m.Metadata().Labels().Set("team", "a"),
+			)
+		})
+		dietesting.NoError(t, err)
+		kept, err := namespaces.Update(ctx, stamped)
 		dietesting.NoError(t, err)
 		if kept.Spec().Finalizers().Len() != 1 || kept.GetLabels()["team"] != "a" {
 			t.Errorf("a main write: finalizers %v, labels %v", kept.DieRelease().Spec.Finalizers, kept.GetLabels())
 		}
-		finalized, err := namespaces.SubResource("finalize").Update(ctx, kept.DieStamp(func(m *diecorev1.NamespaceDieMut) {
-			dietesting.NoError(t, m.Spec().Finalizers().Clear())
-			dietesting.NoError(t, m.Metadata().Labels().Set("team", "b"))
-		}))
+		stamped2, err := kept.DieStamp(func(m *diecorev1.NamespaceDieMut) error {
+			return errors.Join(
+				m.Spec().Finalizers().Clear(),
+				m.Metadata().Labels().Set("team", "b"),
+			)
+		})
+		dietesting.NoError(t, err)
+		finalized, err := namespaces.SubResource("finalize").Update(ctx, stamped2)
 		dietesting.NoError(t, err)
 		if finalized.Spec().Finalizers().Len() != 0 || finalized.GetLabels()["team"] != "a" {
 			t.Errorf("a finalize write: finalizers %v, labels %v", finalized.DieRelease().Spec.Finalizers, finalized.GetLabels())
@@ -244,17 +281,24 @@ func TestSameTypeSubresources(t *testing.T) {
 	})
 
 	t.Run("approval", func(t *testing.T) {
-		csr := diecertificatesv1.CertificateSigningRequestBlank.DieStamp(func(m *diecertificatesv1.CertificateSigningRequestDieMut) {
-			dietesting.NoError(t, m.Metadata().Name().Set("web"))
-			dietesting.NoError(t, m.Spec().SignerName().Set("example.dev/signer"))
+		csr, err := diecertificatesv1.CertificateSigningRequestBlank.DieStamp(func(m *diecertificatesv1.CertificateSigningRequestDieMut) error {
+			return errors.Join(
+				m.Metadata().Name().Set("web"),
+				m.Spec().SignerName().Set("example.dev/signer"),
+			)
 		})
+		dietesting.NoError(t, err)
 		csrs := client.For[*diecertificatesv1.CertificateSigningRequestDie](fake.New(scheme(t), fake.WithObjects(csr), fake.WithoutValidation()))
 		got, err := csrs.Get(ctx, client.KeyOf(csr))
 		dietesting.NoError(t, err)
-		approved, err := csrs.SubResource("approval").Update(ctx, got.DieStamp(func(m *diecertificatesv1.CertificateSigningRequestDieMut) {
-			dietesting.NoError(t, m.Status().Conditions().At(certificatesv1.CertificateApproved).Status().Set(corev1.ConditionTrue))
-			dietesting.NoError(t, m.Spec().SignerName().Set("example.dev/other"))
-		}))
+		stamped3, err := got.DieStamp(func(m *diecertificatesv1.CertificateSigningRequestDieMut) error {
+			return errors.Join(
+				m.Status().Conditions().At(certificatesv1.CertificateApproved).Status().Set(corev1.ConditionTrue),
+				m.Spec().SignerName().Set("example.dev/other"),
+			)
+		})
+		dietesting.NoError(t, err)
+		approved, err := csrs.SubResource("approval").Update(ctx, stamped3)
 		dietesting.NoError(t, err)
 		if !approved.Status().Conditions().Has(certificatesv1.CertificateApproved) || approved.Spec().SignerName().Get() != "example.dev/signer" {
 			t.Errorf("an approval: %s", approved.DieRelease().Status.Conditions)
@@ -265,17 +309,19 @@ func TestSameTypeSubresources(t *testing.T) {
 		pods := client.For[*diecorev1.PodDie](fake.New(scheme(t), fake.WithObjects(pod(t, "web"))))
 		got, err := pods.Get(ctx, client.KeyOf(pod(t, "web")))
 		dietesting.NoError(t, err)
-		debug := func(name string) func(*diecorev1.PodDieMut) {
-			return func(m *diecorev1.PodDieMut) {
-				dietesting.NoError(t, m.Spec().EphemeralContainers().At(name).Image().Set("busybox"))
-			}
+		debug := func(d *diecorev1.PodDie, name string) *diecorev1.PodDie {
+			d, err := d.DieStamp(func(m *diecorev1.PodDieMut) error {
+				return m.Spec().EphemeralContainers().At(name).Image().Set("busybox")
+			})
+			dietesting.NoError(t, err)
+			return d
 		}
-		main, err := pods.Update(ctx, got.DieStamp(debug("ignored")))
+		main, err := pods.Update(ctx, debug(got, "ignored"))
 		dietesting.NoError(t, err)
 		if main.Spec().EphemeralContainers().Len() != 0 {
 			t.Errorf("a main write added %v", main.Spec().EphemeralContainers().Keys())
 		}
-		added, err := pods.SubResource("ephemeralcontainers").Update(ctx, main.DieStamp(debug("debugger")))
+		added, err := pods.SubResource("ephemeralcontainers").Update(ctx, debug(main, "debugger"))
 		dietesting.NoError(t, err)
 		if keys := added.Spec().EphemeralContainers().Keys(); !slices.Equal(keys, []string{"debugger"}) {
 			t.Errorf("ephemeral containers %v", keys)

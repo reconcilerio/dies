@@ -18,6 +18,7 @@ package fake_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/types"
@@ -42,11 +43,23 @@ func sprockets(t *testing.T) (client.TypedClient[*sprocketv1.SprocketDie], clien
 	return client.For[*sprocketv1.SprocketDie](c), client.For[*sprocketv2.SprocketDie](c), c
 }
 
-func sprocketV1(t *testing.T, fns ...func(*sprocketv1.SprocketDieMut)) *sprocketv1.SprocketDie {
-	return sprocketv1.SprocketBlank.DieStamp(append([]func(*sprocketv1.SprocketDieMut){func(m *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("cog"))
-	}}, fns...)...)
+func sprocketV1(t *testing.T, fns ...func(*sprocketv1.SprocketDieMut) error) *sprocketv1.SprocketDie {
+	d, err := sprocketv1.SprocketBlank.DieStamp(func(m *sprocketv1.SprocketDieMut) error {
+		if err := errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("cog"),
+		); err != nil {
+			return err
+		}
+		for _, fn := range fns {
+			if err := fn(m); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	dietesting.NoError(t, err)
+	return d
 }
 
 // An object of a kind given a conversion is held once, of its storage
@@ -55,10 +68,12 @@ func TestConversion(t *testing.T) {
 	ctx := context.Background()
 	v1s, v2s, _ := sprockets(t)
 
-	created, err := v1s.Create(ctx, sprocketV1(t, func(m *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, m.Spec().Size().Set(12))
-		dietesting.NoError(t, m.Spec().Image().Set("cog:1"))
-		dietesting.NoError(t, m.Spec().Lubricant().Set("oil"))
+	created, err := v1s.Create(ctx, sprocketV1(t, func(m *sprocketv1.SprocketDieMut) error {
+		return errors.Join(
+			m.Spec().Size().Set(12),
+			m.Spec().Image().Set("cog:1"),
+			m.Spec().Lubricant().Set("oil"),
+		)
 	}))
 	dietesting.NoError(t, err)
 	if created.Spec().Size().Get() != 12 || created.Spec().Lubricant().Get() != "oil" {
@@ -76,10 +91,14 @@ func TestConversion(t *testing.T) {
 	}
 
 	// written as v2, read as v1, which keeps its lubricant
-	updated, err := v2s.Update(ctx, v2.DieStamp(func(m *sprocketv2.SprocketDieMut) {
-		dietesting.NoError(t, m.Spec().Teeth().Set(16))
-		dietesting.NoError(t, m.Spec().Paused().Set(true))
-	}))
+	stamped, err := v2.DieStamp(func(m *sprocketv2.SprocketDieMut) error {
+		return errors.Join(
+			m.Spec().Teeth().Set(16),
+			m.Spec().Paused().Set(true),
+		)
+	})
+	dietesting.NoError(t, err)
+	updated, err := v2s.Update(ctx, stamped)
 	dietesting.NoError(t, err)
 	v1, err := v1s.Get(ctx, client.KeyOf(created))
 	dietesting.NoError(t, err)
@@ -120,15 +139,19 @@ func TestConversionApply(t *testing.T) {
 	ctx := context.Background()
 	v1s, v2s, _ := sprockets(t)
 
-	_, err := v1s.Apply(ctx, ac(sprocketV1(t, func(m *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, m.Spec().Size().Set(12))
+	_, err := v1s.Apply(ctx, ac(sprocketV1(t, func(m *sprocketv1.SprocketDieMut) error {
+		return m.Spec().Size().Set(12)
 	})), client.FieldOwner("a"))
 	dietesting.NoError(t, err)
-	_, err = v2s.Apply(ctx, ac(sprocketv2.SprocketBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("cog"))
-		dietesting.NoError(t, m.Spec().Paused().Set(true))
-	})), client.FieldOwner("b"))
+	stamped, err := sprocketv2.SprocketBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("cog"),
+			m.Spec().Paused().Set(true),
+		)
+	})
+	dietesting.NoError(t, err)
+	_, err = v2s.Apply(ctx, ac(stamped), client.FieldOwner("b"))
 	dietesting.NoError(t, err)
 	got, err := v2s.Get(ctx, client.ObjectKey{Namespace: "default", Name: "cog"})
 	dietesting.NoError(t, err)
@@ -136,12 +159,16 @@ func TestConversionApply(t *testing.T) {
 		t.Errorf("merged %v", got)
 	}
 	// a's field, of v1's size, is v2's teeth: b taking it conflicts
-	_, err = v2s.Apply(ctx, ac(sprocketv2.SprocketBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("cog"))
-		dietesting.NoError(t, m.Spec().Paused().Set(true))
-		dietesting.NoError(t, m.Spec().Teeth().Set(9))
-	})), client.FieldOwner("b"))
+	stamped2, err := sprocketv2.SprocketBlank.DieStamp(func(m *sprocketv2.SprocketDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("cog"),
+			m.Spec().Paused().Set(true),
+			m.Spec().Teeth().Set(9),
+		)
+	})
+	dietesting.NoError(t, err)
+	_, err = v2s.Apply(ctx, ac(stamped2), client.FieldOwner("b"))
 	if err == nil {
 		t.Error("taking a v1 manager's field as v2 didn't conflict")
 	}
@@ -154,8 +181,8 @@ func TestConversionWatch(t *testing.T) {
 	w, err := v2s.Watch(ctx, client.InNamespace("default"))
 	dietesting.NoError(t, err)
 	defer w.Stop()
-	_, err = v1s.Create(ctx, sprocketV1(t, func(m *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, m.Spec().Size().Set(12))
+	_, err = v1s.Create(ctx, sprocketV1(t, func(m *sprocketv1.SprocketDieMut) error {
+		return m.Spec().Size().Set(12)
 	}))
 	dietesting.NoError(t, err)
 	e := <-w.ResultChan()
@@ -171,8 +198,8 @@ func TestWebhookConverter(t *testing.T) {
 	cs := scheme(t)
 	dietesting.NoError(t, sprocket.SchemeBuilder.AddToComposite(cs))
 	c := fake.New(cs, fake.WithConversion(sprocketv2.SchemeGroupVersion.WithKind("Sprocket"), fake.WebhookConverter(webhook.Handler(sprocket.Conversion))))
-	_, err := client.For[*sprocketv1.SprocketDie](c).Create(ctx, sprocketV1(t, func(m *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, m.Spec().Size().Set(12))
+	_, err := client.For[*sprocketv1.SprocketDie](c).Create(ctx, sprocketV1(t, func(m *sprocketv1.SprocketDieMut) error {
+		return m.Spec().Size().Set(12)
 	}))
 	dietesting.NoError(t, err)
 	got, err := client.For[*sprocketv2.SprocketDie](c).Get(ctx, client.ObjectKey{Namespace: "default", Name: "cog"})

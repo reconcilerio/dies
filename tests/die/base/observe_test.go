@@ -140,20 +140,24 @@ func TestObserversThatCycleFail(t *testing.T) {
 func TestObserversOfAnImmutableDie(t *testing.T) {
 	calls := 0
 	blank := dieappsv1.DeploymentBlank
-	observed := blank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) error {
+	observed, err := blank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) error {
 			calls++
 			return root(r).Metadata().Labels().Set("size", fmt.Sprint(c.After.Get()))
-		}))
+		})
 	})
+	dietesting.
 
-	// the die it was derived from isn't observed
-	blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, d.Spec().MinReadySeconds().Set(1)) })
+		// the die it was derived from isn't observed
+		NoError(t, err)
+	_, err = blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return d.Spec().MinReadySeconds().Set(1) })
+	dietesting.NoError(t, err)
 	if calls != 0 {
 		t.Errorf("the blank is observed")
 	}
 
-	stamped := observed.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, d.Spec().MinReadySeconds().Set(2)) })
+	stamped, err := observed.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return d.Spec().MinReadySeconds().Set(2) })
+	dietesting.NoError(t, err)
 	if got := stamped.Metadata().Labels().At("size"); got != "2" {
 		t.Errorf("size %q", got)
 	}
@@ -371,12 +375,13 @@ func TestDieStampAtomicNests(t *testing.T) {
 // An immutable die's atomic stamp returns the die itself when it fails.
 func TestDieStampAtomicOfAnImmutableDie(t *testing.T) {
 	calls := 0
-	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) error {
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) error {
 			calls++
 			return nil
-		}))
+		})
 	})
+	dietesting.NoError(t, err)
 	set := func(v int32, err error) func(m *dieappsv1.DeploymentDieMut) error {
 		return func(m *dieappsv1.DeploymentDieMut) error {
 			if e := m.Spec().MinReadySeconds().Set(v); e != nil {
@@ -428,9 +433,10 @@ func TestDieObserveOfAnImmutableDie(t *testing.T) {
 	observed := dieappsv1.DeploymentBlank.DieObserve(func(m *dieappsv1.DeploymentDieMut, c die.Change[*dieappsv1.DeploymentDie]) error {
 		return m.Metadata().Labels().Set("min-ready", fmt.Sprint(c.After.Spec().MinReadySeconds().Get()))
 	})
-	d := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().MinReadySeconds().Set(4))
+	d, err := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().MinReadySeconds().Set(4)
 	})
+	dietesting.NoError(t, err)
 	if got := d.Metadata().Labels().At("min-ready"); got != "4" {
 		t.Errorf("label %q", got)
 	}
@@ -457,12 +463,14 @@ func TestDieObserveOfAnImmutableChild(t *testing.T) {
 		dieappsv1.DeploymentBlank.Spec().DieObserve(spec)
 	})
 
-	observed := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().DieObserve(spec))
+	observed, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().DieObserve(spec)
 	})
-	d := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().MinReadySeconds().Set(9))
+	dietesting.NoError(t, err)
+	d, err := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().MinReadySeconds().Set(9)
 	})
+	dietesting.NoError(t, err)
 	if !d.Spec().Paused().Get() {
 		t.Error("the spec, observed within a stamp of its root, isn't observed")
 	}
@@ -525,17 +533,19 @@ func TestDieObserveEach(t *testing.T) {
 
 // The list of an immutable root is observed within a stamp of the root.
 func TestDieObserveEachOfAnImmutableDie(t *testing.T) {
-	observed := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().Template().Spec().Containers().DieObserveEach(func(c *diecorev1.ContainerDieMut, ch die.Change[*diecorev1.ContainerDie]) error {
+	observed, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().Template().Spec().Containers().DieObserveEach(func(c *diecorev1.ContainerDieMut, ch die.Change[*diecorev1.ContainerDie]) error {
 			if !die.Has(ch.After) {
 				return nil
 			}
 			return c.ImagePullPolicy().Set(corev1.PullAlways)
-		}))
+		})
 	})
-	d := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	dietesting.NoError(t, err)
+	d, err := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
+	dietesting.NoError(t, err)
 	if got := d.Spec().Template().Spec().Containers().At("app").ImagePullPolicy().Get(); got != corev1.PullAlways {
 		t.Errorf("pull policy %q", got)
 	}

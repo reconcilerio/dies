@@ -17,6 +17,7 @@ limitations under the License.
 package paths_test
 
 import (
+	"errors"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -28,9 +29,9 @@ import (
 )
 
 func TestJSONPath(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		spec := m.Spec().Template().Spec()
-		dietesting.NoError(t,
+		return errors.Join(
 			m.Metadata().Namespace().Set("prod"),
 			spec.Containers().At("app").Image().Set("app:1"),
 			spec.Containers().At("proxy").Image().Set("envoy:1"),
@@ -38,6 +39,7 @@ func TestJSONPath(t *testing.T) {
 			spec.InitContainers().At("migrate").Image().Set("migrate:1"),
 		)
 	})
+	dietesting.NoError(t, err)
 
 	t.Run("task 1: finding values", func(t *testing.T) {
 		images, err := check.Call2(t, func() ([]string, error) { return paths.Images(web) })
@@ -81,7 +83,7 @@ func TestJSONPath(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Pin(check.Failing(web), "pinned:1") })
 		check.Propagated(t, "When its writes fail, Pin should return the error.", err,
-			"collect each match's Set error, and return errors.Join of them from the function you give DieStampE.")
+			"collect each match's Set error, and return errors.Join of them from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: a mirror", func(t *testing.T) {
@@ -109,6 +111,6 @@ func TestJSONPath(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Mirror(check.Failing(web), mirrors) })
 		check.Propagated(t, "When its writes fail, Mirror should return the error.", err,
-			"collect each match's Set error, and return errors.Join of them from the function you give DieStampE.")
+			"collect each match's Set error, and return errors.Join of them from the function you give DieStamp.")
 	})
 }

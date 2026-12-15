@@ -22,6 +22,7 @@ package patches_test
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -58,14 +59,15 @@ func TestPatches(t *testing.T) {
 	}
 	// an update of the server's Deployment, as lesson 10 made: 3 replicas,
 	// without the canary label, and 3 replicas ready in its status
-	update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t,
+	update, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
 			m.DieFeed(server),
 			m.Spec().Replicas().Set(3),
 			m.Metadata().Labels().Remove("canary"),
 			m.Status().ReadyReplicas().Set(3),
 		)
 	})
+	dietesting.NoError(t, err)
 
 	t.Run("task 1: a merge patch", func(t *testing.T) {
 		b, err := check.Call2(t, func() ([]byte, error) { return patches.MergePatch(update) })
@@ -112,9 +114,10 @@ func TestPatches(t *testing.T) {
 	})
 
 	t.Run("task 6: the requests of an update", func(t *testing.T) {
-		labeled := update.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.Metadata().Labels().Set("tier", "web"))
+		labeled, err := update.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+			return m.Metadata().Labels().Set("tier", "web")
 		})
+		dietesting.NoError(t, err)
 		requests, err := check.Call2(t, func() ([]patches.Request, error) { return patches.Requests(labeled) })
 		check.NoError(t, "Requests should succeed.", err)
 		check.Todo(t, 6, requests != nil)

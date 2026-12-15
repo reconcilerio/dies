@@ -78,7 +78,7 @@ func FeedYAMLFile[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, n
 		var zero D
 		return zero, core.Errorf("die: %w", err)
 	}
-	return d.DieStampE(func(m M) error { return FeedYAML(m, data) })
+	return d.DieStamp(func(m M) error { return FeedYAML(m, data) })
 }
 
 // MustFeedYAMLFile is [FeedYAMLFile], panicking rather than returning an

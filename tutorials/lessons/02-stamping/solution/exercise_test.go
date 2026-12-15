@@ -21,6 +21,7 @@ limitations under the License.
 package stamping_test
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 
@@ -37,17 +38,18 @@ func TestStamping(t *testing.T) {
 		check.NoError(t, "Named should succeed.", err)
 		check.Todo(t, 1, d != nil)
 		check.Equal(t, "The Deployment Named returns should be named \"web\".", d.Metadata().Name().Get(), "web",
-			"inside DieStampE, the function gets a mutable copy of the blank: set the name on it.")
+			"inside DieStamp, the function gets a mutable copy of the blank: set the name on it.")
 		check.Equal(t, "The Deployment Named returns should still be a Deployment.", d.Kind().Get(), "Deployment",
 			"start from dieappsv1.DeploymentBlank, which has the kind already.")
 		check.Equal(t, "The Deployment blank should still have no name.", dieappsv1.DeploymentBlank.Metadata().Name().Get(), "",
-			"a blank is immutable: DieStampE copies it, and the function writes to the copy.")
+			"a blank is immutable: DieStamp copies it, and the function writes to the copy.")
 	})
 
 	t.Run("task 2: a scaled copy", func(t *testing.T) {
-		web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(1))
+		web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+			return errors.Join(m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(1))
 		})
+		dietesting.NoError(t, err)
 		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return stamping.Scaled(web, 3) })
 		check.NoError(t, "Scaled should succeed.", err)
 		check.Todo(t, 2, d != nil)
@@ -56,11 +58,11 @@ func TestStamping(t *testing.T) {
 		check.Equal(t, "The Deployment Scaled returns should keep its name.", d.Metadata().Name().Get(), "web",
 			"stamp the Deployment you're given, not the blank: a stamp starts from the die it's called on.")
 		check.Equal(t, "The Deployment given to Scaled should still have 1 replica.", web.Spec().Replicas().Get(), int32(1),
-			"an immutable die never changes: DieStampE returns a new one.")
+			"an immutable die never changes: DieStamp returns a new one.")
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return stamping.Scaled(check.Failing(web), 3) })
 		check.Propagated(t, "When its write fails, Scaled should return the error.", err,
-			"return what DieStampE returns: the stamped die, or the error your function returned.")
+			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 3: scaling a mutable die in place", func(t *testing.T) {

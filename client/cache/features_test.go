@@ -40,15 +40,23 @@ import (
 )
 
 func labelled(t *testing.T, namespace, name string, l map[string]string) *diecorev1.PodDie {
-	return pod(t, namespace, name).DieStamp(func(m *diecorev1.PodDieMut) {
+	stamped, err := pod(t, namespace, name).DieStamp(func(m *diecorev1.PodDieMut) error {
 		for k, v := range l {
-			dietesting.NoError(t, m.Metadata().Labels().Set(k, v))
+			if err := m.Metadata().Labels().Set(k, v); err != nil {
+				return err
+			}
 		}
+		return nil
 	})
+	dietesting.
+
+		// Informers of selectors share a source of the selector both imply, and
+		// each sees only what its own selects.
+		NoError(t, err)
+	return stamped
+
 }
 
-// Informers of selectors share a source of the selector both imply, and
-// each sees only what its own selects.
 func TestSelectors(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

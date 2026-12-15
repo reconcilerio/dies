@@ -30,7 +30,7 @@ func WithServiceAccount(d *dieappsv1.DeploymentDie, name string) (*dieappsv1.Dep
 	// TODO(1): set .spec.template.spec.serviceAccountName.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Template().Spec().ServiceAccountName().Set(name)
 	})
 	/*tutor:end*/
@@ -54,7 +54,7 @@ func Harden(m *dieappsv1.DeploymentDieMut, user int64) error {
 	// and runAsUser to user.
 	return nil
 	*/
-	_, err := m.Spec().Template().Spec().SecurityContext().DieStampE(func(sc *diecorev1.PodSecurityContextDieMut) error {
+	_, err := m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) error {
 		return errors.Join(
 			sc.RunAsNonRoot().Set(true),
 			sc.RunAsUser().Set(user),
@@ -71,7 +71,7 @@ func PodSpecOf(d *dieappsv1.DeploymentDie, serviceAccount string) (*diecorev1.Po
 	// TODO(4): stamp the Deployment's pod spec, setting serviceAccountName.
 	return nil, nil
 	*/
-	return d.Spec().Template().Spec().DieStampE(func(m *diecorev1.PodSpecDieMut) error {
+	return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) error {
 		return m.ServiceAccountName().Set(serviceAccount)
 	})
 	/*tutor:end*/
@@ -84,7 +84,7 @@ func HTTPProbe(p *diecorev1.ProbeDie, path string) (*diecorev1.ProbeDie, error) 
 	// TODO(5): set the path of the probe's httpGet.
 	return nil, nil
 	*/
-	return p.DieStampE(func(m *diecorev1.ProbeDieMut) error {
+	return p.DieStamp(func(m *diecorev1.ProbeDieMut) error {
 		return m.HTTPGet().Path().Set(path)
 	})
 	/*tutor:end*/
@@ -104,7 +104,7 @@ func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) (*die
 	if err != nil {
 		return nil, err
 	}
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			Harden(m, user),
 			m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz"),

@@ -18,6 +18,7 @@ package observability_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -40,11 +41,14 @@ func TestHooks(t *testing.T) {
 	tracer := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)).Tracer("test")
 	c := client.WithHooks(client.WithHooks(fake.New(schemes.Default()), observability.NewMetrics(reg)), observability.NewTracing(tracer))
 	pods := client.For[*diecorev1.PodDie](c)
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("web"))
+	pod, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("web"),
+		)
 	})
-	_, err := pods.Create(ctx, pod)
+	dietesting.NoError(t, err)
+	_, err = pods.Create(ctx, pod)
 	dietesting.NoError(t, err)
 	_, err = pods.Get(ctx, client.KeyOf(pod))
 	dietesting.NoError(t, err)

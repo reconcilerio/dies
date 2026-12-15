@@ -19,6 +19,7 @@ package apiserver_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"testing"
 
@@ -46,53 +47,90 @@ type roundTrip struct {
 }
 
 func roundTrips(t testing.TB, ns string) []roundTrip {
+
+	stamped, err := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web")); err != nil {
+			return err
+		}
+		d.Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) error {
+			if err := errors.Join(
+				c.Image().Set("app:1"),
+				c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")); err != nil {
+				return err
+			}
+			c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().DieStamp(func(r *diecorev1.ConfigMapKeySelectorDieMut) error {
+				return errors.Join(
+					r.Name().Set("settings"),
+					r.Key().Set("color"),
+				)
+			})
+			return nil
+		})
+		return nil
+	})
+	dietesting.NoError(t, err)
+	stamped2, err := diecorev1.ServiceBlank.DieStamp(func(d *diecorev1.ServiceDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Selector().Set(map[string]string{"app": "web"}),
+			d.Spec().Ports().At(diecorev1.ServicePortKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080)),
+		)
+	})
+	dietesting.NoError(t, err)
+	stamped3, err := diecorev1.ConfigMapBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Data().Set("color", ""),
+			d.BinaryData().Set("blob", []byte{0, 1, 2}),
+		)
+	})
+	dietesting.NoError(t, err)
+	stamped4, err := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Schedule().Set("@hourly")); err != nil {
+			return err
+		}
+		d.Spec().JobTemplate().Spec().Template().Spec().DieStamp(func(p *diecorev1.PodSpecDieMut) error {
+			return errors.Join(
+				p.RestartPolicy().Set(diecorev1.RestartPolicyNever),
+				p.Containers().At("job").Image().Set("job:1"),
+			)
+		})
+		return nil
+	})
+	dietesting.NoError(t, err)
+	stamped5, err := dierbacv1.RoleBlank.DieStamp(func(d *dierbacv1.RoleDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Rules().SetValue(dierbacv1.PolicyRule{APIGroups: []string{""}, Resources: []string{"configmaps"}, Verbs: []string{"get"}}),
+		)
+	})
+	dietesting.NoError(t, err)
+	stamped6, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Ports().At("http").Port().Set(80),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+			d.Spec().Match().Exact().Set(false),
+		)
+	})
+	dietesting.NoError(t, err)
 	return []roundTrip{
 		{"Deployment", deployment(t, ns).DieMutable(), dieappsv1.DeploymentBlank.DieMutable()},
-		{"Pod", diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set("web"))
-			d.Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
-				dietesting.NoError(t, c.Image().Set("app:1"))
-				dietesting.NoError(t, c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"))
-				c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().DieStamp(func(r *diecorev1.ConfigMapKeySelectorDieMut) {
-					dietesting.NoError(t, r.Name().Set("settings"))
-					dietesting.NoError(t, r.Key().Set("color"))
-				})
-			})
-		}).DieMutable(), diecorev1.PodBlank.DieMutable()},
-		{"Service", diecorev1.ServiceBlank.DieStamp(func(d *diecorev1.ServiceDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set("web"))
-			dietesting.NoError(t, d.Spec().Selector().Set(map[string]string{"app": "web"}))
-			dietesting.NoError(t, d.Spec().Ports().At(diecorev1.ServicePortKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080)))
-		}).DieMutable(), diecorev1.ServiceBlank.DieMutable()},
-		{"ConfigMap", diecorev1.ConfigMapBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set("web"))
-			dietesting.NoError(t, d.Data().Set("color", ""))
-			dietesting.NoError(t, d.BinaryData().Set("blob", []byte{0, 1, 2}))
-		}).DieMutable(), diecorev1.ConfigMapBlank.DieMutable()},
-		{"CronJob", diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set("web"))
-			dietesting.NoError(t, d.Spec().Schedule().Set("@hourly"))
-			d.Spec().JobTemplate().Spec().Template().Spec().DieStamp(func(p *diecorev1.PodSpecDieMut) {
-				dietesting.NoError(t, p.RestartPolicy().Set(diecorev1.RestartPolicyNever))
-				dietesting.NoError(t, p.Containers().At("job").Image().Set("job:1"))
-			})
-		}).DieMutable(), diebatchv1.CronJobBlank.DieMutable()},
-		{"Role", dierbacv1.RoleBlank.DieStamp(func(d *dierbacv1.RoleDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set("web"))
-			dietesting.NoError(t, d.Rules().SetValue(dierbacv1.PolicyRule{APIGroups: []string{""}, Resources: []string{"configmaps"}, Verbs: []string{"get"}}))
-		}).DieMutable(), dierbacv1.RoleBlank.DieMutable()},
-		{"Widget", widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set("web"))
-			dietesting.NoError(t, d.Spec().Ports().At("http").Port().Set(80))
-			dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-			dietesting.NoError(t, d.Spec().Match().Exact().Set(false))
-		}).DieMutable(), widgetv1.WidgetBlank.DieMutable()},
+		{"Pod", stamped.DieMutable(), diecorev1.PodBlank.DieMutable()},
+		{"Service", stamped2.DieMutable(), diecorev1.ServiceBlank.DieMutable()},
+		{"ConfigMap", stamped3.DieMutable(), diecorev1.ConfigMapBlank.DieMutable()},
+		{"CronJob", stamped4.DieMutable(), diebatchv1.CronJobBlank.DieMutable()},
+		{"Role", stamped5.DieMutable(), dierbacv1.RoleBlank.DieMutable()},
+		{"Widget", stamped6.DieMutable(), widgetv1.WidgetBlank.DieMutable()},
 	}
 }
 
@@ -147,12 +185,16 @@ func TestServerObjectsRoundTripThroughDies(t *testing.T) {
 func TestUpdateFromADieKeepsWhatTheServerSet(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
-	svc := diecorev1.ServiceBlank.DieStamp(func(d *diecorev1.ServiceDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Selector().Set(map[string]string{"app": "web"}))
-		dietesting.NoError(t, d.Spec().Ports().At(diecorev1.ServicePortKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080)))
-	}).DieMutable()
+	stamped, err := diecorev1.ServiceBlank.DieStamp(func(d *diecorev1.ServiceDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Selector().Set(map[string]string{"app": "web"}),
+			d.Spec().Ports().At(diecorev1.ServicePortKey{Port: 80}).TargetPort().Set(intstr.FromInt32(8080)),
+		)
+	})
+	dietesting.NoError(t, err)
+	svc := stamped.DieMutable()
 	if err := dies.Create(ctx, svc); err != nil {
 		t.Fatal(err)
 	}
@@ -183,11 +225,15 @@ func TestListIntoListDies(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
 	for _, name := range []string{"a", "b"} {
-		cm := diecorev1.ConfigMapBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) {
-			dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-			dietesting.NoError(t, d.Metadata().Name().Set(name))
-			dietesting.NoError(t, d.Data().Set("name", name))
-		}).DieMutable()
+		stamped, err := diecorev1.ConfigMapBlank.DieStamp(func(d *diecorev1.ConfigMapDieMut) error {
+			return errors.Join(
+				d.Metadata().Namespace().Set(ns),
+				d.Metadata().Name().Set(name),
+				d.Data().Set("name", name),
+			)
+		})
+		dietesting.NoError(t, err)
+		cm := stamped.DieMutable()
 		if err := dies.Create(ctx, cm); err != nil {
 			t.Fatal(err)
 		}

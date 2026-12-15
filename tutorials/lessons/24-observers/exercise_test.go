@@ -138,9 +138,10 @@ func TestObservers(t *testing.T) {
 	t.Run("task 5: a reconcile's step", func(t *testing.T) {
 		at := metav1.Unix(1000, 0)
 		now := func() metav1.Time { return at }
-		g := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
-			dietesting.NoError(t, m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue))
+		g, err := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) error {
+			return m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue)
 		})
+		dietesting.NoError(t, err)
 		d, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) {
 			return observers.Reconcile(g, now, func(m *gizmov2.GizmoDieMut) error {
 				mark(t, m, "Deployed", metav1.ConditionTrue)

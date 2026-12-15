@@ -28,15 +28,17 @@ import (
 // Writing into a member of a discriminated union sets the discriminator,
 // and clears the other members.
 func TestDiscriminatedUnionWrites(t *testing.T) {
-	s := flowcontrolv1.SubjectBlank.DieStamp(func(d *flowcontrolv1.SubjectDieMut) {
-		dietesting.NoError(t, d.User().Name().Set("alice"))
+	s, err := flowcontrolv1.SubjectBlank.DieStamp(func(d *flowcontrolv1.SubjectDieMut) error {
+		return d.User().Name().Set("alice")
 	})
+	dietesting.NoError(t, err)
 	if got := s.DieRelease(); got.Kind != flowcontrolv1.SubjectKindUser || got.User == nil {
 		t.Errorf("setting user: %+v", got)
 	}
-	s = s.DieStamp(func(d *flowcontrolv1.SubjectDieMut) {
-		dietesting.NoError(t, d.Group().Name().Set("admins"))
+	s, err = s.DieStamp(func(d *flowcontrolv1.SubjectDieMut) error {
+		return d.Group().Name().Set("admins")
 	})
+	dietesting.NoError(t, err)
 	if got := s.DieRelease(); got.Kind != flowcontrolv1.SubjectKindGroup || got.User != nil || got.Group == nil {
 		t.Errorf("setting group: %+v", got)
 	}
@@ -45,16 +47,18 @@ func TestDiscriminatedUnionWrites(t *testing.T) {
 	}
 
 	// the discriminator's value for a member needn't be its name
-	l := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
-		dietesting.NoError(t, d.Queuing().Queues().Set(64))
+	l, err := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) error {
+		return d.Queuing().Queues().Set(64)
 	})
+	dietesting.NoError(t, err)
 	if got := l.DieRelease(); got.Type != flowcontrolv1.LimitResponseTypeQueue {
 		t.Errorf("setting queuing: %+v", got)
 	}
 	// setting the discriminator clears the members of other values
-	l = l.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
-		dietesting.NoError(t, d.Type().Set(flowcontrolv1.LimitResponseTypeReject))
+	l, err = l.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) error {
+		return d.Type().Set(flowcontrolv1.LimitResponseTypeReject)
 	})
+	dietesting.NoError(t, err)
 	if got := l.DieRelease(); got.Type != flowcontrolv1.LimitResponseTypeReject || got.Queuing != nil {
 		t.Errorf("setting reject: %+v", got)
 	}
@@ -73,9 +77,10 @@ func TestDiscriminatedUnionValidation(t *testing.T) {
 		{"queue without queuing", flowcontrolv1.LimitResponse{Type: flowcontrolv1.LimitResponseTypeQueue}, 1},
 		{"reject with queuing", flowcontrolv1.LimitResponse{Type: flowcontrolv1.LimitResponseTypeReject, Queuing: &flowcontrolv1.QueuingConfiguration{}}, 1},
 	} {
-		d := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
-			dietesting.NoError(t, d.DieFeed(&c.v))
+		d, err := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) error {
+			return d.DieFeed(&c.v)
 		})
+		dietesting.NoError(t, err)
 		errs, err := die.ValidateCreate(ctx, d)
 		dietesting.NoError(t, err)
 		if len(errs) != c.errs {

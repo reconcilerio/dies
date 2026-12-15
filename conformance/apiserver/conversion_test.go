@@ -18,6 +18,7 @@ package apiserver_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -35,13 +36,17 @@ import (
 // has no place for survives a trip through the other, in its stash.
 
 func sprocketV1(t testing.TB, ns string) *sprocketv1.SprocketDieMut {
-	return sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-		dietesting.NoError(t, d.Metadata().Name().Set("chain"))
-		dietesting.NoError(t, d.Spec().Size().Set(42))
-		dietesting.NoError(t, d.Spec().Image().Set("registry.example:5000/sprocket:v1"))
-		dietesting.NoError(t, d.Spec().Lubricant().Set("oil"))
-	}).DieMutable()
+	stamped, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("chain"),
+			d.Spec().Size().Set(42),
+			d.Spec().Image().Set("registry.example:5000/sprocket:v1"),
+			d.Spec().Lubricant().Set("oil"),
+		)
+	})
+	dietesting.NoError(t, err)
+	return stamped.DieMutable()
 }
 
 func getV1(t *testing.T, ns string) *sprocketv1.SprocketDieMut {
@@ -139,17 +144,23 @@ func TestSprocketUpdatedThroughEachVersion(t *testing.T) {
 // the webhook.
 func TestSprocketAppliedAsV1(t *testing.T) {
 	ns := namespace(t)
-	sizer := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-		dietesting.NoError(t, d.Metadata().Name().Set("chain"))
-		dietesting.NoError(t, d.Spec().Size().Set(42))
+	sizer, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("chain"),
+			d.Spec().Size().Set(42),
+		)
 	})
+	dietesting.NoError(t, err)
 	applyObject(t, sizer.DieMutable(), die.MustReleaseApplyPatch(sizer), "sizer", false)
-	imager := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set(ns))
-		dietesting.NoError(t, d.Metadata().Name().Set("chain"))
-		dietesting.NoError(t, d.Spec().Image().Set("busybox:1.36"))
+	imager, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set(ns),
+			d.Metadata().Name().Set("chain"),
+			d.Spec().Image().Set("busybox:1.36"),
+		)
 	})
+	dietesting.NoError(t, err)
 	applyObject(t, imager.DieMutable(), die.MustReleaseApplyPatch(imager), "imager", false)
 
 	v1 := getV1(t, ns)

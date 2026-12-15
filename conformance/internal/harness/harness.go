@@ -20,6 +20,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -82,10 +83,14 @@ func Namespace(t testing.TB, c client.Client) string {
 		name = name[:63-len(suffix)]
 	}
 	name = strings.TrimRight(name, "-") + suffix
-	ns := diecorev1.NamespaceBlank.DieStamp(func(d *diecorev1.NamespaceDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set(name))
-		dietesting.NoError(t, d.Metadata().Labels().Set(Label, "true"))
-	}).DieMutable()
+	stamped, err := diecorev1.NamespaceBlank.DieStamp(func(d *diecorev1.NamespaceDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set(name),
+			d.Metadata().Labels().Set(Label, "true"),
+		)
+	})
+	dietesting.NoError(t, err)
+	ns := stamped.DieMutable()
 	ctx := context.Background()
 	if err := c.Create(ctx, ns); err != nil {
 		t.Fatal(err)

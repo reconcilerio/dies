@@ -26,7 +26,7 @@ func Named(name string) (*dieappsv1.DeploymentDie, error) {
 	// TODO(1): stamp the Deployment blank, setting the name.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Metadata().Name().Set(name)
 	})
 	/*tutor:end*/
@@ -39,7 +39,7 @@ func Scaled(d *dieappsv1.DeploymentDie, replicas int32) (*dieappsv1.DeploymentDi
 	// TODO(2): stamp d, setting the replicas.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Replicas().Set(replicas)
 	})
 	/*tutor:end*/

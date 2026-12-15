@@ -69,7 +69,7 @@ var Blank = base.Blank[map[string]any, *Object, *ObjectMut]()
 // BlankFor returns an immutable, empty unstructured die of a kind: a blank,
 // with only its type metadata, and no mold. [Molds] makes blanks in a mold.
 func BlankFor(apiVersion, kind string) *Object {
-	return base.Tare(core.Must(Blank.DieStampE(func(d *ObjectMut) error {
+	return base.Tare(core.Must(Blank.DieStamp(func(d *ObjectMut) error {
 		return errors.Join(d.Node().Field("apiVersion").Set(apiVersion), d.Node().Field("kind").Set(kind))
 	})))
 }

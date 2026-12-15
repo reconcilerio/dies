@@ -18,6 +18,7 @@ package basics_test
 
 import (
 	"encoding/json"
+	"errors"
 	. "reconciler.io/dies/apis/v2/apps/v1"
 	"reflect"
 	"strings"
@@ -83,7 +84,7 @@ func assertIntent(t *testing.T, got string, want ...string) {
 }
 
 func TestGetChainCreatesOnWrite(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
+	d, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
 		c := d.Spec().Template().Spec().Containers().At("app")
 		// reads have no side effects, and a missing element reads with its key
 		if c.Name().Get() != "app" || c.Image().Get() != "" {
@@ -92,8 +93,9 @@ func TestGetChainCreatesOnWrite(t *testing.T) {
 		if die.Intent(d) != "" {
 			t.Errorf("reads recorded intent: %s", die.Intent(d))
 		}
-		dietesting.NoError(t, c.Image().Set("busybox"))
+		return c.Image().Set("busybox")
 	})
+	dietesting.NoError(t, err)
 
 	want := []corev1.Container{{Name: "app", Image: "busybox"}}
 	if got := d.DieRelease().Spec.Template.Spec.Containers; !reflect.DeepEqual(got, want) {
@@ -106,8 +108,10 @@ func TestGetChainCreatesOnWrite(t *testing.T) {
 }
 
 func TestImmutability(t *testing.T) {
-	a := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.Metadata().Name().Set("a")) })
-	b := a.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.Metadata().Name().Set("b")) })
+	a, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error { return d.Metadata().Name().Set("a") })
+	dietesting.NoError(t, err)
+	b, err := a.DieStamp(func(d *DeploymentDieMut) error { return d.Metadata().Name().Set("b") })
+	dietesting.NoError(t, err)
 	if DeploymentBlank.Metadata().Name().Get() != "" || a.Metadata().Name().Get() != "a" || b.Metadata().Name().Get() != "b" {
 		t.Errorf("names: blank=%q a=%q b=%q", DeploymentBlank.Metadata().Name().Get(), a.Metadata().Name().Get(), b.Metadata().Name().Get())
 	}
@@ -136,19 +140,27 @@ func TestImmutability(t *testing.T) {
 }
 
 func TestApplyPatchFromBlank(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("my-app"))
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		// explicit zero values, including an omitempty bool
-		dietesting.NoError(t, d.Spec().Replicas().Set(0))
-		dietesting.NoError(t, d.Spec().Paused().Set(false))
+	d, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Name().Set("my-app"),
+			d.Metadata().Namespace().Set("default"),
+			// explicit zero values, including an omitempty bool
+			d.Spec().Replicas().Set(0),
+			d.Spec().Paused().Set(false)); err != nil {
+			return err
+		}
 		ps := d.Spec().Template().Spec()
-		dietesting.NoError(t, ps.NodeSelector().Clear())
-		dietesting.NoError(t, ps.InitContainers().Empty())
-		dietesting.NoError(t, ps.Containers().At("app").Image().Set("busybox"))
+		return errors.Join(
+			ps.NodeSelector().Clear(),
+			ps.InitContainers().Empty(),
+			ps.Containers().At("app").Image().Set("busybox"),
+		)
 	})
+	dietesting.
 
-	// containers is not omitempty, yet untouched fields never appear as null
+		// containers is not omitempty, yet untouched fields never appear as null
+		NoError(t, err)
+
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1",
@@ -167,12 +179,19 @@ func TestApplyPatchFromBlank(t *testing.T) {
 }
 
 func TestPatchesFromServerState(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) }).DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Env().At("FOO").Value().Set("bar"))
-		dietesting.NoError(t, d.Metadata().Labels().Remove("team"))
+	stamped, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error { return d.DieFeed(new(serverDeployment())) })
+	dietesting.NoError(t, err)
+	d, err := stamped.DieStamp(func(d *DeploymentDieMut) error {
+		return errors.Join(
+			d.Spec().Template().Spec().Containers().At("app").Env().At("FOO").Value().Set("bar"),
+			d.Metadata().Labels().Remove("team"),
+		)
 	})
+	dietesting.
 
-	// apply only states what was stamped
+		// apply only states what was stamped
+		NoError(t, err)
+
 	got, err := die.ReleaseApplyPatch(d)
 	// an apply can't remove a label: null would set it to "", so it's left
 	// out, and the server removes it if this manager owned it
@@ -199,18 +218,26 @@ func TestPatchesFromServerState(t *testing.T) {
 }
 
 func TestUnionOverInlinedStruct(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) }).DieStamp(func(d *DeploymentDieMut) {
+	stamped, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error { return d.DieFeed(new(serverDeployment())) })
+	dietesting.NoError(t, err)
+	d, err := stamped.DieStamp(func(d *DeploymentDieMut) error {
 		v := d.Spec().Template().Spec().Volumes().At("creds")
 		if !die.Has(v.Secret()) {
 			t.Errorf("expected secret volume")
 		}
-		dietesting.NoError(t, v.EmptyDir().Medium().Set("Memory"))
+		if err := v.EmptyDir().Medium().Set("Memory"); err != nil {
+			return err
+		}
 		if die.Has(v.Secret()) || !die.Has(v.EmptyDir()) {
 			t.Errorf("setting emptyDir did not clear secret")
 		}
+		return nil
 	})
+	dietesting.
 
-	// inlined fields are addressed by their wire path, without .volumeSource
+		// inlined fields are addressed by their wire path, without .volumeSource
+		NoError(t, err)
+
 	assertIntent(t, die.Intent(d),
 		`clear .spec.template.spec.volumes[name=creds].secret`,
 		`set .spec.template.spec.volumes[name=creds].emptyDir.medium = "Memory"`,
@@ -231,9 +258,10 @@ func TestUnionOverInlinedStruct(t *testing.T) {
 }
 
 func TestMultiKeyListMap(t *testing.T) {
-	c := corev1.ContainerBlank.DieStamp(func(c *corev1.ContainerDieMut) {
-		dietesting.NoError(t, c.Ports().At(corev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http"))
+	c, err := corev1.ContainerBlank.DieStamp(func(c *corev1.ContainerDieMut) error {
+		return c.Ports().At(corev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
 	})
+	dietesting.NoError(t, err)
 	want := []corev1.ContainerPort{{Name: "http", ContainerPort: 80, Protocol: "TCP"}}
 	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
@@ -246,14 +274,17 @@ func TestMultiKeyListMap(t *testing.T) {
 
 func TestDefaultedListMapKey(t *testing.T) {
 	// as created by a client, before the server defaults the protocol
-	c := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Container{
+	c, err := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) error {
+		return d.DieFeed(&corev1.Container{
 			Name:  "app",
 			Ports: []corev1.ContainerPort{{ContainerPort: 80}},
-		}))
+		})
 	})
+	dietesting.
 
-	// an unset protocol and the default protocol identify the same element
+		// an unset protocol and the default protocol identify the same element
+		NoError(t, err)
+
 	for _, k := range []corev1.ContainerPortKey{{ContainerPort: 80}, {ContainerPort: 80, Protocol: "TCP"}} {
 		if !c.Ports().Has(k) {
 			t.Errorf("port %+v not found", k)
@@ -266,12 +297,15 @@ func TestDefaultedListMapKey(t *testing.T) {
 		t.Errorf("keys %+v", keys)
 	}
 
-	c = c.DieStamp(func(c *corev1.ContainerDieMut) {
+	c, err = c.DieStamp(func(c *corev1.ContainerDieMut) error {
 		// updates the existing element rather than adding a second one
-		dietesting.NoError(t, c.Ports().At(corev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"))
-		// a new element gets the default written explicitly
-		dietesting.NoError(t, c.Ports().At(corev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("alt"))
+		return errors.Join(
+			c.Ports().At(corev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"),
+			// a new element gets the default written explicitly
+			c.Ports().At(corev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("alt"),
+		)
 	})
+	dietesting.NoError(t, err)
 	want := []corev1.ContainerPort{
 		{Name: "http", ContainerPort: 80},
 		{Name: "alt", ContainerPort: 8080, Protocol: "TCP"},
@@ -305,13 +339,15 @@ func TestDefaultedListMapKey(t *testing.T) {
 }
 
 func TestStampRecordsIntent(t *testing.T) {
-	c := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Container{
+	stamped, err := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) error {
+		return d.DieFeed(&corev1.Container{
 			Name:  "app",
 			Image: "busybox:1",
 			Env:   []corev1.EnvVar{{Name: "A", Value: "1"}, {Name: "B", Value: "2"}},
-		}))
-	}).DieMutable()
+		})
+	})
+	dietesting.NoError(t, err)
+	c := stamped.DieMutable()
 	dietesting.NoError(t, die.StampValue(c, func(r *corev1.Container) {
 		r.Image = "busybox:2"
 		r.Env = r.Env[:1]
@@ -366,14 +402,20 @@ func TestRebaseKeepsIntent(t *testing.T) {
 }
 
 func TestSubresourceSplit(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("my-app"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
-		dietesting.NoError(t, d.Status().ObservedGeneration().Set(4))
+	d, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Name().Set("my-app"),
+			d.Spec().Replicas().Set(2),
+			d.Status().ObservedGeneration().Set(4)); err != nil {
+			return err
+		}
 		ready := d.Status().Conditions().At("Ready")
-		dietesting.NoError(t, ready.Status().Set(corev1.ConditionTrue))
-		dietesting.NoError(t, ready.Reason().Set("Available"))
+		return errors.Join(
+			ready.Status().Set(corev1.ConditionTrue),
+			ready.Reason().Set("Available"),
+		)
 	})
+	dietesting.NoError(t, err)
 
 	got, err := die.ReleaseApplyPatch(d, die.MainResource())
 	assertJSON(t, got, err, `{
@@ -407,16 +449,20 @@ func TestSubresourceSplit(t *testing.T) {
 }
 
 func TestPresenceOfOptionalScalars(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
+	d, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
 		ps := d.Spec().Template().Spec()
 		if ps.AutomountServiceAccountToken().Has() {
 			t.Errorf("unset field is present")
 		}
-		dietesting.NoError(t, ps.AutomountServiceAccountToken().Set(false))
+		if err := ps.AutomountServiceAccountToken().Set(false); err != nil {
+			return err
+		}
 		if !ps.AutomountServiceAccountToken().Has() || ps.AutomountServiceAccountToken().Get() {
 			t.Errorf("explicit false is not present")
 		}
+		return nil
 	})
+	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1",
@@ -424,9 +470,10 @@ func TestPresenceOfOptionalScalars(t *testing.T) {
 		"spec": {"template": {"spec": {"automountServiceAccountToken": false}}}
 	}`)
 
-	d = d.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.Spec().Template().Spec().AutomountServiceAccountToken().Clear())
+	d, err = d.DieStamp(func(d *DeploymentDieMut) error {
+		return d.Spec().Template().Spec().AutomountServiceAccountToken().Clear()
 	})
+	dietesting.NoError(t, err)
 	if d.Spec().Template().Spec().AutomountServiceAccountToken().Has() {
 		t.Errorf("cleared field is present")
 	}
@@ -441,14 +488,16 @@ func TestPresenceOfOptionalScalars(t *testing.T) {
 // Equal compares intent as well as values, so that dies that are equal have
 // no diff.
 func TestEqualComparesIntent(t *testing.T) {
-	fed := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeed(&Deployment{
+	fed, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
+		return d.DieFeed(&Deployment{
 			APIVersion: "apps/v1",
 			Kind:       "Deployment",
 			Name:       "x",
-		}))
+		})
 	})
-	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.Metadata().Name().Set("x")) })
+	dietesting.NoError(t, err)
+	stamped, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error { return d.Metadata().Name().Set("x") })
+	dietesting.NoError(t, err)
 	if fed.Equal(stamped) {
 		t.Errorf("equal values with different intent should not be equal")
 	}

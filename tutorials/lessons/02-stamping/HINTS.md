@@ -1,6 +1,6 @@
 ## Task 1
 
-A new Deployment is a stamp of the blank: `dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })` gives your function a mutable copy of it.
+A new Deployment is a stamp of the blank: `dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { … })` gives your function a mutable copy of it.
 
 ## Task 1
 
@@ -12,7 +12,7 @@ Inside the stamp, `m.Metadata().Name()` is the name's handle. Return what its `S
 
 ## Task 2
 
-`return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().Replicas().Set(replicas) })`. A stamp writes to a copy, so `d` stays as it was.
+`return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().Replicas().Set(replicas) })`. A stamp writes to a copy, so `d` stays as it was.
 
 ## Task 3
 

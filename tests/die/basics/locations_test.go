@@ -17,6 +17,7 @@ limitations under the License.
 package basics_test
 
 import (
+	"errors"
 	. "reconciler.io/dies/apis/v2/apps/v1"
 	"testing"
 
@@ -33,14 +34,20 @@ var (
 )
 
 func TestBlankLocations(t *testing.T) {
-	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("my-app"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
-		dietesting.NoError(t, d.Spec().Paused().Set(true))
+	d, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Name().Set("my-app"),
+			d.Spec().Replicas().Set(2),
+			d.Spec().Paused().Set(true)); err != nil {
+			return err
+		}
 		ready := d.Status().Conditions().At("Ready")
-		dietesting.NoError(t, ready.Status().Set(corev1.ConditionTrue))
-		dietesting.NoError(t, ready.Reason().Set("Available"))
+		return errors.Join(
+			ready.Status().Set(corev1.ConditionTrue),
+			ready.Reason().Set("Available"),
+		)
 	})
+	dietesting.NoError(t, err)
 
 	got, err := die.ReleaseApplyPatch(d, die.Only(specReplicas, statusConditions))
 	assertJSON(t, got, err, `{

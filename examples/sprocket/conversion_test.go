@@ -290,13 +290,15 @@ func TestStashAnnotationMustBeValid(t *testing.T) {
 // empty: what's stamped on the blanks a conversion is made from isn't part of
 // what it converts to.
 func TestConversionIgnoresTheBlanksValues(t *testing.T) {
-	v1 := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+	v1, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
 		d.GetObjectKind().SetGroupVersionKind(schema.GroupVersionKind{Group: "wrong.dev", Version: "v9", Kind: "Gear"})
-		dietesting.NoError(t, d.Spec().Lubricant().Set("stamped"))
+		return d.Spec().Lubricant().Set("stamped")
 	})
-	v2 := sprocketv2.SprocketBlank.DieStamp(func(d *sprocketv2.SprocketDieMut) {
-		dietesting.NoError(t, d.Spec().Paused().Set(true))
+	dietesting.NoError(t, err)
+	v2, err := sprocketv2.SprocketBlank.DieStamp(func(d *sprocketv2.SprocketDieMut) error {
+		return d.Spec().Paused().Set(true)
 	})
+	dietesting.NoError(t, err)
 	c := conversion.New(v2).
 		AddSpoke(v1, jigs.Bind(v1.Spec().Size(), v2.Spec().Teeth()))
 

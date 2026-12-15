@@ -31,7 +31,7 @@ func Release(name, namespace string, replicas int32) (*dieappsv1.DeploymentDie, 
 	// TODO(1): write all three, and return the first error of any of them.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			m.Metadata().Name().Set(name),
 			m.Metadata().Namespace().Set(namespace),
@@ -48,7 +48,7 @@ func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
 	// TODO(2): feed the Deployment to a mutable copy of the blank.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.DieFeed(deployment)
 	})
 	/*tutor:end*/
@@ -89,7 +89,7 @@ func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.De
 	for _, deployment := range deployments {
 		d, err := Load(deployment)
 		if err == nil {
-			d, err = d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+			d, err = d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 				return m.Metadata().Namespace().Set(namespace)
 			})
 		}

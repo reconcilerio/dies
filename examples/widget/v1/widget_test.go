@@ -19,6 +19,7 @@ package v1_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"testing"
 
@@ -50,15 +51,18 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 }
 
 func TestLocalTypeDies(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("my-widget"))
-		// a list map from the local type's own markers
-		dietesting.NoError(t, d.Spec().Ports().At("http").Port().Set(8080))
-		// an upstream type, through the core/v1 dies
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"))
-		// upstream metav1.Condition, through the meta/v1 dies
-		dietesting.NoError(t, d.Status().Conditions().At("Ready").Status().Set("True"))
+	w, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set("my-widget"),
+			// a list map from the local type's own markers
+			d.Spec().Ports().At("http").Port().Set(8080),
+			// an upstream type, through the core/v1 dies
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"),
+			// upstream metav1.Condition, through the meta/v1 dies
+			d.Status().Conditions().At("Ready").Status().Set("True"),
+		)
 	})
+	dietesting.NoError(t, err)
 
 	got, err := die.ReleaseApplyPatch(w, die.MainResource())
 	assertJSON(t, got, err, `{
@@ -100,10 +104,13 @@ func TestHandWrittenMethod(t *testing.T) {
 // WidgetGadget embeds gadget's GadgetSpec, whose die package overrides parts
 // to atomic. The widget's dies and the runtime both follow that override.
 func TestEmbeddedTypeFromAnotherDiePackage(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Gadget().Label().Set("knob"))
-		dietesting.NoError(t, d.Spec().Gadget().Parts().SetValue([]gadgetv1.GadgetPart{{Name: "a"}, {Name: "b"}}...))
+	w, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return errors.Join(
+			d.Spec().Gadget().Label().Set("knob"),
+			d.Spec().Gadget().Parts().SetValue([]gadgetv1.GadgetPart{{Name: "a"}, {Name: "b"}}...),
+		)
 	})
+	dietesting.NoError(t, err)
 	for _, f := range base.ManagedFields[widgetv1.WidgetGadget]() {
 		if f.Wire == "parts" && f.Kind != base.FieldValue {
 			t.Errorf("parts is %s, want a whole value", f.Kind)
@@ -118,9 +125,10 @@ func TestEmbeddedTypeFromAnotherDiePackage(t *testing.T) {
 }
 
 func TestRenamedAccessor(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Match().Exact().Set(true))
+	w, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return d.Spec().Match().Exact().Set(true)
 	})
+	dietesting.NoError(t, err)
 	if !w.Spec().Match().Exact().Get() || !w.DieRelease().Spec.Match.Equal {
 		t.Errorf("exact match not set")
 	}
@@ -152,25 +160,31 @@ func TestDuckIsNotRegistered(t *testing.T) {
 
 func TestDefaultAndValidate(t *testing.T) {
 	ctx := context.Background()
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Ports().At("http").Port().Set(8080))
-		dietesting.NoError(t, d.Spec().Ports().At("admin").Port().Set(70000))
-		dietesting.NoError(t, d.Spec().Ports().At("web").Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Ports().At("SSH").Port().Set(22))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"))
+	w, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return errors.Join(
+			d.Spec().Ports().At("http").Port().Set(8080),
+			d.Spec().Ports().At("admin").Port().Set(70000),
+			d.Spec().Ports().At("web").Name().Set("web"),
+			d.Spec().Ports().At("SSH").Port().Set(22),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"),
+		)
 	})
+	dietesting.
 
-	// a port's markers and its die validate it, through the widget and its
-	// spec, which have no methods of their own
+		// a port's markers and its die validate it, through the widget and its
+		// spec, which have no methods of their own
+		NoError(t, err)
+
 	assertErrors(t, validated(t)(die.ValidateCreate(ctx, w)),
 		"spec.ports[1].port: Invalid value: 70000: must be less than or equal to 65535",
 		`spec.ports[3].name: Invalid value: "SSH": a lowercase RFC 1123 label must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name',  or '123-abc', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?')`,
 		"spec.ports[3].port: Invalid value: 22: is reserved for ssh",
 	)
 
-	w = w.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, die.Default(ctx, d))
+	w, err = w.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return die.Default(ctx, d)
 	})
+	dietesting.NoError(t, err)
 	if got := w.Spec().Ports().At("web").Port().Get(); got != 80 {
 		t.Errorf("defaulted port %d, want 80", got)
 	}
@@ -193,9 +207,11 @@ spec:
 	)
 
 	// a die's error stops defaulting, at its location
-	err := die.Default(ctx, widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Match().Note().Set("fail"))
-	}).DieMutable())
+	stamped, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return d.Spec().Match().Note().Set("fail")
+	})
+	dietesting.NoError(t, err)
+	err = die.Default(ctx, stamped.DieMutable())
 	if err == nil || err.Error() != "defaulting .spec.match: a note of fail" {
 		t.Errorf("got %v", err)
 	}
@@ -215,24 +231,32 @@ func assertErrors(t *testing.T, errs field.ErrorList, want ...string) {
 
 func TestValidateUpdate(t *testing.T) {
 	ctx := context.Background()
-	old := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Ports().At("http").Port().Set(8080))
-		dietesting.NoError(t, d.Spec().Ports().At("admin").Port().Set(70000))
-		dietesting.NoError(t, d.Spec().Ports().At("metrics").Port().Set(9090))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"))
+	old, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return errors.Join(
+			d.Spec().Ports().At("http").Port().Set(8080),
+			d.Spec().Ports().At("admin").Port().Set(70000),
+			d.Spec().Ports().At("metrics").Port().Set(9090),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"),
+		)
 	})
-	// the old widget's admin port is out of range, as a create reports
+	dietesting.
+		// the old widget's admin port is out of range, as a create reports
+		NoError(t, err)
+
 	if errs := validated(t)(die.ValidateCreate(ctx, old)); len(errs) != 1 {
 		t.Errorf("create: %v", errs)
 	}
 
-	updated := old.DieStamp(func(d *widgetv1.WidgetDieMut) {
+	updated, err := old.DieStamp(func(d *widgetv1.WidgetDieMut) error {
 		// reordered, and http's number changed
-		dietesting.NoError(t, d.Spec().Ports().Clear())
-		dietesting.NoError(t, d.Spec().Ports().At("admin").Port().Set(70000))
-		dietesting.NoError(t, d.Spec().Ports().At("http").Port().Set(8081))
-		dietesting.NoError(t, d.Spec().Match().Exact().Set(true))
+		return errors.Join(
+			d.Spec().Ports().Clear(),
+			d.Spec().Ports().At("admin").Port().Set(70000),
+			d.Spec().Ports().At("http").Port().Set(8081),
+			d.Spec().Match().Exact().Set(true),
+		)
 	})
+	dietesting.NoError(t, err)
 	assertErrors(t, validated(t)(die.ValidateUpdate(ctx, updated, old)),
 		// +k8s:update=NoRemoveItem: metrics was removed
 		"spec.ports: Forbidden: item may not be removed",
@@ -245,20 +269,27 @@ func TestValidateUpdate(t *testing.T) {
 
 	// a widget being deleted has no schema to meet, nor does its die check
 	// its ports
-	if errs := validated(t)(die.ValidateDelete(ctx, old.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Ports().At("ssh").Port().Set(22))
-	}))); len(errs) > 0 {
+	stamped, err := old.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return d.Spec().Ports().At("ssh").Port().Set(22)
+	})
+	dietesting.NoError(t, err)
+	if errs := validated(t)(die.ValidateDelete(ctx, stamped)); len(errs) > 0 {
 		t.Errorf("delete: %v", errs)
 	}
 }
 
 func TestValidateError(t *testing.T) {
-	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Ports().At("ssh").Port().Set(22))
-		dietesting.NoError(t, d.Spec().Match().Note().Set("unknown"))
+	w, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return errors.Join(
+			d.Spec().Ports().At("ssh").Port().Set(22),
+			d.Spec().Match().Note().Set("unknown"),
+		)
 	})
-	// a validator's error stops validation, at its location, with the errors
-	// found until then
+	dietesting.
+		// a validator's error stops validation, at its location, with the errors
+		// found until then
+		NoError(t, err)
+
 	errs, err := die.ValidateCreate(context.Background(), w)
 	if err == nil || err.Error() != "validating .spec.match: a note of unknown can't be validated" {
 		t.Errorf("got %v", err)

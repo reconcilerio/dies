@@ -17,6 +17,7 @@ limitations under the License.
 package v1_test
 
 import (
+	"errors"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -50,10 +51,14 @@ func TestDeploymentConditionsAreLossless(t *testing.T) {
 }
 
 func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
-	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) { r.Conditions = legacyConditions() }))
-	})).
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set("web"),
+			die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) { r.Conditions = legacyConditions() }),
+		)
+	})
+	dietesting.NoError(t, err)
+	deploy := die.Tare(stamped).
 		DieMutable()
 
 	c, _ := jigsv1.ConditionedJig.MustHoldMut(deploy.Status())

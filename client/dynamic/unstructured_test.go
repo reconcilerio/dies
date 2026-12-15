@@ -18,6 +18,7 @@ package dynamic_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -98,19 +99,28 @@ func newThingClient(t *testing.T) (client.Client, *dynamicfake.FakeDynamicClient
 func thingRef(t *testing.T) *dieunstructured.Object {
 	t.Helper()
 	molds := dieunstructured.NewMolds(client.OpenAPISpecs(fakeOpenAPI{"apis/acme.dev/v1": thingSchema}))
-	return molds.MustBlank(thingGVK).DieStamp(func(m *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, m.Node().Field("metadata").Field("namespace").Set("default"))
-		dietesting.NoError(t, m.Node().Field("metadata").Field("name").Set("web"))
+	stamped, err := molds.MustBlank(thingGVK).DieStamp(func(m *dieunstructured.ObjectMut) error {
+		return errors.Join(
+			m.Node().Field("metadata").Field("namespace").Set("default"),
+			m.Node().Field("metadata").Field("name").Set("web"),
+		)
 	})
+	dietesting.
+
+		// clearsAsNull checks that a die has its mold: clearing a nullable field
+		// sends null.
+		NoError(t, err)
+	return stamped
+
 }
 
-// clearsAsNull checks that a die has its mold: clearing a nullable field
-// sends null.
 func clearsAsNull(t *testing.T, d *dieunstructured.Object) {
 	t.Helper()
-	got, err := die.ReleaseApplyPatch(d.DieStamp(func(m *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, m.Node().Field("spec").Field("minReady").Clear())
-	}))
+	stamped, err := d.DieStamp(func(m *dieunstructured.ObjectMut) error {
+		return m.Node().Field("spec").Field("minReady").Clear()
+	})
+	dietesting.NoError(t, err)
+	got, err := die.ReleaseApplyPatch(stamped)
 	if err != nil || !strings.Contains(string(got), `"minReady":null`) {
 		t.Errorf("apply %s, %v; want the mold's null", got, err)
 	}
@@ -137,9 +147,10 @@ func TestUnstructuredDies(t *testing.T) {
 	}
 	clearsAsNull(t, thing)
 
-	thing = thing.DieStamp(func(m *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, m.Node().Field("metadata").Field("labels").Field("tier").Set("frontend"))
+	thing, err = thing.DieStamp(func(m *dieunstructured.ObjectMut) error {
+		return m.Node().Field("metadata").Field("labels").Field("tier").Set("frontend")
 	})
+	dietesting.NoError(t, err)
 	thing, err = things.Patch(ctx, client.KeyOf(thing), client.Intent(thing))
 	dietesting.NoError(t, err)
 	if got := thing.Node().Field("metadata").Field("labels").Field("tier").Get(); got != "frontend" {
@@ -156,9 +167,11 @@ func TestUnstructuredDies(t *testing.T) {
 		u := &unstructured.Unstructured{}
 		return true, u, u.UnmarshalJSON(p.GetPatch())
 	})
-	cfg := thing.DieStamp(func(m *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, m.Node().Field("spec").Field("minReady").Set(int64(7)))
-	}).DieMustReleaseApplyConfiguration()
+	stamped, err := thing.DieStamp(func(m *dieunstructured.ObjectMut) error {
+		return m.Node().Field("spec").Field("minReady").Set(int64(7))
+	})
+	dietesting.NoError(t, err)
+	cfg := stamped.DieMustReleaseApplyConfiguration()
 	thing, err = things.Apply(ctx, cfg, client.FieldOwner("test"))
 	dietesting.NoError(t, err)
 	// the apply configuration keeps the result, of the die's mold too

@@ -51,19 +51,27 @@ var configMapKind = diecorev1.SchemeGroupVersion.WithKind("ConfigMap")
 func clock(t metav1.Time) func() metav1.Time { return func() metav1.Time { return t } }
 
 func gizmo(t *testing.T, fns ...func(m *gizmov2.GizmoDieMut) error) *gizmov2.GizmoDie {
-	return gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
-		dietesting.NoError(t,
+	stamped, err := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) error {
+		if err := errors.Join(
 			m.Metadata().Namespace().Set(key.Namespace),
 			m.Metadata().Name().Set(key.Name),
 			m.Metadata().UID().Set(types.UID("gizmo-uid")),
 			m.Metadata().Generation().Set(3),
 			m.Spec().Diameter().Set(12),
 			m.Spec().Tags().SetValue("shiny", "round"),
-		)
-		for _, fn := range fns {
-			dietesting.NoError(t, fn(m))
+		); err != nil {
+			return err
 		}
+		for _, fn := range fns {
+			if err := fn(m); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
+	dietesting.NoError(t, err)
+	return stamped
+
 }
 
 func TestCapstone(t *testing.T) {
@@ -99,7 +107,7 @@ func TestCapstone(t *testing.T) {
 		g := gizmo(t)
 		c := fake.New(schemes.Default(), fake.WithObjects(g))
 		// another manager has the diameter already
-		other, err := diecorev1.ConfigMapBlank.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
+		other, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
 			return errors.Join(
 				m.Metadata().Namespace().Set(key.Namespace),
 				m.Metadata().Name().Set(key.Name),
@@ -112,13 +120,14 @@ func TestCapstone(t *testing.T) {
 		_, err = configMaps(c).Apply(ctx, ac, client.FieldOwner("someone-else"))
 		dietesting.NoError(t, err)
 
-		desired := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
-			dietesting.NoError(t,
+		desired, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
+			return errors.Join(
 				m.Metadata().Namespace().Set(key.Namespace),
 				m.Metadata().Name().Set(key.Name),
 				m.Data().Set("diameter", "12"),
 			)
 		})
+		dietesting.NoError(t, err)
 		cm, err := check.Call2(t, func() (*diecorev1.ConfigMapDie, error) { return capstone.Apply(ctx, c, desired) })
 		check.Todo(t, 2, cm != nil || err != nil)
 		if !check.NoError(t, "Apply should succeed, though another manager has the diameter.", err,
@@ -183,7 +192,7 @@ func TestCapstone(t *testing.T) {
 			return capstone.Status(check.Failing(gizmo(t)), nil, clock(earlier))
 		})
 		check.Propagated(t, "When its writes fail, Status should return the error.", err,
-			"return errors.Join of the status's writes from the function you give DieStampE.")
+			"return errors.Join of the status's writes from the function you give DieStamp.")
 	})
 
 	t.Run("task 4: reconciling", func(t *testing.T) {
@@ -220,15 +229,16 @@ func TestCapstone(t *testing.T) {
 		check.Equal(t, "Reconcile of a paused gizmo should change nothing.", len(paused.ActionsOf(configMapKind, "patch")), 0,
 			"return before applying anything when gizmo.Spec().Paused().Get().")
 
-		taken := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		taken, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
 			yes := true
-			dietesting.NoError(t,
+			return errors.Join(
 				m.Metadata().Namespace().Set(key.Namespace),
 				m.Metadata().Name().Set(key.Name),
 				m.Metadata().OwnerReferences().Set(metav1.OwnerReference{APIVersion: "v1", Kind: "Pod", Name: "other", UID: "other-uid", Controller: &yes}),
 				m.Data().Set("diameter", "1"),
 			)
 		})
+		dietesting.NoError(t, err)
 		conflicted := fake.New(schemes.Default(), fake.WithObjects(gizmo(t), taken))
 		err = check.Do(t, func() error { return capstone.Reconcile(ctx, conflicted, key, clock(earlier)) })
 		var owned *client.AlreadyOwnedError

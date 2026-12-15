@@ -66,8 +66,7 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	// DieFrom wraps state in a new die. It is called on a nil receiver.
 	DieFrom(DieBase[*T, D, M]) D
 
-	DieStamp(fns ...func(m M)) D
-	DieStampE(fns ...func(m M) error) (D, error)
+	DieStamp(fn func(m M) error) (D, error)
 	DieStampAtomic(fns ...func(m M) error) (D, error)
 	DieMutable() M
 	DeepCopy() D
@@ -84,8 +83,7 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	DieFrom(DieMutBase[*T, D, M]) M
 
 	DieFeed(r *T) error
-	DieStamp(fns ...func(m M)) M
-	DieStampE(fns ...func(m M) error) (M, error)
+	DieStamp(fn func(m M) error) (M, error)
 	DieStampAtomic(fns ...func(m M) error) (M, error)
 	DieImmutable() D
 	DeepCopy() M
@@ -369,30 +367,28 @@ func release[P any](r refs.Ref) P {
 	return p.Interface().(P)
 }
 
-// DieStamp passes a mutable copy of the die to each fn, and returns an
-// immutable die of the result. The copy of a root has its intent; the copy
-// of a die within another, or presented by a jig, is a new root holding its
-// current value, as [DieBase.DeepCopy] makes it.
-func (b *DieBase[P, D, M]) DieStamp(fns ...func(m M)) D {
-	return core.Must(b.DieStampE(withE(fns)...))
-}
-
-// DieStampE is [DieBase.DieStamp] for functions that can fail, such as a client
-// reading into a die: it passes a mutable copy to each fn, as
-// [DieBase.DieStamp] does, until one returns an error, and returns that error
-// with an immutable die of the copy, as the functions left it.
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it, with fn's error: the error of a write
+// within it, or of a client reading into it.
 //
-//	current, err := DeploymentBlank.DieStampE(func(d *DeploymentDieMut) error {
-//		return c.Get(ctx, key, d)
+//	d, err := DeploymentBlank.DieStamp(func(m *DeploymentDieMut) error {
+//		return errors.Join(
+//			m.Metadata().Name().Set("web"),
+//			m.Spec().Replicas().Set(3),
+//		)
 //	})
-func (b *DieBase[P, D, M]) DieStampE(fns ...func(m M) error) (D, error) {
+//
+// The copy of a root has its intent; the copy of a die within another, or
+// presented by a jig, is a new root holding its current value, as
+// [DieBase.DeepCopy] makes it.
+func (b *DieBase[P, D, M]) DieStamp(fn func(m M) error) (D, error) {
 	h, err := ref[P](&b.state).CopyOf(true)
 	if err != nil {
 		var zero D
 		return zero, err
 	}
 	m := wrapMut[P, D, M](h, nil)
-	err = runWith(m, fns)
+	err = fn(m)
 	out, kerr := with(h, m)
 	if err == nil {
 		err = kerr
@@ -400,9 +396,9 @@ func (b *DieBase[P, D, M]) DieStampE(fns ...func(m M) error) (D, error) {
 	return wrap[P, D, M](out, nil), err
 }
 
-// DieStampAtomic is [DieBase.DieStampE] with each fn as one mutation, and
-// the stamp as one transaction, as [DieMutBase.DieStampAtomic] stamps a
-// mutable die: the observers of the copy are notified after each fn
+// DieStampAtomic is [DieBase.DieStamp] of several fns, with each fn as one
+// mutation, and the stamp as one transaction, as [DieMutBase.DieStampAtomic]
+// stamps a mutable die: the observers of the copy are notified after each fn
 // returns. If a fn, or an observer, fails, it returns this die, unchanged,
 // with the error.
 func (b *DieBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (D, error) {
@@ -411,23 +407,6 @@ func (b *DieBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (D, error) {
 		return wrap[P, D, M](hold[P](&b.state), b.at), err
 	}
 	return out.DieImmutable(), nil
-}
-
-func withE[M any](fns []func(m M)) []func(M) error {
-	efns := make([]func(M) error, len(fns))
-	for i, fn := range fns {
-		efns[i] = func(m M) error { fn(m); return nil }
-	}
-	return efns
-}
-
-func runWith[M any](m M, fns []func(M) error) error {
-	for _, fn := range fns {
-		if err := fn(m); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // held returns the holder of a die passed to functions, restoring the schema
@@ -495,7 +474,7 @@ func (b *DieBase[P, D, M]) MarshalJSON() ([]byte, error) { return ref[P](&b.stat
 func (b *DieMutBase[P, D, M]) MarshalJSON() ([]byte, error) { return ref[P](&b.state).MarshalJSON() }
 
 // UnmarshalJSON fails with ErrImmutable: an immutable die can't be decoded
-// into. Decode into its mutable die, such as within [DieBase.DieStampE].
+// into. Decode into its mutable die, such as within [DieBase.DieStamp].
 func (b *DieBase[P, D, M]) UnmarshalJSON([]byte) error {
 	return core.Errorf("die: decoding into an immutable %s die: %w", elem[P](), core.ErrImmutable)
 }
@@ -557,31 +536,25 @@ func (b *DieMutBase[P, D, M]) DieFeed(r P) error {
 	return ref[P](&b.state).Feed(v.Elem())
 }
 
-// DieStamp passes the die itself to each fn, so their writes change it, and
-// returns it.
-func (b *DieMutBase[P, D, M]) DieStamp(fns ...func(m M)) M {
-	return core.Must(b.DieStampE(withE(fns)...))
-}
-
-// DieStampE is [DieMutBase.DieStamp] for functions that can fail: it passes the
-// die to each fn until one returns an error, and returns that error with the
-// die, as the functions left it.
-func (b *DieMutBase[P, D, M]) DieStampE(fns ...func(m M) error) (M, error) {
+// DieStamp passes the die itself to fn, so its writes change it, and returns
+// it, as fn left it, with fn's error.
+func (b *DieMutBase[P, D, M]) DieStamp(fn func(m M) error) (M, error) {
 	r := ref[P](&b.state)
 	m := self(b)
-	err := runWith(m, fns)
+	err := fn(m)
 	if kerr := withIn(r, m); err == nil {
 		err = kerr
 	}
 	return m, err
 }
 
-// DieStampAtomic is [DieMutBase.DieStampE] with each fn as one mutation, and
-// the stamp as one transaction. The die's observers are notified after each
-// fn returns, of what it wrote, rather than as it writes, so they see a
-// fn's changes together; within a fn, what observers would write isn't there
-// yet. What the observers write notifies as it is written; an observer that
-// would rather hold its own writes stamps atomically too.
+// DieStampAtomic is [DieMutBase.DieStamp] of several fns, with each fn as one
+// mutation, and the stamp as one transaction. The die's observers are
+// notified after each fn returns, of what it wrote, rather than as it
+// writes, so they see a fn's changes together; within a fn, what observers
+// would write isn't there yet. What the observers write notifies as it is
+// written; an observer that would rather hold its own writes stamps
+// atomically too.
 //
 // If a fn, or an observer, fails, the die is rolled back to what it was
 // before the stamp, whatever the fns and observers wrote and the observers

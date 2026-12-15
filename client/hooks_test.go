@@ -56,11 +56,13 @@ func TestHooks(t *testing.T) {
 	f := fake.New(schemes.Default())
 	h := &recordingHooks{}
 	pods := client.For[*diecorev1.PodDie](client.WithHooks(f, h))
-	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+	pod, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
 		_ = m.Metadata().Namespace().Set("default")
 		_ = m.Metadata().Name().Set("web")
+		return nil
 	})
-	_, err := pods.Create(ctx, pod)
+	dietesting.NoError(t, err)
+	_, err = pods.Create(ctx, pod)
 	dietesting.NoError(t, err)
 	_, err = pods.Get(ctx, client.KeyOf(pod))
 	dietesting.NoError(t, err)

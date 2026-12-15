@@ -66,10 +66,13 @@ func current(t *testing.T) *dieappsv1.DeploymentDieMut {
 // the patch says so.
 func TestMapReplace(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, d.Metadata().Labels().Set("tier", "frontend"))
+	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Labels().Set("app", "web"),
+			d.Metadata().Labels().Set("tier", "frontend"),
+		)
 	})
+	dietesting.NoError(t, err)
 	dietesting.NoError(t, c.Metadata().Labels().Replace(desired.Metadata().Labels()))
 	if got, want := c.Metadata().Labels().DieReadOnly().Keys(), []string{"app", "tier"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("keys %v, want %v", got, want)
@@ -92,9 +95,10 @@ func TestMapReplace(t *testing.T) {
 // aggregation rule is, or cleared when the source has none.
 func TestDieReplace(t *testing.T) {
 	selector := diemetav1.LabelSelector{MatchLabels: map[string]string{"aggregate": "true"}}
-	desired := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) {
-		dietesting.NoError(t, d.AggregationRule().ClusterRoleSelectors().SetValue([]diemetav1.LabelSelector{selector}...))
+	desired, err := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) error {
+		return d.AggregationRule().ClusterRoleSelectors().SetValue([]diemetav1.LabelSelector{selector}...)
 	})
+	dietesting.NoError(t, err)
 	c := dierbacv1.ClusterRoleBlank.DieMutable()
 	dietesting.NoError(t, die.Replace(c.AggregationRule(), desired.AggregationRule()))
 	if got := c.DieRelease().AggregationRule; !reflect.DeepEqual(got, &rbacv1.AggregationRule{ClusterRoleSelectors: []diemetav1.LabelSelector{selector}}) {
@@ -116,13 +120,20 @@ func TestDieReplace(t *testing.T) {
 // mutability, and from elsewhere in the same root.
 func TestHandleReplace(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Spec().Replicas().Set(5))
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
-			dietesting.NoError(t, c.Image().Set("app:2"))
-			dietesting.NoError(t, c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"))
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := d.Spec().Replicas().Set(5); err != nil {
+			return err
+		}
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) error {
+			return errors.Join(
+				c.Image().Set("app:2"),
+				c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"),
+			)
 		})
-	}).DieMutable()
+		return nil
+	})
+	dietesting.NoError(t, err)
+	desired := stamped.DieMutable()
 
 	dietesting.NoError(t, c.Spec().Replicas().Replace(desired.Spec().Replicas()))
 	if got := c.Spec().Replicas().Get(); got != 5 {
@@ -156,12 +167,15 @@ func TestHandleReplace(t *testing.T) {
 // as writes of each change would record it.
 func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, d.Metadata().Labels().Set("tier", "frontend"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(3))
+	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set("web"),
+			d.Metadata().Labels().Set("app", "web"),
+			d.Metadata().Labels().Set("tier", "frontend"),
+			d.Spec().Replicas().Set(3),
+		)
 	})
+	dietesting.NoError(t, err)
 	dietesting.NoError(t, die.Replace(c, desired))
 	// what is the same, the name, the app label and the replicas, isn't
 	// written; the containers desired doesn't have are cleared
@@ -187,15 +201,23 @@ func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 // by key, a list map by element, and nothing where they're the same.
 func TestReplaceRecordsTheDiff(t *testing.T) {
 	c := current(t)
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, d.Metadata().Labels().Set("tier", "frontend"))
-		dietesting.NoError(t, d.Spec().Replicas().Set(3))
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
-			dietesting.NoError(t, c.Image().Set("app:2"))
-			dietesting.NoError(t, c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"))
+	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Labels().Set("app", "web"),
+			d.Metadata().Labels().Set("tier", "frontend"),
+			d.Spec().Replicas().Set(3)); err != nil {
+			return err
+		}
+		_, err := d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) error {
+			return errors.Join(
+				c.Image().Set("app:2"),
+				c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"),
+			)
 		})
+		dietesting.NoError(t, err)
+		return nil
 	})
+	dietesting.NoError(t, err)
 	dietesting.NoError(t, errors.Join(
 		c.Metadata().Labels().Replace(desired.Metadata().Labels()),
 		c.Spec().Replicas().Replace(desired.Spec().Replicas()),
@@ -283,9 +305,10 @@ func TestMapEntry(t *testing.T) {
 	if e := labels.DieReadOnly().Entry("missing"); e.Has() || e.Get() != "" {
 		t.Errorf("missing: has %v, %q", e.Has(), e.Get())
 	}
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Labels().Set("tier", "frontend"))
+	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return d.Metadata().Labels().Set("tier", "frontend")
 	})
+	dietesting.NoError(t, err)
 	dietesting.NoError(t, errors.Join(
 		labels.Entry("tier").Replace(desired.Metadata().Labels().Entry("tier")),
 		labels.Entry("stale").Clear(),

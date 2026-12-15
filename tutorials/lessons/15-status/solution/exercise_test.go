@@ -22,6 +22,7 @@ package status_test
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"testing"
 
@@ -40,14 +41,17 @@ import (
 func TestStatus(t *testing.T) {
 	ctx := context.Background()
 	deployment := func(namespace, name, tier string) *dieappsv1.DeploymentDie {
-		return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t,
+		stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+			return errors.Join(
 				m.Metadata().Namespace().Set(namespace),
 				m.Metadata().Name().Set(name),
 				m.Metadata().Labels().Set("tier", tier),
 				m.Spec().Replicas().Set(3),
 			)
 		})
+		dietesting.NoError(t, err)
+		return stamped
+
 	}
 	server := func() client.TypedClient[*dieappsv1.DeploymentDie] {
 		return client.For[*dieappsv1.DeploymentDie](fake.New(schemes.Default(), fake.WithObjects(
@@ -134,10 +138,11 @@ func TestStatus(t *testing.T) {
 		c := server()
 		// the Deployment controller reports each Deployment's ready replicas
 		for _, name := range []string{"web", "api", "cache"} {
-			ready := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-				dietesting.NoError(t, m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set(name), m.Status().ReadyReplicas().Set(3))
+			ready, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+				return errors.Join(m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set(name), m.Status().ReadyReplicas().Set(3))
 			})
-			_, err := c.SubResource("status").Apply(ctx, die.MustReleaseApplyConfiguration(ready, die.Subresource("status")), client.FieldOwner("deployment-controller"))
+			dietesting.NoError(t, err)
+			_, err = c.SubResource("status").Apply(ctx, die.MustReleaseApplyConfiguration(ready, die.Subresource("status")), client.FieldOwner("deployment-controller"))
 			dietesting.NoError(t, err)
 		}
 		names, err := check.Call2(t, func() ([]string, error) {

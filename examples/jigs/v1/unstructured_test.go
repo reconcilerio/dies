@@ -157,8 +157,8 @@ func TestUnstructuredKeysMustBeUnique(t *testing.T) {
 // A typed jig over an unstructured die records what it writes as intent on
 // the die, so it has exact patches, for a kind with no Go types.
 func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
-	d := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredFromJSON(t, `{
+	stamped, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return die.FeedUnstructured(d, unstructuredFromJSON(t, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
 		"metadata": {"name": "web"},
 		"spec": {
@@ -169,8 +169,10 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 				"futureField": {"from": "a newer API"}
 			}]}}
 		}
-	}`)))
-	}).DieMutable()
+	}`))
+	})
+	dietesting.NoError(t, err)
+	d := stamped.DieMutable()
 
 	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
 	if !ok {
@@ -204,7 +206,9 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 	}
 
 	// and the same jig of an immutable die reads
-	ro, _ := jigsv1.PodSpecableJig.MustHold(dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, u)) }))
+	stamped2, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, u) })
+	dietesting.NoError(t, err)
+	ro, _ := jigsv1.PodSpecableJig.MustHold(stamped2)
 	if ro.Template().Spec().Containers().Len() != 2 {
 		t.Errorf("containers %d", ro.Template().Spec().Containers().Len())
 	}

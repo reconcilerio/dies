@@ -29,11 +29,12 @@ import (
 // A map entry's handle is the location of its value, so an error about the
 // value is at the key, with the value, rather than at the map.
 func TestErrorAtAMapEntry(t *testing.T) {
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Labels().Set("app", "not valid!"))
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return d.Metadata().Labels().Set("app", "not valid!")
 	})
+	dietesting.NoError(t, err)
 	labels := d.Metadata().Labels()
-	err := validation.Invalid(labels.Entry("app"), "must be a valid label value")
+	err = validation.Invalid(labels.Entry("app"), "must be a valid label value")
 	want := field.Invalid(field.NewPath("metadata", "labels").Key("app"), "not valid!", "must be a valid label value")
 	if err.Error() != want.Error() {
 		t.Errorf("got %v\nwant %v", err, want)

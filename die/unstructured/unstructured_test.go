@@ -18,6 +18,7 @@ package unstructured_test
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -80,14 +81,19 @@ func server() *unstructured.Unstructured {
 }
 
 func TestUnstructuredDieTraversal(t *testing.T) {
-	d := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("metadata").Field("name").Set("web"))
+	d, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
+		if err := d.Node().Field("metadata").Field("name").Set("web"); err != nil {
+			return err
+		}
 		spec := d.Node().Field("spec")
 		// an explicit zero is intent, as on a typed die
-		dietesting.NoError(t, spec.Field("replicas").Set(0))
-		dietesting.NoError(t, spec.Field("containers").Item("name", "app").Field("image").Set("app:1"))
-		dietesting.NoError(t, spec.Field("volumes").EmptyList())
+		return errors.Join(
+			spec.Field("replicas").Set(0),
+			spec.Field("containers").Item("name", "app").Field("image").Set("app:1"),
+			spec.Field("volumes").EmptyList(),
+		)
 	})
+	dietesting.NoError(t, err)
 
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
@@ -107,7 +113,9 @@ func TestUnstructuredDieTraversal(t *testing.T) {
 }
 
 func TestUnstructuredDieIsAnObject(t *testing.T) {
-	var obj runtime.Object = dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, server())) })
+	stamped, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, server()) })
+	dietesting.NoError(t, err)
+	var obj runtime.Object = stamped
 	if gvk := obj.GetObjectKind().GroupVersionKind(); gvk != (schema.GroupVersionKind{Group: "acme.dev", Version: "v1", Kind: "Workload"}) {
 		t.Errorf("gvk %v", gvk)
 	}
@@ -129,14 +137,21 @@ func TestUnstructuredDieIsAnObject(t *testing.T) {
 // Fed from a server, only what is written is intent, and everything else,
 // known or not, is kept.
 func TestUnstructuredDiePatches(t *testing.T) {
-	d := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, server())) }).DieStamp(func(d *dieunstructured.ObjectMut) {
+	stamped, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, server()) })
+	dietesting.NoError(t, err)
+	d, err := stamped.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		app := d.Node().Field("spec").Field("containers").Item("name", "app")
-		dietesting.NoError(t, app.Field("env").Item("name", "MODE").Field("value").Set("full"))
-		dietesting.NoError(t, d.Node().Field("metadata").Field("labels").Field("team").Clear())
+		return errors.Join(
+			app.Field("env").Item("name", "MODE").Field("value").Set("full"),
+			d.Node().Field("metadata").Field("labels").Field("team").Clear(),
+		)
 	})
+	dietesting.
 
-	// an object's field is a map entry to an unstructured die, which an apply
-	// can't remove: it's left out
+		// an object's field is a map entry to an unstructured die, which an apply
+		// can't remove: it's left out
+		NoError(t, err)
+
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
@@ -163,19 +178,21 @@ func TestUnstructuredDieKeysMustBeUnique(t *testing.T) {
 	u := server()
 	containers, _, _ := unstructured.NestedSlice(u.Object, "spec", "containers")
 	_ = unstructured.SetNestedSlice(u.Object, append(containers, map[string]any{"name": "app"}), "spec", "containers")
-	d := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, u)) })
+	d, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, u) })
+	dietesting.NoError(t, err)
 	assertPanicsWith(t, "more than once", func() {
 		d.Node().Field("spec").Field("containers").Item("name", "app").Get()
 	})
 }
 
 func TestUnstructuredDieLists(t *testing.T) {
-	list := dieunstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("items").Set([]any{
+	list, err := dieunstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("items").Set([]any{
 			map[string]any{"apiVersion": "acme.dev/v1", "kind": "Workload", "metadata": map[string]any{"name": "a"}},
 			map[string]any{"apiVersion": "acme.dev/v1", "kind": "Workload", "metadata": map[string]any{"name": "b"}},
-		}))
+		})
 	})
+	dietesting.NoError(t, err)
 	if !list.IsList() {
 		t.Fatal("expected a list")
 	}
@@ -189,7 +206,7 @@ func TestUnstructuredDieLists(t *testing.T) {
 	}
 
 	// items are presented by the list, so a change to one changes the list
-	list = list.DieStamp(func(d *dieunstructured.ObjectMut) {
+	list, err = list.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		err := meta.EachListItem(d, func(obj runtime.Object) error {
 			item := obj.(*dieunstructured.ObjectMut)
 			item.SetName(item.GetName() + "-changed")
@@ -200,7 +217,9 @@ func TestUnstructuredDieLists(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		return nil
 	})
+	dietesting.NoError(t, err)
 	if got := names(list); !reflect.DeepEqual(got, []string{"a-changed", "b-changed"}) {
 		t.Errorf("names %v", got)
 	}
@@ -222,50 +241,60 @@ func TestUnstructuredDieLists(t *testing.T) {
 	})
 
 	// allocated items are copies, so a change to one leaves the list as it was
-	list = list.DieStamp(func(d *dieunstructured.ObjectMut) {
+	list, err = list.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		_ = meta.EachListItemWithAlloc(d, func(obj runtime.Object) error {
 			obj.(*dieunstructured.ObjectMut).SetName("copy")
 			return nil
 		})
+		return nil
 	})
+	dietesting.NoError(t, err)
 	if got := names(list); !reflect.DeepEqual(got, []string{"a-changed", "b-changed"}) {
 		t.Errorf("names %v", got)
 	}
 
 	// a copy of an item is unlinked from the list
-	list = list.DieStamp(func(d *dieunstructured.ObjectMut) {
+	list, err = list.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		_ = d.EachListItem(func(obj runtime.Object) error {
 			obj.(*dieunstructured.ObjectMut).DeepCopy().SetName("copy")
 			return nil
 		})
+		return nil
 	})
+	dietesting.NoError(t, err)
 	if got := names(list); !reflect.DeepEqual(got, []string{"a-changed", "b-changed"}) {
 		t.Errorf("names %v", got)
 	}
 
-	object := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, server())) })
+	object, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, server()) })
+	dietesting.NoError(t, err)
 	if object.IsList() {
 		t.Error("an object is not a list")
 	}
 	if err := object.EachListItem(func(runtime.Object) error { return nil }); err == nil || !strings.Contains(err.Error(), "not a list") {
 		t.Errorf("error %v", err)
 	}
-	bad := dieunstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("items").Set([]any{"not an object"}))
+	bad, err := dieunstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return d.Node().Field("items").Set([]any{"not an object"})
 	})
+	dietesting.NoError(t, err)
 	if err := bad.EachListItem(func(runtime.Object) error { return nil }); err == nil || !strings.Contains(err.Error(), "not an object") {
 		t.Errorf("error %v", err)
 	}
 }
 
 func TestUnstructuredDieIndex(t *testing.T) {
-	d := die.Tare(dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("spec").Field("args").Set([]any{"serve", "--port", "8080"}))
-		dietesting.NoError(t, d.Node().Field("spec").Field("rules").Set([]any{
-			map[string]any{"hosts": []any{"a.dev"}},
-			map[string]any{"hosts": []any{"b.dev"}},
-		}))
-	}))
+	stamped, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return errors.Join(
+			d.Node().Field("spec").Field("args").Set([]any{"serve", "--port", "8080"}),
+			d.Node().Field("spec").Field("rules").Set([]any{
+				map[string]any{"hosts": []any{"a.dev"}},
+				map[string]any{"hosts": []any{"b.dev"}},
+			}),
+		)
+	})
+	dietesting.NoError(t, err)
+	d := die.Tare(stamped)
 
 	args := d.Node().Field("spec").Field("args")
 	if got := args.Index(1).Get(); got != "--port" {
@@ -278,16 +307,24 @@ func TestUnstructuredDieIndex(t *testing.T) {
 		t.Errorf("host %v", got)
 	}
 
-	d = d.DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("spec").Field("args").Index(2).Set("9090"))
-		dietesting.NoError(t, d.Node().Field("spec").Field("rules").Index(0).Field("hosts").Index(0).Set("c.dev"))
-		dietesting.NoError(t, d.Node().Field("spec").Field("rules").Index(1).Field("paths").Set([]any{"/"}))
-		dietesting.NoError(t, d.Node().Field("spec").Field("args").Index(0).Clear())
+	stamped2, err := d.DieStamp(func(d *dieunstructured.ObjectMut) error {
+		if err := errors.Join(
+			d.Node().Field("spec").Field("args").Index(2).Set("9090"),
+			d.Node().Field("spec").Field("rules").Index(0).Field("hosts").Index(0).Set("c.dev"),
+			d.Node().Field("spec").Field("rules").Index(1).Field("paths").Set([]any{"/"}),
+			d.Node().Field("spec").Field("args").Index(0).Clear()); err != nil {
+			return err
+		}
 		// past the end of the list, as reflect's Index does
 		assertPanicsWith(t, "out of range", func() { _ = d.Node().Field("spec").Field("args").Index(5).Set("x") })
+		return nil
 	})
+	dietesting.
 
-	// a write through an index sets the whole list
+		// a write through an index sets the whole list
+		NoError(t, err)
+	d = stamped2
+
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {
 		"args": ["--port", "9090"],
@@ -295,31 +332,42 @@ func TestUnstructuredDieIndex(t *testing.T) {
 	}}`)
 
 	// an index sees what was written by key, and the reverse
-	keyed := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, server())) }).DieStamp(func(d *dieunstructured.ObjectMut) {
+	stamped3, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, server()) })
+	dietesting.NoError(t, err)
+	keyed, err := stamped3.DieStamp(func(d *dieunstructured.ObjectMut) error {
 		containers := d.Node().Field("spec").Field("containers")
-		dietesting.NoError(t, containers.Item("name", "proxy").Field("image").Set("proxy:2"))
+		if err := containers.Item("name", "proxy").Field("image").Set("proxy:2"); err != nil {
+			return err
+		}
 		if got := containers.Index(1).Field("image").Get(); got != "proxy:2" {
 			t.Errorf("image %v", got)
 		}
-		dietesting.NoError(t, containers.Index(0).Field("image").Set("app:2"))
+		if err := containers.Index(0).Field("image").Set("app:2"); err != nil {
+			return err
+		}
 		if got := containers.Item("name", "app").Field("image").Get(); got != "app:2" {
 			t.Errorf("image %v", got)
 		}
+		return nil
 	})
+	dietesting.NoError(t, err)
 	if got := keyed.Node().Field("spec").Field("containers").Index(1).Field("image").Get(); got != "proxy:2" {
 		t.Errorf("image %v", got)
 	}
 }
 
 func TestUnstructuredNodeType(t *testing.T) {
-	d := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
+	d, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
 		spec := d.Node().Field("spec")
-		dietesting.NoError(t, spec.Field("args").Set([]string{"serve"}))
-		dietesting.NoError(t, spec.Field("replicas").Set(3))
-		dietesting.NoError(t, spec.Field("ratio").Set(0.5))
-		dietesting.NoError(t, spec.Field("paused").Set(false))
-		dietesting.NoError(t, spec.Field("cleared").Clear())
+		return errors.Join(
+			spec.Field("args").Set([]string{"serve"}),
+			spec.Field("replicas").Set(3),
+			spec.Field("ratio").Set(0.5),
+			spec.Field("paused").Set(false),
+			spec.Field("cleared").Clear(),
+		)
 	})
+	dietesting.NoError(t, err)
 	spec := d.Node().Field("spec")
 	for node, want := range map[*dieunstructured.Node]dieunstructured.Type{
 		spec:                        dieunstructured.TypeObject,
@@ -340,9 +388,11 @@ func TestUnstructuredNodeType(t *testing.T) {
 
 func TestUnstructuredListDie(t *testing.T) {
 	workload := func(name string) *dieunstructured.ObjectMut {
-		return dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
-			dietesting.NoError(t, d.Node().Field("metadata").Field("name").Set(name))
-		}).DieMutable()
+		stamped, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
+			return d.Node().Field("metadata").Field("name").Set(name)
+		})
+		dietesting.NoError(t, err)
+		return stamped.DieMutable()
 	}
 	list := dieunstructured.NewList("acme.dev/v1", "WorkloadList", workload("a"), workload("b"))
 
@@ -394,14 +444,19 @@ func TestUnstructuredListDie(t *testing.T) {
 }
 
 func TestUnstructuredDieToList(t *testing.T) {
-	if _, ok := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, server())) }).ToList(); ok {
+	stamped, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, server()) })
+	dietesting.NoError(t, err)
+	if _, ok := stamped.ToList(); ok {
 		t.Error("an object is not a list")
 	}
 
-	d := dieunstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(d *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, d.Node().Field("metadata").Field("resourceVersion").Set("7"))
-		dietesting.NoError(t, d.Node().Field("items").Set([]any{map[string]any{"metadata": map[string]any{"name": "a"}}}))
+	d, err := dieunstructured.BlankFor("acme.dev/v1", "WorkloadList").DieStamp(func(d *dieunstructured.ObjectMut) error {
+		return errors.Join(
+			d.Node().Field("metadata").Field("resourceVersion").Set("7"),
+			d.Node().Field("items").Set([]any{map[string]any{"metadata": map[string]any{"name": "a"}}}),
+		)
 	})
+	dietesting.NoError(t, err)
 	list, ok := d.ToList()
 	if !ok {
 		t.Fatal("expected a list")

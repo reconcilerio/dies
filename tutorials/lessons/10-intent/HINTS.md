@@ -28,7 +28,7 @@ Rebasing moves intent onto another value. It writes to a die, so it needs a stam
 
 ## Task 4
 
-`return update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`.
+`return update.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`.
 
 ## Task 5
 

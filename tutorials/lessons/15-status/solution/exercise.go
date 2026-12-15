@@ -61,7 +61,7 @@ func MarkAvailable(ctx context.Context, deployments client.TypedClient[*dieappsv
 // applyStatus applies the status a function writes to a blank of a
 // Deployment's identity.
 func applyStatus(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name string, fn func(m *dieappsv1.DeploymentDieMut) error) (*dieappsv1.DeploymentDie, error) {
-	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			m.Metadata().Namespace().Set(namespace),
 			m.Metadata().Name().Set(name),

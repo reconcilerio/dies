@@ -35,7 +35,7 @@ clear .metadata.labels["canary"]
 Feeding a die (lesson 9) replaces its value and discards its intent: what's fed is the new starting point, as the server sent it. So feed first, then write:
 
 ```go
-update, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+update, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return errors.Join(
 		m.DieFeed(fromServer),      // the value
 		m.Spec().Replicas().Set(3), // the intent
@@ -58,7 +58,7 @@ Decoding JSON into a mutable die, as a client does with a response, is a feed to
 A write can fail because the object changed on the server meanwhile: a conflict. Then you read it again and retry the same change. `die.Rebase(m, latest)` replaces a mutable root die's value with `latest`, and keeps its intent on top:
 
 ```go
-retry, err := update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+retry, err := update.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return die.Rebase(m, latest)
 })
 ```

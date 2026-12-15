@@ -1,6 +1,6 @@
 ## Task 1
 
-Feeds are functions of the `die` package, which take a mutable die. Stamp the blank to get one: `dieappsv1.DeploymentBlank.DieStampE(…)`.
+Feeds are functions of the `die` package, which take a mutable die. Stamp the blank to get one: `dieappsv1.DeploymentBlank.DieStamp(…)`.
 
 ## Task 1
 
@@ -36,4 +36,4 @@ A die keeps fields it doesn't know, so a die fed the JSON and released again kee
 
 ## Task 5
 
-`d, err := dieappsv1.DeploymentBlank.DieStampE(…)` with `return errors.Join(die.FeedJSON(m, data), m.Spec().Replicas().Set(replicas))`. Check `err`, then `return ToJSON(d)`, of task 4.
+`d, err := dieappsv1.DeploymentBlank.DieStamp(…)` with `return errors.Join(die.FeedJSON(m, data), m.Spec().Replicas().Set(replicas))`. Check `err`, then `return ToJSON(d)`, of task 4.

@@ -53,12 +53,18 @@ func TestConditionStatus(t *testing.T) {
 		{name: "another value", status: "Maybe", set: true, isUnk: true},
 	}
 	for _, tt := range tests {
-		c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
-			dietesting.NoError(t, d.Type().Set("Ready"))
-			if tt.set {
-				dietesting.NoError(t, d.Status().Set(tt.status))
+		c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
+			if err := d.Type().Set("Ready"); err != nil {
+				return err
 			}
+			if tt.set {
+				if err := d.Status().Set(tt.status); err != nil {
+					return err
+				}
+			}
+			return nil
 		})
+		dietesting.NoError(t, err)
 		for kind, d := range both(c) {
 			t.Run(tt.name+", "+kind, func(t *testing.T) {
 				if got := d.IsTrue(); got != tt.isTrue {
@@ -90,14 +96,22 @@ func TestConditionIsStale(t *testing.T) {
 		{name: "a newer generation", observed: 3, set: true, stale: true},
 	}
 	for _, tt := range tests {
-		policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
-			dietesting.NoError(t, d.Metadata().Generation().Set(2))
-			c := d.Status().Conditions().At("Ready")
-			dietesting.NoError(t, c.Status().Set(diemetav1.ConditionTrue))
-			if tt.set {
-				dietesting.NoError(t, c.ObservedGeneration().Set(tt.observed))
+		policy, err := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) error {
+			if err := d.Metadata().Generation().Set(2); err != nil {
+				return err
 			}
+			c := d.Status().Conditions().At("Ready")
+			if err := c.Status().Set(diemetav1.ConditionTrue); err != nil {
+				return err
+			}
+			if tt.set {
+				if err := c.ObservedGeneration().Set(tt.observed); err != nil {
+					return err
+				}
+			}
+			return nil
 		})
+		dietesting.NoError(t, err)
 		dies := map[string]conditionHelpers{
 			"immutable": policy.Status().Conditions().At("Ready"),
 			"mutable":   policy.DieMutable().Status().Conditions().At("Ready"),
@@ -115,9 +129,10 @@ func TestConditionIsStale(t *testing.T) {
 // An object the API server hasn't seen has no generation, so nothing its
 // conditions observe is stale.
 func TestConditionOfAnUnseenObjectIsFresh(t *testing.T) {
-	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
-		dietesting.NoError(t, d.Status().Conditions().At("Ready").ObservedGeneration().Set(3))
+	policy, err := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) error {
+		return d.Status().Conditions().At("Ready").ObservedGeneration().Set(3)
 	})
+	dietesting.NoError(t, err)
 	dies := map[string]conditionHelpers{
 		"immutable": policy.Status().Conditions().At("Ready"),
 		"mutable":   policy.DieMutable().Status().Conditions().At("Ready"),
@@ -131,9 +146,10 @@ func TestConditionOfAnUnseenObjectIsFresh(t *testing.T) {
 
 // A condition not within an object has no generation to compare with.
 func TestConditionNotOfAnObjectIsFresh(t *testing.T) {
-	c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
-		dietesting.NoError(t, d.ObservedGeneration().Set(3))
+	c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
+		return d.ObservedGeneration().Set(3)
 	})
+	dietesting.NoError(t, err)
 	for kind, d := range both(c) {
 		if d.IsStale() {
 			t.Errorf("%s: stale, want fresh", kind)
@@ -214,9 +230,10 @@ func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
-				dietesting.NoError(t, d.Type().Set("Ready"))
+			c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
+				return d.Type().Set("Ready")
 			})
+			dietesting.NoError(t, err)
 			out, err := tt.mark(c)
 			dietesting.NoError(t, err)
 			check(t, out, tt.status)

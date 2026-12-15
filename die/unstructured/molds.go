@@ -66,8 +66,8 @@ import (
 //     port's protocol, doesn't match the element with the default set.
 //   - Subresources aren't known: die.Subresource and die.MainResource have no
 //     effect.
-//   - A client zeroes the object it decodes into, mold included. DieStamp and
-//     DieStampE keep it; a die passed to a client directly loses it, as do the
+//   - A client zeroes the object it decodes into, mold included. DieStamp keeps
+//     it; a die passed to a client directly loses it, as do the
 //     items of a list a client lists into. For gives them their mold.
 type Molds struct {
 	specs Specs

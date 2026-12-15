@@ -22,6 +22,7 @@ package copying_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"testing"
 
@@ -37,8 +38,8 @@ import (
 func TestCopying(t *testing.T) {
 	// current is as the server has it, and desired as a controller would have
 	// it: built from a blank
-	current := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t,
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
 			m.Metadata().Name().Set("web"),
 			m.Metadata().ResourceVersion().Set("10"),
 			m.Metadata().Labels().Set("app", "web"),
@@ -46,15 +47,18 @@ func TestCopying(t *testing.T) {
 			m.Spec().Replicas().Set(1),
 			m.Spec().MinReadySeconds().Set(5),
 		)
-	}))
-	desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t,
+	})
+	dietesting.NoError(t, err)
+	current := die.Tare(stamped)
+	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
 			m.Metadata().Name().Set("web"),
 			m.Metadata().Labels().Set("app", "web"),
 			m.Metadata().Labels().Set("env", "prod"),
 			m.Spec().Replicas().Set(3),
 		)
 	})
+	dietesting.NoError(t, err)
 
 	t.Run("task 1: replacing a map", func(t *testing.T) {
 		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return copying.SyncLabels(current, desired) })
@@ -69,7 +73,7 @@ func TestCopying(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return copying.SyncLabels(check.Failing(current), desired) })
 		check.Propagated(t, "When its write fails, SyncLabels should return the error.", err,
-			"Replace is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"Replace is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 2: replacing a die", func(t *testing.T) {
@@ -85,7 +89,7 @@ func TestCopying(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return copying.SyncSpec(check.Failing(current), desired) })
 		check.Propagated(t, "When its write fails, SyncSpec should return the error.", err,
-			"die.Replace is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"die.Replace is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 3: a patch of the difference", func(t *testing.T) {
@@ -121,7 +125,7 @@ func TestCopying(t *testing.T) {
 			return copying.WithFinalizer(check.Failing(current), "example.com/cleanup")
 		})
 		check.Propagated(t, "When its write fails, WithFinalizer should return the error.", err,
-			"die.StampValue is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"die.StampValue is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: a controller's update", func(t *testing.T) {
@@ -134,9 +138,11 @@ func TestCopying(t *testing.T) {
 		check.DeepEqual(t, "The patch should send what differs, and the finalizer.", got, want,
 			"SyncLabels, of task 1, then SyncSpec, of task 2, of what it returns, then WithFinalizer, of task 4: each carries on from the one before.")
 
-		settled := die.Tare(desired.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.Metadata().Finalizers().SetValue("example.com/cleanup"))
-		}))
+		stamped2, err := desired.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+			return m.Metadata().Finalizers().SetValue("example.com/cleanup")
+		})
+		dietesting.NoError(t, err)
+		settled := die.Tare(stamped2)
 		b, err = check.Call2(t, func() ([]byte, error) { return copying.Update(settled, desired, "example.com/cleanup") })
 		check.NoError(t, "Update of a Deployment as it should be should succeed.", err)
 		check.True(t, "Update of a Deployment as it should be should return nil.", b == nil,

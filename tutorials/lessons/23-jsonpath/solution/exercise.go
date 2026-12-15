@@ -74,7 +74,7 @@ func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, er
 	// each.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")
 		if err != nil {
 			return err
@@ -106,7 +106,7 @@ func Mirror(d *dieappsv1.DeploymentDie, mirrors map[string]string) (*dieappsv1.D
 	if !ok {
 		return d, nil
 	}
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")
 		if err != nil {
 			return err

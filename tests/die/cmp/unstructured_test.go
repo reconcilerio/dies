@@ -17,6 +17,7 @@ limitations under the License.
 package cmp_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -32,12 +33,16 @@ import (
 
 type umut = unstructured.ObjectMut
 
-func widget(fn func(d *umut)) *unstructured.Object {
-	return unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(fn)
+func widget(t testing.TB, fn func(d *umut) error) *unstructured.Object {
+	d, err := unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(fn)
+	dietesting.NoError(t, err)
+	return d
 }
 
 func fedWidget(t testing.TB, data string) *unstructured.Object {
-	return unstructured.Blank.DieStamp(func(d *umut) { dietesting.NoError(t, die.FeedJSON(d, []byte(data))) })
+	stamped, err := unstructured.Blank.DieStamp(func(d *umut) error { return die.FeedJSON(d, []byte(data)) })
+	dietesting.NoError(t, err)
+	return stamped
 }
 
 func containers(d *umut) *unstructured.NodeMut {
@@ -48,9 +53,11 @@ func containers(d *umut) *unstructured.NodeMut {
 // do, though their values have no Go types to normalize them.
 func TestUnstructuredDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 	size := func(v any) *unstructured.Object {
-		return widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").Field("size").Set(v)) })
+		return widget(t, func(d *umut) error { return d.Node().Field("spec").Field("size").Set(v) })
 	}
 	fed := `{"apiVersion": "example.dev/v1", "kind": "Widget", "spec": {"size": 1, "ratio": 0.5, "big": 9007199254740993}}`
+	stamped, err := fedWidget(t, fed).DieStamp(func(d *umut) error { return d.Node().Field("spec").Field("size").Set(int64(1)) })
+	dietesting.NoError(t, err)
 	pairs := []struct {
 		name  string
 		x, y  *unstructured.Object
@@ -63,15 +70,15 @@ func TestUnstructuredDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 		{"int and int64", size(1), size(int64(1)), true},
 		{"an integer and a float", size(int64(1)), size(1.5), false},
 		{"a number and a string", size(int64(1)), size("1"), false},
-		{"null and absent", size(nil), widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").EmptyObject()) }), false},
-		{"empty object and empty list", widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").Field("x").EmptyObject()) }), widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").Field("x").EmptyList()) }), false},
+		{"null and absent", size(nil), widget(t, func(d *umut) error { return d.Node().Field("spec").EmptyObject() }), false},
+		{"empty object and empty list", widget(t, func(d *umut) error { return d.Node().Field("spec").Field("x").EmptyObject() }), widget(t, func(d *umut) error { return d.Node().Field("spec").Field("x").EmptyList() }), false},
 		{"fed alike", fedWidget(t, fed), fedWidget(t, fed), true},
 		{"large integers fed", fedWidget(t, `{"spec": {"big": 9007199254740993}}`), fedWidget(t, `{"spec": {"big": 9007199254740992}}`), false},
-		{"fed, then the same value written", fedWidget(t, fed), fedWidget(t, fed).DieStamp(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").Field("size").Set(int64(1))) }), false},
-		{"list items in a different order", widget(func(d *umut) {
-			dietesting.NoError(t, containers(d).Set([]any{map[string]any{"name": "a"}, map[string]any{"name": "b"}}))
-		}), widget(func(d *umut) {
-			dietesting.NoError(t, containers(d).Set([]any{map[string]any{"name": "b"}, map[string]any{"name": "a"}}))
+		{"fed, then the same value written", fedWidget(t, fed), stamped, false},
+		{"list items in a different order", widget(t, func(d *umut) error {
+			return containers(d).Set([]any{map[string]any{"name": "a"}, map[string]any{"name": "b"}})
+		}), widget(t, func(d *umut) error {
+			return containers(d).Set([]any{map[string]any{"name": "b"}, map[string]any{"name": "a"}})
 		}), false},
 		{"nil and a blank", nil, unstructured.Blank, false},
 	}
@@ -85,7 +92,7 @@ func TestUnstructuredDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 
 	// as for mutable dies
 	m := func(v int64) *umut {
-		return widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").Field("size").Set(v)) }).DieMutable()
+		return widget(t, func(d *umut) error { return d.Node().Field("spec").Field("size").Set(v) }).DieMutable()
 	}
 	check(t, "mutable, same", m(1), m(1), true, m(1).Equal(m(1)))
 	check(t, "mutable, different", m(1), m(2), false, m(1).Equal(m(2)))
@@ -93,8 +100,8 @@ func TestUnstructuredDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 
 // A diff names the fields and intent that differ, as for typed dies.
 func TestUnstructuredDiffIsReadable(t *testing.T) {
-	x := widget(func(d *umut) { dietesting.NoError(t, containers(d).Item("name", "app").Field("image").Set("app:1")) })
-	y := widget(func(d *umut) { dietesting.NoError(t, containers(d).Item("name", "app").Field("image").Set("app:2")) })
+	x := widget(t, func(d *umut) error { return containers(d).Item("name", "app").Field("image").Set("app:1") })
+	y := widget(t, func(d *umut) error { return containers(d).Item("name", "app").Field("image").Set("app:2") })
 	diff := diecmp.Diff(x, y)
 	for _, want := range []string{`"app:1"`, `"app:2"`, `set .spec.containers[name=app].image = "app:1"`} {
 		if !strings.Contains(diff, want) {
@@ -107,7 +114,7 @@ func TestUnstructuredDiffIsReadable(t *testing.T) {
 // Released, an unstructured die is its map, compared as go-cmp compares maps.
 func TestUnstructuredDiffRelease(t *testing.T) {
 	size := func(v any) *unstructured.Object {
-		return widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("spec").Field("size").Set(v)) })
+		return widget(t, func(d *umut) error { return d.Node().Field("spec").Field("size").Set(v) })
 	}
 	if diff := diecmp.DiffRelease(size(int64(1)), size(int64(1))); diff != "" {
 		t.Errorf("unexpected diff:\n%s", diff)
@@ -126,10 +133,11 @@ func TestUnstructuredDiffRelease(t *testing.T) {
 func TestUnstructuredIgnoreFields(t *testing.T) {
 	blank := unstructured.Blank.Node().Field("spec").Field("containers")
 	with := func(fns ...func(d *umut)) *unstructured.Object {
-		return widget(func(d *umut) {
+		return widget(t, func(d *umut) error {
 			for _, fn := range fns {
 				fn(d)
 			}
+			return nil
 		})
 	}
 	image := func(name, image string) func(d *umut) {
@@ -167,10 +175,15 @@ func TestUnstructuredIgnoreFields(t *testing.T) {
 // the unstructured die's intent at its own paths.
 func TestUnstructuredJigAsDiff(t *testing.T) {
 	deployment := func(image string) *unstructured.Object {
-		return unstructured.BlankFor("apps/v1", "Deployment").DieStamp(func(d *umut) {
-			dietesting.NoError(t, d.Node().Field("metadata").Field("name").Set("web"))
-			dietesting.NoError(t, d.Node().Field("spec").Field("template").Field("spec").Field("containers").Item("name", "app").Field("image").Set(image))
+		stamped, err := unstructured.BlankFor("apps/v1", "Deployment").DieStamp(func(d *umut) error {
+			return errors.Join(
+				d.Node().Field("metadata").Field("name").Set("web"),
+				d.Node().Field("spec").Field("template").Field("spec").Field("containers").Item("name", "app").Field("image").Set(image),
+			)
 		})
+		dietesting.NoError(t, err)
+		return stamped
+
 	}
 	x := unstructured.JigAs[*dieappsv1.DeploymentDie](deployment("app:1"))
 	y := unstructured.JigAs[*dieappsv1.DeploymentDie](deployment("app:2"))
@@ -184,17 +197,20 @@ func TestUnstructuredJigAsDiff(t *testing.T) {
 	assertNoDiffs(t, "jigs, ignored", x, y, ignore)
 
 	// and as the typed die written alike
-	typed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	typed, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Name().Set("web"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
 	})
+	dietesting.NoError(t, err)
 	check(t, "a jig and a typed die", x, typed, true, x.Equal(typed))
 }
 
 // Unstructured list dies compare by their items' content.
 func TestUnstructuredListDiff(t *testing.T) {
 	item := func(name string) *umut {
-		return widget(func(d *umut) { dietesting.NoError(t, d.Node().Field("metadata").Field("name").Set(name)) }).DieMutable()
+		return widget(t, func(d *umut) error { return d.Node().Field("metadata").Field("name").Set(name) }).DieMutable()
 	}
 	list := func(names ...string) *unstructured.ObjectList {
 		var items []*umut

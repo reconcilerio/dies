@@ -30,7 +30,7 @@ func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
 	// TODO(1): feed the YAML to a mutable copy of the blank.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return die.FeedYAML(m, data)
 	})
 	/*tutor:end*/
@@ -75,7 +75,7 @@ func Rescale(data []byte, replicas int32) ([]byte, error) {
 	// release its JSON with your function above.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			die.FeedJSON(m, data),
 			m.Spec().Replicas().Set(replicas),

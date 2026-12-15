@@ -36,12 +36,20 @@ type port struct {
 // widget returns a widget of a name and its ports, in order, so that each
 // port's index is known.
 func widget(t *testing.T, name string, ports ...port) *widgetv1.WidgetDie {
-	return widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set(name))
-		for _, p := range ports {
-			dietesting.NoError(t, d.Spec().Ports().At(p.name).Port().Set(p.number))
+	stamped, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		if err := d.Metadata().Name().Set(name); err != nil {
+			return err
 		}
+		for _, p := range ports {
+			if err := d.Spec().Ports().At(p.name).Port().Set(p.number); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
+	dietesting.NoError(t, err)
+	return stamped
+
 }
 
 func messages(t *testing.T, errs []error) []string {
@@ -97,12 +105,14 @@ func TestCELRules(t *testing.T) {
 // A transition rule compares the value with the old one, in an update.
 func TestCELTransitionRules(t *testing.T) {
 	ctx := context.Background()
-	old := widget(t, "web").DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Match().Note().Set("first"))
+	old, err := widget(t, "web").DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return d.Spec().Match().Note().Set("first")
 	})
-	changed := old.DieStamp(func(d *widgetv1.WidgetDieMut) {
-		dietesting.NoError(t, d.Spec().Match().Note().Set("second"))
+	dietesting.NoError(t, err)
+	changed, err := old.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+		return d.Spec().Match().Note().Set("second")
 	})
+	dietesting.NoError(t, err)
 	errs, err := cel.ValidateUpdate(ctx, changed, old)
 	dietesting.NoError(t, err)
 	if len(errs) != 1 || !strings.Contains(errs[0].Error(), "the note may not change") {

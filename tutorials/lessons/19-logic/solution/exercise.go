@@ -82,7 +82,7 @@ func Serve(ctx context.Context, c client.Client, key client.ObjectKey, item stri
 	if err != nil {
 		return nil, err
 	}
-	update, err := order.DieStampE(func(m *OrderDieMut) error {
+	update, err := order.DieStamp(func(m *OrderDieMut) error {
 		return m.Spec().Items().At(item).Quantity().Set(quantity)
 	})
 	if err != nil {

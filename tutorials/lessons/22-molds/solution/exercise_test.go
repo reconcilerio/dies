@@ -54,9 +54,10 @@ func widget(t *testing.T) *dieunstructured.Object {
 // weight sends.
 func hostsApplied(t *testing.T, d *dieunstructured.Object) []any {
 	t.Helper()
-	update := d.DieStamp(func(m *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, m.Node().Field("spec").Field("hosts").Item("name", "a").Field("weight").Set(int64(5)))
+	update, err := d.DieStamp(func(m *dieunstructured.ObjectMut) error {
+		return m.Node().Field("spec").Field("hosts").Item("name", "a").Field("weight").Set(int64(5))
 	})
+	dietesting.NoError(t, err)
 	var patch struct {
 		Spec struct {
 			Hosts []any `json:"hosts"`
@@ -96,9 +97,11 @@ func TestMolds(t *testing.T) {
 		check.NoError(t, "Blank should succeed.", err)
 		check.Todo(t, 2, blank != nil)
 		check.Equal(t, "The blank should be a Widget.", blank.Node().Field("kind").Get(), any("Widget"))
-		hosts := hostsApplied(t, blank.DieStamp(func(m *dieunstructured.ObjectMut) {
-			dietesting.NoError(t, m.Node().Field("spec").Field("hosts").Item("name", "b").Field("weight").Set(int64(2)))
-		}))
+		stamped, err := blank.DieStamp(func(m *dieunstructured.ObjectMut) error {
+			return m.Node().Field("spec").Field("hosts").Item("name", "b").Field("weight").Set(int64(2))
+		})
+		dietesting.NoError(t, err)
+		hosts := hostsApplied(t, stamped)
 		check.Equal(t, "An apply of a change to one host should send every host, as the mold says hosts are atomic.", len(hosts), 2,
 			"molds.Blank(WidgetKind) is a blank in its mold.")
 

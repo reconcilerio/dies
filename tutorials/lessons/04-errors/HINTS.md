@@ -1,6 +1,6 @@
 ## Task 1
 
-`DieStampE` takes a function that returns an error, and each of the three writes returns one. Run all three, and return any of their errors.
+`DieStamp` takes a function that returns an error, and each of the three writes returns one. Run all three, and return any of their errors.
 
 ## Task 1
 
@@ -12,7 +12,7 @@ Feeding a die a Deployment is a write, and returns an error like any other: `m.D
 
 ## Task 2
 
-Stamp the blank and feed it: `return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return m.DieFeed(deployment) })`.
+Stamp the blank and feed it: `return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.DieFeed(deployment) })`.
 
 ## Task 3
 

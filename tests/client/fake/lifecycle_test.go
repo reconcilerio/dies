@@ -18,6 +18,7 @@ package fake_test
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -45,10 +46,14 @@ var epoch = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 func TestGenerateName(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t)))
-	got, err := pods.Create(ctx, diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().GenerateName().Set("web-"))
-	}))
+	stamped, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().GenerateName().Set("web-"),
+		)
+	})
+	dietesting.NoError(t, err)
+	got, err := pods.Create(ctx, stamped)
 	dietesting.NoError(t, err)
 	if name := got.GetName(); name != "web-001" {
 		t.Errorf("name %q", name)
@@ -57,17 +62,23 @@ func TestGenerateName(t *testing.T) {
 		t.Errorf("get by the generated name: %v", err)
 	}
 	// the counter is the client's, of every kind
-	cm, err := client.For[*diecorev1.ConfigMapDie](pods.Untyped()).Create(ctx, diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().GenerateName().Set("config-"))
-	}))
+	stamped2, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().GenerateName().Set("config-"),
+		)
+	})
+	dietesting.NoError(t, err)
+	cm, err := client.For[*diecorev1.ConfigMapDie](pods.Untyped()).Create(ctx, stamped2)
 	dietesting.NoError(t, err)
 	if name := cm.GetName(); name != "config-002" {
 		t.Errorf("name %q", name)
 	}
-	if _, err := pods.Create(ctx, diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-	})); !apierrors.IsInvalid(err) {
+	stamped3, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Namespace().Set("default")
+	})
+	dietesting.NoError(t, err)
+	if _, err := pods.Create(ctx, stamped3); !apierrors.IsInvalid(err) {
 		t.Errorf("without a name: %v", err)
 	}
 }
@@ -78,32 +89,40 @@ func TestGenerateName(t *testing.T) {
 func TestServerMetadata(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t), fake.WithClock(clocktesting.NewFakePassiveClock(epoch))))
-	created, err := pods.Create(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().UID().Set("mine"))
+	created, err := pods.Create(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().UID().Set("mine")
 	}))
 	dietesting.NoError(t, err)
 	uid := created.GetUID()
 	if uid != "00000000-0000-0000-0000-000000000001" || !created.GetCreationTimestamp().Time.Equal(epoch) || created.GetGeneration() != 1 {
 		t.Fatalf("uid %q, creationTimestamp %v, generation %d", uid, created.GetCreationTimestamp(), created.GetGeneration())
 	}
-	labeled, err := pods.Update(ctx, created.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Labels().Set("app", "web"))
-		dietesting.NoError(t, m.Metadata().UID().Set("theirs"))
-	}))
+	stamped, err := created.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Metadata().Labels().Set("app", "web"),
+			m.Metadata().UID().Set("theirs"),
+		)
+	})
+	dietesting.NoError(t, err)
+	labeled, err := pods.Update(ctx, stamped)
 	dietesting.NoError(t, err)
 	if labeled.GetGeneration() != 1 || labeled.GetUID() != uid {
 		t.Errorf("after a metadata write: generation %d, uid %q", labeled.GetGeneration(), labeled.GetUID())
 	}
-	status, err := pods.SubResource("status").Update(ctx, labeled.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Status().Phase().Set(corev1.PodRunning))
-	}))
+	stamped2, err := labeled.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Status().Phase().Set(corev1.PodRunning)
+	})
+	dietesting.NoError(t, err)
+	status, err := pods.SubResource("status").Update(ctx, stamped2)
 	dietesting.NoError(t, err)
 	if status.GetGeneration() != 1 {
 		t.Errorf("after a status write: generation %d", status.GetGeneration())
 	}
-	spec, err := pods.Update(ctx, status.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Spec().NodeName().Set("node-1"))
-	}))
+	stamped3, err := status.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Spec().NodeName().Set("node-1")
+	})
+	dietesting.NoError(t, err)
+	spec, err := pods.Update(ctx, stamped3)
 	dietesting.NoError(t, err)
 	if spec.GetGeneration() != 2 {
 		t.Errorf("after a spec write: generation %d", spec.GetGeneration())
@@ -123,8 +142,8 @@ func TestServerMetadata(t *testing.T) {
 func TestFinalizers(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t), fake.WithClock(clocktesting.NewFakePassiveClock(epoch))))
-	created, err := pods.Create(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Finalizers().SetValue("example.dev/a", "example.dev/b"))
+	created, err := pods.Create(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Finalizers().SetValue("example.dev/a", "example.dev/b")
 	}))
 	dietesting.NoError(t, err)
 	dietesting.NoError(t, pods.Delete(ctx, client.KeyOf(created)))
@@ -136,22 +155,28 @@ func TestFinalizers(t *testing.T) {
 	// deleting again doesn't change it
 	dietesting.NoError(t, pods.Delete(ctx, client.KeyOf(held)))
 
-	if _, err := pods.Update(ctx, held.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Finalizers().AppendValue("example.dev/c"))
-	})); !apierrors.IsInvalid(err) {
+	stamped, err := held.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Finalizers().AppendValue("example.dev/c")
+	})
+	dietesting.NoError(t, err)
+	if _, err := pods.Update(ctx, stamped); !apierrors.IsInvalid(err) {
 		t.Errorf("adding a finalizer while deleting: %v", err)
 	}
-	one, err := pods.Update(ctx, held.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Finalizers().SetValue("example.dev/b"))
-	}))
+	stamped2, err := held.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Finalizers().SetValue("example.dev/b")
+	})
+	dietesting.NoError(t, err)
+	one, err := pods.Update(ctx, stamped2)
 	dietesting.NoError(t, err)
 	if one.GetDeletionTimestamp() == nil {
 		t.Error("the deletion timestamp went")
 	}
 	// removing the last returns the object, and removes it
-	last, err := pods.Update(ctx, one.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Finalizers().Clear())
-	}))
+	stamped3, err := one.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Finalizers().Clear()
+	})
+	dietesting.NoError(t, err)
+	last, err := pods.Update(ctx, stamped3)
 	dietesting.NoError(t, err)
 	if last.GetDeletionTimestamp() == nil || len(last.GetFinalizers()) != 0 {
 		t.Errorf("the last write: %v, %v", last.GetDeletionTimestamp(), last.GetFinalizers())
@@ -177,9 +202,11 @@ func TestDeletePreconditions(t *testing.T) {
 		t.Errorf("of a stale resource version: %v", err)
 	}
 	// an object read and since changed is stale
-	changed, err := pods.Update(ctx, got.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Labels().Set("app", "web"))
-	}))
+	stamped, err := got.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Labels().Set("app", "web")
+	})
+	dietesting.NoError(t, err)
+	changed, err := pods.Update(ctx, stamped)
 	dietesting.NoError(t, err)
 	if err := pods.Delete(ctx, client.KeyOf(got), client.PreconditionsOf(got)); !apierrors.IsConflict(err) {
 		t.Errorf("of an object changed since it was read: %v", err)
@@ -191,14 +218,14 @@ func TestDeletePreconditions(t *testing.T) {
 // would.
 func TestDeleteAllOf(t *testing.T) {
 	ctx := context.Background()
-	labeled := func(name, app string, fns ...func(*diecorev1.PodDieMut)) *diecorev1.PodDie {
-		return pod(t, name, append(fns, func(m *diecorev1.PodDieMut) { dietesting.NoError(t, m.Metadata().Labels().Set("app", app)) })...)
+	labeled := func(name, app string, fns ...func(*diecorev1.PodDieMut) error) *diecorev1.PodDie {
+		return pod(t, name, append(fns, func(m *diecorev1.PodDieMut) error { return m.Metadata().Labels().Set("app", app) })...)
 	}
-	elsewhere := labeled("elsewhere", "web", func(m *diecorev1.PodDieMut) { dietesting.NoError(t, m.Metadata().Namespace().Set("other")) })
+	elsewhere := labeled("elsewhere", "web", func(m *diecorev1.PodDieMut) error { return m.Metadata().Namespace().Set("other") })
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t), fake.WithObjects(
 		labeled("a", "web"), labeled("b", "web"), labeled("c", "db"), elsewhere,
-		labeled("held", "web", func(m *diecorev1.PodDieMut) {
-			dietesting.NoError(t, m.Metadata().Finalizers().SetValue("example.dev/x"))
+		labeled("held", "web", func(m *diecorev1.PodDieMut) error {
+			return m.Metadata().Finalizers().SetValue("example.dev/x")
 		}),
 	)))
 	dietesting.NoError(t, pods.DeleteAllOf(ctx, client.InNamespace("default"), client.MatchingLabels{"app": "web"}))
@@ -233,17 +260,23 @@ func TestGarbageCollection(t *testing.T) {
 		t.Run(string(tc.policy), func(t *testing.T) {
 			c := fake.New(scheme(t))
 			cms := client.For[*diecorev1.ConfigMapDie](c)
-			owner, err := cms.Create(ctx, diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
-				dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-				dietesting.NoError(t, m.Metadata().Name().Set("owner"))
-			}))
+			stamped, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
+				return errors.Join(
+					m.Metadata().Namespace().Set("default"),
+					m.Metadata().Name().Set("owner"),
+				)
+			})
+			dietesting.NoError(t, err)
+			owner, err := cms.Create(ctx, stamped)
 			dietesting.NoError(t, err)
 			owned := func(name string) *diecorev1.PodDie {
-				return pod(t, name, func(m *diecorev1.PodDieMut) {
+				return pod(t, name, func(m *diecorev1.PodDieMut) error {
 					ref := m.Metadata().OwnerReferences().At(owner.GetUID())
-					dietesting.NoError(t, ref.APIVersion().Set("v1"))
-					dietesting.NoError(t, ref.Kind().Set("ConfigMap"))
-					dietesting.NoError(t, ref.Name().Set("owner"))
+					return errors.Join(
+						ref.APIVersion().Set("v1"),
+						ref.Kind().Set("ConfigMap"),
+						ref.Name().Set("owner"),
+					)
 				})
 			}
 			pods := client.For[*diecorev1.PodDie](c)
@@ -272,13 +305,25 @@ func TestGarbageCollection(t *testing.T) {
 	}
 }
 
-func widget(t *testing.T, fns ...func(*examplewidgetv1.WidgetDieMut)) *examplewidgetv1.WidgetDie {
+func widget(t *testing.T, fns ...func(*examplewidgetv1.WidgetDieMut) error) *examplewidgetv1.WidgetDie {
 	t.Helper()
-	return examplewidgetv1.WidgetBlank.DieStamp(append([]func(*examplewidgetv1.WidgetDieMut){func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("web"))
-		dietesting.NoError(t, m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}}, fns...)...)
+	d, err := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) error {
+		if err := errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("web"),
+			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		); err != nil {
+			return err
+		}
+		for _, fn := range fns {
+			if err := fn(m); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	dietesting.NoError(t, err)
+	return d
 }
 
 func widgets(t *testing.T, opts ...fake.Option) client.TypedClient[*examplewidgetv1.WidgetDie] {
@@ -292,8 +337,8 @@ func widgets(t *testing.T, opts ...fake.Option) client.TypedClient[*examplewidge
 // methods, unless told not to, and defaulted by them only when told to.
 func TestAdmission(t *testing.T) {
 	ctx := context.Background()
-	http := func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
+	http := func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().At("http").Name().Set("http")
 	}
 
 	// not defaulted by default
@@ -312,36 +357,48 @@ func TestAdmission(t *testing.T) {
 	}
 
 	// a reserved port is refused, by its die; a required field by its marker
-	if _, err := ws.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Metadata().Name().Set("ssh"))
-		dietesting.NoError(t, m.Spec().Ports().At("ssh").Port().Set(22))
+	if _, err := ws.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return errors.Join(
+			m.Metadata().Name().Set("ssh"),
+			m.Spec().Ports().At("ssh").Port().Set(22),
+		)
 	})); !apierrors.IsInvalid(err) || !strings.Contains(err.Error(), "reserved for ssh") {
 		t.Errorf("port 22: %v", err)
 	}
-	if _, err := ws.Create(ctx, examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set("bare"))
-	})); !apierrors.IsInvalid(err) || !strings.Contains(err.Error(), "spec.template") {
+	stamped, err := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("bare"),
+		)
+	})
+	dietesting.NoError(t, err)
+	if _, err := ws.Create(ctx, stamped); !apierrors.IsInvalid(err) || !strings.Contains(err.Error(), "spec.template") {
 		t.Errorf("without a template: %v", err)
 	}
 
 	// an update's rules: a named port's number may not change, nor a port go
-	if _, err := ws.Update(ctx, created.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("http").Port().Set(8080))
-	})); !apierrors.IsInvalid(err) {
+	stamped2, err := created.DieStamp(func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().At("http").Port().Set(8080)
+	})
+	dietesting.NoError(t, err)
+	if _, err := ws.Update(ctx, stamped2); !apierrors.IsInvalid(err) {
 		t.Errorf("changing a port's number: %v", err)
 	}
-	if _, err := ws.Update(ctx, created.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().Clear())
-	})); !apierrors.IsInvalid(err) {
+	stamped3, err := created.DieStamp(func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().Clear()
+	})
+	dietesting.NoError(t, err)
+	if _, err := ws.Update(ctx, stamped3); !apierrors.IsInvalid(err) {
 		t.Errorf("removing a port: %v", err)
 	}
 
 	// without validation, nor defaulting, anything goes
 	lax := widgets(t, fake.WithoutValidation())
-	got, err := lax.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("ssh").Port().Set(22))
-		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
+	got, err := lax.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return errors.Join(
+			m.Spec().Ports().At("ssh").Port().Set(22),
+			m.Spec().Ports().At("http").Name().Set("http"),
+		)
 	}))
 	dietesting.NoError(t, err)
 	if got.Spec().Ports().At("http").Port().Get() != 0 {
@@ -354,8 +411,8 @@ func TestAdmission(t *testing.T) {
 func TestAdmissionByKind(t *testing.T) {
 	ctx := context.Background()
 	gvk := examplewidgetv1.SchemeGroupVersion.WithKind("Widget")
-	ssh := widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("ssh").Port().Set(22))
+	ssh := widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().At("ssh").Port().Set(22)
 	})
 	if _, err := widgets(t, fake.WithoutValidation(gvk)).Create(ctx, ssh); err != nil {
 		t.Errorf("widgets aren't validated: %v", err)
@@ -363,8 +420,8 @@ func TestAdmissionByKind(t *testing.T) {
 	if _, err := widgets(t, fake.WithoutValidation(), fake.WithValidation(gvk)).Create(ctx, ssh); !apierrors.IsInvalid(err) {
 		t.Errorf("only widgets are validated: %v", err)
 	}
-	created, err := widgets(t, fake.WithDefaulting(), fake.WithoutDefaulting(gvk)).Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
+	created, err := widgets(t, fake.WithDefaulting(), fake.WithoutDefaulting(gvk)).Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().At("http").Name().Set("http")
 	}))
 	dietesting.NoError(t, err)
 	if got := created.Spec().Ports().At("http").Port().Get(); got != 0 {
@@ -378,12 +435,12 @@ func TestAdmissionByKind(t *testing.T) {
 func TestSchemaMerges(t *testing.T) {
 	ctx := context.Background()
 	ws := widgets(t)
-	_, err := ws.Apply(ctx, ac(widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("http").Port().Set(8080))
+	_, err := ws.Apply(ctx, ac(widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().At("http").Port().Set(8080)
 	})), client.FieldOwner("a"))
 	dietesting.NoError(t, err)
-	got, err := ws.Apply(ctx, ac(widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("grpc").Port().Set(9090))
+	got, err := ws.Apply(ctx, ac(widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return m.Spec().Ports().At("grpc").Port().Set(9090)
 	})), client.FieldOwner("b"))
 	dietesting.NoError(t, err)
 	if keys := got.Spec().Ports().Keys(); !slices.Equal(keys, []string{"http", "grpc"}) {
@@ -391,9 +448,11 @@ func TestSchemaMerges(t *testing.T) {
 	}
 	// each owns its own port: b's setting a's conflicts, as a deduced schema
 	// would have had any of b's ports conflict
-	if _, err := ws.Apply(ctx, ac(widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("grpc").Port().Set(9090))
-		dietesting.NoError(t, m.Spec().Ports().At("http").Port().Set(8081))
+	if _, err := ws.Apply(ctx, ac(widget(t, func(m *examplewidgetv1.WidgetDieMut) error {
+		return errors.Join(
+			m.Spec().Ports().At("grpc").Port().Set(9090),
+			m.Spec().Ports().At("http").Port().Set(8081),
+		)
 	})), client.FieldOwner("b")); !apierrors.IsConflict(err) {
 		t.Errorf("setting another manager's port: %v", err)
 	}
@@ -403,9 +462,11 @@ func TestSchemaMerges(t *testing.T) {
 func TestStatusOwnsOnlyStatus(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](fake.New(schemes.Default(), fake.WithObjects(pod(t, "web"))))
-	got, err := pods.SubResource("status").Apply(ctx, ac(pod(t, "web", func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Labels().Set("ignored", "true"))
-		dietesting.NoError(t, m.Status().Phase().Set(corev1.PodRunning))
+	got, err := pods.SubResource("status").Apply(ctx, ac(pod(t, "web", func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Metadata().Labels().Set("ignored", "true"),
+			m.Status().Phase().Set(corev1.PodRunning),
+		)
 	})), client.FieldOwner("kubelet"))
 	dietesting.NoError(t, err)
 	if got.Status().Phase().Get() != corev1.PodRunning || got.GetLabels()["ignored"] != "" {

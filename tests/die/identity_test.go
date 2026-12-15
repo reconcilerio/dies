@@ -29,17 +29,14 @@ import (
 // A mutable die's whole-die methods return the die itself, as its field
 // writes change it in place, however it was made.
 func TestMutableIdentity(t *testing.T) {
-	stamp := func(m *diecorev1.PodDieMut) { dietesting.NoError(t, m.Metadata().Name().Set("web")) }
+	stamp := func(m *diecorev1.PodDieMut) error { return m.Metadata().Name().Set("web") }
 	for name, m := range map[string]*diecorev1.PodDieMut{
 		"of an immutable die": diecorev1.PodBlank.DieMutable(),
 		"a zero value":        {},
 		"a copy":              diecorev1.PodBlank.DieMutable().DeepCopy(),
 	} {
-		if got := m.DieStamp(stamp); got != m {
-			t.Errorf("%s: DieStamp returned another die", name)
-		}
-		if got, err := m.DieStampE(func(m *diecorev1.PodDieMut) error { return nil }); err != nil || got != m {
-			t.Errorf("%s: DieStampE returned another die, %v", name, err)
+		if got, err := m.DieStamp(stamp); err != nil || got != m {
+			t.Errorf("%s: DieStamp returned another die, %v", name, err)
 		}
 		if got, err := m.DieStampAtomic(func(m *diecorev1.PodDieMut) error { return nil }); err != nil || got != m {
 			t.Errorf("%s: DieStampAtomic returned another die, %v", name, err)
@@ -51,11 +48,15 @@ func TestMutableIdentity(t *testing.T) {
 	// and a child die of another
 	pod := diecorev1.PodBlank.DieMutable()
 	spec := pod.Spec()
-	if got := spec.DieStamp(func(*diecorev1.PodSpecDieMut) {}); got != spec {
+	stamped, err := spec.DieStamp(func(*diecorev1.PodSpecDieMut) error { return nil })
+	dietesting.NoError(t, err)
+	if got := stamped; got != spec {
 		t.Error("a child's DieStamp returned another die")
 	}
 	u := dieunstructured.BlankFor("v1", "Pod").DieMutable()
-	if got := u.DieStamp(func(*dieunstructured.ObjectMut) {}); got != u {
+	stamped2, err := u.DieStamp(func(*dieunstructured.ObjectMut) error { return nil })
+	dietesting.NoError(t, err)
+	if got := stamped2; got != u {
 		t.Error("an unstructured die's DieStamp returned another die")
 	}
 }
@@ -63,9 +64,10 @@ func TestMutableIdentity(t *testing.T) {
 // Decoding into a die replaces its value, and its intent: the die is what
 // was decoded.
 func TestDecodingResetsIntent(t *testing.T) {
-	m := diecorev1.PodBlank.DieMutable().DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Labels().Set("stamped", "yes"))
+	m, err := diecorev1.PodBlank.DieMutable().DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Labels().Set("stamped", "yes")
 	})
+	dietesting.NoError(t, err)
 	if die.Intent(m) == "" {
 		t.Fatal("no intent")
 	}
@@ -77,9 +79,10 @@ func TestDecodingResetsIntent(t *testing.T) {
 		t.Errorf("decoded %s", m.DieRelease().ObjectMeta.String())
 	}
 
-	u := dieunstructured.BlankFor("v1", "Pod").DieMutable().DieStamp(func(m *dieunstructured.ObjectMut) {
-		dietesting.NoError(t, m.Node().Field("metadata").Field("name").Set("stamped"))
+	u, err := dieunstructured.BlankFor("v1", "Pod").DieMutable().DieStamp(func(m *dieunstructured.ObjectMut) error {
+		return m.Node().Field("metadata").Field("name").Set("stamped")
 	})
+	dietesting.NoError(t, err)
 	u.SetUnstructuredContent(map[string]any{"apiVersion": "v1", "kind": "Pod", "metadata": map[string]any{"name": "web"}})
 	if intent := die.Intent(u); intent != "" || u.GetName() != "web" {
 		t.Errorf("unstructured: intent %q, name %q", intent, u.GetName())

@@ -31,9 +31,10 @@ import (
 )
 
 func TestNesting(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Metadata().Name().Set("web"))
+	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Metadata().Name().Set("web")
 	})
+	dietesting.NoError(t, err)
 
 	t.Run("task 1: writing deep within", func(t *testing.T) {
 		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return nesting.WithServiceAccount(web, "web-sa") })
@@ -49,7 +50,7 @@ func TestNesting(t *testing.T) {
 			return nesting.WithServiceAccount(check.Failing(web), "web-sa")
 		})
 		check.Propagated(t, "When its write fails, WithServiceAccount should return the error.", err,
-			"return what DieStampE returns: the stamped die, or the error your function returned.")
+			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: a die's root", func(t *testing.T) {
@@ -71,7 +72,7 @@ func TestNesting(t *testing.T) {
 
 		err = check.Do(t, func() error { return nesting.Harden(check.FailingMut(t, web.DieMutable()), 1000) })
 		check.Propagated(t, "When its writes fail, Harden should return the error.", err,
-			"return the error the security context's DieStampE returns: it's the error of your function's writes.")
+			"return the error the security context's DieStamp returns: it's the error of your function's writes.")
 	})
 
 	t.Run("task 4: a child as a root of its own", func(t *testing.T) {
@@ -80,21 +81,23 @@ func TestNesting(t *testing.T) {
 		check.Todo(t, 4, spec != nil)
 		check.Equal(t, "The pod spec PodSpecOf returns should run as \"web-sa\".", spec.ServiceAccountName().Get(), "web-sa")
 		check.Equal(t, "The pod spec PodSpecOf returns should be a root of its own, at \".\".", spec.DiePath().String(), ".",
-			"stamp the pod spec itself: d.Spec().Template().Spec().DieStampE(…) copies it into a new die of its own.")
+			"stamp the pod spec itself: d.Spec().Template().Spec().DieStamp(…) copies it into a new die of its own.")
 		check.Equal(t, "The Deployment given to PodSpecOf should be as it was.",
 			web.Spec().Template().Spec().ServiceAccountName().Get(), "",
 			"an immutable die never changes: the stamp writes to a copy.")
 
-		failing := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) { check.FailingMut(t, m.Spec().Template().Spec()) })
+		failing, err := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { check.FailingMut(t, m.Spec().Template().Spec()); return nil })
+		dietesting.NoError(t, err)
 		_, err = check.Call2(t, func() (*diecorev1.PodSpecDie, error) { return nesting.PodSpecOf(failing, "web-sa") })
 		check.Propagated(t, "When its write fails, PodSpecOf should return the error.", err,
-			"return what the pod spec's DieStampE returns: the stamped pod spec, or the error your function returned.")
+			"return what the pod spec's DieStamp returns: the stamped pod spec, or the error your function returned.")
 	})
 
 	t.Run("task 5: setting one member of a union", func(t *testing.T) {
-		exec := diecorev1.ProbeBlank.DieStamp(func(m *diecorev1.ProbeDieMut) {
-			dietesting.NoError(t, m.Exec().Command().SetValue("cat", "/tmp/ready"))
+		exec, err := diecorev1.ProbeBlank.DieStamp(func(m *diecorev1.ProbeDieMut) error {
+			return m.Exec().Command().SetValue("cat", "/tmp/ready")
 		})
+		dietesting.NoError(t, err)
 		p, err := check.Call2(t, func() (*diecorev1.ProbeDie, error) { return nesting.HTTPProbe(exec, "/healthz") })
 		check.NoError(t, "HTTPProbe should succeed.", err)
 		check.Todo(t, 5, p != nil)
@@ -105,17 +108,18 @@ func TestNesting(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*diecorev1.ProbeDie, error) { return nesting.HTTPProbe(check.Failing(exec), "/healthz") })
 		check.Propagated(t, "When its write fails, HTTPProbe should return the error.", err,
-			"return what DieStampE returns: the stamped probe, or the error your function returned.")
+			"return what DieStamp returns: the stamped probe, or the error your function returned.")
 	})
 
 	t.Run("task 6: securing a Deployment", func(t *testing.T) {
-		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.DieFeed(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
+		d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+			return m.DieFeed(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
 				Containers: []corev1.Container{{Name: "app", LivenessProbe: &corev1.Probe{ProbeHandler: corev1.ProbeHandler{
 					Exec: &corev1.ExecAction{Command: []string{"check"}},
 				}}}},
-			}}}}))
+			}}}})
 		})
+		dietesting.NoError(t, err)
 		secured, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return nesting.Secure(d, "web-sa", 1000) })
 		check.NoError(t, "Secure should succeed.", err)
 		check.Todo(t, 6, secured != nil)
@@ -141,6 +145,6 @@ func TestNesting(t *testing.T) {
 		})
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return nesting.Secure(hardening, "web-sa", 1000) })
 		check.Propagated(t, "When hardening fails, Secure should return the error.", err,
-			"return Harden's error from the function you give DieStampE: errors.Join it with the probe's.")
+			"return Harden's error from the function you give DieStamp: errors.Join it with the probe's.")
 	})
 }

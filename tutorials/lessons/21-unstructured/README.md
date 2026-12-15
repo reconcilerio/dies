@@ -22,7 +22,7 @@ The functions are of `example.dev/v1` Widgets, which have no Go types.
 You can't always import a kind's Go types: they may be another project's, or there may be none. Kubernetes code uses `unstructured.Unstructured` for those, a map of maps. `reconciler.io/dies/v2/die/unstructured` has dies of them: `dieunstructured.Object`, immutable, and `dieunstructured.ObjectMut`, mutable. They record intent and release patches like any other die, and they're `metav1.Object`s and `runtime.Unstructured`s, so clients take them.
 
 ```go
-d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) error {
 	m.SetNamespace("default")
 	m.SetName("web")
 	return m.Node().Field("spec").Field("replicas").Set(int64(3))

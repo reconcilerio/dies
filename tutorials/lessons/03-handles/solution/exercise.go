@@ -27,7 +27,7 @@ func Paused(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
 	// TODO(1): set .spec.paused to true.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Paused().Set(true)
 	})
 	/*tutor:end*/
@@ -39,7 +39,7 @@ func ScaledToZero(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) 
 	// TODO(2): set the replicas to 0, so that they're present, and 0.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Replicas().Set(0)
 	})
 	/*tutor:end*/
@@ -52,7 +52,7 @@ func DefaultReplicas(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, erro
 	// TODO(3): remove the replicas.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Spec().Replicas().Clear()
 	})
 	/*tutor:end*/

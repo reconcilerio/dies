@@ -118,9 +118,13 @@ func (d *DuckDieMut) Swim(m time.Duration, out int, strokes ...string) (time.Dur
 	}
 	want := `// Quack is [DuckDieMut.Quack] on a copy of the die, shared by +die:shared.
 func (d *DuckDie) Quack() *DuckDie {
-	out := d.DieStamp(func(m *DuckDieMut) {
+	out, err := d.DieStamp(func(m *DuckDieMut) error {
 		_ = m.Quack()
+		return nil
 	})
+	if err != nil {
+		panic(err)
+	}
 	return out
 }
 
@@ -128,10 +132,11 @@ func (d *DuckDie) Quack() *DuckDie {
 func (d *DuckDie) Swim(m time.Duration, out int, strokes ...string) (time.Duration, *DuckDie, error) {
 	var r0 time.Duration
 	var r2 error
-	out_ := d.DieStamp(func(m_ *DuckDieMut) {
+	out_, err := d.DieStamp(func(m_ *DuckDieMut) error {
 		r0, _, r2 = m_.Swim(m, out, strokes...)
+		return r2
 	})
-	return r0, out_, r2
+	return r0, out_, err
 }
 
 `

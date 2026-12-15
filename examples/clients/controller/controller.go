@@ -138,9 +138,12 @@ func (c *Controller) Reconcile(ctx context.Context, key client.ObjectKey) error 
 	if d.Metadata().Annotations().At(Annotation) == replicas {
 		return nil
 	}
-	reported := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		_ = m.Metadata().Annotations().Set(Annotation, replicas)
+	reported, err := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Metadata().Annotations().Set(Annotation, replicas)
 	})
+	if err != nil {
+		return fmt.Errorf("annotating %s: %w", key, err)
+	}
 	if _, err := c.deployments.Patch(ctx, key, client.MergeFrom(d, reported), client.OptimisticLockOf(d), client.FieldOwner("replica-reporter")); err != nil {
 		return fmt.Errorf("reporting the replicas of %s: %w", key, err)
 	}

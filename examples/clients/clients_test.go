@@ -19,6 +19,7 @@ package clients_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"testing"
 
@@ -131,11 +132,13 @@ func TestClientTakesARegisteredUnstructuredDie(t *testing.T) {
 	if err := c.Update(ctx, got); err != nil {
 		t.Fatal(err)
 	}
-	created := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
+	stamped, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
 		d.SetNamespace("default")
 		d.SetName("api")
-		dietesting.NoError(t, d.Node().Field("spec").Field("replicas").Set(1))
-	}).DieMutable()
+		return d.Node().Field("spec").Field("replicas").Set(1)
+	})
+	dietesting.NoError(t, err)
+	created := stamped.DieMutable()
 	if err := c.Create(ctx, created); err != nil {
 		t.Fatal(err)
 	}
@@ -214,11 +217,15 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	dietesting.NoError(t, die.FeedUnstructured(web, stored(t)))
 	api := web.DeepCopy()
 	api.SetName("api")
-	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	})).
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
+	})
+	dietesting.NoError(t, err)
+	deploy := die.Tare(stamped).
 		DieMutable()
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).WithObjects(web, api, deploy).Build()
 	ctx := context.Background()

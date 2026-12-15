@@ -63,9 +63,10 @@ func TestFeeding(t *testing.T) {
 			"return the error die.FeedYAMLFile returns.")
 	})
 
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(2))
+	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(2))
 	})
+	dietesting.NoError(t, err)
 
 	t.Run("task 3: releasing a Go value", func(t *testing.T) {
 		v := check.Call(t, func() *appsv1.Deployment { return feeding.Value(web) })

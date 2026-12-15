@@ -17,6 +17,7 @@ limitations under the License.
 package listmaps_test
 
 import (
+	"errors"
 	"testing"
 
 	corev1 "k8s.io/api/core/v1"
@@ -30,14 +31,15 @@ import (
 )
 
 func TestListMaps(t *testing.T) {
-	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		containers := m.Spec().Template().Spec().Containers()
-		dietesting.NoError(t,
+		return errors.Join(
 			containers.At("app").Image().Set("app:1"),
 			containers.At("app").Args().SetValue("--port=8080"),
 			containers.At("proxy").Image().Set("envoy:1"),
 		)
 	})
+	dietesting.NoError(t, err)
 
 	t.Run("task 1: an element by its key", func(t *testing.T) {
 		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return listmaps.WithImage(web, "app", "app:2") })
@@ -60,7 +62,7 @@ func TestListMaps(t *testing.T) {
 			return listmaps.WithImage(check.Failing(web), "app", "app:2")
 		})
 		check.Propagated(t, "When its write fails, WithImage should return the error.", err,
-			"return what DieStampE returns: the stamped die, or the error your function returned.")
+			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: the keys", func(t *testing.T) {
@@ -88,7 +90,7 @@ func TestListMaps(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return listmaps.Without(check.Failing(web), "proxy") })
 		check.Propagated(t, "When its write fails, Without should return the error.", err,
-			"Remove is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"Remove is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: a list map of two keys", func(t *testing.T) {
@@ -105,7 +107,7 @@ func TestListMaps(t *testing.T) {
 			return listmaps.Exposed(check.Failing(web), "app", "http", 8080)
 		})
 		check.Propagated(t, "When its write fails, Exposed should return the error.", err,
-			"return the error of the port's write, from the function you give DieStampE.")
+			"return the error of the port's write, from the function you give DieStamp.")
 	})
 
 	t.Run("task 6: replacing an element whole", func(t *testing.T) {
@@ -124,7 +126,7 @@ func TestListMaps(t *testing.T) {
 			return listmaps.Replaced(check.Failing(web), corev1.Container{Name: "app", Image: "app:3"})
 		})
 		check.Propagated(t, "When its write fails, Replaced should return the error.", err,
-			"the list map's Set is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"the list map's Set is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 7: deploying a release", func(t *testing.T) {

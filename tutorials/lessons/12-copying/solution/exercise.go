@@ -31,7 +31,7 @@ func SyncLabels(current, desired *dieappsv1.DeploymentDie) (*dieappsv1.Deploymen
 	// TODO(1): replace the current labels with the desired ones.
 	return nil, nil
 	*/
-	return current.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.Metadata().Labels().Replace(desired.Metadata().Labels())
 	})
 	/*tutor:end*/
@@ -44,7 +44,7 @@ func SyncSpec(current, desired *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentD
 	// TODO(2): replace the current spec with the desired one.
 	return nil, nil
 	*/
-	return current.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return die.Replace(m.Spec(), desired.Spec())
 	})
 	/*tutor:end*/
@@ -57,7 +57,7 @@ func Reconcile(current, desired *dieappsv1.DeploymentDie) ([]byte, error) {
 	// TODO(3): replace both, and release a merge patch.
 	return nil, nil
 	*/
-	update, err := current.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	update, err := current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			m.Metadata().Labels().Replace(desired.Metadata().Labels()),
 			die.Replace(m.Spec(), desired.Spec()),
@@ -77,7 +77,7 @@ func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) (*dieappsv1.Dep
 	// TODO(4): stamp the Go value, adding the finalizer with AddFinalizer.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return die.StampValue(m, func(d *appsv1.Deployment) {
 			AddFinalizer(d, finalizer)
 		})

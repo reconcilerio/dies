@@ -22,7 +22,7 @@ A controller compares two objects: the **current** one, as the server has it, an
 A mutable handle's `Replace(src)` copies a value from another die's handle into this one, and `die.Replace(m, src)` does the same for a whole die, such as a spec:
 
 ```go
-update, err := current.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+update, err := current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return errors.Join(
 		m.Metadata().Labels().Replace(desired.Metadata().Labels()),
 		die.Replace(m.Spec(), desired.Spec()),

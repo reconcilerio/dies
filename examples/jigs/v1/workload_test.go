@@ -17,6 +17,7 @@ limitations under the License.
 package v1_test
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -53,12 +54,18 @@ func assertErrorsWith(t *testing.T, want string, fn func() error) {
 }
 
 func deployment(t testing.TB) *dieappsv1.DeploymentDieMut {
-	return die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := d.Metadata().Name().Set("web"); err != nil {
+			return err
+		}
 		ps := d.Spec().Template().Spec()
-		dietesting.NoError(t, ps.Containers().At("app").Image().Set("app:1"))
-		dietesting.NoError(t, ps.InitContainers().At("migrate").Image().Set("migrate:1"))
-	})).
+		return errors.Join(
+			ps.Containers().At("app").Image().Set("app:1"),
+			ps.InitContainers().At("migrate").Image().Set("migrate:1"),
+		)
+	})
+	dietesting.NoError(t, err)
+	return die.Tare(stamped).
 		DieMutable()
 }
 
@@ -114,11 +121,15 @@ func TestAggregateOfContainersAndInitContainers(t *testing.T) {
 }
 
 func TestAggregateOfAListASingleValueAndAJig(t *testing.T) {
-	pipeline := jigsv1.PipelineBlank.DieStamp(func(d *jigsv1.PipelineDieMut) {
-		dietesting.NoError(t, d.Steps().At("build").Image().Set("build:1"))
-		dietesting.NoError(t, d.Sidecar().Name().Set("proxy"))
-		dietesting.NoError(t, d.Builder().Name().Set("compile"))
-	}).DieMutable()
+	stamped, err := jigsv1.PipelineBlank.DieStamp(func(d *jigsv1.PipelineDieMut) error {
+		return errors.Join(
+			d.Steps().At("build").Image().Set("build:1"),
+			d.Sidecar().Name().Set("proxy"),
+			d.Builder().Name().Set("compile"),
+		)
+	})
+	dietesting.NoError(t, err)
+	pipeline := stamped.DieMutable()
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(pipeline)
 
 	if got := w.Containers().Keys(); !reflect.DeepEqual(got, []string{"build", "proxy", "compile"}) {
@@ -170,12 +181,14 @@ func TestAggregateElementsAreContainerDies(t *testing.T) {
 }
 
 func TestAggregateOfAnAtomicList(t *testing.T) {
-	batch := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
+	stamped, err := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) error {
+		return d.DieFeed(&jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "extract", Image: "extract:1"}, {Name: "load", Image: "load:1"}},
 			Init:       &corev1.Container{Name: "prepare"},
-		}))
-	}).DieMutable()
+		})
+	})
+	dietesting.NoError(t, err)
+	batch := stamped.DieMutable()
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
 
 	if got := w.Containers().Keys(); !reflect.DeepEqual(got, []string{"extract", "load", "prepare"}) {
@@ -213,21 +226,25 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 // reads can't fail.
 func TestAggregateKeysMustBeUnique(t *testing.T) {
 	// an atomic list may repeat a key, which the jig can't tell apart
-	batch := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
+	stamped, err := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) error {
+		return d.DieFeed(&jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}, {Name: "work"}},
-		}))
-	}).DieMutable()
+		})
+	})
+	dietesting.NoError(t, err)
+	batch := stamped.DieMutable()
 	if _, _, err := jigsv1.WorkloadJig.HoldMut(batch); err == nil || !strings.Contains(err.Error(), ".containers has more than one element [name=work]") {
 		t.Errorf("error %v", err)
 	}
 
-	batch = jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
+	stamped2, err := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) error {
+		return d.DieFeed(&jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}},
 			Init:       &corev1.Container{Name: "work"},
-		}))
-	}).DieMutable()
+		})
+	})
+	dietesting.NoError(t, err)
+	batch = stamped2.DieMutable()
 	if _, _, err := jigsv1.WorkloadJig.HoldMut(batch); err == nil || !strings.Contains(err.Error(), ".containers has more than one element [name=work]") {
 		t.Errorf("error %v", err)
 	}

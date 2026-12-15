@@ -17,6 +17,7 @@ limitations under the License.
 package base_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -33,25 +34,36 @@ const webJSON = `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"n
 // Encodings feed and release through the codec: presence and fields the type
 // doesn't have survive.
 func TestDieFeedAndReleaseEncodings(t *testing.T) {
-	for name, d := range map[string]*dieappsv1.DeploymentDie{
-		"JSON": dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, []byte(webJSON))) }),
-		"YAML": dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, die.FeedYAML(d, []byte(`
+
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return die.FeedJSON(d, []byte(webJSON)) })
+	dietesting.NoError(t, err)
+	stamped2, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return die.FeedYAML(d, []byte(`
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: web}
 spec:
   paused: false
   futureField: {from: a newer API}
-`)))
-		}),
-		"a raw extension's raw JSON": dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, die.FeedRawExtension(d, runtime.RawExtension{Raw: []byte(webJSON)}))
-		}),
-		"a raw extension's object": dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-			web := dieappsv1.DeploymentBlank.DieMutable()
-			dietesting.NoError(t, die.FeedJSON(web, []byte(webJSON)), die.FeedRawExtension(d, runtime.RawExtension{Object: web}))
-		}),
+`))
+	})
+	dietesting.NoError(t, err)
+	stamped3, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return die.FeedRawExtension(d, runtime.RawExtension{Raw: []byte(webJSON)})
+	})
+	dietesting.NoError(t, err)
+	stamped4, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		web := dieappsv1.DeploymentBlank.DieMutable()
+		return errors.Join(die.FeedJSON(web, []byte(webJSON)), die.FeedRawExtension(d, runtime.RawExtension{Object: web}))
+	})
+	dietesting.NoError(t, err)
+	for name, d := range map[string]*dieappsv1.DeploymentDie{
+		"JSON": stamped,
+		"YAML": stamped2,
+
+		"a raw extension's raw JSON": stamped3,
+
+		"a raw extension's object": stamped4,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if d.GetName() != "web" || !d.Spec().Paused().Has() {
@@ -75,9 +87,10 @@ func TestDieFeedJSONIsDieFeed(t *testing.T) {
 		t.Errorf("patch %s, %v", got, err)
 	}
 	// a die within another sets the value as intent
-	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.FeedJSON(d.Spec().Template().Spec(), []byte(`{"serviceAccountName": "sa"}`)))
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return die.FeedJSON(d.Spec().Template().Spec(), []byte(`{"serviceAccountName": "sa"}`))
 	})
+	dietesting.NoError(t, err)
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"template": {"spec": {"serviceAccountName": "sa"}}}}`)
 

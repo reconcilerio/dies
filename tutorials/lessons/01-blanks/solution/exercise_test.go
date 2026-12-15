@@ -35,8 +35,8 @@ import (
 // web is a Deployment as a server might return it, made the way lesson 9
 // teaches: fed from a Go value.
 func web(t *testing.T, replicas *int32) *dieappsv1.DeploymentDie {
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.DieFeed(&appsv1.Deployment{
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.DieFeed(&appsv1.Deployment{
 			Spec: appsv1.DeploymentSpec{
 				Replicas: replicas,
 				Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{Containers: []corev1.Container{
@@ -44,8 +44,11 @@ func web(t *testing.T, replicas *int32) *dieappsv1.DeploymentDie {
 					{Name: "app", Image: "web:1.4"},
 				}}},
 			},
-		}))
+		})
 	})
+	dietesting.NoError(t, err)
+	return stamped
+
 }
 
 func TestBlanks(t *testing.T) {

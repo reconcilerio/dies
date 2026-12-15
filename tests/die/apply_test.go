@@ -18,6 +18,7 @@ package die_test
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -51,26 +52,42 @@ func desired() *appsv1ac.DeploymentApplyConfiguration {
 					WithContainers(corev1ac.Container().WithName("app").WithImage("app:2")))))
 }
 
-func applyWeb(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut)) *dieappsv1.DeploymentDie {
+func applyWeb(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut) error) *dieappsv1.DeploymentDie {
 	t.Helper()
-	return dieappsv1.DeploymentBlank.DieStamp(append([]func(*dieappsv1.DeploymentDieMut){func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, d.Metadata().Name().Set("web"))
-	}}, fns...)...)
+	out, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		if err := errors.Join(
+			d.Metadata().Namespace().Set("default"),
+			d.Metadata().Name().Set("web"),
+		); err != nil {
+			return err
+		}
+		for _, fn := range fns {
+			if err := fn(d); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	dietesting.NoError(t, err)
+	return out
 }
 
 // A die's intent is an apply configuration of its own type, or of another,
 // such as client-go's; and an apply configuration of any type feeds it.
 func TestApplyConfigurations(t *testing.T) {
-	live := die.Tare(applyWeb(t, func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.Spec().Replicas().Set(3))
-		dietesting.NoError(t, d.Spec().Template().Spec().ServiceAccountName().Set("sa"))
-		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
+	live := die.Tare(applyWeb(t, func(d *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			d.Spec().Replicas().Set(3),
+			d.Spec().Template().Spec().ServiceAccountName().Set("sa"),
+			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
+		)
 	}))
 
 	// fed over a value, an apply configuration is the intent, exactly, and
 	// the value is the base with it applied
-	d := live.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, d.Spec().Paused().Set(true)) }).DieMutable()
+	stamped, err := live.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return d.Spec().Paused().Set(true) })
+	dietesting.NoError(t, err)
+	d := stamped.DieMutable()
 	dietesting.NoError(t, d.DieFeedApplyConfiguration(desired()))
 	assertSameJSON(t, d.DieMustReleaseApplyConfiguration(), desired())
 	assertSameJSON(t, die.MustReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](d), desired())
@@ -82,9 +99,12 @@ func TestApplyConfigurations(t *testing.T) {
 	}
 
 	// a die within another is fed its own intent
-	d = d.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.FeedApplyConfiguration(d.Spec().Template().Spec().Containers().At("app"), corev1ac.Container().WithName("app").WithArgs("--verbose")))
+	stamped2, err := d.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return die.FeedApplyConfiguration(d.Spec().Template().Spec().Containers().At("app"), corev1ac.Container().WithName("app").WithArgs("--verbose"))
 	})
+	dietesting.NoError(t, err)
+	d = stamped2
+
 	if got := d.Spec().Template().Spec().Containers().At("app").Args().Get(); !reflect.DeepEqual(got, []string{"--verbose"}) {
 		t.Errorf("args %v", got)
 	}
@@ -101,11 +121,12 @@ func TestApplyConfigurations(t *testing.T) {
 	}
 
 	// an element of a list map with no other fields is still there
-	keys := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeedApplyConfiguration(appsv1ac.Deployment("web", "default").
+	keys, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+		return d.DieFeedApplyConfiguration(appsv1ac.Deployment("web", "default").
 			WithSpec(appsv1ac.DeploymentSpec().WithTemplate(corev1ac.PodTemplateSpec().
-				WithSpec(corev1ac.PodSpec().WithContainers(corev1ac.Container().WithName("sidecar")))))))
+				WithSpec(corev1ac.PodSpec().WithContainers(corev1ac.Container().WithName("sidecar"))))))
 	})
+	dietesting.NoError(t, err)
 	if !keys.Spec().Template().Spec().Containers().Has("sidecar") {
 		t.Error("the sidecar isn't there")
 	}
@@ -114,9 +135,11 @@ func TestApplyConfigurations(t *testing.T) {
 // Scopes narrow a root's apply configuration, as they narrow its apply
 // patch, to a subresource's intent or the main resource's.
 func TestApplyConfigurationScopes(t *testing.T) {
-	d := applyWeb(t, func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.Spec().Replicas().Set(3))
-		dietesting.NoError(t, m.Status().ObservedGeneration().Set(2))
+	d := applyWeb(t, func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Spec().Replicas().Set(3),
+			m.Status().ObservedGeneration().Set(2),
+		)
 	})
 	status := appsv1ac.Deployment("web", "default").WithStatus(appsv1ac.DeploymentStatus().WithObservedGeneration(2))
 	assertSameJSON(t, d.DieMustReleaseApplyConfiguration(die.Subresource("status")), status)
@@ -131,7 +154,7 @@ const server = `{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"name":"
 // An applied apply configuration's result is a die of its type, without
 // intent: the state to write from next.
 func TestApplied(t *testing.T) {
-	d := applyWeb(t, func(m *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, m.Spec().Replicas().Set(3)) })
+	d := applyWeb(t, func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().Replicas().Set(3) })
 
 	ac := d.DieMustReleaseApplyConfiguration()
 	if _, err := ac.Applied(); err == nil || !strings.Contains(err.Error(), "hasn't been applied") {

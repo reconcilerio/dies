@@ -92,7 +92,7 @@ func Pancakes() (*RecipeDie, error) {
 	// TODO(4): stamp the blank, once its dies are generated.
 	return nil, nil
 	*/
-	return RecipeBlank.DieStampE(func(m *RecipeDieMut) error {
+	return RecipeBlank.DieStamp(func(m *RecipeDieMut) error {
 		ingredients := m.Spec().Ingredients()
 		return errors.Join(
 			m.Metadata().Name().Set("pancakes"),
@@ -115,7 +115,7 @@ func Publish(rating int32) (recipe, status []byte, err error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	d, err = d.DieStampE(func(m *RecipeDieMut) error {
+	d, err = d.DieStamp(func(m *RecipeDieMut) error {
 		return m.Status().Rating().Set(rating)
 	})
 	if err != nil {

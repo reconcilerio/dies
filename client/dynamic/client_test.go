@@ -18,6 +18,7 @@ package dynamic_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -62,10 +63,18 @@ func existing() *corev1.Pod {
 }
 
 // ref is the identity of the existing pod, as an immutable die.
-var ref = diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-	_ = m.Metadata().Namespace().Set("default")
-	_ = m.Metadata().Name().Set("web")
-})
+var ref = func() *diecorev1.PodDie {
+	d, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set("web"),
+		)
+	})
+	if err != nil {
+		panic(err)
+	}
+	return d
+}()
 
 // The untyped client is of unstructured objects, of the kind a call gives.
 func TestUntyped(t *testing.T) {
@@ -123,9 +132,10 @@ func TestTypedDies(t *testing.T) {
 	}
 
 	// write to the immutable die, and send only what was written
-	pod = pod.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Labels().Set("tier", "frontend"))
+	pod, err = pod.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return m.Metadata().Labels().Set("tier", "frontend")
 	})
+	dietesting.NoError(t, err)
 	pod, err = pods.Patch(ctx, client.KeyOf(pod), client.Intent(pod))
 	dietesting.NoError(t, err)
 	if got := pod.Metadata().Labels().At("tier"); got != "frontend" {
@@ -176,7 +186,8 @@ func TestCreateDelete(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](newClient(t))
 
-	in := ref.DieStamp(func(m *diecorev1.PodDieMut) { dietesting.NoError(t, m.Spec().NodeName().Set("node-3")) })
+	in, err := ref.DieStamp(func(m *diecorev1.PodDieMut) error { return m.Spec().NodeName().Set("node-3") })
+	dietesting.NoError(t, err)
 	out, err := pods.Create(ctx, in)
 	dietesting.NoError(t, err)
 	if out == in {
@@ -197,10 +208,13 @@ func TestStatusSubResource(t *testing.T) {
 
 	pod, err := pods.Get(ctx, client.KeyOf(ref))
 	dietesting.NoError(t, err)
-	pod = pod.DieStamp(func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Status().Phase().Set(corev1.PodRunning))
-		dietesting.NoError(t, m.Spec().NodeName().Set("ignored")) // not of the status subresource
+	pod, err = pod.DieStamp(func(m *diecorev1.PodDieMut) error {
+		return errors.Join(
+			m.Status().Phase().Set(corev1.PodRunning),
+			m.Spec().NodeName().Set("ignored"), // not of the status subresource
+		)
 	})
+	dietesting.NoError(t, err)
 	data, err := client.Intent(pod).Data()
 	dietesting.NoError(t, err)
 	if string(data) != `{"spec":{"nodeName":"ignored"}}` {

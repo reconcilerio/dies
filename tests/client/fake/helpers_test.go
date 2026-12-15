@@ -17,6 +17,7 @@ limitations under the License.
 package fake_test
 
 import (
+	"errors"
 	"slices"
 	"testing"
 
@@ -39,12 +40,24 @@ func scheme(t *testing.T) *schemes.Composite {
 }
 
 // pod is a pod die of a name, in the default namespace.
-func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut)) *diecorev1.PodDie {
+func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut) error) *diecorev1.PodDie {
 	t.Helper()
-	return diecorev1.PodBlank.DieStamp(append([]func(*diecorev1.PodDieMut){func(m *diecorev1.PodDieMut) {
-		dietesting.NoError(t, m.Metadata().Namespace().Set("default"))
-		dietesting.NoError(t, m.Metadata().Name().Set(name))
-	}}, fns...)...)
+	d, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+		if err := errors.Join(
+			m.Metadata().Namespace().Set("default"),
+			m.Metadata().Name().Set(name),
+		); err != nil {
+			return err
+		}
+		for _, fn := range fns {
+			if err := fn(m); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	dietesting.NoError(t, err)
+	return d
 }
 
 // ac is a die's intent as an apply configuration.

@@ -45,12 +45,12 @@ Every die knows where it is:
 
 ## Stamping a child
 
-`DieStamp` and `DieStampE` work on children too:
+`DieStamp` works on children too:
 
 - **On a mutable child,** the function gets the child itself, so its writes change the root. That groups writes to one part of an object:
 
   ```go
-  _, err := m.Spec().Template().Spec().SecurityContext().DieStampE(func(sc *diecorev1.PodSecurityContextDieMut) error {
+  _, err := m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) error {
   	return errors.Join(sc.RunAsNonRoot().Set(true), sc.FSGroup().Set(2000))
   })
   ```
@@ -68,7 +68,7 @@ Every die knows where it is:
 Some structs hold one of several fields, such as a probe, which checks with `exec`, `httpGet`, `tcpSocket` or `grpc`, and only one of them. Such a set of fields is a **union**. Writing to one member of a union clears the others, so a die never holds two:
 
 ```go
-p, err := probe.DieStampE(func(m *diecorev1.ProbeDieMut) error {
+p, err := probe.DieStamp(func(m *diecorev1.ProbeDieMut) error {
 	return m.HTTPGet().Path().Set("/healthz") // and exec, if it was set, is cleared
 })
 ```

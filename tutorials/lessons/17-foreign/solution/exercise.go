@@ -33,7 +33,7 @@ func Preheat(o *OvenDie, temperature int32) (*OvenDie, error) {
 	// TODO(2): set the oven's temperature.
 	return nil, nil
 	*/
-	return o.DieStampE(func(m *OvenDieMut) error {
+	return o.DieStamp(func(m *OvenDieMut) error {
 		return m.Spec().Temperature().Set(temperature)
 	})
 	/*tutor:end*/
@@ -45,7 +45,7 @@ func Bake(o *OvenDie, level int32, dish string) (*OvenDie, error) {
 	// TODO(4): set the dish of the rack at the level.
 	return nil, nil
 	*/
-	return o.DieStampE(func(m *OvenDieMut) error {
+	return o.DieStamp(func(m *OvenDieMut) error {
 		return m.Spec().Racks().At(level).Dish().Set(dish)
 	})
 	/*tutor:end*/
@@ -59,7 +59,7 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 	// your functions above, then release it.
 	return nil, nil
 	*/
-	o, err := OvenBlank.DieStampE(func(m *OvenDieMut) error {
+	o, err := OvenBlank.DieStamp(func(m *OvenDieMut) error {
 		return m.DieFeed(oven)
 	})
 	if err == nil {

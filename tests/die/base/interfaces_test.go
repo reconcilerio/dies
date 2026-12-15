@@ -18,6 +18,7 @@ package base_test
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -63,14 +64,21 @@ var (
 // through its mutable die; it reaches the metadata's die through the
 // interface of the package of meta/v1's dies.
 func stampName[T any, D diemetav1.DieObjectOf[T, D, M], M diemetav1.DieObjectMutOf[T, D, M]](t testing.TB, d D, name string) D {
-	return d.DieStamp(func(m M) {
-		dietesting.NoError(t, m.Metadata().Name().Set(name))
-		dietesting.NoError(t, m.APIVersion().Set("apps/v1"))
+	stamped, err := d.DieStamp(func(m M) error {
+		return errors.Join(
+			m.Metadata().Name().Set(name),
+			m.APIVersion().Set("apps/v1"),
+		)
 	})
+	dietesting.
+
+		// An immutable die has DieMutable, and a mutable die DieImmutable, never
+		// both, so the two are told apart by type: ImmutableDie and MutableDie.
+		NoError(t, err)
+	return stamped
+
 }
 
-// An immutable die has DieMutable, and a mutable die DieImmutable, never
-// both, so the two are told apart by type: ImmutableDie and MutableDie.
 func TestMutabilityIsExclusive(t *testing.T) {
 	var d, m any = dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank.DieMutable()
 	if _, ok := d.(base.MutableDie); ok {

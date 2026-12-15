@@ -37,7 +37,7 @@ ref, err := client.ControllerReferenceOf(c, gizmo, cm)
 if err != nil {
 	return nil, err
 }
-cm, err = cm.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
+cm, err = cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
 	return m.Metadata().OwnerReferences().Set(ref)
 })
 ```
@@ -55,7 +55,7 @@ A controller applies as its own field manager, and with `client.ForceOwnership`:
 Lesson 15 applied status from a blank. A reconciler has the gizmo it read, though, and its status: its conditions, with their times. Decoding discards intent, so the gizmo a client returns has none, and stamping it gives intent of just what you write. Its status apply sends just that:
 
 ```go
-gizmo, err = gizmo.DieStampE(func(m *gizmov2.GizmoDieMut) error {
+gizmo, err = gizmo.DieStamp(func(m *gizmov2.GizmoDieMut) error {
 	return m.Status().ObservedGeneration().Set(m.Metadata().Generation().Get())
 })
 ac, err := die.ReleaseApplyConfiguration(gizmo, die.Subresource("status"))

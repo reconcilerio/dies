@@ -22,7 +22,7 @@ Dies exchange values with the code around them: a Go value from a library, JSON 
 Feeding replaces a die's value, so it's a write: the feeds take a mutable die, and return only an error. You met `DieFeed` in lesson 4, a method that feeds a Go value. The other forms are functions of the `die` package:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 	return die.FeedYAML(m, data) // or die.FeedJSON(m, data), m.DieFeed(&deployment)
 })
 ```

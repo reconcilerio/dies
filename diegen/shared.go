@@ -227,17 +227,20 @@ func (pg *pkgGen) emitShared(dname, mname string, fn *types.Func) {
 // emitStamped writes the immutable die's method that shares a method of the
 // mutable die, by calling it on a mutable copy in DieStamp: the mutable die
 // it returns is the immutable die of the copy, and its other results are
-// passed through.
+// passed through. An error, as the method's last result, is the stamp's
+// error; a method without one can't fail, so a stamp that does panics.
 func (pg *pkgGen) emitStamped(dname, mname string, fn *types.Func) {
 	f := pg.f
 	q := pg.qualifier()
 	sig := fn.Signature()
-	more := []string{"d", "m", "out"}
+	more := []string{"d", "m", "out", "err"}
 	for i := range sig.Results().Len() {
 		more = append(more, fmt.Sprintf("r%d", i))
 	}
 	params, args, extra := pg.sharedParams(sig, more...)
-	recv, m, out := extra[0], extra[1], extra[2]
+	recv, m, out, errv := extra[0], extra[1], extra[2], extra[3]
+	last := sig.Results().Len() - 1
+	fails := last >= 0 && types.Identical(sig.Results().At(last).Type(), types.Universe.Lookup("error").Type())
 	var results, vars, captures, returns []string
 	for i := range sig.Results().Len() {
 		t := sig.Results().At(i).Type()
@@ -247,11 +250,15 @@ func (pg *pkgGen) emitStamped(dname, mname string, fn *types.Func) {
 			returns = append(returns, out)
 			continue
 		}
-		r, ts := extra[3+i], types.TypeString(t, q)
+		r, ts := extra[4+i], types.TypeString(t, q)
 		results = append(results, ts)
 		vars = append(vars, r+" "+ts)
 		captures = append(captures, r)
-		returns = append(returns, r)
+		if fails && i == last {
+			returns = append(returns, errv)
+		} else {
+			returns = append(returns, r)
+		}
 	}
 	// the die returned is the copy, which DieStamp returns immutable
 	call := strings.Join(captures, ", ") + " = " + fmt.Sprintf("%s.%s(%s)", m, fn.Name(), strings.Join(args, ", "))
@@ -260,9 +267,19 @@ func (pg *pkgGen) emitStamped(dname, mname string, fn *types.Func) {
 	for _, v := range vars {
 		f.p("\tvar %s", v)
 	}
-	f.p("\t%s := %s.DieStamp(func(%s *%s) {", out, recv, m, mname)
+	f.p("\t%s, %s := %s.DieStamp(func(%s *%s) error {", out, errv, recv, m, mname)
 	f.p("\t\t%s", call)
+	if fails {
+		f.p("\t\treturn %s", captures[last])
+	} else {
+		f.p("\t\treturn nil")
+	}
 	f.p("\t})")
+	if !fails {
+		f.p("\tif %s != nil {", errv)
+		f.p("\t\tpanic(%s)", errv)
+		f.p("\t}")
+	}
 	f.p("\treturn %s", strings.Join(returns, ", "))
 	f.p("}")
 	f.p("")

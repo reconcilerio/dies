@@ -25,6 +25,7 @@ import (
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
+	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 var _ = register("Finalizers", func(t *testing.T, s *suite) {
@@ -84,10 +85,12 @@ var _ = register("OwnerReferences", func(t *testing.T, s *suite) {
 	owner, err := client.For[*corev1.ConfigMap](s.Client).Create(ctx, s.configMap("owner", nil, nil))
 	s.noError(err)
 	secrets := client.For[*diecorev1.SecretDie](s.Client)
-	owned := diecorev1.SecretBlank.DieStamp(func(m *diecorev1.SecretDieMut) {
+	owned, err := diecorev1.SecretBlank.DieStamp(func(m *diecorev1.SecretDieMut) error {
 		_ = m.Metadata().Namespace().Set(s.namespace())
 		_ = m.Metadata().Name().Set("owned")
+		return nil
 	})
+	dietesting.NoError(t, err)
 	ref, err := client.ControllerReferenceOf(s.Client, owner, owned)
 	s.noError(err)
 	applied, err := secrets.Apply(ctx, client.WithOwnerReference(owned, ref).DieMustReleaseApplyConfiguration(), client.FieldOwner("suite"))

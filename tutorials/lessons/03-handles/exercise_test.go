@@ -30,9 +30,12 @@ import (
 )
 
 func deployment(t *testing.T, d appsv1.Deployment) *dieappsv1.DeploymentDie {
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, m.DieFeed(&d))
+	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.DieFeed(&d)
 	})
+	dietesting.NoError(t, err)
+	return stamped
+
 }
 
 func TestHandles(t *testing.T) {
@@ -50,7 +53,7 @@ func TestHandles(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return handles.Paused(check.Failing(web(t))) })
 		check.Propagated(t, "When its write fails, Paused should return the error.", err,
-			"return what DieStampE returns: the stamped die, or the error your function returned.")
+			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: scaling to zero", func(t *testing.T) {
@@ -63,7 +66,7 @@ func TestHandles(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return handles.ScaledToZero(check.Failing(web(t))) })
 		check.Propagated(t, "When its write fails, ScaledToZero should return the error.", err,
-			"return the error Set returns, from the function you give DieStampE.")
+			"return the error Set returns, from the function you give DieStamp.")
 	})
 
 	t.Run("task 3: removing the replicas", func(t *testing.T) {
@@ -75,7 +78,7 @@ func TestHandles(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return handles.DefaultReplicas(check.Failing(web(t))) })
 		check.Propagated(t, "When its write fails, DefaultReplicas should return the error.", err,
-			"Clear() is a write, so it returns an error: return it, from the function you give DieStampE.")
+			"Clear() is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 4: replicas, or a default", func(t *testing.T) {

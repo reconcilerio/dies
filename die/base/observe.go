@@ -75,7 +75,7 @@ type Change[D any] struct {
 //
 // It panics on a die within another, or a jig, whose copy would be detached
 // from what it is within: observe a part of an immutable root within a stamp
-// of the root, root.DieStamp(func(m M) { m.Status().DieObserve(fn) }).
+// of the root, root.DieStamp(func(m M) error { return m.Status().DieObserve(fn) }).
 func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
 	return observeCopy[P, D, M](b, "DieObserve", func(h *core.Holder) error { return observeSelf[P, D, M](h, nil, fn) })
 }

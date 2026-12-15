@@ -65,17 +65,19 @@ func Failing[D interface {
 // [Failing] does, while its other writes succeed: to fail a later step of a
 // function, rather than its first.
 func FailingAt[D interface {
-	DieStamp(...func(M)) D
+	DieStamp(func(M) error) (D, error)
 }, M die.MutableDie, L interface {
 	die.Located
 	DieReadOnly() LI
 }, LI any](t testing.TB, d D, target func(m M) L) D {
 	t.Helper()
-	return d.DieStamp(func(m M) {
-		if err := die.ObserveAt(m, target, func(L, die.Change[LI]) error { return Injected }); err != nil {
-			t.Fatalf("observing the die: %v", err)
-		}
+	stamped, err := d.DieStamp(func(m M) error {
+		return die.ObserveAt(m, target, func(L, die.Change[LI]) error { return Injected })
 	})
+	if err != nil {
+		t.Fatalf("observing the die: %v", err)
+	}
+	return stamped
 }
 
 // FailingAtMut makes writes to a location within a mutable die, which

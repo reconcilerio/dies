@@ -44,7 +44,7 @@ func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMap
 	return nil, nil
 	*/
 	spec := gizmo.Spec()
-	cm, err := diecorev1.ConfigMapBlank.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
+	cm, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
 		return errors.Join(
 			m.Metadata().Namespace().Set(gizmo.Metadata().Namespace().Get()),
 			m.Metadata().Name().Set(gizmo.Metadata().Name().Get()),
@@ -59,7 +59,7 @@ func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMap
 	if err != nil {
 		return nil, err
 	}
-	return cm.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
+	return cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
 		return m.Metadata().OwnerReferences().Set(ref)
 	})
 	/*tutor:end*/
@@ -90,7 +90,7 @@ func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time)
 	// TODO(3): stamp the gizmo, observing its conditions before writing them.
 	return gizmo, nil
 	*/
-	return gizmo.DieStampE(func(m *gizmov2.GizmoDieMut) error {
+	return gizmo.DieStamp(func(m *gizmov2.GizmoDieMut) error {
 		conditions := m.Status().Conditions()
 		if err := conditions.DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) error {
 			if !die.Has(c.After) || die.Has(c.Before) && c.Before.Status().Get() == c.After.Status().Get() {
