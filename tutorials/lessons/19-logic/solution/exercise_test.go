@@ -63,6 +63,11 @@ func TestLogic(t *testing.T) {
 		check.Todo(t, 1, got["soup"] != 0)
 		check.DeepEqual(t, "Defaulting should order 1 soup, and keep 2 bread.", got, map[string]int32{"soup": 1, "bread": 2},
 			"set the quantity to 1 only when it's 0: die.Default calls each item's DieDefault, wherever it is.")
+
+		failing := check.FailingMut(t, order(t, "soup", 0).DieMutable())
+		err = check.Do(t, func() error { return die.Default(ctx, failing) })
+		check.Propagated(t, "When its write fails, DieDefault should return the error.", err,
+			"return the error the quantity's Set returns.")
 	})
 
 	t.Run("task 2: validating", func(t *testing.T) {
@@ -145,6 +150,13 @@ func TestLogic(t *testing.T) {
 		if d != nil {
 			check.Equal(t, "The server should default the tea's quantity to 1.", quantities(d)["tea"], int32(1),
 				"your DieDefault, of task 1, runs in the server, as Kitchen, of task 4, has it default orders.")
+		}
+
+		for _, verb := range []string{"get", "patch"} {
+			c := check.FailingClient(kitchen(t), check.Verb(verb))
+			_, err = check.Call2(t, func() (*orders.OrderDie, error) { return orders.Serve(ctx, c, key, "soup", 2) })
+			check.Propagated(t, "When the client's "+verb+" fails, Serve should return its error.", err,
+				"return Get's error, before stamping what it returned, and what Patch returns: the object, or its error.")
 		}
 	})
 }

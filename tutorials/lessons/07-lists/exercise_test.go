@@ -22,6 +22,7 @@ import (
 	rbacv1 "k8s.io/api/rbac/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	dierbacv1 "reconciler.io/dies/apis/v2/rbac/v1"
+	diefields "reconciler.io/dies/v2/die/fields"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
@@ -48,6 +49,12 @@ func TestLists(t *testing.T) {
 		check.Todo(t, 1, d != nil)
 		check.DeepEqual(t, "The app container should run with --port=9090 --tls.", args(d), []string{"--port=9090", "--tls"},
 			"a list's SetValue(items...) sets it to those values, in place of what it had.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return lists.WithArgs(check.Failing(web), "--port=9090", "--tls")
+		})
+		check.Propagated(t, "When its write fails, WithArgs should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: appending", func(t *testing.T) {
@@ -56,6 +63,10 @@ func TestLists(t *testing.T) {
 		check.Todo(t, 2, d != nil)
 		check.DeepEqual(t, "The app container should run with --port=8080 --verbose.", args(d), []string{"--port=8080", "--verbose"},
 			"AppendValue(items...) adds to the end, keeping what's there: stamp the Deployment you're given.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return lists.Verbose(check.Failing(web)) })
+		check.Propagated(t, "When its write fails, Verbose should return the error.", err,
+			"AppendValue is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 3: ranging over a list", func(t *testing.T) {
@@ -72,6 +83,10 @@ func TestLists(t *testing.T) {
 		check.DeepEqual(t, "The second rule should get and watch.", r.Rules().At(1).Verbs().Get(), []string{"get", "watch"},
 			"Rules().At(i) is the rule at index i, as a die: append to its Verbs().")
 		check.DeepEqual(t, "The first rule should be as it was.", r.Rules().At(0).Verbs().Get(), []string{"get", "list"})
+
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.GrantWatch(check.Failing(role), 1) })
+		check.Propagated(t, "When its write fails, GrantWatch should return the error.", err,
+			"return the error of the verbs' write, from the function you give DieStampE.")
 	})
 
 	t.Run("task 5: removing by index", func(t *testing.T) {
@@ -82,6 +97,10 @@ func TestLists(t *testing.T) {
 			"Remove(i) removes the element at index i.")
 		check.DeepEqual(t, "Its rule should be the one for deployments, which moved down to index 0.", r.Rules().At(0).Resources().Get(),
 			[]string{"deployments", "replicasets"})
+
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithoutRule(check.Failing(role), 0) })
+		check.Propagated(t, "When its write fails, WithoutRule should return the error.", err,
+			"Remove is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 6: setting a list of dies", func(t *testing.T) {
@@ -98,6 +117,10 @@ func TestLists(t *testing.T) {
 			"Set(items...) takes dies of the element's type, and sets the list to copies of them.")
 		check.DeepEqual(t, "Its first rule should get.", r.Rules().At(0).Verbs().Get(), []string{"get"})
 		check.DeepEqual(t, "Its second rule should update.", r.Rules().At(1).Verbs().Get(), []string{"update"})
+
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithRules(check.Failing(role), read, write) })
+		check.Propagated(t, "When its write fails, WithRules should return the error.", err,
+			"Set is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 7: revoking a resource", func(t *testing.T) {
@@ -121,5 +144,15 @@ func TestLists(t *testing.T) {
 		}
 		check.Equal(t, "The Role given to Revoke should keep its 4 rules.", role.Rules().Len(), 4,
 			"each of your functions returns a copy: carry on from what it returns.")
+
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.Revoke(check.Failing(role), "configmaps") })
+		check.Propagated(t, "When removing a rule fails, Revoke should return the error.", err,
+			"return the error WithoutRule returns, before going on.")
+		rewriting := check.FailingAt(t, role, func(m *dierbacv1.RoleDieMut) *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
+			return m.Rules().At(1).Resources()
+		})
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.Revoke(rewriting, "configmaps") })
+		check.Propagated(t, "When writing a rule's resources fails, Revoke should return the error.", err,
+			"return the error of the stamp that writes the rule's resources, before going on.")
 	})
 }

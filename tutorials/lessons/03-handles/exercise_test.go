@@ -22,6 +22,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diefields "reconciler.io/dies/v2/die/fields"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
@@ -46,6 +47,10 @@ func TestHandles(t *testing.T) {
 		check.Todo(t, 1, d != nil)
 		check.Equal(t, "The Deployment Paused returns should be paused.", d.Spec().Paused().Get(), true,
 			".spec.paused is a bool: its handle's Set(true) sets it.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return handles.Paused(check.Failing(web(t))) })
+		check.Propagated(t, "When its write fails, Paused should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: scaling to zero", func(t *testing.T) {
@@ -55,6 +60,10 @@ func TestHandles(t *testing.T) {
 		check.Equal(t, "The Deployment ScaledToZero returns should have its replicas set.", d.Spec().Replicas().Has(), true,
 			"Set(0) sets the replicas to 0, which is present: it isn't the same as removing them.")
 		check.Equal(t, "The Deployment ScaledToZero returns should have 0 replicas.", d.Spec().Replicas().Get(), int32(0))
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return handles.ScaledToZero(check.Failing(web(t))) })
+		check.Propagated(t, "When its write fails, ScaledToZero should return the error.", err,
+			"return the error Set returns, from the function you give DieStampE.")
 	})
 
 	t.Run("task 3: removing the replicas", func(t *testing.T) {
@@ -63,6 +72,10 @@ func TestHandles(t *testing.T) {
 		check.Todo(t, 3, d != nil)
 		check.Equal(t, "The Deployment DefaultReplicas returns should have no replicas.", d.Spec().Replicas().Has(), false,
 			"setting a field to 0 leaves it present: a handle's Clear() removes it.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return handles.DefaultReplicas(check.Failing(web(t))) })
+		check.Propagated(t, "When its write fails, DefaultReplicas should return the error.", err,
+			"Clear() is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 4: replicas, or a default", func(t *testing.T) {
@@ -119,5 +132,18 @@ func TestHandles(t *testing.T) {
 		check.NoError(t, "Suspend of a Deployment without replicas should succeed.", err)
 		check.Equal(t, "Suspend of a Deployment without replicas should report it ran the default, 1.", ran, int32(1),
 			"ReplicasOr(d, 1) reads the default when the replicas aren't there.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			s, _, err := handles.Suspend(check.Failing(web(t)))
+			return s, err
+		})
+		check.Propagated(t, "When pausing fails, Suspend should return the error.", err,
+			"return the error Paused returns, before going on.")
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			s, _, err := handles.Suspend(check.FailingAt(t, web(t), func(m *dieappsv1.DeploymentDieMut) diefields.OptionalMut[int32] { return m.Spec().Replicas() }))
+			return s, err
+		})
+		check.Propagated(t, "When scaling to zero fails, Suspend should return the error.", err,
+			"return the error ScaledToZero returns.")
 	})
 }

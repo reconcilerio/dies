@@ -18,6 +18,8 @@ package feeding_test
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -51,6 +53,10 @@ func TestFeeding(t *testing.T) {
 		check.Equal(t, "The Deployment FromFile returns should be the file's, named \"web\".", d.Metadata().Name().Get(), "web",
 			"die.FeedYAMLFile(dieappsv1.DeploymentBlank, name) reads a file, and returns an immutable die of it.")
 		check.Equal(t, "Its app container should run app:1.", d.Spec().Template().Spec().Containers().At("app").Image().Get(), "app:1")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return feeding.FromFile("testdata/missing.yaml") })
+		check.True(t, "FromFile of a file that isn't there should return an error that it isn't.", errors.Is(err, fs.ErrNotExist),
+			"return the error die.FeedYAMLFile returns.")
 	})
 
 	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
@@ -89,5 +95,9 @@ func TestFeeding(t *testing.T) {
 		check.Equal(t, "The JSON Rescale returns should have 4 replicas.", got.Spec["replicas"], any(float64(4)))
 		check.Equal(t, "The JSON Rescale returns should keep spec.futureField, which Deployments don't have yet.", got.Spec["futureField"], any("keep me"),
 			"feed the JSON to a die with die.FeedJSON, which keeps fields its type doesn't have, and release it with ToJSON, of task 4: Value, of task 3, returns a Go value, which would drop them.")
+
+		_, err = check.Call2(t, func() ([]byte, error) { return feeding.Rescale([]byte(`{"spec":`), 4) })
+		check.True(t, "Rescale of JSON that doesn't parse should return an error.", err != nil,
+			"return the feed's error from your stamp's function, and the stamp's error from Rescale.")
 	})
 }

@@ -47,6 +47,10 @@ func TestForeign(t *testing.T) {
 		check.Todo(t, 2, d != nil)
 		check.Equal(t, "The oven Preheat returns should be at 180.", d.Spec().Temperature().Get(), int32(180))
 		check.Equal(t, "It should keep its bread.", len(d.Spec().Racks().Get()), 2, "stamp the oven you're given.")
+
+		_, err = check.Call2(t, func() (*ovens.OvenDie, error) { return ovens.Preheat(check.Failing(oven), 180) })
+		check.Propagated(t, "When its write fails, Preheat should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 3: metadata for markers the library hasn't", func(t *testing.T) {
@@ -65,6 +69,10 @@ func TestForeign(t *testing.T) {
 		check.DeepEqual(t, "The oven Bake returns should have pie on rack 1, and bread on rack 2.", d.Spec().Racks().Get(),
 			[]kitchen.Rack{{Level: 1, Dish: "pie"}, {Level: 2, Dish: "bread"}},
 			"with the racks a list map, m.Spec().Racks().At(level) is the rack at that level.")
+
+		_, err = check.Call2(t, func() (*ovens.OvenDie, error) { return ovens.Bake(check.Failing(oven), 1, "pie") })
+		check.Propagated(t, "When its write fails, Bake should return the error.", err,
+			"return the error of the dish's write, from the function you give DieStampE.")
 	})
 
 	t.Run("task 5: dinner", func(t *testing.T) {
@@ -84,5 +92,10 @@ func TestForeign(t *testing.T) {
 			"Bake, of task 4, each dish, in the order of the levels, slices.Sorted(maps.Keys(dishes)): it adds a rack that isn't there to the end.")
 		check.Equal(t, "The oven given to Dinner should still be at 20.", given.Spec.Temperature, int32(20),
 			"a die feeds a copy of the oven, and DieRelease returns another.")
+
+		twice := &kitchen.Oven{Spec: kitchen.OvenSpec{Racks: []kitchen.Rack{{Level: 1}, {Level: 1}}}}
+		_, err = check.Call2(t, func() (*kitchen.Oven, error) { return ovens.Dinner(twice, 200, map[int32]string{1: "roast"}) })
+		check.True(t, "Dinner of an oven with two racks at level 1 should return an error.", err != nil,
+			"the die refuses the oven, so the feed fails: return its error, before going on.")
 	})
 }

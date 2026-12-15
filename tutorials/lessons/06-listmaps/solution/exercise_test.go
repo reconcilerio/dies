@@ -26,6 +26,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	diefields "reconciler.io/dies/v2/die/fields"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
@@ -58,6 +59,12 @@ func TestListMaps(t *testing.T) {
 		check.Equal(t, "WithImage of a container the pod doesn't have should add it.", containers.Len(), 3,
 			"writing to At of a key that isn't there adds the element, with its key set.")
 		check.Equal(t, "The sidecar container should run log:1.", containers.At("sidecar").Image().Get(), "log:1")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return listmaps.WithImage(check.Failing(web), "app", "app:2")
+		})
+		check.Propagated(t, "When its write fails, WithImage should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: the keys", func(t *testing.T) {
@@ -82,6 +89,10 @@ func TestListMaps(t *testing.T) {
 		check.Equal(t, "The Deployment Without returns should have no proxy container.", containers.Has("proxy"), false,
 			"a mutable list map's Remove(key) removes the element.")
 		check.Equal(t, "The Deployment Without returns should keep its app container.", containers.Has("app"), true)
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return listmaps.Without(check.Failing(web), "proxy") })
+		check.Propagated(t, "When its write fails, Without should return the error.", err,
+			"Remove is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 5: a list map of two keys", func(t *testing.T) {
@@ -93,6 +104,12 @@ func TestListMaps(t *testing.T) {
 		check.Equal(t, "The app container's port 8080 should be named \"http\".",
 			ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: corev1.ProtocolTCP}).Name().Get(), "http",
 			"ports are keyed by port and protocol: At(diecorev1.ContainerPortKey{ContainerPort: port}), as TCP is the protocol's default.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return listmaps.Exposed(check.Failing(web), "app", "http", 8080)
+		})
+		check.Propagated(t, "When its write fails, Exposed should return the error.", err,
+			"return the error of the port's write, from the function you give DieStampE.")
 	})
 
 	t.Run("task 6: replacing an element whole", func(t *testing.T) {
@@ -106,6 +123,12 @@ func TestListMaps(t *testing.T) {
 		check.Equal(t, "The app container should have no args, as the container it was replaced with has none.", app.Args().Has(), false,
 			"a list map's Set(element) replaces the element with its key whole: fields it doesn't have are cleared.")
 		check.Equal(t, "The Deployment should still have 2 containers.", d.Spec().Template().Spec().Containers().Len(), 2)
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return listmaps.Replaced(check.Failing(web), corev1.Container{Name: "app", Image: "app:3"})
+		})
+		check.Propagated(t, "When its write fails, Replaced should return the error.", err,
+			"the list map's Set is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 7: deploying a release", func(t *testing.T) {
@@ -122,5 +145,16 @@ func TestListMaps(t *testing.T) {
 			"set each container's image with WithImage, which writes through At, rather than replacing it whole.")
 		check.DeepEqual(t, "The Deployment given to Deploy should keep its containers.", listmaps.ContainerNames(web), []string{"app", "proxy"},
 			"each of your functions returns a copy: carry on from what it returns.")
+
+		release := map[string]string{"app": "app:2", "logs": "fluent:1", "cache": "redis:7"}
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return listmaps.Deploy(check.Failing(web), release) })
+		check.Propagated(t, "When removing a container fails, Deploy should return the error.", err,
+			"return the error Without returns, before going on.")
+		imaging := check.FailingAt(t, web, func(m *dieappsv1.DeploymentDieMut) diefields.ValueMut[string] {
+			return m.Spec().Template().Spec().Containers().At("app").Image()
+		})
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return listmaps.Deploy(imaging, release) })
+		check.Propagated(t, "When setting an image fails, Deploy should return the error.", err,
+			"return the error WithImage returns, before going on.")
 	})
 }

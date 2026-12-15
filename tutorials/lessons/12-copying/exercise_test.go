@@ -23,6 +23,7 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
+	diefields "reconciler.io/dies/v2/die/fields"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
@@ -61,6 +62,10 @@ func TestCopying(t *testing.T) {
 		check.Equal(t, "Its intent should be only the labels that differ.", die.Intent(d),
 			"set .metadata.labels[\"env\"] = \"prod\"\nclear .metadata.labels[\"tier\"]",
 			"Replace records the difference, entry by entry, as if you'd made each change by hand: stamp the current Deployment.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return copying.SyncLabels(check.Failing(current), desired) })
+		check.Propagated(t, "When its write fails, SyncLabels should return the error.", err,
+			"Replace is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 2: replacing a die", func(t *testing.T) {
@@ -73,6 +78,10 @@ func TestCopying(t *testing.T) {
 			"Replace clears the fields the source doesn't have, or, for a field Go holds by value, such as minReadySeconds, sets its zero value.")
 		check.Equal(t, "It should keep the current resource version.", d.Metadata().ResourceVersion().Get(), "10",
 			"replace only the spec: the rest stays as the current Deployment has it.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return copying.SyncSpec(check.Failing(current), desired) })
+		check.Propagated(t, "When its write fails, SyncSpec should return the error.", err,
+			"die.Replace is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 3: a patch of the difference", func(t *testing.T) {
@@ -84,6 +93,14 @@ func TestCopying(t *testing.T) {
 		_ = json.Unmarshal([]byte(`{"metadata":{"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":0,"replicas":3}}`), &want)
 		check.DeepEqual(t, "The patch should send only what differs.", got, want,
 			"replace the labels and the spec in one stamp of the current Deployment, then release a merge patch of it, as in lesson 11.")
+
+		_, err = check.Call2(t, func() ([]byte, error) { return copying.Reconcile(check.Failing(current), desired) })
+		check.Propagated(t, "When its writes fail, Reconcile should return the error.", err,
+			"return the stamp's error, rather than releasing a patch.")
+		replacing := check.FailingAt(t, current, func(m *dieappsv1.DeploymentDieMut) *dieappsv1.DeploymentSpecDieMut { return m.Spec() })
+		_, err = check.Call2(t, func() ([]byte, error) { return copying.Reconcile(replacing, desired) })
+		check.Propagated(t, "When replacing the spec fails, Reconcile should return the error.", err,
+			"return the errors of both writes from your stamp's function: errors.Join(…) of them.")
 	})
 
 	t.Run("task 4: Go code over a die", func(t *testing.T) {
@@ -95,6 +112,12 @@ func TestCopying(t *testing.T) {
 			"die.StampValue(m, func(d *appsv1.Deployment) { … }) passes a copy of the die's value to Go code: call AddFinalizer there.")
 		check.Equal(t, "Its intent should be only the finalizers.", die.Intent(d), `set .metadata.finalizers = ["example.com/cleanup"]`,
 			"StampValue records what the function changed as intent, so stamp the current Deployment, not a blank.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return copying.WithFinalizer(check.Failing(current), "example.com/cleanup")
+		})
+		check.Propagated(t, "When its write fails, WithFinalizer should return the error.", err,
+			"die.StampValue is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 5: a controller's update", func(t *testing.T) {
@@ -114,5 +137,19 @@ func TestCopying(t *testing.T) {
 		check.NoError(t, "Update of a Deployment as it should be should succeed.", err)
 		check.True(t, "Update of a Deployment as it should be should return nil.", b == nil,
 			fmt.Sprintf("its merge patch is {}: return nil instead. It returned %s.", b))
+
+		_, err = check.Call2(t, func() ([]byte, error) { return copying.Update(check.Failing(current), desired, "example.com/cleanup") })
+		check.Propagated(t, "When syncing the labels fails, Update should return the error.", err,
+			"return the error SyncLabels returns, before going on.")
+		syncing := check.FailingAt(t, current, func(m *dieappsv1.DeploymentDieMut) *dieappsv1.DeploymentSpecDieMut { return m.Spec() })
+		_, err = check.Call2(t, func() ([]byte, error) { return copying.Update(syncing, desired, "example.com/cleanup") })
+		check.Propagated(t, "When syncing the spec fails, Update should return the error.", err,
+			"return the error SyncSpec returns, before going on.")
+		finalizing := check.FailingAt(t, current, func(m *dieappsv1.DeploymentDieMut) *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
+			return m.Metadata().Finalizers()
+		})
+		_, err = check.Call2(t, func() ([]byte, error) { return copying.Update(finalizing, desired, "example.com/cleanup") })
+		check.Propagated(t, "When adding the finalizer fails, Update should return the error.", err,
+			"return the error WithFinalizer returns, before releasing a patch.")
 	})
 }

@@ -44,6 +44,12 @@ func TestNesting(t *testing.T) {
 			"each struct field's accessor returns its die: m.Spec().Template().Spec() is the pod's spec.")
 		check.Equal(t, "The Deployment WithServiceAccount returns should keep its name.", d.Metadata().Name().Get(), "web",
 			"stamp the Deployment you're given, not the blank.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return nesting.WithServiceAccount(check.Failing(web), "web-sa")
+		})
+		check.Propagated(t, "When its write fails, WithServiceAccount should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: a die's root", func(t *testing.T) {
@@ -62,6 +68,10 @@ func TestNesting(t *testing.T) {
 		check.Equal(t, "Harden should set the pod's runAsNonRoot to true.", sc.RunAsNonRoot().Get(), true,
 			"inside the security context's stamp, the function's die is the security context: sc.RunAsNonRoot().Set(true).")
 		check.Equal(t, "Harden should set the pod's runAsUser to 1000.", sc.RunAsUser().Get(), int64(1000))
+
+		err = check.Do(t, func() error { return nesting.Harden(check.FailingMut(t, web.DieMutable()), 1000) })
+		check.Propagated(t, "When its writes fail, Harden should return the error.", err,
+			"return the error the security context's DieStampE returns: it's the error of your function's writes.")
 	})
 
 	t.Run("task 4: a child as a root of its own", func(t *testing.T) {
@@ -74,6 +84,11 @@ func TestNesting(t *testing.T) {
 		check.Equal(t, "The Deployment given to PodSpecOf should be as it was.",
 			web.Spec().Template().Spec().ServiceAccountName().Get(), "",
 			"an immutable die never changes: the stamp writes to a copy.")
+
+		failing := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) { check.FailingMut(t, m.Spec().Template().Spec()) })
+		_, err = check.Call2(t, func() (*diecorev1.PodSpecDie, error) { return nesting.PodSpecOf(failing, "web-sa") })
+		check.Propagated(t, "When its write fails, PodSpecOf should return the error.", err,
+			"return what the pod spec's DieStampE returns: the stamped pod spec, or the error your function returned.")
 	})
 
 	t.Run("task 5: setting one member of a union", func(t *testing.T) {
@@ -87,6 +102,10 @@ func TestNesting(t *testing.T) {
 			"m.HTTPGet().Path().Set(path)")
 		check.Equal(t, "The probe HTTPProbe returns should no longer exec a command.", die.Has(p.Exec()), false,
 			"a probe's handler is a union: setting httpGet clears exec. Stamp the probe you're given, so there's an exec to clear.")
+
+		_, err = check.Call2(t, func() (*diecorev1.ProbeDie, error) { return nesting.HTTPProbe(check.Failing(exec), "/healthz") })
+		check.Propagated(t, "When its write fails, HTTPProbe should return the error.", err,
+			"return what DieStampE returns: the stamped probe, or the error your function returned.")
 	})
 
 	t.Run("task 6: securing a Deployment", func(t *testing.T) {
@@ -113,5 +132,15 @@ func TestNesting(t *testing.T) {
 			"a probe is a union: writing httpGet clears exec, as it does in task 5.")
 		check.Equal(t, "The Deployment given to Secure should keep its exec probe.", die.Has(d.Spec().Template().Spec().Containers().At("app").LivenessProbe().Exec()), true,
 			"stamps return copies: the Deployment Secure is given stays as it was.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return nesting.Secure(check.Failing(d), "web-sa", 1000) })
+		check.Propagated(t, "When setting the service account fails, Secure should return the error.", err,
+			"return the error WithServiceAccount returns, before going on.")
+		hardening := check.FailingAt(t, d, func(m *dieappsv1.DeploymentDieMut) *diecorev1.PodSecurityContextDieMut {
+			return m.Spec().Template().Spec().SecurityContext()
+		})
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return nesting.Secure(hardening, "web-sa", 1000) })
+		check.Propagated(t, "When hardening fails, Secure should return the error.", err,
+			"return Harden's error from the function you give DieStampE: errors.Join it with the probe's.")
 	})
 }

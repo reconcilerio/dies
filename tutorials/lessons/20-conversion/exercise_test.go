@@ -106,5 +106,11 @@ func TestConversion(t *testing.T) {
 			"a conversion stashes what it drops in an annotation, and restores it converting back: check every field is bound or stashed.")
 		check.Equal(t, "Converted to v2 and back, the gizmo should have its tags.", at(back, "spec", "tags"), any("red,round"))
 		check.Equal(t, "Converted back, the gizmo should have no annotations left.", at(back, "metadata", "annotations"), nil)
+
+		_, err = check.Call2(t, func() ([]byte, error) {
+			return conversions.Convert([]byte(`{"apiVersion":`), gizmov2.SchemeGroupVersion)
+		})
+		check.True(t, "Convert of JSON that doesn't parse should return an error.", err != nil,
+			"return what Conversion.Convert returns: the JSON, or its error.")
 	})
 }

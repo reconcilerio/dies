@@ -22,6 +22,8 @@ package molds_test
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"testing"
 
 	"reconciler.io/dies/v2/die"
@@ -65,6 +67,8 @@ func hostsApplied(t *testing.T, d *dieunstructured.Object) []any {
 }
 
 func TestMolds(t *testing.T) {
+	// molds without the Widget's
+	none := dieunstructured.NewMolds(dieunstructured.StaticSpecs{})
 	load := func(t *testing.T) *dieunstructured.Molds {
 		m, err := check.Call2(t, func() (*dieunstructured.Molds, error) { return molds.Load(doc) })
 		if !check.True(t, "Load should return molds, as this task needs.", m != nil && err == nil, "do task 1 first.") {
@@ -80,6 +84,10 @@ func TestMolds(t *testing.T) {
 		_, err = m.Blank(molds.WidgetKind)
 		check.NoError(t, "The molds Load returns should have a Widget's.", err,
 			"dieunstructured.StaticSpecs maps a group version, WidgetKind.GroupVersion(), to its document's bytes.")
+
+		_, err = check.Call2(t, func() (*dieunstructured.Molds, error) { return molds.Load("testdata/missing.json") })
+		check.True(t, "Load of a file that isn't there should return an error that it isn't.", errors.Is(err, fs.ErrNotExist),
+			"return the error os.ReadFile returns.")
 	})
 
 	t.Run("task 2: a blank in its mold", func(t *testing.T) {
@@ -93,6 +101,10 @@ func TestMolds(t *testing.T) {
 		}))
 		check.Equal(t, "An apply of a change to one host should send every host, as the mold says hosts are atomic.", len(hosts), 2,
 			"molds.Blank(WidgetKind) is a blank in its mold.")
+
+		_, err = check.Call2(t, func() (*dieunstructured.Object, error) { return molds.Blank(none) })
+		check.True(t, "Blank of molds without the Widget's should return an error.", err != nil,
+			"return what molds.Blank returns: the blank, or its error.")
 	})
 
 	t.Run("task 3: casting into a mold", func(t *testing.T) {
@@ -104,6 +116,10 @@ func TestMolds(t *testing.T) {
 		check.Equal(t, "In its mold, an apply of a change to one host should send every host.", len(hostsApplied(t, shaped)), 2,
 			"molds.Cast(d) returns the die in its kind's mold.")
 		check.Equal(t, "The widget Shape returns should keep its value.", shaped.Node().Field("spec").Field("ref").Field("key").Get(), any("color"))
+
+		_, err = check.Call2(t, func() (*dieunstructured.Object, error) { return molds.Shape(none, widget(t)) })
+		check.True(t, "Shape into molds without the Widget's should return an error.", err != nil,
+			"return what molds.Cast returns: the die in its mold, or its error.")
 	})
 
 	t.Run("task 4: an apply as the server merges it", func(t *testing.T) {
@@ -117,5 +133,12 @@ func TestMolds(t *testing.T) {
 			"spec": {"hosts": [{"name": "a", "weight": 5}, {"name": "b", "weight": 2}]}}`), &want)
 		check.DeepEqual(t, "Reweigh should apply both hosts, a's weight changed.", got, want,
 			"Shape the widget into its mold first, with your function of task 3, then stamp the weight, and release die.ReleaseApplyPatch of the stamp.")
+
+		_, err = check.Call2(t, func() ([]byte, error) { return molds.Reweigh(none, widget(t), "a", 5) })
+		check.True(t, "Reweigh into molds without the Widget's should return an error.", err != nil,
+			"return the error Shape returns, before going on.")
+		_, err = check.Call2(t, func() ([]byte, error) { return molds.Reweigh(m, check.Failing(widget(t)), "a", 5) })
+		check.Propagated(t, "When the weight's write fails, Reweigh should return the error.", err,
+			"return the error of the weight's stamp, rather than releasing a patch.")
 	})
 }

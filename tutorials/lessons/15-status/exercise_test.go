@@ -53,6 +53,10 @@ func TestStatus(t *testing.T) {
 			deployment("other", "db", "backend"),
 		)))
 	}
+	// failing returns a client of a server whose requests of the verbs fail
+	failing := func(verbs ...string) client.TypedClient[*dieappsv1.DeploymentDie] {
+		return client.For[*dieappsv1.DeploymentDie](check.FailingClient(server(), check.Verb(verbs...)))
+	}
 	get := func(t *testing.T, c client.TypedClient[*dieappsv1.DeploymentDie]) *dieappsv1.DeploymentDie {
 		d, err := c.Get(ctx, client.ObjectKey{Namespace: "default", Name: "web"})
 		dietesting.NoError(t, err)
@@ -69,6 +73,12 @@ func TestStatus(t *testing.T) {
 			"the server ignores status in a write of the main resource: apply through deployments.SubResource(\"status\"), with the scope die.Subresource(\"status\").")
 		check.Equal(t, "It should keep its 3 replicas.", stored.Spec().Replicas().Get(), int32(3),
 			"build the status apply from a blank of the Deployment's identity: an apply sends only what you set.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return status.ReportReady(ctx, failing("apply"), "default", "web", 2)
+		})
+		check.Propagated(t, "When the status's Apply fails, ReportReady should return its error.", err,
+			"return what the status client's Apply returns: the object, or its error.")
 	})
 
 	t.Run("task 2: a condition", func(t *testing.T) {
@@ -82,6 +92,12 @@ func TestStatus(t *testing.T) {
 		check.Equal(t, "The server's Deployment should be Available.", available.Status().Get(), diecorev1.ConditionTrue,
 			"conditions are a list map keyed by type: m.Status().Conditions().At(dieappsv1.DeploymentAvailable) is the Available condition.")
 		check.Equal(t, "Its Available condition's reason should be Ready.", available.Reason().Get(), "Ready")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return status.MarkAvailable(ctx, failing("apply"), "default", "web", "Ready")
+		})
+		check.Propagated(t, "When the status's Apply fails, MarkAvailable should return its error.", err,
+			"return what the status client's Apply returns: the object, or its error.")
 	})
 
 	t.Run("task 3: listing", func(t *testing.T) {
@@ -91,6 +107,10 @@ func TestStatus(t *testing.T) {
 		slices.Sort(names)
 		check.DeepEqual(t, "Names should return the names of the Deployments in the default namespace.", names, []string{"api", "cache", "web"},
 			"deployments.List(ctx, client.InNamespace(namespace)) lists one namespace; without it, List lists them all.")
+
+		_, err = check.Call2(t, func() ([]string, error) { return status.Names(ctx, failing("list"), "default") })
+		check.Propagated(t, "When List fails, Names should return its error.", err,
+			"return List's error, before reading the list it returns with it.")
 	})
 
 	t.Run("task 4: selecting by label", func(t *testing.T) {
@@ -100,6 +120,10 @@ func TestStatus(t *testing.T) {
 		slices.Sort(names)
 		check.DeepEqual(t, "Tier should return the backend Deployments of the default namespace.", names, []string{"api", "cache"},
 			"client.MatchingLabels{\"tier\": tier} selects by label, with client.InNamespace(namespace).")
+
+		_, err = check.Call2(t, func() ([]string, error) { return status.Tier(ctx, failing("list"), "default", "backend") })
+		check.Propagated(t, "When List fails, Tier should return its error.", err,
+			"return List's error, before reading the list it returns with it.")
 	})
 
 	t.Run("task 5: marking a tier", func(t *testing.T) {
@@ -133,5 +157,13 @@ func TestStatus(t *testing.T) {
 		web := get(t, c)
 		check.Equal(t, "web, of the frontend tier, should have no conditions.", web.Status().Conditions().Len(), 0,
 			"mark only the tier's Deployments.")
+
+		for _, verb := range []string{"list", "apply"} {
+			_, err = check.Call2(t, func() ([]string, error) {
+				return status.MarkTierAvailable(ctx, failing(verb), "default", "backend", "HealthCheckPassed")
+			})
+			check.Propagated(t, "When the client's "+verb+" fails, MarkTierAvailable should return its error.", err,
+				"return the error of Tier, and of each MarkAvailable, before going on.")
+		}
 	})
 }

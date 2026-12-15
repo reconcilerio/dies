@@ -82,6 +82,10 @@ func TestJSONPath(t *testing.T) {
 		}
 		check.Equal(t, "The migrate init container should run pinned:1.", spec.InitContainers().At("migrate").Image().Get(), "pinned:1",
 			"a union of fields, ['containers','initContainers'], finds both lists' containers.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Pin(check.Failing(web), "pinned:1") })
+		check.Propagated(t, "When its writes fail, Pin should return the error.", err,
+			"collect each match's Set error, and return errors.Join of them from the function you give DieStampE.")
 	})
 
 	t.Run("task 5: a mirror", func(t *testing.T) {
@@ -106,5 +110,9 @@ func TestJSONPath(t *testing.T) {
 			images, _ = paths.Images(d)
 			check.DeepEqual(t, "Mirror of a namespace without a mirror should leave the images as they are.", images, []string{"app:1", "envoy:1", "fluent:1"})
 		}
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Mirror(check.Failing(web), mirrors) })
+		check.Propagated(t, "When its writes fail, Mirror should return the error.", err,
+			"collect each match's Set error, and return errors.Join of them from the function you give DieStampE.")
 	})
 }

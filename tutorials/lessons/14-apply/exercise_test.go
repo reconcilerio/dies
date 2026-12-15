@@ -18,6 +18,7 @@ package apply_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -62,6 +63,22 @@ func TestApply(t *testing.T) {
 		}
 		return c
 	}
+	// failing returns a client of a server, as applied returns, whose
+	// requests fail when fail says they should
+	failing := func(t *testing.T, replicas bool, fail func(r client.Request) bool) client.TypedClient[*dieappsv1.DeploymentDie] {
+		return client.For[*dieappsv1.DeploymentDie](check.FailingClient(applied(t, replicas), fail))
+	}
+	// nth is a condition of the nth request of a verb
+	nth := func(verb string, n int) func(r client.Request) bool {
+		seen := 0
+		return func(r client.Request) bool {
+			if r.Verb != verb {
+				return false
+			}
+			seen++
+			return seen == n
+		}
+	}
 
 	t.Run("task 1: the desired object, from a blank", func(t *testing.T) {
 		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return apply.Desired("default", "web", "app:1") })
@@ -85,6 +102,12 @@ func TestApply(t *testing.T) {
 		}
 		check.True(t, "The tutorial should manage the Deployment's fields.", managers[apply.Manager],
 			"pass client.FieldOwner(Manager) to Apply.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.Apply(ctx, failing(t, false, check.Verb("apply")), desired)
+		})
+		check.Propagated(t, "When the client's Apply fails, Apply should return its error.", err,
+			"return what the client's Apply returns: the object, or its error.")
 	})
 
 	t.Run("task 3: a conflict", func(t *testing.T) {
@@ -102,6 +125,12 @@ func TestApply(t *testing.T) {
 		})
 		check.True(t, "Scale of replicas the autoscaler owns, as another manager, should return a conflict.", apierrors.IsConflict(err),
 			"apply as the manager you're given, without forcing: the server refuses to change another manager's field.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.Scale(ctx, failing(t, false, check.Verb("apply")), "default", "web", "autoscaler", 3)
+		})
+		check.Propagated(t, "When the client's Apply fails, Scale should return its error.", err,
+			"return what the client's Apply returns: the object, or its error.")
 	})
 
 	t.Run("task 4: forcing ownership", func(t *testing.T) {
@@ -112,6 +141,12 @@ func TestApply(t *testing.T) {
 			"client.ForceOwnership takes fields from other managers.")
 		check.Todo(t, 4, d != nil)
 		check.Equal(t, "The Deployment ForceScale returns should have 3 replicas.", d.Spec().Replicas().Get(), int32(3))
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.ForceScale(ctx, failing(t, true, check.Verb("apply")), "default", "web", "operator", 3)
+		})
+		check.Propagated(t, "When the client's Apply fails, ForceScale should return its error.", err,
+			"return what the client's Apply returns: the object, or its error.")
 	})
 
 	t.Run("task 5: deploying", func(t *testing.T) {
@@ -145,6 +180,19 @@ func TestApply(t *testing.T) {
 		if d != nil {
 			check.Equal(t, "It should have 3 replicas, forced.", d.Spec().Replicas().Get(), int32(3),
 				"with force, scale with ForceScale, of task 4.")
+		}
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return apply.Deploy(ctx, failing(t, false, nth("apply", 1)), "default", "web", "app:2", 3, false)
+		})
+		check.Propagated(t, "When applying the Deployment fails, Deploy should return the error.", err,
+			"return the error Apply returns, before scaling.")
+		for _, force := range []bool{false, true} {
+			_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+				return apply.Deploy(ctx, failing(t, true, nth("apply", 2)), "default", "web", "app:2", 3, force)
+			})
+			check.Propagated(t, fmt.Sprintf("When scaling fails with an error that isn't a conflict, Deploy, with force %t, should return it.", force), err,
+				"leave the replicas only on a conflict, apierrors.IsConflict(err): return any other error of scaling.")
 		}
 	})
 }

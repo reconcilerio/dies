@@ -50,6 +50,10 @@ func TestClient(t *testing.T) {
 	cms := func() client.TypedClient[*diecorev1.ConfigMapDie] {
 		return client.For[*diecorev1.ConfigMapDie](server())
 	}
+	// a client of the fake server whose requests of the verbs fail
+	failing := func(verbs ...string) client.TypedClient[*diecorev1.ConfigMapDie] {
+		return client.For[*diecorev1.ConfigMapDie](check.FailingClient(server(), check.Verb(verbs...)))
+	}
 
 	t.Run("task 1: a typed client", func(t *testing.T) {
 		got := check.Call(t, func() client.TypedClient[*diecorev1.ConfigMapDie] { return typed.ConfigMaps(server()) })
@@ -66,6 +70,10 @@ func TestClient(t *testing.T) {
 		_, err = check.Call2(t, func() (string, error) { return typed.Color(ctx, cms(), "default", "missing") })
 		check.True(t, "Color of a ConfigMap that doesn't exist should return the client's error.", err != nil,
 			"return Get's error, rather than reading the zero die it returns with it.")
+
+		_, err = check.Call2(t, func() (string, error) { return typed.Color(ctx, failing("get"), "default", "palette") })
+		check.Propagated(t, "When Get fails, Color should return its error.", err,
+			"return Get's error as it is.")
 	})
 
 	t.Run("task 3: an object that isn't there", func(t *testing.T) {
@@ -77,6 +85,10 @@ func TestClient(t *testing.T) {
 		color, err = check.Call2(t, func() (string, error) { return typed.ColorOr(ctx, cms(), "default", "palette", "gray") })
 		check.NoError(t, "ColorOr of the palette should succeed.", err)
 		check.Equal(t, "ColorOr of the palette should return its color.", color, "blue")
+
+		_, err = check.Call2(t, func() (string, error) { return typed.ColorOr(ctx, failing("get"), "default", "palette", "gray") })
+		check.Propagated(t, "When Get fails with an error other than not found, ColorOr should return it.", err,
+			"return the default only when apierrors.IsNotFound(err): any other error, such as a lost connection, is the caller's to handle.")
 	})
 
 	t.Run("task 4: creating an object", func(t *testing.T) {
@@ -92,6 +104,12 @@ func TestClient(t *testing.T) {
 		check.NoError(t, "The server should have the ConfigMap \"sunset\".", err,
 			"set the ConfigMap's namespace and name, and create it with the client's Create.")
 		check.Equal(t, "The server's ConfigMap should be orange.", stored.Data().At("color"), "orange")
+
+		_, err = check.Call2(t, func() (*diecorev1.ConfigMapDie, error) {
+			return typed.CreatePalette(ctx, failing("create"), "default", "sunset", "orange")
+		})
+		check.Propagated(t, "When Create fails, CreatePalette should return its error.", err,
+			"return what Create returns: the object, or its error.")
 	})
 
 	t.Run("task 5: patching with intent", func(t *testing.T) {
@@ -108,6 +126,17 @@ func TestClient(t *testing.T) {
 		patches := c.ActionsOf(diecorev1.SchemeGroupVersion.WithKind("ConfigMap"), "patch")
 		check.Equal(t, "Recolor should send one patch.", len(patches), 1,
 			"cms.Patch(ctx, client.KeyOf(update), client.Intent(update)) sends a merge patch of the update's intent: only the color.")
+
+		_, err = check.Call2(t, func() (*diecorev1.ConfigMapDie, error) {
+			return typed.Recolor(ctx, failing("get"), "default", "palette", "green")
+		})
+		check.Propagated(t, "When Get fails, Recolor should return its error.", err,
+			"return Get's error, before stamping what it returned.")
+		_, err = check.Call2(t, func() (*diecorev1.ConfigMapDie, error) {
+			return typed.Recolor(ctx, failing("patch"), "default", "palette", "green")
+		})
+		check.Propagated(t, "When Patch fails, Recolor should return its error.", err,
+			"return what Patch returns: the object, or its error.")
 	})
 
 	t.Run("task 6: ensuring a color", func(t *testing.T) {
@@ -137,6 +166,16 @@ func TestClient(t *testing.T) {
 		cm, err = client.For[*diecorev1.ConfigMapDie](c).Get(ctx, client.ObjectKey{Namespace: "default", Name: "sky"})
 		if check.NoError(t, "The palette EnsureColor created should be on the server.", err) {
 			check.Equal(t, "The palette EnsureColor created should be red.", cm.Data().At("color"), "red")
+		}
+
+		for _, verb := range []string{"get", "create", "patch"} {
+			c := check.FailingClient(server(), check.Verb(verb))
+			_, err = check.Call2(t, func() (string, error) { return typed.EnsureColor(ctx, c, "default", "palette", "green") })
+			if verb == "create" {
+				_, err = check.Call2(t, func() (string, error) { return typed.EnsureColor(ctx, c, "default", "sky", "red") })
+			}
+			check.Propagated(t, "When the client's "+verb+" fails, EnsureColor should return its error.", err,
+				"return the error of each of your functions it calls; only a not found error from Color means to create the palette.")
 		}
 	})
 }

@@ -53,6 +53,10 @@ func TestStamping(t *testing.T) {
 			"stamp the Deployment you're given, not the blank: a stamp starts from the die it's called on.")
 		check.Equal(t, "The Deployment given to Scaled should still have 1 replica.", web.Spec().Replicas().Get(), int32(1),
 			"an immutable die never changes: DieStampE returns a new one.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return stamping.Scaled(check.Failing(web), 3) })
+		check.Propagated(t, "When its write fails, Scaled should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 3: scaling a mutable die in place", func(t *testing.T) {
@@ -61,6 +65,12 @@ func TestStamping(t *testing.T) {
 		check.NoError(t, "ScaleInPlace should succeed.", err)
 		check.Equal(t, "The mutable Deployment given to ScaleInPlace should have 5 replicas.", m.Spec().Replicas().Get(), int32(5),
 			"a mutable die is written in place: set the replicas on m itself, and return the error the write returns.")
+
+		err = check.Do(t, func() error {
+			return stamping.ScaleInPlace(check.FailingMut(t, dieappsv1.DeploymentBlank.DieMutable()), 5)
+		})
+		check.Propagated(t, "When its write fails, ScaleInPlace should return the error.", err,
+			"return the error Set returns.")
 	})
 
 	t.Run("task 4: an immutable snapshot", func(t *testing.T) {

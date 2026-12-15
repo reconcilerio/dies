@@ -81,6 +81,12 @@ func TestUnstructured(t *testing.T) {
 		check.Equal(t, "The widget should have 2 ports.", ports.Len(), 2,
 			"Item(\"name\", name) is the list's item with that name: writing to it adds it, if it isn't there.")
 		check.Equal(t, "Its metrics port should be 9090.", ports.Item("name", "metrics").Field("port").Get(), any(int64(9090)))
+
+		_, err = check.Call2(t, func() (*dieunstructured.Object, error) {
+			return nodes.WithPort(check.Failing(widget(t)), "metrics", 9090)
+		})
+		check.Propagated(t, "When its write fails, WithPort should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 4: a typed die of a part", func(t *testing.T) {
@@ -100,6 +106,10 @@ func TestUnstructured(t *testing.T) {
 		check.Equal(t, "The proxy container should still run envoy:1.", containers.Item("name", "proxy").Field("image").Get(), any("envoy:1"))
 		check.Equal(t, "Its intent should be only the image.", die.Intent(d),
 			`set .spec.template.spec.containers[name=app].image = "app:2"`)
+
+		_, err = check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.WithAppImage(check.Failing(widget(t)), "app:2") })
+		check.Propagated(t, "When its write fails, WithAppImage should return the error.", err,
+			"return the error of the image's write through the typed die, from the function you give DieStampE.")
 	})
 
 	t.Run("task 6: a canary", func(t *testing.T) {

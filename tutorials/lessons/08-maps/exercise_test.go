@@ -20,6 +20,7 @@ import (
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diefields "reconciler.io/dies/v2/die/fields"
 	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
@@ -46,6 +47,10 @@ func TestMaps(t *testing.T) {
 			"a mutable map's Set(key, value) sets one entry.")
 		check.Equal(t, "The Deployment Labeled returns should keep its other labels.", labels.Len(), 3,
 			"stamp the Deployment you're given: Set changes one entry, and leaves the others.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Labeled(check.Failing(web), "env", "prod") })
+		check.Propagated(t, "When its write fails, Labeled should return the error.", err,
+			"return what DieStampE returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 2: removing an entry", func(t *testing.T) {
@@ -56,6 +61,10 @@ func TestMaps(t *testing.T) {
 		check.Equal(t, "The Deployment Unlabeled returns should have no tier label.", labels.Has("tier"), false,
 			"Remove(key) removes the entry; Set(key, \"\") would leave it there, empty.")
 		check.Equal(t, "The Deployment Unlabeled returns should keep its app label.", labels.At("app"), "web")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Unlabeled(check.Failing(web), "tier") })
+		check.Propagated(t, "When its write fails, Unlabeled should return the error.", err,
+			"Remove is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 3: reading an entry", func(t *testing.T) {
@@ -91,6 +100,12 @@ func TestMaps(t *testing.T) {
 		check.DeepEqual(t, "The Deployment Annotated returns should have the new annotations, and its owner.",
 			d.Metadata().Annotations().Get(), map[string]string{"owner": "team-a", "team": "web", "pager": "web-oncall"},
 			"Set each annotation in turn, so the owner annotation stays: setting the whole map would replace it.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) {
+			return maps.Annotated(check.Failing(web), map[string]string{"team": "web", "pager": "web-oncall"})
+		})
+		check.Propagated(t, "When its writes fail, Annotated should return the error.", err,
+			"collect each Set's error, and return errors.Join of them from the function you give DieStampE.")
 	})
 
 	t.Run("task 6: present and empty", func(t *testing.T) {
@@ -101,6 +116,10 @@ func TestMaps(t *testing.T) {
 		check.Equal(t, "The pods should have no labels in them.", labels.Len(), 0)
 		check.True(t, "The pods' labels should be present, as labels: {}.", labels.Get() != nil,
 			"Clear() removes a map, so it isn't there at all; Empty() leaves it there, with nothing in it.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.NoPodLabels(check.Failing(web)) })
+		check.Propagated(t, "When its write fails, NoPodLabels should return the error.", err,
+			"Empty is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 7: promoting", func(t *testing.T) {
@@ -133,5 +152,15 @@ func TestMaps(t *testing.T) {
 		d, _ = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Promote(untiered, "backend") })
 		check.Equal(t, "Promote of a Deployment without a tier shouldn't annotate it.", d.Metadata().Annotations().Has("previous-tier"), false,
 			"annotate only when Tier says there was a tier.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Promote(check.Failing(canary), "backend") })
+		check.Propagated(t, "When annotating fails, Promote should return the error.", err,
+			"return the error Annotated returns, before going on.")
+		labeling := check.FailingAt(t, canary, func(m *dieappsv1.DeploymentDieMut) *diefields.MapMut[string, string] {
+			return m.Metadata().Labels()
+		})
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return maps.Promote(labeling, "backend") })
+		check.Propagated(t, "When labeling fails, Promote should return the error.", err,
+			"return the error Labeled returns, before going on, and Unlabeled's too.")
 	})
 }

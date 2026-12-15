@@ -134,6 +134,12 @@ func TestCapstone(t *testing.T) {
 		}
 		check.True(t, "The ConfigMap's fields should be managed by capstone.Manager.", managed,
 			"client.FieldOwner(Manager) names the field manager of an apply.")
+
+		_, err = check.Call2(t, func() (*diecorev1.ConfigMapDie, error) {
+			return capstone.Apply(ctx, check.FailingClient(c, check.Verb("apply")), desired)
+		})
+		check.Propagated(t, "When the client's Apply fails, Apply should return its error.", err,
+			"return what the client's Apply returns: the object, or its error.")
 	})
 
 	t.Run("task 3: the status", func(t *testing.T) {
@@ -172,6 +178,12 @@ func TestCapstone(t *testing.T) {
 		check.Equal(t, "Its message should be the new error's.", ready.Message().Get(), "the oven is still cold")
 		check.True(t, "A condition whose status doesn't change should keep its lastTransitionTime.", ready.LastTransitionTime().Get().Time.Equal(later.Time),
 			"set it only when the condition is added, or its status differs from c.Before's.")
+
+		_, err = check.Call2(t, func() (*gizmov2.GizmoDie, error) {
+			return capstone.Status(check.Failing(gizmo(t)), nil, clock(earlier))
+		})
+		check.Propagated(t, "When its writes fail, Status should return the error.", err,
+			"return errors.Join of the status's writes from the function you give DieStampE.")
 	})
 
 	t.Run("task 4: reconciling", func(t *testing.T) {
@@ -230,5 +242,19 @@ func TestCapstone(t *testing.T) {
 		ready := g.Status().Conditions().At("Ready")
 		check.Equal(t, "The gizmo shouldn't be Ready when its ConfigMap has another controller.", ready.Status().Get(), metav1.ConditionFalse,
 			"report the error in the status, with capstone.Status, and return it too.")
+
+		for _, f := range []struct {
+			what string
+			fail func(r client.Request) bool
+		}{
+			{"getting the gizmo", func(r client.Request) bool { return r.Verb == "get" && r.GVK.Kind == "Gizmo" }},
+			{"applying the ConfigMap", func(r client.Request) bool { return r.Verb == "apply" && r.Subresource == "" }},
+			{"applying the status", func(r client.Request) bool { return r.Verb == "apply" && r.Subresource == "status" }},
+		} {
+			c := check.FailingClient(fake.New(schemes.Default(), fake.WithObjects(gizmo(t))), f.fail)
+			err = check.Do(t, func() error { return capstone.Reconcile(ctx, c, key, clock(earlier)) })
+			check.Propagated(t, "When "+f.what+" fails, Reconcile should return the error.", err,
+				"only a gizmo that isn't there, apierrors.IsNotFound(err), is nothing to do: return any other error, and the ConfigMap's after reporting it in the status.")
+		}
 	})
 }

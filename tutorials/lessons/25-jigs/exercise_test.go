@@ -76,6 +76,10 @@ func TestJigs(t *testing.T) {
 		check.Equal(t, "The sidecar should run proxy:1.", m.Template().Spec().Containers().At("sidecar").Image().Get(), "proxy:1")
 		check.Equal(t, "The pods should be annotated as injected.",
 			m.Template().Metadata().Annotations().At("sidecar.example.dev/injected"), "true")
+
+		err = check.Do(t, func() error { return workloads.InjectSidecar(check.FailingMut(t, workload.WorkloadBlank.DieMutable())) })
+		check.Propagated(t, "When its writes fail, InjectSidecar should return the error.", err,
+			"return errors.Join of both writes' errors.")
 	})
 
 	t.Run("task 4: writing through a jig", func(t *testing.T) {
@@ -97,6 +101,12 @@ func TestJigs(t *testing.T) {
 		check.NoError(t, "Inject of a ConfigMap should succeed.", err)
 		check.Equal(t, "Inject of a ConfigMap, which the jig doesn't hold, should report it didn't inject it.", ok, false,
 			"HoldMut's second result reports whether the jig holds the die's kind.")
+
+		_, err = check.Call2(t, func() (bool, error) {
+			return workloads.Inject(check.FailingMut(t, die.Tare(deployment(t)).DieMutable()))
+		})
+		check.Propagated(t, "When injecting fails, Inject should return the error.", err,
+			"return the error InjectSidecar returns, of the workload HoldMut holds.")
 	})
 
 	t.Run("task 5: kinds the jig doesn't know", func(t *testing.T) {
@@ -137,5 +147,10 @@ func TestJigs(t *testing.T) {
 			"InjectSidecar, of task 3, injects the workload HoldMut returns, and its writes go to the die it holds.")
 		check.Equal(t, "nightly, injected already, should be left as it is.", die.Intent(nightly), "",
 			"read the annotation through the workload, w.Template().Metadata().Annotations(), before injecting.")
+
+		failing := check.FailingMut(t, die.Tare(deployment(t)).DieMutable())
+		_, err = check.Call2(t, func() ([]string, error) { return workloads.InjectAll([]die.MutableDie{failing}) })
+		check.Propagated(t, "When injecting a die fails, InjectAll should return the error.", err,
+			"return the error InjectSidecar returns, before going on.")
 	})
 }

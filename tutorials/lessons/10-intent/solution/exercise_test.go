@@ -26,6 +26,7 @@ import (
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
@@ -62,6 +63,12 @@ func TestIntent(t *testing.T) {
 			"feed the server's Deployment to the mutable die, then set the replicas.")
 		check.Equal(t, "Its only intent should be the replicas.", die.Intent(d), replicas,
 			"feeding replaces a die's value and discards its intent, so feed first, and then set the replicas: the feed is the value, and the replicas the change.")
+
+		twice := server.DeepCopy()
+		twice.Spec.Template.Spec.Containers = []corev1.Container{{Name: "app"}, {Name: "app"}}
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return intent.Update(twice, 3) })
+		check.True(t, "Update of a Deployment with two containers named \"app\" should return an error.", err != nil,
+			"a die can't hold two containers with the same name, so the feed fails: return its error from your stamp's function, errors.Join'd with the write's.")
 	})
 
 	t.Run("task 3: taring", func(t *testing.T) {
@@ -92,6 +99,10 @@ func TestIntent(t *testing.T) {
 		check.Equal(t, "It should have the label the server added meanwhile.", d.Metadata().Labels().At("team"), "a")
 		check.Equal(t, "It should keep the update's intent: 3 replicas.", die.Intent(d), replicas,
 			"feeding latest would discard the intent; die.Rebase keeps it, on top of the new value.")
+
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return intent.Retry(check.Failing(update), latest) })
+		check.Propagated(t, "When the rebase fails, Retry should return the error.", err,
+			"die.Rebase is a write, so it returns an error: return it, from the function you give DieStampE.")
 	})
 
 	t.Run("task 5: scaling, with retries", func(t *testing.T) {
@@ -136,5 +147,16 @@ func TestIntent(t *testing.T) {
 			check.True(t, "Scale's error should describe the change it couldn't make.", strings.Contains(err.Error(), replicas),
 				"Describe, of task 1, describes the update's intent.")
 		}
+
+		sent = nil
+		failing := func(update *dieappsv1.DeploymentDie) (*appsv1.Deployment, error) {
+			sent = append(sent, update)
+			return nil, check.Injected
+		}
+		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return intent.Scale(server, 3, failing) })
+		check.Propagated(t, "When send fails with an error that isn't a conflict, Scale should return it.", err,
+			"retry only on ErrConflict, which errors.Is(err, ErrConflict) tells: return any other error as it is.")
+		check.Equal(t, "Scale shouldn't retry an error that isn't a conflict.", len(sent), 1,
+			"a conflict is worth retrying, on the latest Deployment: another error, such as a lost connection, is the caller's to handle.")
 	})
 }
