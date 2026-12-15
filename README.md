@@ -120,14 +120,15 @@ Each field has one accessor method, named after the field. What it returns depen
 
 An immutable die's handles read: `die.Value`, `die.Optional`, `die.ListMap` and `die.Map`. A mutable die's handles, `die.ValueMut`, `die.OptionalMut`, `die.ListMapMut` and `die.MapMut`, also write (see [Immutable and mutable dies](#immutable-and-mutable-dies)). Writes return only an error, which you check (see [Errors](#errors)).
 
-Every leaf handle has `Get` and `Has`; a mutable die's also have `Set` and `Clear`, and lists and maps also have `Empty`:
+Every leaf handle has `Get`, `Has` and `Lookup`; a mutable die's also have `Set` and `Clear`, and lists and maps also have `Empty`:
 
 - `Has` reports whether the field is present, as the server sent it or as you set it. A zero value can be present.
+- `Lookup` is `Get` and `Has` together, as a map lookup's comma-ok: `if replicas, ok := spec.Replicas().Lookup(); ok { … }`. A map's and a list map's `Lookup(k)` look up a key, as `At(k)` and `Has(k)` together: `team, ok := d.Metadata().Labels().Lookup("team")`.
 - `Set` records the value, even when it's the zero value.
 - `Clear` records that the field is absent.
 - `Empty` records a list or map that is present and empty.
 
-A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Keys`, `Len` and `All`, and a mutable die's have `Remove` and `Set`. `Set` takes a whole element, `containers.Set(corev1.Container{Name: "app", Image: "app:2"})`, and appends it if the list has no element with its key, or replaces the element if it does. A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
+A list map's elements are found by their keys. `At` returns the element's die, and its first write creates the element with its keys set. List maps also have `Has`, `Lookup`, `Keys`, `Len` and `All`, and a mutable die's have `Remove` and `Set`. `Set` takes a whole element, `containers.Set(corev1.Container{Name: "app", Image: "app:2"})`, and appends it if the list has no element with its key, or replaces the element if it does. A replacement is recorded as the diff, as `Replace` records one, so fields the element doesn't have are cleared. A list map with more than one key, such as container ports keyed by port and protocol, takes a generated key type, such as `ContainerPortKey`. A key with a default, such as a port's protocol, which defaults to `TCP`, matches whether it's set or not.
 
 Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `fields.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
 
@@ -135,7 +136,7 @@ Lists that aren't list maps, such as a container's `args` or a role's `rules`, a
 - `Set(items...)` sets the list to copies of dies or handles of the element type, from any root, immutable and mutable mixed. `SetValue(items...)` sets it to copies of values. Setting no items sets the list present and empty.
 - `Append(items...)` and `AppendValue(items...)` append, creating the list if it's absent.
 - `Remove(i)` removes an element, moving those after it down one, and `Replace`, `Clear` and `Empty` are as other handles have them.
-- `Get`, `Has`, `Len` and `All` read.
+- `Get`, `Has`, `Lookup`, `Len` and `All` read.
 
 ```go
 err := errors.Join(
@@ -445,7 +446,7 @@ d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *
 ```
 
 - `Field` steps into an object field, `Item` into a list element by its keys, and `Index` into a list element by position.
-- `Get`, `Has`, `Keys`, `Len` and `Type` read a node, and `Set`, `Clear`, `EmptyObject` and `EmptyList` write a `NodeMut`.
+- `Get`, `Has`, `Lookup`, `Keys`, `Len` and `Type` read a node, and `Set`, `Clear`, `EmptyObject` and `EmptyList` write a `NodeMut`.
 - `dieunstructured.JigAs[*diecorev1.ContainerDie](node)` gives an immutable typed die for part of an immutable unstructured object, and `JigAsMut[*diecorev1.ContainerDieMut](node)` a mutable one for part of a mutable object, whose writes go to that object. `GetAs` gives a typed copy.
 - `dieunstructured.NewList` and `ListFrom` make unstructured list dies.
 

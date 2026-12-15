@@ -50,15 +50,12 @@ func deployment(t *testing.T, name string, replicas int32) *dieappsv1.Deployment
 			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
 		)
 	})
-	dietesting.
-
-		// The controller reports each Deployment's replicas, retrying a conflict,
-		// and reports them again when they change.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// The controller reports each Deployment's replicas, retrying a conflict,
+// and reports them again when they change.
 func TestController(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

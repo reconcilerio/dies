@@ -59,11 +59,9 @@ func TestJigAs(t *testing.T) {
 		proxy := unstructured.JigAsMut[*diecorev1.ContainerDieMut](containers.Index(1))
 		return proxy.Args().SetValue([]string{"--verbose"}...)
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// only what was written is intent, and unknown fields are kept
-		NoError(t, err)
-
+	// only what was written is intent, and unknown fields are kept
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"containers": [
 		{"name": "app", "image": "app:2", "futureField": {"from": "a newer API"}, "workingDir": "/srv",

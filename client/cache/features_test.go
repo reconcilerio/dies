@@ -48,15 +48,12 @@ func labelled(t *testing.T, namespace, name string, l map[string]string) *diecor
 		}
 		return nil
 	})
-	dietesting.
-
-		// Informers of selectors share a source of the selector both imply, and
-		// each sees only what its own selects.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// Informers of selectors share a source of the selector both imply, and
+// each sees only what its own selects.
 func TestSelectors(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

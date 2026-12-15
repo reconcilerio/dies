@@ -105,15 +105,12 @@ func thingRef(t *testing.T) *dieunstructured.Object {
 			m.Node().Field("metadata").Field("name").Set("web"),
 		)
 	})
-	dietesting.
-
-		// clearsAsNull checks that a die has its mold: clearing a nullable field
-		// sends null.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// clearsAsNull checks that a die has its mold: clearing a nullable field
+// sends null.
 func clearsAsNull(t *testing.T, d *dieunstructured.Object) {
 	t.Helper()
 	stamped, err := d.DieStamp(func(m *dieunstructured.ObjectMut) error {

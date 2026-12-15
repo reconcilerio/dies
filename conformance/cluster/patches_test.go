@@ -49,14 +49,11 @@ func identity(t testing.TB, ns string) *dieappsv1.DeploymentDie {
 			d.Metadata().Name().Set("web"),
 		)
 	})
-	dietesting.
-
-		// deployment is a valid Deployment that runs nothing.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// deployment is a valid Deployment that runs nothing.
 func deployment(t testing.TB, ns string) *dieappsv1.DeploymentDie {
 	stamped, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
@@ -67,16 +64,13 @@ func deployment(t testing.TB, ns string) *dieappsv1.DeploymentDie {
 			d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:1"),
 		)
 	})
-	dietesting.
-
-		// apply sends a die's apply as a manager, and returns what the server has
-		// after: the die is tared first, so the result isn't overlaid with the
-		// apply's intent.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// apply sends a die's apply as a manager, and returns what the server has
+// after: the die is tared first, so the result isn't overlaid with the
+// apply's intent.
 func apply[T any, D die.DieOf[T, D, M], M interface {
 	die.DieMutOf[T, D, M]
 	client.Object

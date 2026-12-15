@@ -137,6 +137,11 @@ func (l *List[E, ED]) DieRootType() reflect.Type { return l.h.Base.Type() }
 // Has reports whether the list is present.
 func (l *List[E, ED]) Has() bool { return core.Must(l.h.Has(l.at)) }
 
+// Lookup returns what Get and Has do together: a copy of the list, and
+// whether it is present, as a map lookup's comma-ok does. A present list
+// can be empty.
+func (l *List[E, ED]) Lookup() ([]E, bool) { return l.Get(), l.Has() }
+
 // Get returns a copy of the list, or nil when it is absent.
 func (l *List[E, ED]) Get() []E {
 	v := core.Must(l.h.ValueAt(l.at))

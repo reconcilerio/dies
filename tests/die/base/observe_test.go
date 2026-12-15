@@ -146,10 +146,9 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 			return root(r).Metadata().Labels().Set("size", fmt.Sprint(c.After.Get()))
 		})
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// the die it was derived from isn't observed
-		NoError(t, err)
+	// the die it was derived from isn't observed
 	_, err = blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return d.Spec().MinReadySeconds().Set(1) })
 	dietesting.NoError(t, err)
 	if calls != 0 {

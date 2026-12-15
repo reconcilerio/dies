@@ -38,13 +38,11 @@ func TestOptimisticLock(t *testing.T) {
 	dietesting.NoError(t, err)
 	labelled := func(v string) *diecorev1.PodDie {
 		stamped, err := read.DieStamp(func(m *diecorev1.PodDieMut) error { return m.Metadata().Labels().Set("v", v) })
-		dietesting.
-
-			// of the object as it is, it patches
-			NoError(t, err)
+		dietesting.NoError(t, err)
 		return stamped
 	}
 
+	// of the object as it is, it patches
 	patched, err := pods.Patch(ctx, client.KeyOf(read), client.Intent(labelled("1")), client.OptimisticLockOf(read))
 	dietesting.NoError(t, err)
 	if patched.GetLabels()["v"] != "1" || patched.GetResourceVersion() == read.GetResourceVersion() {

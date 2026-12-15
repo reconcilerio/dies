@@ -85,6 +85,13 @@ func (l *ListMap[C, CD, K]) Has(k K) bool {
 	return i >= 0
 }
 
+// Lookup returns what At and Has do together: the die of the element with
+// key k, and whether it exists, as a map lookup's comma-ok does. An element
+// that doesn't exist reads as absent, and its die's first write creates it.
+func (l *ListMap[C, CD, K]) Lookup(k K) (CD, bool) {
+	return l.At(k), l.Has(k)
+}
+
 // write writes through the list, returning it.
 func (l *ListMapMut[C, CD, CDM, K]) write(rel base.Path, o core.Op, union bool) error {
 	_, err := l.h.Write(l.at, rel, core.SetOp(o, reflect.Value{}), union)
@@ -322,6 +329,13 @@ func (m *Map[K, V]) entryLeaf(k K) leaf {
 // Has reports whether the map has key k.
 func (m *Map[K, V]) Has(k K) bool {
 	return core.Must(m.h.Has(m.entry(k)))
+}
+
+// Lookup returns what At and Has do together: the value for key k, or the
+// zero value, and whether the map has the key, as a Go map's
+// v, ok := m[k] does.
+func (m *Map[K, V]) Lookup(k K) (V, bool) {
+	return m.At(k), m.Has(k)
 }
 
 // write writes through the map, returning it.

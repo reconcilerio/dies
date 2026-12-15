@@ -579,6 +579,11 @@ func jigAs[D base.Die](u Location) D {
 // Has reports whether the value is present.
 func (n *node) Has() bool { return core.Must(n.h.Has(n.at)) }
 
+// Lookup returns what Get and Has do together: a copy of the value, in
+// unstructured form, and whether it is present, as a map lookup's comma-ok
+// does. A present value can be nil, a JSON null.
+func (n *node) Lookup() (any, bool) { return n.Get(), n.Has() }
+
 // Set records the value as intent. Typed values, such as structs, are
 // converted to unstructured form.
 func (n *NodeMut) Set(v any) error {

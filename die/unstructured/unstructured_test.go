@@ -146,12 +146,10 @@ func TestUnstructuredDiePatches(t *testing.T) {
 			d.Node().Field("metadata").Field("labels").Field("team").Clear(),
 		)
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// an object's field is a map entry to an unstructured die, which an apply
-		// can't remove: it's left out
-		NoError(t, err)
-
+	// an object's field is a map entry to an unstructured die, which an apply
+	// can't remove: it's left out
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
@@ -319,12 +317,10 @@ func TestUnstructuredDieIndex(t *testing.T) {
 		assertPanicsWith(t, "out of range", func() { _ = d.Node().Field("spec").Field("args").Index(5).Set("x") })
 		return nil
 	})
-	dietesting.
-
-		// a write through an index sets the whole list
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	d = stamped2
 
+	// a write through an index sets the whole list
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {
 		"args": ["--port", "9090"],

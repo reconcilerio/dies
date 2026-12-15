@@ -70,15 +70,12 @@ func stampName[T any, D diemetav1.DieObjectOf[T, D, M], M diemetav1.DieObjectMut
 			m.APIVersion().Set("apps/v1"),
 		)
 	})
-	dietesting.
-
-		// An immutable die has DieMutable, and a mutable die DieImmutable, never
-		// both, so the two are told apart by type: ImmutableDie and MutableDie.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// An immutable die has DieMutable, and a mutable die DieImmutable, never
+// both, so the two are told apart by type: ImmutableDie and MutableDie.
 func TestMutabilityIsExclusive(t *testing.T) {
 	var d, m any = dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank.DieMutable()
 	if _, ok := d.(base.MutableDie); ok {

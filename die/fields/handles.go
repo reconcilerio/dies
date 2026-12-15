@@ -146,6 +146,14 @@ func (v Value[V]) Has() bool {
 	return core.Must(v.l.h.Has(v.l.path()))
 }
 
+// Lookup returns what Get and Has do together: the current value, and
+// whether the field is present, as a map lookup's comma-ok does.
+//
+//	if replicas, ok := d.Spec().Replicas().Lookup(); ok { … }
+func (v Value[V]) Lookup() (V, bool) {
+	return v.Get(), v.Has()
+}
+
 func (v Value[V]) DiePath() base.Path { return v.l.path() }
 
 func (v Value[V]) handleState() (*core.Holder, base.Path) { return v.l.h, v.l.path() }
@@ -225,6 +233,13 @@ func (o Optional[V]) Ptr() *V {
 // Has reports whether the field is present.
 func (o Optional[V]) Has() bool {
 	return core.Must(o.l.h.Has(o.l.path()))
+}
+
+// Lookup returns what Get and Has do together: the current value, or the
+// zero value when absent, and whether the field is present, as a map
+// lookup's comma-ok does.
+func (o Optional[V]) Lookup() (V, bool) {
+	return o.Get(), o.Has()
 }
 
 func (o Optional[V]) DiePath() base.Path { return o.l.path() }

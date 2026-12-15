@@ -47,15 +47,12 @@ func TestMarkers(t *testing.T) {
 				fn(m.Spec()),
 			)
 		})
-		dietesting.
-
-			// at returns the errors at a field, and fails the test for errors
-			// elsewhere
-			NoError(t, err)
+		dietesting.NoError(t, err)
 		return stamped
-
 	}
 
+	// at returns the errors at a field, and fails the test for errors
+	// elsewhere
 	at := func(t *testing.T, d *bookings.BookingDie, path string) field.ErrorList {
 		t.Helper()
 		errs, err := check.Call2(t, func() (field.ErrorList, error) { return die.ValidateCreate(ctx, d) })

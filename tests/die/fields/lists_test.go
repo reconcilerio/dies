@@ -40,15 +40,12 @@ func rule(t *testing.T, verbs ...string) *dierbacv1.PolicyRuleDie {
 			d.Verbs().SetValue(verbs...),
 		)
 	})
-	dietesting.
-
-		// A list is set from dies and handles of either mutability, mixed, or from
-		// values, and appended to alike.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// A list is set from dies and handles of either mutability, mixed, or from
+// values, and appended to alike.
 func TestListSetAndAppend(t *testing.T) {
 	role := dierbacv1.ClusterRoleBlank.DieMutable()
 	other, err := dierbacv1.ClusterRoleBlank.DieStamp(func(d *dierbacv1.ClusterRoleDieMut) error {

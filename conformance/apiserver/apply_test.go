@@ -44,14 +44,11 @@ func deployment(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
 			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
 		)
 	})
-	dietesting.
-
-		// identity is a Deployment with only its identity, to apply nothing else.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// identity is a Deployment with only its identity, to apply nothing else.
 func identity(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
 	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
@@ -59,15 +56,12 @@ func identity(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
 			d.Metadata().Name().Set("web"),
 		)
 	})
-	dietesting.
-
-		// apply sends a die's apply patch as a field manager, and returns what the
-		// server has after.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// apply sends a die's apply patch as a field manager, and returns what the
+// server has after.
 func apply(t *testing.T, d *dieappsv1.DeploymentDie, manager string) *dieappsv1.DeploymentDie {
 	t.Helper()
 	body, err := die.ReleaseApplyPatch(d)

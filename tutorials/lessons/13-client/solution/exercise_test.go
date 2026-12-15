@@ -46,10 +46,9 @@ func TestClient(t *testing.T) {
 			m.Data().Set("shade", "dark"),
 		)
 	})
-	dietesting.
-		// a fake API server, in memory, holding the palette
-		NoError(t, err)
+	dietesting.NoError(t, err)
 
+	// a fake API server, in memory, holding the palette
 	server := func() *fake.Client { return fake.New(schemes.Default(), fake.WithObjects(palette)) }
 	cms := func() client.TypedClient[*diecorev1.ConfigMapDie] {
 		return client.For[*diecorev1.ConfigMapDie](server())

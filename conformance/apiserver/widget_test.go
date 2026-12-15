@@ -42,15 +42,12 @@ func widget(t testing.TB, ns string) *widgetv1.WidgetDie {
 			d.Metadata().Name().Set("web"),
 		)
 	})
-	dietesting.
-
-		// applyObject sends an apply patch, to the status subresource for status,
-		// and decodes the result into obj.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// applyObject sends an apply patch, to the status subresource for status,
+// and decodes the result into obj.
 func applyObject(t *testing.T, obj client.Object, body []byte, manager string, status bool) {
 	t.Helper()
 	var err error

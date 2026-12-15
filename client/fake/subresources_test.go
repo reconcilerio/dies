@@ -55,15 +55,12 @@ func deployment(t *testing.T) *dieappsv1.DeploymentDie {
 			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
 		)
 	})
-	dietesting.
-
-		// A deployment's scale is a Scale of its replicas and selector, which an
-		// update or patch of it sets.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
-
 }
 
+// A deployment's scale is a Scale of its replicas and selector, which an
+// update or patch of it sets.
 func TestScale(t *testing.T) {
 	ctx := context.Background()
 	c := fake.New(scheme(t), fake.WithObjects(deployment(t)))

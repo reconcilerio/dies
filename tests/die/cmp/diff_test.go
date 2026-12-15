@@ -52,13 +52,11 @@ func at(t testing.TB, sec, nsec int64) *dieappsv1.DeploymentDie {
 
 func fedJSON(t testing.TB, data string) *dieappsv1.DeploymentDie {
 	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) error { return die.FeedJSON(d, []byte(data)) })
-	dietesting.
-
-		// Every pair of dies has a diff exactly when they aren't Equal.
-		NoError(t, err)
+	dietesting.NoError(t, err)
 	return stamped
 }
 
+// Every pair of dies has a diff exactly when they aren't Equal.
 func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 	type pair[D any] struct {
 		name  string

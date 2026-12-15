@@ -156,11 +156,9 @@ func TestApplyPatchFromBlank(t *testing.T) {
 			ps.Containers().At("app").Image().Set("busybox"),
 		)
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// containers is not omitempty, yet untouched fields never appear as null
-		NoError(t, err)
-
+	// containers is not omitempty, yet untouched fields never appear as null
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1",
@@ -187,11 +185,9 @@ func TestPatchesFromServerState(t *testing.T) {
 			d.Metadata().Labels().Remove("team"),
 		)
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// apply only states what was stamped
-		NoError(t, err)
-
+	// apply only states what was stamped
 	got, err := die.ReleaseApplyPatch(d)
 	// an apply can't remove a label: null would set it to "", so it's left
 	// out, and the server removes it if this manager owned it
@@ -233,11 +229,9 @@ func TestUnionOverInlinedStruct(t *testing.T) {
 		}
 		return nil
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// inlined fields are addressed by their wire path, without .volumeSource
-		NoError(t, err)
-
+	// inlined fields are addressed by their wire path, without .volumeSource
 	assertIntent(t, die.Intent(d),
 		`clear .spec.template.spec.volumes[name=creds].secret`,
 		`set .spec.template.spec.volumes[name=creds].emptyDir.medium = "Memory"`,
@@ -280,11 +274,9 @@ func TestDefaultedListMapKey(t *testing.T) {
 			Ports: []corev1.ContainerPort{{ContainerPort: 80}},
 		})
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// an unset protocol and the default protocol identify the same element
-		NoError(t, err)
-
+	// an unset protocol and the default protocol identify the same element
 	for _, k := range []corev1.ContainerPortKey{{ContainerPort: 80}, {ContainerPort: 80, Protocol: "TCP"}} {
 		if !c.Ports().Has(k) {
 			t.Errorf("port %+v not found", k)

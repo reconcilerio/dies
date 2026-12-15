@@ -169,12 +169,10 @@ func TestDefaultAndValidate(t *testing.T) {
 			d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"),
 		)
 	})
-	dietesting.
+	dietesting.NoError(t, err)
 
-		// a port's markers and its die validate it, through the widget and its
-		// spec, which have no methods of their own
-		NoError(t, err)
-
+	// a port's markers and its die validate it, through the widget and its
+	// spec, which have no methods of their own
 	assertErrors(t, validated(t)(die.ValidateCreate(ctx, w)),
 		"spec.ports[1].port: Invalid value: 70000: must be less than or equal to 65535",
 		`spec.ports[3].name: Invalid value: "SSH": a lowercase RFC 1123 label must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name',  or '123-abc', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?')`,
@@ -239,10 +237,9 @@ func TestValidateUpdate(t *testing.T) {
 			d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox"),
 		)
 	})
-	dietesting.
-		// the old widget's admin port is out of range, as a create reports
-		NoError(t, err)
+	dietesting.NoError(t, err)
 
+	// the old widget's admin port is out of range, as a create reports
 	if errs := validated(t)(die.ValidateCreate(ctx, old)); len(errs) != 1 {
 		t.Errorf("create: %v", errs)
 	}
@@ -285,11 +282,10 @@ func TestValidateError(t *testing.T) {
 			d.Spec().Match().Note().Set("unknown"),
 		)
 	})
-	dietesting.
-		// a validator's error stops validation, at its location, with the errors
-		// found until then
-		NoError(t, err)
+	dietesting.NoError(t, err)
 
+	// a validator's error stops validation, at its location, with the errors
+	// found until then
 	errs, err := die.ValidateCreate(context.Background(), w)
 	if err == nil || err.Error() != "validating .spec.match: a note of unknown can't be validated" {
 		t.Errorf("got %v", err)

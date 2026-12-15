@@ -53,11 +53,10 @@ func TestApply(t *testing.T) {
 			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
 		)
 	})
-	dietesting.
-		// applied returns a client of a server the desired Deployment is applied
-		// to, as the tutorial, and with 2 replicas, as an autoscaler
-		NoError(t, err)
+	dietesting.NoError(t, err)
 
+	// applied returns a client of a server the desired Deployment is applied
+	// to, as the tutorial, and with 2 replicas, as an autoscaler
 	applied := func(t *testing.T, replicas bool) client.TypedClient[*dieappsv1.DeploymentDie] {
 		c := deployments()
 		_, err := c.Apply(ctx, die.MustReleaseApplyConfiguration(desired), client.FieldOwner(apply.Manager))
