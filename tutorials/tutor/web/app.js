@@ -1022,15 +1022,21 @@
 				.sort((a, b) => a.startLineNumber - b.startLineNumber);
 		}
 
-		// refresh hides every line of each editor but its task's.
+		// refresh hides every line of each editor but its task's, with a
+		// blank line's gap where it hides lines between two it shows, such
+		// as between the imports and the task's code.
 		refresh() {
 			for (const entry of this.editors) {
 				const lines = entry.model.getLineCount();
 				const hidden = [];
+				const gaps = [];
 				let next = 1;
 				for (const r of this.visible(entry)) {
 					if (r.startLineNumber > next) {
 						hidden.push(new monaco.Range(next, 1, r.startLineNumber - 1, 1));
+						if (next > 1) {
+							gaps.push(next - 1);
+						}
 					}
 					next = Math.max(next, r.endLineNumber + 1);
 				}
@@ -1038,6 +1044,19 @@
 					hidden.push(new monaco.Range(next, 1, lines, 1));
 				}
 				entry.editor.setHiddenAreas(hidden);
+				entry.editor.changeViewZones((zones) => {
+					for (const id of entry.gaps || []) {
+						zones.removeZone(id);
+					}
+					entry.gaps = gaps.map((line) => zones.addZone({
+						afterLineNumber: line,
+						heightInLines: 1,
+						// the line after it is hidden, which hides a zone
+						// without this
+						showInHiddenAreas: true,
+						domNode: document.createElement('div'),
+					}));
+				});
 				this.fit(entry);
 			}
 			for (const entry of this.editors) {
