@@ -156,6 +156,47 @@ button.secondary:hover {
 	transition: width 0.3s;
 }
 
+/* a lesson's bar: a segment of each task, which goes to it */
+
+.progress .bar.segmented {
+	display: flex;
+	gap: 3px;
+	height: 8px;
+	background: none;
+	border-radius: 0;
+	overflow: visible;
+}
+
+.progress .bar.segmented .segment {
+	flex: 1;
+	min-width: 6px;
+	height: 100%;
+	padding: 0;
+	border: none;
+	border-radius: 3px;
+	background: var(--border);
+	cursor: pointer;
+	transition: background 0.3s, transform 0.1s;
+}
+
+.progress .bar.segmented .segment.pass {
+	background: var(--pass);
+}
+
+.progress .bar.segmented .segment.fail {
+	background: var(--fail);
+}
+
+.progress .bar.segmented .segment:hover,
+.progress .bar.segmented .segment:focus-visible {
+	transform: scaleY(1.6);
+	outline: none;
+}
+
+.progress .bar.segmented .segment:focus-visible {
+	box-shadow: 0 0 0 1px var(--vscode-focusBorder, var(--link));
+}
+
 /* a lesson's navigation, title and progress, pinned to the top as the page
    scrolls, unless the window is too short to spare the room */
 

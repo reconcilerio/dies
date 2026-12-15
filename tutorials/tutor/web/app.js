@@ -514,10 +514,34 @@
 			}
 		}
 
+		// updateProgress shows a segment of the bar for each task, in order:
+		// green when it passes, red when it fails, and a gap while it's still
+		// to do. A segment scrolls to its task.
 		updateProgress() {
-			const total = this.cards.size;
-			const done = [...this.cards.values()].filter((c) => c.state === 'pass').length;
-			this.progressEl.replaceChildren(progress(done, total, `${done} of ${total} tasks · about ${this.data.minutes} min`));
+			if (!this.progressEl) {
+				return;
+			}
+			const cards = [...this.cards.values()].sort((a, b) => a.n - b.n);
+			const done = cards.filter((c) => c.state === 'pass').length;
+			const failing = cards.filter((c) => c.state === 'fail').length;
+			const states = { pass: 'passes', fail: 'fails', todo: 'to do' };
+			const segments = cards.map((c) => {
+				const t = this.data.tasks.find((t) => t.number === c.n);
+				return el('button', {
+					class: `segment ${c.state}`,
+					title: `Task ${c.n}${t ? `: ${t.title}` : ''} (${states[c.state] || 'to do'})`,
+					'aria-label': `Go to task ${c.n}, which ${c.state === 'todo' ? 'is to do' : states[c.state]}`,
+					onclick: () => c.el.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+				});
+			});
+			const label = [`${done} of ${cards.length} tasks`];
+			if (failing > 0) {
+				label.push(`${failing} failing`);
+			}
+			label.push(`about ${this.data.minutes} min`);
+			this.progressEl.replaceChildren(el('div', { class: 'progress' },
+				el('div', { class: 'bar segmented' }, segments),
+				el('span', { class: 'label' }, label.join(' · '))));
 		}
 
 		// ---- saving ----
@@ -1126,6 +1150,9 @@
 			this.state = state;
 			this.el.dataset.state = state;
 			this.iconEl.textContent = { pass: '✓', fail: '✗', todo: '○' }[state] || '○';
+			if (this.lesson.cards.get(this.n) === this) {
+				this.lesson.updateProgress();
+			}
 		}
 
 		async run() {
