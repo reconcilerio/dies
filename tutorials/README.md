@@ -103,11 +103,31 @@ Each takes a lesson, such as `tutor test 2`, to work on one out of order, and `t
 
 ## For maintainers
 
-The lessons run in CI, as part of `make test`. `tutor verify` checks each lesson's solution passes its tests, and that its stub fails each task through the tests' feedback, as a learner starts it, rather than with a panic or a build error. `tutor sync`, which `make generate` runs, copies each lesson's tests to its solution.
+A lesson's solution is its source: its stub, the `exercise.go` a learner starts from, is generated from it. `tutor sync`, which `make generate` runs, generates each lesson's stub from its solution, and copies each lesson's tests to its solution. `tutor verify`, which `make test` runs, checks each lesson's solution passes its tests, and that its stub is the one its solution generates, and fails each task through the tests' feedback, as a learner starts it, rather than with a panic or a build error.
+
+In CI, `make verify` checks the stubs are committed as their solutions generate them, in this repository and the pull requests to it, and the tests run only the solutions. A fork's stubs are a learner's work, which CI leaves alone: `SKIP_TUTORIAL_STUBS=1` leaves them alone in `make generate`, `make verify` and `make test` too.
+
+A solution marks the code its stub has in place of its own, in block comments, which gofmt leaves where they are:
+
+```go
+func BlankKind() string {
+	/*tutor:stub
+	// TODO(1): read the kind from dieappsv1.DeploymentBlank.
+	_ = dieappsv1.DeploymentBlank
+	return ""
+	*/
+	return dieappsv1.DeploymentBlank.Kind().Get()
+	/*tutor:end*/
+}
+```
+
+The stub has the lines within `/*tutor:stub` and `*/`, as they're written, in place of the solution's lines after them, to `/*tutor:end*/`. Lines within `/*tutor:solution*/` and `/*tutor:end*/` are the solution's alone, such as a helper the learner writes. Each marker is on a line of its own. The stub imports only what it uses of the solution's imports, and a file of which the stub has nothing, not even its package clause, isn't of the stub. A learner sees the solution, by `tutor solution` or in the VS Code page, without its markers.
+
+diegen copies a type's doc and its fields' to its dies, and reads its markers from its doc or from a comment of markers alone above it, so a marker can't be within them: where a type's doc or markers differ, as a lesson's learner marks its types, the stub's lines and the solution's are each the whole declaration, separated from the markers by a blank line, as in [lesson 16](lessons/16-owntypes/solution/exercise.go). `tutor sync` says where one is.
 
 A new lesson needs:
-- a directory in `lessons/`, named `NN-slug`, with `lesson.json`, `README.md`, `HINTS.md`, `exercise.go` and `exercise_test.go`;
-- its solution in the lesson's `solution/` directory, of the same package name. `tutor sync` writes the solution's tests, which build only with the `solution` build tag: `go test -tags solution ./lessons/.../solution/...` runs them.
+- a directory in `lessons/`, named `NN-slug`, with `lesson.json`, `README.md`, `HINTS.md` and `exercise_test.go`;
+- its solution in the lesson's `solution/` directory, of the same package name, marked for its stub. `tutor sync` writes the lesson's stub, `exercise.go`, and the solution's tests, which build only with the `solution` build tag: `go test -tags solution ./lessons/.../solution/...` runs them.
 
 A lesson whose learner generates dies sets `"generate": true` in `lesson.json`, so `tutor test` runs diegen on the learner's package first. If its stub has no markers yet, and so doesn't build, `"expectBuildError"` is a pattern every build error of the stub must match; if it has them, `tutor verify` generates its dies to test it. `go generate` in this directory, which `make generate` runs, generates the dies of [`course/`](course) and of every solution.
 

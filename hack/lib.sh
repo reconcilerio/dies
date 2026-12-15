@@ -86,7 +86,8 @@ released() {
 # packages lists the packages of a module, by its directory, that build and
 # pass: every package, but of the tutorials, the lessons' solutions rather
 # than the lessons, whose stubs fail until a learner does them, as tutor
-# verify checks they do. It runs within the module's directory.
+# verify checks they do, unless SKIP_TUTORIAL_STUBS=1. It runs within the
+# module's directory.
 packages() {
     if [ "$1" != "./tutorials" ]; then
         echo "./..."
@@ -108,6 +109,16 @@ packages() {
 build_tags() {
     if [ "$1" = "./tutorials" ]; then
         echo "solution"
+    fi
+}
+
+# tutor_stub_flags are the flags of tutor sync and tutor verify that leave
+# the lessons' stubs alone, when SKIP_TUTORIAL_STUBS=1: a learner's fork has
+# their work in them, and CI tests only the solutions. Without it, tutor sync
+# generates each stub from its solution, and tutor verify tests it.
+tutor_stub_flags() {
+    if [ "${SKIP_TUTORIAL_STUBS:-}" = 1 ]; then
+        echo "--skip-stubs"
     fi
 }
 

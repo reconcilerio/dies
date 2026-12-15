@@ -31,13 +31,23 @@ import (
 // commas: ["red", "round"] is "red,round", and no tags are "".
 var Tags = jigs.Transform[[]string, string]{
 	To: func(tags []string) string {
+		/*tutor:stub
+		// TODO(2): join the tags with commas.
+		return ""
+		*/
 		return strings.Join(tags, ",")
+		/*tutor:end*/
 	},
 	From: func(tags string, _ []string) []string {
+		/*tutor:stub
+		// TODO(2): split the tags at commas: "" is no tags at all, nil.
+		return nil
+		*/
 		if tags == "" {
 			return nil
 		}
 		return strings.Split(tags, ",")
+		/*tutor:end*/
 	},
 }
 
@@ -47,13 +57,24 @@ var Conversion = conversion.New(gizmov2.GizmoBlank).
 
 // bindings bind each location of v1 to its place in v2, from the blanks.
 var bindings = []jigs.Binding{
+	/*tutor:stub
+	// TODO(1): bind v1's size to v2's diameter.
+	// TODO(3): bind v1's tags to v2's, via Tags.
+	// TODO(4): bind the status: its observed generation and conditions.
+	*/
 	jigs.Bind(gizmov1.GizmoBlank.Spec().Size(), gizmov2.GizmoBlank.Spec().Diameter()),
 	jigs.BindVia(gizmov1.GizmoBlank.Spec().Tags(), gizmov2.GizmoBlank.Spec().Tags(), Tags),
 	jigs.Bind(gizmov1.GizmoBlank.Status().ObservedGeneration(), gizmov2.GizmoBlank.Status().ObservedGeneration()),
 	jigs.Bind(gizmov1.GizmoBlank.Status().Conditions(), gizmov2.GizmoBlank.Status().Conditions()),
+	/*tutor:end*/
 }
 
 // Convert converts a Gizmo's JSON to a version.
 func Convert(gizmo []byte, to schema.GroupVersion) ([]byte, error) {
+	/*tutor:stub
+	// TODO(5): convert it with Conversion.
+	return nil, nil
+	*/
 	return Conversion.Convert(gizmo, to)
+	/*tutor:end*/
 }

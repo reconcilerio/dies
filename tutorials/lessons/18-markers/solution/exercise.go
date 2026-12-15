@@ -33,6 +33,29 @@ type Booking struct {
 	Spec BookingSpec `json:"spec,omitempty"`
 }
 
+/*tutor:stub
+// +die
+
+// BookingSpec is what's booked.
+//
+// TODO(5): an outdoor table seats at most 6, which a CEL rule checks.
+type BookingSpec struct {
+	// Guests is how many are coming: at least 1, and at most 12.
+	// TODO(1): check its range.
+	Guests int32 `json:"guests,omitempty"`
+	// Table is the table's name, which must be set, and a short name, such
+	// as window-2.
+	// TODO(2): require it, and check its format.
+	Table string `json:"table,omitempty"`
+	// Seating is indoor or outdoor.
+	// TODO(3): allow only indoor and outdoor.
+	Seating string `json:"seating,omitempty"`
+	// Requests are each of the guests' requests, such as vegan, each once.
+	// TODO(4): make it a set.
+	Requests []string `json:"requests,omitempty"`
+}
+*/
+
 // +die
 // +kubebuilder:validation:XValidation:rule="!has(self.seating) || self.seating != 'outdoor' || self.guests <= 6",message="an outdoor table seats at most 6"
 
@@ -55,9 +78,15 @@ type BookingSpec struct {
 	Requests []string `json:"requests,omitempty"`
 }
 
+/*tutor:end*/
+
 // Book returns a die of a booking, or an error of every problem of it, as
 // the server would find them.
 func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
+	/*tutor:stub
+	// TODO(6): feed the booking to a die, and validate it, CEL rules too.
+	return nil, nil
+	*/
 	d, err := BookingBlank.DieStampE(func(m *BookingDieMut) error {
 		return m.DieFeed(booking)
 	})
@@ -72,4 +101,5 @@ func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
 		return nil, err
 	}
 	return d, nil
+	/*tutor:end*/
 }

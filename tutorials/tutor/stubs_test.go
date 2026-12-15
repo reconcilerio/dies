@@ -1,0 +1,139 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestSplitSolution(t *testing.T) {
+	src := `package p
+
+import (
+	"fmt"
+	"strings"
+
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	"reconciler.io/dies/v2/die"
+)
+
+// Kind returns a kind.
+func Kind() string {
+	/*tutor:stub
+	// TODO(1): read the kind.
+	_ = dieappsv1.DeploymentBlank
+	return ""
+	*/
+	return fmt.Sprint(dieappsv1.DeploymentBlank.Kind().Get())
+	/*tutor:end*/
+}
+
+/*tutor:solution*/
+
+func helper(d die.Die) string { return strings.ToUpper(fmt.Sprint(d)) }
+
+/*tutor:end*/
+`
+	wantStub := `package p
+
+import (
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+)
+
+// Kind returns a kind.
+func Kind() string {
+	// TODO(1): read the kind.
+	_ = dieappsv1.DeploymentBlank
+	return ""
+}
+`
+	wantSolution := `package p
+
+import (
+	"fmt"
+	"strings"
+
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	"reconciler.io/dies/v2/die"
+)
+
+// Kind returns a kind.
+func Kind() string {
+	return fmt.Sprint(dieappsv1.DeploymentBlank.Kind().Get())
+}
+
+func helper(d die.Die) string { return strings.ToUpper(fmt.Sprint(d)) }
+`
+	stub, solution, err := splitSolution("p.go", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(stub) != wantStub {
+		t.Errorf("stub:\n%s\nwant:\n%s", stub, wantStub)
+	}
+	if string(solution) != wantSolution {
+		t.Errorf("solution:\n%s\nwant:\n%s", solution, wantSolution)
+	}
+}
+
+func TestSplitSolutionOfAFileTheStubHasNot(t *testing.T) {
+	stub, solution, err := splitSolution("p.go", []byte("/*tutor:solution*/\npackage p\n\nvar X = 1\n/*tutor:end*/\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stub != nil {
+		t.Errorf("stub: %q, want none", stub)
+	}
+	if want := "package p\n\nvar X = 1\n"; string(solution) != want {
+		t.Errorf("solution: %q, want %q", solution, want)
+	}
+}
+
+func TestSplitSolutionMistakes(t *testing.T) {
+	tests := []struct {
+		name, src, want string
+	}{
+		{"unended", "package p\n\n/*tutor:solution*/\nvar X = 1\n", "has no /*tutor:end*/"},
+		{"unended before another", "package p\n\n/*tutor:solution*/\nvar X = 1\n/*tutor:solution*/\n/*tutor:end*/\n", "ends with /*tutor:end*/ before another"},
+		{"not alone", "package p\n\nvar X = 1 /*tutor:solution*/\n", "on a line of its own"},
+		{"in a type's doc", "package p\n\n// T is.\n/*tutor:solution*/\n// +die\n/*tutor:end*/\ntype T struct{}\n", "within T's doc"},
+		{"in a field's doc", "package p\n\ntype T struct {\n\t/*tutor:solution*/\n\t// +required\n\t/*tutor:end*/\n\tX int\n}\n", "within T.X's doc"},
+		{"in a type's markers", "package p\n\n/*tutor:solution*/\n// +die\n/*tutor:end*/\n\n// T is.\ntype T struct{}\n", "within T's markers"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, _, err := splitSolution("p.go", []byte(tt.src))
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("error: %v, want one of %q", err, tt.want)
+			}
+		})
+	}
+}
+
+func TestImportName(t *testing.T) {
+	for path, want := range map[string]string{
+		"fmt":                          "fmt",
+		"reconciler.io/dies/client/v2": "client",
+		"reconciler.io/dies/v2/die":    "die",
+		"github.com/x/go-yaml":         "yaml",
+	} {
+		if got := importName(path); got != want {
+			t.Errorf("importName(%q) = %q, want %q", path, got, want)
+		}
+	}
+}

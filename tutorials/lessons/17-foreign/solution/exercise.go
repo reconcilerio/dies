@@ -16,28 +16,49 @@ limitations under the License.
 
 package ovens
 
+/*tutor:stub
+// TODO(3): the kitchen library doesn't say its racks are a list map, keyed
+// by level: say so, with metadata on kitchen.OvenSpec.
+*/
 import (
 	"maps"
 	"slices"
 )
 
+/*tutor:end*/
+
 // Preheat returns a copy of an oven, set to a temperature.
 func Preheat(o *OvenDie, temperature int32) (*OvenDie, error) {
+	/*tutor:stub
+	// TODO(2): set the oven's temperature.
+	return nil, nil
+	*/
 	return o.DieStampE(func(m *OvenDieMut) error {
 		return m.Spec().Temperature().Set(temperature)
 	})
+	/*tutor:end*/
 }
 
 // Bake returns a copy of an oven with a dish on the rack at a level.
 func Bake(o *OvenDie, level int32, dish string) (*OvenDie, error) {
+	/*tutor:stub
+	// TODO(4): set the dish of the rack at the level.
+	return nil, nil
+	*/
 	return o.DieStampE(func(m *OvenDieMut) error {
 		return m.Spec().Racks().At(level).Dish().Set(dish)
 	})
+	/*tutor:end*/
 }
 
 // Dinner returns a copy of an oven, preheated to a temperature, with each
 // dish on the rack at its level, adding racks in the order of their levels.
 func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, error) {
+	/*tutor:stub
+	// TODO(5): feed the oven to a die, preheat it, and bake each dish, with
+	// your functions above, then release it.
+	return nil, nil
+	*/
 	o, err := OvenBlank.DieStampE(func(m *OvenDieMut) error {
 		return m.DieFeed(oven)
 	})
@@ -54,4 +75,5 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 		return nil, err
 	}
 	return o.DieRelease(), nil
+	/*tutor:end*/
 }

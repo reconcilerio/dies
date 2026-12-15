@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -348,26 +349,33 @@ func (c *course) solution(args []string) error {
 	if err != nil {
 		return err
 	}
-	names, err := sources(l.Solution())
+	// the solution as a learner sees it, without the markers of its stub
+	files, err := readSolution(l)
 	if err != nil {
 		return err
 	}
+	names := slices.Sorted(maps.Keys(files))
 	if apply {
 		backup, err := backUp(l)
 		if err != nil {
 			return err
 		}
 		for _, n := range names {
-			b, err := os.ReadFile(filepath.Join(l.Solution(), n))
-			if err != nil {
-				return err
-			}
-			if err := os.WriteFile(filepath.Join(l.Lesson(), n), b, 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(l.Lesson(), n), files[n], 0o644); err != nil {
 				return err
 			}
 		}
 		fmt.Printf("The solution is in %s. Your code is in %s.\n", l.Lesson(), backup)
 		return nil
+	}
+	// git diff compares files: the solution's, as a learner sees it, are
+	// written to .progress, which git ignores
+	shown := filepath.Join(stateDir, "solution", l.Dir)
+	if err := os.RemoveAll(shown); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(shown, 0o755); err != nil {
+		return err
 	}
 	fmt.Printf("%s\n%s\n\n", bold(l.String()), dim("How the solution differs from your code: - is yours, + the solution's."))
 	for _, n := range names {
@@ -375,11 +383,15 @@ func (c *course) solution(args []string) error {
 		if _, err := os.Stat(yours); err != nil {
 			yours = os.DevNull
 		}
+		theirs := filepath.Join(shown, n)
+		if err := os.WriteFile(theirs, files[n], 0o644); err != nil {
+			return err
+		}
 		diff := []string{"diff", "--no-index"}
 		if color {
 			diff = append(diff, "--color=always")
 		}
-		cmd := exec.Command("git", append(diff, "--", yours, filepath.Join(l.Solution(), n))...)
+		cmd := exec.Command("git", append(diff, "--", yours, theirs)...)
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		// git diff exits 1 when the files differ
 		var exit *exec.ExitError

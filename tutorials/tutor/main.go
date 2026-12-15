@@ -27,6 +27,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -54,9 +55,14 @@ In VS Code:
   tutor serve --stdio        serve that page to the extension, which runs it
 
 For maintainers:
-  tutor verify               every solution passes, and every lesson's stub
-                             fails through the tests' feedback
-  tutor sync [--check]       copy each lesson's tests to its solution
+  tutor verify [--skip-stubs]
+                             every solution passes, and generates its lesson's
+                             stub, which fails through the tests' feedback;
+                             --skip-stubs leaves the lessons' own files, which a
+                             learner's fork has their work in, alone
+  tutor sync [--check] [--skip-stubs]
+                             copy each lesson's tests to its solution, and
+                             generate each lesson's stub from its solution
   tutor warm                 compile what the lessons need, ahead of time
 `
 
@@ -97,9 +103,9 @@ func main() {
 	case "vscode":
 		err = c.vscode(args)
 	case "verify":
-		err = c.verify()
+		err = c.verify(slices.Contains(args, "--skip-stubs"))
 	case "sync":
-		err = c.sync(len(args) > 0 && args[0] == "--check")
+		err = c.sync(slices.Contains(args, "--check"), slices.Contains(args, "--skip-stubs"))
 	case "warm":
 		err = c.warm()
 	default:

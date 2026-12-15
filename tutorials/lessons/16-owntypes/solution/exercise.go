@@ -23,6 +23,36 @@ import (
 	"reconciler.io/dies/v2/die"
 )
 
+/*tutor:stub
+// Recipe is a dish, and what it takes to make it.
+//
+// TODO(1): mark Recipe for an object's die, of kitchen.example.dev/v1 and
+// kind Recipe, and mark each of the types below for a die.
+// TODO(3): give Recipe a status subresource.
+type Recipe struct {
+	metav1.TypeMeta   `json:",inline"`
+	metav1.ObjectMeta `json:"metadata,omitempty"`
+
+	Spec   RecipeSpec   `json:"spec,omitempty"`
+	Status RecipeStatus `json:"status,omitempty"`
+}
+
+type RecipeSpec struct {
+	Servings int32 `json:"servings,omitempty"`
+	// TODO(2): make the ingredients a list map, keyed by name.
+	Ingredients []Ingredient `json:"ingredients,omitempty"`
+}
+
+type Ingredient struct {
+	Name   string `json:"name"`
+	Amount string `json:"amount,omitempty"`
+}
+
+type RecipeStatus struct {
+	Rating int32 `json:"rating,omitempty"`
+}
+*/
+
 // +die:object:apiVersion=kitchen.example.dev/v1,kind=Recipe
 // +kubebuilder:subresource:status
 
@@ -54,8 +84,14 @@ type RecipeStatus struct {
 	Rating int32 `json:"rating,omitempty"`
 }
 
+/*tutor:end*/
+
 // Pancakes returns a recipe for pancakes, for 4: 200g of flour and 2 eggs.
 func Pancakes() (*RecipeDie, error) {
+	/*tutor:stub
+	// TODO(4): stamp the blank, once its dies are generated.
+	return nil, nil
+	*/
 	return RecipeBlank.DieStampE(func(m *RecipeDieMut) error {
 		ingredients := m.Spec().Ingredients()
 		return errors.Join(
@@ -65,11 +101,16 @@ func Pancakes() (*RecipeDie, error) {
 			ingredients.At("egg").Amount().Set("2"),
 		)
 	})
+	/*tutor:end*/
 }
 
 // Publish returns the requests that publish Pancakes with a rating: an
 // apply of the recipe's main resource, and a merge patch of its status.
 func Publish(rating int32) (recipe, status []byte, err error) {
+	/*tutor:stub
+	// TODO(5): rate your pancakes, and release each request with a scope.
+	return nil, nil, nil
+	*/
 	d, err := Pancakes()
 	if err != nil {
 		return nil, nil, err
@@ -87,4 +128,5 @@ func Publish(rating int32) (recipe, status []byte, err error) {
 		return nil, nil, err
 	}
 	return recipe, status, nil
+	/*tutor:end*/
 }

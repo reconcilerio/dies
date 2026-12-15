@@ -26,6 +26,10 @@ import (
 
 // Images returns the image of each of a Deployment's containers, in order.
 func Images(d *dieappsv1.DeploymentDie) ([]string, error) {
+	/*tutor:stub
+	// TODO(1): find the values at .spec.template.spec.containers[*].image.
+	return nil, nil
+	*/
 	found, err := jsonpath.FindValues[string](d, ".spec.template.spec.containers[*].image")
 	if err != nil {
 		return nil, err
@@ -35,25 +39,41 @@ func Images(d *dieappsv1.DeploymentDie) ([]string, error) {
 		images[i] = v.Get()
 	}
 	return images, nil
+	/*tutor:end*/
 }
 
 // Namespace returns the namespace of the object a pod spec is part of.
 func Namespace(spec *diecorev1.PodSpecDie) (string, error) {
+	/*tutor:stub
+	// TODO(2): find the value at the root's .metadata.namespace.
+	return "", nil
+	*/
 	found, err := jsonpath.FindValues[string](spec, "$.metadata.namespace")
 	if err != nil || len(found) == 0 {
 		return "", err
 	}
 	return found[0].Get(), nil
+	/*tutor:end*/
 }
 
 // Sidecars returns the containers of a pod spec that aren't named app.
 func Sidecars(spec *diecorev1.PodSpecDie) ([]*diecorev1.ContainerDie, error) {
+	/*tutor:stub
+	// TODO(3): find the container dies, with a filter.
+	return nil, nil
+	*/
 	return jsonpath.FindDies[*diecorev1.ContainerDie](spec, ".containers[?(@.name!='app')]")
+	/*tutor:end*/
 }
 
 // Pin returns a copy of a Deployment whose every container, init
 // containers included, runs an image.
 func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, error) {
+	/*tutor:stub
+	// TODO(4): find the mutable values of every container's image, and set
+	// each.
+	return nil, nil
+	*/
 	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")
 		if err != nil {
@@ -65,12 +85,19 @@ func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, er
 		}
 		return errors.Join(errs...)
 	})
+	/*tutor:end*/
 }
 
 // Mirror returns a copy of a Deployment whose containers and init containers
 // but app pull their images through its namespace's mirror, as
 // <mirror>/<image>: mirrors are by namespace.
 func Mirror(d *dieappsv1.DeploymentDie, mirrors map[string]string) (*dieappsv1.DeploymentDie, error) {
+	/*tutor:stub
+	// TODO(5): find the pod spec's namespace with your function above, and
+	// write through the images of every container but app with an
+	// expression.
+	return nil, nil
+	*/
 	namespace, err := Namespace(d.Spec().Template().Spec())
 	if err != nil {
 		return nil, err
@@ -90,4 +117,5 @@ func Mirror(d *dieappsv1.DeploymentDie, mirrors map[string]string) (*dieappsv1.D
 		}
 		return errors.Join(errs...)
 	})
+	/*tutor:end*/
 }

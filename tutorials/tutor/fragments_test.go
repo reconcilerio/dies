@@ -49,22 +49,15 @@ func TestFragmentsOfEveryLesson(t *testing.T) {
 	}
 }
 
-// committed returns a lesson's files as they are, or, if a learner working
-// through the course has them mid-edit, as they're committed.
+// committed returns a lesson's stub, as its solution generates it, whatever
+// a learner working through the course has done to its files.
 func committed(t *testing.T, l lesson) map[string][]byte {
 	t.Helper()
-	names, err := learnerFiles(l)
+	files, err := generateStubs(l)
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := readFiles(l.Lesson(), names)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := allRegions(files); err == nil {
-		return files
-	}
-	return pristineFiles(l, "HEAD", names)
+	return files
 }
 
 func names(f *fragment) []string {

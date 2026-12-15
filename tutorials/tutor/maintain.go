@@ -35,24 +35,42 @@ import (
 )
 
 // The commands that keep the course working, which CI runs: a lesson's
-// stub must fail its tests through their feedback, as a learner starting it
-// sees, and its solution must pass them.
+// stub, generated from its solution, must fail its tests through their
+// feedback, as a learner starting it sees, and its solution must pass them.
 
 // verify checks every lesson: that its solution passes, and that its stub
-// fails each task through the check package's feedback, rather than with a
-// panic or a mistake that doesn't compile.
-func (c *course) verify() error {
+// is generated from it, and fails each task through the check package's
+// feedback, rather than with a panic or a mistake that doesn't compile.
+// With skipStubs, it leaves the lessons' own files alone, as a learner's
+// fork has their work in them: it checks the solutions, and the stubs
+// they generate, but not the stubs' files, nor their tests.
+func (c *course) verify(skipStubs bool) error {
 	var problems []string
 	problem := func(l lesson, format string, a ...any) {
 		problems = append(problems, fmt.Sprintf("%s: %s", l.Dir, fmt.Sprintf(format, a...)))
 	}
 
-	stale, err := c.syncAll(true)
+	stale, err := c.syncTests(true)
 	if err != nil {
 		return err
 	}
 	for _, s := range stale {
 		problems = append(problems, s+" isn't the lesson's tests: run tutor sync")
+	}
+	stubs := map[string]map[string][]byte{}
+	for _, l := range c.Lessons {
+		if stubs[l.Dir], err = generateStubs(l); err != nil {
+			problem(l, "can't generate its stub: %v", err)
+		}
+	}
+	if !skipStubs {
+		stale, err := c.syncStubs(true)
+		if err != nil {
+			return err
+		}
+		for _, s := range stale {
+			problems = append(problems, s+" isn't the stub its solution generates: run tutor sync")
+		}
 	}
 
 	env := []string{"TUTOR_VERIFY=1"}
@@ -72,7 +90,7 @@ func (c *course) verify() error {
 		}
 	}()
 	for _, l := range c.Lessons {
-		if !l.Generate {
+		if skipStubs || !l.Generate {
 			continue
 		}
 		marked, err := hasMarkers(l)
@@ -91,26 +109,36 @@ func (c *course) verify() error {
 			problem(l, "diegen can't generate its stub's dies:\n%s", indent(strings.Split(strings.TrimSpace(string(out)), "\n"), "    "))
 		}
 	}
-	fmt.Println("Testing the lessons' stubs…")
-	stubs, err := goTest(env, "-count=1", "./lessons/...")
-	if err != nil {
-		return err
+	stubRuns := &testRun{}
+	if !skipStubs {
+		fmt.Println("Testing the lessons' stubs…")
+		if stubRuns, err = goTest(env, "-count=1", "./lessons/..."); err != nil {
+			return err
+		}
 	}
 
 	for _, l := range c.Lessons {
-		if err := samePackage(l); err != nil {
-			problem(l, "%v", err)
+		if !skipStubs {
+			if err := samePackage(l); err != nil {
+				problem(l, "%v", err)
+			}
 		}
 		if err := checkHints(l); err != nil {
 			problem(l, "%v", err)
 		}
-		if err := checkFragments(l); err != nil {
-			problem(l, "%v", err)
+		if stubs[l.Dir] != nil {
+			if err := checkFragments(l, stubs[l.Dir]); err != nil {
+				problem(l, "%v", err)
+			}
 		}
 		if err := checkReadmeTasks(l); err != nil {
 			problem(l, "%v", err)
 		}
-		unformatted, err := unformatted(l.Lesson())
+		dir := l.Lesson()
+		if skipStubs {
+			dir = l.Solution()
+		}
+		unformatted, err := unformatted(dir)
 		if err != nil {
 			return err
 		}
@@ -141,8 +169,9 @@ func (c *course) verify() error {
 			}
 		}
 
-		stub := stubs.Packages[l.Package()]
+		stub := stubRuns.Packages[l.Package()]
 		switch {
+		case skipStubs:
 		case stub == nil:
 			problem(l, "go test reported nothing of its stub")
 		case l.ExpectBuildError != "" && !generated[l.Dir]:
@@ -192,7 +221,11 @@ func (c *course) verify() error {
 		}
 		return errQuiet
 	}
-	fmt.Printf("%s Every lesson's solution passes, and every stub fails through its tests' feedback.\n", green("✓"))
+	if skipStubs {
+		fmt.Printf("%s Every lesson's solution passes, and generates its stub. The stubs' files weren't checked.\n", green("✓"))
+		return nil
+	}
+	fmt.Printf("%s Every lesson's solution passes, and generates its stub, which fails through its tests' feedback.\n", green("✓"))
 	return nil
 }
 
@@ -259,24 +292,38 @@ func packageName(dir string) (string, error) {
 	return f.Name.Name, nil
 }
 
-func (c *course) sync(check bool) error {
-	stale, err := c.syncAll(check)
+// sync copies each lesson's tests to its solution, and generates each
+// lesson's stub from its solution, or with check reports those that differ.
+// With skipStubs, it leaves the lessons' own files alone, as a learner's
+// fork has their work in them.
+func (c *course) sync(check, skipStubs bool) error {
+	stale, err := c.syncTests(check)
 	if err != nil {
 		return err
 	}
-	if check && len(stale) > 0 {
-		for _, s := range stale {
-			fmt.Printf("%s isn't the lesson's tests\n", s)
+	for _, s := range stale {
+		fmt.Printf("%s isn't the lesson's tests\n", s)
+	}
+	if !skipStubs {
+		staleStubs, err := c.syncStubs(check)
+		if err != nil {
+			return err
 		}
+		for _, s := range staleStubs {
+			fmt.Printf("%s isn't the stub its solution generates\n", s)
+		}
+		stale = append(stale, staleStubs...)
+	}
+	if check && len(stale) > 0 {
 		return fmt.Errorf("run tutor sync")
 	}
 	return nil
 }
 
-// syncAll copies each lesson's tests, and their testdata, to its solution,
-// testing the solution's package, built only with the solution tag, or with
-// check only reports the copies that differ.
-func (c *course) syncAll(check bool) ([]string, error) {
+// syncTests copies each lesson's tests, and their testdata, to its
+// solution, testing the solution's package, built only with the solution
+// tag, or with check only reports the copies that differ.
+func (c *course) syncTests(check bool) ([]string, error) {
 	var stale []string
 	for _, l := range c.Lessons {
 		err := filepath.WalkDir(l.Lesson(), func(path string, d fs.DirEntry, err error) error {
@@ -396,17 +443,10 @@ func within(rel, dir string) bool {
 }
 
 // checkFragments checks the web view has code to show of each of a
-// lesson's tasks: its TODO, or the declarations lesson.json names.
-func checkFragments(l lesson) error {
-	names, err := learnerFiles(l)
-	if err != nil {
-		return err
-	}
-	files, err := readFiles(l.Lesson(), names)
-	if err != nil {
-		return err
-	}
-	frags, err := fragments(l, files, nil)
+// lesson's tasks in its stub: its TODO, or the declarations lesson.json
+// names.
+func checkFragments(l lesson, stub map[string][]byte) error {
+	frags, err := fragments(l, stub, nil)
 	if err != nil {
 		return err
 	}

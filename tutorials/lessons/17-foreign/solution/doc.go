@@ -14,7 +14,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+/*tutor:stub
+// TODO(1): mark this package for dies of the kitchen library's types,
+// reconciler.io/dies/tutorials/course/kitchen.
+*/
 // +die:types:package=reconciler.io/dies/tutorials/course/kitchen
+/*tutor:end*/
 
 // Package ovens has dies for the kitchen library's types.
 package ovens

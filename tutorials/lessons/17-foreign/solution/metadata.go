@@ -1,3 +1,4 @@
+/*tutor:solution*/
 /*
 Copyright 2026 the original author or authors.
 
@@ -22,3 +23,5 @@ import (
 
 // +die:field:name=racks,listType=map,listMapKey=level
 type _ = kitchen.OvenSpec
+
+/*tutor:end*/

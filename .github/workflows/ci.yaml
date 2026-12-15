@@ -9,6 +9,13 @@ on:
       - "**"
   pull_request: {}
 
+env:
+  # the tutorials' stubs, the code a learner starts each lesson from, are
+  # generated from the lessons' solutions, and in reconcilerio's repository,
+  # and the pull requests to it, make verify checks they're committed as
+  # generated; a fork's are a learner's work, which CI leaves alone
+  SKIP_TUTORIAL_STUBS: ${{ github.repository_owner != 'reconcilerio' && '1' || '' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -49,8 +56,10 @@ jobs:
             modules: ./examples ./examples/clients ./examples/kapp/sources ./examples/knative/sources
             cache-dependency-path: './examples/**/go.sum'
           - name: tutorials
-            # each lesson's solution, and that its stub fails as a learner
-            # starts it, through its tests' feedback
+            # each lesson's solution, but not its stub, which fails until a
+            # learner does it: make verify checks it's generated from the
+            # solution, and make test, locally, that it fails through its
+            # tests' feedback
             modules: ./tutorials
             cache-dependency-path: ./tutorials/go.sum
     name: test (${{ matrix.name }})
@@ -62,6 +71,9 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: ${{ matrix.cache-dependency-path }}
       - name: Test, with coverage
+        env:
+          # the solutions only: see the tutorials' group
+          SKIP_TUTORIAL_STUBS: "1"
         run: make coverage MODULES="${{ matrix.modules }}"
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4

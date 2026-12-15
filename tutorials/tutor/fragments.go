@@ -447,11 +447,7 @@ func readFiles(dir string, names []string) (map[string][]byte, error) {
 // solution's declarations of the same names, and, for a TODO that asks for
 // code of its own, the declarations the solution adds.
 func solutionText(l lesson, f *fragment, learner map[string][]byte) (string, error) {
-	names, err := sources(l.Solution())
-	if err != nil {
-		return "", err
-	}
-	files, err := readFiles(l.Solution(), names)
+	files, err := readSolution(l)
 	if err != nil {
 		return "", err
 	}
