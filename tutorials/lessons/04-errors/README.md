@@ -17,9 +17,9 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 ## Reads can't fail; writes can
 
-A die checks content where it comes in: a write, a feed or a decode that would leave the die holding something it can't, such as two containers with the same name, is refused. So the die always holds something valid, and `Get`, `Has` and the other reads always have an answer.
+A die checks content where it comes in: a write, a feed or a decode that would leave the die holding something it can't, such as a Pod with two containers of the same name, is refused. So the die always holds something valid, and `Get`, `Has` and the other reads always have an answer.
 
-Every write returns an error, even `Set`, which rarely fails. Linters such as errcheck make sure you look at it.
+Every write returns an error, even `Set`, which rarely fails. Go's design makes it easy to accidentally ignore a real error. Linters such as [`errcheck`](https://github.com/kisielk/errcheck) can make sure each returned error is handled.
 
 ## Many writes, one error
 

@@ -132,7 +132,7 @@ A list map's elements are found by their keys. `At` returns the element's die, a
 
 Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `fields.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
 
-- `At(i)` returns the element at index `i`: its die, such as a `*PolicyRuleDie`, where the element type has one, or a `die.Value` where it doesn't, such as a string. Write through it as through any die or handle. Its path is its index, as in `rules[1].verbs[0]` in a validation error. Reading an index the list doesn't have returns zero values, and writing one panics, as indexing a slice does.
+- `At(i)` returns the element at index `i`: its die, such as a `*PolicyRuleDie`, where the element type has one, or a `die.Value` where it doesn't, such as a string. Write through it as through any die or handle. Its path is its index, as in `rules[1].verbs[0]` in a validation error. Reading an index the list doesn't have returns zero values, so you can name the location before the list has it, such as to observe it. Writing one returns an error, as `Remove` of one does; `Append` adds elements. A negative index panics.
 - `Set(items...)` sets the list to copies of dies or handles of the element type, from any root, immutable and mutable mixed. `SetValue(items...)` sets it to copies of values. Setting no items sets the list present and empty.
 - `Append(items...)` and `AppendValue(items...)` append, creating the list if it's absent.
 - `Remove(i)` removes an element, moving those after it down one, and `Replace`, `Clear` and `Empty` are as other handles have them.
@@ -218,7 +218,7 @@ For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml"
 
 A die's reads can't fail. Content is checked where it enters a die: a feed, decode or write that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `DieRelease` and the other reads always have an answer, and return no error.
 
-Writes return only an error: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `DieFeed`, the `die.Feed…` functions, `die.StampValue`, and `die.Clear`, `die.Replace` and `die.Rebase`. A write fails for content the die can't hold: JSON or YAML that doesn't decode as the die's type, a duplicate list-map key, a value an unstructured die can't convert, or a change a jig's transform can't represent in its source. Check the error, as linters such as errcheck require. `DieStamp` takes functions that return errors, such as a client operation or a block of writes, and returns the first one, along with the die as the functions left it. `errors.Join` checks a block of writes at once:
+Writes return only an error: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `DieFeed`, the `die.Feed…` functions, `die.StampValue`, and `die.Clear`, `die.Replace` and `die.Rebase`. A write fails for content the die can't hold: JSON or YAML that doesn't decode as the die's type, a duplicate list-map key, an index past the end of a list, a value an unstructured die can't convert, or a change a jig's transform can't represent in its source. Check the error, as linters such as errcheck require. `DieStamp` takes a function that returns an error, such as a client operation or a block of writes, and returns it, along with the die as the function left it. `errors.Join` checks a block of writes at once:
 
 ```go
 updated, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
@@ -246,7 +246,7 @@ Mistakes in the code panic, as Go's own APIs do. They don't depend on the data, 
 - **A root's operation on a die within another, or on a jig,** such as releasing or feeding a patch.
 - **A scope's location within a die of another type.**
 - **A jig location the jig doesn't bind for its source, written,** or an aggregate list written whole, or an element added where it could go to more than one list. `jigs.IsBound` says whether a jig binds a location; a location it doesn't bind reads as absent.
-- **An unstructured write that steps into a value of another kind,** such as a field of a string, or past the end of a list, as reflect's methods panic. A read of such a place reads as absent, and `Type`, `Has` and `Len` say what a node holds, so careful code never panics. A key that isn't unique in an unstructured list, which has no schema to refuse it with when fed, panics where `Item` uses it; `Find` with a filter finds every element with a key.
+- **An unstructured write that steps into a value of another kind,** such as a field of a string, as reflect's methods panic. A read of such a place reads as absent, and `Type`, `Has` and `Len` say what a node holds, so careful code never panics. A key that isn't unique in an unstructured list, which has no schema to refuse it with when fed, panics where `Item` uses it; `Find` with a filter finds every element with a key.
 - **Interface implementations,** such as `metav1.Object`'s setters, can't return an error. They panic on an immutable die. Write through a mutable die's own accessors instead.
 - **A broken die definition,** whether generated or hand-written, such as an unknown die tag, or a field table that doesn't match its type. Generated dies' tests catch them.
 

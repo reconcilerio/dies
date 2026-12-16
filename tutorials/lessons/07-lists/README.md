@@ -62,7 +62,7 @@ for i, rule := range role.Rules().All() {
 
 ## Indexes
 
-`At(i)` and `Remove(i)` take an index, as a slice does. Reading an index past the end reads zero values. Writing one panics, as indexing a slice past its end does: that's a mistake in the code, not in the data. `Remove(i)` moves the elements after `i` down one.
+`At(i)` and `Remove(i)` take an index, as a slice does. Reading an index past the end reads zero values, so you can name a location before the list has it. Writing one returns an error, as any write that can't be made does: `Append` adds elements. `Remove(i)` moves the elements after `i` down one, and returns an error for an index the list doesn't have.
 
 **Task 4.** `GrantWatch` returns a copy of a Role whose rule at an index may also `watch`.
 

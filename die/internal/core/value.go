@@ -324,8 +324,8 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 		return nil, err
 	}
 	if !l.IsValid() || i >= l.Len() {
-		// as reflect's Index does; Len says how long the list is
-		panic(Errorf("die: %s is out of range", full[:k+1]))
+		// a write error, as Remove's is: Len says how long the list is
+		return nil, Errorf("die: writing %s: the list has %d elements", full[:k+1], lenOf(l))
 	}
 	// the list is set whole, of the presence its elements had, so that what
 	// was on the wire of the others is kept, as of the element written
@@ -977,4 +977,12 @@ func copyInto(dst, src reflect.Value) {
 	default:
 		dst.Set(src)
 	}
+}
+
+// lenOf returns a list's length, 0 when it is absent.
+func lenOf(l reflect.Value) int {
+	if !l.IsValid() {
+		return 0
+	}
+	return l.Len()
 }

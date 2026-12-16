@@ -313,8 +313,10 @@ func TestUnstructuredDieIndex(t *testing.T) {
 			d.Node().Field("spec").Field("args").Index(0).Clear()); err != nil {
 			return err
 		}
-		// past the end of the list, as reflect's Index does
-		assertPanicsWith(t, "out of range", func() { _ = d.Node().Field("spec").Field("args").Index(5).Set("x") })
+		// past the end of the list, a write error, as a list's Remove has
+		if err := d.Node().Field("spec").Field("args").Index(5).Set("x"); err == nil || !strings.Contains(err.Error(), "the list has 2 elements") {
+			t.Errorf("a write past the end: %v", err)
+		}
 		return nil
 	})
 	dietesting.NoError(t, err)
@@ -508,7 +510,9 @@ func TestUnstructuredTraversalByKind(t *testing.T) {
 	before := string(die.MustReleaseJSON(d))
 	assertPanicsWith(t, "is a string", func() { _ = spec.Field("name").Field("deeper").Set("v") })
 	assertPanicsWith(t, "is a list", func() { _ = spec.Field("args").Field("x").Set("v") })
-	assertPanicsWith(t, "out of range", func() { _ = spec.Field("args").Index(5).Set("v") })
+	if err := spec.Field("args").Index(5).Set("v"); err == nil || !strings.Contains(err.Error(), "the list has") {
+		t.Errorf("a write past the end: %v", err)
+	}
 	if after := string(die.MustReleaseJSON(d)); after != before {
 		t.Errorf("a refused write changed the die:\n%s\n%s", before, after)
 	}

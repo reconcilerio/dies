@@ -94,6 +94,10 @@ func TestLists(t *testing.T) {
 		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.GrantWatch(check.Failing(role), 1) })
 		check.Propagated(t, "When its write fails, GrantWatch should return the error.", err,
 			"return the error of the verbs' write, from the function you give DieStamp.")
+
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.GrantWatch(role, 2) })
+		check.True(t, "GrantWatch of an index the Role has no rule at should return an error.", err != nil,
+			"a write through an index past the end of a list is an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: removing by index", func(t *testing.T) {
@@ -108,6 +112,10 @@ func TestLists(t *testing.T) {
 		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithoutRule(check.Failing(role), 0) })
 		check.Propagated(t, "When its write fails, WithoutRule should return the error.", err,
 			"Remove is a write, so it returns an error: return it, from the function you give DieStamp.")
+
+		_, err = check.Call2(t, func() (*dierbacv1.RoleDie, error) { return lists.WithoutRule(role, 2) })
+		check.True(t, "WithoutRule of an index the Role has no rule at should return an error.", err != nil,
+			"Remove of an index past the end of a list is an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 6: setting a list of dies", func(t *testing.T) {

@@ -21,7 +21,7 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 A field that's a struct with a die of its own returns that die, a **child**, so a chain of accessors reaches any field:
 
 ```go
-image := d.Spec().Template().Spec().ServiceAccountName().Get()
+sa := d.Spec().Template().Spec().ServiceAccountName().Get()
 ```
 
 A child reads and writes its part of the object it's within, which is the die at the top: its **root**. A child of an immutable die is immutable, and a child of a mutable die is mutable, so writing within a stamp is just a longer chain:

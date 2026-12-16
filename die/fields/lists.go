@@ -162,8 +162,10 @@ func (l *List[E, ED]) Len() int {
 
 // At returns the handle of the element at index i: its die, if it has one,
 // at its index in the list, such as rules[0] in a validation error. Reading
-// an index the list doesn't have returns zero values; writing one panics, as
-// indexing a slice does: [ListMut.Append] adds elements.
+// an index the list doesn't have returns zero values, so the location can be
+// named before the list has it, such as to observe it; writing through it
+// returns an error, as [ListMut.Remove] does: [ListMut.Append] adds elements.
+// A negative index panics.
 func (l *List[E, ED]) At(i int) ED { return l.wrap(l.h, l.at, i) }
 
 // All returns the index and handle of each element, in order.

@@ -149,6 +149,34 @@ func TestListElementPath(t *testing.T) {
 	}
 }
 
+// A write through an index the list doesn't have is an error, as Remove's
+// is, and changes nothing: through an element's handle or die, clearing it,
+// and on an absent list.
+func TestListWritePastTheEnd(t *testing.T) {
+	absent := dierbacv1.PolicyRuleBlank.DieMutable()
+	r := dierbacv1.PolicyRuleBlank.DieMutable()
+	dietesting.NoError(t, r.Verbs().SetValue("get"))
+	role := dierbacv1.ClusterRoleBlank.DieMutable()
+	for name, write := range map[string]func() error{
+		"an absent list":        func() error { return absent.Verbs().At(0).Set("get") },
+		"a value past the end":  func() error { return r.Verbs().At(1).Set("list") },
+		"clearing past the end": func() error { return r.Verbs().At(3).Clear() },
+		"a die past the end":    func() error { return role.Rules().At(0).Verbs().SetValue("get") },
+		"within a die past it":  func() error { return role.Rules().At(2).APIGroups().At(0).Set("apps") },
+	} {
+		release := func() string {
+			return string(die.MustReleaseJSON(absent)) + string(die.MustReleaseJSON(r)) + string(die.MustReleaseJSON(role))
+		}
+		before := release()
+		if err := write(); err == nil || !strings.Contains(err.Error(), "the list has") {
+			t.Errorf("%s: %v, want an error", name, err)
+		}
+		if after := release(); after != before {
+			t.Errorf("%s: the write changed the die:\n%s\n%s", name, before, after)
+		}
+	}
+}
+
 // An element is removed by its index; one the list doesn't have is an
 // error.
 func TestListRemove(t *testing.T) {

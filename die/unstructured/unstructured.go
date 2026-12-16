@@ -455,9 +455,8 @@ func (n *node) item(keysAndValues []any) node {
 // [Node.Item], it is for lists whose elements have no keys: the element is
 // found by its position in the list as it is, and a write through it sets the
 // whole list. Clearing the element removes it from the list. Reading an
-// element past the end of the list reads as absent, and writing one panics,
-// as reflect's Index does; [Node.Len] says how long the list is. A negative
-// index panics.
+// element past the end of the list reads as absent, and writing one returns
+// an error; [Node.Len] says how long the list is. A negative index panics.
 func (n *Node) Index(i int) *Node { return &Node{n.index(i)} }
 
 func (n *node) index(i int) node {
