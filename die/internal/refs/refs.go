@@ -22,6 +22,7 @@ package refs
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -345,16 +346,25 @@ func (r Ref) FeedUnstructured(u *unstructured.Unstructured) error {
 }
 
 // Stamp passes a pointer to a copy of the value to fn, and records what fn
-// changed as intent.
-func (r Ref) Stamp(fn func(p any)) error {
+// changed as intent, returning fn's error: what fn changed before it failed
+// is recorded, as writes through the die before a DieStamp's function fails
+// are kept.
+func (r Ref) Stamp(fn func(p any) error) error {
 	before, err := r.Value()
 	if err != nil {
 		return err
 	}
 	p := reflect.New(r.T)
 	p.Elem().Set(core.DeepCopy(before))
-	fn(p.Interface())
-	after := p.Elem()
+	fnErr := fn(p.Interface())
+	if err := r.record(before, p.Elem()); err != nil {
+		return errors.Join(fnErr, err)
+	}
+	return fnErr
+}
+
+// record records the change from before to after as intent.
+func (r Ref) record(before, after reflect.Value) error {
 	if err := core.CheckKeys(after); err != nil {
 		return err
 	}

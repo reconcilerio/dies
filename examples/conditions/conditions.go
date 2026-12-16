@@ -120,8 +120,9 @@ func (s ConditionSet) Observe(conditions *Conditions, c ConditionsChange) error 
 		happy.Message().Get() == message && happy.ObservedGeneration().Get() == observed {
 		return nil
 	}
-	return die.StampValue(happy, func(c *metav1.Condition) {
+	return die.StampValue(happy, func(c *metav1.Condition) error {
 		c.Status, c.Reason, c.Message, c.ObservedGeneration = status, reason, message, observed
+		return nil
 	})
 }
 

@@ -209,7 +209,10 @@ func TestUnstructuredDieLists(t *testing.T) {
 			item := obj.(*dieunstructured.ObjectMut)
 			item.SetName(item.GetName() + "-changed")
 			dietesting.NoError(t, item.Node().Field("spec").Field("replicas").Set(2))
-			dietesting.NoError(t, die.StampValue(item, func(m *map[string]any) { (*m)["stamped"] = true }))
+			dietesting.NoError(t, die.StampValue(item, func(m *map[string]any) error {
+				(*m)["stamped"] = true
+				return nil
+			}))
 			return nil
 		})
 		if err != nil {

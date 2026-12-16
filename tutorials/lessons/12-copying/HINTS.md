@@ -30,8 +30,9 @@ Join both replaces with `errors.Join`, check the stamp's error, then `return die
 
 ```go
 return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return die.StampValue(m, func(d *appsv1.Deployment) {
+	return die.StampValue(m, func(d *appsv1.Deployment) error {
 		AddFinalizer(d, finalizer)
+		return nil
 	})
 })
 ```

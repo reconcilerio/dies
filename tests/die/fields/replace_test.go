@@ -262,9 +262,10 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	dietesting.NoError(t, errors.Join(
 		src.Metadata().Labels().Set("app", "changed"),
 		src.Metadata().Labels().Set("added", "yes"),
-		die.StampValue(src.AggregationRule(), func(r *rbacv1.AggregationRule) {
+		die.StampValue(src.AggregationRule(), func(r *rbacv1.AggregationRule) error {
 			r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "changed"
 			r.ClusterRoleSelectors = append(r.ClusterRoleSelectors, metav1.LabelSelector{})
+			return nil
 		}),
 	))
 	if got := dst.DieRelease(); !reflect.DeepEqual(got, want) {
@@ -275,8 +276,9 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	before := src.DieRelease()
 	dietesting.NoError(t, errors.Join(
 		dst.Metadata().Labels().Set("app", "dst"),
-		die.StampValue(dst.AggregationRule(), func(r *rbacv1.AggregationRule) {
+		die.StampValue(dst.AggregationRule(), func(r *rbacv1.AggregationRule) error {
 			r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "dst"
+			return nil
 		}),
 	))
 	if got := src.DieRelease(); !reflect.DeepEqual(got, before) {
@@ -287,8 +289,9 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	frozen := src.DieImmutable()
 	dst2 := dierbacv1.ClusterRoleBlank.DieMutable()
 	dietesting.NoError(t, die.Replace(dst2.AggregationRule(), frozen.AggregationRule()))
-	dietesting.NoError(t, die.StampValue(dst2.AggregationRule(), func(r *rbacv1.AggregationRule) {
+	dietesting.NoError(t, die.StampValue(dst2.AggregationRule(), func(r *rbacv1.AggregationRule) error {
 		r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "dst2"
+		return nil
 	}))
 	if got := frozen.AggregationRule().ClusterRoleSelectors().Get()[0].MatchLabels["aggregate"]; got != "changed" {
 		t.Errorf("a write to the destination is seen by an immutable source: %q", got)

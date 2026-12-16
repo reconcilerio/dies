@@ -31,7 +31,8 @@ import (
 )
 
 // patch checks a patch is the JSON it should be, whatever the order of its
-// fields.
+// fields. A merge patch released where an apply should be, or the reverse,
+// is told as the mix-up it is.
 func patch(t *testing.T, what string, got []byte, want string, hints ...string) {
 	t.Helper()
 	var g, w any
@@ -41,9 +42,27 @@ func patch(t *testing.T, what string, got []byte, want string, hints ...string) 
 	if err := json.Unmarshal([]byte(want), &w); err != nil {
 		t.Fatal(err)
 	}
+	switch {
+	case isApply(w) && !isApply(g):
+		hints = []string{"that's a merge patch: it has no apiVersion or kind to say what to apply to. die.ReleaseApplyPatch releases a server-side apply."}
+	case !isApply(w) && isApply(g):
+		hints = []string{"that's a server-side apply: it has the object's apiVersion and kind. die.ReleaseMergePatch releases a merge patch, of only what changed."}
+	}
 	if !check.DeepEqual(t, what, g, w, hints...) {
 		t.Logf("got:  %s\n    want: %s", got, want)
 	}
+}
+
+// isApply reports whether a patch is a server-side apply: it says what it
+// applies to, its apiVersion and kind, as a merge patch never does.
+func isApply(patch any) bool {
+	m, ok := patch.(map[string]any)
+	if !ok {
+		return false
+	}
+	_, version := m["apiVersion"]
+	_, kind := m["kind"]
+	return version && kind
 }
 
 func TestPatches(t *testing.T) {

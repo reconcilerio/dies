@@ -178,7 +178,7 @@ The children of an immutable die are immutable, and those of a mutable die are m
 - `DieMutable()` returns a mutable copy of an immutable die, and `DieImmutable()` an immutable copy of a mutable one. Only an immutable die has `DieMutable`, and only a mutable die `DieImmutable`. Both always copy: an immutable die never sees writes to a mutable die it was copied from, or to one copied from it.
 - `die.ImmutableDie` and `die.MutableDie` are an immutable and a mutable die of any type, for functions that take only one kind, such as a jig's `Hold` and `HoldMut`. Passing the other kind doesn't compile.
 - `DeepCopy` copies a die, as the same kind of die.
-- `die.StampValue(d, func(r *T))` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent.
+- `die.StampValue(d, func(r *T) error)` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent, returning the function's error, as `DieStamp` does.
 
 Both kinds of object die implement `runtime.Object` and `metav1.Object`. Those interfaces' setters can't return an error, so on an immutable die they panic with `die.ErrImmutable`. A scheme registers the mutable dies, which decode, and the items of a list die are mutable dies.
 
@@ -605,8 +605,9 @@ blank, err := widgetv1.WidgetBlank.DieStamp(func(m *widgetv1.WidgetDieMut) error
 
 widget, err := blank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
 	// Ready becomes Unknown, waiting for Deployed
-	return die.StampValue(d.Status().Conditions().At("Configured"), func(c *metav1.Condition) {
+	return die.StampValue(d.Status().Conditions().At("Configured"), func(c *metav1.Condition) error {
 		c.Status, c.Reason = metav1.ConditionTrue, "Applied"
+		return nil
 	})
 })
 ```

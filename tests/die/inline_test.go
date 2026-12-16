@@ -100,8 +100,9 @@ func TestInlinedStruct(t *testing.T) {
 	}
 	// and a stamp of it, of the source's value
 	stamped, err := vol.DieStamp(func(m *diecorev1.VolumeDieMut) error {
-		return die.StampValue(m.VolumeSource(), func(s *corev1.VolumeSource) {
+		return die.StampValue(m.VolumeSource(), func(s *corev1.VolumeSource) error {
 			s.Secret.SecretName = "rotated"
+			return nil
 		})
 	})
 	dietesting.NoError(t, err)

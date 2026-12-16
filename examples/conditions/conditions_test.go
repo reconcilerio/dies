@@ -126,8 +126,9 @@ func transitioned(before, after *widgetv1.WidgetDie) string {
 // mark writes a condition's status and reason in one write.
 func mark(t, status, reason string) func(d *widgetv1.WidgetDieMut) error {
 	return func(d *widgetv1.WidgetDieMut) error {
-		return die.StampValue(d.Status().Conditions().At(t), func(c *metav1.Condition) {
+		return die.StampValue(d.Status().Conditions().At(t), func(c *metav1.Condition) error {
 			c.Status, c.Reason = metav1.ConditionStatus(status), reason
+			return nil
 		})
 	}
 }
@@ -246,8 +247,9 @@ func TestLastTransitionTime(t *testing.T) {
 	}
 	// the change sets it
 	d = stamp(t, d, func(d *widgetv1.WidgetDieMut) error {
-		return die.StampValue(d.Status().Conditions().At("Ready"), func(c *metav1.Condition) {
+		return die.StampValue(d.Status().Conditions().At("Ready"), func(c *metav1.Condition) error {
 			c.Status, c.LastTransitionTime = metav1.ConditionFalse, metav1.Unix(100, 0)
+			return nil
 		})
 	})
 	if got := ltt(d); got != 100 {

@@ -174,7 +174,10 @@ func TestAggregateElementsAreContainerDies(t *testing.T) {
 	deploy := deployment(t)
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(deploy)
 	c := w.Containers().At("migrate")
-	dietesting.NoError(t, die.StampValue(c, func(r *corev1.Container) { r.Args = []string{"--dry-run"} }))
+	dietesting.NoError(t, die.StampValue(c, func(r *corev1.Container) error {
+		r.Args = []string{"--dry-run"}
+		return nil
+	}))
 	if got := deploy.Spec().Template().Spec().InitContainers().At("migrate").Args().Get(); !reflect.DeepEqual(got, []string{"--dry-run"}) {
 		t.Errorf("args %v", got)
 	}

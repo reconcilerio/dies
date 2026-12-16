@@ -46,7 +46,10 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 	assertDuplicate(t, "feeding a root", pod.DieFeed(dup))
 	assertDuplicate(t, "feeding JSON", die.FeedJSON(pod, []byte(`{"containers": [{"name": "a"}, {"name": "a"}]}`)))
 	assertDuplicate(t, "decoding", json.Unmarshal([]byte(`{"containers": [{"name": "a"}, {"name": "a"}]}`), pod))
-	assertDuplicate(t, "stamping the value", die.StampValue(pod, func(r *corev1.PodSpec) { r.Containers = dup.Containers }))
+	assertDuplicate(t, "stamping the value", die.StampValue(pod, func(r *corev1.PodSpec) error {
+		r.Containers = dup.Containers
+		return nil
+	}))
 	if pod.Containers().Len() != 0 {
 		t.Errorf("a refused feed changed the die: %+v", pod.DieRelease())
 	}

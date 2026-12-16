@@ -320,9 +320,10 @@ func TestDefaultedListMapKey(t *testing.T) {
 
 	// diffing a stamp matches elements by their defaulted keys
 	s := die.Tare(c).DieMutable()
-	dietesting.NoError(t, die.StampValue(s, func(r *corev1.Container) {
+	dietesting.NoError(t, die.StampValue(s, func(r *corev1.Container) error {
 		r.Ports[0].Protocol = "TCP"
 		r.Ports[1].Protocol = ""
+		return nil
 	}))
 	assertIntent(t, die.Intent(s),
 		`set .ports[containerPort=80,protocol=TCP].protocol = "TCP"`,
@@ -340,9 +341,10 @@ func TestStampRecordsIntent(t *testing.T) {
 	})
 	dietesting.NoError(t, err)
 	c := stamped.DieMutable()
-	dietesting.NoError(t, die.StampValue(c, func(r *corev1.Container) {
+	dietesting.NoError(t, die.StampValue(c, func(r *corev1.Container) error {
 		r.Image = "busybox:2"
 		r.Env = r.Env[:1]
+		return nil
 	}))
 	assertIntent(t, die.Intent(c),
 		`set .image = "busybox:2"`,

@@ -54,7 +54,10 @@ func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
 	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			d.Metadata().Name().Set("web"),
-			die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) { r.Conditions = legacyConditions() }),
+			die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) error {
+				r.Conditions = legacyConditions()
+				return nil
+			}),
 		)
 	})
 	dietesting.NoError(t, err)

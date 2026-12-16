@@ -117,7 +117,7 @@ func TestCopying(t *testing.T) {
 		check.Todo(t, 4, d != nil)
 		check.DeepEqual(t, "The Deployment WithFinalizer returns should have the finalizer.", d.Metadata().Finalizers().Get(),
 			[]string{"example.com/cleanup"},
-			"die.StampValue(m, func(d *appsv1.Deployment) { … }) passes a copy of the die's value to Go code: call AddFinalizer there.")
+			"die.StampValue(m, func(d *appsv1.Deployment) error { … }) passes a copy of the die's value to Go code: call AddFinalizer there.")
 		check.Equal(t, "Its intent should be only the finalizers.", die.Intent(d), `set .metadata.finalizers = ["example.com/cleanup"]`,
 			"StampValue records what the function changed as intent, so stamp the current Deployment, not a blank.")
 

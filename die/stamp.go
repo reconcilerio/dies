@@ -23,10 +23,14 @@ import (
 
 // StampValue passes fn a pointer to a copy of a mutable die's Go value, and
 // records what fn changes as intent, as writes through the die's accessors
-// would. The value's type is the die's, so fn's is checked against it:
+// would, returning fn's error, as DieStamp does. What fn changed before it
+// failed is recorded, as a mutable die's DieStamp keeps the writes its
+// function made. The value's type is the die's, so fn's is checked against
+// it:
 //
-//	err := die.StampValue(d, func(r *appsv1.Deployment) {
+//	err := die.StampValue(d, func(r *appsv1.Deployment) error {
 //		r.Spec.Paused = true
+//		return nil
 //	})
 //
 // Writing through the die, within its DieStamp, records intent as it is
@@ -34,10 +38,10 @@ import (
 func StampValue[T any](d interface {
 	MutableDie
 	LocatedAs[T]
-}, fn func(r *T)) error {
+}, fn func(r *T) error) error {
 	r, ok := refs.Of(d)
 	if !ok {
 		return core.Errorf("die: %T is not a die", d)
 	}
-	return r.Stamp(func(p any) { fn(p.(*T)) })
+	return r.Stamp(func(p any) error { return fn(p.(*T)) })
 }

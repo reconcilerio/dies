@@ -166,8 +166,9 @@ func TestJigOfAnUnknownType(t *testing.T) {
 func TestStampThroughAJig(t *testing.T) {
 	deploy := dieappsv1.DeploymentBlank.DieMutable()
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
-	dietesting.NoError(t, die.StampValue(ps.Template(), func(r *diecorev1.PodTemplateSpec) {
+	dietesting.NoError(t, die.StampValue(ps.Template(), func(r *diecorev1.PodTemplateSpec) error {
 		r.Labels = map[string]string{"app": "web"}
+		return nil
 	}))
 	if got := deploy.Spec().Template().Metadata().Labels().At("app"); got != "web" {
 		t.Errorf("label %q", got)

@@ -21,6 +21,8 @@ import (
 	"errors"
 	"testing"
 
+	appsv1 "k8s.io/api/apps/v1"
+
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
@@ -70,6 +72,23 @@ func TestFluentAndEVariants(t *testing.T) {
 	_ = dieError(t, func() { _, _ = die.ReleaseApplyPatch(blank.Spec()) })
 }
 
+// StampValue returns its function's error, as DieStamp does, with what the
+// function changed before it failed recorded.
+func TestStampValueReturnsErrors(t *testing.T) {
+	m := dieappsv1.DeploymentBlank.DieMutable()
+	failed := errors.New("failed")
+	err := die.StampValue(m, func(d *appsv1.Deployment) error {
+		d.Spec.Paused = true
+		return failed
+	})
+	if !errors.Is(err, failed) {
+		t.Errorf("error %v, want the function's", err)
+	}
+	if !m.Spec().Paused().Get() {
+		t.Error("the change before the error wasn't recorded")
+	}
+}
+
 // DieStamp returns its function's error, such as a write's, with the die as the
 // function left it.
 func TestDieStampReturnsErrors(t *testing.T) {
@@ -103,6 +122,6 @@ func TestEVariantsDontRecoverOtherPanics(t *testing.T) {
 			t.Errorf("recovered %#v", r)
 		}
 	}()
-	_ = die.StampValue(dieappsv1.DeploymentBlank.DieMutable(), func(*dieappsv1.Deployment) { panic("the caller's own") })
+	_ = die.StampValue(dieappsv1.DeploymentBlank.DieMutable(), func(*dieappsv1.Deployment) error { panic("the caller's own") })
 	t.Error("didn't panic")
 }

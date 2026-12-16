@@ -55,8 +55,9 @@ The copy shares nothing with the source, so later writes to one aren't seen in t
 Some code is written for Go types: a library's `func AddFinalizer(d *appsv1.Deployment, f string)`, for example. `die.StampValue` passes a copy of a mutable die's Go value to such code, and records what it changed as intent, as Replace does:
 
 ```go
-err := die.StampValue(m, func(d *appsv1.Deployment) {
+err := die.StampValue(m, func(d *appsv1.Deployment) error {
 	AddFinalizer(d, "example.com/cleanup")
+	return nil
 })
 ```
 
