@@ -71,21 +71,6 @@ func Scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 	// TODO(3): apply a Deployment of only its identity and replicas.
 	return nil, nil
 	*/
-	return scale(ctx, deployments, namespace, name, replicas, client.FieldOwner(manager))
-	/*tutor:end*/
-}
-
-// ForceScale is Scale, taking the replicas from any other manager that owns
-// them.
-func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, manager string, replicas int32) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
-	// TODO(4): as Scale, forcing ownership.
-	return nil, nil
-	*/
-	return scale(ctx, deployments, namespace, name, replicas, client.FieldOwner(manager), client.ForceOwnership)
-}
-
-func scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name string, replicas int32, opts ...client.PatchOption) (*dieappsv1.DeploymentDie, error) {
 	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 		return errors.Join(
 			m.Metadata().Namespace().Set(namespace),
@@ -100,7 +85,32 @@ func scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 	if err != nil {
 		return nil, err
 	}
-	return deployments.Apply(ctx, ac, opts...)
+	return deployments.Apply(ctx, ac, client.FieldOwner(manager))
+	/*tutor:end*/
+}
+
+// ForceScale is Scale, taking the replicas from any other manager that owns
+// them.
+func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, manager string, replicas int32) (*dieappsv1.DeploymentDie, error) {
+	/*tutor:stub
+	// TODO(4): as Scale, forcing ownership.
+	return nil, nil
+	*/
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set(namespace),
+			m.Metadata().Name().Set(name),
+			m.Spec().Replicas().Set(replicas),
+		)
+	})
+	if err != nil {
+		return nil, err
+	}
+	ac, err := die.ReleaseApplyConfiguration(d)
+	if err != nil {
+		return nil, err
+	}
+	return deployments.Apply(ctx, ac, client.FieldOwner(manager), client.ForceOwnership)
 	/*tutor:end*/
 }
 

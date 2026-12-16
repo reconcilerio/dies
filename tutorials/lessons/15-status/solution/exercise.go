@@ -36,9 +36,21 @@ func ReportReady(ctx context.Context, deployments client.TypedClient[*dieappsv1.
 	// TODO(1): apply .status.readyReplicas through the status subresource.
 	return nil, nil
 	*/
-	return applyStatus(ctx, deployments, namespace, name, func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Status().ReadyReplicas().Set(ready)
+	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set(namespace),
+			m.Metadata().Name().Set(name),
+			m.Status().ReadyReplicas().Set(ready),
+		)
 	})
+	if err != nil {
+		return nil, err
+	}
+	ac, err := die.ReleaseApplyConfiguration(d, die.Subresource("status"))
+	if err != nil {
+		return nil, err
+	}
+	return deployments.SubResource("status").Apply(ctx, ac, client.FieldOwner(Manager))
 	/*tutor:end*/
 }
 
@@ -49,23 +61,13 @@ func MarkAvailable(ctx context.Context, deployments client.TypedClient[*dieappsv
 	// TODO(2): apply the Available condition through the status subresource.
 	return nil, nil
 	*/
-	return applyStatus(ctx, deployments, namespace, name, func(m *dieappsv1.DeploymentDieMut) error {
-		available := m.Status().Conditions().At(dieappsv1.DeploymentAvailable)
-		return errors.Join(
-			available.Status().Set(diecorev1.ConditionTrue),
-			available.Reason().Set(reason),
-		)
-	})
-}
-
-// applyStatus applies the status a function writes to a blank of a
-// Deployment's identity.
-func applyStatus(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name string, fn func(m *dieappsv1.DeploymentDieMut) error) (*dieappsv1.DeploymentDie, error) {
 	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+		available := m.Status().Conditions().At(dieappsv1.DeploymentAvailable)
 		return errors.Join(
 			m.Metadata().Namespace().Set(namespace),
 			m.Metadata().Name().Set(name),
-			fn(m),
+			available.Status().Set(diecorev1.ConditionTrue),
+			available.Reason().Set(reason),
 		)
 	})
 	if err != nil {
@@ -85,7 +87,15 @@ func Names(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 	// TODO(3): list the namespace's Deployments.
 	return nil, nil
 	*/
-	return names(ctx, deployments, client.InNamespace(namespace))
+	list, err := deployments.List(ctx, client.InNamespace(namespace))
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, d := range list.Items {
+		names = append(names, d.Metadata().Name().Get())
+	}
+	return names, nil
 	/*tutor:end*/
 }
 
@@ -96,11 +106,7 @@ func Tier(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploym
 	// TODO(4): list the namespace's Deployments labeled tier: tier.
 	return nil, nil
 	*/
-	return names(ctx, deployments, client.InNamespace(namespace), client.MatchingLabels{"tier": tier})
-}
-
-func names(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], opts ...client.ListOption) ([]string, error) {
-	list, err := deployments.List(ctx, opts...)
+	list, err := deployments.List(ctx, client.InNamespace(namespace), client.MatchingLabels{"tier": tier})
 	if err != nil {
 		return nil, err
 	}

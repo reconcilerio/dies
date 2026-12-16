@@ -12,7 +12,7 @@ return deployments.SubResource("status").Apply(ctx, ac, client.FieldOwner(Manage
 
 ## Task 2
 
-`MarkAvailable` applies status as `ReportReady` does: a helper that takes the status write as a function serves both.
+`MarkAvailable` applies status as `ReportReady` does: the same stamp, release and apply, with the condition's writes in place of the ready replicas.
 
 ## Task 2
 
@@ -32,7 +32,7 @@ A typed client's `List` takes list options, such as `client.InNamespace(namespac
 
 ## Task 4
 
-List options are a list: `deployments.List(ctx, client.InNamespace(namespace), client.MatchingLabels{"tier": tier})`. A helper that takes `opts ...client.ListOption` serves both `Names` and `Tier`.
+List options are a list: do as `Names` does, with `deployments.List(ctx, client.InNamespace(namespace), client.MatchingLabels{"tier": tier})`.
 
 ## Task 5
 

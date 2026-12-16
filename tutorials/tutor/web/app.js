@@ -94,19 +94,9 @@
 		return e;
 	}
 
-	let bannerTimer;
 	function showBanner(...content) {
-		clearTimeout(bannerTimer);
-		banner.className = '';
 		banner.replaceChildren(...content);
 		banner.hidden = false;
-	}
-	function flashBanner(text) {
-		showBanner(text);
-		banner.className = 'ok';
-		bannerTimer = setTimeout(() => {
-			banner.hidden = true;
-		}, 3000);
 	}
 
 	// inline is markdown of a line, such as a test's message or hint, with
@@ -636,14 +626,23 @@
 			this.autoCheck();
 		}
 
+		// generated shows what diegen made of a save. Dies generated show in
+		// the editors' completions, with no message, which would move the page
+		// and close the completions as the learner types. Code that doesn't
+		// compile yet, mid-edit, is the editor's to show, so diegen's failure
+		// on it is kept quiet, until a task is run, which reports it. Either
+		// takes away a banner of an earlier failure.
 		generated(p) {
 			if (p.dir !== this.dir) {
 				return;
 			}
-			if (p.ok) {
-				flashBanner('Generated your dies.');
+			if (p.ok || p.compileError) {
+				if (this.diegenFailure && banner.contains(this.diegenFailure)) {
+					banner.hidden = true;
+				}
 			} else {
-				showBanner(el('strong', {}, 'diegen couldn’t generate your dies: '), el('pre', {}, (p.output || []).join('\n')));
+				this.diegenFailure = el('strong', {}, 'diegen couldn’t generate your dies: ');
+				showBanner(this.diegenFailure, el('pre', {}, (p.output || []).join('\n')));
 			}
 		}
 

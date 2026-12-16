@@ -115,10 +115,6 @@ button.secondary:hover {
 	border-bottom: 1px solid var(--border);
 }
 
-#banner.ok {
-	background: var(--vscode-inputValidation-infoBackground, #063b49);
-}
-
 /* navigation */
 
 .nav {

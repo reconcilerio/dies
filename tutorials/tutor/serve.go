@@ -32,6 +32,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"golang.org/x/tools/go/packages"
 )
 
 // tutor serve --stdio serves the web view of the course, which the dies
@@ -419,6 +421,9 @@ func (s *server) generateSoon(l lesson) {
 		params := map[string]any{"dir": l.Dir, "ok": err == nil}
 		if err != nil {
 			params["output"] = strings.Split(strings.TrimSpace(string(out)), "\n")
+			// code mid-edit that doesn't compile is the editor's to show, not
+			// diegen's: its failure is reported when a task is run
+			params["compileError"] = failedToCompile(l, out)
 		}
 		s.send(notification{Method: "generated", Params: params})
 		if s.gopls != nil {
@@ -568,4 +573,32 @@ func (s *server) watch() {
 			s.send(notification{Method: "fileChanged", Params: c})
 		}
 	}
+}
+
+// failedToCompile reports whether diegen failed on the learner's code not
+// compiling: whether its output has a parse or type error of the lesson's
+// package, rather than only its own errors, such as of a marker.
+func failedToCompile(l lesson, out []byte) bool {
+	pkgs, err := packages.Load(&packages.Config{
+		Mode: packages.NeedName | packages.NeedFiles | packages.NeedSyntax | packages.NeedTypes,
+	}, "./"+filepath.ToSlash(l.Lesson()))
+	if err != nil {
+		return false
+	}
+	var positions []string
+	packages.Visit(pkgs, nil, func(p *packages.Package) {
+		for _, e := range p.Errors {
+			if (e.Kind == packages.ParseError || e.Kind == packages.TypeError) && e.Pos != "" {
+				positions = append(positions, e.Pos+":")
+			}
+		}
+	})
+	for line := range strings.SplitSeq(string(out), "\n") {
+		for _, pos := range positions {
+			if strings.HasPrefix(line, pos) {
+				return true
+			}
+		}
+	}
+	return false
 }

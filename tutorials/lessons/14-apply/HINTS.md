@@ -34,7 +34,7 @@ Release it with `die.ReleaseApplyConfiguration`, as in task 2, and apply it as `
 
 ## Task 4
 
-Apply options are a list: `deployments.Apply(ctx, ac, client.FieldOwner(manager), client.ForceOwnership)`. A helper that takes `opts ...client.PatchOption` serves both `Scale` and `ForceScale`.
+Apply options are a list: do as `Scale` does, then `deployments.Apply(ctx, ac, client.FieldOwner(manager), client.ForceOwnership)`.
 
 ## Task 5
 

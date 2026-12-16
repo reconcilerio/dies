@@ -135,7 +135,70 @@ func splitSolution(name string, src []byte) (stub, solution []byte, err error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s's stub: %w", name, err)
 	}
+	if err := checkNoHiddenFuncs(name, stub, solution); err != nil {
+		return nil, nil, err
+	}
 	return stub, solution, nil
+}
+
+// checkNoHiddenFuncs checks the solution declares no function the stub
+// doesn't: a helper hidden from the stub is no help to a learner, who can't
+// see it in what they write, nor where they compare the solution with
+// their own.
+func checkNoHiddenFuncs(name string, stub, solution []byte) error {
+	funcs := func(src []byte) (map[string]token.Pos, error) {
+		f, err := parser.ParseFile(token.NewFileSet(), name, src, parser.SkipObjectResolution)
+		if err != nil {
+			return nil, err
+		}
+		out := map[string]token.Pos{}
+		for _, d := range f.Decls {
+			if fd, ok := d.(*ast.FuncDecl); ok {
+				out[funcName(fd)] = fd.Pos()
+			}
+		}
+		return out, nil
+	}
+	inStub, err := funcs(stub)
+	if err != nil {
+		return fmt.Errorf("%s's stub: %w", name, err)
+	}
+	inSolution, err := funcs(solution)
+	if err != nil {
+		return err
+	}
+	var hidden []string
+	for fn := range inSolution {
+		if _, ok := inStub[fn]; !ok {
+			hidden = append(hidden, fn)
+		}
+	}
+	if len(hidden) > 0 {
+		slices.Sort(hidden)
+		return fmt.Errorf("%s: the solution declares %s, which the stub doesn't: write it within the solution of the task that uses it, or declare it in the stub", name, strings.Join(hidden, ", "))
+	}
+	return nil
+}
+
+// funcName is a function's name, as T.M for a method.
+func funcName(fd *ast.FuncDecl) string {
+	if fd.Recv == nil || len(fd.Recv.List) == 0 {
+		return fd.Name.Name
+	}
+	t := fd.Recv.List[0].Type
+	if st, ok := t.(*ast.StarExpr); ok {
+		t = st.X
+	}
+	switch x := t.(type) {
+	case *ast.IndexExpr:
+		t = x.X
+	case *ast.IndexListExpr:
+		t = x.X
+	}
+	if id, ok := t.(*ast.Ident); ok {
+		return id.Name + "." + fd.Name.Name
+	}
+	return fd.Name.Name
 }
 
 // checkMarkerPlaces checks no marker is within the doc of a type or a

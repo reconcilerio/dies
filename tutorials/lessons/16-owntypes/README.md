@@ -3,7 +3,7 @@
 **What you'll learn**
 
 - generating dies for your own Go types with `diegen`
-- the markers that make a die an object's, a list a list map, and status a subresource
+- the markers that make a die an object, a list a list-map, and status a subresource
 - the tests diegen generates
 
 <!-- cli -->

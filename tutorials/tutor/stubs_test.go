@@ -45,7 +45,11 @@ func Kind() string {
 
 /*tutor:solution*/
 
-func helper(d die.Die) string { return strings.ToUpper(fmt.Sprint(d)) }
+// Wrapper is the solution's alone, as its markers can be.
+type Wrapper struct {
+	D die.Die
+	B strings.Builder
+}
 
 /*tutor:end*/
 `
@@ -77,7 +81,11 @@ func Kind() string {
 	return fmt.Sprint(dieappsv1.DeploymentBlank.Kind().Get())
 }
 
-func helper(d die.Die) string { return strings.ToUpper(fmt.Sprint(d)) }
+// Wrapper is the solution's alone, as its markers can be.
+type Wrapper struct {
+	D die.Die
+	B strings.Builder
+}
 `
 	stub, solution, err := splitSolution("p.go", []byte(src))
 	if err != nil {
@@ -114,6 +122,8 @@ func TestSplitSolutionMistakes(t *testing.T) {
 		{"in a type's doc", "package p\n\n// T is.\n/*tutor:solution*/\n// +die\n/*tutor:end*/\ntype T struct{}\n", "within T's doc"},
 		{"in a field's doc", "package p\n\ntype T struct {\n\t/*tutor:solution*/\n\t// +required\n\t/*tutor:end*/\n\tX int\n}\n", "within T.X's doc"},
 		{"in a type's markers", "package p\n\n/*tutor:solution*/\n// +die\n/*tutor:end*/\n\n// T is.\ntype T struct{}\n", "within T's markers"},
+		{"a helper in a task's solution", "package p\n\nfunc F() int {\n\t/*tutor:stub\n\treturn 0\n\t*/\n\treturn f()\n}\n\nfunc f() int {\n\treturn 1\n\t/*tutor:end*/\n}\n", "declares f, which the stub doesn't"},
+		{"a helper of the solution alone", "package p\n\nfunc F() int { return 0 }\n\n/*tutor:solution*/\n\nfunc (T) m() {}\n\ntype T struct{}\n\n/*tutor:end*/\n", "declares T.m, which the stub doesn't"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

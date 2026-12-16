@@ -18,6 +18,8 @@ package workloads_test
 
 import (
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -96,8 +98,13 @@ func TestJigs(t *testing.T) {
 		check.Todo(t, 4, ok)
 		check.Equal(t, "The Deployment should have a sidecar.", d.Spec().Template().Spec().Containers().At("sidecar").Image().Get(), "proxy:1",
 			"Jig.HoldMut(d) holds a mutable die: its writes go to the Deployment.")
-		check.Equal(t, "The Deployment's intent should be the injection, at its own locations.", die.Intent(d),
-			"set .spec.template.spec.containers[name=sidecar].image = \"proxy:1\"\nset .spec.template.metadata.annotations[\"sidecar.example.dev/injected\"] = \"true\"")
+		// the writes are in either order, as InjectSidecar makes them
+		intent := strings.Split(die.Intent(d), "\n")
+		slices.Sort(intent)
+		check.DeepEqual(t, "The Deployment's intent should be the injection, at its own locations.", intent, []string{
+			`set .spec.template.metadata.annotations["sidecar.example.dev/injected"] = "true"`,
+			`set .spec.template.spec.containers[name=sidecar].image = "proxy:1"`,
+		})
 		c := die.Tare(cronJob(t)).DieMutable()
 		ok, err = check.Call2(t, func() (bool, error) { return workloads.Inject(c) })
 		check.NoError(t, "Inject of a CronJob should succeed.", err)

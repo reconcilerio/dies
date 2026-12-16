@@ -136,7 +136,21 @@ func Reconcile(ctx context.Context, c client.Retypeable, key client.ObjectKey, n
 		return nil
 	}
 
-	reconcileErr := reconcileConfigMap(ctx, c, gizmo)
+	// the ConfigMap's error is reported in the status, not returned before it
+	var reconcileErr error
+	existing, err := client.For[*diecorev1.ConfigMapDie](c).Get(ctx, client.KeyOf(gizmo))
+	switch {
+	case err != nil && !apierrors.IsNotFound(err):
+		reconcileErr = err
+	case err == nil && client.ControllerOf(existing) != nil && !client.IsControlledBy(existing, gizmo):
+		reconcileErr = &client.AlreadyOwnedError{Object: client.KeyOf(existing), Owner: *client.ControllerOf(existing)}
+	default:
+		desired, err := Desired(c, gizmo)
+		if err == nil {
+			_, err = Apply(ctx, c, desired)
+		}
+		reconcileErr = err
+	}
 	gizmo, err = Status(gizmo, reconcileErr, now)
 	if err != nil {
 		return err
@@ -151,24 +165,3 @@ func Reconcile(ctx context.Context, c client.Retypeable, key client.ObjectKey, n
 	return reconcileErr
 	/*tutor:end*/
 }
-
-/*tutor:solution*/
-
-func reconcileConfigMap(ctx context.Context, c client.Retypeable, gizmo *gizmov2.GizmoDie) error {
-	existing, err := client.For[*diecorev1.ConfigMapDie](c).Get(ctx, client.KeyOf(gizmo))
-	switch {
-	case apierrors.IsNotFound(err):
-	case err != nil:
-		return err
-	case client.ControllerOf(existing) != nil && !client.IsControlledBy(existing, gizmo):
-		return &client.AlreadyOwnedError{Object: client.KeyOf(existing), Owner: *client.ControllerOf(existing)}
-	}
-	desired, err := Desired(c, gizmo)
-	if err != nil {
-		return err
-	}
-	_, err = Apply(ctx, c, desired)
-	return err
-}
-
-/*tutor:end*/

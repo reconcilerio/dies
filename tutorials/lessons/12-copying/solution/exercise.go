@@ -78,8 +78,9 @@ func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) (*dieappsv1.Dep
 	return nil, nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return die.StampValue(m, func(d *appsv1.Deployment) {
+		return die.StampValue(m, func(d *appsv1.Deployment) error {
 			AddFinalizer(d, finalizer)
+			return nil
 		})
 	})
 	/*tutor:end*/
