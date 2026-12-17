@@ -25,11 +25,15 @@ type _ = storagev1.CSINode
 
 // +die
 // +die:field:name=Drivers,die=CSINodeDriverDie,listType=atomic
+// +die:field:name=DriverRegistrations,die=CSINodeDriverRegistrationDie,listType=map
 type _ = storagev1.CSINodeSpec
 
 // +die
 // +die:field:name=Allocatable,die=VolumeNodeResourcesDie,pointer=true
 type _ = storagev1.CSINodeDriver
+
+// +die
+type _ = storagev1.CSINodeDriverRegistration
 
 // +die
 type _ = storagev1.VolumeNodeResources

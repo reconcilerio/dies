@@ -151,6 +151,7 @@ type _ = resourcev1.DeviceDerivedAttribute
 // +die
 // +die:field:name=Selectors,die=DeviceSelectorDie,listType=atomic
 // +die:field:name=Tolerations,die=DeviceTolerationDie,listType=atomic
+// +die:field:name=DerivedAttributes,die=DeviceDerivedAttributeDie,listType=atomic
 type _ = resourcev1.ExactDeviceRequest
 
 // +die
@@ -223,6 +224,7 @@ type _ = resourcev1.DeviceAllocationResult
 
 // +die:ignore=ConsumedCapacity
 // +die:field:name=Tolerations,die=DeviceTolerationDie,listType=atomic
+// +die:field:name=ConsumedCounters,die=CounterSetConsumptionDie,listType=map,listMapKey=CounterSet
 type _ = resourcev1.DeviceRequestAllocationResult
 
 // ConsumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
@@ -242,7 +244,7 @@ func (d *DeviceRequestAllocationResultDie) ConsumedCapacity(v map[resourcev1.Qua
 	})
 }
 
-// AddRequest sets a single quantity on the Requests map.
+// AddConsumedCapacity sets a single quantity on the ConsumedCapacity map.
 //
 // ConsumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
 // The consumed amount may differ from the requested amount: it is rounded up to the nearest valid
@@ -280,6 +282,210 @@ func (d *DeviceRequestAllocationResultDie) AddConsumedCapacity(name resourcev1.Q
 func (d *DeviceRequestAllocationResultDie) AddConsumedCapacityString(name resourcev1.QualifiedName, quantity string) *DeviceRequestAllocationResultDie {
 	q := resource.MustParse(quantity)
 	return d.AddConsumedCapacity(name, q)
+}
+
+// +die:ignore=Counters
+type _ = resourcev1.CounterSetConsumption
+
+// consumedCounters records resolved valueFrom consumption for the single device
+// identified by this allocation result, grouped by counter set in that
+// device's pool. Each result records only its own request-dependent amounts.
+// The scheduler sums these amounts across non-admin allocation results,
+// including multiple shares of the same device. Releasing one allocation
+// releases its recorded amounts without changing those of other allocations.
+//
+// Quantities are resolved at allocation time from the matching claim capacity
+// requests, including consumptionPolicy rounding. They may therefore be greater
+// than the requested amounts. If the claim omits a mapped capacity request,
+// consumption uses the shared counter's policy default, or its full value
+// when no default is defined. All resolved valueFrom counters are included,
+// even when their quantity is zero.
+//
+// The recorded amounts and counter set references remain authoritative if
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+// not move an existing allocation's consumption to a different counter set.
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+// rounding, and counts it once per (driver, pool, device) with at least one
+// non-admin allocation. If the device definition is missing, its fixed
+// consumption is not counted.
+// Current fixed consumption is added to the recorded request-dependent
+// consumption; changing a counter from valueFrom to value does not replace
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+// counter below its recorded consumption prevents further counter consumption;
+// existing allocation results are not changed.
+// Recorded amounts are still counted if the allocated device is no longer
+// present in current ResourceSlices. Amounts that refer to a missing counter
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+// Drivers must ensure that updates remain compatible with existing allocations,
+// or arrange for affected allocations to be released first.
+//
+// This field is populated only for non-admin allocations when
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+// request-dependent consumption was recorded, including for allocations
+// made before the feature was enabled.
+// If this field is absent, the scheduler counts this allocation's
+// request-dependent counter consumption as zero. It does not reconstruct
+// that consumption from the device's current valueFrom mappings.
+//
+// The list contains at most 2 counter sets (the maximum a device may consume
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+// to the order of counter sets or devices in ResourceSlices.
+//
+// +optional
+// +listType=map
+// +listMapKey=counterSet
+// +featureGate=DRASharedConsumableCapacity
+// +k8s:listType=map
+// +k8s:listMapKey=counterSet
+// +k8s:optional
+// +k8s:maxItems=2
+func (d *CounterSetConsumptionDie) Counters(v map[string]resource.Quantity) *CounterSetConsumptionDie {
+	return d.DieStamp(func(r *resourcev1.CounterSetConsumption) {
+		r.Counters = v
+	})
+}
+
+// AddCounter sets a single quantity on the Counters map.
+//
+// consumedCounters records resolved valueFrom consumption for the single device
+// identified by this allocation result, grouped by counter set in that
+// device's pool. Each result records only its own request-dependent amounts.
+// The scheduler sums these amounts across non-admin allocation results,
+// including multiple shares of the same device. Releasing one allocation
+// releases its recorded amounts without changing those of other allocations.
+//
+// Quantities are resolved at allocation time from the matching claim capacity
+// requests, including consumptionPolicy rounding. They may therefore be greater
+// than the requested amounts. If the claim omits a mapped capacity request,
+// consumption uses the shared counter's policy default, or its full value
+// when no default is defined. All resolved valueFrom counters are included,
+// even when their quantity is zero.
+//
+// The recorded amounts and counter set references remain authoritative if
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+// not move an existing allocation's consumption to a different counter set.
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+// rounding, and counts it once per (driver, pool, device) with at least one
+// non-admin allocation. If the device definition is missing, its fixed
+// consumption is not counted.
+// Current fixed consumption is added to the recorded request-dependent
+// consumption; changing a counter from valueFrom to value does not replace
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+// counter below its recorded consumption prevents further counter consumption;
+// existing allocation results are not changed.
+// Recorded amounts are still counted if the allocated device is no longer
+// present in current ResourceSlices. Amounts that refer to a missing counter
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+// Drivers must ensure that updates remain compatible with existing allocations,
+// or arrange for affected allocations to be released first.
+//
+// This field is populated only for non-admin allocations when
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+// request-dependent consumption was recorded, including for allocations
+// made before the feature was enabled.
+// If this field is absent, the scheduler counts this allocation's
+// request-dependent counter consumption as zero. It does not reconstruct
+// that consumption from the device's current valueFrom mappings.
+//
+// The list contains at most 2 counter sets (the maximum a device may consume
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+// to the order of counter sets or devices in ResourceSlices.
+//
+// +optional
+// +listType=map
+// +listMapKey=counterSet
+// +featureGate=DRASharedConsumableCapacity
+// +k8s:listType=map
+// +k8s:listMapKey=counterSet
+// +k8s:optional
+// +k8s:maxItems=2
+func (d *CounterSetConsumptionDie) AddCounter(name string, quantity resource.Quantity) *CounterSetConsumptionDie {
+	return d.DieStamp(func(r *resourcev1.CounterSetConsumption) {
+		if r.Counters == nil {
+			r.Counters = map[string]resource.Quantity{}
+		}
+		r.Counters[name] = quantity
+	})
+}
+
+// AddCounterString parses the quantity setting a single value on the Counters map. Panics if the string is not parsable.
+//
+// consumedCounters records resolved valueFrom consumption for the single device
+// identified by this allocation result, grouped by counter set in that
+// device's pool. Each result records only its own request-dependent amounts.
+// The scheduler sums these amounts across non-admin allocation results,
+// including multiple shares of the same device. Releasing one allocation
+// releases its recorded amounts without changing those of other allocations.
+//
+// Quantities are resolved at allocation time from the matching claim capacity
+// requests, including consumptionPolicy rounding. They may therefore be greater
+// than the requested amounts. If the claim omits a mapped capacity request,
+// consumption uses the shared counter's policy default, or its full value
+// when no default is defined. All resolved valueFrom counters are included,
+// even when their quantity is zero.
+//
+// The recorded amounts and counter set references remain authoritative if
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+// not move an existing allocation's consumption to a different counter set.
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+// rounding, and counts it once per (driver, pool, device) with at least one
+// non-admin allocation. If the device definition is missing, its fixed
+// consumption is not counted.
+// Current fixed consumption is added to the recorded request-dependent
+// consumption; changing a counter from valueFrom to value does not replace
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+// counter below its recorded consumption prevents further counter consumption;
+// existing allocation results are not changed.
+// Recorded amounts are still counted if the allocated device is no longer
+// present in current ResourceSlices. Amounts that refer to a missing counter
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+// Drivers must ensure that updates remain compatible with existing allocations,
+// or arrange for affected allocations to be released first.
+//
+// This field is populated only for non-admin allocations when
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+// request-dependent consumption was recorded, including for allocations
+// made before the feature was enabled.
+// If this field is absent, the scheduler counts this allocation's
+// request-dependent counter consumption as zero. It does not reconstruct
+// that consumption from the device's current valueFrom mappings.
+//
+// The list contains at most 2 counter sets (the maximum a device may consume
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+// to the order of counter sets or devices in ResourceSlices.
+//
+// +optional
+// +listType=map
+// +listMapKey=counterSet
+// +featureGate=DRASharedConsumableCapacity
+// +k8s:listType=map
+// +k8s:listMapKey=counterSet
+// +k8s:optional
+// +k8s:maxItems=2
+func (d *CounterSetConsumptionDie) AddCounterString(name string, quantity string) *CounterSetConsumptionDie {
+	q := resource.MustParse(quantity)
+	return d.AddCounter(name, q)
 }
 
 // +die

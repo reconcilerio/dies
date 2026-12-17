@@ -170,7 +170,7 @@ type _ = resourcev1.DeviceCounterConsumption
 // 16 counters each).
 //
 // +required
-func (d *DeviceCounterConsumptionDie) Counters(v map[string]resourcev1.Counter) *DeviceCounterConsumptionDie {
+func (d *DeviceCounterConsumptionDie) Counters(v map[string]resourcev1.CounterRequirement) *DeviceCounterConsumptionDie {
 	return d.DieStamp(func(r *resourcev1.DeviceCounterConsumption) {
 		r.Counters = v
 	})
@@ -184,15 +184,16 @@ func (d *DeviceCounterConsumptionDie) Counters(v map[string]resourcev1.Counter) 
 // 16 counters each).
 //
 // +required
-func (d *DeviceCounterConsumptionDie) CounterDie(v string, fn func(d *CounterDie)) *DeviceCounterConsumptionDie {
+func (d *DeviceCounterConsumptionDie) CounterDie(v string, fn func(d *CounterRequirementDie)) *DeviceCounterConsumptionDie {
 	return d.DieStamp(func(r *resourcev1.DeviceCounterConsumption) {
-		d := CounterBlank.DieImmutable(false).DieFeed(r.Counters[v])
+		d := CounterRequirementBlank.DieImmutable(false).DieFeed(r.Counters[v])
 		fn(d)
 		r.Counters[v] = d.DieRelease()
 	})
 }
 
 // +die
+// +die:field:name=ConsumptionPolicy,die=CapacityRequestPolicyDie,pointer=true
 type _ = resourcev1.Counter
 
 // +die:ignore=Counters
@@ -223,6 +224,13 @@ func (d *CounterSetDie) CounterDie(v string, fn func(d *CounterDie)) *CounterSet
 		r.Counters[v] = d.DieRelease()
 	})
 }
+
+// +die
+// +die:field:name=ValueFrom,die=CounterValueFromDie,pointer=true
+type _ = resourcev1.CounterRequirement
+
+// +die
+type _ = resourcev1.CounterValueFrom
 
 // +die
 type _ = resourcev1.DeviceTaint
