@@ -72,7 +72,7 @@ func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, er
 	// container's image, and set each.
 	return nil, nil
 	*/
-	out, err := d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")
 		if err != nil {
 			return err
@@ -82,10 +82,6 @@ func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, er
 		}
 		return nil
 	})
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 	/*tutor:end*/
 }
 

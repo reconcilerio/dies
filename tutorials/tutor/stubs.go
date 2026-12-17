@@ -276,7 +276,9 @@ func checkMarkerPlaces(name string, src []byte) error {
 
 // pruneImports removes the imports a file doesn't use, as a stub that leaves
 // the solution's code to the learner doesn't use the packages it does, and
-// formats it.
+// formats it. An import block it leaves empty stays, as import (): it's
+// where the learner adds the imports their code needs, which the web view
+// shows atop each task's editor, as it shows only the imports a file has.
 func pruneImports(name string, src []byte) ([]byte, error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, name, src, parser.ParseComments)
@@ -321,16 +323,8 @@ func pruneImports(name string, src []byte) ([]byte, error) {
 		}
 		b.WriteString(line)
 	}
-	out, err := format.Source([]byte(b.String()))
-	if err != nil {
-		return nil, err
-	}
-	// an import block left empty
-	out = emptyImports.ReplaceAll(out, nil)
-	return format.Source(out)
+	return format.Source([]byte(b.String()))
 }
-
-var emptyImports = regexp.MustCompile(`(?m)^import \(\s*\)\n`)
 
 var majorVersion = regexp.MustCompile(`^v[0-9]+$`)
 

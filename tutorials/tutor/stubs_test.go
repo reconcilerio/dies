@@ -99,6 +99,41 @@ type Wrapper struct {
 	}
 }
 
+func TestSplitSolutionKeepsAnEmptyImportBlock(t *testing.T) {
+	src := `package p
+
+import (
+	"strings"
+)
+
+func Upper(s string) string {
+	/*tutor:stub
+	// TODO(1): upper case it.
+	return ""
+	*/
+	return strings.ToUpper(s)
+	/*tutor:end*/
+}
+`
+	// the learner's place to import what their code needs
+	wantStub := `package p
+
+import ()
+
+func Upper(s string) string {
+	// TODO(1): upper case it.
+	return ""
+}
+`
+	stub, _, err := splitSolution("p.go", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(stub) != wantStub {
+		t.Errorf("stub:\n%s\nwant:\n%s", stub, wantStub)
+	}
+}
+
 func TestSplitSolutionOfAFileTheStubHasNot(t *testing.T) {
 	stub, solution, err := splitSolution("p.go", []byte("/*tutor:solution*/\npackage p\n\nvar X = 1\n/*tutor:end*/\n"))
 	if err != nil {

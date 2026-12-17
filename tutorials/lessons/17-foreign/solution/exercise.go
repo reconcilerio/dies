@@ -16,15 +16,15 @@ limitations under the License.
 
 package ovens
 
-/*tutor:stub
-// TODO(3): the kitchen library doesn't say its racks are a list map, keyed
-// by level: say so, with metadata on kitchen.OvenSpec.
-*/
 import (
 	"maps"
 	"slices"
 )
 
+/*tutor:stub
+// TODO(3): the kitchen library doesn't say its racks are a list map, keyed
+// by level: say so, with metadata on kitchen.OvenSpec.
+*/
 /*tutor:end*/
 
 // Preheat returns a copy of an oven, set to a temperature.
