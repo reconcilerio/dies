@@ -22,7 +22,6 @@ package apply_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"testing"
 
@@ -44,16 +43,13 @@ func TestApply(t *testing.T) {
 		return client.For[*dieappsv1.DeploymentDie](fake.New(schemes.Default()))
 	}
 	// what Desired returns, for the tasks after it
-	desired, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set("web"),
-			m.Spec().Selector().MatchLabels().Set("app", "web"),
-			m.Spec().Template().Metadata().Labels().Set("app", "web"),
-			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set("web")
+		m.Spec().Selector().MatchLabels().Set("app", "web")
+		m.Spec().Template().Metadata().Labels().Set("app", "web")
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 
 	// applied returns a client of a server the desired Deployment is applied
 	// to, as the tutorial, and with 2 replicas, as an autoscaler
@@ -62,10 +58,11 @@ func TestApply(t *testing.T) {
 		_, err := c.Apply(ctx, die.MustReleaseApplyConfiguration(desired), client.FieldOwner(apply.Manager))
 		dietesting.NoError(t, err)
 		if replicas {
-			two, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-				return errors.Join(m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(2))
+			two := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+				m.Metadata().Namespace().Set("default")
+				m.Metadata().Name().Set("web")
+				m.Spec().Replicas().Set(2)
 			})
-			dietesting.NoError(t, err)
 			_, err = c.Apply(ctx, die.MustReleaseApplyConfiguration(two), client.FieldOwner("autoscaler"))
 			dietesting.NoError(t, err)
 		}
@@ -89,8 +86,7 @@ func TestApply(t *testing.T) {
 	}
 
 	t.Run("task 1: the desired object, from a blank", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return apply.Desired("default", "web", "app:1") })
-		check.NoError(t, "Desired should succeed.", err)
+		d := check.Call(t, func() *dieappsv1.DeploymentDie { return apply.Desired("default", "web", "app:1") })
 		check.Todo(t, 1, d != nil)
 		check.Die(t, "Desired should return the desired Deployment.", die.Tare(d), die.Tare(desired),
 			"set the namespace, the name, .spec.selector.matchLabels and .spec.template.metadata.labels app: web, and the app container's image.")

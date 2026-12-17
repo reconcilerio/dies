@@ -64,12 +64,10 @@ func TestFinalizerPatches(t *testing.T) {
 func TestOwnerReferences(t *testing.T) {
 	c := fake.New(schemes.Default())
 	owner := &corev1.ConfigMap{TypeMeta: metav1.TypeMeta{APIVersion: "v1", Kind: "ConfigMap"}, ObjectMeta: metav1.ObjectMeta{Namespace: "a", Name: "owner", UID: "1"}}
-	owned, err := diecorev1.SecretBlank.DieStamp(func(m *diecorev1.SecretDieMut) error {
-		_ = m.Metadata().Namespace().Set("a")
-		_ = m.Metadata().Name().Set("owned")
-		return nil
+	owned := diecorev1.SecretBlank.DieStamp(func(m *diecorev1.SecretDieMut) {
+		m.Metadata().Namespace().Set("a")
+		m.Metadata().Name().Set("owned")
 	})
-	dietesting.NoError(t, err)
 	ref, err := client.ControllerReferenceOf(c, owner, owned)
 	dietesting.NoError(t, err)
 	if ref.APIVersion != "v1" || ref.Kind != "ConfigMap" || ref.Name != "owner" || ref.UID != "1" || !*ref.Controller || !*ref.BlockOwnerDeletion {

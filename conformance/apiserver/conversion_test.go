@@ -18,7 +18,6 @@ package apiserver_test
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"testing"
 
@@ -28,7 +27,6 @@ import (
 	sprocketv1 "reconciler.io/dies/examples/sprocket/v1"
 	sprocketv2 "reconciler.io/dies/examples/sprocket/v2"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // Sprockets are stored as v2 and served as v1 too: the server converts them
@@ -36,16 +34,13 @@ import (
 // has no place for survives a trip through the other, in its stash.
 
 func sprocketV1(t testing.TB, ns string) *sprocketv1.SprocketDieMut {
-	stamped, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(ns),
-			d.Metadata().Name().Set("chain"),
-			d.Spec().Size().Set(42),
-			d.Spec().Image().Set("registry.example:5000/sprocket:v1"),
-			d.Spec().Lubricant().Set("oil"),
-		)
+	stamped := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+		d.Metadata().Namespace().Set(ns)
+		d.Metadata().Name().Set("chain")
+		d.Spec().Size().Set(42)
+		d.Spec().Image().Set("registry.example:5000/sprocket:v1")
+		d.Spec().Lubricant().Set("oil")
 	})
-	dietesting.NoError(t, err)
 	return stamped.DieMutable()
 }
 
@@ -108,8 +103,8 @@ func TestSprocketUpdatedThroughEachVersion(t *testing.T) {
 	// v2 pauses the sprocket, which v1 has no place for, and changes its
 	// teeth
 	v2 := getV2(t, ns)
-	dietesting.NoError(t, v2.Spec().Paused().Set(true))
-	dietesting.NoError(t, v2.Spec().Teeth().Set(50))
+	v2.Spec().Paused().Set(true)
+	v2.Spec().Teeth().Set(50)
 	if err := dies.Update(ctx, v2); err != nil {
 		t.Fatal(err)
 	}
@@ -123,8 +118,8 @@ func TestSprocketUpdatedThroughEachVersion(t *testing.T) {
 
 	// v1 changes the image and the lubricant, sending the stash back as it
 	// read it
-	dietesting.NoError(t, v1.Spec().Image().Set("busybox:1.36"))
-	dietesting.NoError(t, v1.Spec().Lubricant().Set("grease"))
+	v1.Spec().Image().Set("busybox:1.36")
+	v1.Spec().Lubricant().Set("grease")
 	if err := dies.Update(ctx, v1); err != nil {
 		t.Fatal(err)
 	}
@@ -144,23 +139,17 @@ func TestSprocketUpdatedThroughEachVersion(t *testing.T) {
 // the webhook.
 func TestSprocketAppliedAsV1(t *testing.T) {
 	ns := namespace(t)
-	sizer, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(ns),
-			d.Metadata().Name().Set("chain"),
-			d.Spec().Size().Set(42),
-		)
+	sizer := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+		d.Metadata().Namespace().Set(ns)
+		d.Metadata().Name().Set("chain")
+		d.Spec().Size().Set(42)
 	})
-	dietesting.NoError(t, err)
 	applyObject(t, sizer.DieMutable(), die.MustReleaseApplyPatch(sizer), "sizer", false)
-	imager, err := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(ns),
-			d.Metadata().Name().Set("chain"),
-			d.Spec().Image().Set("busybox:1.36"),
-		)
+	imager := sprocketv1.SprocketBlank.DieStamp(func(d *sprocketv1.SprocketDieMut) {
+		d.Metadata().Namespace().Set(ns)
+		d.Metadata().Name().Set("chain")
+		d.Spec().Image().Set("busybox:1.36")
 	})
-	dietesting.NoError(t, err)
 	applyObject(t, imager.DieMutable(), die.MustReleaseApplyPatch(imager), "imager", false)
 
 	v1 := getV1(t, ns)

@@ -36,10 +36,8 @@ Many kinds report what they've observed as **conditions**: a list map keyed by t
 
 ```go
 available := m.Status().Conditions().At(dieappsv1.DeploymentAvailable)
-err := errors.Join(
-	available.Status().Set(diecorev1.ConditionTrue),
-	available.Reason().Set("MinimumReplicasAvailable"),
-)
+available.Status().Set(diecorev1.ConditionTrue)
+available.Reason().Set("MinimumReplicasAvailable")
 ```
 
 As conditions merge by type, a controller applies only the conditions it owns, and others' survive.

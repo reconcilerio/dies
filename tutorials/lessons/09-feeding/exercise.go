@@ -23,7 +23,8 @@ import (
 
 // FromYAML returns a die of a Deployment's YAML.
 func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
-	// TODO(1): feed the YAML to a mutable copy of the blank.
+	// TODO(1): feed the YAML to the blank in a DieStampE, and return its
+	// error.
 	return nil, nil
 }
 
@@ -49,7 +50,7 @@ func ToJSON(d *dieappsv1.DeploymentDie) ([]byte, error) {
 // again, keeping every field, even those this version of Kubernetes doesn't
 // know.
 func Rescale(data []byte, replicas int32) ([]byte, error) {
-	// TODO(5): feed the JSON and set the replicas, in one stamp, then
-	// release its JSON with your function above.
+	// TODO(5): feed the JSON to the blank in a DieStampE, and set the
+	// replicas, then release its JSON with your function above.
 	return nil, nil
 }

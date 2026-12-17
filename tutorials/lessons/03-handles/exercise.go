@@ -21,22 +21,22 @@ import (
 )
 
 // Paused returns a copy of a Deployment that's paused.
-func Paused(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func Paused(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	// TODO(1): set .spec.paused to true.
-	return nil, nil
+	return nil
 }
 
 // ScaledToZero returns a copy of a Deployment scaled to no replicas at all.
-func ScaledToZero(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func ScaledToZero(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	// TODO(2): set the replicas to 0, so that they're present, and 0.
-	return nil, nil
+	return nil
 }
 
 // DefaultReplicas returns a copy of a Deployment without replicas, so that
 // the server sets its default.
-func DefaultReplicas(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func DefaultReplicas(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	// TODO(3): remove the replicas.
-	return nil, nil
+	return nil
 }
 
 // ReplicasOr returns a Deployment's replicas, or def when they aren't set.
@@ -55,8 +55,8 @@ func HasPodSecurityContext(d *dieappsv1.DeploymentDie) bool {
 // Suspend returns a copy of a Deployment that's suspended, paused and scaled
 // to 0, and the replicas it ran before: the server's default, 1, when they
 // weren't set.
-func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32, error) {
+func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32) {
 	// TODO(6): read the replicas it ran, then pause it and scale it to 0,
 	// with your functions above.
-	return nil, 0, nil
+	return nil, 0
 }

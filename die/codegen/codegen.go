@@ -240,16 +240,11 @@ func Object(t reflect.Type, apiVersion, kind string) {
 // which a literal can't set. It panics if the metadata can't be written, as
 // a broken die definition does.
 func TypedBlank[T any, D base.DieOf[T, D, M], M fields.DieTypedMutOf[T, D, M]](apiVersion, kind string) D {
-	return core.Must(base.Blank[T, D, M]().DieStamp(func(m M) error {
-		if err := m.APIVersion().Set(apiVersion); err != nil {
-			return err
-		}
-		if err := m.Kind().Set(kind); err != nil {
-			return err
-		}
+	return base.Blank[T, D, M]().DieStamp(func(m M) {
+		m.APIVersion().Set(apiVersion)
+		m.Kind().Set(kind)
 		base.Tare(m)
-		return nil
-	}))
+	})
 }
 
 // Annotate supplies die tags, keyed by Go field name, for a type whose

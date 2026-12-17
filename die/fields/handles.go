@@ -31,7 +31,7 @@ import (
 //
 // An immutable die's handles read. A mutable die's handles, ValueMut,
 // OptionalMut, ListMapMut and MapMut, embed them and also write, in place,
-// returning only an error.
+// returning nothing: a write the die can't hold panics.
 
 // leaf is the state shared by leaf handles: the die's location, and the
 // leaf's within it, usually a field of the die.
@@ -165,18 +165,18 @@ func (v Value[V]) DieRoot() base.Die { return base.RootOf(v.l.h) }
 func (v Value[V]) DieRootType() reflect.Type { return v.l.h.Base.Type() }
 
 // Set records the value as intent, even when it is the zero value.
-func (v ValueMut[V]) Set(x V) error {
-	return write(v.l, core.OpSet, core.DeepCopy(reflect.ValueOf(&x).Elem()), true)
+func (v ValueMut[V]) Set(x V) {
+	core.Check(write(v.l, core.OpSet, core.DeepCopy(reflect.ValueOf(&x).Elem()), true))
 }
 
 // Clear records that the field is absent: null in patches.
-func (v ValueMut[V]) Clear() error {
-	return write(v.l, core.OpClear, reflect.Value{}, false)
+func (v ValueMut[V]) Clear() {
+	core.Check(write(v.l, core.OpClear, reflect.Value{}, false))
 }
 
 // Empty records that a list or map field is present and empty.
-func (v ValueMut[V]) Empty() error {
-	return write(v.l, core.OpEmpty, reflect.Value{}, true)
+func (v ValueMut[V]) Empty() {
+	core.Check(write(v.l, core.OpEmpty, reflect.Value{}, true))
 }
 
 // Replace records src's value, of a die or handle of any root, as Set
@@ -185,8 +185,8 @@ func (v ValueMut[V]) Empty() error {
 // later writes to src aren't seen here.
 //
 //	current.Spec().Replicas().Replace(desired.Spec().Replicas())
-func (v ValueMut[V]) Replace(src base.LocatedAs[V]) error {
-	return core.ReplaceAt(v.l.h, v.l.at, v.l.rel, src)
+func (v ValueMut[V]) Replace(src base.LocatedAs[V]) {
+	core.Check(core.ReplaceAt(v.l.h, v.l.at, v.l.rel, src))
 }
 
 // Optional is a handle to a pointer leaf field of type *V of an immutable
@@ -253,19 +253,19 @@ func (o Optional[V]) DieRoot() base.Die { return base.RootOf(o.l.h) }
 func (o Optional[V]) DieRootType() reflect.Type { return o.l.h.Base.Type() }
 
 // Set records the value as intent.
-func (o OptionalMut[V]) Set(x V) error {
-	return write(o.l, core.OpSet, reflect.ValueOf(&x), true)
+func (o OptionalMut[V]) Set(x V) {
+	core.Check(write(o.l, core.OpSet, reflect.ValueOf(&x), true))
 }
 
 // Clear records that the field is absent: null in patches.
-func (o OptionalMut[V]) Clear() error {
-	return write(o.l, core.OpClear, reflect.Value{}, false)
+func (o OptionalMut[V]) Clear() {
+	core.Check(write(o.l, core.OpClear, reflect.Value{}, false))
 }
 
 // Replace records src's value, of a die or handle of any root, as Set
 // does, or that the field is absent, as Clear does, when src is absent. It
 // writes nothing when the values are the same. The value is a copy, so
 // later writes to src aren't seen here.
-func (o OptionalMut[V]) Replace(src base.LocatedAs[*V]) error {
-	return core.ReplaceAt(o.l.h, o.l.at, o.l.rel, src)
+func (o OptionalMut[V]) Replace(src base.LocatedAs[*V]) {
+	core.Check(core.ReplaceAt(o.l.h, o.l.at, o.l.rel, src))
 }

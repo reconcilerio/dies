@@ -1,6 +1,6 @@
 ## Task 1
 
-Stamp `dieappsv1.DeploymentBlank`, and write only what the controller cares about, joined with `errors.Join`: the namespace and name, the labels, and the container's image.
+Stamp `dieappsv1.DeploymentBlank`, and write only what the controller cares about: the namespace and name, the labels, and the container's image.
 
 ## Task 1
 

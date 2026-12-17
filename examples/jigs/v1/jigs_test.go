@@ -18,7 +18,6 @@ package v1_test
 
 import (
 	"encoding/json"
-	"errors"
 	"reflect"
 	"testing"
 
@@ -27,7 +26,6 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 func assertJSON(t *testing.T, got []byte, err error, want string) {
@@ -49,33 +47,26 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 
 // injectSidecar is written once against the jig, and works for every
 // workload the jig knows.
-func injectSidecar(ps *jigsv1.PodSpecableDieMut) error {
-	if err := ps.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1"); err != nil {
-		return err
-	}
-	return ps.Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")
+func injectSidecar(ps *jigsv1.PodSpecableDieMut) {
+	ps.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
+	ps.Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")
 }
 
 func TestJigWritesThroughToEachSource(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set("web"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Name().Set("web")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	deploy := die.Tare(stamped).
 		DieMutable()
-	stamped2, err := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) error {
-		return d.Metadata().Name().Set("nightly")
+	stamped2 := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
+		d.Metadata().Name().Set("nightly")
 	})
-	dietesting.NoError(t, err)
 	cron := die.Tare(stamped2).
 		DieMutable()
-	stamped3, err := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) error {
-		return d.Metadata().Name().Set("debug")
+	stamped3 := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+		d.Metadata().Name().Set("debug")
 	})
-	dietesting.NoError(t, err)
 	pod := die.Tare(stamped3).
 		DieMutable()
 
@@ -84,7 +75,7 @@ func TestJigWritesThroughToEachSource(t *testing.T) {
 		if !ok {
 			t.Fatalf("no jig of %T", source)
 		}
-		dietesting.NoError(t, injectSidecar(ps))
+		injectSidecar(ps)
 	}
 
 	// each change landed at its source's own location, as intent
@@ -119,13 +110,10 @@ func TestJigWritesThroughToEachSource(t *testing.T) {
 }
 
 func TestJigReads(t *testing.T) {
-	pod, err := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set("debug"),
-			d.Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	pod := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+		d.Metadata().Name().Set("debug")
+		d.Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	ps, _ := jigsv1.PodSpecableJig.MustHold(pod)
 
 	// reads through bound locations, including the overlapping metadata
@@ -147,10 +135,9 @@ func TestJigOfAnImmutableDieIsImmutable(t *testing.T) {
 		t.Errorf("expected no containers")
 	}
 	// DieStamp on the jig works on a copy, which is not linked to the source
-	written, err := ps.DieStamp(func(ps *jigsv1.PodSpecableDieMut) error {
-		return ps.Template().Spec().Containers().At("app").Image().Set("x")
+	written := ps.DieStamp(func(ps *jigsv1.PodSpecableDieMut) {
+		ps.Template().Spec().Containers().At("app").Image().Set("x")
 	})
-	dietesting.NoError(t, err)
 	if written.Template().Spec().Containers().At("app").Image().Get() != "x" || dieappsv1.DeploymentBlank.Spec().Template().Spec().Containers().Len() != 0 {
 		t.Errorf("written %s", die.MustReleaseJSON(written))
 	}
@@ -166,10 +153,9 @@ func TestJigOfAnUnknownType(t *testing.T) {
 func TestStampThroughAJig(t *testing.T) {
 	deploy := dieappsv1.DeploymentBlank.DieMutable()
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
-	dietesting.NoError(t, die.StampValue(ps.Template(), func(r *diecorev1.PodTemplateSpec) error {
+	die.StampValue(ps.Template(), func(r *diecorev1.PodTemplateSpec) {
 		r.Labels = map[string]string{"app": "web"}
-		return nil
-	}))
+	})
 	if got := deploy.Spec().Template().Metadata().Labels().At("app"); got != "web" {
 		t.Errorf("label %q", got)
 	}
@@ -186,21 +172,21 @@ func TestOverlappingBindingsShareTheSource(t *testing.T) {
 	templateLabels := ps.Template().Metadata().Labels()
 	templateName := ps.Template().Metadata().Name()
 
-	dietesting.NoError(t, ps.Metadata().Labels().Set("app", "web"))
-	dietesting.NoError(t, ps.Metadata().Name().Set("debug"))
+	ps.Metadata().Labels().Set("app", "web")
+	ps.Metadata().Name().Set("debug")
 	if templateLabels.At("app") != "web" || templateName.Get() != "debug" {
 		t.Errorf("template metadata %v %q, want the write through metadata", templateLabels.Keys(), templateName.Get())
 	}
 
 	// and the other way
-	dietesting.NoError(t, ps.Template().Metadata().Annotations().Set("note", "hi"))
+	ps.Template().Metadata().Annotations().Set("note", "hi")
 	if got := ps.Metadata().Annotations().At("note"); got != "hi" {
 		t.Errorf("annotation %q, want the write through template metadata", got)
 	}
 
 	// a value already read is a copy, and does not change
 	snapshot := *ps.Metadata().DieRelease()
-	dietesting.NoError(t, ps.Metadata().Labels().Set("app", "api"))
+	ps.Metadata().Labels().Set("app", "api")
 	if snapshot.Labels["app"] != "web" || ps.Template().Metadata().Labels().At("app") != "api" {
 		t.Errorf("snapshot %v, live %v", snapshot.Labels, ps.Template().Metadata().Labels().Keys())
 	}
@@ -209,16 +195,15 @@ func TestOverlappingBindingsShareTheSource(t *testing.T) {
 // A copy of a jig is unlinked from its source: it reads what the jig did,
 // and writes to it stay in the copy.
 func TestJigCopyIsUnlinked(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	deploy := die.Tare(stamped).
 		DieMutable()
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
 
 	copied := ps.DeepCopy()
-	dietesting.NoError(t, copied.Template().Spec().Containers().At("app").Image().Set("app:2"))
+	copied.Template().Spec().Containers().At("app").Image().Set("app:2")
 	if got := copied.Template().Spec().Containers().At("app").Image().Get(); got != "app:2" {
 		t.Errorf("copy image %q", got)
 	}

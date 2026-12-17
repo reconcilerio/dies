@@ -22,11 +22,9 @@ A controller compares two objects: the **current** one, as the server has it, an
 A mutable handle's `Replace(src)` copies a value from another die's handle into this one, and `die.Replace(m, src)` does the same for a whole die, such as a spec:
 
 ```go
-update, err := current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return errors.Join(
-		m.Metadata().Labels().Replace(desired.Metadata().Labels()),
-		die.Replace(m.Spec(), desired.Spec()),
-	)
+update := current.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	m.Metadata().Labels().Replace(desired.Metadata().Labels())
+	die.Replace(m.Spec(), desired.Spec())
 })
 ```
 
@@ -55,9 +53,8 @@ The copy shares nothing with the source, so later writes to one aren't seen in t
 Some code is written for Go types: a library's `func AddFinalizer(d *appsv1.Deployment, f string)`, for example. `die.StampValue` passes a copy of a mutable die's Go value to such code, and records what it changed as intent, as Replace does:
 
 ```go
-err := die.StampValue(m, func(d *appsv1.Deployment) error {
+die.StampValue(m, func(d *appsv1.Deployment) {
 	AddFinalizer(d, "example.com/cleanup")
-	return nil
 })
 ```
 
@@ -79,5 +76,5 @@ tutor test
 
 ## Going further
 
-- [Errors](../../../README.md#errors) in the README, on `Replace`.
+- [Errors](../../../README.md#errors) in the README, on what `Replace` checks.
 - Part 3 sends these patches to a server, with the die client.

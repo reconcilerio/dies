@@ -18,7 +18,6 @@ package v1_test
 
 import (
 	"encoding/json"
-	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -145,8 +144,7 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 // libraries without conversion, and the aliases make one import enough.
 func TestUpstreamTypesInAndOut(t *testing.T) {
 	var in *upstreamappsv1.Deployment = upstreamDeployment() //nolint:staticcheck // the types are the point
-	d, err := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) error { return d.DieFeed(in) })
-	dietesting.NoError(t, err)
+	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(in)) })
 
 	var out upstreamappsv1.Deployment = *d.DieRelease() //nolint:staticcheck // the types are the point
 	if !reflect.DeepEqual(*in, out) {
@@ -210,18 +208,15 @@ func TestReadsThroughGeneratedAccessors(t *testing.T) {
 }
 
 func TestApplyFromServerState(t *testing.T) {
-	d, err := fedDie(t).DieStamp(func(d *appsv1.DeploymentDieMut) error {
+	d := fedDie(t).DieStamp(func(d *appsv1.DeploymentDieMut) {
 		c := d.Spec().Template().Spec().Containers().At("app")
-		return errors.Join(
-			c.Image().Set("busybox:2"),
-			c.Env().At("B").Value().Set("2"),
-			// the existing port has no protocol; its default identifies it
-			c.Ports().At(corev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("web"),
-			c.Resources().Limits().Set(corev1.ResourceMemory, resource.MustParse("64Mi")),
-			d.Metadata().Labels().Set("tier", "web"),
-		)
+		c.Image().Set("busybox:2")
+		c.Env().At("B").Value().Set("2")
+		// the existing port has no protocol; its default identifies it
+		c.Ports().At(corev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("web")
+		c.Resources().Limits().Set(corev1.ResourceMemory, resource.MustParse("64Mi"))
+		d.Metadata().Labels().Set("tier", "web")
 	})
-	dietesting.NoError(t, err)
 
 	got, err := die.ReleaseApplyPatch(d, die.MainResource())
 	assertJSON(t, got, err, `{
@@ -242,13 +237,10 @@ func TestApplyFromServerState(t *testing.T) {
 }
 
 func TestStatusSubresourceFromMarkers(t *testing.T) {
-	d, err := fedDie(t).DieStamp(func(d *appsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(5),
-			d.Status().ObservedGeneration().Set(3),
-		)
+	d := fedDie(t).DieStamp(func(d *appsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(5)
+		d.Status().ObservedGeneration().Set(3)
 	})
-	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(d, die.Subresource("status"))
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1",
@@ -290,14 +282,11 @@ func TestDieEnumeratesItsFields(t *testing.T) {
 	}
 
 	// fields are locations, so they can select intent
-	stamped, err := d.DieStamp(func(d *appsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(5),
-			d.Spec().Paused().Set(true),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:2"),
-		)
+	stamped := d.DieStamp(func(d *appsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(5)
+		d.Spec().Paused().Set(true)
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:2")
 	})
-	dietesting.NoError(t, err)
 	d = stamped
 
 	var values []die.Located
@@ -371,8 +360,7 @@ func TestObjectInterfaces(t *testing.T) {
 	if err != nil || len(objs) != 1 || objs[0] != runtime.Object(list.Items[0]) {
 		t.Fatalf("extracted %v, %v", objs, err)
 	}
-	stamped, err := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) error { return d.Metadata().Name().Set("other") })
-	dietesting.NoError(t, err)
+	stamped := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { d.Metadata().Name().Set("other") })
 	other := stamped.DieMutable()
 	if err := meta.SetList(list, append(objs, other)); err != nil {
 		t.Fatal(err)

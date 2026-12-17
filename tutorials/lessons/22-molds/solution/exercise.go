@@ -75,12 +75,9 @@ func Reweigh(molds *dieunstructured.Molds, d *dieunstructured.Object, host strin
 	if err != nil {
 		return nil, err
 	}
-	update, err := shaped.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("spec").Field("hosts").Item("name", host).Field("weight").Set(weight)
+	update := shaped.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("spec").Field("hosts").Item("name", host).Field("weight").Set(weight)
 	})
-	if err != nil {
-		return nil, err
-	}
 	return die.ReleaseApplyPatch(update)
 	/*tutor:end*/
 }

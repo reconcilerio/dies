@@ -17,31 +17,29 @@ limitations under the License.
 package maps
 
 import (
-	"errors"
-
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 )
 
 // Labeled returns a copy of a Deployment with a label.
-func Labeled(d *dieappsv1.DeploymentDie, key, value string) (*dieappsv1.DeploymentDie, error) {
+func Labeled(d *dieappsv1.DeploymentDie, key, value string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(1): set the label.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Metadata().Labels().Set(key, value)
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Labels().Set(key, value)
 	})
 	/*tutor:end*/
 }
 
 // Unlabeled returns a copy of a Deployment without a label.
-func Unlabeled(d *dieappsv1.DeploymentDie, key string) (*dieappsv1.DeploymentDie, error) {
+func Unlabeled(d *dieappsv1.DeploymentDie, key string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(2): remove the label.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Metadata().Labels().Remove(key)
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Labels().Remove(key)
 	})
 	/*tutor:end*/
 }
@@ -69,30 +67,28 @@ func LabelKeys(d *dieappsv1.DeploymentDie) []string {
 
 // Annotated returns a copy of a Deployment with annotations added, keeping
 // those it has.
-func Annotated(d *dieappsv1.DeploymentDie, annotations map[string]string) (*dieappsv1.DeploymentDie, error) {
+func Annotated(d *dieappsv1.DeploymentDie, annotations map[string]string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(5): set each annotation.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		var errs []error
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		for k, v := range annotations {
-			errs = append(errs, m.Metadata().Annotations().Set(k, v))
+			m.Metadata().Annotations().Set(k, v)
 		}
-		return errors.Join(errs...)
 	})
 	/*tutor:end*/
 }
 
 // NoPodLabels returns a copy of a Deployment whose pods have labels, but
 // none in them: labels: {}.
-func NoPodLabels(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func NoPodLabels(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(6): make the pod template's labels present and empty.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Spec().Template().Metadata().Labels().Empty()
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Template().Metadata().Labels().Empty()
 	})
 	/*tutor:end*/
 }
@@ -100,21 +96,15 @@ func NoPodLabels(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
 // Promote returns a copy of a Deployment promoted to a tier: labeled with
 // it, without its canary label, and annotated previous-tier with the tier it
 // had, if it had one.
-func Promote(d *dieappsv1.DeploymentDie, tier string) (*dieappsv1.DeploymentDie, error) {
+func Promote(d *dieappsv1.DeploymentDie, tier string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(7): read the tier it had, then annotate it, label it, and remove
 	// its canary label, with your functions above.
-	return nil, nil
+	return nil
 	*/
-	var err error
 	if previous, ok := Tier(d); ok {
-		if d, err = Annotated(d, map[string]string{"previous-tier": previous}); err != nil {
-			return nil, err
-		}
+		d = Annotated(d, map[string]string{"previous-tier": previous})
 	}
-	if d, err = Labeled(d, "tier", tier); err != nil {
-		return nil, err
-	}
-	return Unlabeled(d, "canary")
+	return Unlabeled(Labeled(d, "tier", tier), "canary")
 	/*tutor:end*/
 }

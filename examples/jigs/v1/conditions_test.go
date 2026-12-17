@@ -17,7 +17,6 @@ limitations under the License.
 package v1_test
 
 import (
-	"errors"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -28,7 +27,6 @@ import (
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/jigs"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 var updated = metav1.Unix(1700000000, 0)
@@ -51,22 +49,18 @@ func TestDeploymentConditionsAreLossless(t *testing.T) {
 }
 
 func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set("web"),
-			die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) error {
-				r.Conditions = legacyConditions()
-				return nil
-			}),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Name().Set("web")
+		die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) {
+			r.Conditions = legacyConditions()
+		})
 	})
-	dietesting.NoError(t, err)
 	deploy := die.Tare(stamped).
 		DieMutable()
 
 	c, _ := jigsv1.ConditionedJig.MustHoldMut(deploy.Status())
-	dietesting.NoError(t, c.Conditions().At("Available").Status().Set(metav1.ConditionTrue))
-	dietesting.NoError(t, c.Conditions().At("Available").Reason().Set("MinimumReplicasAvailable"))
+	c.Conditions().At("Available").Status().Set(metav1.ConditionTrue)
+	c.Conditions().At("Available").Reason().Set("MinimumReplicasAvailable")
 
 	got := deploy.Status().Conditions().At(appsv1.DeploymentAvailable)
 	if got.Status().Get() != corev1.ConditionTrue || got.Reason().Get() != "MinimumReplicasAvailable" {
@@ -84,7 +78,7 @@ func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
 	}`)
 
 	// a deployment condition has nowhere to keep an observed generation
-	assertErrorsWith(t, "the transform for .conditions cannot represent", func() error {
-		return c.Conditions().At("Available").ObservedGeneration().Set(3)
+	assertPanicsWith(t, "the transform for .conditions cannot represent", func() {
+		c.Conditions().At("Available").ObservedGeneration().Set(3)
 	})
 }

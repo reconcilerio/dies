@@ -18,7 +18,6 @@ package fake_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"reflect"
 	"testing"
@@ -63,17 +62,14 @@ type representation[O client.Object] struct {
 }
 
 func immutableDie(t *testing.T, name string, replicas int32) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set(name),
-			m.Spec().Replicas().Set(replicas),
-			m.Spec().Selector().MatchLabels().Set("app", name),
-			m.Spec().Template().Metadata().Labels().Set("app", name),
-			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set(name)
+		m.Spec().Replicas().Set(replicas)
+		m.Spec().Selector().MatchLabels().Set("app", name)
+		m.Spec().Template().Metadata().Labels().Set("app", name)
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 
 }
@@ -83,18 +79,15 @@ var immutableDies = representation[*dieappsv1.DeploymentDie]{
 	replicas: func(d *dieappsv1.DeploymentDie) int32 { return d.Spec().Replicas().Get() },
 	observed: func(d *dieappsv1.DeploymentDie) int64 { return d.Status().ObservedGeneration().Get() },
 	scaled: func(t *testing.T, d *dieappsv1.DeploymentDie, n int32) *dieappsv1.DeploymentDie {
-		stamped2, err := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().Replicas().Set(n) })
-		dietesting.NoError(t, err)
+		stamped2 := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(n) })
 		return stamped2
 	},
 	observe: func(t *testing.T, d *dieappsv1.DeploymentDie, g int64) *dieappsv1.DeploymentDie {
-		stamped3, err := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.Status().ObservedGeneration().Set(g) })
-		dietesting.NoError(t, err)
+		stamped3 := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Status().ObservedGeneration().Set(g) })
 		return stamped3
 	},
 	patch: func(t *testing.T, d *dieappsv1.DeploymentDie, n int32) client.Patch {
-		stamped4, err := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().Replicas().Set(n) })
-		dietesting.NoError(t, err)
+		stamped4 := d.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(n) })
 		return client.Intent(stamped4)
 	},
 	apply: func(t *testing.T, name string, n int32) runtime.ApplyConfiguration {
@@ -110,17 +103,17 @@ var mutableDies = representation[*dieappsv1.DeploymentDieMut]{
 	observed: func(d *dieappsv1.DeploymentDieMut) int64 { return d.Status().ObservedGeneration().Get() },
 	scaled: func(t *testing.T, d *dieappsv1.DeploymentDieMut, n int32) *dieappsv1.DeploymentDieMut {
 		c := d.DeepCopy()
-		dietesting.NoError(t, c.Spec().Replicas().Set(n))
+		c.Spec().Replicas().Set(n)
 		return c
 	},
 	observe: func(t *testing.T, d *dieappsv1.DeploymentDieMut, g int64) *dieappsv1.DeploymentDieMut {
 		c := d.DeepCopy()
-		dietesting.NoError(t, c.Status().ObservedGeneration().Set(g))
+		c.Status().ObservedGeneration().Set(g)
 		return c
 	},
 	patch: func(t *testing.T, d *dieappsv1.DeploymentDieMut, n int32) client.Patch {
 		c := d.DeepCopy()
-		dietesting.NoError(t, c.Spec().Replicas().Set(n))
+		c.Spec().Replicas().Set(n)
 		return client.Intent(c)
 	},
 	apply: func(t *testing.T, name string, n int32) runtime.ApplyConfiguration {

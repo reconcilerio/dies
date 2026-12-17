@@ -28,7 +28,7 @@ Stamp the ConfigMap blank with a namespace, a name and the color in its data, th
 
 ## Task 4
 
-Join the three writes with `errors.Join`, check the stamp's error, then `return cms.Create(ctx, cm)`: it returns the ConfigMap as the server has it.
+Make the three writes in the stamp, then `return cms.Create(ctx, cm)`: it returns the ConfigMap as the server has it.
 
 ## Task 5
 

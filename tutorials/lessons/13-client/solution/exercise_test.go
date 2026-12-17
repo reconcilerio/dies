@@ -22,7 +22,6 @@ package typed_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
@@ -30,7 +29,6 @@ import (
 	"reconciler.io/dies/client/v2/fake"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	typed "reconciler.io/dies/tutorials/lessons/13-client/solution"
@@ -38,15 +36,12 @@ import (
 
 func TestClient(t *testing.T) {
 	ctx := context.Background()
-	palette, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set("palette"),
-			m.Data().Set("color", "blue"),
-			m.Data().Set("shade", "dark"),
-		)
+	palette := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set("palette")
+		m.Data().Set("color", "blue")
+		m.Data().Set("shade", "dark")
 	})
-	dietesting.NoError(t, err)
 
 	// a fake API server, in memory, holding the palette
 	server := func() *fake.Client { return fake.New(schemes.Default(), fake.WithObjects(palette)) }

@@ -48,7 +48,6 @@ import (
 	"reconciler.io/dies/conformance/internal/harness"
 	"reconciler.io/dies/examples/clients/crclient"
 	"reconciler.io/dies/v2/die/schemes"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 var config *rest.Config
@@ -124,13 +123,11 @@ func TestDiesBesideControllerRuntime(t *testing.T) {
 		if die.Spec().Replicas().Get() != *d.Spec.Replicas || die.Metadata().ResourceVersion().Get() != d.ResourceVersion {
 			return reconcile.Result{}, fmt.Errorf("the clients read differently: %v and %v", die.Spec().Replicas().Get(), *d.Spec.Replicas)
 		}
-		cm, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-			_ = m.Metadata().Namespace().Set(req.Namespace)
-			_ = m.Metadata().Name().Set(req.Name + "-replicas")
-			_ = m.Data().Set("replicas", fmt.Sprint(*d.Spec.Replicas))
-			return nil
+		cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+			m.Metadata().Namespace().Set(req.Namespace)
+			m.Metadata().Name().Set(req.Name + "-replicas")
+			m.Data().Set("replicas", fmt.Sprint(*d.Spec.Replicas))
 		})
-		dietesting.NoError(t, err)
 		if _, err := client.For[*diecorev1.ConfigMapDie](dies).Apply(ctx, cm.DieMustReleaseApplyConfiguration(), client.FieldOwner("crmanager")); err != nil {
 			return reconcile.Result{}, err
 		}

@@ -85,18 +85,15 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 )
 
-deployment, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+deployment := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d.Metadata().Namespace().Set("default")
+	d.Metadata().Name().Set("web")
+	d.Spec().Replicas().Set(2)
 	app := d.Spec().Template().Spec().Containers().At("app")
-	return errors.Join(
-		d.Metadata().Namespace().Set("default"),
-		d.Metadata().Name().Set("web"),
-		d.Spec().Replicas().Set(2),
-		app.Image().Set("registry.example/app:1"),
-		app.Env().At("MODE").Value().Set("production"),
-		app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"),
-	)
+	app.Image().Set("registry.example/app:1")
+	app.Env().At("MODE").Value().Set("production")
+	app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 })
-// ...
 
 obj := deployment.DieRelease() // a *appsv1.Deployment
 ```
@@ -118,7 +115,7 @@ Each field has one accessor method, named after the field. What it returns depen
 | Anything else, held by value           | A `die.Value`                                      | `c.Image().Get()`, `c.Image().Set("app:2")` |
 | Anything else, held by pointer         | A `die.Optional`, which reads and writes the value | `d.Spec().Replicas().Set(2)`, `.Ptr()`      |
 
-An immutable die's handles read: `die.Value`, `die.Optional`, `die.ListMap` and `die.Map`. A mutable die's handles, `die.ValueMut`, `die.OptionalMut`, `die.ListMapMut` and `die.MapMut`, also write (see [Immutable and mutable dies](#immutable-and-mutable-dies)). Writes return only an error, which you check (see [Errors](#errors)).
+An immutable die's handles read: `die.Value`, `die.Optional`, `die.ListMap` and `die.Map`. A mutable die's handles, `die.ValueMut`, `die.OptionalMut`, `die.ListMapMut` and `die.MapMut`, also write (see [Immutable and mutable dies](#immutable-and-mutable-dies)). Writes return nothing: one the die can't hold panics (see [Errors](#errors)).
 
 Every leaf handle has `Get`, `Has` and `Lookup`; a mutable die's also have `Set` and `Clear`, and lists and maps also have `Empty`:
 
@@ -132,19 +129,17 @@ A list map's elements are found by their keys. `At` returns the element's die, a
 
 Lists that aren't list maps, such as a container's `args` or a role's `rules`, are `fields.List`s. The API server replaces such a list whole, and every write through one writes the whole list, so patches are as they would be for a value. But you needn't build it whole:
 
-- `At(i)` returns the element at index `i`: its die, such as a `*PolicyRuleDie`, where the element type has one, or a `die.Value` where it doesn't, such as a string. Write through it as through any die or handle. Its path is its index, as in `rules[1].verbs[0]` in a validation error. Reading an index the list doesn't have returns zero values, so you can name the location before the list has it, such as to observe it. Writing one returns an error, as `Remove` of one does; `Append` adds elements. A negative index panics.
+- `At(i)` returns the element at index `i`: its die, such as a `*PolicyRuleDie`, where the element type has one, or a `die.Value` where it doesn't, such as a string. Write through it as through any die or handle. Its path is its index, as in `rules[1].verbs[0]` in a validation error. Reading an index the list doesn't have returns zero values, so you can name the location before the list has it, such as to observe it. Writing one panics, as `Remove` of one does, and as a slice's index does; `Append` adds elements, and `Len` says how many there are. A negative index panics.
 - `Set(items...)` sets the list to copies of dies or handles of the element type, from any root, immutable and mutable mixed. `SetValue(items...)` sets it to copies of values. Setting no items sets the list present and empty.
 - `Append(items...)` and `AppendValue(items...)` append, creating the list if it's absent.
 - `Remove(i)` removes an element, moving those after it down one, and `Replace`, `Clear` and `Empty` are as other handles have them.
 - `Get`, `Has`, `Lookup`, `Len` and `All` read.
 
 ```go
-err := errors.Join(
-	role.Rules().Set(readRule, writeRule.DieMutable()),
-	role.Rules().AppendValue(rbacv1.PolicyRule{Verbs: []string{"watch"}}),
-	role.Rules().At(0).Verbs().AppendValue("list"),
-	c.Args().SetValue("--verbose", "--port=8080"),
-)
+role.Rules().Set(readRule, writeRule.DieMutable())
+role.Rules().AppendValue(rbacv1.PolicyRule{Verbs: []string{"watch"}})
+role.Rules().At(0).Verbs().AppendValue("list")
+c.Args().SetValue("--verbose", "--port=8080")
 ```
 
 Bytes, which are a base64 string on the wire, and types with JSON of their own stay `die.Value`s.
@@ -155,22 +150,26 @@ A struct embedded without a json name, as a `Volume` embeds its `VolumeSource`, 
 
 Every die type comes in two: an immutable die, such as `DeploymentDie`, and a mutable die, such as `DeploymentDieMut`. An immutable die only reads. It has no methods that write, and nothing writes to it, so a die you hold never changes underneath you. A mutable die also writes, in place.
 
-Blanks are immutable. `DieStamp` passes a mutable copy of a die to a function, and returns an immutable die of the result, with the function's error, leaving the original unchanged. That lets you capture a die partway through and derive variations from it, which is what makes dies useful for test fixtures. In a test, `dietesting.NoError` checks the error:
+Blanks are immutable. `DieStamp` passes a mutable copy of a die to a function, and returns an immutable die of the result, leaving the original unchanged. That lets you capture a die partway through and derive variations from it, which is what makes dies useful for test fixtures:
 
 ```go
-base, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-	return errors.Join(
-		d.Metadata().Name().Set("web"),
-		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-	)
+base := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d.Metadata().Name().Set("web")
+	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 })
-dietesting.NoError(t, err)
 
-scaled, err := base.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-	return d.Spec().Replicas().Set(3)
+scaled := base.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d.Spec().Replicas().Set(3)
 })
-dietesting.NoError(t, err)
 // base is unchanged
+```
+
+Writes can't fail, so neither can a stamp. Work into a die that can fail, such as a feed or a client reading into it, uses `DieStampE`, whose function returns an error, which it returns with the die:
+
+```go
+current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	return c.Get(ctx, key, d)
+})
 ```
 
 The children of an immutable die are immutable, and those of a mutable die are mutable. On a mutable die, `DieStamp` passes the die itself, which groups writes to part of it, as the condition in [Server-side apply](#server-side-apply) does. `DieStamp` on a die within an immutable one makes the copy a new root, holding the die's current value.
@@ -178,7 +177,7 @@ The children of an immutable die are immutable, and those of a mutable die are m
 - `DieMutable()` returns a mutable copy of an immutable die, and `DieImmutable()` an immutable copy of a mutable one. Only an immutable die has `DieMutable`, and only a mutable die `DieImmutable`. Both always copy: an immutable die never sees writes to a mutable die it was copied from, or to one copied from it.
 - `die.ImmutableDie` and `die.MutableDie` are an immutable and a mutable die of any type, for functions that take only one kind, such as a jig's `Hold` and `HoldMut`. Passing the other kind doesn't compile.
 - `DeepCopy` copies a die, as the same kind of die.
-- `die.StampValue(d, func(r *T) error)` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent, returning the function's error, as `DieStamp` does.
+- `die.StampValue(d, func(r *T))` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent, as writes through its accessors would.
 
 Both kinds of object die implement `runtime.Object` and `metav1.Object`. Those interfaces' setters can't return an error, so on an immutable die they panic with `die.ErrImmutable`. A scheme registers the mutable dies, which decode, and the items of a list die are mutable dies.
 
@@ -186,11 +185,11 @@ Both kinds of object die implement `runtime.Object` and `metav1.Object`. Those i
 
 Dies convert to and from the forms Kubernetes code uses:
 
-Feeding is a write, so the feeds are methods of mutable dies, and return only an error. Every die releases. Feed within `DieStamp` for an immutable die of the value:
+Feeding takes content from elsewhere into a die, so the feeds take mutable dies, and return an error for content the die can't hold. Every die releases. Feed within `DieStampE` for an immutable die of the value:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-	return d.DieFeed(deployment)
+d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return m.DieFeed(deployment)
 })
 ```
 
@@ -206,7 +205,7 @@ A die's own methods feed and release its Go value, by pointer: `DieFeed(*T)`, wh
 | `die.FeedApplyPatch(d, []byte)`, root dies only                     | `die.ReleaseApplyPatch(d) ([]byte, error)`, root dies only                     |
 | `die.FeedMergePatch(d, []byte)`, root dies only                     | `die.ReleaseMergePatch(d) ([]byte, error)`, root dies only                     |
 
-Feeds take a mutable die and return only an error, as writes do. Releases take any die, and return an error for a value that doesn't encode. Each has a `Must` form that panics instead, such as `die.MustReleaseJSON(d)`. An unstructured object is an object, so only object dies feed and release one; a raw extension carries any other die's value.
+Feeds take a mutable die and return only an error. Releases take any die, and return an error for a value that doesn't encode. Each has a `Must` form that panics instead, such as `die.MustReleaseJSON(d)`. An unstructured object is an object, so only object dies feed and release one; a raw extension carries any other die's value.
 
 When a die decodes JSON or YAML, it records which fields were present and keeps any fields its Go type doesn't have, such as fields added in a newer version of the API. Encoding it again gives back what it read: an update from a die doesn't drop fields it doesn't know about.
 
@@ -216,29 +215,32 @@ For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml"
 
 ### Errors
 
-A die's reads can't fail. Content is checked where it enters a die: a feed, decode or write that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `DieRelease` and the other reads always have an answer, and return no error.
+A die's reads can't fail. Content is checked where it enters a die: a feed or decode that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `DieRelease` and the other reads always have an answer, and return no error.
 
-Writes return only an error: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `DieFeed`, the `die.Feed…` functions, `die.StampValue`, and `die.Clear`, `die.Replace` and `die.Rebase`. A write fails for content the die can't hold: JSON or YAML that doesn't decode as the die's type, a duplicate list-map key, an index past the end of a list, a value an unstructured die can't convert, or a change a jig's transform can't represent in its source. Check the error, as linters such as errcheck require. `DieStamp` takes a function that returns an error, such as a client operation or a block of writes, and returns it, along with the die as the function left it. `errors.Join` checks a block of writes at once:
+A die's writes can't fail either, so they return nothing: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `die.StampValue`, `die.Clear` and `die.Replace`, and so `DieStamp`'s function returns nothing too; `DieStampE`'s returns the error of work that can fail, such as a feed or a client's. A write the die can't hold is a mistake in the code, as an index past the end of a slice is, and panics with a `*die.Error`, as reflect's methods do:
+
+- an element past the end of a list, written or removed: `Len` says how long it is
+- a list-map key that another element has, such as from renaming a container to another's name
+- a change a jig's transform can't represent in its source
+- in an unstructured die, a path that steps into a value of another kind, such as a field of a string; a key more than one element of a list has; and a value that can't be converted to unstructured form
+
+None of these depends on content a die didn't check where it entered, except for an unstructured die's shape, which no schema checked. Code that writes where unstructured content it doesn't know the shape of decides checks first, with a node's `Writable`, as reflect's callers check a `Kind` (see [Unstructured dies](#unstructured-dies)).
 
 ```go
-updated, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-	return errors.Join(
-		d.Spec().Replicas().Set(3),
-		d.Spec().Template().Spec().Containers().At("app").Image().Set(image),
-	)
+updated := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d.Spec().Replicas().Set(3)
+	d.Spec().Template().Spec().Containers().At("app").Image().Set(image)
 })
 ```
 
 To copy a value from one location to another of the same type, such as from a desired object to the current one, a mutable handle's `Replace` and `die.Replace`, for a mutable die, take the source location: a die or handle, immutable or mutable, of any root, the same one included. The destination gets a copy of the source's value, recorded as intent, on a root die as on a child: what differs is written as writes of each change would be, so the intent is the diff, as if you'd applied it by hand. A map's keys and a list map's elements are diffed one by one, fields and keys the source doesn't have are cleared, and nothing is written where the two are the same. If the source is absent, the destination is cleared. The copy shares nothing with the source, so later writes to either aren't seen by the other:
 
 ```go
-err := errors.Join(
-	current.Metadata().Labels().Replace(desired.Metadata().Labels()),
-	die.Replace(current.AggregationRule(), desired.AggregationRule()),
-)
+current.Metadata().Labels().Replace(desired.Metadata().Labels())
+die.Replace(current.AggregationRule(), desired.AggregationRule())
 ```
 
-In a test, `dietesting.NoError(t, errs...)` fails the test with the first error, so fixtures check a stamp's error as they make it: `d, err := blank.DieStamp(fn); dietesting.NoError(t, err)`.
+Errors are where dies meet the world outside them. Feeds, `DieFeed` and the `die.Feed…` functions, return one for content that doesn't decode as the die's type, or that the die can't hold, such as a duplicate list-map key, and so does `die.Rebase`, which takes in a server's value. In a test, `dietesting.NoError(t, errs...)` fails the test with the first error: `dietesting.NoError(t, die.FeedYAML(d, data))`.
 
 Functions that can fail for other reasons return an error too: the release functions, such as `die.ReleaseJSON`, for a value JSON can't encode, and functions that take an expression or content from elsewhere, such as `jsonpath.Find`, `dieunstructured.GetAs`, molds' `Blank` and `Cast`, and a jig's `Clamp`, `Hold`, `HoldMut` and `HoldUnstructured`. Each has a `Must` form that panics with the error instead, for content you know, as Go's `regexp.MustCompile` does: `die.MustReleaseJSON`, `jsonpath.MustFind`, `jig.MustHold`. A die's method is `DieMust…`, such as `DieMustReleaseApplyConfiguration`. Defining a jig, usually in a package variable, uses `MustClamp`, as a mistake in a definition is a mistake in the code. Defining a [conversion](#conversion) has only forms that panic, for the same reason.
 
@@ -246,7 +248,7 @@ Mistakes in the code panic, as Go's own APIs do. They don't depend on the data, 
 - **A root's operation on a die within another, or on a jig,** such as releasing or feeding a patch.
 - **A scope's location within a die of another type.**
 - **A jig location the jig doesn't bind for its source, written,** or an aggregate list written whole, or an element added where it could go to more than one list. `jigs.IsBound` says whether a jig binds a location; a location it doesn't bind reads as absent.
-- **An unstructured write that steps into a value of another kind,** such as a field of a string, as reflect's methods panic. A read of such a place reads as absent, and `Type`, `Has` and `Len` say what a node holds, so careful code never panics. A key that isn't unique in an unstructured list, which has no schema to refuse it with when fed, panics where `Item` uses it; `Find` with a filter finds every element with a key.
+- **A write the die can't hold,** as listed above. An unstructured read of a place a write couldn't reach reads as absent, and `Type`, `Has`, `Len` and `Writable` say what a node holds, so careful code never panics. A key that isn't unique in an unstructured list, which has no schema to refuse it with when fed, panics where `Item` uses it, read or written; `Find` with a filter finds every element with a key.
 - **Interface implementations,** such as `metav1.Object`'s setters, can't return an error. They panic on an immutable die. Write through a mutable die's own accessors instead.
 - **A broken die definition,** whether generated or hand-written, such as an unknown die tag, or a field table that doesn't match its type. Generated dies' tests catch them.
 
@@ -276,28 +278,25 @@ Patches can be fed too. `die.FeedApplyPatch` and `die.FeedMergePatch` take a pat
 - A struct the server replaces whole, such as a `LabelSelector` or an `ObjectReference` (`+structType=atomic`), keeps its child die, but is sent whole.
 
 ```go
-status, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+status := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 	available := d.Status().Conditions().At(dieappsv1.DeploymentAvailable)
-	return errors.Join(
-		d.Metadata().Namespace().Set(namespace),
-		d.Metadata().Name().Set(name),
-		d.Status().ObservedGeneration().Set(generation),
-		available.Status().Set(diecorev1.ConditionTrue),
-		available.Reason().Set("Reconciled"),
-	)
+	d.Metadata().Namespace().Set(namespace)
+	d.Metadata().Name().Set(name)
+	d.Status().ObservedGeneration().Set(generation)
+	available.Status().Set(diecorev1.ConditionTrue)
+	available.Reason().Set("Reconciled")
 })
-// ...
 
 body, err := die.ReleaseApplyPatch(status, die.Subresource("status"))
 // ...
 // the object as the server has it after the apply, such as its new resource
 // version: decoding the response discards the apply's intent
-applied, err := status.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("my-controller"))
 })
 ```
 
-A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result. `DieStamp` runs a client operation on a mutable copy of an immutable die, and returns the result as a new immutable die, with the operation's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
+A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result: `DieStampE` passes the client a mutable copy of an immutable die, and returns the result as a new immutable die, with the client's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
 
 Decoding replaces the die's value and discards its intent, as a feed does, so the die a client returns is exactly what the server has. This matters after an apply, because the server doesn't always do what the apply asked: a field the apply left out, for example, stays as another manager set it. To make the same change again over what the server returned, as after a conflict, use `die.Rebase`, which replaces a root's value and keeps its intent on top.
 
@@ -309,26 +308,25 @@ An apply is all of a manager's intent. If a manager applies from server state wi
 
 ```go
 // the current state, read from the server
-current, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, key, d)
 })
-// ...
+if err != nil {
+	return err
+}
 
 // the update, a change to the current state
-update, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-	return errors.Join(
-		d.Spec().Replicas().Set(0),
-		d.Metadata().Labels().Remove("canary"),
-	)
+update := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	d.Spec().Replicas().Set(0)
+	d.Metadata().Labels().Remove("canary")
 })
-// ...
 
 // the patch, from the update's intent against the current state
 body, err := die.ReleaseMergePatch(update)
 // ...
 
 // the patched state, as the server has it after the patch
-patched, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+patched, err := current.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Patch(ctx, d, client.RawPatch(types.MergePatchType, body))
 })
 ```
@@ -374,8 +372,8 @@ config := rest.CopyConfig(restConfig)
 config.ContentType = runtime.ContentTypeJSON
 c, err := client.New(config, client.Options{Scheme: scheme})
 
-d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-	return c.Get(ctx, client.ObjectKey{Namespace: "default", Name: "web"}, d)
+d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return c.Get(ctx, client.ObjectKey{Namespace: "default", Name: "web"}, m)
 })
 // ...
 replicas := d.Spec().Replicas().Get()
@@ -415,7 +413,7 @@ ac, err := die.ReleaseApplyConfiguration(deployment)
 err = c.Apply(ctx, ac, client.FieldOwner("my-controller"))
 // ...
 // the object as the server has it after the apply
-actual, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return die.FeedJSON(d, ac.Result())
 })
 ```
@@ -437,16 +435,25 @@ for _, cm := range list.Items {
 `reconciler.io/dies/v2/die/unstructured` has dies for objects with no Go type, such as custom resources you don't have types for. An unstructured die is a `runtime.Unstructured`, so controller-runtime's client takes it without any registration. It's immutable, `dieunstructured.Object`, or mutable, `dieunstructured.ObjectMut`, records intent and encodes patches like any other die. You traverse it through nodes: an `Object`'s `Node` reads, and an `ObjectMut`'s `NodeMut` also writes.
 
 ```go
-d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieunstructured.ObjectMut) error {
+d := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieunstructured.ObjectMut) {
 	d.SetNamespace("default")
 	d.SetName("web")
 	ports := d.Node().Field("spec").Field("ports")
-	return ports.Item("name", "http").Field("port").Set(int64(80))
+	ports.Item("name", "http").Field("port").Set(int64(80))
 })
 ```
 
 - `Field` steps into an object field, `Item` into a list element by its keys, and `Index` into a list element by position.
 - `Get`, `Has`, `Lookup`, `Keys`, `Len` and `Type` read a node, and `Set`, `Clear`, `EmptyObject` and `EmptyList` write a `NodeMut`.
+- A write panics where the content's shape doesn't allow it, as any die's write the die can't hold does: a path that steps into a value of another kind, such as a field of a string, an `Item` key more than one element of the list has, or an `Index` past the end of its list. Nothing checked the shape of unstructured content when it was fed, so code that writes where content it doesn't know decides checks first: `Writable` returns the error a write at a node would panic with, without writing.
+
+```go
+n := d.Node().Field("spec").Field("args").Index(2)
+if err := n.Writable(); err != nil {
+	return err
+}
+n.Set("--verbose")
+```
 - `dieunstructured.JigAs[*diecorev1.ContainerDie](node)` gives an immutable typed die for part of an immutable unstructured object, and `JigAsMut[*diecorev1.ContainerDieMut](node)` a mutable one for part of a mutable object, whose writes go to that object. `GetAs` gives a typed copy.
 - `dieunstructured.NewList` and `ListFrom` make unstructured list dies.
 
@@ -467,10 +474,10 @@ molds := dieunstructured.NewMolds(client.OpenAPISpecs(dc.OpenAPIV3()))
 
 blank, err := molds.Blank(schema.GroupVersionKind{Group: "example.dev", Version: "v1", Kind: "Widget"})
 // ...
-widget, err := blank.DieStamp(func(d *dieunstructured.ObjectMut) error {
+widget := blank.DieStamp(func(d *dieunstructured.ObjectMut) {
 	d.SetNamespace("default")
 	d.SetName("web")
-	return d.Node().Field("spec").Field("match").Field("note").Clear()
+	d.Node().Field("spec").Field("match").Field("note").Clear()
 })
 ```
 
@@ -486,7 +493,7 @@ Caveats:
 - **Only apply patches use the mold.** Merge patches don't need it: RFC 7386 merges objects and maps alike, and replaces lists.
 - **Defaults aren't used,** so a list-map key left to its default, such as a port's protocol, doesn't match the element with the default set.
 - **Subresources aren't known,** so `die.Subresource` and `die.MainResource` have no effect.
-- **A client zeroes the object it decodes into, mold included.** `DieStamp` keeps the mold. A die passed to a client directly loses it, as do the items of a list a client lists into; `For` gives them their mold back.
+- **A client zeroes the object it decodes into, mold included.** `DieStampE` keeps the mold: `got, err := blank.DieStampE(func(d *dieunstructured.ObjectMut) error { return c.Get(ctx, key, d) })`. A die passed to a client directly loses it, as do the items of a list a client lists into; `For` gives them their mold back.
 
 ## Jigs
 
@@ -506,9 +513,7 @@ var PodSpecableJig = jigs.NewJig(PodSpecableBlank).
 ps, ok, err := PodSpecableJig.HoldMut(workload)
 // ...
 if ok {
-	if err := ps.Template().Spec().Containers().At("app").Image().Set("app:2"); err != nil {
-		return err
-	}
+	ps.Template().Spec().Containers().At("app").Image().Set("app:2")
 }
 ```
 
@@ -569,22 +574,21 @@ Register it in the CRD with the `Webhook` conversion strategy, `conversionReview
 An observer is a function a die calls after each change to it. `DieObserve` observes the die itself. The function gets the die, mutable, as the change left it, so it can write in response, and a `die.Change` holding immutable dies of it before and after. They make it explicit that a change is only read. They read as dies do, so they tell an unset field from one set to zero, and each is within its root as it was then.
 
 ```go
-err := deployment.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) error {
+deployment.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
-	return spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
+	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
 ```
 
 `die.ObserveAt` observes a location within a mutable die, which can be a field or a collection as well as a die. Its second argument returns that location from the die, and the observer is called with a mutable handle to it. The handle's `DieRoot` is the changed die, so the observer can write anywhere in it. The change holds the location's immutable form before and after, as its `DieReadOnly` returns it: an immutable die, or a handle such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present. The callback's types follow from the location's, so an editor can complete them. A function that takes the handle and the change can observe dies of any type:
 
 ```go
-err := die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) die.ValueMut[int32] {
+die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) die.ValueMut[int32] {
 	return m.Spec().MinReadySeconds()
-}, func(v die.ValueMut[int32], c die.Change[die.Value[int32]]) error {
+}, func(v die.ValueMut[int32], c die.Change[die.Value[int32]]) {
 	if !c.After.Has() {
-		return v.Set(10) // cleared, not set to zero
+		v.Set(10) // cleared, not set to zero
 	}
-	return nil
 })
 ```
 
@@ -596,37 +600,38 @@ The condition sets in [`examples/conditions`](examples/conditions) keep a happy 
 ready := conditions.NewConditionSet("Ready", "Configured", "Deployed")
 widgetConditions := func(m *widgetv1.WidgetDieMut) *conditions.Conditions { return m.Status().Conditions() }
 
-blank, err := widgetv1.WidgetBlank.DieStamp(func(m *widgetv1.WidgetDieMut) error {
-	return errors.Join(
-		die.ObserveAt(m, widgetConditions, ready.Observe),
-		m.Status().Conditions().DieObserveEach(conditions.LastTransitionTime(metav1.Now)),
-	)
+blank := widgetv1.WidgetBlank.DieStamp(func(m *widgetv1.WidgetDieMut) {
+	die.ObserveAt(m, widgetConditions, ready.Observe)
+	m.Status().Conditions().DieObserveEach(conditions.LastTransitionTime(metav1.Now))
 })
 
-widget, err := blank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
+widget := blank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 	// Ready becomes Unknown, waiting for Deployed
-	return die.StampValue(d.Status().Conditions().At("Configured"), func(c *metav1.Condition) error {
+	die.StampValue(d.Status().Conditions().At("Configured"), func(c *metav1.Condition) {
 		c.Status, c.Reason = metav1.ConditionTrue, "Applied"
-		return nil
 	})
 })
 ```
 
 - **A change is compared, not just written.** After each write, each observer whose location the write may have reached reads it again. The observer is called only if the value differs from what it last saw. The change's `Before` is what it last saw, so writes it didn't see individually arrive together.
 - **Observers cascade.** An observer's writes notify the die's other observers in turn. With condition sets where A and B make C, and C and D make E, marking B updates C and then E. Observers run in the order they're registered, and the result shouldn't depend on that order.
-- **Observers settle.** An observer isn't called again for its own writes while it runs. Once it returns, it's called again if its location changed since it was called, until the location stops changing. An observer that changes its location every time, or observers that undo each other, make the write fail.
+- **Observers settle.** An observer isn't called again for its own writes while it runs. Once it returns, it's called again if its location changed since it was called, until the location stops changing. An observer that changes its location every time, or observers that undo each other, make the write panic.
 - **Derived dies keep observers.** A die's observers are copied to its stamps, its mutable and immutable copies, deep copies and tares. Observing an immutable die returns a new die, and its observers run within the dies derived from it, as in `DieStamp` above. A copy of a die within another keeps the observers registered at or below it.
-- **A part of an immutable die is observed through its root.** `DieObserve` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) error { return m.Status().DieObserve(fn) })`. `die.ObserveAt` and `DieObserveEach` take only mutable dies, so they're registered on an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
+- **A part of an immutable die is observed through its root.** `DieObserve` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) { m.Status().DieObserve(fn) })`. `die.ObserveAt` and `DieObserveEach` take only mutable dies, so they're registered on an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
 - **A jig's observers see writes through the jig,** not writes made to its source directly.
 
 Observers are notified as each write is made, so they see a change made in several writes part by part. Writing a condition's status and then its reason runs them twice. `die.StampValue` writes several fields as one change. `DieStampAtomic` holds notifications until each of its functions returns, so each function's writes are one change. Within a function, what the observers would write isn't there yet.
 
-`DieStampAtomic` is used for rollback. Nothing is undone implicitly: a write whose observer fails is kept, along with what its observers wrote, and returns the observer's error. Within `DieStampAtomic`, a function that returns `nil` commits its writes. A function that returns an error, or whose observers fail, rolls back the whole stamp: every function's writes, what the observers wrote and saw, and any observer registered within it. It returns the error. What an observer did outside the die isn't undone. A stamp nested in another's function is held until that function returns, and if it fails, it rolls back only its own changes. A jig can't be rolled back, because its writes go to its source: stamp the source instead.
+An observer can't fail, as a write can't: an observer whose write the die can't hold panics, through the write that called it, and that write is kept, along with what the observers wrote before.
+
+`DieStampAtomic` is used for rollback. Nothing is undone implicitly, but within `DieStampAtomic`, a function that returns `nil` commits its writes. A function that returns an error, such as a client's, or that panics, or whose observers panic, rolls back the whole stamp: every function's writes, what the observers wrote and saw, and any observer registered within it. It returns the error, or passes the panic on. What an observer did outside the die isn't undone. A stamp nested in another's function is held until that function returns, and if it fails, it rolls back only its own changes. A jig can't be rolled back, because its writes go to its source: stamp the source instead.
 
 ```go
 updated, err := current.DieStampAtomic(func(d *widgetv1.WidgetDieMut) error {
 	c := d.Status().Conditions().At("Deployed")
-	return errors.Join(c.Status().Set(metav1.ConditionFalse), c.Reason().Set("ImagePullBackOff"))
+	c.Status().Set(metav1.ConditionFalse)
+	c.Reason().Set("ImagePullBackOff")
+	return nil
 })
 ```
 
@@ -661,7 +666,7 @@ func (d *WidgetPortDie) DieValidate(ctx context.Context, op die.Operation) (vali
 
 func (d *WidgetPortDieMut) DieDefault(ctx context.Context) error {
 	if d.Port().Get() == 0 {
-		return d.Port().Set(80)
+		d.Port().Set(80)
 	}
 	return nil
 }
@@ -752,8 +757,9 @@ Every die has these methods, but those that write, which only mutable dies have.
 
 | Method                                                          | Does                                                                                                                                 |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `DieStamp(fn)`                                                  | Passes a mutable die to a function: a copy of an immutable die, returning an immutable die of the result, or a mutable die itself, with the function's error |
-| `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one fails           |
+| `DieStamp(fn)`                                                  | Passes a mutable die to a function: a copy of an immutable die, returning an immutable die of the result, or a mutable die itself  |
+| `DieStampE(fn)`                                                 | Stamps as `DieStamp` does, with a function that can fail, returning its error with the die                                         |
+| `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
 | `DieMutable()`, immutable only / `DieImmutable()`, mutable only | Return a mutable copy of an immutable die, or an immutable copy of a mutable one                                                     |
 | `DieFeed(*T)`, mutable only / `DieRelease()`                    | Convert to and from Go values; the `die.Feed…` and `die.Release…` functions convert to and from JSON, YAML, patches and the rest     |
 | `DiePath()` / `DieRootType()`                                   | The die's location within its root, and the type of the root's value                                                                 |

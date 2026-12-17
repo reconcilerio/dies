@@ -18,7 +18,6 @@ package fake_test
 
 import (
 	"context"
-	"errors"
 	"slices"
 	"testing"
 
@@ -41,15 +40,12 @@ func TestApplyCustomKind(t *testing.T) {
 	dietesting.NoError(t, examplewidgetv1.SchemeBuilder.AddToComposite(cs))
 	widgets := client.For[*examplewidgetv1.WidgetDie](fake.New(cs))
 
-	widget, err := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set("web"),
-			m.Spec().Ports().At("http").Port().Set(8080),
-			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	widget := examplewidgetv1.WidgetBlank.DieStamp(func(m *examplewidgetv1.WidgetDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set("web")
+		m.Spec().Ports().At("http").Port().Set(8080)
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	cfg := widget.DieMustReleaseApplyConfiguration()
 	_ = (*die.ApplyConfigurationOf[*examplewidgetv1.WidgetDie])(cfg) // of the type it is
 	got, err := widgets.Apply(ctx, cfg, client.FieldOwner("a"))

@@ -12,7 +12,7 @@ The generated dies are your package's, as your own types' were in lesson 16: `Pr
 
 ## Task 2
 
-`return o.DieStamp(func(m *OvenDieMut) error { return m.Spec().Temperature().Set(temperature) })`.
+`return o.DieStamp(func(m *OvenDieMut) { m.Spec().Temperature().Set(temperature) })`.
 
 ## Task 3
 
@@ -37,8 +37,8 @@ With the racks a list map, of task 3, `At(level)` is the rack at a level, as a d
 
 ## Task 5
 
-Your package's `Oven` is the kitchen's, so a die feeds it as it is: `o, err := OvenBlank.DieStamp(func(m *OvenDieMut) error { return m.DieFeed(oven) })`. Then `Preheat` it, of task 2.
+Your package's `Oven` is the kitchen's, so a die feeds it as it is: `d, err := OvenBlank.DieStampE(func(m *OvenDieMut) error { return m.DieFeed(oven) })`, and check its error. Then `Preheat` the die, of task 2.
 
 ## Task 5
 
-`Bake` each dish, of task 4, in the order of the levels: `for _, level := range slices.Sorted(maps.Keys(dishes)) { o, err = Bake(o, level, dishes[level]) … }`. Then `return o.DieRelease(), nil`, the kitchen's `Oven` again. Import `maps` and `slices`.
+`Bake` each dish, of task 4, in the order of the levels: `for _, level := range slices.Sorted(maps.Keys(dishes)) { o = Bake(o, level, dishes[level]) }`. Then `return o.DieRelease(), nil`, the kitchen's `Oven` again. Import `maps` and `slices`.

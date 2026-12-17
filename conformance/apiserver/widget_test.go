@@ -18,7 +18,6 @@ package apiserver_test
 
 import (
 	"context"
-	"errors"
 	"slices"
 	"testing"
 
@@ -28,7 +27,6 @@ import (
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	widgetv1 "reconciler.io/dies/examples/widget/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
@@ -36,13 +34,10 @@ import (
 // against its CRD, which declares the list maps the dies' markers do.
 
 func widget(t testing.TB, ns string) *widgetv1.WidgetDie {
-	stamped, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(ns),
-			d.Metadata().Name().Set("web"),
-		)
+	stamped := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+		d.Metadata().Namespace().Set(ns)
+		d.Metadata().Name().Set("web")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 
@@ -68,10 +63,9 @@ func TestWidgetListMapsMergeByKey(t *testing.T) {
 		port    int32
 		manager string
 	}{{"http", 80, "web"}, {"metrics", 9090, "monitor"}} {
-		d, err := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) error {
-			return d.Spec().Ports().At(port.name).Port().Set(port.port)
+		d := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) {
+			d.Spec().Ports().At(port.name).Port().Set(port.port)
 		})
-		dietesting.NoError(t, err)
 		body, err := die.ReleaseApplyPatch(d)
 		if err != nil {
 			t.Fatal(err)
@@ -96,17 +90,12 @@ func TestWidgetStatusConditions(t *testing.T) {
 	applyObject(t, d.DieMutable(), body, "web", false)
 
 	for _, c := range []struct{ condition, manager string }{{"Ready", "controller"}, {"Healthy", "prober"}} {
-		status, err := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) error {
-			_, err := d.Status().Conditions().At(c.condition).DieStamp(func(cd *diemetav1.ConditionDieMut) error {
-				return errors.Join(
-					cd.Status().Set(diemetav1.ConditionTrue),
-					cd.Reason().Set("Checked"),
-				)
+		status := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) {
+			d.Status().Conditions().At(c.condition).DieStamp(func(cd *diemetav1.ConditionDieMut) {
+				cd.Status().Set(diemetav1.ConditionTrue)
+				cd.Reason().Set("Checked")
 			})
-			dietesting.NoError(t, err)
-			return nil
 		})
-		dietesting.NoError(t, err)
 		body, err := die.ReleaseApplyPatch(status, die.Subresource("status"))
 		if err != nil {
 			t.Fatal(err)
@@ -129,12 +118,11 @@ func TestWidgetStatusConditions(t *testing.T) {
 func TestUnstructuredWidget(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
-	d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieunstructured.ObjectMut) error {
+	d := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieunstructured.ObjectMut) {
 		d.SetNamespace(ns)
 		d.SetName("web")
-		return d.Node().Field("spec").Field("ports").Item("name", "http").Field("port").Set(int64(80))
+		d.Node().Field("spec").Field("ports").Item("name", "http").Field("port").Set(int64(80))
 	})
-	dietesting.NoError(t, err)
 	body, err := die.ReleaseApplyPatch(d)
 	if err != nil {
 		t.Fatal(err)
@@ -146,10 +134,9 @@ func TestUnstructuredWidget(t *testing.T) {
 	if err := dies.Get(ctx, keyOf(ns, "web"), read); err != nil {
 		t.Fatal(err)
 	}
-	more, err := read.DieImmutable().DieStamp(func(d *dieunstructured.ObjectMut) error {
-		return d.Node().Field("spec").Field("ports").Item("name", "metrics").Field("port").Set(int64(9090))
+	more := read.DieImmutable().DieStamp(func(d *dieunstructured.ObjectMut) {
+		d.Node().Field("spec").Field("ports").Item("name", "metrics").Field("port").Set(int64(9090))
 	})
-	dietesting.NoError(t, err)
 	body, err = die.ReleaseApplyPatch(more)
 	if err != nil {
 		t.Fatal(err)

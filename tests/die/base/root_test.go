@@ -17,7 +17,6 @@ limitations under the License.
 package base_test
 
 import (
-	"errors"
 	"testing"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -25,19 +24,15 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
-	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
 // A die within another returns its root die, sharing its state.
 func TestDieRoot(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set("default"),
-			d.Metadata().Name().Set("web"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Namespace().Set("default")
+		d.Metadata().Name().Set("web")
 	})
-	dietesting.NoError(t, err)
 	d := stamped.DieMutable()
 	spec := d.Spec().Template().Spec()
 
@@ -46,7 +41,7 @@ func TestDieRoot(t *testing.T) {
 		t.Fatalf("root %T", spec.DieRoot())
 	}
 	// it shares the tree's state
-	dietesting.NoError(t, root.Spec().Replicas().Set(3))
+	root.Spec().Replicas().Set(3)
 	if d.Spec().Replicas().Get() != 3 {
 		t.Errorf("a write through the root didn't reach the die")
 	}

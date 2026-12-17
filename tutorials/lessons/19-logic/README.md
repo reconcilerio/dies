@@ -30,7 +30,7 @@ Some rules need code. A die package can add methods to its generated dies, in a 
 ```go
 func (d *OrderItemDieMut) DieDefault(ctx context.Context) error {
 	if d.Quantity().Get() == 0 {
-		return d.Quantity().Set(1)
+		d.Quantity().Set(1)
 	}
 	return nil
 }

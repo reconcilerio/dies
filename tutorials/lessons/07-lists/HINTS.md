@@ -58,4 +58,4 @@ Range over the rules' indexes from the last to the first: `for i := role.Rules()
 
 ## Task 7
 
-A rule whose only resource it is goes: `role, err = WithoutRule(role, i)`, of task 5. Otherwise stamp the role, and write the rest of its resources: `m.Rules().At(i).Resources().SetValue(rest...)`, where `rest` is them without the resource, as `slices.DeleteFunc` of a `slices.Clone` makes.
+A rule whose only resource it is goes: `role = WithoutRule(role, i)`, of task 5. Otherwise stamp the role, and write the rest of its resources: `m.Rules().At(i).Resources().SetValue(rest...)`, where `rest` is them without the resource, as `slices.DeleteFunc` of a `slices.Clone` makes.

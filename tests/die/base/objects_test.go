@@ -18,7 +18,6 @@ package base_test
 
 import (
 	"encoding/json"
-	"errors"
 	"strings"
 	"testing"
 
@@ -50,7 +49,7 @@ func unstructuredDeployment() *unstructured.Unstructured {
 func TestSetGroupVersionKindIsNotIntent(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
-	dietesting.NoError(t, d.Spec().Replicas().Set(4))
+	d.Spec().Replicas().Set(4)
 	d.GetObjectKind().SetGroupVersionKind(schema.GroupVersionKind{})
 
 	if gvk := d.GetObjectKind().GroupVersionKind(); !gvk.Empty() {
@@ -72,10 +71,9 @@ func TestSetGroupVersionKindIsNotIntent(t *testing.T) {
 // An object die feeds and releases unstructured objects through its codec, so
 // presence and fields its type doesn't have survive both ways.
 func TestDieFeedUnstructured(t *testing.T) {
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return die.FeedUnstructured(d, unstructuredDeployment())
+	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	})
-	dietesting.NoError(t, err)
 	if d.GetName() != "web" || d.Spec().Replicas().Get() != 3 || d.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
 		t.Errorf("fed %+v", *d.DieRelease())
 	}
@@ -83,8 +81,9 @@ func TestDieFeedUnstructured(t *testing.T) {
 		t.Errorf("paused %v, minReadySeconds %v", d.Spec().Paused().Has(), d.Spec().MinReadySeconds().Has())
 	}
 
-	d, err = d.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return d.Spec().Replicas().Set(4) })
-	dietesting.NoError(t, err)
+	d = d.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(4)
+	})
 	u := die.MustReleaseUnstructured(d)
 	if got, _, _ := unstructured.NestedInt64(u.Object, "spec", "replicas"); got != 4 {
 		t.Errorf("replicas %v", u.Object["spec"])
@@ -101,7 +100,7 @@ func TestDieFeedUnstructured(t *testing.T) {
 
 	// as with DieFeed, a mutable root discards its intent
 	m := dieappsv1.DeploymentBlank.DieMutable()
-	dietesting.NoError(t, m.Spec().Replicas().Set(9))
+	m.Spec().Replicas().Set(9)
 	dietesting.NoError(t, die.FeedUnstructured(m, unstructuredDeployment()))
 	if got, err := die.ReleaseMergePatch(m); err != nil || string(got) != "{}" {
 		t.Errorf("patch %s, %v", got, err)
@@ -115,13 +114,14 @@ func TestDieFeedUnstructured(t *testing.T) {
 }
 
 // DieStamp runs an operation that fills in a die, such as a client's, on a
-// mutable copy of an immutable die, and returns the result immutable, with
-// the operation's error.
+// mutable copy of an immutable die, and returns the result immutable. An
+// operation that can fail returns its error through a variable of its
+// caller's.
 func TestDieStamp(t *testing.T) {
 	blank := dieappsv1.DeploymentBlank
-	got, err := blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
-		return nil
+	var err error
+	got := blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		err = die.FeedUnstructured(d, unstructuredDeployment())
 	})
 	if err != nil || got.GetName() != "web" {
 		t.Errorf("got %s, %v", got.GetName(), err)
@@ -130,19 +130,10 @@ func TestDieStamp(t *testing.T) {
 		t.Errorf("the blank changed")
 	}
 
-	failed := errors.New("failed")
-	got, err = blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		dietesting.NoError(t, d.Spec().Replicas().Set(2))
-		return failed
-	})
-	if err != failed || got.Spec().Replicas().Get() != 2 {
-		t.Errorf("got replicas %d, %v", got.Spec().Replicas().Get(), err)
-	}
-
 	// a client zeroes the object it decodes into, replacing the die's state
-	got, err = blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+	got = blank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		*d = dieappsv1.DeploymentDieMut{}
-		return json.Unmarshal([]byte(`{"metadata": {"name": "decoded"}}`), d)
+		err = json.Unmarshal([]byte(`{"metadata": {"name": "decoded"}}`), d)
 	})
 	if err != nil || got.GetName() != "decoded" {
 		t.Errorf("got %q, %v", got.GetName(), err)
@@ -150,9 +141,9 @@ func TestDieStamp(t *testing.T) {
 
 	// a mutable die passes itself, and keeps what a client decoded into it
 	m := blank.DieMutable()
-	got2, err := m.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+	got2 := m.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		*d = dieappsv1.DeploymentDieMut{}
-		return json.Unmarshal([]byte(`{"metadata": {"name": "decoded"}}`), d)
+		err = json.Unmarshal([]byte(`{"metadata": {"name": "decoded"}}`), d)
 	})
 	if err != nil || got2.GetName() != "decoded" || m.GetName() != "decoded" {
 		t.Errorf("got %q, die %q, %v", got2.GetName(), m.GetName(), err)

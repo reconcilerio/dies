@@ -18,7 +18,6 @@ package apiserver_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/types"
@@ -56,34 +55,27 @@ func mergePatch(t *testing.T, d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentD
 
 func TestMergePatchCarriesOnlyIntent(t *testing.T) {
 	ns := namespace(t)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Labels().Set("tier", "web"),
-			d.Spec().Replicas().Set(2),
-			d.Spec().Paused().Set(true),
-			d.Spec().MinReadySeconds().Set(5),
-		)
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("tier", "web")
+		d.Spec().Replicas().Set(2)
+		d.Spec().Paused().Set(true)
+		d.Spec().MinReadySeconds().Set(5)
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "app")
 	read := get(t, ns)
 
 	// another writer changes the object after it was read
-	other, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Metadata().Labels().Set("team", "a")
+	other := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("team", "a")
 	})
-	dietesting.NoError(t, err)
 	apply(t, other, "other")
 
-	stamped2, err := read.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(0),
-			d.Spec().Paused().Set(false),
-			d.Spec().MinReadySeconds().Clear(),
-			d.Metadata().Labels().Remove("tier"),
-		)
+	stamped2 := read.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(0)
+		d.Spec().Paused().Set(false)
+		d.Spec().MinReadySeconds().Clear()
+		d.Metadata().Labels().Remove("tier")
 	})
-	dietesting.NoError(t, err)
 	got := mergePatch(t, stamped2)
 
 	if r := got.Spec().Replicas().Ptr(); r == nil || *r != 0 {
@@ -108,16 +100,14 @@ func TestMergePatchCarriesOnlyIntent(t *testing.T) {
 // has it, from what it read: the other elements are kept, as they were.
 func TestMergePatchSendsListsWhole(t *testing.T) {
 	ns := namespace(t)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "app")
 
-	stamped2, err := get(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
+	stamped2 := get(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
 	})
-	dietesting.NoError(t, err)
 	got := mergePatch(t, stamped2)
 	containers := got.Spec().Template().Spec().Containers()
 	if containers.At("app").Image().Get() != "app:2" || containers.At("sidecar").Image().Get() != "sidecar:1" {
@@ -135,38 +125,26 @@ func TestMergePatchSendsListsWhole(t *testing.T) {
 func TestMergePatchSteps(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Labels().Set("canary", "true"),
-			d.Spec().Replicas().Set(2),
-		)
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("canary", "true")
+		d.Spec().Replicas().Set(2)
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "app")
 
-	current, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return dies.Get(ctx, keyOf(ns, "web"), d)
+	current := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, dies.Get(ctx, keyOf(ns, "web"), d))
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	update, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(0),
-			d.Metadata().Labels().Remove("canary"),
-		)
+	update := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(0)
+		d.Metadata().Labels().Remove("canary")
 	})
-	dietesting.NoError(t, err)
 	body, err := die.ReleaseMergePatch(update)
 	if err != nil {
 		t.Fatal(err)
 	}
-	patched, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return dies.Patch(ctx, d, client.RawPatch(types.MergePatchType, body))
+	patched := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, dies.Patch(ctx, d, client.RawPatch(types.MergePatchType, body)))
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	if die.Intent(patched) != "" {
 		t.Errorf("patched has intent %q", die.Intent(patched))

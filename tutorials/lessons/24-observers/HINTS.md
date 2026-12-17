@@ -5,9 +5,9 @@ A die's `DieObserve` runs a function after each change to it, with the die to wr
 ## Task 1
 
 ```go
-return m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) error {
+m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
-	return spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
+	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
 ```
 
@@ -25,7 +25,7 @@ A list map's `DieObserveEach` observes each element: the observer gets the eleme
 
 ## Task 3
 
-Skip a removed condition, `!die.Has(c.After)`, and one whose status didn't change, then `return condition.LastTransitionTime().Set(now())`.
+Skip a removed condition, `!die.Has(c.After)`, and one whose status didn't change, then `condition.LastTransitionTime().Set(now())`.
 
 ## Task 4
 
@@ -37,8 +37,8 @@ A mutable die has a stamp that keeps its function's writes, and its observers', 
 
 ## Task 5
 
-Observers are registered on a mutable die: make one, `m := g.DieMutable()`, and register `ReadyWhen(m)`, of task 2, and `TrackTransitions(m, now)`, of task 3, before the step writes anything.
+Observers are registered on a mutable die: in `g.DieStampE(func(m *gizmov2.GizmoDieMut) error { … })`, register `ReadyWhen(m)`, of task 2, and `TrackTransitions(m, now)`, of task 3, before the step writes anything.
 
 ## Task 5
 
-Run the step all or nothing with `Try(m, step)`, of task 4, and return `nil` and its error when it fails. Otherwise `return m.DieImmutable(), nil`.
+Within the stamp, run the step all or nothing with `return Try(m, step)`, of task 4. Return `nil` and the stamp's error when it fails, and otherwise its die.

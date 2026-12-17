@@ -37,8 +37,7 @@ func TestOptimisticLock(t *testing.T) {
 	read, err := pods.Get(ctx, client.KeyOf(pod(t, "web")))
 	dietesting.NoError(t, err)
 	labelled := func(v string) *diecorev1.PodDie {
-		stamped, err := read.DieStamp(func(m *diecorev1.PodDieMut) error { return m.Metadata().Labels().Set("v", v) })
-		dietesting.NoError(t, err)
+		stamped := read.DieStamp(func(m *diecorev1.PodDieMut) { m.Metadata().Labels().Set("v", v) })
 		return stamped
 	}
 

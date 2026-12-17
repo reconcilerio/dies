@@ -164,8 +164,8 @@ func (l *List[E, ED]) Len() int {
 // at its index in the list, such as rules[0] in a validation error. Reading
 // an index the list doesn't have returns zero values, so the location can be
 // named before the list has it, such as to observe it; writing through it
-// returns an error, as [ListMut.Remove] does: [ListMut.Append] adds elements.
-// A negative index panics.
+// panics, as [ListMut.Remove] does: [ListMut.Append] adds elements, and
+// [List.Len] says how many there are. A negative index panics.
 func (l *List[E, ED]) At(i int) ED { return l.wrap(l.h, l.at, i) }
 
 // All returns the index and handle of each element, in order.
@@ -184,66 +184,62 @@ func (l *List[E, ED]) All() iter.Seq2[int, ED] {
 // list present and empty, as [ListMut.Empty] does.
 //
 //	d.Rules().Set(readRule, writeRule.DieMutable())
-func (l *ListMut[E, ED, EDM]) Set(items ...base.LocatedAs[E]) error {
+func (l *ListMut[E, ED, EDM]) Set(items ...base.LocatedAs[E]) {
 	out, err := l.located(reflect.MakeSlice(l.t, 0, len(items)), items)
-	if err != nil {
-		return err
-	}
-	return l.replace(out)
+	core.Check(err)
+	core.Check(l.replace(out))
 }
 
 // SetValue sets the list to copies of the values, in order, as [ListMut.Set]
 // sets it to dies'.
 //
 //	d.Args().SetValue("--verbose", "--port=8080")
-func (l *ListMut[E, ED, EDM]) SetValue(items ...E) error {
-	return l.replace(values(reflect.MakeSlice(l.t, 0, len(items)), items))
+func (l *ListMut[E, ED, EDM]) SetValue(items ...E) {
+	core.Check(l.replace(values(reflect.MakeSlice(l.t, 0, len(items)), items)))
 }
 
 // Append appends copies of the items, dies or handles of E of any root, to
 // the list, creating it if it's absent. An absent item is the zero E.
-func (l *ListMut[E, ED, EDM]) Append(items ...base.LocatedAs[E]) error {
+func (l *ListMut[E, ED, EDM]) Append(items ...base.LocatedAs[E]) {
 	out, err := l.located(l.current(len(items)), items)
-	if err != nil {
-		return err
-	}
-	return l.replace(out)
+	core.Check(err)
+	core.Check(l.replace(out))
 }
 
 // AppendValue appends copies of the values to the list, creating it if it's
 // absent, as [ListMut.Append] appends dies'.
-func (l *ListMut[E, ED, EDM]) AppendValue(items ...E) error {
-	return l.replace(values(l.current(len(items)), items))
+func (l *ListMut[E, ED, EDM]) AppendValue(items ...E) {
+	core.Check(l.replace(values(l.current(len(items)), items)))
 }
 
 // Remove removes the element at index i, moving those after it down one. It
-// returns an error if the list has no such element.
-func (l *ListMut[E, ED, EDM]) Remove(i int) error {
+// panics if the list has no such element, as a slice's index does.
+func (l *ListMut[E, ED, EDM]) Remove(i int) {
 	if n := l.Len(); i < 0 || i >= n {
-		return core.Errorf("die: removing %s: the list has %d elements", core.ChildPath(l.at, core.IndexStep(i)), n)
+		panic(core.Errorf("die: removing %s: the list has %d elements", core.ChildPath(l.at, core.IndexStep(i)), n))
 	}
 	_, err := l.h.Write(l.at, base.Path{core.IndexStep(i)}, core.SetOp(core.OpClear, reflect.Value{}), false)
-	return err
+	core.Check(err)
 }
 
 // Clear removes the list: null in patches.
-func (l *ListMut[E, ED, EDM]) Clear() error {
+func (l *ListMut[E, ED, EDM]) Clear() {
 	_, err := l.h.Write(l.at, nil, core.SetOp(core.OpClear, reflect.Value{}), false)
-	return err
+	core.Check(err)
 }
 
 // Empty sets the list to present and empty: [] in patches.
-func (l *ListMut[E, ED, EDM]) Empty() error {
+func (l *ListMut[E, ED, EDM]) Empty() {
 	_, err := l.h.Write(l.at, nil, core.SetOp(core.OpEmpty, reflect.Value{}), true)
-	return err
+	core.Check(err)
 }
 
 // Replace replaces the list with a copy of src's, of a die or handle of any
 // root, or removes it, as Clear does, when src is absent, as intent: it
 // writes nothing when the lists are the same. The list is a copy, so later
 // writes to src aren't seen here.
-func (l *ListMut[E, ED, EDM]) Replace(src base.LocatedAs[[]E]) error {
-	return core.ReplaceAt(l.h, l.at, nil, src)
+func (l *ListMut[E, ED, EDM]) Replace(src base.LocatedAs[[]E]) {
+	core.Check(core.ReplaceAt(l.h, l.at, nil, src))
 }
 
 // current returns a copy of the list, of its type, with room for n more

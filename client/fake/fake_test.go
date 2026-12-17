@@ -60,23 +60,15 @@ func scheme(t *testing.T) *schemes.Composite {
 }
 
 // pod is a pod die of a name, in the default namespace.
-func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut) error) *diecorev1.PodDie {
+func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut)) *diecorev1.PodDie {
 	t.Helper()
-	d, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
-		if err := errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set(name),
-		); err != nil {
-			return err
-		}
+	d := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set(name)
 		for _, fn := range fns {
-			if err := fn(m); err != nil {
-				return err
-			}
+			fn(m)
 		}
-		return nil
 	})
-	dietesting.NoError(t, err)
 	return d
 }
 
@@ -98,7 +90,9 @@ func managers(obj metav1.Object) []string {
 func TestSeeded(t *testing.T) {
 	ctx := context.Background()
 	c := fake.New(scheme(t), fake.WithObjects(
-		pod(t, "die", func(m *diecorev1.PodDieMut) error { return m.Spec().NodeName().Set("node-1") }),
+		pod(t, "die", func(m *diecorev1.PodDieMut) {
+			m.Spec().NodeName().Set("node-1")
+		}),
 		&corev1.Pod{Namespace: "default", Name: "go"},
 	))
 	pods := client.For[*diecorev1.PodDie](c)
@@ -126,11 +120,9 @@ func TestApply(t *testing.T) {
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t)))
 
 	// an apply creates the object, from a die's intent
-	created, err := pods.Apply(ctx, ac(pod(t, "web", func(m *diecorev1.PodDieMut) error {
-		return errors.Join(
-			m.Metadata().Labels().Set("app", "web"),
-			m.Spec().NodeName().Set("node-1"),
-		)
+	created, err := pods.Apply(ctx, ac(pod(t, "web", func(m *diecorev1.PodDieMut) {
+		m.Metadata().Labels().Set("app", "web")
+		m.Spec().NodeName().Set("node-1")
 	})), client.FieldOwner("a"))
 	dietesting.NoError(t, err)
 	if got := managers(created); !slices.Equal(got, []string{"a"}) {
@@ -138,8 +130,8 @@ func TestApply(t *testing.T) {
 	}
 
 	// another manager's apply keeps a's fields
-	b, err := pods.Apply(ctx, ac(pod(t, "web", func(m *diecorev1.PodDieMut) error {
-		return m.Metadata().Labels().Set("tier", "frontend")
+	b, err := pods.Apply(ctx, ac(pod(t, "web", func(m *diecorev1.PodDieMut) {
+		m.Metadata().Labels().Set("tier", "frontend")
 	})), client.FieldOwner("b"))
 	dietesting.NoError(t, err)
 	if b.Metadata().Labels().At("app") != "web" || b.Metadata().Labels().At("tier") != "frontend" {
@@ -150,11 +142,9 @@ func TestApply(t *testing.T) {
 	}
 
 	// setting a's field conflicts, unless forced
-	takeOver := pod(t, "web", func(m *diecorev1.PodDieMut) error {
-		return errors.Join(
-			m.Metadata().Labels().Set("tier", "frontend"),
-			m.Spec().NodeName().Set("node-2"),
-		)
+	takeOver := pod(t, "web", func(m *diecorev1.PodDieMut) {
+		m.Metadata().Labels().Set("tier", "frontend")
+		m.Spec().NodeName().Set("node-2")
 	})
 	if _, err := pods.Apply(ctx, ac(takeOver), client.FieldOwner("b")); !apierrors.IsConflict(err) {
 		t.Errorf("error %v, want a conflict", err)
@@ -180,20 +170,18 @@ func TestPatchIntent(t *testing.T) {
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t), fake.WithObjects(pod(t, "web"))))
 	got, err := pods.Get(ctx, client.KeyOf(pod(t, "web")))
 	dietesting.NoError(t, err)
-	got, err = got.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return m.Spec().NodeName().Set("node-1")
+	got = got.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Spec().NodeName().Set("node-1")
 	})
-	dietesting.NoError(t, err)
 	got, err = pods.Patch(ctx, client.KeyOf(got), client.Intent(got), client.FieldOwner("p"))
 	dietesting.NoError(t, err)
 	if got.Spec().NodeName().Get() != "node-1" || !slices.Equal(managers(got), []string{"p"}) {
 		t.Errorf("nodeName %q, managers %v", got.Spec().NodeName().Get(), managers(got))
 	}
 	// and of the status subresource, the status
-	got, err = got.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return m.Status().Phase().Set(corev1.PodRunning)
+	got = got.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Status().Phase().Set(corev1.PodRunning)
 	})
-	dietesting.NoError(t, err)
 	got, err = pods.SubResource("status").Patch(ctx, client.KeyOf(got), client.Intent(got))
 	dietesting.NoError(t, err)
 	if got.Status().Phase().Get() != corev1.PodRunning {
@@ -225,11 +213,10 @@ func TestWatch(t *testing.T) {
 func TestClusterScoped(t *testing.T) {
 	ctx := context.Background()
 	namespaces := client.For[*diecorev1.NamespaceDie](fake.New(scheme(t)))
-	ns, err := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) error {
-		return m.Metadata().Name().Set("team-a")
+	ns := diecorev1.NamespaceBlank.DieStamp(func(m *diecorev1.NamespaceDieMut) {
+		m.Metadata().Name().Set("team-a")
 	})
-	dietesting.NoError(t, err)
-	_, err = namespaces.Create(ctx, ns)
+	_, err := namespaces.Create(ctx, ns)
 	dietesting.NoError(t, err)
 	list, err := namespaces.List(ctx)
 	dietesting.NoError(t, err)
@@ -242,14 +229,11 @@ func TestClusterScoped(t *testing.T) {
 func TestUnstructuredKind(t *testing.T) {
 	ctx := context.Background()
 	gvk := schema.GroupVersionKind{Group: "acme.dev", Version: "v1", Kind: "Thing"}
-	thing, err := dieunstructured.BlankFor("acme.dev/v1", "Thing").DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return errors.Join(
-			m.Node().Field("metadata").Field("namespace").Set("default"),
-			m.Node().Field("metadata").Field("name").Set("web"),
-			m.Node().Field("spec").Field("size").Set(int64(1)),
-		)
+	thing := dieunstructured.BlankFor("acme.dev/v1", "Thing").DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("metadata").Field("namespace").Set("default")
+		m.Node().Field("metadata").Field("name").Set("web")
+		m.Node().Field("spec").Field("size").Set(int64(1))
 	})
-	dietesting.NoError(t, err)
 	things := client.ForKind[*dieunstructured.Object](fake.New(scheme(t), fake.WithKind(gvk, schemes.Resource{Namespaced: true})), gvk)
 
 	applied, err := things.Apply(ctx, ac(thing), client.FieldOwner("a"))
@@ -293,11 +277,10 @@ func TestReactors(t *testing.T) {
 
 // A seed must say its kind, if the scheme doesn't register its type.
 func TestSeedingErrors(t *testing.T) {
-	stamped, err := dieunstructured.Blank.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("metadata").Field("name").Set("x")
+	stamped := dieunstructured.Blank.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("metadata").Field("name").Set("x")
 	})
-	dietesting.NoError(t, err)
-	_, err = fake.NewE(scheme(t), fake.WithObjects(stamped))
+	_, err := fake.NewE(scheme(t), fake.WithObjects(stamped))
 	if err == nil {
 		t.Error("seeded an object without a kind")
 	}
@@ -312,20 +295,18 @@ func TestResourceVersions(t *testing.T) {
 	if read.GetResourceVersion() == "" {
 		t.Fatal("no resource version")
 	}
-	stamped, err := read.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return m.Spec().NodeName().Set("node-1")
+	stamped := read.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Spec().NodeName().Set("node-1")
 	})
-	dietesting.NoError(t, err)
 	updated, err := pods.Update(ctx, stamped)
 	dietesting.NoError(t, err)
 	if updated.GetResourceVersion() == read.GetResourceVersion() {
 		t.Errorf("resource version %s unchanged", updated.GetResourceVersion())
 	}
 	// read is stale now
-	stamped2, err := read.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return m.Spec().NodeName().Set("node-2")
+	stamped2 := read.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Spec().NodeName().Set("node-2")
 	})
-	dietesting.NoError(t, err)
 	if _, err := pods.Update(ctx, stamped2); !apierrors.IsConflict(err) {
 		t.Errorf("error %v, want a conflict", err)
 	}
@@ -344,18 +325,13 @@ func TestUnstructuredKinds(t *testing.T) {
 		fake.WithKind(gv.WithKind("Gadget"), schemes.Resource{}),
 	)
 	for _, k := range []struct{ kind, ns string }{{"Thing", "default"}, {"Gadget", ""}} {
-		obj, err := dieunstructured.BlankFor(gv.String(), k.kind).DieStamp(func(m *dieunstructured.ObjectMut) error {
+		obj := dieunstructured.BlankFor(gv.String(), k.kind).DieStamp(func(m *dieunstructured.ObjectMut) {
 			if k.ns != "" {
-				if err := m.Node().Field("metadata").Field("namespace").Set(k.ns); err != nil {
-					return err
-				}
+				m.Node().Field("metadata").Field("namespace").Set(k.ns)
 			}
-			return errors.Join(
-				m.Node().Field("metadata").Field("name").Set("web"),
-				m.Node().Field("spec").Field("kindName").Set(k.kind),
-			)
+			m.Node().Field("metadata").Field("name").Set("web")
+			m.Node().Field("spec").Field("kindName").Set(k.kind)
 		})
-		dietesting.NoError(t, err)
 		objs := client.ForKind[*dieunstructured.Object](c, gv.WithKind(k.kind))
 		got, err := objs.Apply(ctx, ac(obj), client.FieldOwner("a"))
 		dietesting.NoError(t, err)
@@ -445,11 +421,9 @@ func TestApplyResults(t *testing.T) {
 func TestApplyStatus(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t), fake.WithObjects(pod(t, "web"))))
-	running := pod(t, "web", func(m *diecorev1.PodDieMut) error {
-		return errors.Join(
-			m.Status().Phase().Set(corev1.PodRunning),
-			m.Spec().NodeName().Set("not-sent"),
-		)
+	running := pod(t, "web", func(m *diecorev1.PodDieMut) {
+		m.Status().Phase().Set(corev1.PodRunning)
+		m.Spec().NodeName().Set("not-sent")
 	})
 	for name, cfg := range map[string]runtime.ApplyConfiguration{
 		"client-go's":                die.MustReleaseApplyConfigurationAs[corev1ac.PodApplyConfiguration](running, die.Subresource("status")),
@@ -468,9 +442,13 @@ func TestApplyStatus(t *testing.T) {
 // but the status, and a new object has none.
 func TestStatusSubresource(t *testing.T) {
 	ctx := context.Background()
-	running := func(m *diecorev1.PodDieMut) error { return m.Status().Phase().Set(corev1.PodRunning) }
-	onNode := func(node string) func(m *diecorev1.PodDieMut) error {
-		return func(m *diecorev1.PodDieMut) error { return m.Spec().NodeName().Set(node) }
+	running := func(m *diecorev1.PodDieMut) {
+		m.Status().Phase().Set(corev1.PodRunning)
+	}
+	onNode := func(node string) func(m *diecorev1.PodDieMut) {
+		return func(m *diecorev1.PodDieMut) {
+			m.Spec().NodeName().Set(node)
+		}
 	}
 	pods := client.For[*diecorev1.PodDie](fake.New(scheme(t)))
 	status := pods.SubResource("status")
@@ -483,10 +461,10 @@ func TestStatusSubresource(t *testing.T) {
 	}
 
 	// the status subresource writes only the status
-	moved, err := created.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return errors.Join(running(m), onNode("node-2")(m))
+	moved := created.DieStamp(func(m *diecorev1.PodDieMut) {
+		running(m)
+		onNode("node-2")(m)
 	})
-	dietesting.NoError(t, err)
 	st, err := status.Update(ctx, moved)
 	dietesting.NoError(t, err)
 	if st.Status().Phase().Get() != corev1.PodRunning || st.Spec().NodeName().Get() != "node-1" {
@@ -494,10 +472,10 @@ func TestStatusSubresource(t *testing.T) {
 	}
 
 	// the main resource keeps the status
-	moved, err = st.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return errors.Join(onNode("node-3")(m), m.Status().Phase().Set(corev1.PodFailed))
+	moved = st.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Status().Phase().Set(corev1.PodFailed)
+		onNode("node-3")(m)
 	})
-	dietesting.NoError(t, err)
 	main, err := pods.Update(ctx, moved)
 	dietesting.NoError(t, err)
 	if main.Status().Phase().Get() != corev1.PodRunning || main.Spec().NodeName().Get() != "node-3" {
@@ -506,10 +484,9 @@ func TestStatusSubresource(t *testing.T) {
 
 	// as do patches and applies; an apply's managed fields are of the
 	// subresource it was sent to
-	failed, err := main.DieStamp(func(m *diecorev1.PodDieMut) error {
-		return m.Status().Phase().Set(corev1.PodFailed)
+	failed := main.DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Status().Phase().Set(corev1.PodFailed)
 	})
-	dietesting.NoError(t, err)
 	patched, err := pods.Patch(ctx, client.KeyOf(main), client.Intent(failed, die.Only(failed.Status())))
 	dietesting.NoError(t, err)
 	if patched.Status().Phase().Get() != corev1.PodRunning {
@@ -517,8 +494,8 @@ func TestStatusSubresource(t *testing.T) {
 	}
 	// the status updates above, of no field owner, own the phase, so the
 	// kubelet forces it, as on an API server
-	applied, err := status.Apply(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) error {
-		return m.Status().Phase().Set(corev1.PodSucceeded)
+	applied, err := status.Apply(ctx, pod(t, "web", func(m *diecorev1.PodDieMut) {
+		m.Status().Phase().Set(corev1.PodSucceeded)
 	}).DieMustReleaseApplyConfiguration(die.Subresource("status")), client.FieldOwner("kubelet"), client.ForceOwnership)
 	dietesting.NoError(t, err)
 	if applied.Status().Phase().Get() != corev1.PodSucceeded || applied.Spec().NodeName().Get() != "node-3" {
@@ -555,14 +532,11 @@ func TestSubresources(t *testing.T) {
 	// a config map has no status subresource; its status, if it had one,
 	// would be the main resource's
 	cms := client.For[*diecorev1.ConfigMapDie](c)
-	cm, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set("web"),
-		)
+	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set("web")
 	})
-	dietesting.NoError(t, err)
-	_, err = cms.Create(ctx, cm)
+	_, err := cms.Create(ctx, cm)
 	dietesting.NoError(t, err)
 	if _, err := cms.SubResource("status").Get(ctx, client.KeyOf(cm)); !apierrors.IsNotFound(err) {
 		t.Errorf("config map status: error %v, want not found", err)
@@ -575,15 +549,12 @@ func TestDeclaredNames(t *testing.T) {
 	ctx := context.Background()
 	gvk := schema.GroupVersionKind{Group: "acme.dev", Version: "v1", Kind: "Sprocket"}
 	c := fake.New(scheme(t), fake.WithKind(gvk, schemes.Resource{Plural: "sprocketry", Namespaced: true}))
-	obj, err := dieunstructured.BlankFor("acme.dev/v1", "Sprocket").DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return errors.Join(
-			m.Node().Field("metadata").Field("namespace").Set("default"),
-			m.Node().Field("metadata").Field("name").Set("web"),
-		)
+	obj := dieunstructured.BlankFor("acme.dev/v1", "Sprocket").DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("metadata").Field("namespace").Set("default")
+		m.Node().Field("metadata").Field("name").Set("web")
 	})
-	dietesting.NoError(t, err)
 	sprockets := client.ForKind[*dieunstructured.Object](c, gvk)
-	_, err = sprockets.Apply(ctx, ac(obj), client.FieldOwner("a"))
+	_, err := sprockets.Apply(ctx, ac(obj), client.FieldOwner("a"))
 	dietesting.NoError(t, err)
 	if got := c.Dynamic.Actions()[0].GetResource().Resource; got != "sprocketry" {
 		t.Errorf("resource %q", got)

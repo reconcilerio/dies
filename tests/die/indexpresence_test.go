@@ -42,8 +42,8 @@ func TestIndexWritesKeepPresence(t *testing.T) {
 	}
 
 	m := read()
-	dietesting.NoError(t, m.Spec().Tolerations().At(0).Key().Set("x"))
-	dietesting.NoError(t, m.Spec().Tolerations().At(1).Value().Set("v"))
+	m.Spec().Tolerations().At(0).Key().Set("x")
+	m.Spec().Tolerations().At(1).Value().Set("v")
 	if got, want := tolerations(m), `[{"effect":"","key":"x","operator":"Exists"},{"effect":"","key":"b","value":"v"},{"effect":"","key":"c"}]`; got != want {
 		t.Errorf("written:\n got %s\nwant %s", got, want)
 	}
@@ -53,19 +53,19 @@ func TestIndexWritesKeepPresence(t *testing.T) {
 
 	// a removal shifts the others' presence with them
 	m = read()
-	dietesting.NoError(t, m.Spec().Tolerations().Remove(0))
+	m.Spec().Tolerations().Remove(0)
 	if got, want := tolerations(m), `[{"effect":"","key":"b"},{"effect":"","key":"c"}]`; got != want {
 		t.Errorf("removed:\n got %s\nwant %s", got, want)
 	}
 	// a field cleared within an element is gone
 	m = read()
-	dietesting.NoError(t, m.Spec().Tolerations().At(2).Effect().Clear())
+	m.Spec().Tolerations().At(2).Effect().Clear()
 	if got, want := tolerations(m), `[{"effect":"","key":"a","operator":"Exists"},{"effect":"","key":"b"},{"key":"c"}]`; got != want {
 		t.Errorf("cleared:\n got %s\nwant %s", got, want)
 	}
 	// and taring keeps it in the base
 	die.Tare(m)
-	dietesting.NoError(t, m.Spec().Tolerations().At(0).Key().Set("y"))
+	m.Spec().Tolerations().At(0).Key().Set("y")
 	if got, want := tolerations(m), `[{"effect":"","key":"y","operator":"Exists"},{"effect":"","key":"b"},{"key":"c"}]`; got != want {
 		t.Errorf("tared:\n got %s\nwant %s", got, want)
 	}

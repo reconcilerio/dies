@@ -17,13 +17,11 @@ limitations under the License.
 package basics_test
 
 import (
-	"errors"
 	. "reconciler.io/dies/apis/v2/apps/v1"
 	"testing"
 
 	corev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // Locations navigated from a blank are typed and can be declared at package
@@ -34,20 +32,14 @@ var (
 )
 
 func TestBlankLocations(t *testing.T) {
-	d, err := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) error {
-		if err := errors.Join(
-			d.Metadata().Name().Set("my-app"),
-			d.Spec().Replicas().Set(2),
-			d.Spec().Paused().Set(true)); err != nil {
-			return err
-		}
+	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
+		d.Metadata().Name().Set("my-app")
+		d.Spec().Replicas().Set(2)
+		d.Spec().Paused().Set(true)
 		ready := d.Status().Conditions().At("Ready")
-		return errors.Join(
-			ready.Status().Set(corev1.ConditionTrue),
-			ready.Reason().Set("Available"),
-		)
+		ready.Status().Set(corev1.ConditionTrue)
+		ready.Reason().Set("Available")
 	})
-	dietesting.NoError(t, err)
 
 	got, err := die.ReleaseApplyPatch(d, die.Only(specReplicas, statusConditions))
 	assertJSON(t, got, err, `{

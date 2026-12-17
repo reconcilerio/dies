@@ -17,7 +17,6 @@ limitations under the License.
 package v1_test
 
 import (
-	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -27,7 +26,6 @@ import (
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
 	"reconciler.io/dies/v2/die"
 	dieviews "reconciler.io/dies/v2/die/jigs"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 func TestImageReferenceTransformIsLossless(t *testing.T) {
@@ -68,14 +66,11 @@ func TestLossyTransformIsRejected(t *testing.T) {
 // Jigs compose: the workload jig finds the containers, and the container
 // jig presents each image in parts. Setting a tag rewrites only the image.
 func TestRetagThroughJigs(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set("web"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example:5000/team/app:v1@sha256:abc"),
-			d.Spec().Template().Spec().Containers().At("proxy").Image().Set("proxy:1"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Name().Set("web")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example:5000/team/app:v1@sha256:abc")
+		d.Spec().Template().Spec().Containers().At("proxy").Image().Set("proxy:1")
 	})
-	dietesting.NoError(t, err)
 	deploy := die.Tare(stamped).
 		DieMutable()
 
@@ -87,8 +82,8 @@ func TestRetagThroughJigs(t *testing.T) {
 	if got := *c.Image().DieRelease(); !reflect.DeepEqual(got, jigsv1.ImageReference{Repository: "registry.example:5000/team/app", Tag: "v1", Digest: "sha256:abc"}) {
 		t.Errorf("parts %+v", got)
 	}
-	dietesting.NoError(t, c.Image().Tag().Set("v2"))
-	dietesting.NoError(t, c.Image().Digest().Clear())
+	c.Image().Tag().Set("v2")
+	c.Image().Digest().Clear()
 
 	if got := deploy.Spec().Template().Spec().Containers().At("app").Image().Get(); got != "registry.example:5000/team/app:v2" {
 		t.Errorf("image %q", got)
@@ -106,14 +101,10 @@ func TestRetagThroughJigs(t *testing.T) {
 func TestTransformRefusesWhatTheSourceCannotHold(t *testing.T) {
 	container := diecorev1.ContainerBlank.DieMutable()
 	c, _ := jigsv1.ContainerImageJig.MustHoldMut(container)
-	if err := c.Image().Repository().Set("app"); err != nil {
-		t.Errorf("expected value to be set")
-	}
+	c.Image().Repository().Set("app")
 
 	// "app:a:b" reads back as repository "app:a", tag "b"
-	if err := c.Image().Tag().Set("a:b"); err == nil {
-		t.Errorf("expected a tag containing a colon to be refused")
-	}
+	assertPanicsWith(t, "cannot represent", func() { c.Image().Tag().Set("a:b") })
 
 	if got := container.Image().Get(); got != "app" {
 		t.Errorf("image changed to %q", got)

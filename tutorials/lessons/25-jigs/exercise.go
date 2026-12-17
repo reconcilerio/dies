@@ -51,9 +51,8 @@ var unknown = []jigs.Binding{
 
 // InjectSidecar adds a sidecar container, running proxy:1, to a workload's
 // pods, and annotates them sidecar.example.dev/injected: "true".
-func InjectSidecar(w *workload.WorkloadDieMut) error {
+func InjectSidecar(w *workload.WorkloadDieMut) {
 	// TODO(3): set the sidecar's image, and the annotation.
-	return nil
 }
 
 // Inject injects a sidecar into a mutable die of any kind the jig knows,

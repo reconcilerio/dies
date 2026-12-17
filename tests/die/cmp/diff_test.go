@@ -36,23 +36,20 @@ import (
 type deploy = dieappsv1.DeploymentDieMut
 
 func named(t testing.TB, name string) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) error { return d.Metadata().Name().Set(name) })
-	dietesting.NoError(t, err)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) { d.Metadata().Name().Set(name) })
 	return stamped
 }
 
 func at(t testing.TB, sec, nsec int64) *dieappsv1.DeploymentDie {
-	stamped, err := named(t, "web").DieStamp(func(d *deploy) error {
-		return d.Metadata().CreationTimestamp().Set(metav1.Unix(sec, nsec))
+	stamped := named(t, "web").DieStamp(func(d *deploy) {
+		d.Metadata().CreationTimestamp().Set(metav1.Unix(sec, nsec))
 	})
-	dietesting.NoError(t, err)
 	return stamped
 
 }
 
 func fedJSON(t testing.TB, data string) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) error { return die.FeedJSON(d, []byte(data)) })
-	dietesting.NoError(t, err)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *deploy) { dietesting.NoError(t, die.FeedJSON(d, []byte(data))) })
 	return stamped
 }
 
@@ -64,8 +61,7 @@ func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 		equal bool
 	}
 
-	stamped, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Metadata().Name().Set("web") })
-	dietesting.NoError(t, err)
+	stamped := named(t, "web").DieStamp(func(d *deploy) { d.Metadata().Name().Set("web") })
 	immutable := []pair[*dieappsv1.DeploymentDie]{
 		{"blanks", dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank, true},
 		{"same writes", named(t, "web"), named(t, "web"), true},
@@ -101,13 +97,11 @@ func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 	// paths within it, wherever its root is
 	spec := func(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentSpecDie { return d.Spec() }
 	replicas := func(n int32) *dieappsv1.DeploymentDie {
-		stamped2, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Spec().Replicas().Set(n) })
-		dietesting.NoError(t, err)
+		stamped2 := named(t, "web").DieStamp(func(d *deploy) { d.Spec().Replicas().Set(n) })
 		return stamped2
 	}
 
-	stamped3, err := replicas(1).DieStamp(func(d *deploy) error { return d.Metadata().Name().Set("api") })
-	dietesting.NoError(t, err)
+	stamped3 := replicas(1).DieStamp(func(d *deploy) { d.Metadata().Name().Set("api") })
 	children := []pair[*dieappsv1.DeploymentSpecDie]{
 		{"children, same writes under different roots", spec(replicas(1)), spec(stamped3), true},
 		{"children, different writes", spec(replicas(1)), spec(replicas(2)), false},
@@ -116,21 +110,20 @@ func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 		check(t, p.name, p.x, p.y, p.equal, p.x.Equal(p.y))
 	}
 
-	object := func(fn func(d *unstructured.ObjectMut) error) *unstructured.Object {
-		d, err := unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(fn)
-		dietesting.NoError(t, err)
+	object := func(fn func(d *unstructured.ObjectMut)) *unstructured.Object {
+		d := unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(fn)
 		return d
 	}
 	objects := []pair[*unstructured.Object]{
-		{"unstructured, same writes", object(func(d *unstructured.ObjectMut) error {
-			return d.Node().Field("spec").Field("size").Set(int64(1))
-		}), object(func(d *unstructured.ObjectMut) error {
-			return d.Node().Field("spec").Field("size").Set(int64(1))
+		{"unstructured, same writes", object(func(d *unstructured.ObjectMut) {
+			d.Node().Field("spec").Field("size").Set(int64(1))
+		}), object(func(d *unstructured.ObjectMut) {
+			d.Node().Field("spec").Field("size").Set(int64(1))
 		}), true},
-		{"unstructured, different writes", object(func(d *unstructured.ObjectMut) error {
-			return d.Node().Field("spec").Field("size").Set(int64(1))
-		}), object(func(d *unstructured.ObjectMut) error {
-			return d.Node().Field("spec").Field("size").Set(int64(2))
+		{"unstructured, different writes", object(func(d *unstructured.ObjectMut) {
+			d.Node().Field("spec").Field("size").Set(int64(1))
+		}), object(func(d *unstructured.ObjectMut) {
+			d.Node().Field("spec").Field("size").Set(int64(2))
 		}), false},
 	}
 	for _, p := range objects {
@@ -154,10 +147,8 @@ func check(t *testing.T, name string, x, y any, want, equal bool) {
 
 // A diff names the fields and intent that differ, not a die's internals.
 func TestDiffIsReadable(t *testing.T) {
-	x, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Spec().Replicas().Set(1) })
-	dietesting.NoError(t, err)
-	y, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Spec().Replicas().Set(2) })
-	dietesting.NoError(t, err)
+	x := named(t, "web").DieStamp(func(d *deploy) { d.Spec().Replicas().Set(1) })
+	y := named(t, "web").DieStamp(func(d *deploy) { d.Spec().Replicas().Set(2) })
 	diff := diecmp.Diff(x, y)
 	for _, want := range []string{`"replicas"`, "int64(1)", "int64(2)", `"set .spec.replicas = 1"`, `"set .spec.replicas = 2"`} {
 		if !strings.Contains(diff, want) {
@@ -203,10 +194,8 @@ func TestDiffWithinValues(t *testing.T) {
 // Options for Go types don't apply to a die's content, but options for the
 // content do, and with TransformRelease options for Go types do.
 func TestDiffOptions(t *testing.T) {
-	x, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Metadata().ResourceVersion().Set("1") })
-	dietesting.NoError(t, err)
-	y, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Metadata().ResourceVersion().Set("2") })
-	dietesting.NoError(t, err)
+	x := named(t, "web").DieStamp(func(d *deploy) { d.Metadata().ResourceVersion().Set("1") })
+	y := named(t, "web").DieStamp(func(d *deploy) { d.Metadata().ResourceVersion().Set("2") })
 	ignoreRV := cmpopts.IgnoreFields(metav1.ObjectMeta{}, "ResourceVersion")
 
 	if diff := diecmp.Diff(x, y, ignoreRV); diff == "" {

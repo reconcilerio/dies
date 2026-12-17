@@ -27,13 +27,12 @@ import (
 )
 
 func TestForeign(t *testing.T) {
-	oven, err := ovens.OvenBlank.DieStamp(func(m *ovens.OvenDieMut) error {
-		return m.DieFeed(&kitchen.Oven{Spec: kitchen.OvenSpec{
+	oven := ovens.OvenBlank.DieStamp(func(m *ovens.OvenDieMut) {
+		dietesting.NoError(t, m.DieFeed(&kitchen.Oven{Spec: kitchen.OvenSpec{
 			Temperature: 20,
 			Racks:       []kitchen.Rack{{Level: 1}, {Level: 2, Dish: "bread"}},
-		}})
+		}}))
 	})
-	dietesting.NoError(t, err)
 
 	t.Run("task 1: dies of another package's types", func(t *testing.T) {
 		check.Equal(t, "The Oven blank should be of kind Oven.", ovens.OvenBlank.Kind().Get(), "Oven")
@@ -43,37 +42,25 @@ func TestForeign(t *testing.T) {
 	})
 
 	t.Run("task 2: using the dies", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*ovens.OvenDie, error) { return ovens.Preheat(oven, 180) })
-		check.NoError(t, "Preheat should succeed.", err)
+		d := check.Call(t, func() *ovens.OvenDie { return ovens.Preheat(oven, 180) })
 		check.Todo(t, 2, d != nil)
 		check.Equal(t, "The oven Preheat returns should be at 180.", d.Spec().Temperature().Get(), int32(180))
 		check.Equal(t, "It should keep its bread.", len(d.Spec().Racks().Get()), 2, "stamp the oven you're given.")
-
-		_, err = check.Call2(t, func() (*ovens.OvenDie, error) { return ovens.Preheat(check.Failing(oven), 180) })
-		check.Propagated(t, "When its write fails, Preheat should return the error.", err,
-			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
 	t.Run("task 3: metadata for markers the library hasn't", func(t *testing.T) {
 		twice := &kitchen.Oven{Spec: kitchen.OvenSpec{Racks: []kitchen.Rack{{Level: 1}, {Level: 1}}}}
-		_, err := check.Call2(t, func() (*ovens.OvenDie, error) {
-			return ovens.OvenBlank.DieStamp(func(m *ovens.OvenDieMut) error { return m.DieFeed(twice) })
-		})
+		err := check.Do(t, func() error { return ovens.OvenBlank.DieMutable().DieFeed(twice) })
 		check.True(t, "An oven with two racks at level 1 should be refused.", err != nil,
 			"declare `type _ = kitchen.OvenSpec`, with the marker +die:field:name=racks,listType=map,listMapKey=level above it.")
 	})
 
 	t.Run("task 4: the list map", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*ovens.OvenDie, error) { return ovens.Bake(oven, 1, "pie") })
-		check.NoError(t, "Bake should succeed.", err)
+		d := check.Call(t, func() *ovens.OvenDie { return ovens.Bake(oven, 1, "pie") })
 		check.Todo(t, 4, d != nil)
 		check.DeepEqual(t, "The oven Bake returns should have pie on rack 1, and bread on rack 2.", d.Spec().Racks().Get(),
 			[]kitchen.Rack{{Level: 1, Dish: "pie"}, {Level: 2, Dish: "bread"}},
 			"with the racks a list map, m.Spec().Racks().At(level) is the rack at that level.")
-
-		_, err = check.Call2(t, func() (*ovens.OvenDie, error) { return ovens.Bake(check.Failing(oven), 1, "pie") })
-		check.Propagated(t, "When its write fails, Bake should return the error.", err,
-			"return the error of the dish's write, from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: dinner", func(t *testing.T) {

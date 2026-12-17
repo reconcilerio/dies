@@ -4,7 +4,7 @@
 
 ## Task 1
 
-`if d.Quantity().Get() == 0 { return d.Quantity().Set(1) }`, and otherwise return nil.
+`if d.Quantity().Get() == 0 { d.Quantity().Set(1) }`. The method returns an error for defaults that can fail, such as a lookup; this one can't, so it returns nil.
 
 ## Task 2
 

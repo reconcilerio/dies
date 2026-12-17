@@ -36,7 +36,7 @@ A map's dies keep its keys sorted for you.
 
 ## Task 5
 
-Collect each `Set`'s error, `errs = append(errs, m.Metadata().Annotations().Set(k, v))`, and return `errors.Join(errs...)`.
+`for k, v := range annotations { m.Metadata().Annotations().Set(k, v) }`, inside the stamp.
 
 ## Task 6
 
@@ -44,7 +44,7 @@ The pod template has metadata of its own: `m.Spec().Template().Metadata().Labels
 
 ## Task 6
 
-`return m.Spec().Template().Metadata().Labels().Empty()`.
+`m.Spec().Template().Metadata().Labels().Empty()`, inside the stamp.
 
 ## Task 7
 
@@ -54,10 +54,8 @@ Read the tier first, with `Tier(d)`, of task 3, before anything changes it. Then
 
 ```go
 if previous, ok := Tier(d); ok {
-	if d, err = Annotated(d, map[string]string{"previous-tier": previous}); err != nil {
-		return nil, err
-	}
+	d = Annotated(d, map[string]string{"previous-tier": previous})
 }
 ```
 
-Then `d, err = Labeled(d, "tier", tier)`, and `return Unlabeled(d, "canary")`.
+Then `return Unlabeled(Labeled(d, "tier", tier), "canary")`.

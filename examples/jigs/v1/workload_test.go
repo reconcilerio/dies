@@ -17,7 +17,6 @@ limitations under the License.
 package v1_test
 
 import (
-	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -45,26 +44,13 @@ func assertPanicsWith(t *testing.T, want string, fn func()) {
 	fn()
 }
 
-func assertErrorsWith(t *testing.T, want string, fn func() error) {
-	t.Helper()
-	err := fn()
-	if err == nil || !strings.Contains(fmt.Sprint(err), want) {
-		t.Errorf("expected an error containing %q, got %v", want, err)
-	}
-}
-
 func deployment(t testing.TB) *dieappsv1.DeploymentDieMut {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		if err := d.Metadata().Name().Set("web"); err != nil {
-			return err
-		}
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Name().Set("web")
 		ps := d.Spec().Template().Spec()
-		return errors.Join(
-			ps.Containers().At("app").Image().Set("app:1"),
-			ps.InitContainers().At("migrate").Image().Set("migrate:1"),
-		)
+		ps.Containers().At("app").Image().Set("app:1")
+		ps.InitContainers().At("migrate").Image().Set("migrate:1")
 	})
-	dietesting.NoError(t, err)
 	return die.Tare(stamped).
 		DieMutable()
 }
@@ -84,10 +70,10 @@ func TestAggregateOfContainersAndInitContainers(t *testing.T) {
 	// the list that container is in
 	for _, name := range w.Containers().Keys() {
 		c := w.Containers().At(name)
-		dietesting.NoError(t, c.Env().At("SERVICE_BINDING_ROOT").Value().Set("/bindings"))
-		dietesting.NoError(t, c.VolumeMounts().At("/bindings/db").Name().Set("db"))
+		c.Env().At("SERVICE_BINDING_ROOT").Value().Set("/bindings")
+		c.VolumeMounts().At("/bindings/db").Name().Set("db")
 	}
-	dietesting.NoError(t, w.Volumes().At("db").Secret().SecretName().Set("db-credentials"))
+	w.Volumes().At("db").Secret().SecretName().Set("db-credentials")
 
 	got, err := die.ReleaseApplyPatch(deploy)
 	assertJSON(t, got, err, `{
@@ -106,29 +92,26 @@ func TestAggregateOfContainersAndInitContainers(t *testing.T) {
 	// adding a container could go to either list, a fact of the jig, so
 	// it panics
 	assertPanicsWith(t, "it could go to .spec.template.spec.containers and .spec.template.spec.initContainers", func() {
-		_ = w.Containers().At("new").Image().Set("new:1")
+		w.Containers().At("new").Image().Set("new:1")
 	})
 	// so could writing the whole list
 	assertPanicsWith(t, "write its elements", func() {
-		_ = w.Containers().Empty()
+		w.Containers().Empty()
 	})
 
 	// removing goes back to the list the container is in
-	dietesting.NoError(t, w.Containers().Remove("migrate"))
+	w.Containers().Remove("migrate")
 	if deploy.Spec().Template().Spec().InitContainers().Has("migrate") {
 		t.Errorf("init container not removed")
 	}
 }
 
 func TestAggregateOfAListASingleValueAndAJig(t *testing.T) {
-	stamped, err := jigsv1.PipelineBlank.DieStamp(func(d *jigsv1.PipelineDieMut) error {
-		return errors.Join(
-			d.Steps().At("build").Image().Set("build:1"),
-			d.Sidecar().Name().Set("proxy"),
-			d.Builder().Name().Set("compile"),
-		)
+	stamped := jigsv1.PipelineBlank.DieStamp(func(d *jigsv1.PipelineDieMut) {
+		d.Steps().At("build").Image().Set("build:1")
+		d.Sidecar().Name().Set("proxy")
+		d.Builder().Name().Set("compile")
 	})
-	dietesting.NoError(t, err)
 	pipeline := stamped.DieMutable()
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(pipeline)
 
@@ -138,31 +121,31 @@ func TestAggregateOfAListASingleValueAndAJig(t *testing.T) {
 
 	// the builder is presented as a container by a jig, and changes go
 	// through that jig back to the builder
-	dietesting.NoError(t, w.Containers().At("compile").Env().At("GOFLAGS").Value().Set("-mod=mod"))
-	dietesting.NoError(t, w.Containers().At("compile").Image().Set("golang:1.27"))
+	w.Containers().At("compile").Env().At("GOFLAGS").Value().Set("-mod=mod")
+	w.Containers().At("compile").Image().Set("golang:1.27")
 	if got := *pipeline.Builder().DieRelease(); got.Image != "golang:1.27" || got.Env[0].Name != "GOFLAGS" {
 		t.Errorf("builder %+v", got)
 	}
 	// the sidecar is a single value
-	dietesting.NoError(t, w.Containers().At("proxy").Image().Set("proxy:2"))
+	w.Containers().At("proxy").Image().Set("proxy:2")
 	if got := pipeline.Sidecar().Image().Get(); got != "proxy:2" {
 		t.Errorf("sidecar image %q", got)
 	}
 
 	// the steps are the only list, so a new container is added to them
-	dietesting.NoError(t, w.Containers().At("test").Image().Set("test:1"))
+	w.Containers().At("test").Image().Set("test:1")
 	if got := pipeline.Steps().Keys(); !reflect.DeepEqual(got, []string{"build", "test"}) {
 		t.Errorf("steps %v", got)
 	}
 
 	// removing a single value clears it
-	dietesting.NoError(t, w.Containers().Remove("proxy"))
+	w.Containers().Remove("proxy")
 	if die.Has(pipeline.Sidecar()) {
 		t.Errorf("sidecar not cleared")
 	}
 
 	// the same name in two sources is ambiguous, even to read
-	dietesting.NoError(t, pipeline.Sidecar().Name().Set("build"))
+	pipeline.Sidecar().Name().Set("build")
 	assertPanicsWith(t, "it is in .steps and .sidecar", func() {
 		w.Containers().At("build").Image().Get()
 	})
@@ -174,23 +157,21 @@ func TestAggregateElementsAreContainerDies(t *testing.T) {
 	deploy := deployment(t)
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(deploy)
 	c := w.Containers().At("migrate")
-	dietesting.NoError(t, die.StampValue(c, func(r *corev1.Container) error {
+	die.StampValue(c, func(r *corev1.Container) {
 		r.Args = []string{"--dry-run"}
-		return nil
-	}))
+	})
 	if got := deploy.Spec().Template().Spec().InitContainers().At("migrate").Args().Get(); !reflect.DeepEqual(got, []string{"--dry-run"}) {
 		t.Errorf("args %v", got)
 	}
 }
 
 func TestAggregateOfAnAtomicList(t *testing.T) {
-	stamped, err := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) error {
-		return d.DieFeed(&jigsv1.Batch{
+	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
+		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "extract", Image: "extract:1"}, {Name: "load", Image: "load:1"}},
 			Init:       &corev1.Container{Name: "prepare"},
-		})
+		}))
 	})
-	dietesting.NoError(t, err)
 	batch := stamped.DieMutable()
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
 
@@ -202,7 +183,7 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 	// written back as the whole list. The list is encoded whole with
 	// encoding/json, which writes empty structs such as resources; the codec
 	// spike replaces that.
-	dietesting.NoError(t, w.Containers().At("load").Env().At("MODE").Value().Set("full"))
+	w.Containers().At("load").Env().At("MODE").Value().Set("full")
 	got, err := die.ReleaseApplyPatch(batch)
 	assertJSON(t, got, err, `{"containers": [
 		{"name": "extract", "image": "extract:1", "resources": {}},
@@ -210,14 +191,14 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 	]}`)
 
 	// the atomic list is the only list, so a new container is appended
-	dietesting.NoError(t, w.Containers().At("report").Image().Set("report:1"))
-	dietesting.NoError(t, w.Containers().Remove("extract"))
+	w.Containers().At("report").Image().Set("report:1")
+	w.Containers().Remove("extract")
 	if got := batch.DieRelease().Containers; len(got) != 2 || got[0].Name != "load" || got[1].Name != "report" || got[1].Image != "report:1" {
 		t.Errorf("containers %+v", got)
 	}
 
 	// the single value is still found by its key
-	dietesting.NoError(t, w.Containers().At("prepare").Image().Set("prepare:1"))
+	w.Containers().At("prepare").Image().Set("prepare:1")
 	if got := batch.Init().Image().Get(); got != "prepare:1" {
 		t.Errorf("init image %q", got)
 	}
@@ -229,24 +210,22 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 // reads can't fail.
 func TestAggregateKeysMustBeUnique(t *testing.T) {
 	// an atomic list may repeat a key, which the jig can't tell apart
-	stamped, err := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) error {
-		return d.DieFeed(&jigsv1.Batch{
+	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
+		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}, {Name: "work"}},
-		})
+		}))
 	})
-	dietesting.NoError(t, err)
 	batch := stamped.DieMutable()
 	if _, _, err := jigsv1.WorkloadJig.HoldMut(batch); err == nil || !strings.Contains(err.Error(), ".containers has more than one element [name=work]") {
 		t.Errorf("error %v", err)
 	}
 
-	stamped2, err := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) error {
-		return d.DieFeed(&jigsv1.Batch{
+	stamped2 := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
+		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}},
 			Init:       &corev1.Container{Name: "work"},
-		})
+		}))
 	})
-	dietesting.NoError(t, err)
 	batch = stamped2.DieMutable()
 	if _, _, err := jigsv1.WorkloadJig.HoldMut(batch); err == nil || !strings.Contains(err.Error(), ".containers has more than one element [name=work]") {
 		t.Errorf("error %v", err)
@@ -255,7 +234,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 	// made ambiguous through the source after the jig is made, a read
 	// through the jig panics
 	batch = jigsv1.BatchBlank.DieMutable()
-	dietesting.NoError(t, batch.Init().Name().Set("work"))
+	batch.Init().Name().Set("work")
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
 	dietesting.NoError(t, batch.DieFeed(&jigsv1.Batch{Containers: []corev1.Container{{Name: "work"}}, Init: &corev1.Container{Name: "work"}}))
 	assertPanicsWith(t, "it is in .containers and .init", func() {
@@ -275,7 +254,7 @@ func TestUnboundLocations(t *testing.T) {
 	if w.Volumes().Len() != 0 {
 		t.Errorf("unbound volumes read %v", w.Volumes().Keys())
 	}
-	assertPanicsWith(t, "is not bound", func() { _ = w.Volumes().At("db").Secret().SecretName().Set("db") })
+	assertPanicsWith(t, "is not bound", func() { w.Volumes().At("db").Secret().SecretName().Set("db") })
 
 	deploy := deployment(t)
 	dw, _ := jigsv1.WorkloadJig.MustHoldMut(deploy)

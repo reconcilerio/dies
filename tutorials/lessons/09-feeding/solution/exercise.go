@@ -17,8 +17,6 @@ limitations under the License.
 package feeding
 
 import (
-	"errors"
-
 	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
@@ -27,10 +25,11 @@ import (
 // FromYAML returns a die of a Deployment's YAML.
 func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
 	/*tutor:stub
-	// TODO(1): feed the YAML to a mutable copy of the blank.
+	// TODO(1): feed the YAML to the blank in a DieStampE, and return its
+	// error.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		return die.FeedYAML(m, data)
 	})
 	/*tutor:end*/
@@ -71,15 +70,16 @@ func ToJSON(d *dieappsv1.DeploymentDie) ([]byte, error) {
 // know.
 func Rescale(data []byte, replicas int32) ([]byte, error) {
 	/*tutor:stub
-	// TODO(5): feed the JSON and set the replicas, in one stamp, then
-	// release its JSON with your function above.
+	// TODO(5): feed the JSON to the blank in a DieStampE, and set the
+	// replicas, then release its JSON with your function above.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			die.FeedJSON(m, data),
-			m.Spec().Replicas().Set(replicas),
-		)
+	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		if err := die.FeedJSON(m, data); err != nil {
+			return err
+		}
+		m.Spec().Replicas().Set(replicas)
+		return nil
 	})
 	if err != nil {
 		return nil, err

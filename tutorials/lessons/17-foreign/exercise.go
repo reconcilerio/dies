@@ -20,15 +20,15 @@ package ovens
 // by level: say so, with metadata on kitchen.OvenSpec.
 
 // Preheat returns a copy of an oven, set to a temperature.
-func Preheat(o *OvenDie, temperature int32) (*OvenDie, error) {
+func Preheat(o *OvenDie, temperature int32) *OvenDie {
 	// TODO(2): set the oven's temperature.
-	return nil, nil
+	return nil
 }
 
 // Bake returns a copy of an oven with a dish on the rack at a level.
-func Bake(o *OvenDie, level int32, dish string) (*OvenDie, error) {
+func Bake(o *OvenDie, level int32, dish string) *OvenDie {
 	// TODO(4): set the dish of the rack at the level.
-	return nil, nil
+	return nil
 }
 
 // Dinner returns a copy of an oven, preheated to a temperature, with each

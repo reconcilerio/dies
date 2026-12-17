@@ -22,11 +22,9 @@ package recipes_test
 
 import (
 	"encoding/json"
-	"errors"
 	"testing"
 
 	"reconciler.io/dies/v2/die"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	recipes "reconciler.io/dies/tutorials/lessons/16-owntypes/solution"
@@ -42,18 +40,16 @@ func TestOwnTypes(t *testing.T) {
 
 	t.Run("task 2: a list map", func(t *testing.T) {
 		twice := &recipes.Recipe{Spec: recipes.RecipeSpec{Ingredients: []recipes.Ingredient{{Name: "egg"}, {Name: "egg"}}}}
-		_, err := check.Call2(t, func() (*recipes.RecipeDie, error) {
-			return recipes.RecipeBlank.DieStamp(func(m *recipes.RecipeDieMut) error { return m.DieFeed(twice) })
-		})
+		err := check.Do(t, func() error { return recipes.RecipeBlank.DieMutable().DieFeed(twice) })
 		check.True(t, "A recipe with two ingredients named egg should be refused.", err != nil,
 			"mark the ingredients +listType=map and +listMapKey=name: then a name is a key, and a die refuses two of the same.")
 	})
 
 	t.Run("task 3: a status subresource", func(t *testing.T) {
-		rated, err := recipes.RecipeBlank.DieStamp(func(m *recipes.RecipeDieMut) error {
-			return errors.Join(m.Metadata().Name().Set("toast"), m.Status().Rating().Set(5))
+		rated := recipes.RecipeBlank.DieStamp(func(m *recipes.RecipeDieMut) {
+			m.Metadata().Name().Set("toast")
+			m.Status().Rating().Set(5)
 		})
-		dietesting.NoError(t, err)
 		b, err := check.Call2(t, func() ([]byte, error) { return die.ReleaseMergePatch(rated, die.MainResource()) })
 		check.NoError(t, "Releasing a merge patch of the main resource should succeed.", err)
 		var patch map[string]any
@@ -64,8 +60,7 @@ func TestOwnTypes(t *testing.T) {
 	})
 
 	t.Run("task 4: using your dies", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*recipes.RecipeDie, error) { return recipes.Pancakes() })
-		check.NoError(t, "Pancakes should succeed.", err)
+		d := check.Call(t, func() *recipes.RecipeDie { return recipes.Pancakes() })
 		check.Todo(t, 4, d != nil)
 		check.Equal(t, "The recipe should be named pancakes.", d.Metadata().Name().Get(), "pancakes")
 		check.Equal(t, "It should serve 4.", d.Spec().Servings().Get(), int32(4))

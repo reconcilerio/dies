@@ -17,29 +17,24 @@ limitations under the License.
 package paths_test
 
 import (
-	"errors"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	paths "reconciler.io/dies/tutorials/lessons/23-jsonpath"
 )
 
 func TestJSONPath(t *testing.T) {
-	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		spec := m.Spec().Template().Spec()
-		return errors.Join(
-			m.Metadata().Namespace().Set("prod"),
-			spec.Containers().At("app").Image().Set("app:1"),
-			spec.Containers().At("proxy").Image().Set("envoy:1"),
-			spec.Containers().At("logs").Image().Set("fluent:1"),
-			spec.InitContainers().At("migrate").Image().Set("migrate:1"),
-		)
+		m.Metadata().Namespace().Set("prod")
+		spec.Containers().At("app").Image().Set("app:1")
+		spec.Containers().At("proxy").Image().Set("envoy:1")
+		spec.Containers().At("logs").Image().Set("fluent:1")
+		spec.InitContainers().At("migrate").Image().Set("migrate:1")
 	})
-	dietesting.NoError(t, err)
 
 	t.Run("task 1: finding values", func(t *testing.T) {
 		images, err := check.Call2(t, func() ([]string, error) { return paths.Images(web) })
@@ -80,10 +75,6 @@ func TestJSONPath(t *testing.T) {
 		}
 		check.Equal(t, "The migrate init container should run pinned:1.", spec.InitContainers().At("migrate").Image().Get(), "pinned:1",
 			"a union of fields, ['containers','initContainers'], finds both lists' containers.")
-
-		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Pin(check.Failing(web), "pinned:1") })
-		check.Propagated(t, "When its writes fail, Pin should return the error.", err,
-			"collect each match's Set error, and return errors.Join of them from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: a mirror", func(t *testing.T) {
@@ -108,9 +99,5 @@ func TestJSONPath(t *testing.T) {
 			images, _ = paths.Images(d)
 			check.DeepEqual(t, "Mirror of a namespace without a mirror should leave the images as they are.", images, []string{"app:1", "envoy:1", "fluent:1"})
 		}
-
-		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return paths.Mirror(check.Failing(web), mirrors) })
-		check.Propagated(t, "When its writes fail, Mirror should return the error.", err,
-			"collect each match's Set error, and return errors.Join of them from the function you give DieStamp.")
 	})
 }

@@ -18,7 +18,6 @@ package orders_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"testing"
 
@@ -37,20 +36,13 @@ func TestLogic(t *testing.T) {
 	ctx := context.Background()
 	// order returns an order of items, each of a quantity, in order
 	order := func(t *testing.T, items ...any) *orders.OrderDie {
-		stamped, err := orders.OrderBlank.DieStamp(func(m *orders.OrderDieMut) error {
-			if err := errors.Join(m.Metadata().Namespace().Set("default"), m.Metadata().Name().Set("table-4")); err != nil {
-				return err
-			}
+		return orders.OrderBlank.DieStamp(func(m *orders.OrderDieMut) {
+			m.Metadata().Namespace().Set("default")
+			m.Metadata().Name().Set("table-4")
 			for i := 0; i < len(items); i += 2 {
-				if err := m.Spec().Items().At(items[i].(string)).Quantity().Set(int32(items[i+1].(int))); err != nil {
-					return err
-				}
+				m.Spec().Items().At(items[i].(string)).Quantity().Set(int32(items[i+1].(int)))
 			}
-			return nil
 		})
-		dietesting.NoError(t, err)
-		return stamped
-
 	}
 	quantities := func(d *orders.OrderDie) map[string]int32 {
 		q := map[string]int32{}
@@ -68,11 +60,6 @@ func TestLogic(t *testing.T) {
 		check.Todo(t, 1, got["soup"] != 0)
 		check.DeepEqual(t, "Defaulting should order 1 soup, and keep 2 bread.", got, map[string]int32{"soup": 1, "bread": 2},
 			"set the quantity to 1 only when it's 0: die.Default calls each item's DieDefault, wherever it is.")
-
-		failing := check.FailingMut(t, order(t, "soup", 0).DieMutable())
-		err = check.Do(t, func() error { return die.Default(ctx, failing) })
-		check.Propagated(t, "When its write fails, DieDefault should return the error.", err,
-			"return the error the quantity's Set returns.")
 	})
 
 	t.Run("task 2: validating", func(t *testing.T) {

@@ -1,24 +1,24 @@
 ## Task 1
 
-`DieStamp` takes a function that returns an error, and each of the three writes returns one. Run all three, and return any of their errors.
+Feeding is work that can fail, so it goes in a `DieStampE` of the blank, whose function returns the error of `m.DieFeed(deployment)`.
 
 ## Task 1
 
-`return errors.Join(write1, write2, write3)`: each write runs, and `errors.Join` returns nil when all of them succeed. Import `errors`.
+```go
+d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return m.DieFeed(deployment)
+})
+if err != nil {
+	return nil, err
+}
+return d, nil
+```
 
 ## Task 2
-
-Feeding a die a Deployment is a write, and returns an error like any other: `m.DieFeed(deployment)`.
-
-## Task 2
-
-Stamp the blank and feed it: `return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.DieFeed(deployment) })`.
-
-## Task 3
 
 A die's errors are of the type `*die.Error`, and `errors.As` finds one, even wrapped in another error.
 
-## Task 3
+## Task 2
 
 ```go
 var de *die.Error
@@ -27,18 +27,18 @@ return errors.As(err, &de)
 
 Import `errors` and `reconciler.io/dies/v2/die`.
 
-## Task 4
+## Task 3
 
-A write to an immutable die returns an error that wraps the sentinel `die.ErrImmutable`, and `errors.Is` finds it.
+Decoding into an immutable die returns an error that wraps the sentinel `die.ErrImmutable`, and `errors.Is` finds it.
 
-## Task 4
+## Task 3
 
 `return errors.Is(err, die.ErrImmutable)`
 
-## Task 5
+## Task 4
 
-For each Deployment, `Load` it, of task 2, then stamp what it returns with the namespace. Keep the dies that succeed, and collect the errors of those that don't, rather than returning at the first.
+For each Deployment, `Load` it, of task 1, then stamp what it returns with the namespace. Keep the dies that succeed, and collect the errors of those that don't, rather than returning at the first.
 
-## Task 5
+## Task 4
 
 Wrap each error with its Deployment's name, `fmt.Errorf("%s: %w", deployment.Name, err)`, and return `loaded, errors.Join(errs...)`: it's nil when there are none.

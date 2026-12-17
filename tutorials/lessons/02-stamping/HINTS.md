@@ -1,10 +1,10 @@
 ## Task 1
 
-A new Deployment is a stamp of the blank: `dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { … })` gives your function a mutable copy of it.
+A new Deployment is a stamp of the blank: `dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) { … })` gives your function a mutable copy of it.
 
 ## Task 1
 
-Inside the stamp, `m.Metadata().Name()` is the name's handle. Return what its `Set(name)` returns.
+Inside the stamp, `m.Metadata().Name()` is the name's handle: call its `Set(name)`. Return what `DieStamp` returns.
 
 ## Task 2
 
@@ -12,7 +12,7 @@ Inside the stamp, `m.Metadata().Name()` is the name's handle. Return what its `S
 
 ## Task 2
 
-`return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().Replicas().Set(replicas) })`. A stamp writes to a copy, so `d` stays as it was.
+`return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().Replicas().Set(replicas) })`. A stamp writes to a copy, so `d` stays as it was.
 
 ## Task 3
 
@@ -20,7 +20,7 @@ Inside the stamp, `m.Metadata().Name()` is the name's handle. Return what its `S
 
 ## Task 3
 
-`return m.Spec().Replicas().Set(replicas)`.
+`m.Spec().Replicas().Set(replicas)`.
 
 ## Task 4
 
@@ -33,13 +33,11 @@ Start from `Named(name)`, of task 1, and make one mutable copy of it with `DieMu
 ## Task 5
 
 ```go
-m := d.DieMutable()
+m := Named(name).DieMutable()
 var steps []*dieappsv1.DeploymentDie
 for r := int32(1); r <= replicas; r++ {
-	if err := ScaleInPlace(m, r); err != nil {
-		return nil, err
-	}
+	ScaleInPlace(m, r)
 	steps = append(steps, Snapshot(m))
 }
-return steps, nil
+return steps
 ```

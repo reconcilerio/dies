@@ -23,16 +23,16 @@ import (
 
 // Widget returns a new example.dev/v1 Widget, a kind without Go types, with
 // replicas.
-func Widget(namespace, name string, replicas int64) (*dieunstructured.Object, error) {
+func Widget(namespace, name string, replicas int64) *dieunstructured.Object {
 	/*tutor:stub
 	// TODO(1): stamp a blank for the kind: its namespace, name, and
 	// .spec.replicas.
-	return nil, nil
+	return nil
 	*/
-	return dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) error {
+	return dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) {
 		m.SetNamespace(namespace)
 		m.SetName(name)
-		return m.Node().Field("spec").Field("replicas").Set(replicas)
+		m.Node().Field("spec").Field("replicas").Set(replicas)
 	})
 	/*tutor:end*/
 }
@@ -51,14 +51,37 @@ func Replicas(d *dieunstructured.Object) (int64, bool) {
 
 // WithPort returns a copy of a widget with a named port, in .spec.ports, a
 // list keyed by name.
-func WithPort(d *dieunstructured.Object, name string, port int64) (*dieunstructured.Object, error) {
+func WithPort(d *dieunstructured.Object, name string, port int64) *dieunstructured.Object {
 	/*tutor:stub
 	// TODO(3): set the port of the item named name.
+	return nil
+	*/
+	return d.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("spec").Field("ports").Item("name", name).Field("port").Set(port)
+	})
+	/*tutor:end*/
+}
+
+// Rescaled returns a copy of a widget with replicas, or an error when the
+// widget's content can't hold them, such as a .spec that isn't an object.
+func Rescaled(d *dieunstructured.Object, replicas int64) (*dieunstructured.Object, error) {
+	/*tutor:stub
+	// TODO(4): check .spec.replicas is writable, then set it, in a
+	// DieStampE of d.
 	return nil, nil
 	*/
-	return d.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("spec").Field("ports").Item("name", name).Field("port").Set(port)
+	out, err := d.DieStampE(func(m *dieunstructured.ObjectMut) error {
+		n := m.Node().Field("spec").Field("replicas")
+		if err := n.Writable(); err != nil {
+			return err
+		}
+		n.Set(replicas)
+		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 	/*tutor:end*/
 }
 
@@ -66,7 +89,7 @@ func WithPort(d *dieunstructured.Object, name string, port int64) (*dieunstructu
 // template, at .spec.template.
 func AppImage(d *dieunstructured.Object) string {
 	/*tutor:stub
-	// TODO(4): read the template's spec through a typed die of a pod spec.
+	// TODO(5): read the template's spec through a typed die of a pod spec.
 	return ""
 	*/
 	spec := dieunstructured.JigAs[*diecorev1.PodSpecDie](d.Node().Field("spec").Field("template").Field("spec"))
@@ -76,14 +99,14 @@ func AppImage(d *dieunstructured.Object) string {
 
 // WithAppImage returns a copy of a widget whose app container runs an
 // image.
-func WithAppImage(d *dieunstructured.Object, image string) (*dieunstructured.Object, error) {
+func WithAppImage(d *dieunstructured.Object, image string) *dieunstructured.Object {
 	/*tutor:stub
-	// TODO(5): write through a mutable typed die of the template's spec.
-	return nil, nil
+	// TODO(6): write through a mutable typed die of the template's spec.
+	return nil
 	*/
-	return d.DieStamp(func(m *dieunstructured.ObjectMut) error {
+	return d.DieStamp(func(m *dieunstructured.ObjectMut) {
 		spec := dieunstructured.JigAsMut[*diecorev1.PodSpecDieMut](m.Node().Field("spec").Field("template").Field("spec"))
-		return spec.Containers().At("app").Image().Set(image)
+		spec.Containers().At("app").Image().Set(image)
 	})
 	/*tutor:end*/
 }
@@ -91,27 +114,22 @@ func WithAppImage(d *dieunstructured.Object, image string) (*dieunstructured.Obj
 // Canary returns a new widget beside a widget, named <name>-canary, with 1
 // replica, the widget's ports, and its app container running an image, or
 // nil when the widget's app runs the image already.
-func Canary(d *dieunstructured.Object, image string) (*dieunstructured.Object, error) {
+func Canary(d *dieunstructured.Object, image string) *dieunstructured.Object {
 	/*tutor:stub
-	// TODO(6): make a new widget, copy each port, and set the app's image,
+	// TODO(7): make a new widget, copy each port, and set the app's image,
 	// with your functions above.
-	return nil, nil
+	return nil
 	*/
 	if AppImage(d) == image {
-		return nil, nil
+		return nil
 	}
-	canary, err := Widget(d.GetNamespace(), d.GetName()+"-canary", 1)
-	if err != nil {
-		return nil, err
-	}
+	canary := Widget(d.GetNamespace(), d.GetName()+"-canary", 1)
 	ports := d.Node().Field("spec").Field("ports")
 	for i := range ports.Len() {
 		port := ports.Index(i)
 		name, _ := port.Field("name").Get().(string)
 		number, _ := port.Field("port").Get().(int64)
-		if canary, err = WithPort(canary, name, number); err != nil {
-			return nil, err
-		}
+		canary = WithPort(canary, name, number)
 	}
 	return WithAppImage(canary, image)
 	/*tutor:end*/

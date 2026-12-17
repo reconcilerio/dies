@@ -25,39 +25,28 @@ import (
 	"reconciler.io/dies/v2/die"
 )
 
-// Release returns a new Deployment with a name, a namespace and replicas.
-func Release(name, namespace string, replicas int32) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
-	// TODO(1): write all three, and return the first error of any of them.
-	return nil, nil
-	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Name().Set(name),
-			m.Metadata().Namespace().Set(namespace),
-			m.Spec().Replicas().Set(replicas),
-		)
-	})
-	/*tutor:end*/
-}
-
 // Load returns a die of a Deployment, or an error when the die can't hold
 // it.
 func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
 	/*tutor:stub
-	// TODO(2): feed the Deployment to a mutable copy of the blank.
+	// TODO(1): feed the Deployment to the blank in a DieStampE, and return
+	// its error.
 	return nil, nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		return m.DieFeed(deployment)
 	})
+	if err != nil {
+		return nil, err
+	}
+	return d, nil
 	/*tutor:end*/
 }
 
 // IsDieError reports whether an error is, or wraps, a die's error.
 func IsDieError(err error) bool {
 	/*tutor:stub
-	// TODO(3): use errors.As with a *die.Error.
+	// TODO(2): use errors.As with a *die.Error.
 	return false
 	*/
 	var de *die.Error
@@ -68,7 +57,7 @@ func IsDieError(err error) bool {
 // IsImmutable reports whether an error is from a write to an immutable die.
 func IsImmutable(err error) bool {
 	/*tutor:stub
-	// TODO(4): use errors.Is with die.ErrImmutable.
+	// TODO(3): use errors.Is with die.ErrImmutable.
 	return false
 	*/
 	return errors.Is(err, die.ErrImmutable)
@@ -79,7 +68,7 @@ func IsImmutable(err error) bool {
 // joined, an error of each it couldn't, naming it.
 func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.DeploymentDie, error) {
 	/*tutor:stub
-	// TODO(5): load each with your function above and set its namespace,
+	// TODO(4): load each with your function above and set its namespace,
 	// skipping those that fail, and join their errors, each wrapped with its
 	// name.
 	return nil, nil
@@ -88,16 +77,13 @@ func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.De
 	var errs []error
 	for _, deployment := range deployments {
 		d, err := Load(deployment)
-		if err == nil {
-			d, err = d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-				return m.Metadata().Namespace().Set(namespace)
-			})
-		}
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", deployment.Name, err))
 			continue
 		}
-		loaded = append(loaded, d)
+		loaded = append(loaded, d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			m.Metadata().Namespace().Set(namespace)
+		}))
 	}
 	return loaded, errors.Join(errs...)
 	/*tutor:end*/

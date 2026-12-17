@@ -19,7 +19,6 @@ package clients_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"reflect"
 	"testing"
 
@@ -76,8 +75,10 @@ func key() client.ObjectKey { return client.ObjectKey{Namespace: "default", Name
 // by the interface too.
 func TestClientReadsAnUnregisteredUnstructuredDie(t *testing.T) {
 	c := newClient(t, stored(t))
-	d := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieMutable()
-	if err := c.Get(context.Background(), key(), d); err != nil {
+	d, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStampE(func(d *dieunstructured.ObjectMut) error {
+		return c.Get(context.Background(), key(), d)
+	})
+	if err != nil {
 		t.Fatal(err)
 	}
 	if got := d.Node().Field("spec").Field("template").Field("spec").Field("containers").Item("name", "app").Field("image").Get(); got != "app:1" {
@@ -105,7 +106,7 @@ func TestClientTakesARegisteredUnstructuredDie(t *testing.T) {
 
 	// change it through a typed jig, and write it back with an exact patch
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(d)
-	dietesting.NoError(t, ps.Template().Spec().Containers().At("app").Image().Set("app:2"))
+	ps.Template().Spec().Containers().At("app").Image().Set("app:2")
 	patch, err := die.ReleaseMergePatch(d)
 	if err != nil {
 		t.Fatal(err)
@@ -128,16 +129,15 @@ func TestClientTakesARegisteredUnstructuredDie(t *testing.T) {
 	}
 
 	// update and create take it too
-	dietesting.NoError(t, got.Node().Field("metadata").Field("labels").Field("tier").Set("web"))
+	got.Node().Field("metadata").Field("labels").Field("tier").Set("web")
 	if err := c.Update(ctx, got); err != nil {
 		t.Fatal(err)
 	}
-	stamped, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) error {
+	stamped := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
 		d.SetNamespace("default")
 		d.SetName("api")
-		return d.Node().Field("spec").Field("replicas").Set(1)
+		d.Node().Field("spec").Field("replicas").Set(1)
 	})
-	dietesting.NoError(t, err)
 	created := stamped.DieMutable()
 	if err := c.Create(ctx, created); err != nil {
 		t.Fatal(err)
@@ -217,14 +217,11 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	dietesting.NoError(t, die.FeedUnstructured(web, stored(t)))
 	api := web.DeepCopy()
 	api.SetName("api")
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set("default"),
-			d.Metadata().Name().Set("web"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Namespace().Set("default")
+		d.Metadata().Name().Set("web")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	deploy := die.Tare(stamped).
 		DieMutable()
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).WithObjects(web, api, deploy).Build()
@@ -255,12 +252,14 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	}
 	// items are mutable dies, ready to change and write back
 	item := deployments.Items[0]
-	dietesting.NoError(t, item.Spec().Replicas().Set(3))
+	item.Spec().Replicas().Set(3)
 	if err := c.Update(ctx, item); err != nil {
 		t.Fatal(err)
 	}
-	reloaded := dieappsv1.DeploymentBlank.DieMutable()
-	if err := c.Get(ctx, key(), reloaded); err != nil {
+	reloaded, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+		return c.Get(ctx, key(), d)
+	})
+	if err != nil {
 		t.Fatal(err)
 	}
 	if got := reloaded.Spec().Replicas().Get(); got != 3 {

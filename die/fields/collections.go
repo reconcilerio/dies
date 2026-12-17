@@ -99,8 +99,8 @@ func (l *ListMapMut[C, CD, CDM, K]) write(rel base.Path, o core.Op, union bool) 
 }
 
 // Remove removes the element with key k.
-func (l *ListMapMut[C, CD, CDM, K]) Remove(k K) error {
-	return l.write(base.Path{l.step(k)}, core.OpClear, false)
+func (l *ListMapMut[C, CD, CDM, K]) Remove(k K) {
+	core.Check(l.write(base.Path{l.step(k)}, core.OpClear, false))
 }
 
 // Set sets the element with c's key to c: it is appended if the list
@@ -110,24 +110,22 @@ func (l *ListMapMut[C, CD, CDM, K]) Remove(k K) error {
 // element is a copy of c, so later changes to c aren't seen here.
 //
 //	d.Spec().Containers().Set(corev1.Container{Name: "app", Image: "app:2"})
-func (l *ListMapMut[C, CD, CDM, K]) Set(c C) error {
+func (l *ListMapMut[C, CD, CDM, K]) Set(c C) {
 	v := core.DeepCopy(reflect.ValueOf(&c).Elem())
-	if err := core.CheckKeys(v); err != nil {
-		return err
-	}
+	core.Check(core.CheckKeys(v))
 	// keyed as the list keys its elements, with its key fields' defaults
 	k := l.keyOf(core.WithKeyDefaults(v, l.keys).Interface().(C))
-	return core.ReplaceValueAt(l.h, l.at, base.Path{l.step(k)}, true, v)
+	core.Check(core.ReplaceValueAt(l.h, l.at, base.Path{l.step(k)}, true, v))
 }
 
 // Clear removes the list: null in patches.
-func (l *ListMapMut[C, CD, CDM, K]) Clear() error {
-	return l.write(nil, core.OpClear, false)
+func (l *ListMapMut[C, CD, CDM, K]) Clear() {
+	core.Check(l.write(nil, core.OpClear, false))
 }
 
 // Empty sets the list to present and empty: [] in patches.
-func (l *ListMapMut[C, CD, CDM, K]) Empty() error {
-	return l.write(nil, core.OpEmpty, true)
+func (l *ListMapMut[C, CD, CDM, K]) Empty() {
+	core.Check(l.write(nil, core.OpEmpty, true))
 }
 
 // Replace replaces the list with a copy of src's, of a die or handle of any
@@ -137,8 +135,8 @@ func (l *ListMapMut[C, CD, CDM, K]) Empty() error {
 // field. The list is a copy, so later writes to src aren't seen here.
 //
 //	current.Status().Conditions().Replace(desired.Status().Conditions())
-func (l *ListMapMut[C, CD, CDM, K]) Replace(src base.LocatedAs[[]C]) error {
-	return core.ReplaceAt(l.h, l.at, nil, src)
+func (l *ListMapMut[C, CD, CDM, K]) Replace(src base.LocatedAs[[]C]) {
+	core.Check(core.ReplaceAt(l.h, l.at, nil, src))
 }
 
 // Len returns the number of elements.
@@ -197,48 +195,44 @@ func (l *ListMap[C, CD, K]) All() iter.Seq2[K, CD] {
 //
 // The list of an immutable die is observed within a stamp of its root, as
 // a die within one is.
-func (l *ListMapMut[C, CD, CDM, K]) DieObserveEach(fn func(e CDM, c base.Change[CD]) error) error {
+func (l *ListMapMut[C, CD, CDM, K]) DieObserveEach(fn func(e CDM, c base.Change[CD])) {
 	proto := *l
 	on := func(h *core.Holder, at core.Path) *ListMapMut[C, CD, CDM, K] {
 		list := proto
 		list.h, list.at = h, at
 		return &list
 	}
-	return l.h.Observe(&core.Observer{
+	core.Check(l.h.Observe(&core.Observer{
 		At:     l.at,
 		Target: l.at,
 		Read:   func(h *core.Holder, at core.Path) (reflect.Value, error) { return h.ValueAt(at) },
 		Fn: func(h *core.Holder, at core.Path, d core.Delta) error {
 			was, now := on(d.Was, at).DieReadOnly(), on(d.Now, at).DieReadOnly()
-			return on(h, at).each(d, func(k K, e CDM) error {
-				return fn(e, base.Change[CD]{Before: was.At(k), After: now.At(k)})
+			on(h, at).each(d, func(k K, e CDM) {
+				fn(e, base.Change[CD]{Before: was.At(k), After: now.At(k)})
 			})
+			return nil
 		},
-	})
+	}))
 }
 
 // each calls fn for each element that differs between a change's values of
 // the list.
-func (l *ListMap[C, CD, K]) each(d core.Delta, fn func(k K, e CD) error) error {
+func (l *ListMap[C, CD, K]) each(d core.Delta, fn func(k K, e CD)) {
 	was, wasOrder := l.byKey(d.Before)
 	now, order := l.byKey(d.After)
 	for _, k := range order {
 		if b, had := was[any(k)]; had && reflect.DeepEqual(now[any(k)], b) {
 			continue
 		}
-		if err := fn(k, l.At(k)); err != nil {
-			return err
-		}
+		fn(k, l.At(k))
 	}
 	for _, k := range wasOrder {
 		if _, has := now[any(k)]; has {
 			continue
 		}
-		if err := fn(k, l.At(k)); err != nil {
-			return err
-		}
+		fn(k, l.At(k))
 	}
-	return nil
 }
 
 // byKey returns a value of the list's elements by key, with the keys in list
@@ -345,23 +339,23 @@ func (m *MapMut[K, V]) write(rel base.Path, o core.Op, v reflect.Value, union bo
 }
 
 // Set sets the value for key k.
-func (m *MapMut[K, V]) Set(k K, v V) error {
-	return m.write(base.Path{core.MapKeyStep(string(k))}, core.OpSet, core.DeepCopy(reflect.ValueOf(&v).Elem()), true)
+func (m *MapMut[K, V]) Set(k K, v V) {
+	core.Check(m.write(base.Path{core.MapKeyStep(string(k))}, core.OpSet, core.DeepCopy(reflect.ValueOf(&v).Elem()), true))
 }
 
 // Remove removes key k.
-func (m *MapMut[K, V]) Remove(k K) error {
-	return m.write(base.Path{core.MapKeyStep(string(k))}, core.OpClear, reflect.Value{}, false)
+func (m *MapMut[K, V]) Remove(k K) {
+	core.Check(m.write(base.Path{core.MapKeyStep(string(k))}, core.OpClear, reflect.Value{}, false))
 }
 
 // Clear removes the map: null in patches.
-func (m *MapMut[K, V]) Clear() error {
-	return m.write(nil, core.OpClear, reflect.Value{}, false)
+func (m *MapMut[K, V]) Clear() {
+	core.Check(m.write(nil, core.OpClear, reflect.Value{}, false))
 }
 
 // Empty sets the map to present and empty: {} in patches.
-func (m *MapMut[K, V]) Empty() error {
-	return m.write(nil, core.OpEmpty, reflect.Value{}, true)
+func (m *MapMut[K, V]) Empty() {
+	core.Check(m.write(nil, core.OpEmpty, reflect.Value{}, true))
 }
 
 // Replace replaces the map with a copy of src's, of a die or handle of any
@@ -371,8 +365,8 @@ func (m *MapMut[K, V]) Empty() error {
 // later writes to src aren't seen here.
 //
 //	current.Metadata().Labels().Replace(desired.Metadata().Labels())
-func (m *MapMut[K, V]) Replace(src base.LocatedAs[map[K]V]) error {
-	return core.ReplaceAt(m.h, m.at, nil, src)
+func (m *MapMut[K, V]) Replace(src base.LocatedAs[map[K]V]) {
+	core.Check(core.ReplaceAt(m.h, m.at, nil, src))
 }
 
 // Len returns the number of entries.

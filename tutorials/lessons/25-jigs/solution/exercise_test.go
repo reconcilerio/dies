@@ -21,7 +21,6 @@ limitations under the License.
 package workloads_test
 
 import (
-	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -40,26 +39,16 @@ import (
 
 func TestJigs(t *testing.T) {
 	deployment := func(t *testing.T) *dieappsv1.DeploymentDie {
-		stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-			return errors.Join(
-				m.Metadata().Name().Set("web"),
-				m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-			)
+		return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			m.Metadata().Name().Set("web")
+			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 		})
-		dietesting.NoError(t, err)
-		return stamped
-
 	}
 	cronJob := func(t *testing.T) *diebatchv1.CronJobDie {
-		stamped2, err := diebatchv1.CronJobBlank.DieStamp(func(m *diebatchv1.CronJobDieMut) error {
-			return errors.Join(
-				m.Metadata().Name().Set("nightly"),
-				m.Spec().JobTemplate().Spec().Template().Spec().Containers().At("backup").Image().Set("backup:1"),
-			)
+		return diebatchv1.CronJobBlank.DieStamp(func(m *diebatchv1.CronJobDieMut) {
+			m.Metadata().Name().Set("nightly")
+			m.Spec().JobTemplate().Spec().Template().Spec().Containers().At("backup").Image().Set("backup:1")
 		})
-		dietesting.NoError(t, err)
-		return stamped2
-
 	}
 
 	t.Run("task 1: a jig of a Deployment", func(t *testing.T) {
@@ -83,16 +72,11 @@ func TestJigs(t *testing.T) {
 
 	t.Run("task 3: code of the jig's type", func(t *testing.T) {
 		m := workload.WorkloadBlank.DieMutable()
-		err := check.Do(t, func() error { return workloads.InjectSidecar(m) })
-		check.NoError(t, "InjectSidecar should succeed.", err)
+		check.Run(t, func() { workloads.InjectSidecar(m) })
 		check.Todo(t, 3, m.Template().Spec().Containers().Has("sidecar"))
 		check.Equal(t, "The sidecar should run proxy:1.", m.Template().Spec().Containers().At("sidecar").Image().Get(), "proxy:1")
 		check.Equal(t, "The pods should be annotated as injected.",
 			m.Template().Metadata().Annotations().At("sidecar.example.dev/injected"), "true")
-
-		err = check.Do(t, func() error { return workloads.InjectSidecar(check.FailingMut(t, workload.WorkloadBlank.DieMutable())) })
-		check.Propagated(t, "When its writes fail, InjectSidecar should return the error.", err,
-			"return errors.Join of both writes' errors.")
 	})
 
 	t.Run("task 4: writing through a jig", func(t *testing.T) {
@@ -119,12 +103,6 @@ func TestJigs(t *testing.T) {
 		check.NoError(t, "Inject of a ConfigMap should succeed.", err)
 		check.Equal(t, "Inject of a ConfigMap, which the jig doesn't hold, should report it didn't inject it.", ok, false,
 			"HoldMut's second result reports whether the jig holds the die's kind.")
-
-		_, err = check.Call2(t, func() (bool, error) {
-			return workloads.Inject(check.FailingMut(t, die.Tare(deployment(t)).DieMutable()))
-		})
-		check.Propagated(t, "When injecting fails, Inject should return the error.", err,
-			"return the error InjectSidecar returns, of the workload HoldMut holds.")
 	})
 
 	t.Run("task 5: kinds the jig doesn't know", func(t *testing.T) {
@@ -144,11 +122,9 @@ func TestJigs(t *testing.T) {
 
 	t.Run("task 6: injecting a namespace", func(t *testing.T) {
 		web := die.Tare(deployment(t)).DieMutable()
-		stamped3, err := cronJob(t).DieStamp(func(m *diebatchv1.CronJobDieMut) error {
-			return m.Spec().JobTemplate().Spec().Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")
-		})
-		dietesting.NoError(t, err)
-		nightly := die.Tare(stamped3).DieMutable()
+		nightly := die.Tare(cronJob(t).DieStamp(func(m *diebatchv1.CronJobDieMut) {
+			m.Spec().JobTemplate().Spec().Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")
+		})).DieMutable()
 		widget := dieunstructured.BlankFor("example.dev/v1", "Widget").DieMutable()
 		dietesting.NoError(t, die.FeedJSON(widget, []byte(`{
 			"apiVersion": "example.dev/v1", "kind": "Widget", "metadata": {"name": "gadget"},
@@ -167,10 +143,5 @@ func TestJigs(t *testing.T) {
 			"InjectSidecar, of task 3, injects the workload HoldMut returns, and its writes go to the die it holds.")
 		check.Equal(t, "nightly, injected already, should be left as it is.", die.Intent(nightly), "",
 			"read the annotation through the workload, w.Template().Metadata().Annotations(), before injecting.")
-
-		failing := check.FailingMut(t, die.Tare(deployment(t)).DieMutable())
-		_, err = check.Call2(t, func() ([]string, error) { return workloads.InjectAll([]die.MutableDie{failing}) })
-		check.Propagated(t, "When injecting a die fails, InjectAll should return the error.", err,
-			"return the error InjectSidecar returns, before going on.")
 	})
 }

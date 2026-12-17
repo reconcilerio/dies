@@ -18,7 +18,6 @@ package base_test
 
 import (
 	"encoding/json"
-	"errors"
 	"testing"
 
 	upstreamappsv1 "k8s.io/api/apps/v1"
@@ -33,15 +32,12 @@ import (
 // A value set whole has the presence a Go value can have: nil and omitempty
 // zero fields are absent, never null.
 func TestCodecSetWhole(t *testing.T) {
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set("web"),
-			d.Spec().Template().DieFeed(&upstreamcorev1.PodTemplateSpec{
-				Spec: upstreamcorev1.PodSpec{ServiceAccountName: "sa"},
-			}),
-		)
+	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Name().Set("web")
+		dietesting.NoError(t, d.Spec().Template().DieFeed(&upstreamcorev1.PodTemplateSpec{
+			Spec: upstreamcorev1.PodSpec{ServiceAccountName: "sa"},
+		}))
 	})
-	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
 		"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"},
@@ -72,7 +68,7 @@ func TestCodecUnknownFields(t *testing.T) {
 	}`), d); err != nil {
 		t.Fatal(err)
 	}
-	dietesting.NoError(t, d.Spec().Replicas().Set(2))
+	d.Spec().Replicas().Set(2)
 	// only what was on the wire or written since, unknown fields included, and
 	// none of the nulls and empty objects the Go types would add
 	got, err := json.Marshal(d)
@@ -95,8 +91,8 @@ func decoded(t *testing.T, data string) *dieappsv1.DeploymentDieMut {
 // Presence follows writes and survives a tare.
 func TestCodecPresenceThroughWrites(t *testing.T) {
 	d := decoded(t, `{"spec": {"paused": false, "minReadySeconds": 0}}`)
-	dietesting.NoError(t, d.Spec().Paused().Clear())
-	dietesting.NoError(t, d.Spec().RevisionHistoryLimit().Set(0))
+	d.Spec().Paused().Clear()
+	d.Spec().RevisionHistoryLimit().Set(0)
 	if d.Spec().Paused().Has() || !d.Spec().RevisionHistoryLimit().Has() {
 		t.Errorf("paused %v, revisionHistoryLimit %v", d.Spec().Paused().Has(), d.Spec().RevisionHistoryLimit().Has())
 	}
@@ -111,8 +107,7 @@ func TestCodecPresenceThroughWrites(t *testing.T) {
 	assertJSON(t, got, err, `{"spec": {"minReadySeconds": 0, "revisionHistoryLimit": 0}}`)
 
 	// a value fed from Go has the presence the Go rule gives it
-	fed, err := dieappsv1.DeploymentBlank.DieStamp(func(f *dieappsv1.DeploymentDieMut) error { return f.DieFeed(d.DieRelease()) })
-	dietesting.NoError(t, err)
+	fed := dieappsv1.DeploymentBlank.DieStamp(func(f *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, f.DieFeed(d.DieRelease())) })
 	if fed.Spec().MinReadySeconds().Has() || !fed.Spec().RevisionHistoryLimit().Has() {
 		t.Errorf("fed: minReadySeconds %v, revisionHistoryLimit %v", fed.Spec().MinReadySeconds().Has(), fed.Spec().RevisionHistoryLimit().Has())
 	}
@@ -125,7 +120,7 @@ func TestCodecUnknownFieldsInLists(t *testing.T) {
 		"containers": [{"name": "app", "ports": [{"containerPort": 80, "futurePort": 1}]}],
 		"tolerations": [{"key": "a", "futureToleration": 2}]
 	}}}}`)
-	dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http"))
+	d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80}).Name().Set("http")
 	got, err := json.Marshal(d)
 	assertJSON(t, got, err, `{"spec": {"template": {"spec": {
 		"containers": [{"name": "app", "ports": [{"containerPort": 80, "name": "http", "futurePort": 1}]}],

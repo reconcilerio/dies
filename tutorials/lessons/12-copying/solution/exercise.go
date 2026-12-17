@@ -17,8 +17,6 @@ limitations under the License.
 package copying
 
 import (
-	"errors"
-
 	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
@@ -26,26 +24,26 @@ import (
 
 // SyncLabels returns a copy of the current Deployment with the desired one's
 // labels, changing only the labels that differ.
-func SyncLabels(current, desired *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func SyncLabels(current, desired *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(1): replace the current labels with the desired ones.
-	return nil, nil
+	return nil
 	*/
-	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Metadata().Labels().Replace(desired.Metadata().Labels())
+	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Labels().Replace(desired.Metadata().Labels())
 	})
 	/*tutor:end*/
 }
 
 // SyncSpec returns a copy of the current Deployment with the desired one's
 // spec.
-func SyncSpec(current, desired *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func SyncSpec(current, desired *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(2): replace the current spec with the desired one.
-	return nil, nil
+	return nil
 	*/
-	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return die.Replace(m.Spec(), desired.Spec())
+	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		die.Replace(m.Spec(), desired.Spec())
 	})
 	/*tutor:end*/
 }
@@ -57,30 +55,24 @@ func Reconcile(current, desired *dieappsv1.DeploymentDie) ([]byte, error) {
 	// TODO(3): replace both, and release a merge patch.
 	return nil, nil
 	*/
-	update, err := current.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Labels().Replace(desired.Metadata().Labels()),
-			die.Replace(m.Spec(), desired.Spec()),
-		)
+	update := current.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Labels().Replace(desired.Metadata().Labels())
+		die.Replace(m.Spec(), desired.Spec())
 	})
-	if err != nil {
-		return nil, err
-	}
 	return die.ReleaseMergePatch(update)
 	/*tutor:end*/
 }
 
 // WithFinalizer returns a copy of a Deployment with a finalizer, using Go
 // code written for an *appsv1.Deployment.
-func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) (*dieappsv1.DeploymentDie, error) {
+func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(4): stamp the Go value, adding the finalizer with AddFinalizer.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return die.StampValue(m, func(d *appsv1.Deployment) error {
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		die.StampValue(m, func(d *appsv1.Deployment) {
 			AddFinalizer(d, finalizer)
-			return nil
 		})
 	})
 	/*tutor:end*/
@@ -95,16 +87,7 @@ func Update(current, desired *dieappsv1.DeploymentDie, finalizer string) ([]byte
 	// functions above, and release a merge patch, unless it's {}.
 	return nil, nil
 	*/
-	update, err := SyncLabels(current, desired)
-	if err == nil {
-		update, err = SyncSpec(update, desired)
-	}
-	if err == nil {
-		update, err = WithFinalizer(update, finalizer)
-	}
-	if err != nil {
-		return nil, err
-	}
+	update := WithFinalizer(SyncSpec(SyncLabels(current, desired), desired), finalizer)
 	patch, err := die.ReleaseMergePatch(update)
 	if err != nil || string(patch) == "{}" {
 		return nil, err

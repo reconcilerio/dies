@@ -17,21 +17,19 @@ limitations under the License.
 package nesting
 
 import (
-	"errors"
-
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 )
 
 // WithServiceAccount returns a copy of a Deployment whose pods run as a
 // service account.
-func WithServiceAccount(d *dieappsv1.DeploymentDie, name string) (*dieappsv1.DeploymentDie, error) {
+func WithServiceAccount(d *dieappsv1.DeploymentDie, name string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(1): set .spec.template.spec.serviceAccountName.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Spec().Template().Spec().ServiceAccountName().Set(name)
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Template().Spec().ServiceAccountName().Set(name)
 	})
 	/*tutor:end*/
 }
@@ -48,44 +46,40 @@ func Owner(spec *diecorev1.PodSpecDie) *dieappsv1.DeploymentDie {
 }
 
 // Harden sets a Deployment's pods to run as a user who isn't root.
-func Harden(m *dieappsv1.DeploymentDieMut, user int64) error {
+func Harden(m *dieappsv1.DeploymentDieMut, user int64) {
 	/*tutor:stub
 	// TODO(3): stamp the pod's security context, setting runAsNonRoot to true
 	// and runAsUser to user.
-	return nil
 	*/
-	_, err := m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) error {
-		return errors.Join(
-			sc.RunAsNonRoot().Set(true),
-			sc.RunAsUser().Set(user),
-		)
+	m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) {
+		sc.RunAsNonRoot().Set(true)
+		sc.RunAsUser().Set(user)
 	})
-	return err
 	/*tutor:end*/
 }
 
 // PodSpecOf returns a copy of a Deployment's pod spec, as a die of its own,
 // with its service account set.
-func PodSpecOf(d *dieappsv1.DeploymentDie, serviceAccount string) (*diecorev1.PodSpecDie, error) {
+func PodSpecOf(d *dieappsv1.DeploymentDie, serviceAccount string) *diecorev1.PodSpecDie {
 	/*tutor:stub
 	// TODO(4): stamp the Deployment's pod spec, setting serviceAccountName.
-	return nil, nil
+	return nil
 	*/
-	return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) error {
-		return m.ServiceAccountName().Set(serviceAccount)
+	return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) {
+		m.ServiceAccountName().Set(serviceAccount)
 	})
 	/*tutor:end*/
 }
 
 // HTTPProbe returns a copy of a probe that checks an HTTP path, whatever it
 // checked before.
-func HTTPProbe(p *diecorev1.ProbeDie, path string) (*diecorev1.ProbeDie, error) {
+func HTTPProbe(p *diecorev1.ProbeDie, path string) *diecorev1.ProbeDie {
 	/*tutor:stub
 	// TODO(5): set the path of the probe's httpGet.
-	return nil, nil
+	return nil
 	*/
-	return p.DieStamp(func(m *diecorev1.ProbeDieMut) error {
-		return m.HTTPGet().Path().Set(path)
+	return p.DieStamp(func(m *diecorev1.ProbeDieMut) {
+		m.HTTPGet().Path().Set(path)
 	})
 	/*tutor:end*/
 }
@@ -93,22 +87,16 @@ func HTTPProbe(p *diecorev1.ProbeDie, path string) (*diecorev1.ProbeDie, error) 
 // Secure returns a copy of a Deployment whose pods run as a service account,
 // as a user who isn't root, and whose app container's liveness probe checks
 // /healthz over HTTP.
-func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) (*dieappsv1.DeploymentDie, error) {
+func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(6): set the service account, then, in a stamp of what that
 	// returns, harden the pods and set the app container's liveness probe,
 	// with your functions above.
-	return nil, nil
+	return nil
 	*/
-	d, err := WithServiceAccount(d, serviceAccount)
-	if err != nil {
-		return nil, err
-	}
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			Harden(m, user),
-			m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz"),
-		)
+	return WithServiceAccount(d, serviceAccount).DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		Harden(m, user)
+		m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz")
 	})
 	/*tutor:end*/
 }

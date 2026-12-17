@@ -22,38 +22,38 @@ import (
 )
 
 // Paused returns a copy of a Deployment that's paused.
-func Paused(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func Paused(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(1): set .spec.paused to true.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Spec().Paused().Set(true)
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Paused().Set(true)
 	})
 	/*tutor:end*/
 }
 
 // ScaledToZero returns a copy of a Deployment scaled to no replicas at all.
-func ScaledToZero(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func ScaledToZero(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(2): set the replicas to 0, so that they're present, and 0.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Spec().Replicas().Set(0)
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Replicas().Set(0)
 	})
 	/*tutor:end*/
 }
 
 // DefaultReplicas returns a copy of a Deployment without replicas, so that
 // the server sets its default.
-func DefaultReplicas(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func DefaultReplicas(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(3): remove the replicas.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Spec().Replicas().Clear()
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Replicas().Clear()
 	})
 	/*tutor:end*/
 }
@@ -85,21 +85,13 @@ func HasPodSecurityContext(d *dieappsv1.DeploymentDie) bool {
 // Suspend returns a copy of a Deployment that's suspended, paused and scaled
 // to 0, and the replicas it ran before: the server's default, 1, when they
 // weren't set.
-func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32, error) {
+func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32) {
 	/*tutor:stub
 	// TODO(6): read the replicas it ran, then pause it and scale it to 0,
 	// with your functions above.
-	return nil, 0, nil
+	return nil, 0
 	*/
 	ran := ReplicasOr(d, 1)
-	paused, err := Paused(d)
-	if err != nil {
-		return nil, 0, err
-	}
-	suspended, err := ScaledToZero(paused)
-	if err != nil {
-		return nil, 0, err
-	}
-	return suspended, ran, nil
+	return ScaledToZero(Paused(d)), ran
 	/*tutor:end*/
 }

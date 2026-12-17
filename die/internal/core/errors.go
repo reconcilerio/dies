@@ -21,10 +21,10 @@ import (
 	"fmt"
 )
 
-// Error is a die's error. Writes return one, for content a die can't hold, as
-// do functions that encode, or take an expression or content from elsewhere;
-// their Must forms panic with it. A mistake in the code, such as a write the
-// types don't allow, panics with one.
+// Error is a die's error. Functions that take content from elsewhere return
+// one, for content a die can't hold, as do functions that encode, or take an
+// expression; their Must forms panic with it. A mistake in the code, such as
+// a write the die can't hold, panics with one.
 type Error struct {
 	err error
 }

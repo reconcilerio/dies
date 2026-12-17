@@ -58,4 +58,4 @@ A container's ports are a list map too, keyed by a `diecorev1.ContainerPortKey`,
 
 ## Task 7
 
-A map's order is random, so range over its keys sorted: `for _, name := range slices.Sorted(maps.Keys(release)) { d, err = WithImage(d, name, release[name]) … }`. Import `maps` and `slices`.
+A map's order is random, so range over its keys sorted: `for _, name := range slices.Sorted(maps.Keys(release)) { d = WithImage(d, name, release[name]) }`. Import `maps` and `slices`.

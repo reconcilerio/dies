@@ -28,10 +28,10 @@ const Manager = "tutorial"
 
 // Desired returns the Deployment a controller wants: built from a blank,
 // with only what it cares about.
-func Desired(namespace, name, image string) (*dieappsv1.DeploymentDie, error) {
+func Desired(namespace, name, image string) *dieappsv1.DeploymentDie {
 	// TODO(1): stamp the blank: its namespace and name, a selector and pod
 	// labels of app: name, and an app container running the image.
-	return nil, nil
+	return nil
 }
 
 // Apply applies a Deployment as Manager, and returns it as the server has

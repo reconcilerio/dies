@@ -27,10 +27,8 @@ A map with string keys, such as an object's labels, is a `die.Map`, and a mutabl
 | `Len()`, `All()`, `Get()`           | `Empty()`: a map with no entries  |
 
 ```go
-err := errors.Join(
-	m.Metadata().Labels().Set("tier", "web"),
-	m.Metadata().Annotations().Remove("deprecated"),
-)
+m.Metadata().Labels().Set("tier", "web")
+m.Metadata().Annotations().Remove("deprecated")
 ```
 
 Writes go entry by entry, so setting one label leaves the others as they are, and a patch from it (lesson 11) sends only that label. `Get()` returns a copy of the whole map, as a Go `map[string]string`.

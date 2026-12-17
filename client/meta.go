@@ -37,8 +37,8 @@ import (
 // A die's server-side apply of its finalizers adds and removes them too, as
 // each field manager owns those it applies:
 //
-//	d, err := blank.DieStamp(func(m *XDieMut) error {
-//		return m.Metadata().Finalizers().Add("example.dev/cleanup")
+//	d := blank.DieStamp(func(m *XDieMut) {
+//		m.Metadata().Finalizers().AppendValue("example.dev/cleanup")
 //	})
 //	ac := die.MustReleaseApplyConfiguration(d)
 
@@ -162,7 +162,7 @@ func (e *AlreadyOwnedError) Error() string {
 // client never changes what it's given: an immutable die's copy is
 // immutable too. A die may set it directly, as of its intent:
 //
-//	d, err = d.DieStamp(func(m *XDieMut) error { return m.Metadata().OwnerReferences().Set(ref) })
+//	d = d.DieStamp(func(m *XDieMut) { m.Metadata().OwnerReferences().Set(ref) })
 func WithOwnerReference[O Object](obj O, ref metav1.OwnerReference) O {
 	set := func(o metav1.Object) {
 		refs := slices.Clone(o.GetOwnerReferences())

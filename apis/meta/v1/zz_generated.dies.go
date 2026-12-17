@@ -981,43 +981,31 @@ func (d *ConditionDieMut) IsUnknown() bool {
 }
 
 // MarkTrue is [ConditionDieMut.MarkTrue] on a copy of the die, shared by +die:shared.
-func (d *ConditionDie) MarkTrue(reason string, messageFormat string, messageA ...any) (*ConditionDie, error) {
-	var r1 error
-	out, err := d.DieStamp(func(m *ConditionDieMut) error {
-		_, r1 = m.MarkTrue(reason, messageFormat, messageA...)
-		return r1
+func (d *ConditionDie) MarkTrue(reason string, messageFormat string, messageA ...any) *ConditionDie {
+	return d.DieStamp(func(m *ConditionDieMut) {
+		m.MarkTrue(reason, messageFormat, messageA...)
 	})
-	return out, err
 }
 
 // MarkFalse is [ConditionDieMut.MarkFalse] on a copy of the die, shared by +die:shared.
-func (d *ConditionDie) MarkFalse(reason string, messageFormat string, messageA ...any) (*ConditionDie, error) {
-	var r1 error
-	out, err := d.DieStamp(func(m *ConditionDieMut) error {
-		_, r1 = m.MarkFalse(reason, messageFormat, messageA...)
-		return r1
+func (d *ConditionDie) MarkFalse(reason string, messageFormat string, messageA ...any) *ConditionDie {
+	return d.DieStamp(func(m *ConditionDieMut) {
+		m.MarkFalse(reason, messageFormat, messageA...)
 	})
-	return out, err
 }
 
 // MarkUnknown is [ConditionDieMut.MarkUnknown] on a copy of the die, shared by +die:shared.
-func (d *ConditionDie) MarkUnknown(reason string, messageFormat string, messageA ...any) (*ConditionDie, error) {
-	var r1 error
-	out, err := d.DieStamp(func(m *ConditionDieMut) error {
-		_, r1 = m.MarkUnknown(reason, messageFormat, messageA...)
-		return r1
+func (d *ConditionDie) MarkUnknown(reason string, messageFormat string, messageA ...any) *ConditionDie {
+	return d.DieStamp(func(m *ConditionDieMut) {
+		m.MarkUnknown(reason, messageFormat, messageA...)
 	})
-	return out, err
 }
 
 // mark is [ConditionDieMut.mark] on a copy of the die, shared by +die:shared.
-func (d *ConditionDie) mark(status ConditionStatus, reason string, messageFormat string, messageA ...any) (*ConditionDie, error) {
-	var r1 error
-	out, err := d.DieStamp(func(m *ConditionDieMut) error {
-		_, r1 = m.mark(status, reason, messageFormat, messageA...)
-		return r1
+func (d *ConditionDie) mark(status ConditionStatus, reason string, messageFormat string, messageA ...any) *ConditionDie {
+	return d.DieStamp(func(m *ConditionDieMut) {
+		m.mark(status, reason, messageFormat, messageA...)
 	})
-	return out, err
 }
 
 // +kubebuilder:object:generate=false

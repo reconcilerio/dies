@@ -44,7 +44,7 @@ func Tare[D Die](d D) D { return base.Tare(d) }
 
 // Clear records that a mutable die's value is absent: null in patches, or a
 // removed element. On a root it resets to the zero value.
-func Clear(m MutableDie) error { return base.Clear(m) }
+func Clear(m MutableDie) { base.Clear(m) }
 
 // Rebase replaces a mutable root die's value with a copy of what r points
 // to, keeping its intent: see [base.Rebase].
@@ -62,6 +62,6 @@ func Rebase[P any](m interface {
 func Replace[P any](m interface {
 	MutableDie
 	DieValue(P)
-}, src base.LocatedAsPtr[P]) error {
-	return base.Replace(m, src)
+}, src base.LocatedAsPtr[P]) {
+	base.Replace(m, src)
 }

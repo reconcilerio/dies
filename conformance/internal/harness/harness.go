@@ -20,7 +20,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -41,7 +40,6 @@ import (
 	"reconciler.io/dies/examples/sprocket"
 	widgetv1 "reconciler.io/dies/examples/widget/v1"
 	"reconciler.io/dies/v2/die/schemes"
-	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
@@ -83,13 +81,10 @@ func Namespace(t testing.TB, c client.Client) string {
 		name = name[:63-len(suffix)]
 	}
 	name = strings.TrimRight(name, "-") + suffix
-	stamped, err := diecorev1.NamespaceBlank.DieStamp(func(d *diecorev1.NamespaceDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set(name),
-			d.Metadata().Labels().Set(Label, "true"),
-		)
+	stamped := diecorev1.NamespaceBlank.DieStamp(func(d *diecorev1.NamespaceDieMut) {
+		d.Metadata().Name().Set(name)
+		d.Metadata().Labels().Set(Label, "true")
 	})
-	dietesting.NoError(t, err)
 	ns := stamped.DieMutable()
 	ctx := context.Background()
 	if err := c.Create(ctx, ns); err != nil {

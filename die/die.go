@@ -138,9 +138,10 @@ type Map[K ~string, V any] = fields.Map[K, V]
 // MapMut is the collection for a map field of a mutable die.
 type MapMut[K ~string, V any] = fields.MapMut[K, V]
 
-// Error is a die's error. Writes return one, for content a die can't hold, as
-// do functions that encode or take content from elsewhere, whose Must forms
-// panic with it instead. A mistake in the code panics with one.
+// Error is a die's error. Functions that take content from elsewhere return
+// one, for content a die can't hold, as do functions that encode, whose Must
+// forms panic with it instead. A mistake in the code, such as a write the
+// die can't hold, panics with one.
 type Error = base.Error
 
 var (

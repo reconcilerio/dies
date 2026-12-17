@@ -46,28 +46,18 @@ var configMapKind = diecorev1.SchemeGroupVersion.WithKind("ConfigMap")
 
 func clock(t metav1.Time) func() metav1.Time { return func() metav1.Time { return t } }
 
-func gizmo(t *testing.T, fns ...func(m *gizmov2.GizmoDieMut) error) *gizmov2.GizmoDie {
-	stamped, err := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) error {
-		if err := errors.Join(
-			m.Metadata().Namespace().Set(key.Namespace),
-			m.Metadata().Name().Set(key.Name),
-			m.Metadata().UID().Set(types.UID("gizmo-uid")),
-			m.Metadata().Generation().Set(3),
-			m.Spec().Diameter().Set(12),
-			m.Spec().Tags().SetValue("shiny", "round"),
-		); err != nil {
-			return err
-		}
+func gizmo(t *testing.T, fns ...func(m *gizmov2.GizmoDieMut)) *gizmov2.GizmoDie {
+	return gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
+		m.Metadata().Namespace().Set(key.Namespace)
+		m.Metadata().Name().Set(key.Name)
+		m.Metadata().UID().Set(types.UID("gizmo-uid"))
+		m.Metadata().Generation().Set(3)
+		m.Spec().Diameter().Set(12)
+		m.Spec().Tags().SetValue("shiny", "round")
 		for _, fn := range fns {
-			if err := fn(m); err != nil {
-				return err
-			}
+			fn(m)
 		}
-		return nil
 	})
-	dietesting.NoError(t, err)
-	return stamped
-
 }
 
 func TestCapstone(t *testing.T) {
@@ -103,27 +93,21 @@ func TestCapstone(t *testing.T) {
 		g := gizmo(t)
 		c := fake.New(schemes.Default(), fake.WithObjects(g))
 		// another manager has the diameter already
-		other, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-			return errors.Join(
-				m.Metadata().Namespace().Set(key.Namespace),
-				m.Metadata().Name().Set(key.Name),
-				m.Data().Set("diameter", "1"),
-			)
+		other := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+			m.Metadata().Namespace().Set(key.Namespace)
+			m.Metadata().Name().Set(key.Name)
+			m.Data().Set("diameter", "1")
 		})
-		dietesting.NoError(t, err)
 		ac, err := die.ReleaseApplyConfiguration(other)
 		dietesting.NoError(t, err)
 		_, err = configMaps(c).Apply(ctx, ac, client.FieldOwner("someone-else"))
 		dietesting.NoError(t, err)
 
-		desired, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-			return errors.Join(
-				m.Metadata().Namespace().Set(key.Namespace),
-				m.Metadata().Name().Set(key.Name),
-				m.Data().Set("diameter", "12"),
-			)
+		desired := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+			m.Metadata().Namespace().Set(key.Namespace)
+			m.Metadata().Name().Set(key.Name)
+			m.Data().Set("diameter", "12")
 		})
-		dietesting.NoError(t, err)
 		cm, err := check.Call2(t, func() (*diecorev1.ConfigMapDie, error) { return capstone.Apply(ctx, c, desired) })
 		check.Todo(t, 2, cm != nil || err != nil)
 		if !check.NoError(t, "Apply should succeed, though another manager has the diameter.", err,
@@ -148,11 +132,8 @@ func TestCapstone(t *testing.T) {
 	})
 
 	t.Run("task 3: the status", func(t *testing.T) {
-		got, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) { return capstone.Status(gizmo(t), nil, clock(earlier)) })
-		check.Todo(t, 3, err != nil || got != nil && got.Status().Conditions().Has("Ready"))
-		if !check.NoError(t, "Status should succeed.", err) {
-			return
-		}
+		got := check.Call(t, func() *gizmov2.GizmoDie { return capstone.Status(gizmo(t), nil, clock(earlier)) })
+		check.Todo(t, 3, got != nil && got.Status().Conditions().Has("Ready"))
 		check.Equal(t, "Its observedGeneration should be the gizmo's generation.", got.Status().ObservedGeneration().Get(), int64(3),
 			"m.Metadata().Generation().Get() is the generation the status reports.")
 		ready := got.Status().Conditions().At("Ready")
@@ -161,34 +142,22 @@ func TestCapstone(t *testing.T) {
 		check.True(t, "A new condition's lastTransitionTime should be now.", ready.LastTransitionTime().Get().Time.Equal(earlier.Time),
 			"observe each condition with m.Status().Conditions().DieObserveEach, before writing them, as in lesson 24.")
 
-		failed, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) {
+		failed := check.Call(t, func() *gizmov2.GizmoDie {
 			return capstone.Status(got, errors.New("the oven is cold"), clock(later))
 		})
-		if !check.NoError(t, "Status of an error should succeed.", err) {
-			return
-		}
 		ready = failed.Status().Conditions().At("Ready")
 		check.Equal(t, "A reconcile that failed shouldn't be Ready.", ready.Status().Get(), metav1.ConditionFalse)
 		check.Equal(t, "Its reason should be ReconcileFailed.", ready.Reason().Get(), "ReconcileFailed")
 		check.Equal(t, "Its message should be the error's.", ready.Message().Get(), "the oven is cold")
 		check.True(t, "A condition whose status changes should have now as its lastTransitionTime.", ready.LastTransitionTime().Get().Time.Equal(later.Time))
 
-		again, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) {
+		again := check.Call(t, func() *gizmov2.GizmoDie {
 			return capstone.Status(failed, errors.New("the oven is still cold"), clock(metav1.Date(2026, time.January, 3, 9, 0, 0, 0, time.UTC)))
 		})
-		if !check.NoError(t, "Status should succeed again.", err) {
-			return
-		}
 		ready = again.Status().Conditions().At("Ready")
 		check.Equal(t, "Its message should be the new error's.", ready.Message().Get(), "the oven is still cold")
 		check.True(t, "A condition whose status doesn't change should keep its lastTransitionTime.", ready.LastTransitionTime().Get().Time.Equal(later.Time),
 			"set it only when the condition is added, or its status differs from c.Before's.")
-
-		_, err = check.Call2(t, func() (*gizmov2.GizmoDie, error) {
-			return capstone.Status(check.Failing(gizmo(t)), nil, clock(earlier))
-		})
-		check.Propagated(t, "When its writes fail, Status should return the error.", err,
-			"return errors.Join of the status's writes from the function you give DieStamp.")
 	})
 
 	t.Run("task 4: reconciling", func(t *testing.T) {
@@ -217,24 +186,21 @@ func TestCapstone(t *testing.T) {
 		check.NoError(t, "Reconcile of a gizmo that doesn't exist should succeed: there's nothing to do.", err,
 			"apierrors.IsNotFound(err) is true of the error of a Get of an object that doesn't exist.")
 
-		paused := fake.New(schemes.Default(), fake.WithObjects(gizmo(t, func(m *gizmov2.GizmoDieMut) error {
-			return m.Spec().Paused().Set(true)
+		paused := fake.New(schemes.Default(), fake.WithObjects(gizmo(t, func(m *gizmov2.GizmoDieMut) {
+			m.Spec().Paused().Set(true)
 		})))
 		err = check.Do(t, func() error { return capstone.Reconcile(ctx, paused, key, clock(earlier)) })
 		check.NoError(t, "Reconcile of a paused gizmo should succeed.", err)
 		check.Equal(t, "Reconcile of a paused gizmo should change nothing.", len(paused.ActionsOf(configMapKind, "patch")), 0,
 			"return before applying anything when gizmo.Spec().Paused().Get().")
 
-		taken, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
+		taken := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			yes := true
-			return errors.Join(
-				m.Metadata().Namespace().Set(key.Namespace),
-				m.Metadata().Name().Set(key.Name),
-				m.Metadata().OwnerReferences().Set(metav1.OwnerReference{APIVersion: "v1", Kind: "Pod", Name: "other", UID: "other-uid", Controller: &yes}),
-				m.Data().Set("diameter", "1"),
-			)
+			m.Metadata().Namespace().Set(key.Namespace)
+			m.Metadata().Name().Set(key.Name)
+			m.Metadata().OwnerReferences().Set(metav1.OwnerReference{APIVersion: "v1", Kind: "Pod", Name: "other", UID: "other-uid", Controller: &yes})
+			m.Data().Set("diameter", "1")
 		})
-		dietesting.NoError(t, err)
 		conflicted := fake.New(schemes.Default(), fake.WithObjects(gizmo(t), taken))
 		err = check.Do(t, func() error { return capstone.Reconcile(ctx, conflicted, key, clock(earlier)) })
 		var owned *client.AlreadyOwnedError

@@ -18,7 +18,6 @@ package apiserver_test
 
 import (
 	"context"
-	"errors"
 	appsv1ac "k8s.io/client-go/applyconfigurations/apps/v1"
 	"testing"
 
@@ -35,28 +34,22 @@ import (
 
 // deployment is a minimal valid Deployment, with one container, app.
 func deployment(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(namespace),
-			d.Metadata().Name().Set("web"),
-			d.Spec().Selector().MatchLabels().Set("app", "web"),
-			d.Spec().Template().Metadata().Labels().Set("app", "web"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Namespace().Set(namespace)
+		d.Metadata().Name().Set("web")
+		d.Spec().Selector().MatchLabels().Set("app", "web")
+		d.Spec().Template().Metadata().Labels().Set("app", "web")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 
 // identity is a Deployment with only its identity, to apply nothing else.
 func identity(t testing.TB, namespace string) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(namespace),
-			d.Metadata().Name().Set("web"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Namespace().Set(namespace)
+		d.Metadata().Name().Set("web")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 
@@ -95,13 +88,10 @@ func TestApplyOwnsOnlyWhatWasSet(t *testing.T) {
 // defaulted.
 func TestApplySendsExplicitZeroValues(t *testing.T) {
 	ns := namespace(t)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(0),
-			d.Spec().Paused().Set(false),
-		)
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(0)
+		d.Spec().Paused().Set(false)
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped, "conformance")
 
 	if !got.Spec().Replicas().Has() || got.Spec().Replicas().Get() != 0 {
@@ -115,13 +105,10 @@ func TestApplySendsExplicitZeroValues(t *testing.T) {
 func TestApplyMergesListMapsByKey(t *testing.T) {
 	ns := namespace(t)
 	apply(t, deployment(t, ns), "app")
-	sidecar, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Template().Spec().Containers().Remove("app"),
-			d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1"),
-		)
+	sidecar := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().Remove("app")
+		d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, sidecar, "sidecar")
 	if keys := got.Spec().Template().Spec().Containers().Keys(); len(keys) != 2 {
 		t.Fatalf("containers %v, want app and sidecar", keys)
@@ -147,20 +134,18 @@ func TestApplyMergesListMapsByKey(t *testing.T) {
 // port set without a protocol is the TCP one, on the die and on the server.
 func TestApplyDefaultedListMapKeys(t *testing.T) {
 	ns := namespace(t)
-	withPort, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+	withPort := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 	})
-	dietesting.NoError(t, err)
 	first := apply(t, withPort, "app")
 	again := apply(t, withPort, "app")
 	if again.GetResourceVersion() != first.GetResourceVersion() {
 		t.Errorf("applying the same port again changed the object")
 	}
 
-	udp, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolUDP}).Name().Set("dns")
+	udp := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolUDP}).Name().Set("dns")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, udp, "dns")
 	ports := got.Spec().Template().Spec().Containers().At("app").Ports()
 	if ports.Len() != 2 {
@@ -176,27 +161,21 @@ func TestApplyDefaultedListMapKeys(t *testing.T) {
 // what the server has, keeps its name.
 func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	ns := namespace(t)
-	withEnv, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+	withEnv := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		ref := d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
-		return errors.Join(
-			ref.Name().Set("settings"),
-			ref.Key().Set("color"),
-			ref.Optional().Set(true),
-		)
+		ref.Name().Set("settings")
+		ref.Key().Set("color")
+		ref.Optional().Set(true)
 	})
-	dietesting.NoError(t, err)
 	actual := apply(t, withEnv, "app")
 
 	// from the server's state, change only the key, as another manager: an
 	// apply is all of a manager's intent, so app applying only this would
 	// drop the rest of what it owns
-	changed, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.DieFeed(actual.DieRelease()),
-			d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour"),
-		)
+	changed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, d.DieFeed(actual.DieRelease()))
+		d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, changed, "localizer")
 	assertOwns(t, got, "localizer", "", `.spec.template.spec.containers[name="app"].env[name="COLOR"].valueFrom.configMapKeyRef`)
 	ref := got.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
@@ -208,16 +187,14 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 // Clear on a field sends null: the manager owns it, and it's absent.
 func TestApplyClearRemovesAField(t *testing.T) {
 	ns := namespace(t)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().MinReadySeconds().Set(5)
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().MinReadySeconds().Set(5)
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "rollout")
 
-	stamped2, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().MinReadySeconds().Clear()
+	stamped2 := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().MinReadySeconds().Clear()
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped2, "app")
 	if got.Spec().MinReadySeconds().Has() {
 		t.Errorf("minReadySeconds %d, want it removed", got.Spec().MinReadySeconds().Get())
@@ -231,16 +208,14 @@ func TestApplyClearRemovesAField(t *testing.T) {
 // longer applying it.
 func TestApplyRemovingAMapEntry(t *testing.T) {
 	ns := namespace(t)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Metadata().Labels().Set("tier", "web")
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("tier", "web")
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "labeler")
 
-	stamped2, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Metadata().Labels().Remove("tier")
+	stamped2 := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Remove("tier")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped2, "app")
 	if tier := got.GetLabels()["tier"]; tier != "web" {
 		t.Errorf("tier %q, want labeler's label untouched", tier)
@@ -255,10 +230,9 @@ func TestApplyRemovingAMapEntry(t *testing.T) {
 // Empty sends []: the manager owns a list that's present and empty.
 func TestApplyEmptyOwnsAnEmptyList(t *testing.T) {
 	ns := namespace(t)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Tolerations().Empty()
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Tolerations().Empty()
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped, "app")
 	assertOwns(t, got, "app", "", ".spec.template.spec.tolerations")
 }
@@ -269,20 +243,13 @@ func TestApplyStatusSubresource(t *testing.T) {
 	ns := namespace(t)
 	apply(t, deployment(t, ns), "app")
 
-	status, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		if err := d.Status().ObservedGeneration().Set(1); err != nil {
-			return err
-		}
-		_, err := d.Status().Conditions().At(dieappsv1.DeploymentAvailable).DieStamp(func(c *dieappsv1.DeploymentConditionDieMut) error {
-			return errors.Join(
-				c.Status().Set(diecorev1.ConditionTrue),
-				c.Reason().Set("Reconciled"),
-			)
+	status := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Status().ObservedGeneration().Set(1)
+		d.Status().Conditions().At(dieappsv1.DeploymentAvailable).DieStamp(func(c *dieappsv1.DeploymentConditionDieMut) {
+			c.Status().Set(diecorev1.ConditionTrue)
+			c.Reason().Set("Reconciled")
 		})
-		dietesting.NoError(t, err)
-		return nil
 	})
-	dietesting.NoError(t, err)
 	body, err := die.ReleaseApplyPatch(status, die.Subresource("status"))
 	if err != nil {
 		t.Fatal(err)
@@ -316,10 +283,9 @@ func TestApplyConfigurations(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Replicas().Set(3)
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(3)
 	})
-	dietesting.NoError(t, err)
 	ac := stamped.DieMustReleaseApplyConfiguration()
 	if err := dies.Apply(ctx, ac, client.FieldOwner("adapted"), client.ForceOwnership); err != nil {
 		t.Fatal(err)

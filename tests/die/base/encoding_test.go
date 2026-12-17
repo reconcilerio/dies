@@ -17,7 +17,6 @@ limitations under the License.
 package base_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
@@ -35,28 +34,24 @@ const webJSON = `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"n
 // doesn't have survive.
 func TestDieFeedAndReleaseEncodings(t *testing.T) {
 
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return die.FeedJSON(d, []byte(webJSON)) })
-	dietesting.NoError(t, err)
-	stamped2, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return die.FeedYAML(d, []byte(`
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, []byte(webJSON))) })
+	stamped2 := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, die.FeedYAML(d, []byte(`
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: web}
 spec:
   paused: false
   futureField: {from: a newer API}
-`))
+`)))
 	})
-	dietesting.NoError(t, err)
-	stamped3, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return die.FeedRawExtension(d, runtime.RawExtension{Raw: []byte(webJSON)})
+	stamped3 := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, die.FeedRawExtension(d, runtime.RawExtension{Raw: []byte(webJSON)}))
 	})
-	dietesting.NoError(t, err)
-	stamped4, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+	stamped4 := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		web := dieappsv1.DeploymentBlank.DieMutable()
-		return errors.Join(die.FeedJSON(web, []byte(webJSON)), die.FeedRawExtension(d, runtime.RawExtension{Object: web}))
+		dietesting.NoError(t, die.FeedJSON(web, []byte(webJSON)), die.FeedRawExtension(d, runtime.RawExtension{Object: web}))
 	})
-	dietesting.NoError(t, err)
 	for name, d := range map[string]*dieappsv1.DeploymentDie{
 		"JSON": stamped,
 		"YAML": stamped2,
@@ -81,16 +76,15 @@ spec:
 func TestDieFeedJSONIsDieFeed(t *testing.T) {
 	// a mutable root discards its intent
 	m := dieappsv1.DeploymentBlank.DieMutable()
-	dietesting.NoError(t, m.Spec().Replicas().Set(9))
+	m.Spec().Replicas().Set(9)
 	dietesting.NoError(t, die.FeedJSON(m, []byte(webJSON)))
 	if got, err := die.ReleaseMergePatch(m); err != nil || string(got) != "{}" {
 		t.Errorf("patch %s, %v", got, err)
 	}
 	// a die within another sets the value as intent
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return die.FeedJSON(d.Spec().Template().Spec(), []byte(`{"serviceAccountName": "sa"}`))
+	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, die.FeedJSON(d.Spec().Template().Spec(), []byte(`{"serviceAccountName": "sa"}`)))
 	})
-	dietesting.NoError(t, err)
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"template": {"spec": {"serviceAccountName": "sa"}}}}`)
 

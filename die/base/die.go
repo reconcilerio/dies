@@ -66,7 +66,8 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	// DieFrom wraps state in a new die. It is called on a nil receiver.
 	DieFrom(DieBase[*T, D, M]) D
 
-	DieStamp(fn func(m M) error) (D, error)
+	DieStamp(fn func(m M)) D
+	DieStampE(fn func(m M) error) (D, error)
 	DieStampAtomic(fns ...func(m M) error) (D, error)
 	DieMutable() M
 	DeepCopy() D
@@ -83,7 +84,8 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	DieFrom(DieMutBase[*T, D, M]) M
 
 	DieFeed(r *T) error
-	DieStamp(fn func(m M) error) (M, error)
+	DieStamp(fn func(m M)) M
+	DieStampE(fn func(m M) error) (M, error)
 	DieStampAtomic(fns ...func(m M) error) (M, error)
 	DieImmutable() D
 	DeepCopy() M
@@ -181,7 +183,7 @@ type DieBase[P any, D dieP[P, D, M], M dieMutP[P, D, M]] struct {
 }
 
 // DieMutBase holds the state of a mutable die and provides its methods. Its
-// writes change the die in place, and return only an error. Mutable dies
+// writes change the die in place, and return nothing. Mutable dies
 // embed it by value, of the pointer type of their value, as [DieBase] is.
 //
 // The zero value is a mutable, empty die, so a die allocated by a decoder can
@@ -368,20 +370,34 @@ func release[P any](r refs.Ref) P {
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
-// die of the copy, as fn left it, with fn's error: the error of a write
-// within it, or of a client reading into it.
+// die of the copy, as fn left it.
 //
-//	d, err := DeploymentBlank.DieStamp(func(m *DeploymentDieMut) error {
-//		return errors.Join(
-//			m.Metadata().Name().Set("web"),
-//			m.Spec().Replicas().Set(3),
-//		)
+//	d := DeploymentBlank.DieStamp(func(m *DeploymentDieMut) {
+//		m.Metadata().Name().Set("web")
+//		m.Spec().Replicas().Set(3)
 //	})
+//
+// Writes don't fail, so neither does a stamp: one whose fn can, such as a
+// client reading into the die, is a [DieBase.DieStampE].
 //
 // The copy of a root has its intent; the copy of a die within another, or
 // presented by a jig, is a new root holding its current value, as
 // [DieBase.DeepCopy] makes it.
-func (b *DieBase[P, D, M]) DieStamp(fn func(m M) error) (D, error) {
+func (b *DieBase[P, D, M]) DieStamp(fn func(m M)) D {
+	h := core.Must(ref[P](&b.state).CopyOf(true))
+	m := wrapMut[P, D, M](h, nil)
+	fn(m)
+	return wrap[P, D, M](core.Must(with(h, m)), nil)
+}
+
+// DieStampE is [DieBase.DieStamp] for a fn that can fail, such as a client
+// reading into the die: it returns an immutable die of the copy, as fn left
+// it, with fn's error.
+//
+//	current, err := DeploymentBlank.DieStampE(func(m *DeploymentDieMut) error {
+//		return c.Get(ctx, key, m)
+//	})
+func (b *DieBase[P, D, M]) DieStampE(fn func(m M) error) (D, error) {
 	h, err := ref[P](&b.state).CopyOf(true)
 	if err != nil {
 		var zero D
@@ -399,8 +415,8 @@ func (b *DieBase[P, D, M]) DieStamp(fn func(m M) error) (D, error) {
 // DieStampAtomic is [DieBase.DieStamp] of several fns, with each fn as one
 // mutation, and the stamp as one transaction, as [DieMutBase.DieStampAtomic]
 // stamps a mutable die: the observers of the copy are notified after each fn
-// returns. If a fn, or an observer, fails, it returns this die, unchanged,
-// with the error.
+// returns. If a fn returns an error, it returns this die, unchanged, with
+// the error; if a fn, or an observer, panics, the panic is passed on.
 func (b *DieBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (D, error) {
 	out, err := b.DieMutable().DieStampAtomic(fns...)
 	if err != nil {
@@ -480,7 +496,7 @@ func (b *DieBase[P, D, M]) UnmarshalJSON([]byte) error {
 }
 
 // The methods of mutable dies: those that write, which change the die in
-// place and return only an error, and those of DieBase that return a die,
+// place and return nothing, and those of DieBase that return a die,
 // returning a mutable one.
 
 // self returns the die whose base this is: the die itself, as every
@@ -537,8 +553,18 @@ func (b *DieMutBase[P, D, M]) DieFeed(r P) error {
 }
 
 // DieStamp passes the die itself to fn, so its writes change it, and returns
-// it, as fn left it, with fn's error.
-func (b *DieMutBase[P, D, M]) DieStamp(fn func(m M) error) (M, error) {
+// it, as fn left it.
+func (b *DieMutBase[P, D, M]) DieStamp(fn func(m M)) M {
+	r := ref[P](&b.state)
+	m := self(b)
+	fn(m)
+	core.Check(withIn(r, m))
+	return m
+}
+
+// DieStampE is [DieMutBase.DieStamp] for a fn that can fail, such as a client
+// reading into the die: it returns the die, as fn left it, with fn's error.
+func (b *DieMutBase[P, D, M]) DieStampE(fn func(m M) error) (M, error) {
 	r := ref[P](&b.state)
 	m := self(b)
 	err := fn(m)
@@ -556,34 +582,52 @@ func (b *DieMutBase[P, D, M]) DieStamp(fn func(m M) error) (M, error) {
 // written; an observer that would rather hold its own writes stamps
 // atomically too.
 //
-// If a fn, or an observer, fails, the die is rolled back to what it was
-// before the stamp, whatever the fns and observers wrote and the observers
-// themselves included, and the error returned; what they did outside the die
-// isn't undone. An atomic stamp within a fn of another is held until that fn
-// returns, and if it fails rolls back only its own changes. A jig, whose
-// writes go to its source, can't be rolled back: stamp its source atomically
-// instead.
-func (b *DieMutBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (M, error) {
+// If a fn returns an error, or a fn or an observer panics, the die is
+// rolled back to what it was before the stamp, whatever the fns and
+// observers wrote and the observers themselves included, and the error
+// returned, or the panic passed on; what they did outside the die isn't
+// undone. A fn whose work can fail, such as a client reading into the die,
+// returns its error to roll the stamp back. An atomic stamp within a fn of
+// another is held until that fn returns, and if it fails rolls back only its
+// own changes. A jig, whose writes go to its source, can't be rolled back:
+// stamp its source atomically instead.
+func (b *DieMutBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (_ M, err error) {
 	r := ref[P](&b.state)
 	if r.H.View != nil {
 		panic(core.Errorf("die: DieStampAtomic is not supported on a jig; use it on the jig's source"))
 	}
 	snap := r.H.Hold()
 	m := self(b)
-	var err error
+	released := false
+	defer func() {
+		if released {
+			return
+		}
+		// a fn, or an observer, panicked, or exited the goroutine, as a
+		// test's t.FailNow does: roll back, and pass the panic on
+		p := recover()
+		_ = r.H.Release(snap, core.Errorf("die: DieStampAtomic didn't return"))
+		core.SetState(m, r.H, r.At)
+		if p != nil {
+			panic(p)
+		}
+	}()
 	for _, fn := range fns {
-		err = fn(m)
-		if kerr := withIn(r, m); err == nil {
-			err = kerr
-		}
-		if err == nil {
-			err = r.H.Flush()
-		}
-		if err != nil {
+		if err = fn(m); err != nil {
 			break
 		}
+		core.Check(withIn(r, m))
+		core.Check(r.H.Flush())
 	}
-	return m, r.H.Release(snap, err)
+	core.SetState(m, r.H, r.At)
+	// releasing flushes what's left; observers that fail it have rolled the
+	// stamp back
+	ferr := r.H.Release(snap, err)
+	released = true
+	if err == nil {
+		core.Check(ferr)
+	}
+	return m, err
 }
 
 // DieImmutable returns an immutable copy of the die: of a root, its value and
@@ -621,14 +665,16 @@ func (b *DieMutBase[P, D, M]) UnmarshalJSON(data []byte) error {
 	return ref[P](&b.state).Unmarshal(data)
 }
 
-// Error is a die's error. Writes return one, for content a die can't hold,
-// such as a list map with two elements of the same key, as do functions that
-// encode, or take an expression or content from elsewhere, whose Must forms
-// panic with it instead.
-// A die's reads can't fail: content is checked where it enters. A mistake in
-// the code, which doesn't depend on the data, panics with one: a root's
-// operation on a die within another, a scope's location within another type,
-// a write a jig doesn't bind, or a write the types don't allow. Use
+// Error is a die's error. Functions that take content from elsewhere, such
+// as feeds and decodes, return one for content a die can't hold, such as a
+// list map with two elements of the same key, as do functions that encode,
+// or take an expression; their Must forms panic with it instead.
+// A die's reads can't fail: content is checked where it enters. Its writes
+// can't fail either: a write the die can't hold, such as an element past the
+// end of a list, or a key another element has, is a mistake in the code, and
+// panics with one, as do a root's operation on a die within another, a
+// scope's location within another type, a write a jig doesn't bind, and a
+// write the types don't allow. Use
 // [errors.As] to tell a die's error from another, and [errors.Is] with
 // [ErrImmutable], [ErrImmutableChild] or [ErrReadOnlyJig] for those.
 //

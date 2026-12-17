@@ -26,7 +26,6 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/client/v2"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 var _ = register("PatchesOfDifferences", func(t *testing.T, s *suite) {
@@ -87,11 +86,9 @@ var _ = register("StrategicMergeFrom", func(t *testing.T, s *suite) {
 	deployments := client.For[*dieappsv1.DeploymentDie](s.Client)
 	read, err := deployments.Get(ctx, s.key("web"))
 	s.noError(err)
-	changed, err := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		_ = m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
-		return nil
+	changed := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
 	})
-	dietesting.NoError(t, err)
 	patched, err := deployments.Patch(ctx, s.key("web"), client.StrategicMergeFrom(read, changed))
 	s.noError(err)
 	if patched.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:2" || patched.Spec().Template().Spec().Containers().At("sidecar").Image().Get() != "sidecar:1" {
@@ -122,21 +119,17 @@ var _ = register("StrategicIntent", func(t *testing.T, s *suite) {
 	read, err := deployments.Get(ctx, s.key("web"))
 	s.noError(err)
 	// another writer adds a container after the read
-	other, err := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		_ = m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
-		return nil
+	other := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	_, err = deployments.Patch(ctx, s.key("web"), client.StrategicIntent(other))
 	s.noError(err)
 	// the strategic intent of the read sends only the container it wrote,
 	// by its name, so the other writer's survives, which a merge patch of
 	// the whole list wouldn't keep
-	changed, err := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		_ = m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
-		return nil
+	changed := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
 	})
-	dietesting.NoError(t, err)
 	patched, err := deployments.Patch(ctx, s.key("web"), client.StrategicIntent(changed))
 	s.noError(err)
 	cs := patched.Spec().Template().Spec().Containers()

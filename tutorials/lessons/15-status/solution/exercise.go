@@ -18,7 +18,6 @@ package status
 
 import (
 	"context"
-	"errors"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
@@ -36,16 +35,11 @@ func ReportReady(ctx context.Context, deployments client.TypedClient[*dieappsv1.
 	// TODO(1): apply .status.readyReplicas through the status subresource.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set(namespace),
-			m.Metadata().Name().Set(name),
-			m.Status().ReadyReplicas().Set(ready),
-		)
+	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set(namespace)
+		m.Metadata().Name().Set(name)
+		m.Status().ReadyReplicas().Set(ready)
 	})
-	if err != nil {
-		return nil, err
-	}
 	ac, err := die.ReleaseApplyConfiguration(d, die.Subresource("status"))
 	if err != nil {
 		return nil, err
@@ -61,18 +55,13 @@ func MarkAvailable(ctx context.Context, deployments client.TypedClient[*dieappsv
 	// TODO(2): apply the Available condition through the status subresource.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		available := m.Status().Conditions().At(dieappsv1.DeploymentAvailable)
-		return errors.Join(
-			m.Metadata().Namespace().Set(namespace),
-			m.Metadata().Name().Set(name),
-			available.Status().Set(diecorev1.ConditionTrue),
-			available.Reason().Set(reason),
-		)
+		m.Metadata().Namespace().Set(namespace)
+		m.Metadata().Name().Set(name)
+		available.Status().Set(diecorev1.ConditionTrue)
+		available.Reason().Set(reason)
 	})
-	if err != nil {
-		return nil, err
-	}
 	ac, err := die.ReleaseApplyConfiguration(d, die.Subresource("status"))
 	if err != nil {
 		return nil, err

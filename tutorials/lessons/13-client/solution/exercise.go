@@ -18,7 +18,6 @@ package typed
 
 import (
 	"context"
-	"errors"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
@@ -72,16 +71,11 @@ func CreatePalette(ctx context.Context, cms client.TypedClient[*diecorev1.Config
 	// TODO(4): create a ConfigMap from the blank.
 	return nil, nil
 	*/
-	cm, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set(namespace),
-			m.Metadata().Name().Set(name),
-			m.Data().Set("color", color),
-		)
+	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set(namespace)
+		m.Metadata().Name().Set(name)
+		m.Data().Set("color", color)
 	})
-	if err != nil {
-		return nil, err
-	}
 	return cms.Create(ctx, cm)
 	/*tutor:end*/
 }
@@ -97,12 +91,9 @@ func Recolor(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie
 	if err != nil {
 		return nil, err
 	}
-	update, err := cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		return m.Data().Set("color", color)
+	update := cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Data().Set("color", color)
 	})
-	if err != nil {
-		return nil, err
-	}
 	return cms.Patch(ctx, client.KeyOf(update), client.Intent(update))
 	/*tutor:end*/
 }

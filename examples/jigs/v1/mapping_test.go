@@ -59,24 +59,24 @@ func TestMappedWorkloadDefaults(t *testing.T) {
 	// project a binding into every container, and its volume
 	for _, name := range names {
 		c := w.Containers().At(name)
-		dietesting.NoError(t, c.Env().At("SERVICE_BINDING_ROOT").Value().Set("/bindings"))
-		dietesting.NoError(t, c.VolumeMounts().At("/bindings/db").Name().Set("db"))
+		c.Env().At("SERVICE_BINDING_ROOT").Value().Set("/bindings")
+		c.VolumeMounts().At("/bindings/db").Name().Set("db")
 	}
-	dietesting.NoError(t, w.Volumes().At("db").Secret().SecretName().Set("db-binding"))
+	w.Volumes().At("db").Secret().SecretName().Set("db-binding")
 
 	// the metadata is the workload's own, whatever the mapping
 	if w.Metadata().Name().Get() != "web" {
 		t.Errorf("name %q", w.Metadata().Name().Get())
 	}
-	dietesting.NoError(t, w.Metadata().Annotations().Entry("servicebinding.io/db").Set("bound"))
+	w.Metadata().Annotations().Entry("servicebinding.io/db").Set("bound")
 
 	// a binding's overridden value is a pod annotation, which a downward
 	// API volume projects as a file of the binding
-	dietesting.NoError(t, w.PodAnnotations().Entry("projector.servicebinding.io/type-db").Set("postgresql"))
-	dietesting.NoError(t, w.Volumes().At("db-overrides").DownwardAPI().Items().AppendValue(corev1.DownwardAPIVolumeFile{
+	w.PodAnnotations().Entry("projector.servicebinding.io/type-db").Set("postgresql")
+	w.Volumes().At("db-overrides").DownwardAPI().Items().AppendValue(corev1.DownwardAPIVolumeFile{
 		Path:     "type",
 		FieldRef: &corev1.ObjectFieldSelector{FieldPath: "metadata.annotations['projector.servicebinding.io/type-db']"},
-	}))
+	})
 
 	assertObject(t, u, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
@@ -158,12 +158,12 @@ func TestMappedWorkloadOfAMapping(t *testing.T) {
 	}
 
 	for _, name := range []string{"fetch", "test", "cache"} {
-		dietesting.NoError(t, w.Containers().At(name).Env().At("SERVICE_BINDING_ROOT").Value().Set("/bindings"))
+		w.Containers().At(name).Env().At("SERVICE_BINDING_ROOT").Value().Set("/bindings")
 	}
-	dietesting.NoError(t, w.Volumes().At("db").Secret().SecretName().Set("db-binding"))
+	w.Volumes().At("db").Secret().SecretName().Set("db-binding")
 
-	dietesting.NoError(t, w.Metadata().Labels().Entry("bound").Set("true"))
-	dietesting.NoError(t, w.PodAnnotations().Entry("projector.servicebinding.io/type-db").Set("postgresql"))
+	w.Metadata().Labels().Entry("bound").Set("true")
+	w.PodAnnotations().Entry("projector.servicebinding.io/type-db").Set("postgresql")
 
 	assertObject(t, u, `{
 		"apiVersion": "acme.dev/v1", "kind": "Pipeline",
@@ -180,14 +180,14 @@ func TestMappedWorkloadOfAMapping(t *testing.T) {
 	}`)
 
 	// a container is removed where it was found
-	dietesting.NoError(t, w.Containers().Remove("test"))
+	w.Containers().Remove("test")
 	if steps := u.Object["spec"].(map[string]any)["steps"].([]any); len(steps) != 1 {
 		t.Errorf("steps %v", steps)
 	}
 
 	// the matches are elements, not a list: there is nowhere to add one
 	assertPanicsWith(t, "no source list takes new elements", func() {
-		_ = w.Containers().At("lint").Env().At("A").Value().Set("1")
+		w.Containers().At("lint").Env().At("A").Value().Set("1")
 	})
 }
 
@@ -233,8 +233,8 @@ func TestAllInATypedSource(t *testing.T) {
 	if cs := w.Containers().Get(); len(cs) != 2 || cs[0].Name != "app" || cs[1].Name != "migrate" {
 		t.Fatalf("containers %+v", cs)
 	}
-	dietesting.NoError(t, w.Containers().At("migrate").Image().Set("migrate:2"))
-	dietesting.NoError(t, w.Containers().Remove("app"))
+	w.Containers().At("migrate").Image().Set("migrate:2")
+	w.Containers().Remove("app")
 	ps := d.Spec().Template().Spec()
 	if ps.InitContainers().At("migrate").Image().Get() != "migrate:2" || len(ps.Containers().Get()) != 0 {
 		t.Errorf("pod spec %+v", ps.DieRelease())
@@ -253,7 +253,7 @@ func TestAllOfAnUnstructuredSource(t *testing.T) {
 		"initContainers": [{"name": "migrate", "image": "migrate:1"}]
 	}}}}`)
 	w, _ := jig.MustHoldUnstructured(u)
-	dietesting.NoError(t, w.Containers().At("migrate").Image().Set("migrate:2"))
+	w.Containers().At("migrate").Image().Set("migrate:2")
 	assertObject(t, u, `{"apiVersion": "acme.dev/v1", "kind": "Workload", "spec": {"template": {"spec": {
 		"containers": [{"name": "app", "image": "app:1"}],
 		"initContainers": [{"name": "migrate", "image": "migrate:2"}]
@@ -268,13 +268,13 @@ func TestWorkloadMetadata(t *testing.T) {
 	if w.Metadata().Name().Get() != "web" {
 		t.Errorf("name %q", w.Metadata().Name().Get())
 	}
-	dietesting.NoError(t, w.Metadata().Annotations().Set("servicebinding.io/db", "bound"))
+	w.Metadata().Annotations().Set("servicebinding.io/db", "bound")
 	if v := d.Metadata().Annotations().At("servicebinding.io/db"); v != "bound" {
 		t.Errorf("annotation %q", v)
 	}
 
 	// the pod template's annotations are the pod's, not the Deployment's
-	dietesting.NoError(t, w.PodAnnotations().Set("projector.servicebinding.io/type-db", "postgresql"))
+	w.PodAnnotations().Set("projector.servicebinding.io/type-db", "postgresql")
 	if v := d.Spec().Template().Metadata().Annotations().At("projector.servicebinding.io/type-db"); v != "postgresql" {
 		t.Errorf("pod annotation %q", v)
 	}

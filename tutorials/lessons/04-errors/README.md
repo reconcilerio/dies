@@ -2,8 +2,8 @@
 
 **What you'll learn**
 
-- why reads never fail, and writes always return an error
-- checking many writes at once
+- where a die returns errors, and where it panics instead
+- doing work that can fail in a stamp
 - the errors a die returns, and how to tell them apart
 
 <!-- cli -->
@@ -15,74 +15,64 @@ Each section introduces an idea, then gives you a task to try it in [`exercise.g
 Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
 -->
 
-## Reads can't fail; writes can
+## Errors at the boundaries
 
-A die checks content where it comes in: a write, a feed or a decode that would leave the die holding something it can't, such as a Pod with two containers of the same name, is refused. So the die always holds something valid, and `Get`, `Has` and the other reads always have an answer.
+A die checks content where it comes in from outside: a feed or a decode that would leave the die holding something it can't, such as a Pod with two containers of the same name, is refused with an error. So the die always holds something valid: its reads always have an answer, and its writes, which you wrote and the die checked when it took the content in, return nothing.
 
-Every write returns an error, even `Set`, which rarely fails. Go's design makes it easy to accidentally ignore a real error. Linters such as [`errcheck`](https://github.com/kisielk/errcheck) can make sure each returned error is handled.
+Errors are where a die meets the world outside your code:
 
-## Many writes, one error
+- feeding it content: a Go value, JSON or YAML;
+- releasing it as JSON or YAML;
+- a client's calls to the API server (lesson 13).
 
-`DieStamp` returns the error your function returns. Within it, `errors.Join` checks a block of writes at once:
-
-```go
-d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return errors.Join(
-		m.Metadata().Name().Set("web"),
-		m.Spec().Replicas().Set(3),
-	)
-})
-```
-
-Every write runs, as each is an argument, and `errors.Join` returns nil when all of them succeed, or else all of their errors.
-
-**Task 1.** `Release` returns a new Deployment with a name, a namespace and replicas, returning the error of any of the writes.
-
-In a test, `dietesting.NoError(t, …)` fails the test with the stamp's error:
-
-```go
-d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.Spec().Replicas().Set(3)
-})
-dietesting.NoError(t, err)
-```
+Those return an error, and your code handles it, as any Go code does.
 
 ## Feeding a value
 
-`DieFeed` replaces a mutable die's value with a Go value. It's a write, so it returns an error:
+`DieFeed` replaces a mutable die's value with a Go value, and returns an error when the die can't hold it.
+
+`DieStamp`'s function returns nothing, so work that can fail goes in a `DieStampE`, whose function returns an error. It stamps as `DieStamp` does, and returns the die with the function's error:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 	return m.DieFeed(deployment) // a *appsv1.Deployment
 })
+if err != nil {
+	return nil, err
+}
+return d, nil
 ```
 
 A Deployment whose pod has two containers of the same name can't be fed: containers are a list keyed by name (lesson 6), and a key can't be there twice.
 
-**Task 2.** `Load` returns a die of a Deployment, or the error when the die can't hold it.
+**Task 1.** `Load` returns a die of a Deployment, or the error when the die can't hold it.
 
 ## Which error?
 
 A die's errors are `*die.Error`s, and some wrap a cause, such as a JSON syntax error. Use the `errors` package to ask about them:
 
 - `errors.As(err, &target)`, with `var target *die.Error`, asks whether an error is any die's error.
-- `errors.Is(err, die.ErrImmutable)` asks whether it's a write to an immutable die, such as decoding JSON into one.
+- `errors.Is(err, die.ErrImmutable)` asks whether it's an attempt to change an immutable die, such as decoding JSON into one.
 
 Both look through wrapping, such as `fmt.Errorf("saving: %w", err)`.
 
-**Task 3.** `IsDieError` reports whether an error is, or wraps, a die's error.
+**Task 2.** `IsDieError` reports whether an error is, or wraps, a die's error.
 
-**Task 4.** `IsImmutable` reports whether an error is from a write to an immutable die.
+**Task 3.** `IsImmutable` reports whether an error is from decoding into an immutable die.
 
 ## Mistakes panic
 
-Some mistakes don't depend on the data, such as a die definition that doesn't match its type. Those panic, as Go's own APIs do, so a test catches them the first time it runs. Lessons later on point them out as they come.
+A write that can't be made is a mistake in the code, not in the data, as the die already checked its content: writing past the end of a list, say, or adding a second element with a key the list already has. Those panic, with a `*die.Error` that says what went wrong, as indexing past the end of a Go slice does. A test catches them the first time it runs.
+
+Where the code can't know in advance, it checks first: a list's `Len()` before writing at an index (lesson 7), or an unstructured node's `Writable()` before writing to content of any shape (lesson 21).
+
+Some other mistakes panic too, such as a die definition that doesn't match its type. Lessons later on point them out as they come.
 
 ## Put it together
 
 A tool imports Deployments from one cluster into a namespace of another. One Deployment the die can't hold shouldn't stop the rest: the tool imports what it can, and reports each it couldn't, by name. Its caller can still ask what went wrong, as `errors.Join` and `fmt.Errorf`'s `%w` wrap the errors, and `errors.As` looks through both.
 
-**Task 5.** `Import` loads Deployments, each moved into a namespace, and returns those it loaded, in order. It skips each it can't load, and returns their errors joined, each as `<name>: <error>`, so `IsDieError` still reports true of it. Build it from your functions of the tasks above.
+**Task 4.** `Import` loads Deployments, each moved into a namespace, and returns those it loaded, in order. It skips each it can't load, and returns their errors joined, each as `<name>: <error>`, so `IsDieError` still reports true of it. Build it from your functions of the tasks above.
 
 ## Check it
 
@@ -92,4 +82,4 @@ tutor test
 
 ## Going further
 
-- [Errors](../../../README.md#errors) in the README, including which mistakes panic.
+- [Errors](../../../README.md#errors) in the README: where errors are, and which mistakes panic.

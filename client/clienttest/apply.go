@@ -27,34 +27,31 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 	ctx := s.ctx()
 	cms := client.For[*diecorev1.ConfigMapDie](s.Client)
 	cm := func(fn func(*diecorev1.ConfigMapDieMut)) *diecorev1.ConfigMapDie {
-		stamped, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-			_ = m.Metadata().Namespace().Set(s.namespace())
-			_ = m.Metadata().Name().Set("web")
+		stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+			m.Metadata().Namespace().Set(s.namespace())
+			m.Metadata().Name().Set("web")
 			fn(m)
-			return nil
 		})
-		dietesting.NoError(t, err)
 		return stamped
 
 	}
-	a, err := cms.Apply(ctx, cm(func(m *diecorev1.ConfigMapDieMut) { _ = m.Data().Set("a", "1") }).DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
+	a, err := cms.Apply(ctx, cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("a", "1") }).DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
 	s.noError(err)
 	if a.Data().At("a") != "1" {
 		t.Errorf("applied %v", a.DieRelease().Data)
 	}
-	b, err := cms.Apply(ctx, cm(func(m *diecorev1.ConfigMapDieMut) { _ = m.Data().Set("b", "1") }).DieMustReleaseApplyConfiguration(), client.FieldOwner("b"))
+	b, err := cms.Apply(ctx, cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("b", "1") }).DieMustReleaseApplyConfiguration(), client.FieldOwner("b"))
 	s.noError(err)
 	if b.Data().At("a") != "1" || b.Data().At("b") != "1" {
 		t.Errorf("both applied %v", b.DieRelease().Data)
 	}
-	takeOver := cm(func(m *diecorev1.ConfigMapDieMut) { _ = m.Data().Set("a", "2") }).DieMustReleaseApplyConfiguration()
+	takeOver := cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("a", "2") }).DieMustReleaseApplyConfiguration()
 	if _, err := cms.Apply(ctx, takeOver, client.FieldOwner("b")); !apierrors.IsConflict(err) {
 		t.Errorf("b setting a's field: %v", err)
 	}
@@ -72,16 +69,14 @@ var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 var _ = register("ListMapOrderAndOwnership", func(t *testing.T, s *suite) {
 	ctx := s.ctx()
 	deployments := client.For[*dieappsv1.DeploymentDie](s.Client)
-	stamped2, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		_ = m.Metadata().Namespace().Set(s.namespace())
-		_ = m.Metadata().Name().Set("web")
-		_ = m.Spec().Selector().MatchLabels().Set("app", "web")
-		_ = m.Spec().Template().Metadata().Labels().Set("app", "web")
-		_ = m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
-		_ = m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
-		return nil
+	stamped2 := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set(s.namespace())
+		m.Metadata().Name().Set("web")
+		m.Spec().Selector().MatchLabels().Set("app", "web")
+		m.Spec().Template().Metadata().Labels().Set("app", "web")
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
+		m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	applied, err := deployments.Apply(ctx, stamped2.DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
 	s.noError(err)
 	// another manager reorders the containers, changing nothing else

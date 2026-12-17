@@ -52,7 +52,7 @@ type ConditionsChange = die.Change[*diemetav1.ConditionListMap]
 
 // Observer is an observer of a die's conditions, as die.ObserveAt registers
 // it.
-type Observer = func(conditions *Conditions, c ConditionsChange) error
+type Observer = func(conditions *Conditions, c ConditionsChange)
 
 // ConditionSet aggregates conditions into a happy condition, such as Ready:
 // it is True when every dependent is True, False when any is False, and
@@ -91,9 +91,9 @@ func NewConditionSet(happy string, dependents ...string) ConditionSet {
 // observers are registered in, and how a change to the dependents is
 // written, don't matter. Its lastTransitionTime is [LastTransitionTime]'s to
 // keep.
-func (s ConditionSet) Observe(conditions *Conditions, c ConditionsChange) error {
+func (s ConditionSet) Observe(conditions *Conditions, c ConditionsChange) {
 	if !slices.ContainsFunc(append([]string{s.happy}, s.dependents...), func(t string) bool { return changed(c, t) }) {
-		return nil
+		return
 	}
 	status, reason, message := metav1.ConditionTrue, s.happy, ""
 	var observed int64
@@ -118,38 +118,37 @@ func (s ConditionSet) Observe(conditions *Conditions, c ConditionsChange) error 
 	happy := conditions.At(s.happy)
 	if conditions.Has(s.happy) && happy.Status().Get() == status && happy.Reason().Get() == reason &&
 		happy.Message().Get() == message && happy.ObservedGeneration().Get() == observed {
-		return nil
+		return
 	}
-	return die.StampValue(happy, func(c *metav1.Condition) error {
+	die.StampValue(happy, func(c *metav1.Condition) {
 		c.Status, c.Reason, c.Message, c.ObservedGeneration = status, reason, message, observed
-		return nil
 	})
 }
 
 // ConditionObserver is an observer of each of a die's conditions, as
 // DieObserveEach registers it.
-type ConditionObserver = func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) error
+type ConditionObserver = func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie])
 
 // LastTransitionTime returns an observer of each of a die's conditions that
 // sets a condition's lastTransitionTime to now when it is added, or its
 // status, reason or message changes, unless the change set its
 // lastTransitionTime too.
 func LastTransitionTime(now func() metav1.Time) ConditionObserver {
-	return func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) error {
+	return func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
 		before, after := c.Before, c.After
 		was, is := before.LastTransitionTime().Get(), after.LastTransitionTime().Get()
 		switch {
 		case !die.Has(after):
 			// removed
-			return nil
+			return
 		case die.Has(before) && !was.Equal(&is):
 			// the change set it
-			return nil
+			return
 		case die.Has(before) && before.Status().Get() == after.Status().Get() &&
 			before.Reason().Get() == after.Reason().Get() && before.Message().Get() == after.Message().Get():
-			return nil
+			return
 		}
-		return condition.LastTransitionTime().Set(now())
+		condition.LastTransitionTime().Set(now())
 	}
 }
 

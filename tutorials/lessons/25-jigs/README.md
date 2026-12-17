@@ -47,8 +47,11 @@ Both locations are navigated from blanks, so binding locations of different type
 
 ```go
 w, ok, err := Jig.HoldMut(deployment)
+if err != nil {
+	return err
+}
 if ok {
-	err = w.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
+	w.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
 }
 ```
 

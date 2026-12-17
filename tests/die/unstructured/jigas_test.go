@@ -17,7 +17,6 @@ limitations under the License.
 package unstructured_test
 
 import (
-	"errors"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -30,8 +29,7 @@ import (
 )
 
 func TestJigAs(t *testing.T) {
-	d, err := unstructured.Blank.DieStamp(func(d *unstructured.ObjectMut) error { return die.FeedUnstructured(d, server()) })
-	dietesting.NoError(t, err)
+	d := unstructured.Blank.DieStamp(func(d *unstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, server())) })
 
 	app := unstructured.JigAs[*diecorev1.ContainerDie](d.Node().Field("spec").Field("containers").Item("name", "app"))
 	if got := app.Image().Get(); got != "app:1" {
@@ -41,25 +39,21 @@ func TestJigAs(t *testing.T) {
 	// JigAsMut, mutable: JigAs takes only immutable dies and nodes, and
 	// JigAsMut only mutable ones
 
-	d, err = d.DieStamp(func(d *unstructured.ObjectMut) error {
+	d = d.DieStamp(func(d *unstructured.ObjectMut) {
 		containers := d.Node().Field("spec").Field("containers")
 		app := unstructured.JigAsMut[*diecorev1.ContainerDieMut](containers.Item("name", "app"))
-		if err := errors.Join(
-			app.Image().Set("app:2"),
-			app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"),
-			app.Env().At("MODE").Value().Set("full"),
-			// reads see writes to the node, through either
-			containers.Item("name", "app").Field("workingDir").Set("/srv")); err != nil {
-			return err
-		}
+		app.Image().Set("app:2")
+		app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+		app.Env().At("MODE").Value().Set("full")
+		// reads see writes to the node, through either
+		containers.Item("name", "app").Field("workingDir").Set("/srv")
 		if got := app.WorkingDir().Get(); got != "/srv" {
 			t.Errorf("workingDir %q", got)
 		}
 		// a jig of a list element by its index
 		proxy := unstructured.JigAsMut[*diecorev1.ContainerDieMut](containers.Index(1))
-		return proxy.Args().SetValue([]string{"--verbose"}...)
+		proxy.Args().SetValue([]string{"--verbose"}...)
 	})
-	dietesting.NoError(t, err)
 
 	// only what was written is intent, and unknown fields are kept
 	got, err := die.ReleaseMergePatch(d)
@@ -79,26 +73,22 @@ func TestJigAs(t *testing.T) {
 
 // The whole of an unstructured die can be read and held as a typed die.
 func TestJigAsOfAnUnstructuredObject(t *testing.T) {
-	stamped, err := unstructured.BlankFor("apps/v1", "Deployment").DieStamp(func(d *unstructured.ObjectMut) error {
-		return errors.Join(
-			d.Node().Field("metadata").Field("name").Set("web"),
-			d.Node().Field("spec").Field("futureField").Set(true),
-		)
+	stamped := unstructured.BlankFor("apps/v1", "Deployment").DieStamp(func(d *unstructured.ObjectMut) {
+		d.Node().Field("metadata").Field("name").Set("web")
+		d.Node().Field("spec").Field("futureField").Set(true)
 	})
-	dietesting.NoError(t, err)
 	d := die.Tare(stamped)
 
 	if got := unstructured.MustGetAs[appsv1.Deployment](d).Name; got != "web" {
 		t.Errorf("name %q", got)
 	}
-	stamped2, err := d.DieStamp(func(d *unstructured.ObjectMut) error {
+	stamped2 := d.DieStamp(func(d *unstructured.ObjectMut) {
 		deploy := unstructured.JigAsMut[*dieappsv1.DeploymentDieMut](d)
 		if got := deploy.Metadata().Name().Get(); got != "web" {
 			t.Errorf("name %q", got)
 		}
-		return deploy.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
+		deploy.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	d = stamped2
 
 	got, err := die.ReleaseMergePatch(d)

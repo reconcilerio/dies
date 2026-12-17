@@ -34,7 +34,7 @@ A die's list map is a `die.ListMap`, and its elements are dies:
 `At` finds an element by its key. Reading an element that isn't there reads zero values, like any absent field. Writing to one adds it to the end of the list, with its key already set:
 
 ```go
-err := m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
+m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
 // the app container now runs app:2, whether it was there or not
 ```
 

@@ -63,8 +63,8 @@ A typed client's `Create` sends the whole of a die, as you built it from a blank
 A patch of a die's intent (lesson 11) sends only what you changed, so a change someone else made meanwhile survives. `client.Intent(d)` is such a patch, and `client.KeyOf(d)` is a die's key:
 
 ```go
-update, err := cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-	return m.Data().Set("color", "green")
+update := cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+	m.Data().Set("color", "green")
 })
 patched, err := cms.Patch(ctx, client.KeyOf(update), client.Intent(update))
 ```

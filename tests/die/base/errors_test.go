@@ -22,14 +22,15 @@ import (
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
 )
 
-// A die's error is returned by writes and decodes, and a mistake in the code,
-// such as a write the types don't allow, panics with one.
+// A die's error is returned by decodes, and encodes, and a write the die
+// can't hold, a mistake in the code, panics with one.
 
 func dieError(t *testing.T, fn func()) *base.Error {
 	t.Helper()
@@ -58,9 +59,7 @@ func TestFluentAndEVariants(t *testing.T) {
 	}
 	// on a mutable die, the write succeeds
 	m := blank.DieMutable()
-	if err := m.Spec().Replicas().Set(2); err != nil || m.Spec().Replicas().Get() != 2 {
-		t.Errorf("Set: %v, replicas %d", err, m.Spec().Replicas().Get())
-	}
+	m.Spec().Replicas().Set(2)
 
 	// a cause, such as JSON's, is wrapped
 	err := die.FeedJSON(blank.DieMutable(), []byte(`{"spec": "not an object"}`))
@@ -72,45 +71,42 @@ func TestFluentAndEVariants(t *testing.T) {
 	_ = dieError(t, func() { _, _ = die.ReleaseApplyPatch(blank.Spec()) })
 }
 
-// StampValue returns its function's error, as DieStamp does, with what the
-// function changed before it failed recorded.
-func TestStampValueReturnsErrors(t *testing.T) {
+// StampValue panics with a die's error when the die can't hold what its
+// function left, as a write that can't be held does.
+func TestStampValuePanics(t *testing.T) {
 	m := dieappsv1.DeploymentBlank.DieMutable()
-	failed := errors.New("failed")
-	err := die.StampValue(m, func(d *appsv1.Deployment) error {
-		d.Spec.Paused = true
-		return failed
+	panicked := dieError(t, func() {
+		die.StampValue(m, func(d *appsv1.Deployment) {
+			d.Spec.Paused = true
+			d.Spec.Template.Spec.Containers = []corev1.Container{{Name: "app"}, {Name: "app"}}
+		})
 	})
-	if !errors.Is(err, failed) {
-		t.Errorf("error %v, want the function's", err)
+	if panicked == nil {
+		t.Fatal("didn't panic")
 	}
-	if !m.Spec().Paused().Get() {
-		t.Error("the change before the error wasn't recorded")
+	if m.Spec().Paused().Get() {
+		t.Error("what the die can't hold was recorded")
 	}
 }
 
-// DieStamp returns its function's error, such as a write's, with the die as the
-// function left it.
-func TestDieStampReturnsErrors(t *testing.T) {
-	got, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		if err := d.Spec().Replicas().Set(2); err != nil {
-			return err
-		}
-		return die.FeedJSON(d, []byte(`{"spec": "not an object"}`))
+// DieStamp panics with a die's error when a write within it can't be held,
+// as the write does; a stamp of a die within an immutable one runs on a
+// copy, a new root.
+func TestDieStampPanics(t *testing.T) {
+	panicked := dieError(t, func() {
+		dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+			d.Spec().Template().Spec().Containers().At("app").Args().Remove(1)
+		})
 	})
-	if _, ok := errors.AsType[*base.Error](err); !ok {
-		t.Errorf("error %T %v, want a *base.Error", err, err)
-	}
-	if got.Spec().Replicas().Get() != 2 {
-		t.Errorf("replicas %d, want the die as the function left it", got.Spec().Replicas().Get())
+	if panicked == nil {
+		t.Fatal("didn't panic")
 	}
 
-	// on a die within an immutable one, it runs on a copy, a new root
-	spec, err := dieappsv1.DeploymentBlank.Spec().DieStamp(func(d *dieappsv1.DeploymentSpecDieMut) error {
-		return d.Replicas().Set(3)
+	spec := dieappsv1.DeploymentBlank.Spec().DieStamp(func(d *dieappsv1.DeploymentSpecDieMut) {
+		d.Replicas().Set(3)
 	})
-	if err != nil || spec.Replicas().Get() != 3 || len(spec.DiePath()) != 0 || dieappsv1.DeploymentBlank.Spec().Replicas().Has() {
-		t.Errorf("DieStamp on a child of an immutable die: %v, replicas %d at %s", err, spec.Replicas().Get(), spec.DiePath())
+	if spec.Replicas().Get() != 3 || len(spec.DiePath()) != 0 || dieappsv1.DeploymentBlank.Spec().Replicas().Has() {
+		t.Errorf("DieStamp on a child of an immutable die: replicas %d at %s", spec.Replicas().Get(), spec.DiePath())
 	}
 }
 
@@ -122,6 +118,6 @@ func TestEVariantsDontRecoverOtherPanics(t *testing.T) {
 			t.Errorf("recovered %#v", r)
 		}
 	}()
-	_ = die.StampValue(dieappsv1.DeploymentBlank.DieMutable(), func(*dieappsv1.Deployment) error { panic("the caller's own") })
+	die.StampValue(dieappsv1.DeploymentBlank.DieMutable(), func(*dieappsv1.Deployment) { panic("the caller's own") })
 	t.Error("didn't panic")
 }

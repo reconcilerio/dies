@@ -18,7 +18,6 @@ package base_test
 
 import (
 	"encoding/json"
-	"errors"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -31,7 +30,6 @@ import (
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/lists"
-	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
@@ -64,13 +62,10 @@ var (
 // through its mutable die; it reaches the metadata's die through the
 // interface of the package of meta/v1's dies.
 func stampName[T any, D diemetav1.DieObjectOf[T, D, M], M diemetav1.DieObjectMutOf[T, D, M]](t testing.TB, d D, name string) D {
-	stamped, err := d.DieStamp(func(m M) error {
-		return errors.Join(
-			m.Metadata().Name().Set(name),
-			m.APIVersion().Set("apps/v1"),
-		)
+	stamped := d.DieStamp(func(m M) {
+		m.Metadata().Name().Set(name)
+		m.APIVersion().Set("apps/v1")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 

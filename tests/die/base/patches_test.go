@@ -18,7 +18,6 @@ package base_test
 
 import (
 	"encoding/json"
-	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -45,29 +44,22 @@ func sameJSON(t *testing.T, got, want []byte) {
 
 // an apply with each kind of intent
 func applied(t testing.TB) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		if err := errors.Join(
-			d.Metadata().Namespace().Set("default"),
-			d.Metadata().Name().Set("web"),
-			d.Metadata().Labels().Set("tier", "web"),
-			d.Spec().Replicas().Set(0),
-			d.Spec().Paused().Set(false),
-			d.Spec().MinReadySeconds().Clear(),
-			d.Spec().Selector().MatchLabels().Set("app", "web"),
-			d.Spec().Template().Spec().Tolerations().Empty()); err != nil {
-			return err
-		}
-		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) error {
-			return errors.Join(
-				c.Image().Set("app:1"),
-				c.Args().SetValue([]string{"--verbose"}...),
-				c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"),
-				c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("color"),
-			)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Namespace().Set("default")
+		d.Metadata().Name().Set("web")
+		d.Metadata().Labels().Set("tier", "web")
+		d.Spec().Replicas().Set(0)
+		d.Spec().Paused().Set(false)
+		d.Spec().MinReadySeconds().Clear()
+		d.Spec().Selector().MatchLabels().Set("app", "web")
+		d.Spec().Template().Spec().Tolerations().Empty()
+		d.Spec().Template().Spec().Containers().At("app").DieStamp(func(c *diecorev1.ContainerDieMut) {
+			c.Image().Set("app:1")
+			c.Args().SetValue([]string{"--verbose"}...)
+			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+			c.Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("color")
 		})
-		return nil
 	})
-	dietesting.NoError(t, err)
 	return stamped
 
 }
@@ -77,8 +69,7 @@ func TestDieFeedApplyPatchRoundTrips(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fed, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return die.FeedApplyPatch(d, want) })
-	dietesting.NoError(t, err)
+	fed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyPatch(d, want)) })
 	got, err := die.ReleaseApplyPatch(fed)
 	if err != nil {
 		t.Fatal(err)
@@ -92,14 +83,12 @@ func TestDieFeedApplyPatchRoundTrips(t *testing.T) {
 // An apply patch is intent over the value, which is kept, and replaces the
 // die's intent.
 func TestDieFeedApplyPatchOverAValue(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return die.FeedUnstructured(d, unstructuredDeployment())
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	})
-	dietesting.NoError(t, err)
-	server, err := stamped.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Paused().Set(true)
+	server := stamped.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Paused().Set(true)
 	})
-	dietesting.NoError(t, err)
 	fed := server.DieMutable()
 	dietesting.NoError(t, die.FeedApplyPatch(fed, []byte(`{
 		"apiVersion": "apps/v1", "kind": "Deployment",
@@ -122,30 +111,23 @@ func TestDieFeedApplyPatchOverAValue(t *testing.T) {
 // A merge patch fed to the state it was made against makes the same change,
 // and releases as the same patch.
 func TestDieFeedMergePatchRoundTrips(t *testing.T) {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return die.FeedUnstructured(d, unstructuredDeployment())
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	})
-	dietesting.NoError(t, err)
-	stamped2, err := stamped.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Labels().Set("canary", "true"),
-			d.Spec().MinReadySeconds().Set(5),
-		)
+	stamped2 := stamped.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("canary", "true")
+		d.Spec().MinReadySeconds().Set(5)
 	})
-	dietesting.NoError(t, err)
 	current := die.Tare(stamped2)
 
-	update, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(0),
-			d.Spec().MinReadySeconds().Clear(),
-			d.Metadata().Labels().Remove("canary"),
-			d.Metadata().Labels().Set("tier", "web"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("app:2"),
-			d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1"),
-		)
+	update := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(0)
+		d.Spec().MinReadySeconds().Clear()
+		d.Metadata().Labels().Remove("canary")
+		d.Metadata().Labels().Set("tier", "web")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
+		d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	want, err := die.ReleaseMergePatch(update)
 	if err != nil {
 		t.Fatal(err)

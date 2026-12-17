@@ -41,10 +41,9 @@ func TestIntent(t *testing.T) {
 	replicas := "set .spec.replicas = 3"
 
 	t.Run("task 1: describing intent", func(t *testing.T) {
-		d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-			return m.Spec().Replicas().Set(3)
+		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			m.Spec().Replicas().Set(3)
 		})
-		dietesting.NoError(t, err)
 		got := check.Call(t, func() string { return intent.Describe(d) })
 		check.Todo(t, 1, got != "")
 		check.Equal(t, "Describe of a Deployment scaled to 3 should describe setting its replicas.", got, replicas,
@@ -65,7 +64,7 @@ func TestIntent(t *testing.T) {
 		twice.Spec.Template.Spec.Containers = []corev1.Container{{Name: "app"}, {Name: "app"}}
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return intent.Update(twice, 3) })
 		check.True(t, "Update of a Deployment with two containers named \"app\" should return an error.", err != nil,
-			"a die can't hold two containers with the same name, so the feed fails: return its error from your stamp's function, errors.Join'd with the write's.")
+			"a die can't hold two containers with the same name, so the feed fails: return its error, rather than going on to write the replicas.")
 	})
 
 	t.Run("task 3: taring", func(t *testing.T) {
@@ -82,10 +81,10 @@ func TestIntent(t *testing.T) {
 	})
 
 	t.Run("task 4: rebasing", func(t *testing.T) {
-		update, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-			return errors.Join(m.DieFeed(server), m.Spec().Replicas().Set(3))
+		update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			dietesting.NoError(t, m.DieFeed(server))
+			m.Spec().Replicas().Set(3)
 		})
-		dietesting.NoError(t, err)
 		latest := server.DeepCopy()
 		latest.ResourceVersion = "11"
 		latest.Labels["team"] = "a"
@@ -97,10 +96,6 @@ func TestIntent(t *testing.T) {
 		check.Equal(t, "It should have the label the server added meanwhile.", d.Metadata().Labels().At("team"), "a")
 		check.Equal(t, "It should keep the update's intent: 3 replicas.", die.Intent(d), replicas,
 			"feeding latest would discard the intent; die.Rebase keeps it, on top of the new value.")
-
-		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return intent.Retry(check.Failing(update), latest) })
-		check.Propagated(t, "When the rebase fails, Retry should return the error.", err,
-			"die.Rebase is a write, so it returns an error: return it, from the function you give DieStamp.")
 	})
 
 	t.Run("task 5: scaling, with retries", func(t *testing.T) {

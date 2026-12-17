@@ -24,11 +24,11 @@ A path that starts with `$` starts at the root of the object the die is part of,
 
 ## Task 4
 
-Writing through matches needs a mutable die, in a stamp of `d`, and `jsonpath.FindValuesMut`. A union, `['a','b']`, matches each field it names.
+Writing through matches needs a mutable die, the `m` of `d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`, and `jsonpath.FindValuesMut`, whose error, of the expression, the stamp's function returns. A union, `['a','b']`, matches each field it names.
 
 ## Task 4
 
-`found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")`, then `Set(image)` each, joining their errors with `errors.Join`.
+`found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")`: return its error, or `Set(image)` each and return `nil`. Check the stamp's error, and return its die.
 
 ## Task 5
 
@@ -36,4 +36,4 @@ Writing through matches needs a mutable die, in a stamp of `d`, and `jsonpath.Fi
 
 ## Task 5
 
-In a stamp of `d`, combine the union of task 4 with the filter of task 3: `jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")`, then `v.Set(mirror + "/" + v.Get())` each, joining their errors.
+In a `DieStampE` of `d`, combine the union of task 4 with the filter of task 3: `jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")`, then `v.Set(mirror + "/" + v.Get())` each.

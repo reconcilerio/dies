@@ -17,8 +17,6 @@ limitations under the License.
 package workloads
 
 import (
-	"errors"
-
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diebatchv1 "reconciler.io/dies/apis/v2/batch/v1"
 	"reconciler.io/dies/v2/die"
@@ -68,15 +66,12 @@ var unknown = []jigs.Binding{
 
 // InjectSidecar adds a sidecar container, running proxy:1, to a workload's
 // pods, and annotates them sidecar.example.dev/injected: "true".
-func InjectSidecar(w *workload.WorkloadDieMut) error {
+func InjectSidecar(w *workload.WorkloadDieMut) {
 	/*tutor:stub
 	// TODO(3): set the sidecar's image, and the annotation.
-	return nil
 	*/
-	return errors.Join(
-		w.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1"),
-		w.Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true"),
-	)
+	w.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
+	w.Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")
 	/*tutor:end*/
 }
 
@@ -91,7 +86,8 @@ func Inject(d die.MutableDie) (bool, error) {
 	if err != nil || !ok {
 		return false, err
 	}
-	return true, InjectSidecar(w)
+	InjectSidecar(w)
+	return true, nil
 	/*tutor:end*/
 }
 
@@ -112,9 +108,7 @@ func InjectAll(objects []die.MutableDie) ([]string, error) {
 		if !ok || w.Template().Metadata().Annotations().At("sidecar.example.dev/injected") == "true" {
 			continue
 		}
-		if err := InjectSidecar(w); err != nil {
-			return nil, err
-		}
+		InjectSidecar(w)
 		injected = append(injected, w.Metadata().Name().Get())
 	}
 	return injected, nil

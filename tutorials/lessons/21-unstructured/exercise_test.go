@@ -29,8 +29,8 @@ import (
 
 func TestUnstructured(t *testing.T) {
 	widget := func(t *testing.T) *dieunstructured.Object {
-		m := dieunstructured.BlankFor("example.dev/v1", "Widget").DieMutable()
-		dietesting.NoError(t, die.FeedJSON(m, []byte(`{
+		d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+			return die.FeedJSON(m, []byte(`{
 			"apiVersion": "example.dev/v1", "kind": "Widget",
 			"metadata": {"namespace": "default", "name": "web"},
 			"spec": {
@@ -38,8 +38,10 @@ func TestUnstructured(t *testing.T) {
 				"ports": [{"name": "http", "port": 80}],
 				"template": {"spec": {"containers": [{"name": "app", "image": "app:1"}, {"name": "proxy", "image": "envoy:1"}]}}
 			}
-		}`)))
-		return m.DieImmutable()
+		}`))
+		})
+		dietesting.NoError(t, err)
+		return d
 	}
 	node := func(d *dieunstructured.Object, fields ...string) *dieunstructured.Node {
 		n := d.Node()
@@ -50,8 +52,7 @@ func TestUnstructured(t *testing.T) {
 	}
 
 	t.Run("task 1: a blank of a kind", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Widget("default", "web", 3) })
-		check.NoError(t, "Widget should succeed.", err)
+		d := check.Call(t, func() *dieunstructured.Object { return nodes.Widget("default", "web", 3) })
 		check.Todo(t, 1, d != nil)
 		check.Equal(t, "The widget should be a Widget.", node(d, "kind").Get(), any("Widget"),
 			"dieunstructured.BlankFor(\"example.dev/v1\", \"Widget\") is a blank of the kind.")
@@ -74,49 +75,54 @@ func TestUnstructured(t *testing.T) {
 	})
 
 	t.Run("task 3: an item by its keys", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.WithPort(widget(t), "metrics", 9090) })
-		check.NoError(t, "WithPort should succeed.", err)
+		d := check.Call(t, func() *dieunstructured.Object { return nodes.WithPort(widget(t), "metrics", 9090) })
 		check.Todo(t, 3, d != nil)
 		ports := node(d, "spec", "ports")
 		check.Equal(t, "The widget should have 2 ports.", ports.Len(), 2,
 			"Item(\"name\", name) is the list's item with that name: writing to it adds it, if it isn't there.")
 		check.Equal(t, "Its metrics port should be 9090.", ports.Item("name", "metrics").Field("port").Get(), any(int64(9090)))
-
-		_, err = check.Call2(t, func() (*dieunstructured.Object, error) {
-			return nodes.WithPort(check.Failing(widget(t)), "metrics", 9090)
-		})
-		check.Propagated(t, "When its write fails, WithPort should return the error.", err,
-			"return what DieStamp returns: the stamped die, or the error your function returned.")
 	})
 
-	t.Run("task 4: a typed die of a part", func(t *testing.T) {
+	t.Run("task 4: checking before writing", func(t *testing.T) {
+		web := widget(t)
+		d, err := check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Rescaled(web, 5) })
+		check.NoError(t, "Rescaled of a widget should succeed.", err)
+		check.Todo(t, 4, d != nil)
+		check.Equal(t, "The widget Rescaled returns should have 5 replicas.", node(d, "spec", "replicas").Get(), any(int64(5)),
+			"set the .spec.replicas node in a DieStampE of the widget, and return the die it returns.")
+		check.Equal(t, "The widget given to Rescaled should still have 2 replicas.", node(web, "spec", "replicas").Get(), any(int64(2)))
+
+		two, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+			return die.FeedJSON(m, []byte(`{"apiVersion": "example.dev/v1", "kind": "Widget", "spec": "two"}`))
+		})
+		dietesting.NoError(t, err)
+		_, err = check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Rescaled(two, 5) })
+		check.True(t, "Rescaled of a widget whose .spec is a string should return an error.", err != nil,
+			"a write into a string can't be made, and panics: check the node's Writable() first, and return its error.")
+	})
+
+	t.Run("task 5: a typed die of a part", func(t *testing.T) {
 		got := check.Call(t, func() string { return nodes.AppImage(widget(t)) })
-		check.Todo(t, 4, got != "")
+		check.Todo(t, 5, got != "")
 		check.Equal(t, "AppImage should return the app container's image.", got, "app:1",
 			"dieunstructured.JigAs[*diecorev1.PodSpecDie](node) reads a node through a typed die, with its accessors.")
 	})
 
-	t.Run("task 5: writing through a typed die", func(t *testing.T) {
-		d, err := check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.WithAppImage(widget(t), "app:2") })
-		check.NoError(t, "WithAppImage should succeed.", err)
-		check.Todo(t, 5, d != nil)
+	t.Run("task 6: writing through a typed die", func(t *testing.T) {
+		d := check.Call(t, func() *dieunstructured.Object { return nodes.WithAppImage(widget(t), "app:2") })
+		check.Todo(t, 6, d != nil)
 		containers := node(d, "spec", "template", "spec", "containers")
 		check.Equal(t, "The app container should run app:2.", containers.Item("name", "app").Field("image").Get(), any("app:2"),
 			"within a stamp, dieunstructured.JigAsMut[*diecorev1.PodSpecDieMut](node) writes to the unstructured die.")
 		check.Equal(t, "The proxy container should still run envoy:1.", containers.Item("name", "proxy").Field("image").Get(), any("envoy:1"))
 		check.Equal(t, "Its intent should be only the image.", die.Intent(d),
 			`set .spec.template.spec.containers[name=app].image = "app:2"`)
-
-		_, err = check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.WithAppImage(check.Failing(widget(t)), "app:2") })
-		check.Propagated(t, "When its write fails, WithAppImage should return the error.", err,
-			"return the error of the image's write through the typed die, from the function you give DieStamp.")
 	})
 
-	t.Run("task 6: a canary", func(t *testing.T) {
+	t.Run("task 7: a canary", func(t *testing.T) {
 		web := widget(t)
-		d, err := check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Canary(web, "app:2") })
-		check.NoError(t, "Canary should succeed.", err)
-		check.Todo(t, 6, d != nil)
+		d := check.Call(t, func() *dieunstructured.Object { return nodes.Canary(web, "app:2") })
+		check.Todo(t, 7, d != nil)
 		check.Equal(t, "The canary should be in the widget's namespace.", d.GetNamespace(), "default",
 			"Widget, of task 1, makes it: d.GetNamespace() and d.GetName() read the widget's.")
 		check.Equal(t, "The canary should be named web-canary.", d.GetName(), "web-canary")
@@ -125,11 +131,10 @@ func TestUnstructured(t *testing.T) {
 		check.Equal(t, "The canary should have the widget's http port, 80.", node(d, "spec", "ports").Item("name", "http").Field("port").Get(), any(int64(80)),
 			"range over the widget's .spec.ports, for i := range ports.Len(), reading each ports.Index(i)'s name and port, and add each with WithPort, of task 3.")
 		check.Equal(t, "The canary should run app:2.", nodes.AppImage(d), "app:2",
-			"WithAppImage, of task 5, sets it.")
+			"WithAppImage, of task 6, sets it.")
 		check.Equal(t, "The widget should still run app:1.", nodes.AppImage(web), "app:1")
-		d, err = check.Call2(t, func() (*dieunstructured.Object, error) { return nodes.Canary(web, "app:1") })
-		check.NoError(t, "Canary of the image the widget runs should succeed.", err)
+		d = check.Call(t, func() *dieunstructured.Object { return nodes.Canary(web, "app:1") })
 		check.True(t, "Canary of the image the widget runs should return nil.", d == nil,
-			"AppImage, of task 4, reads what the widget runs.")
+			"AppImage, of task 5, reads what the widget runs.")
 	})
 }

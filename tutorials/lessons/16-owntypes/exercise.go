@@ -49,9 +49,9 @@ type RecipeStatus struct {
 }
 
 // Pancakes returns a recipe for pancakes, for 4: 200g of flour and 2 eggs.
-func Pancakes() (*RecipeDie, error) {
+func Pancakes() *RecipeDie {
 	// TODO(4): stamp the blank, once its dies are generated.
-	return nil, nil
+	return nil
 }
 
 // Publish returns the requests that publish Pancakes with a rating: an

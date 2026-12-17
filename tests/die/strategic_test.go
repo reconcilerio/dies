@@ -18,7 +18,6 @@ package die_test
 
 import (
 	"encoding/json"
-	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -42,14 +41,11 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	read := diecorev1.PodBlank.DieMutable()
 	dietesting.NoError(t, read.DieFeed(served))
 
-	changed, err := read.DieImmutable().DieStamp(func(m *diecorev1.PodDieMut) error {
-		return errors.Join(
-			m.Spec().Containers().At("app").Image().Set("app:2"),
-			m.Spec().Containers().Remove("debug"),
-			m.Status().Phase().Set(corev1.PodRunning),
-		)
+	changed := read.DieImmutable().DieStamp(func(m *diecorev1.PodDieMut) {
+		m.Spec().Containers().At("app").Image().Set("app:2")
+		m.Spec().Containers().Remove("debug")
+		m.Status().Phase().Set(corev1.PodRunning)
 	})
-	dietesting.NoError(t, err)
 	patch := die.MustReleaseStrategicMergePatch(changed)
 	if !strings.Contains(string(patch), `"$patch":"delete"`) || strings.Contains(string(patch), "sidecar:1") {
 		t.Errorf("patch %s", patch)
@@ -74,10 +70,9 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 		t.Errorf("no intent: %s", p)
 	}
 	// an unstructured die has no strategies
-	u, err := dieunstructured.BlankFor("v1", "Pod").DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("metadata").Field("name").Set("web")
+	u := dieunstructured.BlankFor("v1", "Pod").DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("metadata").Field("name").Set("web")
 	})
-	dietesting.NoError(t, err)
 	if _, err := die.ReleaseStrategicMergePatch(u); err == nil {
 		t.Error("a strategic merge patch of an unstructured die")
 	}

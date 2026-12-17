@@ -29,13 +29,11 @@ import (
 // Ready marks the widget's Ready condition true. It is a hand-written method
 // on a generated die, which doesn't compile until the die is generated; that
 // must not keep the die from being generated. It writes, so it is a method of
-// the mutable die, and returns only an error, as writes do.
-func (d *WidgetDieMut) Ready(reason string) error {
+// the mutable die, and returns nothing, as writes do.
+func (d *WidgetDieMut) Ready(reason string) {
 	ready := d.Status().Conditions().At("Ready")
-	if err := ready.Status().Set(metav1.ConditionTrue); err != nil {
-		return err
-	}
-	return ready.Reason().Set(reason)
+	ready.Status().Set(metav1.ConditionTrue)
+	ready.Reason().Set(reason)
 }
 
 // DieDefault defaults a port's number to 80. A widget's ports are defaulted by
@@ -43,7 +41,8 @@ func (d *WidgetDieMut) Ready(reason string) error {
 // need a method to reach them.
 func (d *WidgetPortDieMut) DieDefault(context.Context) error {
 	if d.Port().Get() == 0 {
-		return d.Port().Set(80)
+		d.Port().Set(80)
+		return nil
 	}
 	return nil
 }

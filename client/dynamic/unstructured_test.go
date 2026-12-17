@@ -18,7 +18,6 @@ package dynamic_test
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"testing"
 
@@ -99,13 +98,10 @@ func newThingClient(t *testing.T) (client.Client, *dynamicfake.FakeDynamicClient
 func thingRef(t *testing.T) *dieunstructured.Object {
 	t.Helper()
 	molds := dieunstructured.NewMolds(client.OpenAPISpecs(fakeOpenAPI{"apis/acme.dev/v1": thingSchema}))
-	stamped, err := molds.MustBlank(thingGVK).DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return errors.Join(
-			m.Node().Field("metadata").Field("namespace").Set("default"),
-			m.Node().Field("metadata").Field("name").Set("web"),
-		)
+	stamped := molds.MustBlank(thingGVK).DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("metadata").Field("namespace").Set("default")
+		m.Node().Field("metadata").Field("name").Set("web")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 
@@ -113,10 +109,9 @@ func thingRef(t *testing.T) *dieunstructured.Object {
 // sends null.
 func clearsAsNull(t *testing.T, d *dieunstructured.Object) {
 	t.Helper()
-	stamped, err := d.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("spec").Field("minReady").Clear()
+	stamped := d.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("spec").Field("minReady").Clear()
 	})
-	dietesting.NoError(t, err)
 	got, err := die.ReleaseApplyPatch(stamped)
 	if err != nil || !strings.Contains(string(got), `"minReady":null`) {
 		t.Errorf("apply %s, %v; want the mold's null", got, err)
@@ -144,10 +139,9 @@ func TestUnstructuredDies(t *testing.T) {
 	}
 	clearsAsNull(t, thing)
 
-	thing, err = thing.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("metadata").Field("labels").Field("tier").Set("frontend")
+	thing = thing.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("metadata").Field("labels").Field("tier").Set("frontend")
 	})
-	dietesting.NoError(t, err)
 	thing, err = things.Patch(ctx, client.KeyOf(thing), client.Intent(thing))
 	dietesting.NoError(t, err)
 	if got := thing.Node().Field("metadata").Field("labels").Field("tier").Get(); got != "frontend" {
@@ -164,10 +158,9 @@ func TestUnstructuredDies(t *testing.T) {
 		u := &unstructured.Unstructured{}
 		return true, u, u.UnmarshalJSON(p.GetPatch())
 	})
-	stamped, err := thing.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("spec").Field("minReady").Set(int64(7))
+	stamped := thing.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("spec").Field("minReady").Set(int64(7))
 	})
-	dietesting.NoError(t, err)
 	cfg := stamped.DieMustReleaseApplyConfiguration()
 	thing, err = things.Apply(ctx, cfg, client.FieldOwner("test"))
 	dietesting.NoError(t, err)

@@ -18,7 +18,6 @@ package cluster_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/types"
@@ -43,28 +42,22 @@ func keyOf(namespace, name string) client.ObjectKey {
 
 // identity is a Deployment with only its identity, to apply nothing else.
 func identity(t testing.TB, ns string) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(ns),
-			d.Metadata().Name().Set("web"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Namespace().Set(ns)
+		d.Metadata().Name().Set("web")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 
 // deployment is a valid Deployment that runs nothing.
 func deployment(t testing.TB, ns string) *dieappsv1.DeploymentDie {
-	stamped, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(0),
-			d.Spec().Paused().Set(true),
-			d.Spec().Selector().MatchLabels().Set("app", "web"),
-			d.Spec().Template().Metadata().Labels().Set("app", "web"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:1"),
-		)
+	stamped := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(0)
+		d.Spec().Paused().Set(true)
+		d.Spec().Selector().MatchLabels().Set("app", "web")
+		d.Spec().Template().Metadata().Labels().Set("app", "web")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:1")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 
@@ -84,16 +77,14 @@ func apply[T any, D die.DieOf[T, D, M], M interface {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := die.Tare(d).DieStamp(func(d M) error {
+	got := die.Tare(d).DieStamp(func(d M) {
 		patch := client.RawPatch(types.ApplyPatchType, body)
 		if status {
-			return dies.Status().Patch(context.Background(), d, patch, client.FieldOwner(manager), client.ForceOwnership)
+			dietesting.NoError(t, dies.Status().Patch(context.Background(), d, patch, client.FieldOwner(manager), client.ForceOwnership))
+			return
 		}
-		return dies.Patch(context.Background(), d, patch, client.FieldOwner(manager), client.ForceOwnership)
+		dietesting.NoError(t, dies.Patch(context.Background(), d, patch, client.FieldOwner(manager), client.ForceOwnership))
 	})
-	if err != nil {
-		t.Fatalf("apply %s: %v", body, err)
-	}
 	return got
 }
 
@@ -116,10 +107,9 @@ func TestApplyOwnsWhatWasSet(t *testing.T) {
 func TestApplyMergesListMapsByKey(t *testing.T) {
 	ns := harness.Namespace(t, dies)
 	apply(t, deployment(t, ns), "app", false)
-	stamped, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("registry.example/sidecar:1")
+	stamped := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("registry.example/sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped, "sidecar", false)
 	if keys := got.Spec().Template().Spec().Containers().Keys(); len(keys) != 2 {
 		t.Fatalf("containers %v, want app and sidecar", keys)
@@ -136,22 +126,16 @@ func TestApplyMergesListMapsByKey(t *testing.T) {
 // another manager's to remove.
 func TestApplyClearsAndRemoves(t *testing.T) {
 	ns := harness.Namespace(t, dies)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().MinReadySeconds().Set(5),
-			d.Metadata().Labels().Set("tier", "web"),
-		)
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().MinReadySeconds().Set(5)
+		d.Metadata().Labels().Set("tier", "web")
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "app", false)
 
-	stamped2, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().MinReadySeconds().Clear(),
-			d.Metadata().Labels().Remove("tier"),
-		)
+	stamped2 := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().MinReadySeconds().Clear()
+		d.Metadata().Labels().Remove("tier")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped2, "clearer", false)
 	if got.Spec().MinReadySeconds().Has() {
 		t.Errorf("minReadySeconds %d, want it removed", got.Spec().MinReadySeconds().Get())
@@ -166,20 +150,16 @@ func TestApplyClearsAndRemoves(t *testing.T) {
 // from what the server has, keeps the rest.
 func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	ns := harness.Namespace(t, dies)
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		ref := d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
-		return errors.Join(
-			ref.Name().Set("settings"),
-			ref.Key().Set("color"),
-		)
+		ref.Name().Set("settings")
+		ref.Key().Set("color")
 	})
-	dietesting.NoError(t, err)
 	actual := apply(t, stamped, "app", false)
 
-	stamped2, err := actual.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
+	stamped2 := actual.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 	})
-	dietesting.NoError(t, err)
 	got := apply(t, stamped2, "localizer", false)
 	ref := got.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
 	if ref.Name().Get() != "settings" || ref.Key().Get() != "colour" {
@@ -191,31 +171,23 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 // each owning its own condition.
 func TestApplyCustomResourceStatus(t *testing.T) {
 	ns := harness.Namespace(t, dies)
-	widget, err := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) error {
-		return errors.Join(
-			d.Metadata().Namespace().Set(ns),
-			d.Metadata().Name().Set("web"),
-		)
+	widget := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+		d.Metadata().Namespace().Set(ns)
+		d.Metadata().Name().Set("web")
 	})
-	dietesting.NoError(t, err)
-	stamped, err := widget.DieStamp(func(d *widgetv1.WidgetDieMut) error {
-		return d.Spec().Ports().At("http").Port().Set(80)
+	stamped := widget.DieStamp(func(d *widgetv1.WidgetDieMut) {
+		d.Spec().Ports().At("http").Port().Set(80)
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "web", false)
 
 	var got *widgetv1.WidgetDie
 	for _, manager := range []string{"Ready", "Healthy"} {
-		stamped2, err := widget.DieStamp(func(d *widgetv1.WidgetDieMut) error {
-			d.Status().Conditions().At(manager).DieStamp(func(c *diemetav1.ConditionDieMut) error {
-				return errors.Join(
-					c.Status().Set(diemetav1.ConditionTrue),
-					c.Reason().Set("Checked"),
-				)
+		stamped2 := widget.DieStamp(func(d *widgetv1.WidgetDieMut) {
+			d.Status().Conditions().At(manager).DieStamp(func(c *diemetav1.ConditionDieMut) {
+				c.Status().Set(diemetav1.ConditionTrue)
+				c.Reason().Set("Checked")
 			})
-			return nil
 		})
-		dietesting.NoError(t, err)
 		got = apply(t, stamped2, manager, true)
 	}
 	if conditions := got.Status().Conditions(); conditions.Len() != 2 {
@@ -232,41 +204,30 @@ func TestApplyCustomResourceStatus(t *testing.T) {
 func TestMergePatchCarriesOnlyIntent(t *testing.T) {
 	ns := harness.Namespace(t, dies)
 	ctx := context.Background()
-	stamped, err := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Metadata().Labels().Set("canary", "true")
+	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("canary", "true")
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped, "app", false)
 
-	current, err := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return dies.Get(ctx, keyOf(ns, "web"), d)
+	current := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, dies.Get(ctx, keyOf(ns, "web"), d))
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	stamped2, err := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Metadata().Labels().Set("team", "a")
+	stamped2 := identity(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("team", "a")
 	})
-	dietesting.NoError(t, err)
 	apply(t, stamped2, "other", false)
 
-	update, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Metadata().Labels().Remove("canary"),
-			d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:2"),
-		)
+	update := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Remove("canary")
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example/app:2")
 	})
-	dietesting.NoError(t, err)
 	body, err := die.ReleaseMergePatch(update)
 	if err != nil {
 		t.Fatal(err)
 	}
-	patched, err := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return dies.Patch(ctx, d, client.RawPatch(types.MergePatchType, body))
+	patched := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		dietesting.NoError(t, dies.Patch(ctx, d, client.RawPatch(types.MergePatchType, body)))
 	})
-	if err != nil {
-		t.Fatalf("merge patch %s: %v", body, err)
-	}
 	if patched.Metadata().Labels().Has("canary") || patched.GetLabels()["team"] != "a" {
 		t.Errorf("labels %v, want canary removed and team kept", patched.GetLabels())
 	}

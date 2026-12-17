@@ -1,10 +1,10 @@
 ## Task 1
 
-`Paused` is a stamp of `d`, as in lesson 2, with one write: `return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { … })`.
+`Paused` is a stamp of `d`, as in lesson 2, with one write: `return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) { … })`.
 
 ## Task 1
 
-`m.Spec().Paused()` is the handle of `.spec.paused`: return what its `Set(true)` returns.
+`m.Spec().Paused()` is the handle of `.spec.paused`: call its `Set(true)`.
 
 ## Task 2
 
@@ -12,7 +12,7 @@
 
 ## Task 2
 
-`Set(0)` makes the replicas present, at 0: `return m.Spec().Replicas().Set(0)`.
+`Set(0)` makes the replicas present, at 0: `m.Spec().Replicas().Set(0)`.
 
 ## Task 3
 
@@ -20,7 +20,7 @@
 
 ## Task 3
 
-`return m.Spec().Replicas().Clear()`.
+`m.Spec().Replicas().Clear()`, inside the stamp.
 
 ## Task 4
 
@@ -44,4 +44,4 @@ A security context is a struct, so its accessor returns a die, not a handle: it 
 
 ## Task 6
 
-Return the first error either `Paused` or `ScaledToZero` returns, with `nil, 0`. Otherwise return the scaled Deployment, and the replicas `ReplicasOr` read.
+`return ScaledToZero(Paused(d)), ran`, where `ran` is what `ReplicasOr` read first.

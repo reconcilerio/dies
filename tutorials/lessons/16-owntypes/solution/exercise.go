@@ -17,8 +17,6 @@ limitations under the License.
 package recipes
 
 import (
-	"errors"
-
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"reconciler.io/dies/v2/die"
 )
@@ -87,19 +85,17 @@ type RecipeStatus struct {
 /*tutor:end*/
 
 // Pancakes returns a recipe for pancakes, for 4: 200g of flour and 2 eggs.
-func Pancakes() (*RecipeDie, error) {
+func Pancakes() *RecipeDie {
 	/*tutor:stub
 	// TODO(4): stamp the blank, once its dies are generated.
-	return nil, nil
+	return nil
 	*/
-	return RecipeBlank.DieStamp(func(m *RecipeDieMut) error {
+	return RecipeBlank.DieStamp(func(m *RecipeDieMut) {
+		m.Metadata().Name().Set("pancakes")
+		m.Spec().Servings().Set(4)
 		ingredients := m.Spec().Ingredients()
-		return errors.Join(
-			m.Metadata().Name().Set("pancakes"),
-			m.Spec().Servings().Set(4),
-			ingredients.At("flour").Amount().Set("200g"),
-			ingredients.At("egg").Amount().Set("2"),
-		)
+		ingredients.At("flour").Amount().Set("200g")
+		ingredients.At("egg").Amount().Set("2")
 	})
 	/*tutor:end*/
 }
@@ -111,16 +107,9 @@ func Publish(rating int32) (recipe, status []byte, err error) {
 	// TODO(5): rate your pancakes, and release each request with a scope.
 	return nil, nil, nil
 	*/
-	d, err := Pancakes()
-	if err != nil {
-		return nil, nil, err
-	}
-	d, err = d.DieStamp(func(m *RecipeDieMut) error {
-		return m.Status().Rating().Set(rating)
+	d := Pancakes().DieStamp(func(m *RecipeDieMut) {
+		m.Status().Rating().Set(rating)
 	})
-	if err != nil {
-		return nil, nil, err
-	}
 	if recipe, err = die.ReleaseApplyPatch(d, die.MainResource()); err != nil {
 		return nil, nil, err
 	}

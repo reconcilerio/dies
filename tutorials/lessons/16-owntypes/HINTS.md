@@ -24,11 +24,11 @@ The status subresource is kubebuilder's marker, above `Recipe`, beside its die m
 
 ## Task 4
 
-`Pancakes` stamps `RecipeBlank`, as any blank: `RecipeBlank.DieStamp(func(m *RecipeDieMut) error { … })`. Name it `pancakes`.
+`Pancakes` stamps `RecipeBlank`, as any blank: `RecipeBlank.DieStamp(func(m *RecipeDieMut) { … })`. Name it `pancakes`.
 
 ## Task 4
 
-Set the servings with `m.Spec().Servings()`, and each ingredient's amount through `m.Spec().Ingredients().At(name)`: `flour` first, then `egg`. Join the writes with `errors.Join`.
+Set the servings with `m.Spec().Servings()`, and each ingredient's amount through `m.Spec().Ingredients().At(name)`: `flour` first, then `egg`.
 
 ## Task 5
 

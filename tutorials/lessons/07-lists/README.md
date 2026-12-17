@@ -38,10 +38,8 @@ The writes come in pairs:
 - `Set` and `Append` take dies, or handles, of the element's type, and copy them. They may come from any die, mutable or immutable.
 
 ```go
-err := errors.Join(
-	m.Rules().Set(readRule, writeRule),
-	m.Rules().At(0).Verbs().AppendValue("list"),
-)
+m.Rules().Set(readRule, writeRule)
+m.Rules().At(0).Verbs().AppendValue("list")
 ```
 
 **Task 1.** `WithArgs` returns a copy of a Deployment whose app container runs with args, in place of any it had.
@@ -62,7 +60,7 @@ for i, rule := range role.Rules().All() {
 
 ## Indexes
 
-`At(i)` and `Remove(i)` take an index, as a slice does. Reading an index past the end reads zero values, so you can name a location before the list has it. Writing one returns an error, as any write that can't be made does: `Append` adds elements. `Remove(i)` moves the elements after `i` down one, and returns an error for an index the list doesn't have.
+`At(i)` and `Remove(i)` take an index, as a slice does. Reading an index past the end reads zero values, so you can name a location before the list has it. Writing one panics, as indexing past the end of a slice does: it's a mistake in the code, and `Append` is how to add elements. Check `Len()` first where an index may be past the end. `Remove(i)` moves the elements after `i` down one, and panics for an index the list doesn't have.
 
 **Task 4.** `GrantWatch` returns a copy of a Role whose rule at an index may also `watch`.
 

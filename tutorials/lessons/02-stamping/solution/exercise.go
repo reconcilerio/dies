@@ -21,37 +21,36 @@ import (
 )
 
 // Named returns a new Deployment, with only a name.
-func Named(name string) (*dieappsv1.DeploymentDie, error) {
+func Named(name string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(1): stamp the Deployment blank, setting the name.
-	return nil, nil
+	return nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Metadata().Name().Set(name)
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Name().Set(name)
 	})
 	/*tutor:end*/
 }
 
 // Scaled returns a copy of a Deployment with its replicas set, leaving the
 // Deployment it's given as it was.
-func Scaled(d *dieappsv1.DeploymentDie, replicas int32) (*dieappsv1.DeploymentDie, error) {
+func Scaled(d *dieappsv1.DeploymentDie, replicas int32) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(2): stamp d, setting the replicas.
-	return nil, nil
+	return nil
 	*/
-	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.Spec().Replicas().Set(replicas)
+	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Spec().Replicas().Set(replicas)
 	})
 	/*tutor:end*/
 }
 
 // ScaleInPlace sets the replicas of a mutable Deployment, changing it.
-func ScaleInPlace(m *dieappsv1.DeploymentDieMut, replicas int32) error {
+func ScaleInPlace(m *dieappsv1.DeploymentDieMut, replicas int32) {
 	/*tutor:stub
 	// TODO(3): set the replicas of m itself.
-	return nil
 	*/
-	return m.Spec().Replicas().Set(replicas)
+	m.Spec().Replicas().Set(replicas)
 	/*tutor:end*/
 }
 
@@ -68,25 +67,19 @@ func Snapshot(m *dieappsv1.DeploymentDieMut) *dieappsv1.DeploymentDie {
 
 // Rollout returns a new Deployment with a name, at each step of scaling it
 // from 1 replica up to a number, in order.
-func Rollout(name string, replicas int32) ([]*dieappsv1.DeploymentDie, error) {
+func Rollout(name string, replicas int32) []*dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(5): make the named Deployment, then scale a mutable copy of it a
 	// replica at a time, keeping a snapshot of each step, with your
 	// functions above.
-	return nil, nil
+	return nil
 	*/
-	d, err := Named(name)
-	if err != nil {
-		return nil, err
-	}
-	m := d.DieMutable()
+	m := Named(name).DieMutable()
 	var steps []*dieappsv1.DeploymentDie
 	for r := int32(1); r <= replicas; r++ {
-		if err := ScaleInPlace(m, r); err != nil {
-			return nil, err
-		}
+		ScaleInPlace(m, r)
 		steps = append(steps, Snapshot(m))
 	}
-	return steps, nil
+	return steps
 	/*tutor:end*/
 }

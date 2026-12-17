@@ -20,7 +20,7 @@ A spec is a die, not a handle, so its replace is a function of the `die` package
 
 ## Task 3
 
-Join both replaces with `errors.Join`, check the stamp's error, then `return die.ReleaseMergePatch(update)`.
+Replace both in one stamp, then `return die.ReleaseMergePatch(update)`.
 
 ## Task 4
 
@@ -29,10 +29,9 @@ Join both replaces with `errors.Join`, check the stamp's error, then `return die
 ## Task 4
 
 ```go
-return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return die.StampValue(m, func(d *appsv1.Deployment) error {
+return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	die.StampValue(m, func(d *appsv1.Deployment) {
 		AddFinalizer(d, finalizer)
-		return nil
 	})
 })
 ```

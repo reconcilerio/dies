@@ -38,19 +38,19 @@ import (
 // it returns it is called again if its target changed since it was called,
 // so an observer that writes its own target is called until the target
 // settles. An observer must settle: one that changes its target every time
-// it is called makes the write that called it fail.
+// it is called makes the write that called it panic.
 //
 // Observers are notified as each write is made, so they see a change written
 // in parts, such as a condition's status and then its reason, part by part.
 // Within [DieMutBase.DieStampAtomic] they are notified as each of its
 // functions returns, of what it wrote.
 //
-// A write whose observers fail returns their error, and is kept, with
-// whatever they wrote: nothing is rolled back implicitly. To make writes and
-// what they cause commit or roll back together, write them within
-// DieStampAtomic, whose fns draw the boundary: a fn that returns nil commits,
-// and one that returns an error, or whose observers fail, rolls back the
-// stamp.
+// An observer can't fail, as a write can't: a write it makes that the die
+// can't hold panics, as any write does, through the write that called it.
+// What was written before is kept: nothing is rolled back implicitly. To
+// make writes and what they cause commit or roll back together, write them
+// within DieStampAtomic, whose fns draw the boundary: a fn that returns nil
+// commits, and one that returns an error, or panics, rolls back the stamp.
 //
 // Observers are kept by the die and every die derived from it: its stamps,
 // mutable and immutable copies, deep copies and tares. A copy of a die
@@ -75,9 +75,9 @@ type Change[D any] struct {
 //
 // It panics on a die within another, or a jig, whose copy would be detached
 // from what it is within: observe a part of an immutable root within a stamp
-// of the root, root.DieStamp(func(m M) error { return m.Status().DieObserve(fn) }).
-func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
-	return observeCopy[P, D, M](b, "DieObserve", func(h *core.Holder) error { return observeSelf[P, D, M](h, nil, fn) })
+// of the root, root.DieStamp(func(m M) { m.Status().DieObserve(fn) }).
+func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D])) D {
+	return observeCopy[P, D, M](b, "DieObserve", func(h *core.Holder) { observeSelf[P, D, M](h, nil, fn) })
 }
 
 // DieObserve observes the die: fn is called after each mutation that changes
@@ -85,26 +85,27 @@ func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
 // as immutable dies. It is called on this die and the dies derived from it.
 // A die within another, such as m.Status(), shares its root's state, so it
 // observes that part of the root.
-func (b *DieMutBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) error {
-	return observeSelf[P, D, M](hold[P](&b.state), b.at, fn)
+func (b *DieMutBase[P, D, M]) DieObserve(fn func(m M, c Change[D])) {
+	observeSelf[P, D, M](hold[P](&b.state), b.at, fn)
 }
 
-func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D]) error) error {
+func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D])) {
 	t := elem[P]()
-	return h.Observe(&core.Observer{
+	core.Check(h.Observe(&core.Observer{
 		At:     at,
 		Target: at,
 		Read: func(h *core.Holder, at Path) (reflect.Value, error) {
 			return refs.Ref{H: h, At: at, T: t}.Value()
 		},
 		Fn: func(h *core.Holder, at Path, d core.Delta) error {
-			return fn(wrapMut[P, D, M](h, at), Change[D]{Before: wrap[P, D, M](d.Was, at), After: wrap[P, D, M](d.Now, at)})
+			fn(wrapMut[P, D, M](h, at), Change[D]{Before: wrap[P, D, M](d.Was, at), After: wrap[P, D, M](d.Now, at)})
+			return nil
 		},
-	})
+	}))
 }
 
 // observeCopy returns a copy of an immutable root, observed by register.
-func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M], method string, register func(h *core.Holder) error) D {
+func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M], method string, register func(h *core.Holder)) D {
 	r := ref[P](&b.state)
 	switch {
 	case len(r.At) > 0:
@@ -114,7 +115,7 @@ func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M]
 	}
 	h := core.Must(r.CopyOf(false))
 	d := wrap[P, D, M](h, nil)
-	core.Check(register(h))
+	register(h)
 	return d
 }
 

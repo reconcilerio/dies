@@ -154,7 +154,7 @@ func Call[R any](t testing.TB, fn func() R) (r R) {
 }
 
 // Call2 is [Call] for a function of two results, such as a die and an
-// error, as most functions that write to dies return.
+// error, as a function that feeds a die or calls a client returns.
 func Call2[A, B any](t testing.TB, fn func() (A, B)) (a A, b B) {
 	t.Helper()
 	defer recovered(t)
@@ -168,12 +168,18 @@ func Call3[A, B, C any](t testing.TB, fn func() (A, B, C)) (a A, b B, c C) {
 	return fn()
 }
 
-// Do is [Call] for a function that returns nothing but an error, or
-// nothing at all.
+// Do is [Call] for a function that returns nothing but an error.
 func Do(t testing.TB, fn func() error) (err error) {
 	t.Helper()
 	defer recovered(t)
 	return fn()
+}
+
+// Run is [Call] for a function that returns nothing.
+func Run(t testing.TB, fn func()) {
+	t.Helper()
+	defer recovered(t)
+	fn()
 }
 
 func recovered(t testing.TB) {
@@ -203,6 +209,10 @@ func errorHints(err error) []string {
 		return []string{"you wrote to an immutable die. Write inside DieStamp, or to a DieMutable() copy."}
 	case errors.Is(err, die.ErrReadOnlyJig):
 		return []string{"you wrote through a jig of an immutable die. Hold a mutable die with HoldMut to write through it."}
+	case strings.Contains(err.Error(), "the list has"):
+		return []string{"you wrote past the end of a list. Check its Len() first, or Append to grow it."}
+	case strings.Contains(err.Error(), "has more than one element"):
+		return []string{"two items of the list have the same key. Write to the item that has it, through At(key), rather than adding another."}
 	case strings.Contains(err.Error(), "is not bound in this jig"):
 		return []string{"the jig has no binding of that location for the die's kind: bind it where the jig is clamped to the kind."}
 	}

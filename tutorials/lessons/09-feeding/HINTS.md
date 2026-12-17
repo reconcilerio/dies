@@ -1,10 +1,10 @@
 ## Task 1
 
-Feeds are functions of the `die` package, which take a mutable die. Stamp the blank to get one: `dieappsv1.DeploymentBlank.DieStamp(…)`.
+Feeds are functions of the `die` package, which take a mutable die. A feed can fail, so it goes in a `DieStampE` of the blank, whose function passes you a mutable die and returns an error.
 
 ## Task 1
 
-Inside the stamp: `return die.FeedYAML(m, data)`. Import `reconciler.io/dies/v2/die`.
+`return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return die.FeedYAML(m, data) })`. Import `reconciler.io/dies/v2/die`.
 
 ## Task 2
 
@@ -32,8 +32,8 @@ The `die` package releases as it feeds: there's a function for each format.
 
 ## Task 5
 
-A die keeps fields it doesn't know, so a die fed the JSON and released again keeps them all. Feed it and set the replicas in one stamp of the blank, feeding first.
+A die keeps fields it doesn't know, so a die fed the JSON and released again keeps them all. Feed a mutable copy of the blank, then set its replicas.
 
 ## Task 5
 
-`d, err := dieappsv1.DeploymentBlank.DieStamp(…)` with `return errors.Join(die.FeedJSON(m, data), m.Spec().Replicas().Set(replicas))`. Check `err`, then `return ToJSON(d)`, of task 4.
+In a `DieStampE` of the blank, return the error of `die.FeedJSON(m, data)`, then `m.Spec().Replicas().Set(replicas)`. Check the stamp's error, and `return ToJSON(d)`, of task 4.

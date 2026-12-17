@@ -19,7 +19,6 @@ package apiserver_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"reflect"
 	"testing"
 
@@ -47,68 +46,55 @@ var (
 // jig of the unstructured die, so they're the same intent.
 func TestUnstructuredAppliesAsTyped(t *testing.T) {
 	blank := moldedBlank(t, serverMolds(t), deploymentGVK)
-	stamped, err := deployment(t, "default").DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		if err := errors.Join(
-			d.Metadata().Labels().Set("tier", "web"),
-			d.Spec().MinReadySeconds().Set(5)); err != nil {
-			return err
-		}
+	stamped := deployment(t, "default").DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Metadata().Labels().Set("tier", "web")
+		d.Spec().MinReadySeconds().Set(5)
 		ref := d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
-		return errors.Join(
-			ref.Name().Set("settings"),
-			ref.Key().Set("color"),
-		)
+		ref.Name().Set("settings")
+		ref.Key().Set("color")
 	})
-	dietesting.NoError(t, err)
 	server := die.MustReleaseJSON(stamped)
 
 	for _, c := range []struct {
 		name   string
 		server bool
-		change func(d *dieappsv1.DeploymentDieMut) error
+		change func(d *dieappsv1.DeploymentDieMut)
 	}{
-		{"from a blank", false, func(d *dieappsv1.DeploymentDieMut) error {
+		{"from a blank", false, func(d *dieappsv1.DeploymentDieMut) {
 			c := d.Spec().Template().Spec().Containers().At("app")
-			return errors.Join(
-				d.Metadata().Namespace().Set("default"),
-				d.Metadata().Name().Set("web"),
-				d.Spec().Replicas().Set(0),
-				d.Spec().Selector().MatchLabels().Set("app", "web"),
-				c.Image().Set("app:1"),
-				c.Args().SetValue("--verbose"),
-				c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolTCP}).Name().Set("http"),
-				d.Spec().Template().Spec().Tolerations().Empty(),
-			)
+			d.Metadata().Namespace().Set("default")
+			d.Metadata().Name().Set("web")
+			d.Spec().Replicas().Set(0)
+			d.Spec().Selector().MatchLabels().Set("app", "web")
+			c.Image().Set("app:1")
+			c.Args().SetValue("--verbose")
+			c.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080, Protocol: diecorev1.ProtocolTCP}).Name().Set("http")
+			d.Spec().Template().Spec().Tolerations().Empty()
 		}},
-		{"clearing a field", true, func(d *dieappsv1.DeploymentDieMut) error {
-			return d.Spec().MinReadySeconds().Clear()
+		{"clearing a field", true, func(d *dieappsv1.DeploymentDieMut) {
+			d.Spec().MinReadySeconds().Clear()
 		}},
-		{"removing a map entry", true, func(d *dieappsv1.DeploymentDieMut) error {
-			return d.Metadata().Labels().Remove("tier")
+		{"removing a map entry", true, func(d *dieappsv1.DeploymentDieMut) {
+			d.Metadata().Labels().Remove("tier")
 		}},
-		{"within an atomic struct", true, func(d *dieappsv1.DeploymentDieMut) error {
-			return d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
+		{"within an atomic struct", true, func(d *dieappsv1.DeploymentDieMut) {
+			d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 		}},
-		{"removing a list-map element", true, func(d *dieappsv1.DeploymentDieMut) error {
-			return errors.Join(
-				d.Spec().Template().Spec().Containers().Remove("app"),
-				d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1"),
-			)
+		{"removing a list-map element", true, func(d *dieappsv1.DeploymentDieMut) {
+			d.Spec().Template().Spec().Containers().Remove("app")
+			d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 		}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			typed, u := dieappsv1.DeploymentBlank, blank
 			var err error
 			if c.server {
-				typed, err = typed.DieStamp(func(d *dieappsv1.DeploymentDieMut) error { return die.FeedJSON(d, server) })
-				dietesting.NoError(t, err)
-				u, err = u.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedJSON(d, server) })
-				dietesting.NoError(t, err)
+				typed = typed.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, server)) })
+				u = u.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedJSON(d, server)) })
 			}
-			typed, err = typed.DieStamp(c.change)
-			dietesting.NoError(t, err)
+			typed = typed.DieStamp(c.change)
 			mu := u.DieMutable()
-			dietesting.NoError(t, c.change(dieunstructured.JigAsMut[*dieappsv1.DeploymentDieMut](mu.Node())))
+			c.change(dieunstructured.JigAsMut[*dieappsv1.DeploymentDieMut](mu.Node()))
 
 			want, err := die.ReleaseApplyPatch(typed)
 			if err != nil {
@@ -143,12 +129,9 @@ func TestClearingCustomResourceFields(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := d.DieStamp(func(d *dieunstructured.ObjectMut) error {
-			return dies.Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner(manager), client.ForceOwnership)
+		got := d.DieStamp(func(d *dieunstructured.ObjectMut) {
+			dietesting.NoError(t, dies.Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner(manager), client.ForceOwnership))
 		})
-		if err != nil {
-			t.Fatalf("apply %s: %v", body, err)
-		}
 		return got
 	}
 	for _, c := range []struct {
@@ -156,13 +139,10 @@ func TestClearingCustomResourceFields(t *testing.T) {
 		clear func(manager string)
 	}{
 		{"typed", func(manager string) {
-			d, err := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) error {
-				return errors.Join(
-					d.Spec().Match().Exact().Clear(),
-					d.Spec().Match().Note().Clear(),
-				)
+			d := widget(t, ns).DieStamp(func(d *widgetv1.WidgetDieMut) {
+				d.Spec().Match().Exact().Clear()
+				d.Spec().Match().Note().Clear()
 			})
-			dietesting.NoError(t, err)
 			body, err := die.ReleaseApplyPatch(d)
 			if err != nil {
 				t.Fatal(err)
@@ -170,40 +150,31 @@ func TestClearingCustomResourceFields(t *testing.T) {
 			applyObject(t, d.DieMutable(), body, manager, false)
 		}},
 		{"unstructured", func(manager string) {
-			stamped, err := unstructuredBlank.DieStamp(func(d *dieunstructured.ObjectMut) error {
+			stamped := unstructuredBlank.DieStamp(func(d *dieunstructured.ObjectMut) {
 				d.SetNamespace(ns)
 				d.SetName("web")
 				match := d.Node().Field("spec").Field("match")
-				return errors.Join(
-					match.Field("equal").Clear(),
-					match.Field("note").Clear(),
-				)
+				match.Field("equal").Clear()
+				match.Field("note").Clear()
 			})
-			dietesting.NoError(t, err)
 			applyU(t, stamped, manager)
 		}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			stamped2, err := unstructuredBlank.DieStamp(func(d *dieunstructured.ObjectMut) error {
+			stamped2 := unstructuredBlank.DieStamp(func(d *dieunstructured.ObjectMut) {
 				d.SetNamespace(ns)
 				d.SetName("web")
 				match := d.Node().Field("spec").Field("match")
-				return errors.Join(
-					match.Field("equal").Set(true),
-					match.Field("note").Set("set by matcher"),
-				)
+				match.Field("equal").Set(true)
+				match.Field("note").Set("set by matcher")
 			})
-			dietesting.NoError(t, err)
 			applyU(t, stamped2, "matcher")
 
 			c.clear("clearer-" + c.name)
 			// what the server has, rather than a die with its intent on top
-			got, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieunstructured.ObjectMut) error {
-				return dies.Get(ctx, keyOf(ns, "web"), d)
+			got := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *dieunstructured.ObjectMut) {
+				dietesting.NoError(t, dies.Get(ctx, keyOf(ns, "web"), d))
 			})
-			if err != nil {
-				t.Fatal(err)
-			}
 			match := got.Node().Field("spec").Field("match")
 			if match.Field("note").Has() {
 				t.Errorf("match %v, want note removed", match.Get())

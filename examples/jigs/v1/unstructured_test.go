@@ -73,9 +73,9 @@ func TestStructuredJigOfAnUnstructuredObject(t *testing.T) {
 		t.Errorf("read image %q, name %q", app.Image().Get(), ps.Metadata().Name().Get())
 	}
 	// the port has no protocol; its default still identifies it
-	dietesting.NoError(t, app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"))
+	app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 
-	dietesting.NoError(t, injectSidecar(ps))
+	injectSidecar(ps)
 
 	assertObject(t, u, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
@@ -101,7 +101,7 @@ func TestStructuredJigOfAnUnstructuredObject(t *testing.T) {
 func TestUnstructuredBindingsByKind(t *testing.T) {
 	u := unstructuredFromJSON(t, `{"apiVersion": "batch/v1", "kind": "CronJob", "metadata": {"name": "nightly"}}`)
 	ps, _ := jigsv1.PodSpecableJig.MustHoldUnstructured(u)
-	dietesting.NoError(t, injectSidecar(ps))
+	injectSidecar(ps)
 	containers, found, _ := unstructured.NestedSlice(u.Object, "spec", "jobTemplate", "spec", "template", "spec", "containers")
 	if !found || len(containers) != 1 {
 		t.Errorf("containers %v", containers)
@@ -125,9 +125,9 @@ func TestAggregateOfAnUnstructuredObject(t *testing.T) {
 		t.Errorf("containers %v", got)
 	}
 	for _, name := range w.Containers().Keys() {
-		dietesting.NoError(t, w.Containers().At(name).VolumeMounts().At("/bindings/db").Name().Set("db"))
+		w.Containers().At(name).VolumeMounts().At("/bindings/db").Name().Set("db")
 	}
-	dietesting.NoError(t, w.Volumes().At("db").Secret().SecretName().Set("db-credentials"))
+	w.Volumes().At("db").Secret().SecretName().Set("db-credentials")
 	assertObject(t, u, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
 		"spec": {"template": {"spec": {
@@ -138,7 +138,7 @@ func TestAggregateOfAnUnstructuredObject(t *testing.T) {
 	}`)
 	// adding an element that could go to either list: a fact of the jig
 	assertPanicsWith(t, "ambiguous", func() {
-		_ = w.Containers().At("new").Image().Set("x")
+		w.Containers().At("new").Image().Set("x")
 	})
 }
 
@@ -157,8 +157,8 @@ func TestUnstructuredKeysMustBeUnique(t *testing.T) {
 // A typed jig over an unstructured die records what it writes as intent on
 // the die, so it has exact patches, for a kind with no Go types.
 func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
-	stamped, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error {
-		return die.FeedUnstructured(d, unstructuredFromJSON(t, `{
+	stamped := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) {
+		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredFromJSON(t, `{
 		"apiVersion": "acme.dev/v1", "kind": "Workload",
 		"metadata": {"name": "web"},
 		"spec": {
@@ -169,9 +169,8 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 				"futureField": {"from": "a newer API"}
 			}]}}
 		}
-	}`))
+	}`)))
 	})
-	dietesting.NoError(t, err)
 	d := stamped.DieMutable()
 
 	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
@@ -181,8 +180,8 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 	if got := ps.Template().Spec().Containers().At("app").Image().Get(); got != "app:1" {
 		t.Errorf("image %q", got)
 	}
-	dietesting.NoError(t, ps.Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http"))
-	dietesting.NoError(t, injectSidecar(ps))
+	ps.Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
+	injectSidecar(ps)
 
 	got, err := die.ReleaseApplyPatch(d)
 	assertJSON(t, got, err, `{
@@ -206,8 +205,7 @@ func TestStructuredJigOfAnUnstructuredDie(t *testing.T) {
 	}
 
 	// and the same jig of an immutable die reads
-	stamped2, err := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) error { return die.FeedUnstructured(d, u) })
-	dietesting.NoError(t, err)
+	stamped2 := dieunstructured.Blank.DieStamp(func(d *dieunstructured.ObjectMut) { dietesting.NoError(t, die.FeedUnstructured(d, u)) })
 	ro, _ := jigsv1.PodSpecableJig.MustHold(stamped2)
 	if ro.Template().Spec().Containers().Len() != 2 {
 		t.Errorf("containers %d", ro.Template().Spec().Containers().Len())

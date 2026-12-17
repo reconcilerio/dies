@@ -32,7 +32,8 @@ import (
 // are compiled once rather than for each type of die. A die's own methods
 // feed and release its Go value: DieFeed and DieRelease.
 //
-// Feeding is a write: a feed takes a mutable die, and returns only an error.
+// Feeding takes content from elsewhere into a mutable die, and returns an
+// error: it decodes, and checks what it takes in, such as a list map's keys.
 // Releasing is a read of any die, and fails only if the die can't be encoded.
 
 func refOf(d Die) (refs.Ref, error) {
@@ -78,7 +79,12 @@ func FeedYAMLFile[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, n
 		var zero D
 		return zero, core.Errorf("die: %w", err)
 	}
-	return d.DieStamp(func(m M) error { return FeedYAML(m, data) })
+	m := d.DieMutable()
+	if err := FeedYAML(m, data); err != nil {
+		var zero D
+		return zero, err
+	}
+	return m.DieImmutable(), nil
 }
 
 // MustFeedYAMLFile is [FeedYAMLFile], panicking rather than returning an

@@ -64,13 +64,15 @@ func Tare[D Die](d D) D {
 
 // Clear records that a mutable die's value is absent: null in patches, or a
 // removed element. On a root it resets to the zero value.
-func Clear(m MutableDie) error { return mustRef(m).Clear() }
+func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }
 
 // Rebase replaces a mutable root die's value with a copy of what r points
 // to, keeping its intent, which is then over the new value: as after a
 // conflict, rebasing what the die would write onto the object as the server
 // now has it, to write again. Unlike decoding, or DieFeed, it doesn't
-// discard the intent. It panics on a die within another.
+// discard the intent. As a feed does, it returns an error if the value can't
+// be held, such as a list with duplicate keys. It panics on a die within
+// another.
 //
 //	latest, err := deployments.Get(ctx, client.KeyOf(d)) // of another client, say
 //	err = die.Rebase(d, latest.DieRelease())
@@ -96,7 +98,7 @@ func Rebase[P any](m interface {
 func Replace[P any](m interface {
 	MutableDie
 	DieValue(P)
-}, src LocatedAsPtr[P]) error {
+}, src LocatedAsPtr[P]) {
 	r := mustRef(m)
-	return core.ReplaceAt(r.H, r.At, nil, src)
+	core.Check(core.ReplaceAt(r.H, r.At, nil, src))
 }

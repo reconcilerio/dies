@@ -37,8 +37,8 @@ func CRDs() ([]*apiextensionsv1.CustomResourceDefinition, error) {
 // WidgetCRD is the CRD for examples/widget/v1, with the list maps its markers
 // declare, so the server merges them as the dies do.
 func WidgetCRD() (*apiextensionsv1.CustomResourceDefinition, error) {
-	schema, err := dieapiextensionsv1.JSONSchemaPropsBlank.DieStamp(func(d *dieapiextensionsv1.JSONSchemaPropsDieMut) error {
-		return die.FeedYAML(d, []byte(`
+	schema := dieapiextensionsv1.JSONSchemaPropsBlank.DieMutable()
+	if err := die.FeedYAML(schema, []byte(`
 type: object
 properties:
   spec:
@@ -80,39 +80,30 @@ properties:
           properties:
             type: {type: string}
             status: {type: string}
-`))
-	})
-	if err != nil {
+`)); err != nil {
 		return nil, err
 	}
-	version, err := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionVersionDieMut) error {
-		return errors.Join(
-			d.Name().Set("v1"),
-			d.Served().Set(true),
-			d.Storage().Set(true),
-			d.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
-			d.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
-		)
-	})
-	if err != nil {
+	version := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieMutable()
+	version.Name().Set("v1")
+	version.Served().Set(true)
+	version.Storage().Set(true)
+	if err := errors.Join(
+		version.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
+		version.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
+	); err != nil {
 		return nil, err
 	}
-	crd, err := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) error {
+	crd := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
 		names := d.Spec().Names()
-		return errors.Join(
-			d.Metadata().Name().Set("widgets.example.dev"),
-			d.Spec().Group().Set("example.dev"),
-			d.Spec().Scope().Set(dieapiextensionsv1.NamespaceScoped),
-			names.Kind().Set("Widget"),
-			names.ListKind().Set("WidgetList"),
-			names.Plural().Set("widgets"),
-			names.Singular().Set("widget"),
-			d.Spec().Versions().Set(version),
-		)
+		d.Metadata().Name().Set("widgets.example.dev")
+		d.Spec().Group().Set("example.dev")
+		d.Spec().Scope().Set(dieapiextensionsv1.NamespaceScoped)
+		names.Kind().Set("Widget")
+		names.ListKind().Set("WidgetList")
+		names.Plural().Set("widgets")
+		names.Singular().Set("widget")
+		d.Spec().Versions().Set(version)
 	})
-	if err != nil {
-		return nil, err
-	}
 	return crd.DieRelease(), nil
 }
 
@@ -122,8 +113,8 @@ properties:
 // install it.
 func SprocketCRD(url string, caBundle []byte) (*apiextensionsv1.CustomResourceDefinition, error) {
 	version := func(name string, storage bool, spec string) (*dieapiextensionsv1.CustomResourceDefinitionVersionDie, error) {
-		schema, err := dieapiextensionsv1.JSONSchemaPropsBlank.DieStamp(func(d *dieapiextensionsv1.JSONSchemaPropsDieMut) error {
-			return die.FeedYAML(d, []byte(`
+		schema := dieapiextensionsv1.JSONSchemaPropsBlank.DieMutable()
+		if err := die.FeedYAML(schema, []byte(`
 type: object
 properties:
   spec:
@@ -134,20 +125,20 @@ properties:
     type: object
     properties:
       observedGeneration: {type: integer, format: int64}
-`))
-		})
-		if err != nil {
+`)); err != nil {
 			return nil, err
 		}
-		return dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionVersionDieMut) error {
-			return errors.Join(
-				d.Name().Set(name),
-				d.Served().Set(true),
-				d.Storage().Set(storage),
-				d.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
-				d.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
-			)
-		})
+		d := dieapiextensionsv1.CustomResourceDefinitionVersionBlank.DieMutable()
+		d.Name().Set(name)
+		d.Served().Set(true)
+		d.Storage().Set(storage)
+		if err := errors.Join(
+			d.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
+			d.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
+		); err != nil {
+			return nil, err
+		}
+		return d.DieImmutable(), nil
 	}
 	v1, err := version("v1", false, `
       size: {type: integer, format: int32}
@@ -167,26 +158,21 @@ properties:
 	if err != nil {
 		return nil, err
 	}
-	crd, err := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) error {
+	crd := dieapiextensionsv1.CustomResourceDefinitionBlank.DieStamp(func(d *dieapiextensionsv1.CustomResourceDefinitionDieMut) {
 		names := d.Spec().Names()
 		webhook := d.Spec().Conversion().Webhook()
-		return errors.Join(
-			d.Metadata().Name().Set("sprockets.example.dev"),
-			d.Spec().Group().Set("example.dev"),
-			d.Spec().Scope().Set(dieapiextensionsv1.NamespaceScoped),
-			names.Kind().Set("Sprocket"),
-			names.ListKind().Set("SprocketList"),
-			names.Plural().Set("sprockets"),
-			names.Singular().Set("sprocket"),
-			d.Spec().Versions().Set(v1, v2),
-			d.Spec().Conversion().Strategy().Set(dieapiextensionsv1.WebhookConverter),
-			webhook.ClientConfig().URL().Set(url),
-			webhook.ClientConfig().CABundle().Set(caBundle),
-			webhook.ConversionReviewVersions().SetValue("v1"),
-		)
+		d.Metadata().Name().Set("sprockets.example.dev")
+		d.Spec().Group().Set("example.dev")
+		d.Spec().Scope().Set(dieapiextensionsv1.NamespaceScoped)
+		names.Kind().Set("Sprocket")
+		names.ListKind().Set("SprocketList")
+		names.Plural().Set("sprockets")
+		names.Singular().Set("sprocket")
+		d.Spec().Versions().Set(v1, v2)
+		d.Spec().Conversion().Strategy().Set(dieapiextensionsv1.WebhookConverter)
+		webhook.ClientConfig().URL().Set(url)
+		webhook.ClientConfig().CABundle().Set(caBundle)
+		webhook.ConversionReviewVersions().SetValue("v1")
 	})
-	if err != nil {
-		return nil, err
-	}
 	return crd.DieRelease(), nil
 }

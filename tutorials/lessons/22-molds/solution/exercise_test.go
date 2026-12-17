@@ -38,26 +38,27 @@ const doc = "testdata/example.dev-v1.json"
 
 // widget is a widget as the server has it, read without its mold.
 func widget(t *testing.T) *dieunstructured.Object {
-	m := dieunstructured.BlankFor("example.dev/v1", "Widget").DieMutable()
-	dietesting.NoError(t, die.FeedJSON(m, []byte(`{
+	d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+		return die.FeedJSON(m, []byte(`{
 		"apiVersion": "example.dev/v1", "kind": "Widget",
 		"metadata": {"namespace": "default", "name": "web"},
 		"spec": {
 			"hosts": [{"name": "a", "weight": 1}, {"name": "b", "weight": 2}],
 			"ref": {"name": "settings", "key": "color"}
 		}
-	}`)))
-	return m.DieImmutable()
+	}`))
+	})
+	dietesting.NoError(t, err)
+	return d
 }
 
 // hostsApplied returns the hosts an apply patch of a change to host a's
 // weight sends.
 func hostsApplied(t *testing.T, d *dieunstructured.Object) []any {
 	t.Helper()
-	update, err := d.DieStamp(func(m *dieunstructured.ObjectMut) error {
-		return m.Node().Field("spec").Field("hosts").Item("name", "a").Field("weight").Set(int64(5))
+	update := d.DieStamp(func(m *dieunstructured.ObjectMut) {
+		m.Node().Field("spec").Field("hosts").Item("name", "a").Field("weight").Set(int64(5))
 	})
-	dietesting.NoError(t, err)
 	var patch struct {
 		Spec struct {
 			Hosts []any `json:"hosts"`
@@ -97,11 +98,9 @@ func TestMolds(t *testing.T) {
 		check.NoError(t, "Blank should succeed.", err)
 		check.Todo(t, 2, blank != nil)
 		check.Equal(t, "The blank should be a Widget.", blank.Node().Field("kind").Get(), any("Widget"))
-		stamped, err := blank.DieStamp(func(m *dieunstructured.ObjectMut) error {
-			return m.Node().Field("spec").Field("hosts").Item("name", "b").Field("weight").Set(int64(2))
-		})
-		dietesting.NoError(t, err)
-		hosts := hostsApplied(t, stamped)
+		hosts := hostsApplied(t, blank.DieStamp(func(m *dieunstructured.ObjectMut) {
+			m.Node().Field("spec").Field("hosts").Item("name", "b").Field("weight").Set(int64(2))
+		}))
 		check.Equal(t, "An apply of a change to one host should send every host, as the mold says hosts are atomic.", len(hosts), 2,
 			"molds.Blank(WidgetKind) is a blank in its mold.")
 
@@ -140,8 +139,5 @@ func TestMolds(t *testing.T) {
 		_, err = check.Call2(t, func() ([]byte, error) { return molds.Reweigh(none, widget(t), "a", 5) })
 		check.True(t, "Reweigh into molds without the Widget's should return an error.", err != nil,
 			"return the error Shape returns, before going on.")
-		_, err = check.Call2(t, func() ([]byte, error) { return molds.Reweigh(m, check.Failing(widget(t)), "a", 5) })
-		check.Propagated(t, "When the weight's write fails, Reweigh should return the error.", err,
-			"return the error of the weight's stamp, rather than releasing a patch.")
 	})
 }

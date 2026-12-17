@@ -8,11 +8,11 @@ The `die` package has a function that describes a die's intent.
 
 ## Task 2
 
-Feed the server's Deployment, then set the replicas, in one stamp of the blank. The order matters: a feed discards the intent before it.
+In a `DieStampE` of the blank, feed the server's Deployment, then set the replicas. The order matters: a feed discards the intent before it.
 
 ## Task 2
 
-`return errors.Join(m.DieFeed(server), m.Spec().Replicas().Set(replicas))`.
+In `dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`, return the error of `m.DieFeed(server)` if there is one, then `m.Spec().Replicas().Set(replicas)` and `return nil`. Check the stamp's error, and return its die.
 
 ## Task 3
 
@@ -24,11 +24,11 @@ Folding intent into a die's value is taring it, as a scale is tared: the `die` p
 
 ## Task 4
 
-Rebasing moves intent onto another value. It writes to a die, so it needs a stamp of the update.
+Rebasing moves intent onto another value. It takes the value in, as a feed does, so it can fail: it goes in a `DieStampE` of the update.
 
 ## Task 4
 
-`return update.DieStamp(func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`.
+`update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`: check its error, and return its die.
 
 ## Task 5
 

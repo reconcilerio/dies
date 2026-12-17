@@ -4,7 +4,7 @@
 
 - why a die comes in two kinds, immutable and mutable
 - stamping: changing an immutable die by writing to a mutable copy of it
-- why every write returns an error
+- what happens when a write goes wrong
 - converting between the two kinds
 
 <!-- cli -->
@@ -30,8 +30,8 @@ Most code keeps immutable dies, and writes only briefly, to a mutable copy.
 `DieStamp` is how you change an immutable die. It copies the die into a mutable die, passes that to your function to write, and returns an immutable die of the result. The die you called it on doesn't change:
 
 ```go
-web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.Metadata().Name().Set("web")
+web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	m.Metadata().Name().Set("web")
 })
 // web is a new, immutable Deployment named "web"; the blank is still blank
 ```
@@ -39,8 +39,8 @@ web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMu
 A stamp starts from the die it's called on, so stamping `web` again keeps its name:
 
 ```go
-scaled, err := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.Spec().Replicas().Set(3)
+scaled := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	m.Spec().Replicas().Set(3)
 })
 // scaled is named "web" and has 3 replicas; web still has none
 ```
@@ -49,22 +49,18 @@ scaled, err := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
 
 **Task 2.** `Scaled` returns a copy of a Deployment with the replicas it's given. The copy keeps the rest of the Deployment, and the Deployment it was given stays as it was.
 
-## Writes return errors
+## Writes don't return errors
 
-A mutable handle writes with `Set`, and every write returns an error. Most writes can't fail, but some can: a value a field can't hold, or a list with two items of the same key. So you check them, and `DieStamp` returns the error your function returns, alongside the die as your function left it.
-
-With more than one write, `errors.Join` checks them all at once:
+A mutable handle writes with `Set`, and a write returns nothing, so a stamp is just its writes, one after another:
 
 ```go
-d, err := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-	return errors.Join(
-		m.Spec().Replicas().Set(3),
-		m.Spec().Paused().Set(true),
-	)
+d := web.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+	m.Spec().Replicas().Set(3)
+	m.Spec().Paused().Set(true)
 })
 ```
 
-Lesson 4 is about errors in depth.
+A typed die checks its content when it takes it in, so a write to it can only go wrong through a mistake in the code, such as writing past the end of a list. A write like that panics, as indexing past the end of a Go slice does. Lesson 4 is about where errors are, and what panics.
 
 ## Converting between the two
 
@@ -75,8 +71,8 @@ Both always copy, so neither copy sees the other's later writes. A mutable die's
 
 ```go
 m := web.DieMutable()
-err := m.Spec().Replicas().Set(5) // m has 5 replicas; web is unchanged
-frozen := m.DieImmutable()        // 5 replicas, whatever m does next
+m.Spec().Replicas().Set(5) // m has 5 replicas; web is unchanged
+frozen := m.DieImmutable() // 5 replicas, whatever m does next
 ```
 
 **Task 3.** `ScaleInPlace` sets the replicas of a mutable Deployment.

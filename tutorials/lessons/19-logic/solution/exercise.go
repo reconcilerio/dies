@@ -33,7 +33,7 @@ func (d *OrderItemDieMut) DieDefault(ctx context.Context) error {
 	// TODO(1): set the quantity to 1 when it's 0.
 	*/
 	if d.Quantity().Get() == 0 {
-		return d.Quantity().Set(1)
+		d.Quantity().Set(1)
 	}
 	/*tutor:end*/
 	return nil
@@ -82,12 +82,9 @@ func Serve(ctx context.Context, c client.Client, key client.ObjectKey, item stri
 	if err != nil {
 		return nil, err
 	}
-	update, err := order.DieStamp(func(m *OrderDieMut) error {
-		return m.Spec().Items().At(item).Quantity().Set(quantity)
+	update := order.DieStamp(func(m *OrderDieMut) {
+		m.Spec().Items().At(item).Quantity().Set(quantity)
 	})
-	if err != nil {
-		return nil, err
-	}
 	return orders.Patch(ctx, client.KeyOf(update), client.Intent(update))
 	/*tutor:end*/
 }

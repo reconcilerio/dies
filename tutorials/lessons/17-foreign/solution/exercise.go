@@ -28,25 +28,25 @@ import (
 /*tutor:end*/
 
 // Preheat returns a copy of an oven, set to a temperature.
-func Preheat(o *OvenDie, temperature int32) (*OvenDie, error) {
+func Preheat(o *OvenDie, temperature int32) *OvenDie {
 	/*tutor:stub
 	// TODO(2): set the oven's temperature.
-	return nil, nil
+	return nil
 	*/
-	return o.DieStamp(func(m *OvenDieMut) error {
-		return m.Spec().Temperature().Set(temperature)
+	return o.DieStamp(func(m *OvenDieMut) {
+		m.Spec().Temperature().Set(temperature)
 	})
 	/*tutor:end*/
 }
 
 // Bake returns a copy of an oven with a dish on the rack at a level.
-func Bake(o *OvenDie, level int32, dish string) (*OvenDie, error) {
+func Bake(o *OvenDie, level int32, dish string) *OvenDie {
 	/*tutor:stub
 	// TODO(4): set the dish of the rack at the level.
-	return nil, nil
+	return nil
 	*/
-	return o.DieStamp(func(m *OvenDieMut) error {
-		return m.Spec().Racks().At(level).Dish().Set(dish)
+	return o.DieStamp(func(m *OvenDieMut) {
+		m.Spec().Racks().At(level).Dish().Set(dish)
 	})
 	/*tutor:end*/
 }
@@ -59,20 +59,15 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 	// your functions above, then release it.
 	return nil, nil
 	*/
-	o, err := OvenBlank.DieStamp(func(m *OvenDieMut) error {
+	d, err := OvenBlank.DieStampE(func(m *OvenDieMut) error {
 		return m.DieFeed(oven)
 	})
-	if err == nil {
-		o, err = Preheat(o, temperature)
-	}
-	for _, level := range slices.Sorted(maps.Keys(dishes)) {
-		if err != nil {
-			break
-		}
-		o, err = Bake(o, level, dishes[level])
-	}
 	if err != nil {
 		return nil, err
+	}
+	o := Preheat(d, temperature)
+	for _, level := range slices.Sorted(maps.Keys(dishes)) {
+		o = Bake(o, level, dishes[level])
 	}
 	return o.DieRelease(), nil
 	/*tutor:end*/

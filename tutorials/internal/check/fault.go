@@ -27,13 +27,12 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 
 	"reconciler.io/dies/client/v2"
-	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/lists"
 )
 
-// Injected is the error a test injects, through [Failing], [FailingMut] or
-// [FailingClient], to check that the learner's code returns the errors it
-// meets rather than dropping them.
+// Injected is the error a test injects, through [FailingClient], to check
+// that the learner's code returns the errors it meets rather than dropping
+// them.
 var Injected = errors.New("the test's injected error")
 
 // Propagated fails the test unless err is, or wraps, [Injected]: the
@@ -49,61 +48,6 @@ func Propagated(t testing.TB, what string, err error, hints ...string) bool {
 	}
 	report(t, Marker, what, []string{got, fmt.Sprintf("want: %v", Injected)}, hints)
 	return false
-}
-
-// Failing returns a copy of an immutable root die whose every write fails
-// with [Injected]: the copies and stamps of it fail too, as an observer
-// that fails is kept by them. A write that changes nothing doesn't fail.
-func Failing[D interface {
-	DieObserve(func(M, die.Change[D]) error) D
-}, M any](d D) D {
-	return d.DieObserve(func(M, die.Change[D]) error { return Injected })
-}
-
-// FailingAt returns a copy of an immutable root die whose writes to a
-// location within it, which target returns, fail with [Injected], as
-// [Failing] does, while its other writes succeed: to fail a later step of a
-// function, rather than its first.
-func FailingAt[D interface {
-	DieStamp(func(M) error) (D, error)
-}, M die.MutableDie, L interface {
-	die.Located
-	DieReadOnly() LI
-}, LI any](t testing.TB, d D, target func(m M) L) D {
-	t.Helper()
-	stamped, err := d.DieStamp(func(m M) error {
-		return die.ObserveAt(m, target, func(L, die.Change[LI]) error { return Injected })
-	})
-	if err != nil {
-		t.Fatalf("observing the die: %v", err)
-	}
-	return stamped
-}
-
-// FailingAtMut makes writes to a location within a mutable die, which
-// target returns, fail with [Injected], as [FailingAt] does, and returns
-// it: such as a write an observer makes.
-func FailingAtMut[M die.MutableDie, L interface {
-	die.Located
-	DieReadOnly() LI
-}, LI any](t testing.TB, m M, target func(m M) L) M {
-	t.Helper()
-	if err := die.ObserveAt(m, target, func(L, die.Change[LI]) error { return Injected }); err != nil {
-		t.Fatalf("observing the die: %v", err)
-	}
-	return m
-}
-
-// FailingMut makes every write to a mutable die, or to the part of its root
-// it is, fail with [Injected], and returns it.
-func FailingMut[M interface {
-	DieObserve(func(M, die.Change[D]) error) error
-}, D any](t testing.TB, m M) M {
-	t.Helper()
-	if err := m.DieObserve(func(M, die.Change[D]) error { return Injected }); err != nil {
-		t.Fatalf("observing the die: %v", err)
-	}
-	return m
 }
 
 // Verb is a [FailingClient] condition: a request of any of the verbs, such

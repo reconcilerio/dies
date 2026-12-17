@@ -16,11 +16,11 @@ A type assertion gets the Deployment: `d, _ := spec.DieRoot().(*dieappsv1.Deploy
 
 ## Task 3
 
-A child die stamps too: `m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) error { … })`. On a mutable die, the function writes to the die itself.
+A child die stamps too: `m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) { … })`. On a mutable die, the function writes to the die itself.
 
 ## Task 3
 
-Inside it, set `sc.RunAsNonRoot()` and `sc.RunAsUser()`, joined with `errors.Join`. `DieStamp` returns the die and an error: return just the error, `_, err := …`.
+Inside it, set `sc.RunAsNonRoot()` and `sc.RunAsUser()`. `DieStamp` returns the child, which `Harden` has no need of.
 
 ## Task 4
 
@@ -28,7 +28,7 @@ On an immutable die, `DieStamp` copies the child into a new root of its own, so 
 
 ## Task 4
 
-`return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) error { return m.ServiceAccountName().Set(serviceAccount) })`.
+`return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) { m.ServiceAccountName().Set(serviceAccount) })`.
 
 ## Task 5
 
@@ -44,4 +44,4 @@ Stamp the probe you're given, and set only `m.HTTPGet().Path().Set(path)`.
 
 ## Task 6
 
-In the same stamp, set the probe: `m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz")`, which clears its `exec`, as in task 5. Join it and `Harden`'s error with `errors.Join`.
+In the same stamp, set the probe: `m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz")`, which clears its `exec`, as in task 5.

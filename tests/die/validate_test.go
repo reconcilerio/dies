@@ -18,7 +18,6 @@ package die_test
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"testing"
 
@@ -234,14 +233,11 @@ spec:
 func TestValidateKubebuilderMarkers(t *testing.T) {
 	// metav1.Condition is validated by kubebuilder's markers, for custom
 	// resources that use it
-	c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
-		return errors.Join(
-			d.Type().Set("Ready!"),
-			d.Status().Set("Maybe"),
-			d.ObservedGeneration().Set(-1),
-		)
+	c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+		d.Type().Set("Ready!")
+		d.Status().Set("Maybe")
+		d.ObservedGeneration().Set(-1)
 	})
-	dietesting.NoError(t, err)
 	assertErrors(t, validated(t)(die.ValidateCreate(context.Background(), c)),
 		`type: Invalid value: "Ready!": must match the regular expression "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$"`,
 		`status: Unsupported value: "Maybe": supported values: "False", "True", "Unknown"`,
@@ -256,22 +252,18 @@ func TestValidateKubebuilderMarkers(t *testing.T) {
 // unless skipped; those gated by a validation option are made only when it's
 // defined.
 func TestValidateGatedMarkers(t *testing.T) {
-	stamped, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
-		return errors.Join(
-			d.Type().Set("Ready"),
-			d.Status().Set("True"),
-			d.Reason().Set("Done"),
-			d.Message().Set("done"),
-			d.LastTransitionTime().Set(metav1.Now()),
-		)
+	stamped := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+		d.Type().Set("Ready")
+		d.Status().Set("True")
+		d.Reason().Set("Done")
+		d.Message().Set("done")
+		d.LastTransitionTime().Set(metav1.Now())
 	})
-	dietesting.NoError(t, err)
-	c, err := stamped.DieStamp(func(d *diemetav1.ConditionDieMut) error {
+	c := stamped.DieStamp(func(d *diemetav1.ConditionDieMut) {
 		// +k8s:alpha(since: "1.37")=+k8s:maxBytes=1024, beside kubebuilder's
 		// MaxLength=1024: a multibyte character counts once for one
-		return d.Reason().Set("R" + strings.Repeat("é", 1000))
+		d.Reason().Set("R" + strings.Repeat("é", 1000))
 	})
-	dietesting.NoError(t, err)
 	pattern := `reason: Invalid value: "R` + strings.Repeat("é", 1000) + `": must match the regular expression "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$"`
 	errs := validated(t)(die.ValidateCreate(context.Background(), c))
 	assertErrors(t, errs, pattern, "reason: Too long: may not be more than 1024 bytes")
@@ -282,10 +274,9 @@ func TestValidateGatedMarkers(t *testing.T) {
 	assertErrors(t, validated(t)(die.ValidateCreate(ctx, c)), pattern)
 
 	// +k8s:ifDisabled(InPlacePodVerticalScalingSchedulerPreemption)=+k8s:forbidden
-	n, err := diecorev1.NodeSpecBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) error {
-		return d.DieFeed(&diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}})
+	n := diecorev1.NodeSpecBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) {
+		dietesting.NoError(t, d.DieFeed(&diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}}))
 	})
-	dietesting.NoError(t, err)
 	gate := "InPlacePodVerticalScalingSchedulerPreemption"
 	for _, c := range []struct {
 		options map[string]bool
@@ -354,20 +345,16 @@ spec:
 	}
 	// values invalid when they were written stay valid while unchanged, a
 	// union's members included, though their elements move
-	unchanged, err := old.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			d.Spec().Replicas().Set(3),
-			d.Spec().Template().Spec().Containers().Remove("init"),
-		)
+	unchanged := old.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Replicas().Set(3)
+		d.Spec().Template().Spec().Containers().Remove("init")
 	})
-	dietesting.NoError(t, err)
 	if errs := validated(t)(die.ValidateUpdate(ctx, unchanged, old)); len(errs) > 0 {
 		t.Errorf("unchanged: %v", errs)
 	}
-	changed, err := old.DieStamp(func(d *dieappsv1.DeploymentDieMut) error {
-		return d.Spec().Template().Spec().RestartPolicy().Set("Seldom")
+	changed := old.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+		d.Spec().Template().Spec().RestartPolicy().Set("Seldom")
 	})
-	dietesting.NoError(t, err)
 	assertErrors(t, validated(t)(die.ValidateUpdate(ctx, changed, old)),
 		`spec.template.spec.restartPolicy: Unsupported value: "Seldom": supported values: "Always", "Never", "OnFailure"`,
 	)
@@ -387,17 +374,13 @@ func validated(t *testing.T) func(field.ErrorList, error) field.ErrorList {
 
 // An update's checks may be gated too: a Secret's type is alpha immutable.
 func TestValidateGatedUpdate(t *testing.T) {
-	old, err := diecorev1.SecretBlank.DieStamp(func(d *diecorev1.SecretDieMut) error {
-		return errors.Join(
-			d.Metadata().Name().Set("creds"),
-			d.Type().Set(corev1.SecretTypeOpaque),
-		)
+	old := diecorev1.SecretBlank.DieStamp(func(d *diecorev1.SecretDieMut) {
+		d.Metadata().Name().Set("creds")
+		d.Type().Set(corev1.SecretTypeOpaque)
 	})
-	dietesting.NoError(t, err)
-	changed, err := old.DieStamp(func(d *diecorev1.SecretDieMut) error {
-		return d.Type().Set(corev1.SecretTypeBasicAuth)
+	changed := old.DieStamp(func(d *diecorev1.SecretDieMut) {
+		d.Type().Set(corev1.SecretTypeBasicAuth)
 	})
-	dietesting.NoError(t, err)
 	errs := validated(t)(die.ValidateUpdate(context.Background(), changed, old))
 	assertErrors(t, errs, `type: Invalid value: null: field is immutable`)
 	if len(errs) == 1 && !errs[0].IsAlpha() {

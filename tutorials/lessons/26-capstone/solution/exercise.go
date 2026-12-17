@@ -18,7 +18,6 @@ package capstone
 
 import (
 	"context"
-	"errors"
 	"strconv"
 	"strings"
 
@@ -44,24 +43,19 @@ func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMap
 	return nil, nil
 	*/
 	spec := gizmo.Spec()
-	cm, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set(gizmo.Metadata().Namespace().Get()),
-			m.Metadata().Name().Set(gizmo.Metadata().Name().Get()),
-			m.Data().Set("diameter", strconv.Itoa(int(spec.Diameter().Get()))),
-			m.Data().Set("tags", strings.Join(spec.Tags().Get(), ",")),
-		)
+	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set(gizmo.Metadata().Namespace().Get())
+		m.Metadata().Name().Set(gizmo.Metadata().Name().Get())
+		m.Data().Set("diameter", strconv.Itoa(int(spec.Diameter().Get())))
+		m.Data().Set("tags", strings.Join(spec.Tags().Get(), ","))
 	})
-	if err != nil {
-		return nil, err
-	}
 	ref, err := client.ControllerReferenceOf(c, gizmo, cm)
 	if err != nil {
 		return nil, err
 	}
-	return cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		return m.Metadata().OwnerReferences().Set(ref)
-	})
+	return cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().OwnerReferences().Set(ref)
+	}), nil
 	/*tutor:end*/
 }
 
@@ -85,32 +79,28 @@ func Apply(ctx context.Context, c client.Retypeable, desired *diecorev1.ConfigMa
 // error, False with the reason ReconcileFailed and the error as its
 // message. A condition's lastTransitionTime is now when it's added or its
 // status changes, and kept otherwise.
-func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time) (*gizmov2.GizmoDie, error) {
+func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time) *gizmov2.GizmoDie {
 	/*tutor:stub
 	// TODO(3): stamp the gizmo, observing its conditions before writing them.
-	return gizmo, nil
+	return gizmo
 	*/
-	return gizmo.DieStamp(func(m *gizmov2.GizmoDieMut) error {
+	return gizmo.DieStamp(func(m *gizmov2.GizmoDieMut) {
 		conditions := m.Status().Conditions()
-		if err := conditions.DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) error {
+		conditions.DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
 			if !die.Has(c.After) || die.Has(c.Before) && c.Before.Status().Get() == c.After.Status().Get() {
-				return nil
+				return
 			}
-			return condition.LastTransitionTime().Set(now())
-		}); err != nil {
-			return err
-		}
+			condition.LastTransitionTime().Set(now())
+		})
 		status, reason, message := metav1.ConditionTrue, "ConfigMapApplied", ""
 		if reconcileErr != nil {
 			status, reason, message = metav1.ConditionFalse, "ReconcileFailed", reconcileErr.Error()
 		}
 		ready := conditions.At("Ready")
-		return errors.Join(
-			m.Status().ObservedGeneration().Set(m.Metadata().Generation().Get()),
-			ready.Status().Set(status),
-			ready.Reason().Set(reason),
-			ready.Message().Set(message),
-		)
+		m.Status().ObservedGeneration().Set(m.Metadata().Generation().Get())
+		ready.Status().Set(status)
+		ready.Reason().Set(reason)
+		ready.Message().Set(message)
 	})
 	/*tutor:end*/
 }
@@ -151,11 +141,7 @@ func Reconcile(ctx context.Context, c client.Retypeable, key client.ObjectKey, n
 		}
 		reconcileErr = err
 	}
-	gizmo, err = Status(gizmo, reconcileErr, now)
-	if err != nil {
-		return err
-	}
-	ac, err := die.ReleaseApplyConfiguration(gizmo, die.Subresource("status"))
+	ac, err := die.ReleaseApplyConfiguration(Status(gizmo, reconcileErr, now), die.Subresource("status"))
 	if err != nil {
 		return err
 	}

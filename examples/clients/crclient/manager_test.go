@@ -74,12 +74,8 @@ func TestManager(t *testing.T) {
 		cm.SetNamespace(req.Namespace)
 		cm.SetName(req.Name + "-config")
 		if _, err := controllerutil.CreateOrUpdate(ctx, c, cm, func() error {
-			if err := cm.Metadata().Labels().Set("of", req.Name); err != nil {
-				return err
-			}
-			if err := cm.Data().Set("replicas", "2"); err != nil {
-				return err
-			}
+			cm.Metadata().Labels().Set("of", req.Name)
+			cm.Data().Set("replicas", "2")
 			return controllerutil.SetControllerReference(d, cm, mgr.GetScheme())
 		}); err != nil {
 			return reconcile.Result{}, err

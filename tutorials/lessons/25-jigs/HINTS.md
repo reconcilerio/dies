@@ -20,7 +20,7 @@ A CronJob's template: `diebatchv1.CronJobBlank.Spec().JobTemplate().Spec().Templ
 
 ## Task 3
 
-`w.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")` and `w.Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")`, joined with `errors.Join`.
+`w.Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")` and `w.Template().Metadata().Annotations().Set("sidecar.example.dev/injected", "true")`.
 
 ## Task 4
 
@@ -33,7 +33,8 @@ w, ok, err := Jig.HoldMut(d)
 if err != nil || !ok {
 	return false, err
 }
-return true, InjectSidecar(w)
+InjectSidecar(w)
+return true, nil
 ```
 
 ## Task 5

@@ -22,8 +22,6 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	gizmov2 "reconciler.io/dies/tutorials/course/gizmo/v2"
 	"reconciler.io/dies/tutorials/internal/check"
@@ -33,7 +31,7 @@ import (
 func TestObservers(t *testing.T) {
 	mark := func(t *testing.T, m *gizmov2.GizmoDieMut, condition string, status metav1.ConditionStatus) {
 		t.Helper()
-		dietesting.NoError(t, m.Status().Conditions().At(condition).Status().Set(status))
+		m.Status().Conditions().At(condition).Status().Set(status)
 	}
 	status := func(m *gizmov2.GizmoDieMut, condition string) metav1.ConditionStatus {
 		return m.Status().Conditions().At(condition).Status().Get()
@@ -41,28 +39,18 @@ func TestObservers(t *testing.T) {
 
 	t.Run("task 1: observing a die", func(t *testing.T) {
 		m := dieappsv1.DeploymentBlank.DieMutable()
-		err := check.Do(t, func() error { return observers.PauseAtZero(m) })
-		check.NoError(t, "PauseAtZero should succeed.", err)
-		dietesting.NoError(t, m.Spec().Replicas().Set(0))
+		check.Run(t, func() { observers.PauseAtZero(m) })
+		m.Spec().Replicas().Set(0)
 		check.Todo(t, 1, m.Spec().Paused().Get())
 		check.Equal(t, "Scaled to 0, the Deployment should be paused.", m.Spec().Paused().Get(), true)
-		dietesting.NoError(t, m.Spec().Replicas().Set(2))
+		m.Spec().Replicas().Set(2)
 		check.Equal(t, "Scaled to 2, the Deployment should be unpaused.", m.Spec().Paused().Get(), false,
 			"set paused on every change, from c.After.Replicas(): Has() and Get() == 0.")
-
-		m = check.FailingAtMut(t, dieappsv1.DeploymentBlank.DieMutable(), func(m *dieappsv1.DeploymentDieMut) diefields.ValueMut[bool] {
-			return m.Spec().Paused()
-		})
-		dietesting.NoError(t, observers.PauseAtZero(m))
-		err = m.Spec().Replicas().Set(0)
-		check.Propagated(t, "When pausing fails, PauseAtZero's observer should return the error, failing the write that called it.", err,
-			"return the error of the paused write from your observer.")
 	})
 
 	t.Run("task 2: observing a location", func(t *testing.T) {
 		m := gizmov2.GizmoBlank.DieMutable()
-		err := check.Do(t, func() error { return observers.ReadyWhen(m) })
-		check.NoError(t, "ReadyWhen should succeed.", err)
+		check.Run(t, func() { observers.ReadyWhen(m) })
 		mark(t, m, "Configured", metav1.ConditionTrue)
 		check.Todo(t, 2, m.Status().Conditions().Has("Ready"))
 		check.Equal(t, "Configured, but not yet Deployed, the gizmo's Ready should be Unknown.", status(m, "Ready"), metav1.ConditionUnknown,
@@ -72,14 +60,6 @@ func TestObservers(t *testing.T) {
 		mark(t, m, "Deployed", metav1.ConditionFalse)
 		check.Equal(t, "No longer Deployed, the gizmo's Ready should be False.", status(m, "Ready"), metav1.ConditionFalse,
 			"the observer is called on every change to the conditions: compute Ready from both, each time.")
-
-		m = check.FailingAtMut(t, gizmov2.GizmoBlank.DieMutable(), func(m *gizmov2.GizmoDieMut) diefields.ValueMut[metav1.ConditionStatus] {
-			return m.Status().Conditions().At("Ready").Status()
-		})
-		dietesting.NoError(t, observers.ReadyWhen(m))
-		err = m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue)
-		check.Propagated(t, "When writing Ready fails, ReadyWhen's observer should return the error, failing the write that called it.", err,
-			"return the error of Ready's write from your observer.")
 	})
 
 	at := metav1.Unix(1000, 0)
@@ -87,32 +67,23 @@ func TestObservers(t *testing.T) {
 
 	t.Run("task 3: observing each element", func(t *testing.T) {
 		m := gizmov2.GizmoBlank.DieMutable()
-		err := check.Do(t, func() error { return observers.TrackTransitions(m, now) })
-		check.NoError(t, "TrackTransitions should succeed.", err)
+		check.Run(t, func() { observers.TrackTransitions(m, now) })
 		mark(t, m, "Configured", metav1.ConditionTrue)
 		configured := m.Status().Conditions().At("Configured")
 		check.Todo(t, 3, configured.LastTransitionTime().Has())
 		check.Equal(t, "An added condition's lastTransitionTime should be now.", configured.LastTransitionTime().Get().Time, at.Time)
 		at = metav1.Unix(2000, 0)
-		dietesting.NoError(t, configured.Reason().Set("Applied"))
+		configured.Reason().Set("Applied")
 		check.Equal(t, "A condition whose reason changed, not its status, should keep its lastTransitionTime.",
 			configured.LastTransitionTime().Get().Time, metav1.Unix(1000, 0).Time,
 			"compare the status before and after: die.Has(c.Before) is false for an added condition.")
-		dietesting.NoError(t, configured.Status().Set(metav1.ConditionFalse))
+		configured.Status().Set(metav1.ConditionFalse)
 		check.Equal(t, "A condition whose status changed should transition now.", configured.LastTransitionTime().Get().Time, at.Time)
-
-		m = check.FailingAtMut(t, gizmov2.GizmoBlank.DieMutable(), func(m *gizmov2.GizmoDieMut) diefields.ValueMut[metav1.Time] {
-			return m.Status().Conditions().At("Configured").LastTransitionTime()
-		})
-		dietesting.NoError(t, observers.TrackTransitions(m, now))
-		err = m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue)
-		check.Propagated(t, "When writing the lastTransitionTime fails, TrackTransitions's observer should return the error, failing the write that called it.", err,
-			"return the error of the lastTransitionTime's write from your observer.")
 	})
 
 	t.Run("task 4: an atomic stamp", func(t *testing.T) {
 		m := gizmov2.GizmoBlank.DieMutable()
-		dietesting.NoError(t, observers.ReadyWhen(m))
+		observers.ReadyWhen(m)
 		mark(t, m, "Configured", metav1.ConditionTrue)
 		failed := errors.New("the deploy failed")
 		err := check.Do(t, func() error {
@@ -138,10 +109,9 @@ func TestObservers(t *testing.T) {
 	t.Run("task 5: a reconcile's step", func(t *testing.T) {
 		at := metav1.Unix(1000, 0)
 		now := func() metav1.Time { return at }
-		g, err := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) error {
-			return m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue)
+		g := gizmov2.GizmoBlank.DieStamp(func(m *gizmov2.GizmoDieMut) {
+			m.Status().Conditions().At("Configured").Status().Set(metav1.ConditionTrue)
 		})
-		dietesting.NoError(t, err)
 		d, err := check.Call2(t, func() (*gizmov2.GizmoDie, error) {
 			return observers.Reconcile(g, now, func(m *gizmov2.GizmoDieMut) error {
 				mark(t, m, "Deployed", metav1.ConditionTrue)

@@ -49,9 +49,9 @@ func Apply(ctx context.Context, c client.Retypeable, desired *diecorev1.ConfigMa
 // error, False with the reason ReconcileFailed and the error as its
 // message. A condition's lastTransitionTime is now when it's added or its
 // status changes, and kept otherwise.
-func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time) (*gizmov2.GizmoDie, error) {
+func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time) *gizmov2.GizmoDie {
 	// TODO(3): stamp the gizmo, observing its conditions before writing them.
-	return gizmo, nil
+	return gizmo
 }
 
 // Reconcile reconciles the gizmo of a key: it applies the gizmo's desired

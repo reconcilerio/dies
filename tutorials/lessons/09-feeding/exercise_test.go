@@ -24,7 +24,6 @@ import (
 
 	appsv1 "k8s.io/api/apps/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
-	dietesting "reconciler.io/dies/v2/die/testing"
 
 	"reconciler.io/dies/tutorials/internal/check"
 	feeding "reconciler.io/dies/tutorials/lessons/09-feeding"
@@ -43,7 +42,7 @@ func TestFeeding(t *testing.T) {
 
 		_, err = check.Call2(t, func() (*dieappsv1.DeploymentDie, error) { return feeding.FromYAML([]byte("spec: [")) })
 		check.True(t, "FromYAML of YAML that doesn't parse should return an error.", err != nil,
-			"return the feed's error from your stamp's function.")
+			"return the feed's error.")
 	})
 
 	t.Run("task 2: a fixture from a file", func(t *testing.T) {
@@ -59,10 +58,10 @@ func TestFeeding(t *testing.T) {
 			"return the error die.FeedYAMLFile returns.")
 	})
 
-	web, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(m.Metadata().Name().Set("web"), m.Spec().Replicas().Set(2))
+	web := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Name().Set("web")
+		m.Spec().Replicas().Set(2)
 	})
-	dietesting.NoError(t, err)
 
 	t.Run("task 3: releasing a Go value", func(t *testing.T) {
 		v := check.Call(t, func() *appsv1.Deployment { return feeding.Value(web) })
@@ -99,6 +98,6 @@ func TestFeeding(t *testing.T) {
 
 		_, err = check.Call2(t, func() ([]byte, error) { return feeding.Rescale([]byte(`{"spec":`), 4) })
 		check.True(t, "Rescale of JSON that doesn't parse should return an error.", err != nil,
-			"return the feed's error from your stamp's function, and the stamp's error from Rescale.")
+			"return the feed's error from Rescale, rather than going on.")
 	})
 }

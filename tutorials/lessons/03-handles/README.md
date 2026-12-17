@@ -27,7 +27,7 @@ A value field's accessor returns its handle. An immutable die's handles read, an
 A field that Go holds by pointer, such as a Deployment's `*int32` replicas, has an **optional** handle. It reads and writes values, not pointers, so you never write `ptr.To(3)`:
 
 ```go
-err := m.Spec().Replicas().Set(3)
+m.Spec().Replicas().Set(3)
 p := d.Spec().Replicas().Ptr() // a *int32, or nil when there are none
 ```
 

@@ -90,7 +90,9 @@ func TestReact(t *testing.T) {
 		created = append(created, p.Spec().NodeName().Get())
 		return false, nil, nil
 	})
-	_, err := pods.Create(ctx, pod(t, "api", func(m *diecorev1.PodDieMut) error { return m.Spec().NodeName().Set("node-1") }))
+	_, err := pods.Create(ctx, pod(t, "api", func(m *diecorev1.PodDieMut) {
+		m.Spec().NodeName().Set("node-1")
+	}))
 	dietesting.NoError(t, err)
 	if len(created) != 1 || created[0] != "node-1" {
 		t.Errorf("created %v", created)

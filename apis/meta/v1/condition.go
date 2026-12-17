@@ -17,7 +17,6 @@ limitations under the License.
 package v1
 
 import (
-	"errors"
 	"fmt"
 )
 
@@ -75,7 +74,7 @@ func (d *ConditionDie) IsUnknown() bool {
 // with the provided reason and message.
 //
 // +die:shared
-func (d *ConditionDieMut) MarkTrue(reason string, messageFormat string, messageA ...any) (*ConditionDieMut, error) {
+func (d *ConditionDieMut) MarkTrue(reason string, messageFormat string, messageA ...any) *ConditionDieMut {
 	return d.mark(ConditionTrue, reason, messageFormat, messageA...)
 }
 
@@ -83,7 +82,7 @@ func (d *ConditionDieMut) MarkTrue(reason string, messageFormat string, messageA
 // with the provided reason and message.
 //
 // +die:shared
-func (d *ConditionDieMut) MarkFalse(reason string, messageFormat string, messageA ...any) (*ConditionDieMut, error) {
+func (d *ConditionDieMut) MarkFalse(reason string, messageFormat string, messageA ...any) *ConditionDieMut {
 	return d.mark(ConditionFalse, reason, messageFormat, messageA...)
 }
 
@@ -91,17 +90,19 @@ func (d *ConditionDieMut) MarkFalse(reason string, messageFormat string, message
 // with the provided reason and message.
 //
 // +die:shared
-func (d *ConditionDieMut) MarkUnknown(reason string, messageFormat string, messageA ...any) (*ConditionDieMut, error) {
+func (d *ConditionDieMut) MarkUnknown(reason string, messageFormat string, messageA ...any) *ConditionDieMut {
 	return d.mark(ConditionUnknown, reason, messageFormat, messageA...)
 }
 
 // +die:shared
-func (d *ConditionDieMut) mark(status ConditionStatus, reason string, messageFormat string, messageA ...any) (*ConditionDieMut, error) {
-	return d.DieStampAtomic(func(m *ConditionDieMut) error {
-		return errors.Join(
-			m.Status().Set(status),
-			m.Reason().Set(reason),
-			m.Message().Set(fmt.Sprintf(messageFormat, messageA...)),
-		)
+func (d *ConditionDieMut) mark(status ConditionStatus, reason string, messageFormat string, messageA ...any) *ConditionDieMut {
+	// as one mutation, so observers see the status, reason and message
+	// together; it doesn't fail, as its writes don't
+	out, _ := d.DieStampAtomic(func(m *ConditionDieMut) error {
+		m.Status().Set(status)
+		m.Reason().Set(reason)
+		m.Message().Set(fmt.Sprintf(messageFormat, messageA...))
+		return nil
 	})
+	return out
 }

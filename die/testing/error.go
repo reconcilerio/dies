@@ -22,12 +22,11 @@ import (
 )
 
 // NoError fails a test, as t.Fatal does, with the first of errs that isn't
-// nil. Writes return only an error, so a test or fixture checks them inline:
+// nil, such as a feed's, inline:
 //
-//	dietesting.NoError(t, d.Metadata().Name().Set("web"), d.Spec().Replicas().Set(3))
+//	dietesting.NoError(t, die.FeedYAML(d, data))
 //
-// Each argument is evaluated before any is checked, so writes after one that
-// fails are still made.
+// Each argument is evaluated before any is checked.
 func NoError(t testing.TB, errs ...error) {
 	t.Helper()
 	for _, err := range errs {

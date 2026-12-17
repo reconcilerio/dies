@@ -34,7 +34,7 @@ import (
 // A function of a handle and its change, such as one that keeps a resource's
 // conditions, observes dies of any type that have that location:
 //
-//	err := die.ObserveAt(widget, func(m *WidgetDieMut) *Conditions {
+//	die.ObserveAt(widget, func(m *WidgetDieMut) *Conditions {
 //		return m.Status().Conditions()
 //	}, readyConditions.Observe)
 //
@@ -45,20 +45,21 @@ import (
 func ObserveAt[M MutableDie, L interface {
 	Located
 	DieReadOnly() LI
-}, LI any](m M, target func(m M) L, fn func(l L, c Change[LI]) error) error {
+}, LI any](m M, target func(m M) L, fn func(l L, c Change[LI])) {
 	h, at := dies.MustStateOf(m)
 	on := func(h *core.Holder, at core.Path) L { return target(dies.Wrap[M](h, at)) }
 	probe := on(h, at)
 	if r, ok := any(probe).(core.Rooted); ok && r.DieRootType() != h.Base.Type() {
-		return core.Errorf("die: the target of an observer is within %s, not %s", r.DieRootType(), h.Base.Type())
+		panic(core.Errorf("die: the target of an observer is within %s, not %s", r.DieRootType(), h.Base.Type()))
 	}
-	return h.Observe(&core.Observer{
+	core.Check(h.Observe(&core.Observer{
 		At:     at,
 		Target: probe.DiePath(),
 		Read:   func(h *core.Holder, at core.Path) (reflect.Value, error) { return h.ValueAt(at) },
 		Fn: func(h *core.Holder, at core.Path, d core.Delta) error {
 			// the target over the frozen states, only to read
-			return fn(on(h, at), Change[LI]{Before: on(d.Was, at).DieReadOnly(), After: on(d.Now, at).DieReadOnly()})
+			fn(on(h, at), Change[LI]{Before: on(d.Was, at).DieReadOnly(), After: on(d.Now, at).DieReadOnly()})
+			return nil
 		},
-	})
+	}))
 }

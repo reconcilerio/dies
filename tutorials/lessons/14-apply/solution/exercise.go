@@ -18,7 +18,6 @@ package apply
 
 import (
 	"context"
-	"errors"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -31,20 +30,18 @@ const Manager = "tutorial"
 
 // Desired returns the Deployment a controller wants: built from a blank,
 // with only what it cares about.
-func Desired(namespace, name, image string) (*dieappsv1.DeploymentDie, error) {
+func Desired(namespace, name, image string) *dieappsv1.DeploymentDie {
 	/*tutor:stub
 	// TODO(1): stamp the blank: its namespace and name, a selector and pod
 	// labels of app: name, and an app container running the image.
-	return nil, nil
+	return nil
 	*/
-	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set(namespace),
-			m.Metadata().Name().Set(name),
-			m.Spec().Selector().MatchLabels().Set("app", name),
-			m.Spec().Template().Metadata().Labels().Set("app", name),
-			m.Spec().Template().Spec().Containers().At("app").Image().Set(image),
-		)
+	return dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set(namespace)
+		m.Metadata().Name().Set(name)
+		m.Spec().Selector().MatchLabels().Set("app", name)
+		m.Spec().Template().Metadata().Labels().Set("app", name)
+		m.Spec().Template().Spec().Containers().At("app").Image().Set(image)
 	})
 	/*tutor:end*/
 }
@@ -71,16 +68,11 @@ func Scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 	// TODO(3): apply a Deployment of only its identity and replicas.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set(namespace),
-			m.Metadata().Name().Set(name),
-			m.Spec().Replicas().Set(replicas),
-		)
+	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set(namespace)
+		m.Metadata().Name().Set(name)
+		m.Spec().Replicas().Set(replicas)
 	})
-	if err != nil {
-		return nil, err
-	}
 	ac, err := die.ReleaseApplyConfiguration(d)
 	if err != nil {
 		return nil, err
@@ -96,16 +88,11 @@ func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.D
 	// TODO(4): as Scale, forcing ownership.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set(namespace),
-			m.Metadata().Name().Set(name),
-			m.Spec().Replicas().Set(replicas),
-		)
+	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set(namespace)
+		m.Metadata().Name().Set(name)
+		m.Spec().Replicas().Set(replicas)
 	})
-	if err != nil {
-		return nil, err
-	}
 	ac, err := die.ReleaseApplyConfiguration(d)
 	if err != nil {
 		return nil, err
@@ -126,11 +113,7 @@ func Deploy(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deplo
 	// functions above, leaving the replicas on a conflict unless forced.
 	return nil, nil
 	*/
-	desired, err := Desired(namespace, name, image)
-	if err != nil {
-		return nil, err
-	}
-	applied, err := Apply(ctx, deployments, desired)
+	applied, err := Apply(ctx, deployments, Desired(namespace, name, image))
 	if err != nil {
 		return nil, err
 	}

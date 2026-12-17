@@ -17,8 +17,6 @@ limitations under the License.
 package observers
 
 import (
-	"errors"
-
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
@@ -29,14 +27,13 @@ import (
 
 // PauseAtZero keeps a Deployment paused while its replicas are present and
 // 0, and unpaused otherwise.
-func PauseAtZero(m *dieappsv1.DeploymentDieMut) error {
+func PauseAtZero(m *dieappsv1.DeploymentDieMut) {
 	/*tutor:stub
 	// TODO(1): observe the spec, setting paused from its replicas.
-	return nil
 	*/
-	return m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) error {
+	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		replicas := c.After.Replicas()
-		return spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
+		spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 	})
 	/*tutor:end*/
 }
@@ -44,14 +41,13 @@ func PauseAtZero(m *dieappsv1.DeploymentDieMut) error {
 // ReadyWhen keeps a gizmo's Ready condition the aggregate of its Configured
 // and Deployed conditions: True when both are True, False when either is
 // False, and Unknown otherwise, as a missing one is.
-func ReadyWhen(m *gizmov2.GizmoDieMut) error {
+func ReadyWhen(m *gizmov2.GizmoDieMut) {
 	/*tutor:stub
 	// TODO(2): observe the conditions, with die.ObserveAt.
-	return nil
 	*/
-	return die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
+	die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
 		return m.Status().Conditions()
-	}, func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) error {
+	}, func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
 		status := metav1.ConditionTrue
 		for _, t := range []string{"Configured", "Deployed"} {
 			switch {
@@ -64,29 +60,28 @@ func ReadyWhen(m *gizmov2.GizmoDieMut) error {
 			}
 		}
 		if conditions.Has("Ready") && conditions.At("Ready").Status().Get() == status {
-			return nil
+			return
 		}
-		return conditions.At("Ready").Status().Set(status)
+		conditions.At("Ready").Status().Set(status)
 	})
 	/*tutor:end*/
 }
 
 // TrackTransitions sets each of a gizmo's conditions' lastTransitionTime to
 // now when it's added, or its status changes.
-func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) error {
+func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) {
 	/*tutor:stub
 	// TODO(3): observe each condition, with DieObserveEach.
-	return nil
 	*/
-	return m.Status().Conditions().DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) error {
+	m.Status().Conditions().DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
 		if !die.Has(c.After) {
 			// removed
-			return nil
+			return
 		}
 		if die.Has(c.Before) && c.Before.Status().Get() == c.After.Status().Get() {
-			return nil
+			return
 		}
-		return condition.LastTransitionTime().Set(now())
+		condition.LastTransitionTime().Set(now())
 	})
 	/*tutor:end*/
 }
@@ -108,17 +103,18 @@ func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
 // step's error when it fails.
 func Reconcile(g *gizmov2.GizmoDie, now func() metav1.Time, step func(m *gizmov2.GizmoDieMut) error) (*gizmov2.GizmoDie, error) {
 	/*tutor:stub
-	// TODO(5): register your observers on a mutable copy of the gizmo, and
+	// TODO(5): in a DieStampE of the gizmo, register your observers, and
 	// run the step, all or nothing, with your functions above.
 	return nil, nil
 	*/
-	m := g.DieMutable()
-	if err := errors.Join(ReadyWhen(m), TrackTransitions(m, now)); err != nil {
+	out, err := g.DieStampE(func(m *gizmov2.GizmoDieMut) error {
+		ReadyWhen(m)
+		TrackTransitions(m, now)
+		return Try(m, step)
+	})
+	if err != nil {
 		return nil, err
 	}
-	if err := Try(m, step); err != nil {
-		return nil, err
-	}
-	return m.DieImmutable(), nil
+	return out, nil
 	/*tutor:end*/
 }

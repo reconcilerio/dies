@@ -217,9 +217,10 @@ func (h *Holder) restore(s *Snapshot) {
 }
 
 // Commit replaces a mutable holder's state in place, as a mutation at p
-// does, and notifies its observers. If they fail, the error is returned, and
-// the mutation, with whatever they wrote, is kept: only an atomic stamp
-// rolls back, at the boundary its caller draws.
+// does, and notifies its observers. If they fail, which a public write
+// panics with, the error is returned, and the mutation, with whatever they
+// wrote, is kept: only an atomic stamp rolls back, at the boundary its
+// caller draws.
 func (h *Holder) Commit(base reflect.Value, ov *Onode, wire *pnode, p Path) error {
 	h.Base, h.Ov, h.Wire = base, ov, wire
 	return h.Notify(p)
@@ -282,14 +283,19 @@ func (h *Holder) call(s *observing) error {
 		}
 		d := Delta{Before: s.seen, After: now, Had: s.seenHas, Has: has, Was: s.seenAt, Now: frozen}
 		s.seen, s.seenHas, s.seenAt = now, has, frozen
-		s.running = true
-		err = s.o.Fn(h, s.at, d)
-		s.running = false
-		if err != nil {
+		if err := s.run(h, d); err != nil {
 			return err
 		}
 	}
 	return Errorf("die: the observer of %s changed it %d times; it doesn't settle", s.target, maxObserving)
+}
+
+// run runs an observer once, marked as running while it does, a panic
+// included, so a panic recovered above it leaves it callable.
+func (s *observing) run(h *Holder, d Delta) error {
+	s.running = true
+	defer func() { s.running = false }()
+	return s.o.Fn(h, s.at, d)
 }
 
 func (s Step) named() bool { return s.kind == stepField || s.kind == stepMapKey }

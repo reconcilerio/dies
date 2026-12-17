@@ -33,7 +33,6 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	"reconciler.io/dies/client/v2"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 func (s *suite) configMap(name string, lbls map[string]string, data map[string]string) *corev1.ConfigMap {
@@ -95,29 +94,24 @@ var _ = register("CRUD", func(t *testing.T, s *suite) {
 var _ = register("Dies", func(t *testing.T, s *suite) {
 	ctx := s.ctx()
 	cms := client.For[*diecorev1.ConfigMapDie](s.Client)
-	cm, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		_ = m.Metadata().Namespace().Set(s.namespace())
-		_ = m.Metadata().Name().Set("web")
-		_ = m.Data().Set("a", "1")
-		return nil
+	cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set(s.namespace())
+		m.Metadata().Name().Set("web")
+		m.Data().Set("a", "1")
 	})
-	dietesting.NoError(t, err)
 	created, err := cms.Create(ctx, cm)
 	s.noError(err)
-	changed, err := created.DieStamp(func(m *diecorev1.ConfigMapDieMut) error { _ = m.Data().Set("b", "2"); return nil })
-	dietesting.NoError(t, err)
+	changed := created.DieStamp(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("b", "2") })
 	patched, err := cms.Patch(ctx, client.KeyOf(changed), client.Intent(changed))
 	s.noError(err)
 	if patched.Data().At("a") != "1" || patched.Data().At("b") != "2" {
 		t.Errorf("patched %v", patched.DieRelease().Data)
 	}
-	stamped, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		_ = m.Metadata().Namespace().Set(s.namespace())
-		_ = m.Metadata().Name().Set("web")
-		_ = m.Data().Set("c", "3")
-		return nil
+	stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set(s.namespace())
+		m.Metadata().Name().Set("web")
+		m.Data().Set("c", "3")
 	})
-	dietesting.NoError(t, err)
 	applied, err := cms.Apply(ctx, stamped.DieMustReleaseApplyConfiguration(), client.FieldOwner("suite"))
 	s.noError(err)
 	if applied.Data().At("c") != "3" || applied.Data().At("a") != "1" {
@@ -209,13 +203,11 @@ var _ = register("OptimisticLock", func(t *testing.T, s *suite) {
 	}
 	patched, err = cms.Patch(ctx, s.key("web"), jsonPatch, client.OptimisticLockOf(patched))
 	s.noError(err)
-	stamped2, err := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) error {
-		_ = m.Metadata().Namespace().Set(s.namespace())
-		_ = m.Metadata().Name().Set("web")
-		_ = m.Data().Set("w", "1")
-		return nil
+	stamped2 := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
+		m.Metadata().Namespace().Set(s.namespace())
+		m.Metadata().Name().Set("web")
+		m.Data().Set("w", "1")
 	})
-	dietesting.NoError(t, err)
 	ac := stamped2.DieMustReleaseApplyConfiguration()
 	if _, err := cms.Apply(ctx, ac, client.FieldOwner("suite"), client.OptimisticLockOf(read)); !apierrors.IsConflict(err) {
 		t.Errorf("a stale apply: %v", err)

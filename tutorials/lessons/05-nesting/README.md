@@ -27,7 +27,7 @@ sa := d.Spec().Template().Spec().ServiceAccountName().Get()
 A child reads and writes its part of the object it's within, which is the die at the top: its **root**. A child of an immutable die is immutable, and a child of a mutable die is mutable, so writing within a stamp is just a longer chain:
 
 ```go
-err := m.Spec().Template().Spec().ServiceAccountName().Set("web-sa")
+m.Spec().Template().Spec().ServiceAccountName().Set("web-sa")
 ```
 
 Nothing is copied: a child is a view of its root, and writing to a mutable child changes the root.
@@ -50,12 +50,13 @@ Every die knows where it is:
 - **On a mutable child,** the function gets the child itself, so its writes change the root. That groups writes to one part of an object:
 
   ```go
-  _, err := m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) error {
-  	return errors.Join(sc.RunAsNonRoot().Set(true), sc.FSGroup().Set(2000))
+  m.Spec().Template().Spec().SecurityContext().DieStamp(func(sc *diecorev1.PodSecurityContextDieMut) {
+  	sc.RunAsNonRoot().Set(true)
+  	sc.FSGroup().Set(2000)
   })
   ```
 
-  It returns the child, which you already have, and the function's error.
+  It returns the child, which you already have.
 
 - **On an immutable child,** the stamp copies the child into a new root, a die of its own, and returns it. The object it came from doesn't change, and the new die's path is `.`.
 
@@ -68,8 +69,8 @@ Every die knows where it is:
 Some structs hold one of several fields, such as a probe, which checks with `exec`, `httpGet`, `tcpSocket` or `grpc`, and only one of them. Such a set of fields is a **union**. Writing to one member of a union clears the others, so a die never holds two:
 
 ```go
-p, err := probe.DieStamp(func(m *diecorev1.ProbeDieMut) error {
-	return m.HTTPGet().Path().Set("/healthz") // and exec, if it was set, is cleared
+p := probe.DieStamp(func(m *diecorev1.ProbeDieMut) {
+	m.HTTPGet().Path().Set("/healthz") // and exec, if it was set, is cleared
 })
 ```
 

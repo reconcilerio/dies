@@ -17,29 +17,24 @@ limitations under the License.
 package fields_test
 
 import (
-	"errors"
 	"reflect"
 	"testing"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
-	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
 // Lookup is Get and Has together, as a map lookup's comma-ok: a zero value
 // that is present is told apart from one that is absent.
 func TestLookup(t *testing.T) {
-	d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		c := m.Spec().Template().Spec().Containers().At("app")
-		return errors.Join(
-			m.Spec().Replicas().Set(0),
-			m.Spec().Paused().Set(false),
-			m.Metadata().Labels().Set("app", ""),
-			c.Image().Set("app:1"),
-			c.Args().Empty(),
-		)
+		m.Spec().Replicas().Set(0)
+		m.Spec().Paused().Set(false)
+		m.Metadata().Labels().Set("app", "")
+		c.Image().Set("app:1")
+		c.Args().Empty()
 	})
-	dietesting.NoError(t, err)
 	spec := d.Spec()
 	app := spec.Template().Spec().Containers().At("app")
 
@@ -78,14 +73,11 @@ func TestLookup(t *testing.T) {
 
 // An unstructured node's Lookup tells a JSON null apart from an absent field.
 func TestUnstructuredLookup(t *testing.T) {
-	d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) error {
+	d := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) {
 		spec := m.Node().Field("spec")
-		return errors.Join(
-			spec.Field("size").Set(int64(1)),
-			spec.Field("color").Set(nil),
-		)
+		spec.Field("size").Set(int64(1))
+		spec.Field("color").Set(nil)
 	})
-	dietesting.NoError(t, err)
 	spec := d.Node().Field("spec")
 	for _, c := range []struct {
 		field  string

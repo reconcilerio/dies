@@ -23,9 +23,9 @@ import (
 
 // WithImage returns a copy of a Deployment whose container runs an image,
 // adding the container if the pod doesn't have it.
-func WithImage(d *dieappsv1.DeploymentDie, container, image string) (*dieappsv1.DeploymentDie, error) {
+func WithImage(d *dieappsv1.DeploymentDie, container, image string) *dieappsv1.DeploymentDie {
 	// TODO(1): set the image of the container with the name.
-	return nil, nil
+	return nil
 }
 
 // ContainerNames returns the names of a Deployment's containers, in order.
@@ -41,29 +41,29 @@ func Images(d *dieappsv1.DeploymentDie) map[string]string {
 }
 
 // Without returns a copy of a Deployment without a container.
-func Without(d *dieappsv1.DeploymentDie, container string) (*dieappsv1.DeploymentDie, error) {
+func Without(d *dieappsv1.DeploymentDie, container string) *dieappsv1.DeploymentDie {
 	// TODO(4): remove the container.
-	return nil, nil
+	return nil
 }
 
 // Exposed returns a copy of a Deployment whose container has a named port.
-func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) (*dieappsv1.DeploymentDie, error) {
+func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) *dieappsv1.DeploymentDie {
 	// TODO(5): set the name of the container's TCP port.
-	return nil, nil
+	return nil
 }
 
 // Replaced returns a copy of a Deployment with a container replaced whole,
 // or added.
-func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) (*dieappsv1.DeploymentDie, error) {
+func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) *dieappsv1.DeploymentDie {
 	// TODO(6): set the container, whole.
-	return nil, nil
+	return nil
 }
 
 // Deploy returns a copy of a Deployment whose containers are a release's:
 // each runs its image, new containers are added in the order of their
 // names, and containers the release doesn't name are removed.
-func Deploy(d *dieappsv1.DeploymentDie, release map[string]string) (*dieappsv1.DeploymentDie, error) {
+func Deploy(d *dieappsv1.DeploymentDie, release map[string]string) *dieappsv1.DeploymentDie {
 	// TODO(7): remove the containers the release doesn't name, then set each
 	// image, with your functions above.
-	return nil, nil
+	return nil
 }

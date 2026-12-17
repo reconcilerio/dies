@@ -17,27 +17,22 @@ limitations under the License.
 package die_test
 
 import (
-	"errors"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // A map's and a list map's whole value is a copy, of the field's value, which
 // a named map's type converts, for its methods.
 func TestCollectionValues(t *testing.T) {
-	pod, err := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) error {
+	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		app := m.Spec().Containers().At("app")
-		return errors.Join(
-			app.Image().Set("app:1"),
-			app.Resources().Limits().Set(diecorev1.ResourceCPU, resource.MustParse("500m")),
-			m.Spec().Containers().At("sidecar").Image().Set("sidecar:1"),
-		)
+		app.Image().Set("app:1")
+		app.Resources().Limits().Set(diecorev1.ResourceCPU, resource.MustParse("500m"))
+		m.Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	dietesting.NoError(t, err)
 	limits := pod.Spec().Containers().At("app").Resources().Limits()
 	l := diecorev1.ResourceList(limits.Get())
 	if cpu := l.Cpu(); cpu.MilliValue() != 500 {

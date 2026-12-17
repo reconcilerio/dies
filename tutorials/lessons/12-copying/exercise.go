@@ -22,16 +22,16 @@ import (
 
 // SyncLabels returns a copy of the current Deployment with the desired one's
 // labels, changing only the labels that differ.
-func SyncLabels(current, desired *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func SyncLabels(current, desired *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	// TODO(1): replace the current labels with the desired ones.
-	return nil, nil
+	return nil
 }
 
 // SyncSpec returns a copy of the current Deployment with the desired one's
 // spec.
-func SyncSpec(current, desired *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+func SyncSpec(current, desired *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
 	// TODO(2): replace the current spec with the desired one.
-	return nil, nil
+	return nil
 }
 
 // Reconcile returns a merge patch that makes the current Deployment's labels
@@ -43,9 +43,9 @@ func Reconcile(current, desired *dieappsv1.DeploymentDie) ([]byte, error) {
 
 // WithFinalizer returns a copy of a Deployment with a finalizer, using Go
 // code written for an *appsv1.Deployment.
-func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) (*dieappsv1.DeploymentDie, error) {
+func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) *dieappsv1.DeploymentDie {
 	// TODO(4): stamp the Go value, adding the finalizer with AddFinalizer.
-	return nil, nil
+	return nil
 }
 
 // Update returns a merge patch that makes the current Deployment's labels

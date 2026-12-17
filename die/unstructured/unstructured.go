@@ -19,7 +19,6 @@ limitations under the License.
 package unstructured
 
 import (
-	"errors"
 	"reflect"
 	"slices"
 
@@ -69,9 +68,10 @@ var Blank = base.Blank[map[string]any, *Object, *ObjectMut]()
 // BlankFor returns an immutable, empty unstructured die of a kind: a blank,
 // with only its type metadata, and no mold. [Molds] makes blanks in a mold.
 func BlankFor(apiVersion, kind string) *Object {
-	return base.Tare(core.Must(Blank.DieStamp(func(d *ObjectMut) error {
-		return errors.Join(d.Node().Field("apiVersion").Set(apiVersion), d.Node().Field("kind").Set(kind))
-	})))
+	return base.Tare(Blank.DieStamp(func(d *ObjectMut) {
+		d.Node().Field("apiVersion").Set(apiVersion)
+		d.Node().Field("kind").Set(kind)
+	}))
 }
 
 // An unstructured die is a [runtime.Unstructured], so clients and libraries
@@ -455,8 +455,9 @@ func (n *node) item(keysAndValues []any) node {
 // [Node.Item], it is for lists whose elements have no keys: the element is
 // found by its position in the list as it is, and a write through it sets the
 // whole list. Clearing the element removes it from the list. Reading an
-// element past the end of the list reads as absent, and writing one returns
-// an error; [Node.Len] says how long the list is. A negative index panics.
+// element past the end of the list reads as absent, and writing one panics;
+// [Node.Len] says how long the list is, and [Node.Writable] whether a write
+// would panic. A negative index panics.
 func (n *Node) Index(i int) *Node { return &Node{n.index(i)} }
 
 func (n *node) index(i int) node {
@@ -585,29 +586,47 @@ func (n *node) Lookup() (any, bool) { return n.Get(), n.Has() }
 
 // Set records the value as intent. Typed values, such as structs, are
 // converted to unstructured form.
-func (n *NodeMut) Set(v any) error {
+func (n *NodeMut) Set(v any) {
 	_, err := n.h.Write(n.at, nil, core.SetOp(core.OpSet, reflect.ValueOf(&v).Elem()), false)
-	return err
+	core.Check(err)
 }
 
 // Clear records that the value is absent: null in patches, or a removed
 // list element.
-func (n *NodeMut) Clear() error {
+func (n *NodeMut) Clear() {
 	_, err := n.h.Write(n.at, nil, core.SetOp(core.OpClear, reflect.Value{}), false)
-	return err
+	core.Check(err)
 }
 
 // EmptyObject records that the value is present and an empty object.
-func (n *NodeMut) EmptyObject() error {
+func (n *NodeMut) EmptyObject() {
 	_, err := n.h.Write(n.at, nil, core.SetOp(core.OpEmpty, reflect.ValueOf(map[string]any{})), false)
-	return err
+	core.Check(err)
 }
 
 // EmptyList records that the value is present and an empty list.
-func (n *NodeMut) EmptyList() error {
+func (n *NodeMut) EmptyList() {
 	_, err := n.h.Write(n.at, nil, core.SetOp(core.OpEmpty, reflect.ValueOf([]any{})), false)
-	return err
+	core.Check(err)
 }
+
+// Writable returns the error a write at the node would panic with, or nil if
+// it wouldn't, writing nothing. Writes through nodes panic, as a die's writes
+// do, as a mistake in the code; code that writes where unstructured content
+// it doesn't know the shape of decides checks first, as reflect's callers
+// check a Kind:
+//
+//	n := d.Node().Field("spec").Field("args").Index(2)
+//	if err := n.Writable(); err != nil {
+//		return err
+//	}
+//	n.Set("--verbose")
+//
+// A write fails where its path steps into a value of another kind, such as a
+// field of a string, where an [Node.Item] key is more than one element's, and
+// where an [Node.Index] is past the end of its list. A value Set can't
+// convert to unstructured form still panics.
+func (n *NodeMut) Writable() error { return n.h.Writable(n.at) }
 
 // Keys returns the fields of this object, sorted.
 func (n *node) Keys() []string {

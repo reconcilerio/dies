@@ -324,7 +324,7 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 		return nil, err
 	}
 	if !l.IsValid() || i >= l.Len() {
-		// a write error, as Remove's is: Len says how long the list is
+		// a mistake in the code, as Remove's is: Len says how long the list is
 		return nil, Errorf("die: writing %s: the list has %d elements", full[:k+1], lenOf(l))
 	}
 	// the list is set whole, of the presence its elements had, so that what
@@ -666,30 +666,67 @@ func stepsInto(k reflect.Kind, s stepKind) bool {
 
 // checkShape panics if a write at a path within an unstructured value would
 // step into a value of another kind, such as a field of a string, which the
-// value can't hold. A caller traversing unstructured content checks its
-// shape first, with Type, as reflect's callers check a Kind.
-func (h *Holder) checkShape(full Path) {
+// value can't hold. A caller traversing unstructured content checks first,
+// with Writable, as reflect's callers check a Kind.
+func (h *Holder) checkShape(full Path) { Check(h.shapeError(full)) }
+
+// shapeError returns the error checkShape panics with, or nil.
+func (h *Holder) shapeError(full Path) error {
 	src, n := h.Base, h.Ov
 	for i, s := range full {
 		src = readOp(src, n)
 		for src.Kind() == reflect.Pointer || src.Kind() == reflect.Interface {
 			if src.IsNil() {
-				return
+				return nil
 			}
 			src = src.Elem()
 		}
 		if !src.IsValid() {
-			return
+			return nil
 		}
 		if src.Kind() != reflect.Struct && !stepsInto(src.Kind(), s.kind) {
-			panic(Errorf("die: %s is a %s, which %s can't step into", full[:i], unstructuredKind(src), s))
+			return Errorf("die: %s is a %s, which %s can't step into", full[:i], unstructuredKind(src), s)
+		}
+		if s.kind == stepIndex {
+			// an element past the end is a write's to refuse, by its index
+			if s.index >= src.Len() {
+				return nil
+			}
+			src, n = src.Index(s.index), n.kid(s)
+			continue
 		}
 		var err error
 		if src, err = descend(src, s); err != nil {
-			panic(err)
+			return err
 		}
 		n = n.kid(s)
 	}
+	return nil
+}
+
+// Writable returns the error a write at p would panic with for what is at
+// p, or nil: a step into a value of another kind, such as a field of a
+// string, a key more than one element of a list has, or an element past the
+// end of its list. It writes nothing. A value a write can't convert, which
+// isn't the location's, isn't checked.
+func (h *Holder) Writable(p Path) error {
+	full := Flat(p)
+	if err := h.shapeError(full); err != nil {
+		return err
+	}
+	for k, s := range full {
+		if s.kind != stepIndex {
+			continue
+		}
+		l, err := h.list(full[:k])
+		if err != nil {
+			return err
+		}
+		if !l.IsValid() || s.index >= l.Len() {
+			return Errorf("die: writing %s: the list has %d elements", full[:k+1], lenOf(l))
+		}
+	}
+	return nil
 }
 
 // unstructuredKind names the kind of an unstructured value.

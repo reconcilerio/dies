@@ -22,7 +22,6 @@ import (
 	dieadmissionregistrationv1 "reconciler.io/dies/apis/v2/admissionregistration/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diefields "reconciler.io/dies/v2/die/fields"
-	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
 // conditionHelpers are the helpers of a condition die, immutable or mutable.
@@ -53,18 +52,12 @@ func TestConditionStatus(t *testing.T) {
 		{name: "another value", status: "Maybe", set: true, isUnk: true},
 	}
 	for _, tt := range tests {
-		c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
-			if err := d.Type().Set("Ready"); err != nil {
-				return err
-			}
+		c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+			d.Type().Set("Ready")
 			if tt.set {
-				if err := d.Status().Set(tt.status); err != nil {
-					return err
-				}
+				d.Status().Set(tt.status)
 			}
-			return nil
 		})
-		dietesting.NoError(t, err)
 		for kind, d := range both(c) {
 			t.Run(tt.name+", "+kind, func(t *testing.T) {
 				if got := d.IsTrue(); got != tt.isTrue {
@@ -96,22 +89,14 @@ func TestConditionIsStale(t *testing.T) {
 		{name: "a newer generation", observed: 3, set: true, stale: true},
 	}
 	for _, tt := range tests {
-		policy, err := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) error {
-			if err := d.Metadata().Generation().Set(2); err != nil {
-				return err
-			}
+		policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
+			d.Metadata().Generation().Set(2)
 			c := d.Status().Conditions().At("Ready")
-			if err := c.Status().Set(diemetav1.ConditionTrue); err != nil {
-				return err
-			}
+			c.Status().Set(diemetav1.ConditionTrue)
 			if tt.set {
-				if err := c.ObservedGeneration().Set(tt.observed); err != nil {
-					return err
-				}
+				c.ObservedGeneration().Set(tt.observed)
 			}
-			return nil
 		})
-		dietesting.NoError(t, err)
 		dies := map[string]conditionHelpers{
 			"immutable": policy.Status().Conditions().At("Ready"),
 			"mutable":   policy.DieMutable().Status().Conditions().At("Ready"),
@@ -129,10 +114,9 @@ func TestConditionIsStale(t *testing.T) {
 // An object the API server hasn't seen has no generation, so nothing its
 // conditions observe is stale.
 func TestConditionOfAnUnseenObjectIsFresh(t *testing.T) {
-	policy, err := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) error {
-		return d.Status().Conditions().At("Ready").ObservedGeneration().Set(3)
+	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieStamp(func(d *dieadmissionregistrationv1.ValidatingAdmissionPolicyDieMut) {
+		d.Status().Conditions().At("Ready").ObservedGeneration().Set(3)
 	})
-	dietesting.NoError(t, err)
 	dies := map[string]conditionHelpers{
 		"immutable": policy.Status().Conditions().At("Ready"),
 		"mutable":   policy.DieMutable().Status().Conditions().At("Ready"),
@@ -146,10 +130,9 @@ func TestConditionOfAnUnseenObjectIsFresh(t *testing.T) {
 
 // A condition not within an object has no generation to compare with.
 func TestConditionNotOfAnObjectIsFresh(t *testing.T) {
-	c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
-		return d.ObservedGeneration().Set(3)
+	c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+		d.ObservedGeneration().Set(3)
 	})
-	dietesting.NoError(t, err)
 	for kind, d := range both(c) {
 		if d.IsStale() {
 			t.Errorf("%s: stale, want fresh", kind)
@@ -161,20 +144,20 @@ func TestConditionNotOfAnObjectIsFresh(t *testing.T) {
 // after it was obtained, and, within an object, the object's generation.
 func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
 	policy := dieadmissionregistrationv1.ValidatingAdmissionPolicyBlank.DieMutable()
-	dietesting.NoError(t, policy.Metadata().Generation().Set(1))
+	policy.Metadata().Generation().Set(1)
 	c := policy.Status().Conditions().At("Ready")
 
-	dietesting.NoError(t, c.Status().Set(diemetav1.ConditionFalse))
-	dietesting.NoError(t, c.ObservedGeneration().Set(1))
+	c.Status().Set(diemetav1.ConditionFalse)
+	c.ObservedGeneration().Set(1)
 	if !c.IsFalse() || c.IsTrue() || c.IsUnknown() || c.IsStale() {
 		t.Errorf("condition %+v", *c.DieRelease())
 	}
 
-	dietesting.NoError(t, c.Status().Set(diemetav1.ConditionTrue))
+	c.Status().Set(diemetav1.ConditionTrue)
 	if !c.IsTrue() {
 		t.Error("not True after it was set True")
 	}
-	dietesting.NoError(t, policy.Metadata().Generation().Set(2))
+	policy.Metadata().Generation().Set(2)
 	if !c.IsStale() {
 		t.Error("fresh after the object's generation moved on")
 	}
@@ -191,28 +174,28 @@ func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	tests := []struct {
 		name   string
 		status diemetav1.ConditionStatus
-		mark   func(*diemetav1.ConditionDie) (*diemetav1.ConditionDie, error)
-		markM  func(*diemetav1.ConditionDieMut) (*diemetav1.ConditionDieMut, error)
+		mark   func(*diemetav1.ConditionDie) *diemetav1.ConditionDie
+		markM  func(*diemetav1.ConditionDieMut) *diemetav1.ConditionDieMut
 	}{
 		{"MarkTrue", diemetav1.ConditionTrue,
-			func(d *diemetav1.ConditionDie) (*diemetav1.ConditionDie, error) {
+			func(d *diemetav1.ConditionDie) *diemetav1.ConditionDie {
 				return d.MarkTrue("Ready", "%d of %d", 1, 1)
 			},
-			func(d *diemetav1.ConditionDieMut) (*diemetav1.ConditionDieMut, error) {
+			func(d *diemetav1.ConditionDieMut) *diemetav1.ConditionDieMut {
 				return d.MarkTrue("Ready", "%d of %d", 1, 1)
 			}},
 		{"MarkFalse", diemetav1.ConditionFalse,
-			func(d *diemetav1.ConditionDie) (*diemetav1.ConditionDie, error) {
+			func(d *diemetav1.ConditionDie) *diemetav1.ConditionDie {
 				return d.MarkFalse("Ready", "%d of %d", 1, 1)
 			},
-			func(d *diemetav1.ConditionDieMut) (*diemetav1.ConditionDieMut, error) {
+			func(d *diemetav1.ConditionDieMut) *diemetav1.ConditionDieMut {
 				return d.MarkFalse("Ready", "%d of %d", 1, 1)
 			}},
 		{"MarkUnknown", diemetav1.ConditionUnknown,
-			func(d *diemetav1.ConditionDie) (*diemetav1.ConditionDie, error) {
+			func(d *diemetav1.ConditionDie) *diemetav1.ConditionDie {
 				return d.MarkUnknown("Ready", "%d of %d", 1, 1)
 			},
-			func(d *diemetav1.ConditionDieMut) (*diemetav1.ConditionDieMut, error) {
+			func(d *diemetav1.ConditionDieMut) *diemetav1.ConditionDieMut {
 				return d.MarkUnknown("Ready", "%d of %d", 1, 1)
 			}},
 	}
@@ -230,19 +213,16 @@ func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			c, err := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) error {
-				return d.Type().Set("Ready")
+			c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+				d.Type().Set("Ready")
 			})
-			dietesting.NoError(t, err)
-			out, err := tt.mark(c)
-			dietesting.NoError(t, err)
+			out := tt.mark(c)
 			check(t, out, tt.status)
 			if c.Status().Get() != "" || c.Reason().Get() != "" || c.Message().Get() != "" {
 				t.Errorf("the immutable die was marked: %v", c.DieRelease())
 			}
 			m := c.DieMutable()
-			mout, err := tt.markM(m)
-			dietesting.NoError(t, err)
+			mout := tt.markM(m)
 			check(t, m.DieImmutable(), tt.status)
 			check(t, mout.DieImmutable(), tt.status)
 		})

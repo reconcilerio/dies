@@ -17,7 +17,6 @@ limitations under the License.
 package cmp_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
@@ -26,7 +25,6 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diebatchv1 "reconciler.io/dies/apis/v2/batch/v1"
 	diecmp "reconciler.io/dies/v2/die/cmp"
-	dietesting "reconciler.io/dies/v2/die/testing"
 	"reconciler.io/dies/v2/die/unstructured"
 )
 
@@ -58,63 +56,59 @@ func assertDiffs(t *testing.T, what string, x, y any, contains string, opts ...c
 
 func TestIgnoreFields(t *testing.T) {
 	blank := dieappsv1.DeploymentBlank
-	with := func(fn func(d *deploy) error) *dieappsv1.DeploymentDie {
-		d, err := named(t, "web").DieStamp(fn)
-		dietesting.NoError(t, err)
+	with := func(fn func(d *deploy)) *dieappsv1.DeploymentDie {
+		d := named(t, "web").DieStamp(fn)
 		return d
 	}
 
-	x := with(func(d *deploy) error {
-		return errors.Join(
-			d.Metadata().ResourceVersion().Set("1"),
-			d.Spec().Replicas().Set(1),
-		)
+	x := with(func(d *deploy) {
+		d.Metadata().ResourceVersion().Set("1")
+		d.Spec().Replicas().Set(1)
 	})
-	y := with(func(d *deploy) error {
-		return errors.Join(
-			d.Metadata().ResourceVersion().Set("2"),
-			d.Spec().Replicas().Set(1),
-		)
+	y := with(func(d *deploy) {
+		d.Metadata().ResourceVersion().Set("2")
+		d.Spec().Replicas().Set(1)
 	})
 	assertDiffs(t, "resource versions", x, y, "2")
 	assertNoDiffs(t, "resource versions, ignored", x, y, diecmp.IgnoreFields(blank.Metadata().ResourceVersion()))
 	assertNoDiffs(t, "resource versions, metadata ignored", x, y, diecmp.IgnoreFields(blank.Metadata()))
 
 	// only what's ignored
-	z := with(func(d *deploy) error {
-		return errors.Join(
-			d.Metadata().ResourceVersion().Set("2"),
-			d.Spec().Replicas().Set(2),
-		)
+	z := with(func(d *deploy) {
+		d.Metadata().ResourceVersion().Set("2")
+		d.Spec().Replicas().Set(2)
 	})
 	assertDiffs(t, "replicas", x, z, "2", diecmp.IgnoreFields(blank.Metadata().ResourceVersion()))
 
 	// an inline field
-	api := with(func(d *deploy) error { return d.APIVersion().Set("apps/v2") })
+	api := with(func(d *deploy) {
+		d.APIVersion().Set("apps/v2")
+	})
 	assertDiffs(t, "apiVersion", named(t, "web"), api, "apps/v2")
 	assertNoDiffs(t, "apiVersion, ignored", named(t, "web"), api, diecmp.IgnoreFields(blank.APIVersion()))
 
 	// a subresource
-	ready := with(func(d *deploy) error { return d.Status().ReadyReplicas().Set(1) })
+	ready := with(func(d *deploy) {
+		d.Status().ReadyReplicas().Set(1)
+	})
 	assertNoDiffs(t, "status, ignored", named(t, "web"), ready, diecmp.IgnoreFields(blank.Status()))
 
 	// a list-map element by its key, present on either side or both
 	app := func(image string) func(d *deploy) {
 		return func(d *deploy) {
-			dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set(image))
+			d.Spec().Template().Spec().Containers().At("app").Image().Set(image)
 		}
 	}
 	sidecar := func(image string) func(d *deploy) {
 		return func(d *deploy) {
-			dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("sidecar").Image().Set(image))
+			d.Spec().Template().Spec().Containers().At("sidecar").Image().Set(image)
 		}
 	}
 	both := func(fns ...func(d *deploy)) *dieappsv1.DeploymentDie {
-		return with(func(d *deploy) error {
+		return with(func(d *deploy) {
 			for _, fn := range fns {
 				fn(d)
 			}
-			return nil
 		})
 	}
 	ignoreSidecar := diecmp.IgnoreFields(blank.Spec().Template().Spec().Containers().At("sidecar"))
@@ -134,8 +128,7 @@ func TestIgnoreFields(t *testing.T) {
 // A location within a blank applies to dies of the blank's type only.
 func TestIgnoreFieldsByType(t *testing.T) {
 	cron := func(name string) *diebatchv1.CronJobDie {
-		stamped, err := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) error { return d.Metadata().Name().Set(name) })
-		dietesting.NoError(t, err)
+		stamped := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) { d.Metadata().Name().Set(name) })
 		return stamped
 	}
 	type pair struct {
@@ -151,8 +144,7 @@ func TestIgnoreFieldsByType(t *testing.T) {
 	list := func(names ...string) *dieappsv1.DeploymentListDieMut {
 		var items []*deploy
 		for _, n := range names {
-			stamped2, err := named(t, "web").DieStamp(func(d *deploy) error { return d.Metadata().ResourceVersion().Set(n) })
-			dietesting.NoError(t, err)
+			stamped2 := named(t, "web").DieStamp(func(d *deploy) { d.Metadata().ResourceVersion().Set(n) })
 			items = append(items, stamped2.DieMutable())
 		}
 		return dieappsv1.NewDeploymentListMut(items...)
@@ -163,13 +155,10 @@ func TestIgnoreFieldsByType(t *testing.T) {
 // Unstructured dies are ignored by the locations of unstructured blanks.
 func TestIgnoreFieldsOfUnstructured(t *testing.T) {
 	obj := func(size int64) *unstructured.Object {
-		stamped, err := unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *unstructured.ObjectMut) error {
-			return errors.Join(
-				d.Node().Field("spec").Field("size").Set(size),
-				d.Node().Field("spec").Field("color").Set("blue"),
-			)
+		stamped := unstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(d *unstructured.ObjectMut) {
+			d.Node().Field("spec").Field("size").Set(size)
+			d.Node().Field("spec").Field("color").Set("blue")
 		})
-		dietesting.NoError(t, err)
 		return stamped
 
 	}

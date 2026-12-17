@@ -36,9 +36,22 @@ func assertDuplicate(t *testing.T, name string, err error) {
 	}
 }
 
+// assertDuplicatePanics asserts that a write refuses a duplicate key, as a
+// mistake in the code: it panics.
+func assertDuplicatePanics(t *testing.T, name string, fn func()) {
+	t.Helper()
+	defer func() {
+		t.Helper()
+		r := recover()
+		err, _ := r.(error)
+		assertDuplicate(t, name, err)
+	}()
+	fn()
+}
+
 // A list map's keys are unique in every die: content with a key twice is
 // refused where it enters, so that reads, which find elements by key, can't
-// fail.
+// fail. A feed returns an error; a write panics.
 func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 	dup := &corev1.PodSpec{Containers: []corev1.Container{{Name: "app", Image: "a"}, {Name: "app", Image: "b"}}}
 
@@ -46,10 +59,11 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 	assertDuplicate(t, "feeding a root", pod.DieFeed(dup))
 	assertDuplicate(t, "feeding JSON", die.FeedJSON(pod, []byte(`{"containers": [{"name": "a"}, {"name": "a"}]}`)))
 	assertDuplicate(t, "decoding", json.Unmarshal([]byte(`{"containers": [{"name": "a"}, {"name": "a"}]}`), pod))
-	assertDuplicate(t, "stamping the value", die.StampValue(pod, func(r *corev1.PodSpec) error {
-		r.Containers = dup.Containers
-		return nil
-	}))
+	assertDuplicatePanics(t, "stamping the value", func() {
+		die.StampValue(pod, func(r *corev1.PodSpec) {
+			r.Containers = dup.Containers
+		})
+	})
 	if pod.Containers().Len() != 0 {
 		t.Errorf("a refused feed changed the die: %+v", pod.DieRelease())
 	}
@@ -58,9 +72,11 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 	assertDuplicate(t, "feeding a die within another", d.Spec().Template().Spec().DieFeed(dup))
 
 	// an element renamed to another's key, whole or by its key field
-	dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("proxy:1"))
-	assertDuplicate(t, "renaming by the key field", d.Spec().Template().Spec().Containers().At("sidecar").Name().Set("app"))
+	d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
+	d.Spec().Template().Spec().Containers().At("sidecar").Image().Set("proxy:1")
+	assertDuplicatePanics(t, "renaming by the key field", func() {
+		d.Spec().Template().Spec().Containers().At("sidecar").Name().Set("app")
+	})
 	assertDuplicate(t, "feeding an element", d.Spec().Template().Spec().Containers().At("sidecar").DieFeed(&corev1.Container{Name: "app"}))
 	if got := d.Spec().Template().Spec().Containers().Keys(); len(got) != 2 || got[0] != "app" || got[1] != "sidecar" {
 		t.Errorf("a refused write changed the die: %v", got)

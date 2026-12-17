@@ -18,7 +18,6 @@ package controller_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 	"time"
 
@@ -40,17 +39,14 @@ import (
 var deploymentGVK = schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
 
 func deployment(t *testing.T, name string, replicas int32) *dieappsv1.DeploymentDie {
-	stamped, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
-		return errors.Join(
-			m.Metadata().Namespace().Set("default"),
-			m.Metadata().Name().Set(name),
-			m.Spec().Replicas().Set(replicas),
-			m.Spec().Selector().MatchLabels().Set("app", name),
-			m.Spec().Template().Metadata().Labels().Set("app", name),
-			m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"),
-		)
+	stamped := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Namespace().Set("default")
+		m.Metadata().Name().Set(name)
+		m.Spec().Replicas().Set(replicas)
+		m.Spec().Selector().MatchLabels().Set("app", name)
+		m.Spec().Template().Metadata().Labels().Set("app", name)
+		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 

@@ -40,15 +40,11 @@ import (
 )
 
 func labelled(t *testing.T, namespace, name string, l map[string]string) *diecorev1.PodDie {
-	stamped, err := pod(t, namespace, name).DieStamp(func(m *diecorev1.PodDieMut) error {
+	stamped := pod(t, namespace, name).DieStamp(func(m *diecorev1.PodDieMut) {
 		for k, v := range l {
-			if err := m.Metadata().Labels().Set(k, v); err != nil {
-				return err
-			}
+			m.Metadata().Labels().Set(k, v)
 		}
-		return nil
 	})
-	dietesting.NoError(t, err)
 	return stamped
 }
 

@@ -19,17 +19,17 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 Dies exchange values with the code around them: a Go value from a library, JSON from a server, YAML from a file. Putting a value into a die is **feeding** it, and taking one out is **releasing** it.
 
-Feeding replaces a die's value, so it's a write: the feeds take a mutable die, and return only an error. You met `DieFeed` in lesson 4, a method that feeds a Go value. The other forms are functions of the `die` package:
+Feeding replaces a die's value: the feeds take a mutable die, and return an error when the die can't hold what they're given, as content from outside may be anything, so they go in a `DieStampE`, as in lesson 4. You met `DieFeed` there, a method that feeds a Go value. The other forms are functions of the `die` package:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 	return die.FeedYAML(m, data) // or die.FeedJSON(m, data), m.DieFeed(&deployment)
 })
 ```
 
 They're functions, rather than methods of each die, so that Go compiles them once rather than for each type of die.
 
-For test fixtures, `die.FeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/web.yaml")` reads a file into a new immutable die, with no stamp to write, and `die.MustFeedYAMLFile` panics on an error, for fixtures in package variables.
+For test fixtures, `die.FeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/web.yaml")` reads a file into a new immutable die, with no mutable die to make, and `die.MustFeedYAMLFile` panics on an error, for fixtures in package variables.
 
 **Task 1.** `FromYAML` returns a die of a Deployment's YAML.
 
@@ -61,7 +61,7 @@ A die keeps them. When it decodes JSON or YAML, it keeps the fields its Go type 
 
 An autoscaler reads a Deployment's JSON from a newer server than it was built for, sets its replicas, and sends the JSON back. It mustn't drop the fields its version of Kubernetes doesn't know, or it would erase what others set.
 
-**Task 5.** `Rescale` reads a Deployment's JSON, sets its replicas, and returns its JSON, keeping every field, even those this version of Kubernetes doesn't know. Feed and write in one stamp, and release it with your `ToJSON`.
+**Task 5.** `Rescale` reads a Deployment's JSON, sets its replicas, and returns its JSON, keeping every field, even those this version of Kubernetes doesn't know. Feed a mutable copy of the blank and write to it, then release it with your `ToJSON`.
 
 ## Check it
 
