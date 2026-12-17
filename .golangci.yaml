@@ -17,6 +17,13 @@ linters:
     # copying again
     paths:
       - die/internal/jsonpath
+    rules:
+      # the tutorials' stubs keep an import block their solution's imports
+      # are pruned from, as import (): it's where a learner adds imports,
+      # which the web view shows atop each task's editor. gofmt keeps it, but
+      # golangci-lint's gofmt removes it
+      - linters: [gofmt]
+        source: '^import \(\)$'
 
 formatters:
   enable:
