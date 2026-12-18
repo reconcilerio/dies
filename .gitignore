@@ -1,3 +1,10 @@
 .vscode
 cover.out
 diegen-*
+dist/
+bin/
+
+# the tutorials: a learner's progress, and the dies a lesson generates from their types
+tutorials/.progress/
+tutorials/lessons/**/zz_generated.*
+!tutorials/lessons/*/solution/**/zz_generated.*

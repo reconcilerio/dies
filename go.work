@@ -2,5 +2,13 @@ go 1.27.0
 
 use (
 	.
-	./diegen
+	./apis
+	./client
+	./conformance
+	./examples
+	./examples/clients
+	./examples/kapp/sources
+	./examples/knative/sources
+	./tests
+	./tutorials
 )

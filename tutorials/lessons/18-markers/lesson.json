@@ -1,0 +1,6 @@
+{
+  "title": "Validation from markers",
+  "minutes": 20,
+  "generate": true,
+  "expectBuildError": "undefined: (\\w+\\.)?Booking\\w*(Die|DieMut|Blank)\\b"
+}

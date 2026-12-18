@@ -1,0 +1,44 @@
+{
+  "components": {
+    "schemas": {
+      "dev.example.v1.Widget": {
+        "type": "object",
+        "x-kubernetes-group-version-kind": [{"group": "example.dev", "version": "v1", "kind": "Widget"}],
+        "properties": {
+          "apiVersion": {"type": "string"},
+          "kind": {"type": "string"},
+          "metadata": {"allOf": [{"$ref": "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"}]},
+          "spec": {
+            "type": "object",
+            "properties": {
+              "ports": {
+                "type": "array",
+                "x-kubernetes-list-type": "map",
+                "x-kubernetes-list-map-keys": ["name"],
+                "items": {"type": "object", "properties": {"name": {"type": "string"}, "port": {"type": "integer"}}}
+              },
+              "hosts": {
+                "type": "array",
+                "x-kubernetes-list-type": "atomic",
+                "items": {"type": "object", "properties": {"name": {"type": "string"}, "weight": {"type": "integer"}}}
+              },
+              "ref": {
+                "type": "object",
+                "x-kubernetes-map-type": "atomic",
+                "properties": {"name": {"type": "string"}, "key": {"type": "string"}}
+              }
+            }
+          }
+        }
+      },
+      "io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "namespace": {"type": "string"},
+          "labels": {"type": "object", "additionalProperties": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Dies for your own types",
+  "minutes": 20,
+  "generate": true,
+  "expectBuildError": "undefined: (\\w+\\.)?Recipe\\w*(Die|DieMut|Blank)\\b",
+  "fragments": {
+    "1": ["Recipe", "RecipeSpec", "Ingredient", "RecipeStatus"]
+  }
+}

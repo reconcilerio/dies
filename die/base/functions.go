@@ -1,0 +1,104 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package base
+
+import (
+	"reflect"
+
+	"reconciler.io/dies/v2/die/internal/core"
+	"reconciler.io/dies/v2/die/internal/dies"
+	"reconciler.io/dies/v2/die/internal/refs"
+)
+
+// What a die does that isn't a method of it: Go compiles every method of a
+// base into a wrapper for each die type, called or not, while a function is
+// compiled once, or, of a generic function, for each shape it is called
+// with. These are what dies do less often, or what only some code needs.
+
+// mustRef returns the state of a die, panicking for a value that isn't one.
+func mustRef(d any) refs.Ref { return core.Must(refOf(d)) }
+
+// Has reports whether a die's value is present. A root is always present.
+func Has(d Die) bool { return core.Must(mustRef(d).Has()) }
+
+// Intent describes the intent a die records, one operation per line. A jig
+// records none of its own, as its writes go to its sources: its intent is
+// theirs, through its bindings, operation for operation where a location is
+// bound as is, and as a set of the whole value where it is bound through a
+// transform or an aggregate.
+func Intent(d Die) string { return intent(mustRef(d)) }
+
+// Fields returns the fields a die manages, in order, as locations within it.
+func Fields(d Die) []FieldInfo {
+	r := mustRef(d)
+	return fieldInfos(r.T, r.H.Base.Type(), r.At)
+}
+
+// Tare folds a die's intent into its base: its current value becomes the
+// value later writes are measured from, as taring a scale makes what is on
+// it the new zero. Of an immutable die it returns a new die; a mutable die is
+// tared in place, and returned. Tare after a successful write, or before
+// changes that should be intent of their own.
+func Tare[D Die](d D) D {
+	r := mustRef(d)
+	if IsMutable(d) {
+		core.Check(r.Replace(r.Tare()))
+		return d
+	}
+	return dies.Wrap[D](core.Must(r.Tare()), nil)
+}
+
+// Clear records that a mutable die's value is absent: null in patches, or a
+// removed element. On a root it resets to the zero value.
+func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }
+
+// Rebase replaces a mutable root die's value with a copy of what r points
+// to, keeping its intent, which is then over the new value: as after a
+// conflict, rebasing what the die would write onto the object as the server
+// now has it, to write again. Unlike decoding, or DieFeed, it doesn't
+// discard the intent. As a feed does, it returns an error if the value can't
+// be held, such as a list with duplicate keys. It panics on a die within
+// another.
+//
+//	latest, err := deployments.Get(ctx, client.KeyOf(d)) // of another client, say
+//	err = die.Rebase(d, latest.DieRelease())
+func Rebase[P any](m interface {
+	MutableDie
+	DieValue(P)
+}, r P) error {
+	v := reflect.ValueOf(r)
+	if v.IsNil() {
+		return mustRef(m).Rebase(reflect.Zero(elem[P]()))
+	}
+	return mustRef(m).Rebase(v.Elem())
+}
+
+// Replace replaces a mutable die's value with a copy of src's, of a die or
+// handle of any root, as intent, on a root as on a child: what differs is
+// recorded as writes of each change would record it, so the intent is the
+// diff from the value to src's, and fields src doesn't have are cleared.
+// When src is absent the value is cleared, as [Clear] does. The value is a
+// copy, so later writes to src aren't seen here.
+//
+//	die.Replace(current.AggregationRule(), desired.AggregationRule())
+func Replace[P any](m interface {
+	MutableDie
+	DieValue(P)
+}, src LocatedAsPtr[P]) {
+	r := mustRef(m)
+	core.Check(core.ReplaceAt(r.H, r.At, nil, src))
+}

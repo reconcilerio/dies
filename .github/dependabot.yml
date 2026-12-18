@@ -5,14 +5,20 @@ updates:
   schedule:
     interval: daily
 - package-ecosystem: gomod
-  directory: "/"
+  directories:
+  - "/"
+  - "/apis"
+  - "/client"
+  - "/examples"
+  - "/examples/clients"
+  - "/examples/kapp/sources"
+  - "/examples/knative/sources"
+  - "/tests"
+  - "/conformance"
+  - "/tutorials"
   schedule:
     interval: daily
   ignore:
   - dependency-name: k8s.io/*
     update-types:
     - version-update:semver-patch
-- package-ecosystem: gomod
-  directory: "/cmd/diegen"
-  schedule:
-    interval: daily
