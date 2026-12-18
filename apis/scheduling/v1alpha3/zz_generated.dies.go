@@ -312,14 +312,30 @@ var compositeGangSchedulingPolicyFields = &diefields.Table[*compositeGangSchedul
 
 // minGroupCount is the minimum number of child groups that must be schedulable
 // or scheduled at the same time for the scheduler to admit the entire group.
-// It must be a positive integer.
+// It must be a positive integer. This field is mutable to support workload scaling.
+//
+// Note that the scheduler operates on an eventually consistent model. Updates
+// to minGroupCount may not be immediately reflected in scheduling decisions due to
+// propagation delays. If minGroupCount is updated while a scheduling cycle is in
+// progress for that group, the new value may not take effect until the next
+// cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that
+// modifications to this field do not affect already-scheduled pods, applying
+// only to those evaluated in future cycles.
 func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() diefields.Value[int32] {
 	return diefields.ValueOf(d, compositeGangSchedulingPolicyFields.Get().MinGroupCount)
 }
 
 // minGroupCount is the minimum number of child groups that must be schedulable
 // or scheduled at the same time for the scheduler to admit the entire group.
-// It must be a positive integer.
+// It must be a positive integer. This field is mutable to support workload scaling.
+//
+// Note that the scheduler operates on an eventually consistent model. Updates
+// to minGroupCount may not be immediately reflected in scheduling decisions due to
+// propagation delays. If minGroupCount is updated while a scheduling cycle is in
+// progress for that group, the new value may not take effect until the next
+// cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that
+// modifications to this field do not affect already-scheduled pods, applying
+// only to those evaluated in future cycles.
 func (d *CompositeGangSchedulingPolicyDieMut) MinGroupCount() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, compositeGangSchedulingPolicyFields.Get().MinGroupCount)
 }
@@ -526,6 +542,9 @@ func (d *CompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.Lis
 
 // CompositePodGroupSchedulingPolicy defines the scheduling configuration for a CompositePodGroup.
 // Exactly one policy must be set.
+// The policy is chosen at creation time by setting either the Basic or Gang field.
+// The CompositePodGroup may not change policy after creation. Fields within chosen policy may be updated
+// after creation when their individual fields allow it.
 //
 // CompositePodGroupSchedulingPolicyDie is immutable: it reads.
 // [CompositePodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -568,25 +587,29 @@ var compositePodGroupSchedulingPolicyFields = &diefields.Table[*compositePodGrou
 }}
 
 // basic specifies that the groups of this composite group should be scheduled independently.
-// This field is immutable.
+// Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *CompositePodGroupSchedulingPolicyDie) Basic() *CompositeBasicSchedulingPolicyDie {
 	return diefields.Child(d, compositePodGroupSchedulingPolicyFields.Get().Basic)
 }
 
 // gang specifies that the groups of this composite group should be scheduled using
-// all-or-nothing semantics.
+// all-or-nothing semantics. Setting this field at group creation time
+// opts this group to gang scheduling; this field cannot be set or unset afterward.
+// The minGroupCount field within Gang scheduling policy remains mutable after group creation.
 func (d *CompositePodGroupSchedulingPolicyDie) Gang() *CompositeGangSchedulingPolicyDie {
 	return diefields.Child(d, compositePodGroupSchedulingPolicyFields.Get().Gang)
 }
 
 // basic specifies that the groups of this composite group should be scheduled independently.
-// This field is immutable.
+// Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *CompositePodGroupSchedulingPolicyDieMut) Basic() *CompositeBasicSchedulingPolicyDieMut {
 	return diefields.ChildMut(d, compositePodGroupSchedulingPolicyFields.Get().Basic)
 }
 
 // gang specifies that the groups of this composite group should be scheduled using
-// all-or-nothing semantics.
+// all-or-nothing semantics. Setting this field at group creation time
+// opts this group to gang scheduling; this field cannot be set or unset afterward.
+// The minGroupCount field within Gang scheduling policy remains mutable after group creation.
 func (d *CompositePodGroupSchedulingPolicyDieMut) Gang() *CompositeGangSchedulingPolicyDieMut {
 	return diefields.ChildMut(d, compositePodGroupSchedulingPolicyFields.Get().Gang)
 }
@@ -666,7 +689,6 @@ func (d *CompositePodGroupSpecDie) WorkloadRef() *WorkloadReferenceDie {
 
 // schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
 // Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
-// This field is immutable.
 func (d *CompositePodGroupSpecDie) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDie {
 	return diefields.Child(d, compositePodGroupSpecFields.Get().SchedulingPolicy)
 }
@@ -711,7 +733,6 @@ func (d *CompositePodGroupSpecDie) Priority() diefields.Optional[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *CompositePodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().PreemptionPolicy)
 }
@@ -734,7 +755,6 @@ func (d *CompositePodGroupSpecDieMut) WorkloadRef() *WorkloadReferenceDieMut {
 
 // schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
 // Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
-// This field is immutable.
 func (d *CompositePodGroupSpecDieMut) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDieMut {
 	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().SchedulingPolicy)
 }
@@ -779,7 +799,6 @@ func (d *CompositePodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *CompositePodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().PreemptionPolicy)
 }
@@ -838,17 +857,18 @@ var compositePodGroupStatusFields = &diefields.Table[*compositePodGroupStatusFie
 //     due to disruption such as preemption.
 //
 // Known reasons for the CompositePodGroupInitiallyScheduled condition:
-//   - "Unschedulable": The CompositePodGroup's subtree could not be placed due to resource constraints,
-//     affinity/anti-affinity, or topological constraints.
+//   - "Scheduled": All required child groups and pods under this CompositePodGroup have been successfully scheduled.
+//   - "Unschedulable": The CompositePodGroup's subtree could not be placed, for example due to unmet
+//     minGroupCount, placement constraints, or insufficient capacity for its child groups.
 //   - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error
 //     that occurred during scheduling.
-//   - "Invalid": Set to True when kube-scheduler detects an invalid group layout during
-//     runtime validation. The `message` field details the specific layout violation (such as
-//     a detected cycle, exceeding the maximum depth of 4, or referencing multiple distinct Workloads).
+//   - "CompositePodGroupError": The CompositePodGroup cannot be scheduled due to an invalid group layout
+//     detected during runtime validation. The `message` field details the specific layout violation (such as
+//     a detected cycle, exceeding the maximum depth of 5, or referencing multiple distinct Workloads).
 //
 // Known reasons for the DisruptionTarget condition:
-//   - "PreemptionByScheduler": The CompositePodGroup was targeted by the scheduler's preemption loop
-//     to free up capacity for higher-priority preemptors.
+//   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
+//     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
 	return diefields.ListMapOf(d, compositePodGroupStatusFields.Get().Conditions)
 }
@@ -864,17 +884,18 @@ func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
 //     due to disruption such as preemption.
 //
 // Known reasons for the CompositePodGroupInitiallyScheduled condition:
-//   - "Unschedulable": The CompositePodGroup's subtree could not be placed due to resource constraints,
-//     affinity/anti-affinity, or topological constraints.
+//   - "Scheduled": All required child groups and pods under this CompositePodGroup have been successfully scheduled.
+//   - "Unschedulable": The CompositePodGroup's subtree could not be placed, for example due to unmet
+//     minGroupCount, placement constraints, or insufficient capacity for its child groups.
 //   - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error
 //     that occurred during scheduling.
-//   - "Invalid": Set to True when kube-scheduler detects an invalid group layout during
-//     runtime validation. The `message` field details the specific layout violation (such as
-//     a detected cycle, exceeding the maximum depth of 4, or referencing multiple distinct Workloads).
+//   - "CompositePodGroupError": The CompositePodGroup cannot be scheduled due to an invalid group layout
+//     detected during runtime validation. The `message` field details the specific layout violation (such as
+//     a detected cycle, exceeding the maximum depth of 5, or referencing multiple distinct Workloads).
 //
 // Known reasons for the DisruptionTarget condition:
-//   - "PreemptionByScheduler": The CompositePodGroup was targeted by the scheduler's preemption loop
-//     to free up capacity for higher-priority preemptors.
+//   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
+//     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *CompositePodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
 	return diefields.ListMapMutOf(d, compositePodGroupStatusFields.Get().Conditions)
 }
@@ -963,10 +984,7 @@ func (d *CompositePodGroupTemplateDie) DisruptionMode() *CompositeDisruptionMode
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
-// a composite pod group created from this template. If no priority class is specified,
-// admission control can set this to the global default priority class if it exists.
-// Otherwise, composite pod groups created from this template will have the priority set
-// to zero.
+// a composite pod group created from this template.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
 	return diefields.ValueOf(d, compositePodGroupTemplateFields.Get().PriorityClassName)
@@ -974,8 +992,6 @@ func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[strin
 
 // priority is the value of priority of composite pod groups created from this template.
 // Various system components use this field to find the priority of the composite pod group.
-// When Priority Admission Controller is enabled, it prevents users from setting this field.
-// The admission controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) Priority() diefields.Optional[int32] {
@@ -985,7 +1001,6 @@ func (d *CompositePodGroupTemplateDie) Priority() diefields.Optional[int32] {
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *CompositePodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, compositePodGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -1029,10 +1044,7 @@ func (d *CompositePodGroupTemplateDieMut) DisruptionMode() *CompositeDisruptionM
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
-// a composite pod group created from this template. If no priority class is specified,
-// admission control can set this to the global default priority class if it exists.
-// Otherwise, composite pod groups created from this template will have the priority set
-// to zero.
+// a composite pod group created from this template.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, compositePodGroupTemplateFields.Get().PriorityClassName)
@@ -1040,8 +1052,6 @@ func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut
 
 // priority is the value of priority of composite pod groups created from this template.
 // Various system components use this field to find the priority of the composite pod group.
-// When Priority Admission Controller is enabled, it prevents users from setting this field.
-// The admission controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
@@ -1051,7 +1061,6 @@ func (d *CompositePodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *CompositePodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, compositePodGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -1796,7 +1805,7 @@ func (d *PodGroupSpecDie) DisruptionMode() *DisruptionModeDie {
 
 // priorityClassName defines the priority that should be considered when scheduling this pod group.
 // Controllers are expected to fill this field by copying it from a PodGroupTemplate.
-// Otherwise, it is validated and resolved similarly to the PriorityClassName on PodGroupTemplate
+// Otherwise, it is validated and resolved similarly to the PriorityClassName in Pods
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
@@ -1819,7 +1828,6 @@ func (d *PodGroupSpecDie) Priority() diefields.Optional[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, podGroupSpecFields.Get().PreemptionPolicy)
 }
@@ -1878,7 +1886,7 @@ func (d *PodGroupSpecDieMut) DisruptionMode() *DisruptionModeDieMut {
 
 // priorityClassName defines the priority that should be considered when scheduling this pod group.
 // Controllers are expected to fill this field by copying it from a PodGroupTemplate.
-// Otherwise, it is validated and resolved similarly to the PriorityClassName on PodGroupTemplate
+// Otherwise, it is validated and resolved similarly to the PriorityClassName in Pods
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
@@ -1901,7 +1909,6 @@ func (d *PodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, podGroupSpecFields.Get().PreemptionPolicy)
 }
@@ -1954,21 +1961,24 @@ var podGroupStatusFields = &diefields.Table[*podGroupStatusFieldsTable]{Build: f
 // conditions represent the latest observations of the PodGroup's state.
 //
 // Known condition types:
-// - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
-// Once this condition transitions to True, it serves as a terminal state and will never revert to False,
-// even if pods are subsequently evicted and group constraints are no longer met.
+//   - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
+//     Once this condition transitions to True, it serves as a terminal state and will never revert to False,
+//     even if pods are subsequently evicted and group constraints are no longer met.
 //   - "DisruptionTarget": Indicates whether the PodGroup is about to be terminated
 //     due to disruption such as preemption.
 //
 // Known reasons for the PodGroupInitiallyScheduled condition:
+//   - "Scheduled": All required pods in the PodGroup have been successfully scheduled.
 //   - "Unschedulable": The PodGroup cannot be scheduled due to resource constraints,
 //     affinity/anti-affinity rules, or insufficient capacity for the gang.
 //   - "SchedulerError": The PodGroup cannot be scheduled due to some internal error
 //     that happened during scheduling, for example due to nodeAffinity parsing errors.
+//   - "PodGroupError": The PodGroup cannot be scheduled due to an invalid group configuration
+//     detected during runtime validation (such as conflicting scheduler names, or priority/preemption policy conflicts).
 //
 // Known reasons for the DisruptionTarget condition:
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
-//     higher-priority PodGroups or Pods.
+//     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
 	return diefields.ListMapOf(d, podGroupStatusFields.Get().Conditions)
 }
@@ -1981,21 +1991,24 @@ func (d *PodGroupStatusDie) ResourceClaimStatuses() *PodGroupResourceClaimStatus
 // conditions represent the latest observations of the PodGroup's state.
 //
 // Known condition types:
-// - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
-// Once this condition transitions to True, it serves as a terminal state and will never revert to False,
-// even if pods are subsequently evicted and group constraints are no longer met.
+//   - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
+//     Once this condition transitions to True, it serves as a terminal state and will never revert to False,
+//     even if pods are subsequently evicted and group constraints are no longer met.
 //   - "DisruptionTarget": Indicates whether the PodGroup is about to be terminated
 //     due to disruption such as preemption.
 //
 // Known reasons for the PodGroupInitiallyScheduled condition:
+//   - "Scheduled": All required pods in the PodGroup have been successfully scheduled.
 //   - "Unschedulable": The PodGroup cannot be scheduled due to resource constraints,
 //     affinity/anti-affinity rules, or insufficient capacity for the gang.
 //   - "SchedulerError": The PodGroup cannot be scheduled due to some internal error
 //     that happened during scheduling, for example due to nodeAffinity parsing errors.
+//   - "PodGroupError": The PodGroup cannot be scheduled due to an invalid group configuration
+//     detected during runtime validation (such as conflicting scheduler names, or priority/preemption policy conflicts).
 //
 // Known reasons for the DisruptionTarget condition:
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
-//     higher-priority PodGroups or Pods.
+//     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
 	return diefields.ListMapMutOf(d, podGroupStatusFields.Get().Conditions)
 }
@@ -2119,7 +2132,6 @@ func (d *PodGroupTemplateDie) Priority() diefields.Optional[int32] {
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, podGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -2181,7 +2193,6 @@ func (d *PodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, podGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -2315,6 +2326,8 @@ var topologyConstraintFields = &diefields.Table[*topologyConstraintFieldsTable]{
 // key specifies the key of the node label representing the topology domain.
 // All pods within the PodGroup must be colocated within the same domain instance.
 // Different PodGroups can land on different domain instances even if they derive from the same PodGroupTemplate.
+// Nodes where this label is missing or has an empty value do not belong to any domain instance,
+// so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
 func (d *TopologyConstraintDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, topologyConstraintFields.Get().Key)
@@ -2323,6 +2336,8 @@ func (d *TopologyConstraintDie) Key() diefields.Value[string] {
 // key specifies the key of the node label representing the topology domain.
 // All pods within the PodGroup must be colocated within the same domain instance.
 // Different PodGroups can land on different domain instances even if they derive from the same PodGroupTemplate.
+// Nodes where this label is missing or has an empty value do not belong to any domain instance,
+// so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
 func (d *TopologyConstraintDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, topologyConstraintFields.Get().Key)
@@ -2521,458 +2536,6 @@ func (d *WorkloadDieMut) Spec() *WorkloadSpecDieMut {
 	return diefields.ChildMut(d, workloadFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupAllDisruptionMode indicates that all child groups
-// must be disrupted together.
-//
-// WorkloadCompositePodGroupAllDisruptionModeDie is immutable: it reads.
-// [WorkloadCompositePodGroupAllDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupAllDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupAllDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupAllDisruptionMode]: see [WorkloadCompositePodGroupAllDisruptionModeDie].
-type WorkloadCompositePodGroupAllDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
-}
-
-func (*WorkloadCompositePodGroupAllDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]) *WorkloadCompositePodGroupAllDisruptionModeDie {
-	return &WorkloadCompositePodGroupAllDisruptionModeDie{b}
-}
-
-func (*WorkloadCompositePodGroupAllDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]) *WorkloadCompositePodGroupAllDisruptionModeDieMut {
-	return &WorkloadCompositePodGroupAllDisruptionModeDieMut{b}
-}
-
-var WorkloadCompositePodGroupAllDisruptionModeBlank = diebase.Blank[WorkloadCompositePodGroupAllDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupAllDisruptionModeFieldsTable struct {
-}
-
-var workloadCompositePodGroupAllDisruptionModeFields = &diefields.Table[*workloadCompositePodGroupAllDisruptionModeFieldsTable]{Build: func() (f *workloadCompositePodGroupAllDisruptionModeFieldsTable) {
-	f = new(workloadCompositePodGroupAllDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupBasicSchedulingPolicy indicates that the child groups
-// of a composite group should be scheduled independently.
-//
-// WorkloadCompositePodGroupBasicSchedulingPolicyDie is immutable: it reads.
-// [WorkloadCompositePodGroupBasicSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupBasicSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupBasicSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupBasicSchedulingPolicy]: see [WorkloadCompositePodGroupBasicSchedulingPolicyDie].
-type WorkloadCompositePodGroupBasicSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
-}
-
-func (*WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]) *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
-	return &WorkloadCompositePodGroupBasicSchedulingPolicyDie{b}
-}
-
-func (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]) *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
-	return &WorkloadCompositePodGroupBasicSchedulingPolicyDieMut{b}
-}
-
-var WorkloadCompositePodGroupBasicSchedulingPolicyBlank = diebase.Blank[WorkloadCompositePodGroupBasicSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupBasicSchedulingPolicyFieldsTable struct {
-}
-
-var workloadCompositePodGroupBasicSchedulingPolicyFields = &diefields.Table[*workloadCompositePodGroupBasicSchedulingPolicyFieldsTable]{Build: func() (f *workloadCompositePodGroupBasicSchedulingPolicyFieldsTable) {
-	f = new(workloadCompositePodGroupBasicSchedulingPolicyFieldsTable)
-	_ = annotated
-	return
-}}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupDisruptionMode defines how the child groups of a
-// composite group can be disrupted. Exactly one mode must be set.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a composite
-// controller's own API, next to its other scheduling fields. It is the
-// group-of-groups analogue of WorkloadPodGroupDisruptionMode. It's recommended
-// to freeze the field after creation (+k8s:immutable), since the selected mode
-// is immutable in the compiled Workload. For example,
-//
-//	type JobSetSchedulingConfiguration struct {
-//		// DisruptionMode defines the mode in which this JobSet's child groups
-//		// can be disrupted.
-//		// One of Single, All.
-//		// This field is immutable after creation: it may not be added or removed,
-//		// and the selected mode may not be changed.
-//		// +optional
-//		// +k8s:optional
-//		// +k8s:immutable
-//		DisruptionMode *schedulingv1alpha3.WorkloadCompositePodGroupDisruptionMode `json:"disruptionMode,omitempty" protobuf:"bytes,N,opt,name=disruptionMode"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadCompositePodGroupDisruptionModeDie is immutable: it reads.
-// [WorkloadCompositePodGroupDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupDisruptionMode]: see [WorkloadCompositePodGroupDisruptionModeDie].
-type WorkloadCompositePodGroupDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]
-}
-
-func (*WorkloadCompositePodGroupDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]) *WorkloadCompositePodGroupDisruptionModeDie {
-	return &WorkloadCompositePodGroupDisruptionModeDie{b}
-}
-
-func (*WorkloadCompositePodGroupDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]) *WorkloadCompositePodGroupDisruptionModeDieMut {
-	return &WorkloadCompositePodGroupDisruptionModeDieMut{b}
-}
-
-var WorkloadCompositePodGroupDisruptionModeBlank = diebase.Blank[WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupDisruptionModeDie, *WorkloadCompositePodGroupDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupDisruptionModeFieldsTable struct {
-	Single diefields.Struct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
-	All    diefields.Struct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]
-}
-
-var workloadCompositePodGroupDisruptionModeFields = &diefields.Table[*workloadCompositePodGroupDisruptionModeFieldsTable]{Build: func() (f *workloadCompositePodGroupDisruptionModeFieldsTable) {
-	f = new(workloadCompositePodGroupDisruptionModeFieldsTable)
-	_ = annotated
-	f.Single = diefields.NewStruct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]("single")
-	f.All = diefields.NewStruct[*WorkloadCompositePodGroupDisruptionMode, *WorkloadCompositePodGroupAllDisruptionModeDie, *WorkloadCompositePodGroupAllDisruptionModeDieMut]("all")
-	return
-}}
-
-// single specifies that child groups can be disrupted independently from
-// each other.
-func (d *WorkloadCompositePodGroupDisruptionModeDie) Single() *WorkloadCompositePodGroupSingleDisruptionModeDie {
-	return diefields.Child(d, workloadCompositePodGroupDisruptionModeFields.Get().Single)
-}
-
-// all specifies that all child groups must be disrupted together.
-func (d *WorkloadCompositePodGroupDisruptionModeDie) All() *WorkloadCompositePodGroupAllDisruptionModeDie {
-	return diefields.Child(d, workloadCompositePodGroupDisruptionModeFields.Get().All)
-}
-
-// single specifies that child groups can be disrupted independently from
-// each other.
-func (d *WorkloadCompositePodGroupDisruptionModeDieMut) Single() *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupDisruptionModeFields.Get().Single)
-}
-
-// all specifies that all child groups must be disrupted together.
-func (d *WorkloadCompositePodGroupDisruptionModeDieMut) All() *WorkloadCompositePodGroupAllDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupDisruptionModeFields.Get().All)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupGangSchedulingPolicy defines the parameters for gang
-// scheduling of a composite group's child groups.
-//
-// WorkloadCompositePodGroupGangSchedulingPolicyDie is immutable: it reads.
-// [WorkloadCompositePodGroupGangSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupGangSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupGangSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupGangSchedulingPolicy]: see [WorkloadCompositePodGroupGangSchedulingPolicyDie].
-type WorkloadCompositePodGroupGangSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
-}
-
-func (*WorkloadCompositePodGroupGangSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]) *WorkloadCompositePodGroupGangSchedulingPolicyDie {
-	return &WorkloadCompositePodGroupGangSchedulingPolicyDie{b}
-}
-
-func (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]) *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
-	return &WorkloadCompositePodGroupGangSchedulingPolicyDieMut{b}
-}
-
-var WorkloadCompositePodGroupGangSchedulingPolicyBlank = diebase.Blank[WorkloadCompositePodGroupGangSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupGangSchedulingPolicyFieldsTable struct {
-	MinGroupCount diefields.Field[*WorkloadCompositePodGroupGangSchedulingPolicy, *int32]
-}
-
-var workloadCompositePodGroupGangSchedulingPolicyFields = &diefields.Table[*workloadCompositePodGroupGangSchedulingPolicyFieldsTable]{Build: func() (f *workloadCompositePodGroupGangSchedulingPolicyFieldsTable) {
-	f = new(workloadCompositePodGroupGangSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.MinGroupCount = diefields.NewField[*WorkloadCompositePodGroupGangSchedulingPolicy, *int32]("minGroupCount")
-	return
-}}
-
-// minGroupCount is the minimum number of child groups that must be
-// schedulable at the same time for the scheduler to admit the entire
-// composite group.
-// This field is optional. If it is not specified, the controller
-// should inject a context-specific sane default (e.g., the number of
-// child groups).
-// If set, it must be a positive integer.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, workloadCompositePodGroupGangSchedulingPolicyFields.Get().MinGroupCount)
-}
-
-// minGroupCount is the minimum number of child groups that must be
-// schedulable at the same time for the scheduler to admit the entire
-// composite group.
-// This field is optional. If it is not specified, the controller
-// should inject a context-specific sane default (e.g., the number of
-// child groups).
-// If set, it must be a positive integer.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, workloadCompositePodGroupGangSchedulingPolicyFields.Get().MinGroupCount)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupSchedulingConstraints defines composite-level
-// scheduling constraints, such as topology, for a CompositePodGroup (a group of
-// groups) managed by a workload controller.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a composite
-// controller's own API, next to its other scheduling fields. It is the
-// group-of-groups analogue of WorkloadPodGroupSchedulingConstraints. It's
-// recommended to freeze the field after creation (+k8s:immutable), since
-// constraints are immutable in the compiled Workload. For example,
-//
-//	type JobSetSchedulingConfiguration struct {
-//		// SchedulingConstraints defines scheduling constraints (e.g. topology)
-//		// for this JobSet.
-//		// This field is immutable after creation.
-//		// +optional
-//		// +k8s:optional
-//		// +k8s:immutable
-//		SchedulingConstraints *schedulingv1alpha3.WorkloadCompositePodGroupSchedulingConstraints `json:"schedulingConstraints,omitempty" protobuf:"bytes,N,opt,name=schedulingConstraints"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadCompositePodGroupSchedulingConstraintsDie is immutable: it reads.
-// [WorkloadCompositePodGroupSchedulingConstraintsDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupSchedulingConstraintsDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupSchedulingConstraintsDieMut is the mutable die of [WorkloadCompositePodGroupSchedulingConstraints]: see [WorkloadCompositePodGroupSchedulingConstraintsDie].
-type WorkloadCompositePodGroupSchedulingConstraintsDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]
-}
-
-func (*WorkloadCompositePodGroupSchedulingConstraintsDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]) *WorkloadCompositePodGroupSchedulingConstraintsDie {
-	return &WorkloadCompositePodGroupSchedulingConstraintsDie{b}
-}
-
-func (*WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]) *WorkloadCompositePodGroupSchedulingConstraintsDieMut {
-	return &WorkloadCompositePodGroupSchedulingConstraintsDieMut{b}
-}
-
-var WorkloadCompositePodGroupSchedulingConstraintsBlank = diebase.Blank[WorkloadCompositePodGroupSchedulingConstraints, *WorkloadCompositePodGroupSchedulingConstraintsDie, *WorkloadCompositePodGroupSchedulingConstraintsDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupSchedulingConstraintsFieldsTable struct {
-	Topology diefields.ListField[*WorkloadCompositePodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]
-}
-
-var workloadCompositePodGroupSchedulingConstraintsFields = &diefields.Table[*workloadCompositePodGroupSchedulingConstraintsFieldsTable]{Build: func() (f *workloadCompositePodGroupSchedulingConstraintsFieldsTable) {
-	f = new(workloadCompositePodGroupSchedulingConstraintsFieldsTable)
-	_ = annotated
-	f.Topology = diefields.NewList[*WorkloadCompositePodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]("topology")
-	return
-}}
-
-// topology specifies desired topological placements for all child groups
-// within the composite group.
-// If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *diefields.List[TopologyConstraint, *TopologyConstraintDie] {
-	return diefields.ListOf(d, workloadCompositePodGroupSchedulingConstraintsFields.Get().Topology)
-}
-
-// topology specifies desired topological placements for all child groups
-// within the composite group.
-// If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut] {
-	return diefields.ListMutOf(d, workloadCompositePodGroupSchedulingConstraintsFields.Get().Topology)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupSchedulingPolicy defines the scheduling policy for a
-// CompositePodGroup (a group of groups) managed by a workload controller.
-// Exactly one policy must be set.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a composite
-// controller's own API, next to its other scheduling fields. It is the
-// group-of-groups analogue of WorkloadPodGroupSchedulingPolicy. The composite
-// scheduling policy is immutable, so it's recommended to freeze the whole
-// field after creation (+k8s:immutable). For example,
-//
-//	type JobSetSchedulingConfiguration struct {
-//		// SchedulingPolicy defines the scheduling policy for this JobSet.
-//		// Exactly one of Basic or Gang must be set.
-//		// This field is immutable after creation.
-//		// +optional
-//		// +k8s:optional
-//		// +k8s:immutable
-//		SchedulingPolicy *schedulingv1alpha3.WorkloadCompositePodGroupSchedulingPolicy `json:"schedulingPolicy,omitempty" protobuf:"bytes,N,opt,name=schedulingPolicy"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadCompositePodGroupSchedulingPolicyDie is immutable: it reads.
-// [WorkloadCompositePodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupSchedulingPolicy]: see [WorkloadCompositePodGroupSchedulingPolicyDie].
-type WorkloadCompositePodGroupSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]
-}
-
-func (*WorkloadCompositePodGroupSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]) *WorkloadCompositePodGroupSchedulingPolicyDie {
-	return &WorkloadCompositePodGroupSchedulingPolicyDie{b}
-}
-
-func (*WorkloadCompositePodGroupSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]) *WorkloadCompositePodGroupSchedulingPolicyDieMut {
-	return &WorkloadCompositePodGroupSchedulingPolicyDieMut{b}
-}
-
-var WorkloadCompositePodGroupSchedulingPolicyBlank = diebase.Blank[WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupSchedulingPolicyDie, *WorkloadCompositePodGroupSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupSchedulingPolicyFieldsTable struct {
-	Basic diefields.Struct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]
-	Gang  diefields.Struct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]
-}
-
-var workloadCompositePodGroupSchedulingPolicyFields = &diefields.Table[*workloadCompositePodGroupSchedulingPolicyFieldsTable]{Build: func() (f *workloadCompositePodGroupSchedulingPolicyFieldsTable) {
-	f = new(workloadCompositePodGroupSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.Basic = diefields.NewStruct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut]("basic")
-	f.Gang = diefields.NewStruct[*WorkloadCompositePodGroupSchedulingPolicy, *WorkloadCompositePodGroupGangSchedulingPolicyDie, *WorkloadCompositePodGroupGangSchedulingPolicyDieMut]("gang")
-	return
-}}
-
-// basic specifies that the child groups of this composite group should be
-// scheduled independently.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Basic() *WorkloadCompositePodGroupBasicSchedulingPolicyDie {
-	return diefields.Child(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Basic)
-}
-
-// gang specifies that the child groups of this composite group should be
-// scheduled using all-or-nothing semantics.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDie) Gang() *WorkloadCompositePodGroupGangSchedulingPolicyDie {
-	return diefields.Child(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Gang)
-}
-
-// basic specifies that the child groups of this composite group should be
-// scheduled independently.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Basic() *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Basic)
-}
-
-// gang specifies that the child groups of this composite group should be
-// scheduled using all-or-nothing semantics.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Gang() *WorkloadCompositePodGroupGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadCompositePodGroupSchedulingPolicyFields.Get().Gang)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupSingleDisruptionMode indicates that child groups
-// can be disrupted independently.
-//
-// WorkloadCompositePodGroupSingleDisruptionModeDie is immutable: it reads.
-// [WorkloadCompositePodGroupSingleDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupSingleDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadCompositePodGroupSingleDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupSingleDisruptionMode]: see [WorkloadCompositePodGroupSingleDisruptionModeDie].
-type WorkloadCompositePodGroupSingleDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]
-}
-
-func (*WorkloadCompositePodGroupSingleDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]) *WorkloadCompositePodGroupSingleDisruptionModeDie {
-	return &WorkloadCompositePodGroupSingleDisruptionModeDie{b}
-}
-
-func (*WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]) *WorkloadCompositePodGroupSingleDisruptionModeDieMut {
-	return &WorkloadCompositePodGroupSingleDisruptionModeDieMut{b}
-}
-
-var WorkloadCompositePodGroupSingleDisruptionModeBlank = diebase.Blank[WorkloadCompositePodGroupSingleDisruptionMode, *WorkloadCompositePodGroupSingleDisruptionModeDie, *WorkloadCompositePodGroupSingleDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadCompositePodGroupSingleDisruptionModeFieldsTable struct {
-}
-
-var workloadCompositePodGroupSingleDisruptionModeFields = &diefields.Table[*workloadCompositePodGroupSingleDisruptionModeFieldsTable]{Build: func() (f *workloadCompositePodGroupSingleDisruptionModeFieldsTable) {
-	f = new(workloadCompositePodGroupSingleDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
-
 // WorkloadList contains a list of Workload resources.
 //
 // WorkloadListDie is the WorkloadList of immutable dies, WorkloadDie.
@@ -2994,575 +2557,6 @@ func NewWorkloadListMut(items ...*WorkloadDieMut) *WorkloadListDieMut {
 	l := dielists.NewList("scheduling.k8s.io/v1alpha3", "WorkloadList", items...)
 	return &l
 }
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupAllDisruptionMode indicates that all pods in the
-// group must be disrupted together.
-//
-// WorkloadPodGroupAllDisruptionModeDie is immutable: it reads.
-// [WorkloadPodGroupAllDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupAllDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupAllDisruptionModeDieMut is the mutable die of [WorkloadPodGroupAllDisruptionMode]: see [WorkloadPodGroupAllDisruptionModeDie].
-type WorkloadPodGroupAllDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]
-}
-
-func (*WorkloadPodGroupAllDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]) *WorkloadPodGroupAllDisruptionModeDie {
-	return &WorkloadPodGroupAllDisruptionModeDie{b}
-}
-
-func (*WorkloadPodGroupAllDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]) *WorkloadPodGroupAllDisruptionModeDieMut {
-	return &WorkloadPodGroupAllDisruptionModeDieMut{b}
-}
-
-var WorkloadPodGroupAllDisruptionModeBlank = diebase.Blank[WorkloadPodGroupAllDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupAllDisruptionModeFieldsTable struct {
-}
-
-var workloadPodGroupAllDisruptionModeFields = &diefields.Table[*workloadPodGroupAllDisruptionModeFieldsTable]{Build: func() (f *workloadPodGroupAllDisruptionModeFieldsTable) {
-	f = new(workloadPodGroupAllDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupBasicSchedulingPolicy indicates standard Kubernetes
-// scheduling behavior.
-//
-// WorkloadPodGroupBasicSchedulingPolicyDie is immutable: it reads.
-// [WorkloadPodGroupBasicSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupBasicSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupBasicSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupBasicSchedulingPolicy]: see [WorkloadPodGroupBasicSchedulingPolicyDie].
-type WorkloadPodGroupBasicSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
-}
-
-func (*WorkloadPodGroupBasicSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]) *WorkloadPodGroupBasicSchedulingPolicyDie {
-	return &WorkloadPodGroupBasicSchedulingPolicyDie{b}
-}
-
-func (*WorkloadPodGroupBasicSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]) *WorkloadPodGroupBasicSchedulingPolicyDieMut {
-	return &WorkloadPodGroupBasicSchedulingPolicyDieMut{b}
-}
-
-var WorkloadPodGroupBasicSchedulingPolicyBlank = diebase.Blank[WorkloadPodGroupBasicSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupBasicSchedulingPolicyFieldsTable struct {
-}
-
-var workloadPodGroupBasicSchedulingPolicyFields = &diefields.Table[*workloadPodGroupBasicSchedulingPolicyFieldsTable]{Build: func() (f *workloadPodGroupBasicSchedulingPolicyFieldsTable) {
-	f = new(workloadPodGroupBasicSchedulingPolicyFieldsTable)
-	_ = annotated
-	return
-}}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupDisruptionMode defines how individual pods within a
-// group can be disrupted. Exactly one mode must be set.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a controller's own
-// API, next to its other scheduling fields (for example, in a Job's
-// spec.scheduling). It's recommended to freeze the field after creation
-// (+k8s:immutable), since the selected mode is immutable in the compiled
-// Workload. For example,
-//
-//	type JobSchedulingConfiguration struct {
-//		// DisruptionMode defines the mode in which the Job's pods can be disrupted.
-//		// One of Single, All.
-//		// This field is immutable after creation: it may not be added or removed,
-//		// and the selected mode may not be changed.
-//		// +optional
-//		// +k8s:optional
-//		// +k8s:immutable
-//		DisruptionMode *schedulingv1alpha3.WorkloadPodGroupDisruptionMode `json:"disruptionMode,omitempty" protobuf:"bytes,N,opt,name=disruptionMode"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadPodGroupDisruptionModeDie is immutable: it reads.
-// [WorkloadPodGroupDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupDisruptionModeDieMut is the mutable die of [WorkloadPodGroupDisruptionMode]: see [WorkloadPodGroupDisruptionModeDie].
-type WorkloadPodGroupDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]
-}
-
-func (*WorkloadPodGroupDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]) *WorkloadPodGroupDisruptionModeDie {
-	return &WorkloadPodGroupDisruptionModeDie{b}
-}
-
-func (*WorkloadPodGroupDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]) *WorkloadPodGroupDisruptionModeDieMut {
-	return &WorkloadPodGroupDisruptionModeDieMut{b}
-}
-
-var WorkloadPodGroupDisruptionModeBlank = diebase.Blank[WorkloadPodGroupDisruptionMode, *WorkloadPodGroupDisruptionModeDie, *WorkloadPodGroupDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupDisruptionModeFieldsTable struct {
-	Single diefields.Struct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]
-	All    diefields.Struct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]
-}
-
-var workloadPodGroupDisruptionModeFields = &diefields.Table[*workloadPodGroupDisruptionModeFieldsTable]{Build: func() (f *workloadPodGroupDisruptionModeFieldsTable) {
-	f = new(workloadPodGroupDisruptionModeFieldsTable)
-	_ = annotated
-	f.Single = diefields.NewStruct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]("single")
-	f.All = diefields.NewStruct[*WorkloadPodGroupDisruptionMode, *WorkloadPodGroupAllDisruptionModeDie, *WorkloadPodGroupAllDisruptionModeDieMut]("all")
-	return
-}}
-
-// single specifies that pods can be disrupted independently from each other.
-func (d *WorkloadPodGroupDisruptionModeDie) Single() *WorkloadPodGroupSingleDisruptionModeDie {
-	return diefields.Child(d, workloadPodGroupDisruptionModeFields.Get().Single)
-}
-
-// all specifies that all pods in the group must be disrupted together.
-func (d *WorkloadPodGroupDisruptionModeDie) All() *WorkloadPodGroupAllDisruptionModeDie {
-	return diefields.Child(d, workloadPodGroupDisruptionModeFields.Get().All)
-}
-
-// single specifies that pods can be disrupted independently from each other.
-func (d *WorkloadPodGroupDisruptionModeDieMut) Single() *WorkloadPodGroupSingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadPodGroupDisruptionModeFields.Get().Single)
-}
-
-// all specifies that all pods in the group must be disrupted together.
-func (d *WorkloadPodGroupDisruptionModeDieMut) All() *WorkloadPodGroupAllDisruptionModeDieMut {
-	return diefields.ChildMut(d, workloadPodGroupDisruptionModeFields.Get().All)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupGangSchedulingPolicy defines the parameters for gang
-// (all-or-nothing) scheduling.
-//
-// WorkloadPodGroupGangSchedulingPolicyDie is immutable: it reads.
-// [WorkloadPodGroupGangSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupGangSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupGangSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupGangSchedulingPolicy]: see [WorkloadPodGroupGangSchedulingPolicyDie].
-type WorkloadPodGroupGangSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]
-}
-
-func (*WorkloadPodGroupGangSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]) *WorkloadPodGroupGangSchedulingPolicyDie {
-	return &WorkloadPodGroupGangSchedulingPolicyDie{b}
-}
-
-func (*WorkloadPodGroupGangSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]) *WorkloadPodGroupGangSchedulingPolicyDieMut {
-	return &WorkloadPodGroupGangSchedulingPolicyDieMut{b}
-}
-
-var WorkloadPodGroupGangSchedulingPolicyBlank = diebase.Blank[WorkloadPodGroupGangSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupGangSchedulingPolicyFieldsTable struct {
-	MinCount diefields.Field[*WorkloadPodGroupGangSchedulingPolicy, *int32]
-}
-
-var workloadPodGroupGangSchedulingPolicyFields = &diefields.Table[*workloadPodGroupGangSchedulingPolicyFieldsTable]{Build: func() (f *workloadPodGroupGangSchedulingPolicyFieldsTable) {
-	f = new(workloadPodGroupGangSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.MinCount = diefields.NewField[*WorkloadPodGroupGangSchedulingPolicy, *int32]("minCount")
-	return
-}}
-
-// minCount is the minimum number of pods that must be scheduled
-// at the same time for the scheduler to admit the entire group.
-// This field is optional. If it is not specified, the controller
-// should inject a context-specific sane default (e.g.,
-// parallelism for a Job).
-// If set, it must be a positive integer.
-func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, workloadPodGroupGangSchedulingPolicyFields.Get().MinCount)
-}
-
-// minCount is the minimum number of pods that must be scheduled
-// at the same time for the scheduler to admit the entire group.
-// This field is optional. If it is not specified, the controller
-// should inject a context-specific sane default (e.g.,
-// parallelism for a Job).
-// If set, it must be a positive integer.
-func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, workloadPodGroupGangSchedulingPolicyFields.Get().MinCount)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupResourceClaim references a dynamic resource claim
-// that is shared across pods in the group.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a controller's own
-// API as a list, next to its other scheduling fields (for example, in a Job's
-// spec.scheduling). It's recommended to freeze the whole list after creation
-// (+k8s:immutable), since the list is immutable in the compiled Workload. For
-// example,
-//
-//	type JobSchedulingConfiguration struct {
-//		// ResourceClaims lists the ResourceClaims shared among the group's pods.
-//		// At most 4 claims may be set, matching the limit on the resulting PodGroup.
-//		// This list is immutable after creation: entries may neither be added,
-//		// removed, nor modified.
-//		// +optional
-//		// +patchMergeKey=name
-//		// +patchStrategy=merge
-//		// +listType=map
-//		// +listMapKey=name
-//		// +k8s:optional
-//		// +k8s:listType=map
-//		// +k8s:listMapKey=name
-//		// +k8s:maxItems=4
-//		// +k8s:immutable
-//		ResourceClaims []schedulingv1alpha3.WorkloadPodGroupResourceClaim `json:"resourceClaims,omitempty" protobuf:"bytes,N,rep,name=resourceClaims"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadPodGroupResourceClaimDie is immutable: it reads.
-// [WorkloadPodGroupResourceClaimDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupResourceClaimDie struct {
-	diebase.DieBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupResourceClaimDieMut is the mutable die of [WorkloadPodGroupResourceClaim]: see [WorkloadPodGroupResourceClaimDie].
-type WorkloadPodGroupResourceClaimDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]
-}
-
-func (*WorkloadPodGroupResourceClaimDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]) *WorkloadPodGroupResourceClaimDie {
-	return &WorkloadPodGroupResourceClaimDie{b}
-}
-
-func (*WorkloadPodGroupResourceClaimDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]) *WorkloadPodGroupResourceClaimDieMut {
-	return &WorkloadPodGroupResourceClaimDieMut{b}
-}
-
-var WorkloadPodGroupResourceClaimBlank = diebase.Blank[WorkloadPodGroupResourceClaim, *WorkloadPodGroupResourceClaimDie, *WorkloadPodGroupResourceClaimDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupResourceClaimFieldsTable struct {
-	Name                      diefields.Field[*WorkloadPodGroupResourceClaim, string]
-	ResourceClaimName         diefields.Field[*WorkloadPodGroupResourceClaim, *string]
-	ResourceClaimTemplateName diefields.Field[*WorkloadPodGroupResourceClaim, *string]
-}
-
-var workloadPodGroupResourceClaimFields = &diefields.Table[*workloadPodGroupResourceClaimFieldsTable]{Build: func() (f *workloadPodGroupResourceClaimFieldsTable) {
-	f = new(workloadPodGroupResourceClaimFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*WorkloadPodGroupResourceClaim, string]("name")
-	f.ResourceClaimName = diefields.NewField[*WorkloadPodGroupResourceClaim, *string]("resourceClaimName")
-	f.ResourceClaimTemplateName = diefields.NewField[*WorkloadPodGroupResourceClaim, *string]("resourceClaimTemplateName")
-	return
-}}
-
-// name uniquely identifies this resource claim inside the group.
-// This field is required. It must be a DNS_LABEL.
-func (d *WorkloadPodGroupResourceClaimDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadPodGroupResourceClaimFields.Get().Name)
-}
-
-// resourceClaimName is the name of a ResourceClaim object in the same
-// namespace.
-// This field is optional. If it is not specified, no resource claim
-// is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimName)
-}
-
-// resourceClaimTemplateName is the name of a ResourceClaimTemplate
-// object in the same namespace.
-// This field is optional. If it is not specified, no resource claim
-// template is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimTemplateName)
-}
-
-// name uniquely identifies this resource claim inside the group.
-// This field is required. It must be a DNS_LABEL.
-func (d *WorkloadPodGroupResourceClaimDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadPodGroupResourceClaimFields.Get().Name)
-}
-
-// resourceClaimName is the name of a ResourceClaim object in the same
-// namespace.
-// This field is optional. If it is not specified, no resource claim
-// is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimName)
-}
-
-// resourceClaimTemplateName is the name of a ResourceClaimTemplate
-// object in the same namespace.
-// This field is optional. If it is not specified, no resource claim
-// template is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, workloadPodGroupResourceClaimFields.Get().ResourceClaimTemplateName)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupSchedulingConstraints defines leaf-level scheduling
-// constraints, such as topology.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a controller's own
-// API, next to its other scheduling fields (for example, in a Job's
-// spec.scheduling). It's recommended to freeze the field after creation
-// (+k8s:immutable), since constraints are immutable in the compiled Workload.
-// For example,
-//
-//	type JobSchedulingConfiguration struct {
-//		// SchedulingConstraints defines scheduling constraints (e.g. topology)
-//		// for the Job's pods.
-//		// This field is immutable after creation.
-//		// +optional
-//		// +k8s:optional
-//		// +k8s:immutable
-//		SchedulingConstraints *schedulingv1alpha3.WorkloadPodGroupSchedulingConstraints `json:"schedulingConstraints,omitempty" protobuf:"bytes,N,opt,name=schedulingConstraints"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadPodGroupSchedulingConstraintsDie is immutable: it reads.
-// [WorkloadPodGroupSchedulingConstraintsDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupSchedulingConstraintsDie struct {
-	diebase.DieBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupSchedulingConstraintsDieMut is the mutable die of [WorkloadPodGroupSchedulingConstraints]: see [WorkloadPodGroupSchedulingConstraintsDie].
-type WorkloadPodGroupSchedulingConstraintsDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]
-}
-
-func (*WorkloadPodGroupSchedulingConstraintsDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]) *WorkloadPodGroupSchedulingConstraintsDie {
-	return &WorkloadPodGroupSchedulingConstraintsDie{b}
-}
-
-func (*WorkloadPodGroupSchedulingConstraintsDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]) *WorkloadPodGroupSchedulingConstraintsDieMut {
-	return &WorkloadPodGroupSchedulingConstraintsDieMut{b}
-}
-
-var WorkloadPodGroupSchedulingConstraintsBlank = diebase.Blank[WorkloadPodGroupSchedulingConstraints, *WorkloadPodGroupSchedulingConstraintsDie, *WorkloadPodGroupSchedulingConstraintsDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupSchedulingConstraintsFieldsTable struct {
-	Topology diefields.ListField[*WorkloadPodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]
-}
-
-var workloadPodGroupSchedulingConstraintsFields = &diefields.Table[*workloadPodGroupSchedulingConstraintsFieldsTable]{Build: func() (f *workloadPodGroupSchedulingConstraintsFieldsTable) {
-	f = new(workloadPodGroupSchedulingConstraintsFieldsTable)
-	_ = annotated
-	f.Topology = diefields.NewList[*WorkloadPodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]("topology")
-	return
-}}
-
-// topology specifies desired topological placements for all pods
-// within the pod group.
-// If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *diefields.List[TopologyConstraint, *TopologyConstraintDie] {
-	return diefields.ListOf(d, workloadPodGroupSchedulingConstraintsFields.Get().Topology)
-}
-
-// topology specifies desired topological placements for all pods
-// within the pod group.
-// If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut] {
-	return diefields.ListMutOf(d, workloadPodGroupSchedulingConstraintsFields.Get().Topology)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupSchedulingPolicy defines the scheduling policy for a
-// group of pods managed by a workload controller.
-// Exactly one policy must be set.
-//
-// ---
-//
-// This is a reusable building block meant to be embedded in a controller's own
-// API, next to its other scheduling fields (for example, in a Job's
-// spec.scheduling). It's recommended to block changing the policy
-// after creation, while still allowing gang.minCount to change. DV cannot
-// express that only gang.minCount is mutable while the basic/gang variant is
-// frozen, so the embedder must enforce variant immutability with hand-written
-// validation. For example,
-//
-//	type JobSchedulingConfiguration struct {
-//		// SchedulingPolicy defines the scheduling policy for this Job.
-//		// Exactly one of Basic or Gang must be set.
-//		// This field is immutable after creation: the policy may not be added or
-//		// removed. The policy variant (basic/gang) is frozen by the controller's
-//		// hand-written validation; only schedulingPolicy.gang.minCount may be changed.
-//		// +optional
-//		// +k8s:optional
-//		// +k8s:update=NoSet
-//		// +k8s:update=NoUnset
-//		SchedulingPolicy *schedulingv1alpha3.WorkloadPodGroupSchedulingPolicy `json:"schedulingPolicy,omitempty" protobuf:"bytes,N,opt,name=schedulingPolicy"`
-//
-//		// other scheduling fields
-//	}
-//
-// WorkloadPodGroupSchedulingPolicyDie is immutable: it reads.
-// [WorkloadPodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupSchedulingPolicyDie struct {
-	diebase.DieBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupSchedulingPolicy]: see [WorkloadPodGroupSchedulingPolicyDie].
-type WorkloadPodGroupSchedulingPolicyDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]
-}
-
-func (*WorkloadPodGroupSchedulingPolicyDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]) *WorkloadPodGroupSchedulingPolicyDie {
-	return &WorkloadPodGroupSchedulingPolicyDie{b}
-}
-
-func (*WorkloadPodGroupSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]) *WorkloadPodGroupSchedulingPolicyDieMut {
-	return &WorkloadPodGroupSchedulingPolicyDieMut{b}
-}
-
-var WorkloadPodGroupSchedulingPolicyBlank = diebase.Blank[WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupSchedulingPolicyDie, *WorkloadPodGroupSchedulingPolicyDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupSchedulingPolicyFieldsTable struct {
-	Basic diefields.Struct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]
-	Gang  diefields.Struct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]
-}
-
-var workloadPodGroupSchedulingPolicyFields = &diefields.Table[*workloadPodGroupSchedulingPolicyFieldsTable]{Build: func() (f *workloadPodGroupSchedulingPolicyFieldsTable) {
-	f = new(workloadPodGroupSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.Basic = diefields.NewStruct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupBasicSchedulingPolicyDie, *WorkloadPodGroupBasicSchedulingPolicyDieMut]("basic")
-	f.Gang = diefields.NewStruct[*WorkloadPodGroupSchedulingPolicy, *WorkloadPodGroupGangSchedulingPolicyDie, *WorkloadPodGroupGangSchedulingPolicyDieMut]("gang")
-	return
-}}
-
-// basic specifies that standard, pod-by-pod Kubernetes scheduling
-// behavior should be used.
-func (d *WorkloadPodGroupSchedulingPolicyDie) Basic() *WorkloadPodGroupBasicSchedulingPolicyDie {
-	return diefields.Child(d, workloadPodGroupSchedulingPolicyFields.Get().Basic)
-}
-
-// gang specifies all-or-nothing scheduling semantics.
-func (d *WorkloadPodGroupSchedulingPolicyDie) Gang() *WorkloadPodGroupGangSchedulingPolicyDie {
-	return diefields.Child(d, workloadPodGroupSchedulingPolicyFields.Get().Gang)
-}
-
-// basic specifies that standard, pod-by-pod Kubernetes scheduling
-// behavior should be used.
-func (d *WorkloadPodGroupSchedulingPolicyDieMut) Basic() *WorkloadPodGroupBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadPodGroupSchedulingPolicyFields.Get().Basic)
-}
-
-// gang specifies all-or-nothing scheduling semantics.
-func (d *WorkloadPodGroupSchedulingPolicyDieMut) Gang() *WorkloadPodGroupGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, workloadPodGroupSchedulingPolicyFields.Get().Gang)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupSingleDisruptionMode indicates that individual pods
-// can be disrupted independently.
-//
-// WorkloadPodGroupSingleDisruptionModeDie is immutable: it reads.
-// [WorkloadPodGroupSingleDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupSingleDisruptionModeDie struct {
-	diebase.DieBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// WorkloadPodGroupSingleDisruptionModeDieMut is the mutable die of [WorkloadPodGroupSingleDisruptionMode]: see [WorkloadPodGroupSingleDisruptionModeDie].
-type WorkloadPodGroupSingleDisruptionModeDieMut struct {
-	diebase.DieMutBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]
-}
-
-func (*WorkloadPodGroupSingleDisruptionModeDie) DieFrom(b diebase.DieBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]) *WorkloadPodGroupSingleDisruptionModeDie {
-	return &WorkloadPodGroupSingleDisruptionModeDie{b}
-}
-
-func (*WorkloadPodGroupSingleDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]) *WorkloadPodGroupSingleDisruptionModeDieMut {
-	return &WorkloadPodGroupSingleDisruptionModeDieMut{b}
-}
-
-var WorkloadPodGroupSingleDisruptionModeBlank = diebase.Blank[WorkloadPodGroupSingleDisruptionMode, *WorkloadPodGroupSingleDisruptionModeDie, *WorkloadPodGroupSingleDisruptionModeDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadPodGroupSingleDisruptionModeFieldsTable struct {
-}
-
-var workloadPodGroupSingleDisruptionModeFields = &diefields.Table[*workloadPodGroupSingleDisruptionModeFieldsTable]{Build: func() (f *workloadPodGroupSingleDisruptionModeFieldsTable) {
-	f = new(workloadPodGroupSingleDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -3704,7 +2698,8 @@ func (d *WorkloadSpecDie) PodGroupTemplates() *PodGroupTemplateListMap {
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
-// The maximum number of templates is 8. This field is immutable.
+// The maximum number of templates is 8. Templates cannot be added or removed after the workload is created.
+// Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
@@ -3729,7 +2724,8 @@ func (d *WorkloadSpecDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
-// The maximum number of templates is 8. This field is immutable.
+// The maximum number of templates is 8. Templates cannot be added or removed after the workload is created.
+// Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
@@ -3846,12 +2842,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[CompositePodGroupSpec](), map[string]string{
 			"ParentCompositePodGroupName": "format=k8s-long-name;immutable",
 			"WorkloadRef":                 "required=nonzero;immutable",
-			"SchedulingPolicy":            "required;immutable",
+			"SchedulingPolicy":            "required",
 			"SchedulingConstraints":       "immutable",
 			"DisruptionMode":              "default={\"single\": {}};immutable",
 			"PriorityClassName":           "format=k8s-long-name;immutable",
-			"Priority":                    "maximum=1e+09;immutable",
-			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":                    "immutable",
+			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CompositePodGroupStatus](), map[string]string{
 			"Conditions": "listMap=type",
@@ -3862,8 +2858,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"SchedulingConstraints":      "immutable",
 			"DisruptionMode":             "immutable",
 			"PriorityClassName":          "format=k8s-long-name;immutable",
-			"Priority":                   "maximum=1e+09;immutable",
-			"PreemptionPolicy":           "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":                   "immutable",
+			"PreemptionPolicy":           "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 			"PodGroupTemplates":          "listMap=name;maxItems=8;update=NoAddItem,NoRemoveItem",
 			"CompositePodGroupTemplates": "listMap=name;maxItems=8;update=NoAddItem,NoRemoveItem",
 		})
@@ -3904,8 +2900,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceClaims":              "listMap=name;maxItems=4;immutable",
 			"DisruptionMode":              "default={\"single\": {}};immutable",
 			"PriorityClassName":           "format=k8s-long-name;immutable",
-			"Priority":                    "maximum=1e+09;immutable",
-			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":                    "immutable",
+			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodGroupStatus](), map[string]string{
 			"Conditions":            "listMap=type",
@@ -3918,8 +2914,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
 			"DisruptionMode":        "immutable",
 			"PriorityClassName":     "format=k8s-long-name;immutable",
-			"Priority":              "maximum=1e+09;immutable",
-			"PreemptionPolicy":      "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":              "immutable",
+			"PreemptionPolicy":      "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[TopologyConstraint](), map[string]string{
 			"Key": "required=nonzero;format=k8s-label-key",
@@ -3933,40 +2929,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[Workload](), map[string]string{
 			"Spec": "required",
 		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadCompositePodGroupDisruptionMode](), map[string]string{
-			"Single": "oneOf=union",
-			"All":    "oneOf=union",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadCompositePodGroupGangSchedulingPolicy](), map[string]string{
-			"MinGroupCount": "minimum=1",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadCompositePodGroupSchedulingConstraints](), map[string]string{
-			"Topology": "atomic;maxItems=1",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadCompositePodGroupSchedulingPolicy](), map[string]string{
-			"Basic": "oneOf=union",
-			"Gang":  "oneOf=union",
-		})
 		diecodegen.Object(reflect.TypeFor[WorkloadList](), "scheduling.k8s.io/v1alpha3", "WorkloadList")
-		diecodegen.Annotate(reflect.TypeFor[WorkloadPodGroupDisruptionMode](), map[string]string{
-			"Single": "oneOf=union",
-			"All":    "oneOf=union",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadPodGroupGangSchedulingPolicy](), map[string]string{
-			"MinCount": "minimum=1",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadPodGroupResourceClaim](), map[string]string{
-			"Name":                      "required=nonzero;format=k8s-short-name",
-			"ResourceClaimName":         "oneOf=union;format=k8s-long-name",
-			"ResourceClaimTemplateName": "oneOf=union;format=k8s-long-name",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadPodGroupSchedulingConstraints](), map[string]string{
-			"Topology": "atomic;maxItems=1",
-		})
-		diecodegen.Annotate(reflect.TypeFor[WorkloadPodGroupSchedulingPolicy](), map[string]string{
-			"Basic": "oneOf=union",
-			"Gang":  "oneOf=union",
-		})
 		diecodegen.Annotate(reflect.TypeFor[WorkloadReference](), map[string]string{
 			"WorkloadName": "required=nonzero;format=k8s-long-name",
 			"TemplateName": "required=nonzero;format=k8s-short-name",
@@ -4011,21 +2974,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		topologyConstraintFields.Get()
 		typedLocalObjectReferenceFields.Get()
 		workloadFields.Get()
-		workloadCompositePodGroupAllDisruptionModeFields.Get()
-		workloadCompositePodGroupBasicSchedulingPolicyFields.Get()
-		workloadCompositePodGroupDisruptionModeFields.Get()
-		workloadCompositePodGroupGangSchedulingPolicyFields.Get()
-		workloadCompositePodGroupSchedulingConstraintsFields.Get()
-		workloadCompositePodGroupSchedulingPolicyFields.Get()
-		workloadCompositePodGroupSingleDisruptionModeFields.Get()
-		workloadPodGroupAllDisruptionModeFields.Get()
-		workloadPodGroupBasicSchedulingPolicyFields.Get()
-		workloadPodGroupDisruptionModeFields.Get()
-		workloadPodGroupGangSchedulingPolicyFields.Get()
-		workloadPodGroupResourceClaimFields.Get()
-		workloadPodGroupSchedulingConstraintsFields.Get()
-		workloadPodGroupSchedulingPolicyFields.Get()
-		workloadPodGroupSingleDisruptionModeFields.Get()
 		workloadReferenceFields.Get()
 		workloadSpecFields.Get()
 	},

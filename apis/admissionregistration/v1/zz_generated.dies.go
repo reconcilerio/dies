@@ -4822,7 +4822,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceNames": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ParamRef](), map[string]string{
-			"Selector": "atomic",
+			"Selector":                "atomic",
+			"ParameterNotFoundAction": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Rule](), map[string]string{
 			"APIGroups":   "atomic",
@@ -4846,10 +4847,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyBindingList](), "admissionregistration.k8s.io/v1", "ValidatingAdmissionPolicyBindingList")
 		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicyBindingSpec](), map[string]string{
-			"PolicyName":        "required;beta.required",
+			"PolicyName":        "required=nonzero",
 			"ParamRef":          "atomic",
 			"MatchResources":    "atomic",
-			"ValidationActions": "atomic;required;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"];beta.required",
+			"ValidationActions": "atomic;required=nonzero;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"]",
 		})
 		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyList](), "admissionregistration.k8s.io/v1", "ValidatingAdmissionPolicyList")
 		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicySpec](), map[string]string{

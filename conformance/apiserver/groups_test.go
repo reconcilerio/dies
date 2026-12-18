@@ -31,7 +31,6 @@ import (
 	dieadmissionregistrationv1alpha1 "reconciler.io/dies/apis/v2/admissionregistration/v1alpha1"
 	dieadmissionregistrationv1beta1 "reconciler.io/dies/apis/v2/admissionregistration/v1beta1"
 	dieapidiscoveryv2 "reconciler.io/dies/apis/v2/apidiscovery/v2"
-	dieapidiscoveryv2beta1 "reconciler.io/dies/apis/v2/apidiscovery/v2beta1"
 	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
 	dieapiregistrationv1 "reconciler.io/dies/apis/v2/apiregistration/v1"
 	dieapiserverinternalv1alpha1 "reconciler.io/dies/apis/v2/apiserverinternal/v1alpha1"
@@ -42,6 +41,7 @@ import (
 	dieauthenticationv1alpha1 "reconciler.io/dies/apis/v2/authentication/v1alpha1"
 	dieauthenticationv1beta1 "reconciler.io/dies/apis/v2/authentication/v1beta1"
 	dieauthorizationv1 "reconciler.io/dies/apis/v2/authorization/v1"
+	dieauthorizationv1alpha1 "reconciler.io/dies/apis/v2/authorization/v1alpha1"
 	dieauthorizationv1beta1 "reconciler.io/dies/apis/v2/authorization/v1beta1"
 	dieautoscalingv1 "reconciler.io/dies/apis/v2/autoscaling/v1"
 	dieautoscalingv2 "reconciler.io/dies/apis/v2/autoscaling/v2"
@@ -101,7 +101,6 @@ var allGroups = schemes.NewBuilder(
 	dieadmissionregistrationv1alpha1.SchemeBuilder.Add,
 	dieadmissionregistrationv1beta1.SchemeBuilder.Add,
 	dieapidiscoveryv2.SchemeBuilder.Add,
-	dieapidiscoveryv2beta1.SchemeBuilder.Add,
 	dieapiextensionsv1.SchemeBuilder.Add,
 	dieapiregistrationv1.SchemeBuilder.Add,
 	dieapiserverinternalv1alpha1.SchemeBuilder.Add,
@@ -112,6 +111,7 @@ var allGroups = schemes.NewBuilder(
 	dieauthenticationv1alpha1.SchemeBuilder.Add,
 	dieauthenticationv1beta1.SchemeBuilder.Add,
 	dieauthorizationv1.SchemeBuilder.Add,
+	dieauthorizationv1alpha1.SchemeBuilder.Add,
 	dieauthorizationv1beta1.SchemeBuilder.Add,
 	dieautoscalingv1.SchemeBuilder.Add,
 	dieautoscalingv2.SchemeBuilder.Add,

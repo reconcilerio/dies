@@ -19,8 +19,12 @@ limitations under the License.
 package v1
 
 import (
+	context "context"
 	authorizationv1 "k8s.io/api/authorization/v1"
+	operation "k8s.io/apimachinery/pkg/api/operation"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	sets "k8s.io/apimachinery/pkg/util/sets"
+	field "k8s.io/apimachinery/pkg/util/validation/field"
 )
 
 // The types, constants, functions and variables of [k8s.io/api/authorization/v1], so that
@@ -29,6 +33,44 @@ import (
 // signature, and a variable is copied as it is when this package is
 // initialized. The scheme registration isn't re-exported: this package's
 // [AddToScheme] registers its dies, not the upstream types.
+
+// +die
+// +die:field:name=handledDecisionTypes,listType=set
+type AuthorizationOptions = authorizationv1.AuthorizationOptions
+
+// +die
+type Condition = authorizationv1.Condition
+
+// ConditionalAuthorizationDecisionTypes calls [authorizationv1.ConditionalAuthorizationDecisionTypes].
+func ConditionalAuthorizationDecisionTypes() sets.Set[authorizationv1.ConditionsAwareDecisionType] {
+	return authorizationv1.ConditionalAuthorizationDecisionTypes()
+}
+
+// ConditionalAuthorizationDecisionTypesList calls [authorizationv1.ConditionalAuthorizationDecisionTypesList].
+func ConditionalAuthorizationDecisionTypesList() []authorizationv1.ConditionsAwareDecisionType {
+	return authorizationv1.ConditionalAuthorizationDecisionTypesList()
+}
+
+// +die
+// +die:field:name=union,listType=map,listMapKey=authorizerName
+// +die:union:name=union,members={deny,noOpinion,allow,conditionsMap,union},oneOf=true
+type ConditionsAwareDecision = authorizationv1.ConditionsAwareDecision
+
+type ConditionsAwareDecisionType = authorizationv1.ConditionsAwareDecisionType
+
+const (
+	ConditionsAwareDecisionTypeAllow         = authorizationv1.ConditionsAwareDecisionTypeAllow
+	ConditionsAwareDecisionTypeConditionsMap = authorizationv1.ConditionsAwareDecisionTypeConditionsMap
+	ConditionsAwareDecisionTypeDeny          = authorizationv1.ConditionsAwareDecisionTypeDeny
+	ConditionsAwareDecisionTypeNoOpinion     = authorizationv1.ConditionsAwareDecisionTypeNoOpinion
+	ConditionsAwareDecisionTypeUnion         = authorizationv1.ConditionsAwareDecisionTypeUnion
+)
+
+// +die
+// +die:field:name=denyConditions,listType=map,listMapKey=id
+// +die:field:name=noOpinionConditions,listType=map,listMapKey=id
+// +die:field:name=allowConditions,listType=map,listMapKey=id
+type ConditionsMap = authorizationv1.ConditionsMap
 
 // ErrIntOverflowGenerated is [authorizationv1.ErrIntOverflowGenerated].
 var ErrIntOverflowGenerated = authorizationv1.ErrIntOverflowGenerated
@@ -45,6 +87,11 @@ type ExtraValue = authorizationv1.ExtraValue
 // +die:field:name=requirements,listType=atomic
 type FieldSelectorAttributes = authorizationv1.FieldSelectorAttributes
 
+// GetHandledDecisionTypes calls [authorizationv1.GetHandledDecisionTypes].
+func GetHandledDecisionTypes(ao *authorizationv1.AuthorizationOptions) sets.Set[authorizationv1.ConditionsAwareDecisionType] {
+	return authorizationv1.GetHandledDecisionTypes(ao)
+}
+
 const GroupName = authorizationv1.GroupName
 
 // +die
@@ -54,6 +101,9 @@ type LabelSelectorAttributes = authorizationv1.LabelSelectorAttributes
 // +die:object:apiVersion=authorization.k8s.io/v1,kind=LocalSubjectAccessReview
 // +die:subresource:name=status
 type LocalSubjectAccessReview = authorizationv1.LocalSubjectAccessReview
+
+// +die
+type NamedConditionsAwareDecision = authorizationv1.NamedConditionsAwareDecision
 
 // +die
 type NonResourceAttributes = authorizationv1.NonResourceAttributes
@@ -110,3 +160,91 @@ type SubjectAccessReviewStatus = authorizationv1.SubjectAccessReviewStatus
 // +die:field:name=resourceRules,listType=atomic
 // +die:field:name=nonResourceRules,listType=atomic
 type SubjectRulesReviewStatus = authorizationv1.SubjectRulesReviewStatus
+
+// SupportsConditionalAuthorization calls [authorizationv1.SupportsConditionalAuthorization].
+func SupportsConditionalAuthorization(ao *authorizationv1.AuthorizationOptions) bool {
+	return authorizationv1.SupportsConditionalAuthorization(ao)
+}
+
+// SupportsUnconditionalAuthorization calls [authorizationv1.SupportsUnconditionalAuthorization].
+func SupportsUnconditionalAuthorization(ao *authorizationv1.AuthorizationOptions) bool {
+	return authorizationv1.SupportsUnconditionalAuthorization(ao)
+}
+
+// UnconditionalAuthorizationDecisionTypes calls [authorizationv1.UnconditionalAuthorizationDecisionTypes].
+func UnconditionalAuthorizationDecisionTypes() sets.Set[authorizationv1.ConditionsAwareDecisionType] {
+	return authorizationv1.UnconditionalAuthorizationDecisionTypes()
+}
+
+// UnconditionalAuthorizationDecisionTypesList calls [authorizationv1.UnconditionalAuthorizationDecisionTypesList].
+func UnconditionalAuthorizationDecisionTypesList() []authorizationv1.ConditionsAwareDecisionType {
+	return authorizationv1.UnconditionalAuthorizationDecisionTypesList()
+}
+
+// +die
+type UnconditionalDecision = authorizationv1.UnconditionalDecision
+
+// Validate_AuthorizationOptions calls [authorizationv1.Validate_AuthorizationOptions].
+func Validate_AuthorizationOptions(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.AuthorizationOptions, oldObj *authorizationv1.AuthorizationOptions) field.ErrorList {
+	return authorizationv1.Validate_AuthorizationOptions(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_Condition calls [authorizationv1.Validate_Condition].
+func Validate_Condition(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.Condition, oldObj *authorizationv1.Condition) field.ErrorList {
+	return authorizationv1.Validate_Condition(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_ConditionsAwareDecision calls [authorizationv1.Validate_ConditionsAwareDecision].
+func Validate_ConditionsAwareDecision(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.ConditionsAwareDecision, oldObj *authorizationv1.ConditionsAwareDecision) field.ErrorList {
+	return authorizationv1.Validate_ConditionsAwareDecision(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_ConditionsAwareDecisionType calls [authorizationv1.Validate_ConditionsAwareDecisionType].
+func Validate_ConditionsAwareDecisionType(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.ConditionsAwareDecisionType, oldObj *authorizationv1.ConditionsAwareDecisionType) field.ErrorList {
+	return authorizationv1.Validate_ConditionsAwareDecisionType(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_ConditionsMap calls [authorizationv1.Validate_ConditionsMap].
+func Validate_ConditionsMap(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.ConditionsMap, oldObj *authorizationv1.ConditionsMap) field.ErrorList {
+	return authorizationv1.Validate_ConditionsMap(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_LocalSubjectAccessReview calls [authorizationv1.Validate_LocalSubjectAccessReview].
+func Validate_LocalSubjectAccessReview(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.LocalSubjectAccessReview, oldObj *authorizationv1.LocalSubjectAccessReview) field.ErrorList {
+	return authorizationv1.Validate_LocalSubjectAccessReview(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_NamedConditionsAwareDecision calls [authorizationv1.Validate_NamedConditionsAwareDecision].
+func Validate_NamedConditionsAwareDecision(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.NamedConditionsAwareDecision, oldObj *authorizationv1.NamedConditionsAwareDecision) field.ErrorList {
+	return authorizationv1.Validate_NamedConditionsAwareDecision(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_SelfSubjectAccessReview calls [authorizationv1.Validate_SelfSubjectAccessReview].
+func Validate_SelfSubjectAccessReview(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.SelfSubjectAccessReview, oldObj *authorizationv1.SelfSubjectAccessReview) field.ErrorList {
+	return authorizationv1.Validate_SelfSubjectAccessReview(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_SelfSubjectAccessReviewSpec calls [authorizationv1.Validate_SelfSubjectAccessReviewSpec].
+func Validate_SelfSubjectAccessReviewSpec(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.SelfSubjectAccessReviewSpec, oldObj *authorizationv1.SelfSubjectAccessReviewSpec) field.ErrorList {
+	return authorizationv1.Validate_SelfSubjectAccessReviewSpec(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_SubjectAccessReview calls [authorizationv1.Validate_SubjectAccessReview].
+func Validate_SubjectAccessReview(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.SubjectAccessReview, oldObj *authorizationv1.SubjectAccessReview) field.ErrorList {
+	return authorizationv1.Validate_SubjectAccessReview(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_SubjectAccessReviewSpec calls [authorizationv1.Validate_SubjectAccessReviewSpec].
+func Validate_SubjectAccessReviewSpec(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.SubjectAccessReviewSpec, oldObj *authorizationv1.SubjectAccessReviewSpec) field.ErrorList {
+	return authorizationv1.Validate_SubjectAccessReviewSpec(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_SubjectAccessReviewStatus calls [authorizationv1.Validate_SubjectAccessReviewStatus].
+func Validate_SubjectAccessReviewStatus(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.SubjectAccessReviewStatus, oldObj *authorizationv1.SubjectAccessReviewStatus) field.ErrorList {
+	return authorizationv1.Validate_SubjectAccessReviewStatus(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_UnconditionalDecision calls [authorizationv1.Validate_UnconditionalDecision].
+func Validate_UnconditionalDecision(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *authorizationv1.UnconditionalDecision, oldObj *authorizationv1.UnconditionalDecision) field.ErrorList {
+	return authorizationv1.Validate_UnconditionalDecision(ctx, op, fldPath, obj, oldObj)
+}

@@ -57,6 +57,8 @@ type APIResource = metav1.APIResource
 // +die:field:name=resources,listType=atomic
 type APIResourceList = metav1.APIResourceList
 
+type APIResult = metav1.APIResult
+
 // +die
 // +die:field:name=versions,listType=atomic
 // +die:field:name=serverAddressByClientCIDRs,listType=atomic
@@ -93,8 +95,10 @@ const (
 	CauseTypeForbidden                = metav1.CauseTypeForbidden
 	CauseTypeInternal                 = metav1.CauseTypeInternal
 	CauseTypeResourceVersionTooLarge  = metav1.CauseTypeResourceVersionTooLarge
+	CauseTypeTooFew                   = metav1.CauseTypeTooFew
 	CauseTypeTooLong                  = metav1.CauseTypeTooLong
 	CauseTypeTooMany                  = metav1.CauseTypeTooMany
+	CauseTypeTooShort                 = metav1.CauseTypeTooShort
 	CauseTypeTypeInvalid              = metav1.CauseTypeTypeInvalid
 	CauseTypeUnexpectedServerResponse = metav1.CauseTypeUnexpectedServerResponse
 )
@@ -107,6 +111,7 @@ func CloneSelectorAndAddLabel(selector *metav1.LabelSelector, labelKey string, l
 type Common = metav1.Common
 
 // +die
+// +die:field:name=message,default=""
 type Condition = metav1.Condition
 
 type ConditionStatus = metav1.ConditionStatus

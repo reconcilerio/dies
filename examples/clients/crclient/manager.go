@@ -155,12 +155,12 @@ func ManagerOptions(scheme *schemes.Composite, opts manager.Options, mopts ...Ma
 		o(mc)
 	}
 	opts.Scheme = scheme.Scheme(schemes.DieMuts)
-	opts.MapperProvider = func(cfg *rest.Config, _ *http.Client) (meta.RESTMapper, error) {
+	opts.MapperProvider = func(cfg *rest.Config, _ *http.Client) (meta.RESTMapperWithContext, error) {
 		dies, err := mc.client(cfg)
 		if err != nil {
 			return nil, err
 		}
-		return dies.RESTMapper(), nil
+		return restMapperOf(dies.RESTMapper()), nil
 	}
 	opts.NewCache = func(cfg *rest.Config, copts crcache.Options) (crcache.Cache, error) {
 		dies, err := mc.client(cfg)

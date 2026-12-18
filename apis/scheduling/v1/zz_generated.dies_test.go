@@ -31,6 +31,22 @@ func TestDiesMatchTypes(t *testing.T) {
 	for _, check := range []func() error{
 		diecodegen.CheckManaged[dieschedulingv1.PriorityClass],
 		diecodegen.CheckList[dieschedulingv1.PriorityClassList],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupAllDisruptionMode],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupBasicSchedulingPolicy],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupDisruptionMode],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupGangSchedulingPolicy],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupSchedulingConstraints],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupSchedulingPolicy],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadCompositePodGroupSingleDisruptionMode],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupAllDisruptionMode],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupBasicSchedulingPolicy],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupDisruptionMode],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupGangSchedulingPolicy],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupResourceClaim],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupSchedulingConstraints],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupSchedulingPolicy],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadPodGroupSingleDisruptionMode],
+		diecodegen.CheckManaged[dieschedulingv1.WorkloadTopologyConstraint],
 	} {
 		if err := check(); err != nil {
 			t.Error(err)

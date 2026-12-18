@@ -51,11 +51,15 @@ type CSINode = storagev1.CSINode
 // +die:field:name=topologyKeys,listType=atomic
 type CSINodeDriver = storagev1.CSINodeDriver
 
+// +die
+type CSINodeDriverRegistration = storagev1.CSINodeDriverRegistration
+
 // +die:object:apiVersion=storage.k8s.io/v1,kind=CSINodeList
 type CSINodeList = storagev1.CSINodeList
 
 // +die
 // +die:field:name=drivers,listType=map,listMapKey=name
+// +die:field:name=driverRegistrations,listType=map,listMapKey=name
 type CSINodeSpec = storagev1.CSINodeSpec
 
 // +die
@@ -112,8 +116,10 @@ type StorageHealthCondition = storagev1.StorageHealthCondition
 type StorageHealthStatusType = storagev1.StorageHealthStatusType
 
 const (
-	StorageDegraded    = storagev1.StorageDegraded
-	StorageUnreachable = storagev1.StorageUnreachable
+	StorageDegraded      = storagev1.StorageDegraded
+	StorageHealthUnknown = storagev1.StorageHealthUnknown
+	StorageHealthy       = storagev1.StorageHealthy
+	StorageUnreachable   = storagev1.StorageUnreachable
 )
 
 // +die

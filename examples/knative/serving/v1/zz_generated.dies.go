@@ -703,6 +703,7 @@ type revisionSpecFieldsTable struct {
 	HostnameOverride              diefields.Field[*RevisionSpec, *string]
 	SchedulingGroup               diefields.Struct[*RevisionSpec, *diecorev1.PodSchedulingGroupDie, *diecorev1.PodSchedulingGroupDieMut]
 	EvictionResponders            diefields.ListMapField[*RevisionSpec, diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, *diecorev1.EvictionResponderDieMut, string]
+	PodNetwork                    diefields.Field[*RevisionSpec, *diecorev1.PodNetwork]
 	ContainerConcurrency          diefields.Field[*RevisionSpec, *int64]
 	TimeoutSeconds                diefields.Field[*RevisionSpec, *int64]
 	ResponseStartTimeoutSeconds   diefields.Field[*RevisionSpec, *int64]
@@ -758,6 +759,7 @@ var revisionSpecFields = &diefields.Table[*revisionSpecFieldsTable]{Build: func(
 	f.HostnameOverride = diefields.NewField[*RevisionSpec, *string]("hostnameOverride")
 	f.SchedulingGroup = diefields.NewStruct[*RevisionSpec, *diecorev1.PodSchedulingGroupDie, *diecorev1.PodSchedulingGroupDieMut]("schedulingGroup")
 	f.EvictionResponders = diefields.NewListMap[*RevisionSpec, diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, *diecorev1.EvictionResponderDieMut]("evictionResponders", func(k string) []any { return []any{k} }, func(e diecorev1.EvictionResponder) string { return e.Name })
+	f.PodNetwork = diefields.NewField[*RevisionSpec, *diecorev1.PodNetwork]("podNetwork")
 	f.ContainerConcurrency = diefields.NewField[*RevisionSpec, *int64]("containerConcurrency")
 	f.TimeoutSeconds = diefields.NewField[*RevisionSpec, *int64]("timeoutSeconds")
 	f.ResponseStartTimeoutSeconds = diefields.NewField[*RevisionSpec, *int64]("responseStartTimeoutSeconds")
@@ -766,13 +768,13 @@ var revisionSpecFields = &diefields.Table[*revisionSpecFieldsTable]{Build: func(
 	return
 }}
 
-// List of volumes that can be mounted by containers belonging to the pod.
+// volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDie) Volumes() *diecorev1.VolumeListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().Volumes)
 }
 
-// List of initialization containers belonging to the pod.
+// initContainers is the list of initialization containers belonging to the pod.
 // Init containers are executed in order prior to containers being started. If any
 // init container fails, the pod is considered to have failed and is handled according
 // to its restartPolicy. The name for an init container or normal container must be
@@ -789,7 +791,7 @@ func (d *RevisionSpecDie) InitContainers() *diecorev1.ContainerListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().InitContainers)
 }
 
-// List of containers belonging to the pod.
+// containers is the list of containers belonging to the pod.
 // Containers cannot currently be added or removed.
 // There must be at least one container in a Pod.
 // Cannot be updated.
@@ -797,7 +799,7 @@ func (d *RevisionSpecDie) Containers() *diecorev1.ContainerListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().Containers)
 }
 
-// List of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
+// ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
 // pod to perform user-initiated actions such as debugging. This list cannot be specified when
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
@@ -805,7 +807,7 @@ func (d *RevisionSpecDie) EphemeralContainers() *diecorev1.EphemeralContainerLis
 	return diefields.ListMapOf(d, revisionSpecFields.Get().EphemeralContainers)
 }
 
-// Restart policy for all containers within the pod.
+// restartPolicy is the restart policy for all containers within the pod.
 // One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted.
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
@@ -813,7 +815,7 @@ func (d *RevisionSpecDie) RestartPolicy() diefields.Value[diecorev1.RestartPolic
 	return diefields.ValueOf(d, revisionSpecFields.Get().RestartPolicy)
 }
 
-// Optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
+// terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
 // Value must be non-negative integer. The value zero indicates stop immediately via
 // the kill signal (no opportunity to shut down).
 // If this value is nil, the default grace period will be used instead.
@@ -825,14 +827,14 @@ func (d *RevisionSpecDie) TerminationGracePeriodSeconds() diefields.Optional[int
 	return diefields.OptionalOf(d, revisionSpecFields.Get().TerminationGracePeriodSeconds)
 }
 
-// Optional duration in seconds the pod may be active on the node relative to
+// activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
 func (d *RevisionSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().ActiveDeadlineSeconds)
 }
 
-// Set DNS policy for the pod.
+// dnsPolicy sets the DNS policy for the pod.
 // Defaults to "ClusterFirst".
 // Valid values are 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'.
 // DNS parameters given in DNSConfig will be merged with the policy selected with DNSPolicy.
@@ -842,31 +844,32 @@ func (d *RevisionSpecDie) DNSPolicy() diefields.Value[diecorev1.DNSPolicy] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().DNSPolicy)
 }
 
-// NodeSelector is a selector which must be true for the pod to fit on a node.
+// nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
 func (d *RevisionSpecDie) NodeSelector() diefields.Value[map[string]string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().NodeSelector)
 }
 
-// ServiceAccountName is the name of the ServiceAccount to use to run this pod.
+// serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
 func (d *RevisionSpecDie) ServiceAccountName() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().ServiceAccountName)
 }
 
-// DeprecatedServiceAccount is a deprecated alias for ServiceAccountName.
+// serviceAccount is a deprecated alias for ServiceAccountName.
+//
 // Deprecated: Use serviceAccountName instead.
 func (d *RevisionSpecDie) DeprecatedServiceAccount() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().DeprecatedServiceAccount)
 }
 
-// AutomountServiceAccountToken indicates whether a service account token should be automatically mounted.
+// automountServiceAccountToken indicates whether a service account token should be automatically mounted.
 func (d *RevisionSpecDie) AutomountServiceAccountToken() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().AutomountServiceAccountToken)
 }
 
-// NodeName indicates in which node this pod is scheduled.
+// nodeName indicates in which node this pod is scheduled.
 // If empty, this pod is a candidate for scheduling by the scheduler defined in schedulerName.
 // Once this field is set, the kubelet for this node becomes responsible for the lifecycle of this pod.
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
@@ -875,28 +878,30 @@ func (d *RevisionSpecDie) NodeName() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().NodeName)
 }
 
-// Host networking requested for this pod. Use the host's network namespace.
-// When using HostNetwork you should specify ports so the scheduler is aware.
+// hostNetwork indicates that the pod should use the host's network namespace.
+// When using hostNetwork you should specify ports so the scheduler is aware.
 // When `hostNetwork` is true, specified `hostPort` fields in port definitions must match `containerPort`,
 // and unspecified `hostPort` fields in port definitions are defaulted to match `containerPort`.
 // Default to false.
+// When true, podNetwork may not be set: the pod has no network namespace
+// of its own.
 func (d *RevisionSpecDie) HostNetwork() diefields.Value[bool] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().HostNetwork)
 }
 
-// Use the host's pid namespace.
+// hostPID uses the host's pid namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDie) HostPID() diefields.Value[bool] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().HostPID)
 }
 
-// Use the host's ipc namespace.
+// hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDie) HostIPC() diefields.Value[bool] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().HostIPC)
 }
 
-// Share a single process namespace between all of the containers in a pod.
+// shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
 // When this is set containers will be able to view and signal processes from other containers
 // in the same pod, and the first process in each container will not be assigned PID 1.
 // HostPID and ShareProcessNamespace cannot both be set.
@@ -905,54 +910,55 @@ func (d *RevisionSpecDie) ShareProcessNamespace() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().ShareProcessNamespace)
 }
 
-// SecurityContext holds pod-level security attributes and common container settings.
+// securityContext holds pod-level security attributes and common container settings.
 // Optional: Defaults to empty.  See type description for default values of each field.
 func (d *RevisionSpecDie) SecurityContext() *diecorev1.PodSecurityContextDie {
 	return diefields.Child(d, revisionSpecFields.Get().SecurityContext)
 }
 
-// ImagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
+// imagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *RevisionSpecDie) ImagePullSecrets() *diecorev1.LocalObjectReferenceListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().ImagePullSecrets)
 }
 
-// Specifies the hostname of the Pod
+// hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
 func (d *RevisionSpecDie) Hostname() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().Hostname)
 }
 
+// subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
 func (d *RevisionSpecDie) Subdomain() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().Subdomain)
 }
 
-// If specified, the pod's scheduling constraints
+// affinity specifies the pod's scheduling constraints
 func (d *RevisionSpecDie) Affinity() *diecorev1.AffinityDie {
 	return diefields.Child(d, revisionSpecFields.Get().Affinity)
 }
 
-// If specified, the pod will be dispatched by specified scheduler.
+// schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
 func (d *RevisionSpecDie) SchedulerName() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().SchedulerName)
 }
 
-// If specified, the pod's tolerations.
+// tolerations specifies the pod's tolerations.
 func (d *RevisionSpecDie) Tolerations() *diefields.List[diecorev1.Toleration, *diecorev1.TolerationDie] {
 	return diefields.ListOf(d, revisionSpecFields.Get().Tolerations)
 }
 
-// HostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
+// hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *RevisionSpecDie) HostAliases() *diecorev1.HostAliasListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().HostAliases)
 }
 
-// If specified, indicates the pod's priority. "system-node-critical" and
+// priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
 // "system-cluster-critical" are two special keywords which indicate the
 // highest priorities with the former being the highest priority. Any other
 // name must be defined by creating a PriorityClass object with that name.
@@ -962,7 +968,7 @@ func (d *RevisionSpecDie) PriorityClassName() diefields.Value[string] {
 	return diefields.ValueOf(d, revisionSpecFields.Get().PriorityClassName)
 }
 
-// The priority value. Various system components use this field to find the
+// priority specifies the priority value. Various system components use this field to find the
 // priority of the pod. When Priority Admission Controller is enabled, it
 // prevents users from setting this field. The admission controller populates
 // this field from PriorityClassName.
@@ -971,14 +977,14 @@ func (d *RevisionSpecDie) Priority() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().Priority)
 }
 
-// Specifies the DNS parameters of a pod.
+// dnsConfig specifies the DNS parameters of a pod.
 // Parameters specified here will be merged to the generated DNS
 // configuration based on DNSPolicy.
 func (d *RevisionSpecDie) DNSConfig() *diecorev1.PodDNSConfigDie {
 	return diefields.Child(d, revisionSpecFields.Get().DNSConfig)
 }
 
-// If specified, all readiness gates will be evaluated for pod readiness.
+// readinessGates if specified, all readiness gates will be evaluated for pod readiness.
 // A pod is ready when all its containers are ready AND
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
@@ -986,7 +992,7 @@ func (d *RevisionSpecDie) ReadinessGates() *diefields.List[diecorev1.PodReadines
 	return diefields.ListOf(d, revisionSpecFields.Get().ReadinessGates)
 }
 
-// RuntimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
+// runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
 // to run this pod.  If no RuntimeClass resource matches the named class, the pod will not be run.
 // If unset or empty, the "legacy" RuntimeClass will be used, which is an implicit class with an
 // empty definition that uses the default runtime handler.
@@ -995,14 +1001,14 @@ func (d *RevisionSpecDie) RuntimeClassName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().RuntimeClassName)
 }
 
-// EnableServiceLinks indicates whether information about services should be injected into pod's
+// enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
 func (d *RevisionSpecDie) EnableServiceLinks() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().EnableServiceLinks)
 }
 
-// PreemptionPolicy is the Policy for preempting pods with lower priority.
+// preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // When Priority Admission Controller is enabled, it prevents users from setting
 // this field. The admission controller populates this field from PriorityClassName.
@@ -1011,7 +1017,7 @@ func (d *RevisionSpecDie) PreemptionPolicy() diefields.Optional[diecorev1.Preemp
 	return diefields.OptionalOf(d, revisionSpecFields.Get().PreemptionPolicy)
 }
 
-// Overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
+// overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
 // This field will be autopopulated at admission time by the RuntimeClass admission controller. If
 // the RuntimeClass admission controller is enabled, overhead must not be set in Pod create requests.
 // The RuntimeClass admission controller will reject Pod create requests which have the overhead already
@@ -1022,14 +1028,14 @@ func (d *RevisionSpecDie) Overhead() *diefields.Map[diecorev1.ResourceName, reso
 	return diefields.MapOf(d, revisionSpecFields.Get().Overhead)
 }
 
-// TopologySpreadConstraints describes how a group of pods ought to spread across topology
+// topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
 func (d *RevisionSpecDie) TopologySpreadConstraints() *diefields.ListMap[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, TopologySpreadConstraintKey] {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().TopologySpreadConstraints)
 }
 
-// If true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
+// setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
 // In Linux containers, this means setting the FQDN in the hostname field of the kernel (the nodename field of struct utsname).
 // In Windows containers, this means setting the registry value of hostname for the registry key HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters to FQDN.
 // If a pod does not have FQDN, this has no effect.
@@ -1038,7 +1044,7 @@ func (d *RevisionSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().SetHostnameAsFQDN)
 }
 
-// Specifies the OS of the containers in the pod.
+// os specifies the OS of the containers in the pod.
 // Some pod and container fields are restricted if this is set.
 //
 // If the OS field is set to linux, the following fields must be unset:
@@ -1070,11 +1076,12 @@ func (d *RevisionSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
 // - spec.containers[*].securityContext.procMount
 // - spec.containers[*].securityContext.runAsUser
 // - spec.containers[*].securityContext.runAsGroup
+// - spec.containers[*].securityContext.cgroupOptions
 func (d *RevisionSpecDie) OS() *diecorev1.PodOSDie {
 	return diefields.Child(d, revisionSpecFields.Get().OS)
 }
 
-// Use the host's user namespace.
+// hostUsers specifies whether to use the host's user namespace.
 // Optional: Default to true.
 // If set to true or not present, the pod will be run in the host user namespace, useful
 // for when the pod needs a feature only available to the host user namespace, such as
@@ -1086,7 +1093,7 @@ func (d *RevisionSpecDie) HostUsers() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().HostUsers)
 }
 
-// SchedulingGates is an opaque list of values that if specified will block scheduling the pod.
+// schedulingGates is an opaque list of values that if specified will block scheduling the pod.
 // If schedulingGates is not empty, the pod will stay in the SchedulingGated state and the
 // scheduler will not attempt to schedule the pod.
 //
@@ -1095,34 +1102,34 @@ func (d *RevisionSpecDie) SchedulingGates() *diecorev1.PodSchedulingGateListMap 
 	return diefields.ListMapOf(d, revisionSpecFields.Get().SchedulingGates)
 }
 
-// ResourceClaims defines which ResourceClaims must be allocated
+// resourceClaims defines which ResourceClaims must be allocated
 // and reserved before the Pod is allowed to start. The resources
 // will be made available to those containers which consume them
 // by name.
-//
-// This is a stable field but requires that the
-// DynamicResourceAllocation feature gate is enabled.
-//
 // This field is immutable.
 func (d *RevisionSpecDie) ResourceClaims() *diecorev1.PodResourceClaimListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().ResourceClaims)
 }
 
-// Resources is the total amount of CPU and Memory resources required by all
+// resources is the total amount of CPU and Memory resources required by all
 // containers in the pod. It supports specifying Requests and Limits for
 // "cpu", "memory" and "hugepages-" resource names only. ResourceClaims are not supported.
 //
 // This field enables fine-grained control over resource allocation for the
 // entire pod, allowing resource sharing among containers in a pod.
-// TODO: For beta graduation, expand this comment with a detailed explanation.
 //
-// This is an alpha field and requires enabling the PodLevelResources feature
-// gate.
+// If a limit is not specified at the pod level, the pod is limited by the aggregate of
+// its container limits:
+//   - For cpu and memory, the aggregate is used only if every init and regular container
+//     specifies a limit; otherwise the pod is not limited for that resource.
+//   - For hugepages, the container limits are summed and unspecified values are treated as 0.
+//
+// More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *RevisionSpecDie) Resources() *diecorev1.ResourceRequirementsDie {
 	return diefields.Child(d, revisionSpecFields.Get().Resources)
 }
 
-// HostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
+// hostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
 // This field only specifies the pod's hostname and does not affect its DNS records.
 // When this field is set to a non-empty string:
 // - It takes precedence over the values set in `hostname` and `subdomain`.
@@ -1135,7 +1142,7 @@ func (d *RevisionSpecDie) HostnameOverride() diefields.Optional[string] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().HostnameOverride)
 }
 
-// SchedulingGroup provides a reference to the immediate scheduling runtime
+// schedulingGroup provides a reference to the immediate scheduling runtime
 // grouping object that this Pod belongs to.
 // This field is used by the scheduler to identify the group and apply the
 // correct group scheduling policies. The association with a group also
@@ -1144,9 +1151,11 @@ func (d *RevisionSpecDie) HostnameOverride() diefields.Optional[string] {
 // the Pod is treated as a single unit in all of these aspects.
 // The group object referenced by this field may not exist at the time the
 // Pod is created.
-// This field is immutable, but a group object with the same name may be
-// recreated with different policies. Doing this during pod scheduling
-// may result in the placement not conforming to the expected policies.
+// This field is immutable. The scheduler cannot distinguish PodGroup runtime
+// instances that reuse the same namespace and name. Controllers should use a
+// new PodGroup name for each runtime instance. Reusing a name for a PodGroup
+// with different policies may result in Pod placement not conforming to the
+// expected policies.
 func (d *RevisionSpecDie) SchedulingGroup() *diecorev1.PodSchedulingGroupDie {
 	return diefields.Child(d, revisionSpecFields.Get().SchedulingGroup)
 }
@@ -1168,6 +1177,19 @@ func (d *RevisionSpecDie) SchedulingGroup() *diecorev1.PodSchedulingGroupDie {
 // This field can only be set on creation and is immutable afterwards.
 func (d *RevisionSpecDie) EvictionResponders() *diecorev1.EvictionResponderListMap {
 	return diefields.ListMapOf(d, revisionSpecFields.Get().EvictionResponders)
+}
+
+// podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
+// "Default" attaches the pod to the pod network. "Isolated" gives
+// the pod an isolated network namespace with only the loopback interface
+// configured, not attached to the pod network.
+// This field must be unset if hostNetwork is true. For non-hostNetwork
+// pods, this behaves as if it was set to "Default" if it is not set.
+// If a pod is "Isolated", hostPort and network-based probes and lifecycle
+// handlers are not allowed.
+// This field is immutable on Pods.
+func (d *RevisionSpecDie) PodNetwork() diefields.Optional[diecorev1.PodNetwork] {
+	return diefields.OptionalOf(d, revisionSpecFields.Get().PodNetwork)
 }
 
 // ContainerConcurrency specifies the maximum allowed in-flight (concurrent)
@@ -1204,13 +1226,13 @@ func (d *RevisionSpecDie) PodSpec() *diecorev1.PodSpecDie {
 	return diefields.Child(d, revisionSpecFields.Get().PodSpec)
 }
 
-// List of volumes that can be mounted by containers belonging to the pod.
+// volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDieMut) Volumes() *diecorev1.VolumeListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().Volumes)
 }
 
-// List of initialization containers belonging to the pod.
+// initContainers is the list of initialization containers belonging to the pod.
 // Init containers are executed in order prior to containers being started. If any
 // init container fails, the pod is considered to have failed and is handled according
 // to its restartPolicy. The name for an init container or normal container must be
@@ -1227,7 +1249,7 @@ func (d *RevisionSpecDieMut) InitContainers() *diecorev1.ContainerListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().InitContainers)
 }
 
-// List of containers belonging to the pod.
+// containers is the list of containers belonging to the pod.
 // Containers cannot currently be added or removed.
 // There must be at least one container in a Pod.
 // Cannot be updated.
@@ -1235,7 +1257,7 @@ func (d *RevisionSpecDieMut) Containers() *diecorev1.ContainerListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().Containers)
 }
 
-// List of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
+// ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
 // pod to perform user-initiated actions such as debugging. This list cannot be specified when
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
@@ -1243,7 +1265,7 @@ func (d *RevisionSpecDieMut) EphemeralContainers() *diecorev1.EphemeralContainer
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().EphemeralContainers)
 }
 
-// Restart policy for all containers within the pod.
+// restartPolicy is the restart policy for all containers within the pod.
 // One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted.
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
@@ -1251,7 +1273,7 @@ func (d *RevisionSpecDieMut) RestartPolicy() diefields.ValueMut[diecorev1.Restar
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().RestartPolicy)
 }
 
-// Optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
+// terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
 // Value must be non-negative integer. The value zero indicates stop immediately via
 // the kill signal (no opportunity to shut down).
 // If this value is nil, the default grace period will be used instead.
@@ -1263,14 +1285,14 @@ func (d *RevisionSpecDieMut) TerminationGracePeriodSeconds() diefields.OptionalM
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().TerminationGracePeriodSeconds)
 }
 
-// Optional duration in seconds the pod may be active on the node relative to
+// activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
 func (d *RevisionSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().ActiveDeadlineSeconds)
 }
 
-// Set DNS policy for the pod.
+// dnsPolicy sets the DNS policy for the pod.
 // Defaults to "ClusterFirst".
 // Valid values are 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'.
 // DNS parameters given in DNSConfig will be merged with the policy selected with DNSPolicy.
@@ -1280,31 +1302,32 @@ func (d *RevisionSpecDieMut) DNSPolicy() diefields.ValueMut[diecorev1.DNSPolicy]
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().DNSPolicy)
 }
 
-// NodeSelector is a selector which must be true for the pod to fit on a node.
+// nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
 func (d *RevisionSpecDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().NodeSelector)
 }
 
-// ServiceAccountName is the name of the ServiceAccount to use to run this pod.
+// serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
 func (d *RevisionSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().ServiceAccountName)
 }
 
-// DeprecatedServiceAccount is a deprecated alias for ServiceAccountName.
+// serviceAccount is a deprecated alias for ServiceAccountName.
+//
 // Deprecated: Use serviceAccountName instead.
 func (d *RevisionSpecDieMut) DeprecatedServiceAccount() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().DeprecatedServiceAccount)
 }
 
-// AutomountServiceAccountToken indicates whether a service account token should be automatically mounted.
+// automountServiceAccountToken indicates whether a service account token should be automatically mounted.
 func (d *RevisionSpecDieMut) AutomountServiceAccountToken() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().AutomountServiceAccountToken)
 }
 
-// NodeName indicates in which node this pod is scheduled.
+// nodeName indicates in which node this pod is scheduled.
 // If empty, this pod is a candidate for scheduling by the scheduler defined in schedulerName.
 // Once this field is set, the kubelet for this node becomes responsible for the lifecycle of this pod.
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
@@ -1313,28 +1336,30 @@ func (d *RevisionSpecDieMut) NodeName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().NodeName)
 }
 
-// Host networking requested for this pod. Use the host's network namespace.
-// When using HostNetwork you should specify ports so the scheduler is aware.
+// hostNetwork indicates that the pod should use the host's network namespace.
+// When using hostNetwork you should specify ports so the scheduler is aware.
 // When `hostNetwork` is true, specified `hostPort` fields in port definitions must match `containerPort`,
 // and unspecified `hostPort` fields in port definitions are defaulted to match `containerPort`.
 // Default to false.
+// When true, podNetwork may not be set: the pod has no network namespace
+// of its own.
 func (d *RevisionSpecDieMut) HostNetwork() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().HostNetwork)
 }
 
-// Use the host's pid namespace.
+// hostPID uses the host's pid namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDieMut) HostPID() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().HostPID)
 }
 
-// Use the host's ipc namespace.
+// hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDieMut) HostIPC() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().HostIPC)
 }
 
-// Share a single process namespace between all of the containers in a pod.
+// shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
 // When this is set containers will be able to view and signal processes from other containers
 // in the same pod, and the first process in each container will not be assigned PID 1.
 // HostPID and ShareProcessNamespace cannot both be set.
@@ -1343,54 +1368,55 @@ func (d *RevisionSpecDieMut) ShareProcessNamespace() diefields.OptionalMut[bool]
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().ShareProcessNamespace)
 }
 
-// SecurityContext holds pod-level security attributes and common container settings.
+// securityContext holds pod-level security attributes and common container settings.
 // Optional: Defaults to empty.  See type description for default values of each field.
 func (d *RevisionSpecDieMut) SecurityContext() *diecorev1.PodSecurityContextDieMut {
 	return diefields.ChildMut(d, revisionSpecFields.Get().SecurityContext)
 }
 
-// ImagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
+// imagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *RevisionSpecDieMut) ImagePullSecrets() *diecorev1.LocalObjectReferenceListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().ImagePullSecrets)
 }
 
-// Specifies the hostname of the Pod
+// hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
 func (d *RevisionSpecDieMut) Hostname() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().Hostname)
 }
 
+// subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
 func (d *RevisionSpecDieMut) Subdomain() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().Subdomain)
 }
 
-// If specified, the pod's scheduling constraints
+// affinity specifies the pod's scheduling constraints
 func (d *RevisionSpecDieMut) Affinity() *diecorev1.AffinityDieMut {
 	return diefields.ChildMut(d, revisionSpecFields.Get().Affinity)
 }
 
-// If specified, the pod will be dispatched by specified scheduler.
+// schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
 func (d *RevisionSpecDieMut) SchedulerName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().SchedulerName)
 }
 
-// If specified, the pod's tolerations.
+// tolerations specifies the pod's tolerations.
 func (d *RevisionSpecDieMut) Tolerations() *diefields.ListMut[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut] {
 	return diefields.ListMutOf(d, revisionSpecFields.Get().Tolerations)
 }
 
-// HostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
+// hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *RevisionSpecDieMut) HostAliases() *diecorev1.HostAliasListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().HostAliases)
 }
 
-// If specified, indicates the pod's priority. "system-node-critical" and
+// priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
 // "system-cluster-critical" are two special keywords which indicate the
 // highest priorities with the former being the highest priority. Any other
 // name must be defined by creating a PriorityClass object with that name.
@@ -1400,7 +1426,7 @@ func (d *RevisionSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, revisionSpecFields.Get().PriorityClassName)
 }
 
-// The priority value. Various system components use this field to find the
+// priority specifies the priority value. Various system components use this field to find the
 // priority of the pod. When Priority Admission Controller is enabled, it
 // prevents users from setting this field. The admission controller populates
 // this field from PriorityClassName.
@@ -1409,14 +1435,14 @@ func (d *RevisionSpecDieMut) Priority() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().Priority)
 }
 
-// Specifies the DNS parameters of a pod.
+// dnsConfig specifies the DNS parameters of a pod.
 // Parameters specified here will be merged to the generated DNS
 // configuration based on DNSPolicy.
 func (d *RevisionSpecDieMut) DNSConfig() *diecorev1.PodDNSConfigDieMut {
 	return diefields.ChildMut(d, revisionSpecFields.Get().DNSConfig)
 }
 
-// If specified, all readiness gates will be evaluated for pod readiness.
+// readinessGates if specified, all readiness gates will be evaluated for pod readiness.
 // A pod is ready when all its containers are ready AND
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
@@ -1424,7 +1450,7 @@ func (d *RevisionSpecDieMut) ReadinessGates() *diefields.ListMut[diecorev1.PodRe
 	return diefields.ListMutOf(d, revisionSpecFields.Get().ReadinessGates)
 }
 
-// RuntimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
+// runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
 // to run this pod.  If no RuntimeClass resource matches the named class, the pod will not be run.
 // If unset or empty, the "legacy" RuntimeClass will be used, which is an implicit class with an
 // empty definition that uses the default runtime handler.
@@ -1433,14 +1459,14 @@ func (d *RevisionSpecDieMut) RuntimeClassName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().RuntimeClassName)
 }
 
-// EnableServiceLinks indicates whether information about services should be injected into pod's
+// enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
 func (d *RevisionSpecDieMut) EnableServiceLinks() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().EnableServiceLinks)
 }
 
-// PreemptionPolicy is the Policy for preempting pods with lower priority.
+// preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // When Priority Admission Controller is enabled, it prevents users from setting
 // this field. The admission controller populates this field from PriorityClassName.
@@ -1449,7 +1475,7 @@ func (d *RevisionSpecDieMut) PreemptionPolicy() diefields.OptionalMut[diecorev1.
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().PreemptionPolicy)
 }
 
-// Overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
+// overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
 // This field will be autopopulated at admission time by the RuntimeClass admission controller. If
 // the RuntimeClass admission controller is enabled, overhead must not be set in Pod create requests.
 // The RuntimeClass admission controller will reject Pod create requests which have the overhead already
@@ -1460,14 +1486,14 @@ func (d *RevisionSpecDieMut) Overhead() *diefields.MapMut[diecorev1.ResourceName
 	return diefields.MapMutOf(d, revisionSpecFields.Get().Overhead)
 }
 
-// TopologySpreadConstraints describes how a group of pods ought to spread across topology
+// topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
 func (d *RevisionSpecDieMut) TopologySpreadConstraints() *diefields.ListMapMut[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut, TopologySpreadConstraintKey] {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().TopologySpreadConstraints)
 }
 
-// If true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
+// setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
 // In Linux containers, this means setting the FQDN in the hostname field of the kernel (the nodename field of struct utsname).
 // In Windows containers, this means setting the registry value of hostname for the registry key HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters to FQDN.
 // If a pod does not have FQDN, this has no effect.
@@ -1476,7 +1502,7 @@ func (d *RevisionSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().SetHostnameAsFQDN)
 }
 
-// Specifies the OS of the containers in the pod.
+// os specifies the OS of the containers in the pod.
 // Some pod and container fields are restricted if this is set.
 //
 // If the OS field is set to linux, the following fields must be unset:
@@ -1508,11 +1534,12 @@ func (d *RevisionSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
 // - spec.containers[*].securityContext.procMount
 // - spec.containers[*].securityContext.runAsUser
 // - spec.containers[*].securityContext.runAsGroup
+// - spec.containers[*].securityContext.cgroupOptions
 func (d *RevisionSpecDieMut) OS() *diecorev1.PodOSDieMut {
 	return diefields.ChildMut(d, revisionSpecFields.Get().OS)
 }
 
-// Use the host's user namespace.
+// hostUsers specifies whether to use the host's user namespace.
 // Optional: Default to true.
 // If set to true or not present, the pod will be run in the host user namespace, useful
 // for when the pod needs a feature only available to the host user namespace, such as
@@ -1524,7 +1551,7 @@ func (d *RevisionSpecDieMut) HostUsers() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().HostUsers)
 }
 
-// SchedulingGates is an opaque list of values that if specified will block scheduling the pod.
+// schedulingGates is an opaque list of values that if specified will block scheduling the pod.
 // If schedulingGates is not empty, the pod will stay in the SchedulingGated state and the
 // scheduler will not attempt to schedule the pod.
 //
@@ -1533,34 +1560,34 @@ func (d *RevisionSpecDieMut) SchedulingGates() *diecorev1.PodSchedulingGateListM
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().SchedulingGates)
 }
 
-// ResourceClaims defines which ResourceClaims must be allocated
+// resourceClaims defines which ResourceClaims must be allocated
 // and reserved before the Pod is allowed to start. The resources
 // will be made available to those containers which consume them
 // by name.
-//
-// This is a stable field but requires that the
-// DynamicResourceAllocation feature gate is enabled.
-//
 // This field is immutable.
 func (d *RevisionSpecDieMut) ResourceClaims() *diecorev1.PodResourceClaimListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().ResourceClaims)
 }
 
-// Resources is the total amount of CPU and Memory resources required by all
+// resources is the total amount of CPU and Memory resources required by all
 // containers in the pod. It supports specifying Requests and Limits for
 // "cpu", "memory" and "hugepages-" resource names only. ResourceClaims are not supported.
 //
 // This field enables fine-grained control over resource allocation for the
 // entire pod, allowing resource sharing among containers in a pod.
-// TODO: For beta graduation, expand this comment with a detailed explanation.
 //
-// This is an alpha field and requires enabling the PodLevelResources feature
-// gate.
+// If a limit is not specified at the pod level, the pod is limited by the aggregate of
+// its container limits:
+//   - For cpu and memory, the aggregate is used only if every init and regular container
+//     specifies a limit; otherwise the pod is not limited for that resource.
+//   - For hugepages, the container limits are summed and unspecified values are treated as 0.
+//
+// More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *RevisionSpecDieMut) Resources() *diecorev1.ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, revisionSpecFields.Get().Resources)
 }
 
-// HostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
+// hostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
 // This field only specifies the pod's hostname and does not affect its DNS records.
 // When this field is set to a non-empty string:
 // - It takes precedence over the values set in `hostname` and `subdomain`.
@@ -1573,7 +1600,7 @@ func (d *RevisionSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().HostnameOverride)
 }
 
-// SchedulingGroup provides a reference to the immediate scheduling runtime
+// schedulingGroup provides a reference to the immediate scheduling runtime
 // grouping object that this Pod belongs to.
 // This field is used by the scheduler to identify the group and apply the
 // correct group scheduling policies. The association with a group also
@@ -1582,9 +1609,11 @@ func (d *RevisionSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
 // the Pod is treated as a single unit in all of these aspects.
 // The group object referenced by this field may not exist at the time the
 // Pod is created.
-// This field is immutable, but a group object with the same name may be
-// recreated with different policies. Doing this during pod scheduling
-// may result in the placement not conforming to the expected policies.
+// This field is immutable. The scheduler cannot distinguish PodGroup runtime
+// instances that reuse the same namespace and name. Controllers should use a
+// new PodGroup name for each runtime instance. Reusing a name for a PodGroup
+// with different policies may result in Pod placement not conforming to the
+// expected policies.
 func (d *RevisionSpecDieMut) SchedulingGroup() *diecorev1.PodSchedulingGroupDieMut {
 	return diefields.ChildMut(d, revisionSpecFields.Get().SchedulingGroup)
 }
@@ -1606,6 +1635,19 @@ func (d *RevisionSpecDieMut) SchedulingGroup() *diecorev1.PodSchedulingGroupDieM
 // This field can only be set on creation and is immutable afterwards.
 func (d *RevisionSpecDieMut) EvictionResponders() *diecorev1.EvictionResponderListMapMut {
 	return diefields.ListMapMutOf(d, revisionSpecFields.Get().EvictionResponders)
+}
+
+// podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
+// "Default" attaches the pod to the pod network. "Isolated" gives
+// the pod an isolated network namespace with only the loopback interface
+// configured, not attached to the pod network.
+// This field must be unset if hostNetwork is true. For non-hostNetwork
+// pods, this behaves as if it was set to "Default" if it is not set.
+// If a pod is "Isolated", hostPort and network-based probes and lifecycle
+// handlers are not allowed.
+// This field is immutable on Pods.
+func (d *RevisionSpecDieMut) PodNetwork() diefields.OptionalMut[diecorev1.PodNetwork] {
+	return diefields.OptionalMutOf(d, revisionSpecFields.Get().PodNetwork)
 }
 
 // ContainerConcurrency specifies the maximum allowed in-flight (concurrent)

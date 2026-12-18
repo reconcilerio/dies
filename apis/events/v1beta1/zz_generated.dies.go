@@ -456,6 +456,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	Annotate: func() {
 		diecodegen.Object(reflect.TypeFor[Event](), "events.k8s.io/v1beta1", "Event")
 		diecodegen.Annotate(reflect.TypeFor[Event](), map[string]string{
+			"Series":    "atomic",
 			"Regarding": "atomic",
 			"Related":   "atomic",
 		})

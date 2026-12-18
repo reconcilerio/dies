@@ -50,7 +50,15 @@ type DaemonSetSpec = extensionsv1beta1.DaemonSetSpec
 // +die:field:name=conditions,listType=map,listMapKey=type
 type DaemonSetStatus = extensionsv1beta1.DaemonSetStatus
 
-const DaemonSetTemplateGenerationKey = extensionsv1beta1.DaemonSetTemplateGenerationKey
+// DaemonSetTemplateGenerationKey is [extensionsv1beta1.DaemonSetTemplateGenerationKey].
+//
+// Deprecated: DefaultDaemonSetUniqueLabelKey is used instead.
+// DaemonSetTemplateGenerationKey is the key of the labels that is added
+// to daemon set pods to distinguish between old and new pod templates
+// during DaemonSet template update.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const DaemonSetTemplateGenerationKey = extensionsv1beta1.DaemonSetTemplateGenerationKey //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 // +die
 type DaemonSetUpdateStrategy = extensionsv1beta1.DaemonSetUpdateStrategy
@@ -86,6 +94,10 @@ type DeploymentList = extensionsv1beta1.DeploymentList
 
 // +die:object:apiVersion=extensions/v1beta1,kind=DeploymentRollback
 type DeploymentRollback = extensionsv1beta1.DeploymentRollback
+
+// +die
+// +die:field:name=resourceClaims,listType=map,listMapKey=name
+type DeploymentSchedulingConfiguration = extensionsv1beta1.DeploymentSchedulingConfiguration
 
 // +die
 // +die:field:name=selector,structType=atomic

@@ -219,6 +219,11 @@ func (g *generator) emitAliases(p, up *packages.Package) error {
 				f.p("")
 				f.p("const (")
 				for _, v := range values {
+					if dep := deprecation(docs[scope.Lookup(v)]); dep != nil {
+						f.p("\t// %s is [%s.%s].", v, pkg, v)
+						f.valueIn("\t", "constant", "%s = %s.%s", []any{v, pkg, v}, dep)
+						continue
+					}
 					f.p("\t%s = %s.%s", v, pkg, v)
 				}
 				f.p(")")
@@ -226,7 +231,12 @@ func (g *generator) emitAliases(p, up *packages.Package) error {
 			f.p("")
 		case *types.Const:
 			if obj.Exported() && ownType(obj) == nil {
-				f.p("const %s = %s.%s", name, pkg, name)
+				if dep := deprecation(docs[obj]); dep != nil {
+					f.p("// %s is [%s.%s].", name, pkg, name)
+					f.valueIn("", "constant", "const %s = %s.%s", []any{name, pkg, name}, dep)
+				} else {
+					f.p("const %s = %s.%s", name, pkg, name)
+				}
 				f.p("")
 			}
 		case *types.Var:
@@ -253,7 +263,8 @@ func (g *generator) emitAliases(p, up *packages.Package) error {
 // package's.
 var schemeRegistration = map[string]bool{"SchemeGroupVersion": true, "SchemeBuilder": true, "AddToScheme": true}
 
-// valueDocs returns the doc lines of a package's functions and variables.
+// valueDocs returns the doc lines of a package's functions, variables and
+// constants.
 func valueDocs(p *packages.Package) map[types.Object][]string {
 	docs := map[types.Object][]string{}
 	for _, f := range p.Syntax {
@@ -264,7 +275,7 @@ func valueDocs(p *packages.Package) map[types.Object][]string {
 					docs[p.TypesInfo.Defs[decl.Name]] = commentLines(decl.Doc)
 				}
 			case *ast.GenDecl:
-				if decl.Tok != token.VAR {
+				if decl.Tok != token.VAR && decl.Tok != token.CONST {
 					continue
 				}
 				for _, spec := range decl.Specs {
@@ -377,17 +388,24 @@ func (f *file) forward(fn *types.Func, pkg string, deprecated []string) bool {
 // for it, deprecated as what it is of is, and exempt from the linters that
 // would report its use, as an alias is.
 func (f *file) value(format string, args []any, deprecated []string) {
+	f.valueIn("", "variable", format, args, deprecated)
+}
+
+// valueIn emits a declaration of a value as value does, of a kind, variable
+// or constant, indented, as a constant within a type's block of its values
+// is.
+func (f *file) valueIn(indent, kind, format string, args []any, deprecated []string) {
 	if deprecated == nil {
-		f.p(format, args...)
+		f.p(indent+format, args...)
 		return
 	}
-	f.p("//")
+	f.p("%s//", indent)
 	for _, l := range deprecated {
-		f.p("// %s", l)
+		f.p(indent+"// %s", l)
 	}
-	f.p("//")
-	f.p("//lint:ignore SA1019 a variable is of its upstream variable, deprecated or not")
-	f.p(format+" //nolint:staticcheck // a variable is of its upstream variable, deprecated or not", args...)
+	f.p("%s//", indent)
+	f.p(indent+"//lint:ignore SA1019 a %s is of its upstream %s, deprecated or not", kind, kind)
+	f.p(indent+format+" //nolint:staticcheck // a %s is of its upstream %s, deprecated or not", append(args, kind, kind)...)
 }
 
 // nameable reports whether a type can be written in another package: every

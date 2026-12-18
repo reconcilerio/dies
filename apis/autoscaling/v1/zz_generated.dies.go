@@ -687,7 +687,7 @@ func (d *HorizontalPodAutoscalerConditionDie) Type() diefields.Value[HorizontalP
 	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Type)
 }
 
-// status is the status of the condition (True, False, Unknown)
+// status is the status of the condition, one of True, False, Unknown.
 func (d *HorizontalPodAutoscalerConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Status)
 }
@@ -721,7 +721,7 @@ func (d *HorizontalPodAutoscalerConditionDieMut) Type() diefields.ValueMut[Horiz
 	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Type)
 }
 
-// status is the status of the condition (True, False, Unknown)
+// status is the status of the condition, one of True, False, Unknown.
 func (d *HorizontalPodAutoscalerConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Status)
 }
@@ -1177,7 +1177,7 @@ var metricStatusFields = &diefields.Table[*metricStatusFieldsTable]{Build: func(
 	return
 }}
 
-// type is the type of metric source.  It will be one of "ContainerResource",
+// type is the type of metric source.  It should be one of "ContainerResource",
 // "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
 func (d *MetricStatusDie) Type() diefields.Value[MetricSourceType] {
 	return diefields.ValueOf(d, metricStatusFields.Get().Type)
@@ -1223,7 +1223,7 @@ func (d *MetricStatusDie) External() *ExternalMetricStatusDie {
 	return diefields.Child(d, metricStatusFields.Get().External)
 }
 
-// type is the type of metric source.  It will be one of "ContainerResource",
+// type is the type of metric source.  It should be one of "ContainerResource",
 // "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
 func (d *MetricStatusDieMut) Type() diefields.ValueMut[MetricSourceType] {
 	return diefields.ValueMutOf(d, metricStatusFields.Get().Type)
@@ -2127,14 +2127,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Annotate(reflect.TypeFor[ContainerResourceMetricSource](), map[string]string{
+			"Name":                     "required",
 			"TargetAverageUtilization": "union=target",
 			"TargetAverageValue":       "union=target",
+			"Container":                "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CrossVersionObjectReference](), map[string]string{
-			"Kind": "alpha.required",
-			"Name": "alpha.required",
+			"Kind": "required;beta.required",
+			"Name": "required;beta.required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ExternalMetricSource](), map[string]string{
+			"MetricName":     "required",
 			"MetricSelector": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ExternalMetricStatus](), map[string]string{
@@ -2147,37 +2150,44 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[HorizontalPodAutoscalerList](), "autoscaling/v1", "HorizontalPodAutoscalerList")
 		diecodegen.Annotate(reflect.TypeFor[HorizontalPodAutoscalerSpec](), map[string]string{
-			"ScaleTargetRef": "atomic",
+			"ScaleTargetRef": "atomic;required",
 			"MinReplicas":    "beta.ifDisabled(HPAScaleToZero).minimum=1;beta.ifEnabled(HPAScaleToZero).minimum=0",
 			"MaxReplicas":    "required;beta.minimum=1;beta.required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[MetricSpec](), map[string]string{
-			"Type": "enum=[\"ContainerResource\",\"External\",\"Object\",\"Pods\",\"Resource\"]",
+			"Type": "required;enum=[\"ContainerResource\",\"External\",\"Object\",\"Pods\",\"Resource\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[MetricStatus](), map[string]string{
 			"Type": "enum=[\"ContainerResource\",\"External\",\"Object\",\"Pods\",\"Resource\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ObjectMetricSource](), map[string]string{
-			"Target":   "atomic",
-			"Selector": "atomic",
+			"Target":     "atomic;required",
+			"MetricName": "required",
+			"Selector":   "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ObjectMetricStatus](), map[string]string{
 			"Target":   "atomic",
 			"Selector": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodsMetricSource](), map[string]string{
-			"Selector": "atomic",
+			"MetricName":         "required",
+			"TargetAverageValue": "required",
+			"Selector":           "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodsMetricStatus](), map[string]string{
 			"Selector": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ResourceMetricSource](), map[string]string{
+			"Name":                     "required",
 			"TargetAverageUtilization": "union=target",
 			"TargetAverageValue":       "union=target",
 		})
 		diecodegen.Object(reflect.TypeFor[Scale](), "autoscaling/v1", "Scale")
 		diecodegen.Annotate(reflect.TypeFor[ScaleSpec](), map[string]string{
 			"Replicas": "default=0;beta.minimum=0",
+		})
+		diecodegen.Annotate(reflect.TypeFor[ScaleStatus](), map[string]string{
+			"Replicas": "required",
 		})
 	},
 })

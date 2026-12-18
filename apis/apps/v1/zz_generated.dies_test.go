@@ -40,6 +40,7 @@ func TestDiesMatchTypes(t *testing.T) {
 		diecodegen.CheckManaged[dieappsv1.Deployment],
 		diecodegen.CheckManaged[dieappsv1.DeploymentCondition],
 		diecodegen.CheckList[dieappsv1.DeploymentList],
+		diecodegen.CheckManaged[dieappsv1.DeploymentSchedulingConfiguration],
 		diecodegen.CheckManaged[dieappsv1.DeploymentSpec],
 		diecodegen.CheckManaged[dieappsv1.DeploymentStatus],
 		diecodegen.CheckManaged[dieappsv1.DeploymentStrategy],

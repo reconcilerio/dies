@@ -192,6 +192,7 @@ spec:
 		// a die's errors, then those of the dies within it
 		"spec.template: Required value",
 		"spec.ports[0].name: Required value",
+		"spec.template.spec.containers: Required value",
 	)
 
 	// a die's error stops defaulting, at its location
@@ -259,6 +260,7 @@ func TestValidateUpdate(t *testing.T) {
 
 func TestValidateError(t *testing.T) {
 	w := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox")
 		d.Spec().Ports().At("ssh").Port().Set(22)
 		d.Spec().Match().Note().Set("unknown")
 	})

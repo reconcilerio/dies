@@ -66,7 +66,7 @@ New to dies? The [tutorials](tutorials) teach them hands-on, a lesson at a time,
 Dies are three modules, released together at the same version, so require them at the same one:
 
 ```sh
-go get reconciler.io/dies/v2@v2.37.0 reconciler.io/dies/apis/v2@v2.37.0 reconciler.io/dies/client/v2@v2.37.0
+go get reconciler.io/dies/v2@v2.38.0 reconciler.io/dies/apis/v2@v2.38.0 reconciler.io/dies/client/v2@v2.38.0
 ```
 
 | Module | What it has |
@@ -75,7 +75,7 @@ go get reconciler.io/dies/v2@v2.37.0 reconciler.io/dies/apis/v2@v2.37.0 reconcil
 | `reconciler.io/dies/apis/v2` | Dies for the built-in APIs: `k8s.io/api`, apiextensions and kube-aggregator. |
 | `reconciler.io/dies/client/v2` | A client of dies, its informer cache, fake and streams, CEL validation and a conversion webhook: what needs client-go or the API server's code. |
 
-A version is `v2.<Kubernetes minor>.<patch>`: `v2.37.x` is of Kubernetes 1.37, its `k8s.io/api` and client-go `v0.37.x`. A patch has the dies' fixes and features; a Kubernetes minor, and its API's changes, comes with a new minor. Use only the core and `apis` for dies of the built-in APIs, and add `client` to read and write them.
+A version is `v2.<Kubernetes minor>.<patch>`: `v2.38.x` is of Kubernetes 1.38, its `k8s.io/api` and client-go `v0.38.x`. A patch has the dies' fixes and features; a Kubernetes minor, and its API's changes, comes with a new minor. Use only the core and `apis` for dies of the built-in APIs, and add `client` to read and write them.
 
 Dies for the built-in APIs are in `reconciler.io/dies/apis/v2/<group>/<version>`, following the layout of `k8s.io/api`. Each die package aliases the upstream package's types and constants, and re-exports its functions and variables, so one import gives you both the types and their dies, and the helpers that go with the types, such as `diemetav1.Now()`.
 

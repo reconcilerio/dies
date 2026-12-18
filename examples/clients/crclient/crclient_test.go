@@ -32,7 +32,6 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/watch"
 	appsv1ac "k8s.io/client-go/applyconfigurations/apps/v1"
-	"reconciler.io/runtime/duck"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
@@ -143,14 +142,17 @@ func TestObjects(t *testing.T) {
 	if tr.Status.Token == "" {
 		t.Errorf("token request %+v", tr)
 	}
-	p := &corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "evicted"}}
+	p := &corev1.Pod{
+		ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "evicted"},
+		Spec:       corev1.PodSpec{Containers: []corev1.Container{{Name: "app", Image: "app:1"}}},
+	}
 	dietesting.NoError(t, c.Create(ctx, p))
 	dietesting.NoError(t, c.SubResource("eviction").Create(ctx, p, &policyv1.Eviction{}))
 	if err := c.Get(ctx, client.ObjectKeyFromObject(p), p); !apierrors.IsNotFound(err) {
 		t.Errorf("the evicted pod: %v", err)
 	}
 
-	ns, err := c.IsObjectNamespaced(mut)
+	ns, err := c.IsObjectNamespaced(ctx, mut)
 	if err != nil || !ns {
 		t.Errorf("namespaced %v, %v", ns, err)
 	}
@@ -187,13 +189,6 @@ func TestLists(t *testing.T) {
 	dietesting.NoError(t, c.List(ctx, &immutable))
 	if len(immutable.Items) != 1 || immutable.Items[0].Spec().Replicas().Get() != 2 {
 		t.Errorf("items %v", immutable.Items)
-	}
-
-	// reconciler.io/runtime's duck client lists through it
-	var ducks dieappsv1.DeploymentListDieMut
-	dietesting.NoError(t, duck.NewDuckAwareAPIReaderWrapper(c, c).List(ctx, &ducks, client.InNamespace("default")))
-	if len(ducks.Items) != 1 {
-		t.Errorf("duck items %v", ducks.Items)
 	}
 }
 

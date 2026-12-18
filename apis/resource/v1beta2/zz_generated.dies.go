@@ -244,42 +244,36 @@ var allocationResultFields = &diefields.Table[*allocationResultFieldsTable]{Buil
 	return
 }}
 
-// Devices is the result of allocating devices.
+// devices is the result of allocating devices.
 func (d *AllocationResultDie) Devices() *DeviceAllocationResultDie {
 	return diefields.Child(d, allocationResultFields.Get().Devices)
 }
 
-// NodeSelector defines where the allocated resources are available. If
+// nodeSelector defines where the allocated resources are available. If
 // unset, they are available everywhere.
 func (d *AllocationResultDie) NodeSelector() *diecorev1.NodeSelectorDie {
 	return diefields.Child(d, allocationResultFields.Get().NodeSelector)
 }
 
-// AllocationTimestamp stores the time when the resources were allocated.
+// allocationTimestamp stores the time when the resources were allocated.
 // This field is not guaranteed to be set, in which case that time is unknown.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gate.
 func (d *AllocationResultDie) AllocationTimestamp() diefields.Optional[diemetav1.Time] {
 	return diefields.OptionalOf(d, allocationResultFields.Get().AllocationTimestamp)
 }
 
-// Devices is the result of allocating devices.
+// devices is the result of allocating devices.
 func (d *AllocationResultDieMut) Devices() *DeviceAllocationResultDieMut {
 	return diefields.ChildMut(d, allocationResultFields.Get().Devices)
 }
 
-// NodeSelector defines where the allocated resources are available. If
+// nodeSelector defines where the allocated resources are available. If
 // unset, they are available everywhere.
 func (d *AllocationResultDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 	return diefields.ChildMut(d, allocationResultFields.Get().NodeSelector)
 }
 
-// AllocationTimestamp stores the time when the resources were allocated.
+// allocationTimestamp stores the time when the resources were allocated.
 // This field is not guaranteed to be set, in which case that time is unknown.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gate.
 func (d *AllocationResultDieMut) AllocationTimestamp() diefields.OptionalMut[diemetav1.Time] {
 	return diefields.OptionalMutOf(d, allocationResultFields.Get().AllocationTimestamp)
 }
@@ -327,7 +321,7 @@ var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Bu
 	return
 }}
 
-// Expression is a CEL expression which evaluates a single device. It
+// expression is a CEL expression which evaluates a single device. It
 // must evaluate to true when the device under consideration satisfies
 // the desired criteria, and false when it does not. Any other result
 // is an error and causes allocation of devices to abort.
@@ -400,7 +394,7 @@ func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
 	return diefields.ValueOf(d, cELDeviceSelectorFields.Get().Expression)
 }
 
-// Expression is a CEL expression which evaluates a single device. It
+// expression is a CEL expression which evaluates a single device. It
 // must evaluate to true when the device under consideration satisfies
 // the desired criteria, and false when it does not. Any other result
 // is an error and causes allocation of devices to abort.
@@ -476,7 +470,15 @@ func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// CapacityRequestPolicy defines how requests consume device capacity.
+// CapacityRequestPolicy defines how requests consume device capacity and
+// how devices consume counters.
+//
+// It is used by DeviceCapacity.RequestPolicy and Counter.ConsumptionPolicy.
+// For counter consumption, capacity means the available counter value,
+// and a request means the device's required counter amount.
+// Both use the same default selection, rounding and range arithmetic,
+// including the DRAFractionalCapacityRange feature gate and the rules
+// described by CapacityRequestPolicyRange.
 //
 // Must not set more than one ValidRequestValues.
 //
@@ -522,13 +524,13 @@ var capacityRequestPolicyFields = &diefields.Table[*capacityRequestPolicyFieldsT
 	return
 }}
 
-// Default specifies how much of this capacity is consumed by a request
+// default specifies how much of this capacity is consumed by a request
 // that does not contain an entry for it in DeviceRequest's Capacity.
 func (d *CapacityRequestPolicyDie) Default() diefields.Optional[resource.Quantity] {
 	return diefields.OptionalOf(d, capacityRequestPolicyFields.Get().Default)
 }
 
-// ValidValues defines a set of acceptable quantity values in consuming requests.
+// validValues defines a set of acceptable quantity values in consuming requests.
 //
 // Must not contain more than 10 entries.
 // Must be sorted in ascending order.
@@ -546,7 +548,7 @@ func (d *CapacityRequestPolicyDie) ValidValues() *diefields.List[resource.Quanti
 	return diefields.ListOf(d, capacityRequestPolicyFields.Get().ValidValues)
 }
 
-// ValidRange defines an acceptable quantity value range in consuming requests.
+// validRange defines an acceptable quantity value range in consuming requests.
 //
 // If this field is set,
 // Default must be defined and it must fall within the defined ValidRange.
@@ -559,13 +561,13 @@ func (d *CapacityRequestPolicyDie) ValidRange() *CapacityRequestPolicyRangeDie {
 	return diefields.Child(d, capacityRequestPolicyFields.Get().ValidRange)
 }
 
-// Default specifies how much of this capacity is consumed by a request
+// default specifies how much of this capacity is consumed by a request
 // that does not contain an entry for it in DeviceRequest's Capacity.
 func (d *CapacityRequestPolicyDieMut) Default() diefields.OptionalMut[resource.Quantity] {
 	return diefields.OptionalMutOf(d, capacityRequestPolicyFields.Get().Default)
 }
 
-// ValidValues defines a set of acceptable quantity values in consuming requests.
+// validValues defines a set of acceptable quantity values in consuming requests.
 //
 // Must not contain more than 10 entries.
 // Must be sorted in ascending order.
@@ -583,7 +585,7 @@ func (d *CapacityRequestPolicyDieMut) ValidValues() *diefields.ListMut[resource.
 	return diefields.ListMutOf(d, capacityRequestPolicyFields.Get().ValidValues)
 }
 
-// ValidRange defines an acceptable quantity value range in consuming requests.
+// validRange defines an acceptable quantity value range in consuming requests.
 //
 // If this field is set,
 // Default must be defined and it must fall within the defined ValidRange.
@@ -657,7 +659,7 @@ var capacityRequestPolicyRangeFields = &diefields.Table[*capacityRequestPolicyRa
 	return
 }}
 
-// Min specifies the minimum capacity allowed for a consumption request.
+// min specifies the minimum capacity allowed for a consumption request.
 //
 // Min must be greater than or equal to zero,
 // and less than or equal to the capacity value.
@@ -666,7 +668,7 @@ func (d *CapacityRequestPolicyRangeDie) Min() diefields.Optional[resource.Quanti
 	return diefields.OptionalOf(d, capacityRequestPolicyRangeFields.Get().Min)
 }
 
-// Max defines the upper limit for capacity that can be requested.
+// max defines the upper limit for capacity that can be requested.
 //
 // Max must be less than or equal to the capacity value.
 // Min and requestPolicy.default must be less than or equal to the maximum.
@@ -674,7 +676,7 @@ func (d *CapacityRequestPolicyRangeDie) Max() diefields.Optional[resource.Quanti
 	return diefields.OptionalOf(d, capacityRequestPolicyRangeFields.Get().Max)
 }
 
-// Step defines the step size between valid capacity amounts within the range.
+// step defines the step size between valid capacity amounts within the range.
 //
 // Max (if set) and requestPolicy.default must be a multiple of Step.
 // Min + Step must be less than or equal to the capacity value.
@@ -682,7 +684,7 @@ func (d *CapacityRequestPolicyRangeDie) Step() diefields.Optional[resource.Quant
 	return diefields.OptionalOf(d, capacityRequestPolicyRangeFields.Get().Step)
 }
 
-// Min specifies the minimum capacity allowed for a consumption request.
+// min specifies the minimum capacity allowed for a consumption request.
 //
 // Min must be greater than or equal to zero,
 // and less than or equal to the capacity value.
@@ -691,7 +693,7 @@ func (d *CapacityRequestPolicyRangeDieMut) Min() diefields.OptionalMut[resource.
 	return diefields.OptionalMutOf(d, capacityRequestPolicyRangeFields.Get().Min)
 }
 
-// Max defines the upper limit for capacity that can be requested.
+// max defines the upper limit for capacity that can be requested.
 //
 // Max must be less than or equal to the capacity value.
 // Min and requestPolicy.default must be less than or equal to the maximum.
@@ -699,7 +701,7 @@ func (d *CapacityRequestPolicyRangeDieMut) Max() diefields.OptionalMut[resource.
 	return diefields.OptionalMutOf(d, capacityRequestPolicyRangeFields.Get().Max)
 }
 
-// Step defines the step size between valid capacity amounts within the range.
+// step defines the step size between valid capacity amounts within the range.
 //
 // Max (if set) and requestPolicy.default must be a multiple of Step.
 // Min + Step must be less than or equal to the capacity value.
@@ -750,13 +752,30 @@ var capacityRequirementsFields = &diefields.Table[*capacityRequirementsFieldsTab
 	return
 }}
 
-// Requests represent individual device resource requests for distinct resources,
-// all of which must be provided by the device.
+// requests represent individual device capacity requests for distinct resources.
+// Each requested name must be defined as a device capacity and/or a shared
+// capacity (referenced by a device through consumesCounters).
 //
-// This value is used as an additional filtering condition against the available capacity on the device.
+// For a per-device capacity, this value is used as an additional
+// filtering condition against the available capacity on the device.
 // This is semantically equivalent to a CEL selector with
 // `device.capacity[<domain>].<name>.compareTo(quantity(<request quantity>)) >= 0`.
 // For example, device.capacity['test-driver.cdi.k8s.io'].counters.compareTo(quantity('2')) >= 0.
+//
+// With DRASharedConsumableCapacity enabled, a requested capacity may be
+// provided as a shared capacity instead of a per-device capacity. If it is defined as both,
+// the request must be satisfied by both independently.
+//
+// The domain prefix can be omitted, in which case it defaults to the driver of the
+// device under evaluation. For example, "bandwidth: 1Gi" is equivalent to
+// "<driver>/bandwidth: 1Gi" for a device published by driver "<driver>", regardless of
+// which other, differently-domained "bandwidth" capacities that device might also have.
+// To request one of those, the domain must be given explicitly, for example
+// "example.com/bandwidth". Requesting the same driver capacity with and without
+// the driver name as domain, for example "bandwidth: 1Gi" and "<driver>/bandwidth: 2Gi", is
+// ambiguous and causes scheduling to fail with an error. For the sake of consistency
+// there's no exception for such a conflict where the value is the same - that is still
+// an error.
 //
 // When a requestPolicy is defined, the requested amount is adjusted upward
 // to the nearest valid value based on the policy.
@@ -772,17 +791,36 @@ var capacityRequirementsFields = &diefields.Table[*capacityRequirementsFieldsTab
 // the aggregated amount across all requests must not exceed the capacity value.
 // The consumed capacity, which may be adjusted based on the requestPolicy if defined,
 // is recorded in the resource claim’s status.devices[*].consumedCapacity field.
+//
+// Requests may have at most 32 entries. The values must not be negative.
 func (d *CapacityRequirementsDie) Requests() *diefields.Map[QualifiedName, resource.Quantity] {
 	return diefields.MapOf(d, capacityRequirementsFields.Get().Requests)
 }
 
-// Requests represent individual device resource requests for distinct resources,
-// all of which must be provided by the device.
+// requests represent individual device capacity requests for distinct resources.
+// Each requested name must be defined as a device capacity and/or a shared
+// capacity (referenced by a device through consumesCounters).
 //
-// This value is used as an additional filtering condition against the available capacity on the device.
+// For a per-device capacity, this value is used as an additional
+// filtering condition against the available capacity on the device.
 // This is semantically equivalent to a CEL selector with
 // `device.capacity[<domain>].<name>.compareTo(quantity(<request quantity>)) >= 0`.
 // For example, device.capacity['test-driver.cdi.k8s.io'].counters.compareTo(quantity('2')) >= 0.
+//
+// With DRASharedConsumableCapacity enabled, a requested capacity may be
+// provided as a shared capacity instead of a per-device capacity. If it is defined as both,
+// the request must be satisfied by both independently.
+//
+// The domain prefix can be omitted, in which case it defaults to the driver of the
+// device under evaluation. For example, "bandwidth: 1Gi" is equivalent to
+// "<driver>/bandwidth: 1Gi" for a device published by driver "<driver>", regardless of
+// which other, differently-domained "bandwidth" capacities that device might also have.
+// To request one of those, the domain must be given explicitly, for example
+// "example.com/bandwidth". Requesting the same driver capacity with and without
+// the driver name as domain, for example "bandwidth: 1Gi" and "<driver>/bandwidth: 2Gi", is
+// ambiguous and causes scheduling to fail with an error. For the sake of consistency
+// there's no exception for such a conflict where the value is the same - that is still
+// an error.
 //
 // When a requestPolicy is defined, the requested amount is adjusted upward
 // to the nearest valid value based on the policy.
@@ -798,6 +836,8 @@ func (d *CapacityRequirementsDie) Requests() *diefields.Map[QualifiedName, resou
 // the aggregated amount across all requests must not exceed the capacity value.
 // The consumed capacity, which may be adjusted based on the requestPolicy if defined,
 // is recorded in the resource claim’s status.devices[*].consumedCapacity field.
+//
+// Requests may have at most 32 entries. The values must not be negative.
 func (d *CapacityRequirementsDieMut) Requests() *diefields.MapMut[QualifiedName, resource.Quantity] {
 	return diefields.MapMutOf(d, capacityRequirementsFields.Get().Requests)
 }
@@ -805,7 +845,7 @@ func (d *CapacityRequirementsDieMut) Requests() *diefields.MapMut[QualifiedName,
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// Counter describes a quantity associated with a device.
+// Counter describes a quantity that is available in a counter set.
 //
 // CounterDie is immutable: it reads.
 // [CounterDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -835,24 +875,129 @@ var CounterBlank = diebase.Blank[Counter, *CounterDie, *CounterDieMut]()
 // +k8s:deepcopy-gen=false
 
 type counterFieldsTable struct {
-	Value diefields.Field[*Counter, resource.Quantity]
+	Value             diefields.Field[*Counter, resource.Quantity]
+	ConsumptionPolicy diefields.Struct[*Counter, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
 }
 
 var counterFields = &diefields.Table[*counterFieldsTable]{Build: func() (f *counterFieldsTable) {
 	f = new(counterFieldsTable)
 	_ = annotated
 	f.Value = diefields.NewField[*Counter, resource.Quantity]("value")
+	f.ConsumptionPolicy = diefields.NewStruct[*Counter, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]("consumptionPolicy")
 	return
 }}
 
-// Value defines how much of a certain device counter is available.
+// value defines how much of a certain device counter is available.
 func (d *CounterDie) Value() diefields.Value[resource.Quantity] {
 	return diefields.ValueOf(d, counterFields.Get().Value)
 }
 
-// Value defines how much of a certain device counter is available.
+// consumptionPolicy defines how devices consume this counter. The consumed
+// amount is rounded up according to the policy and must satisfy its limits.
+//
+// If unset, devices can consume any amount up to the available counter value.
+// If and only if the required amount is unspecified, then the policy default is used
+// (if set) or the full counter value (if not set).
+//
+// Fixed consumption of already allocated devices is resolved using the
+// current policy and counted even if it violates the policy's limits.
+func (d *CounterDie) ConsumptionPolicy() *CapacityRequestPolicyDie {
+	return diefields.Child(d, counterFields.Get().ConsumptionPolicy)
+}
+
+// value defines how much of a certain device counter is available.
 func (d *CounterDieMut) Value() diefields.ValueMut[resource.Quantity] {
 	return diefields.ValueMutOf(d, counterFields.Get().Value)
+}
+
+// consumptionPolicy defines how devices consume this counter. The consumed
+// amount is rounded up according to the policy and must satisfy its limits.
+//
+// If unset, devices can consume any amount up to the available counter value.
+// If and only if the required amount is unspecified, then the policy default is used
+// (if set) or the full counter value (if not set).
+//
+// Fixed consumption of already allocated devices is resolved using the
+// current policy and counted even if it violates the policy's limits.
+func (d *CounterDieMut) ConsumptionPolicy() *CapacityRequestPolicyDieMut {
+	return diefields.ChildMut(d, counterFields.Get().ConsumptionPolicy)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterRequirement describes how much of a counter a device consumes.
+//
+// CounterRequirementDie is immutable: it reads.
+// [CounterRequirementDieMut], its mutable die, also writes, as DieStamp passes it.
+type CounterRequirementDie struct {
+	diebase.DieBase[*CounterRequirement, *CounterRequirementDie, *CounterRequirementDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterRequirementDieMut is the mutable die of [CounterRequirement]: see [CounterRequirementDie].
+type CounterRequirementDieMut struct {
+	diebase.DieMutBase[*CounterRequirement, *CounterRequirementDie, *CounterRequirementDieMut]
+}
+
+func (*CounterRequirementDie) DieFrom(b diebase.DieBase[*CounterRequirement, *CounterRequirementDie, *CounterRequirementDieMut]) *CounterRequirementDie {
+	return &CounterRequirementDie{b}
+}
+
+func (*CounterRequirementDieMut) DieFrom(b diebase.DieMutBase[*CounterRequirement, *CounterRequirementDie, *CounterRequirementDieMut]) *CounterRequirementDieMut {
+	return &CounterRequirementDieMut{b}
+}
+
+var CounterRequirementBlank = diebase.Blank[CounterRequirement, *CounterRequirementDie, *CounterRequirementDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type counterRequirementFieldsTable struct {
+	Value     diefields.Field[*CounterRequirement, *resource.Quantity]
+	ValueFrom diefields.Struct[*CounterRequirement, *CounterValueFromDie, *CounterValueFromDieMut]
+}
+
+var counterRequirementFields = &diefields.Table[*counterRequirementFieldsTable]{Build: func() (f *counterRequirementFieldsTable) {
+	f = new(counterRequirementFieldsTable)
+	_ = annotated
+	f.Value = diefields.NewField[*CounterRequirement, *resource.Quantity]("value")
+	f.ValueFrom = diefields.NewStruct[*CounterRequirement, *CounterValueFromDie, *CounterValueFromDieMut]("valueFrom")
+	return
+}}
+
+// value defines the statically consumed amount.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDie) Value() diefields.Optional[resource.Quantity] {
+	return diefields.OptionalOf(d, counterRequirementFields.Get().Value)
+}
+
+// valueFrom looks up the requested capacity value in a ResourceClaim via
+// the capacity name. That value is then consumed from the counter instead
+// of using a static value defined by the driver.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDie) ValueFrom() *CounterValueFromDie {
+	return diefields.Child(d, counterRequirementFields.Get().ValueFrom)
+}
+
+// value defines the statically consumed amount.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDieMut) Value() diefields.OptionalMut[resource.Quantity] {
+	return diefields.OptionalMutOf(d, counterRequirementFields.Get().Value)
+}
+
+// valueFrom looks up the requested capacity value in a ResourceClaim via
+// the capacity name. That value is then consumed from the counter instead
+// of using a static value defined by the driver.
+//
+// Exactly one of value or valueFrom must be specified.
+func (d *CounterRequirementDieMut) ValueFrom() *CounterValueFromDieMut {
+	return diefields.ChildMut(d, counterRequirementFields.Get().ValueFrom)
 }
 
 // +kubebuilder:object:generate=false
@@ -907,13 +1052,13 @@ var counterSetFields = &diefields.Table[*counterSetFieldsTable]{Build: func() (f
 	return
 }}
 
-// Name defines the name of the counter set.
+// name defines the name of the counter set.
 // It must be a DNS label.
 func (d *CounterSetDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, counterSetFields.Get().Name)
 }
 
-// Counters defines the set of counters for this CounterSet
+// counters defines the set of counters for this CounterSet
 // The name of each counter must be unique in that set and must be a DNS label.
 //
 // The maximum number of counters is 32.
@@ -921,18 +1066,168 @@ func (d *CounterSetDie) Counters() diefields.Value[map[string]Counter] {
 	return diefields.ValueOf(d, counterSetFields.Get().Counters)
 }
 
-// Name defines the name of the counter set.
+// name defines the name of the counter set.
 // It must be a DNS label.
 func (d *CounterSetDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, counterSetFields.Get().Name)
 }
 
-// Counters defines the set of counters for this CounterSet
+// counters defines the set of counters for this CounterSet
 // The name of each counter must be unique in that set and must be a DNS label.
 //
 // The maximum number of counters is 32.
 func (d *CounterSetDieMut) Counters() diefields.ValueMut[map[string]Counter] {
 	return diefields.ValueMutOf(d, counterSetFields.Get().Counters)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetConsumption records one allocation's resolved valueFrom consumption
+// from one counter set. The containing DeviceRequestAllocationResult identifies
+// the allocated device and its pool.
+//
+// For example, two allocations sharing a device may consume 2Gi and 3Gi from a
+// "memory" counter. Each result records only its own amount; together they
+// consume 5Gi. Releasing the first allocation leaves 3Gi charged. If the device
+// also consumes one fixed "slots" counter, that charge is accounted for
+// separately from current ResourceSlices. With unchanged slice definitions,
+// the fixed charge remains until the last non-admin allocation is released.
+//
+// CounterSetConsumptionDie is immutable: it reads.
+// [CounterSetConsumptionDieMut], its mutable die, also writes, as DieStamp passes it.
+type CounterSetConsumptionDie struct {
+	diebase.DieBase[*CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetConsumptionDieMut is the mutable die of [CounterSetConsumption]: see [CounterSetConsumptionDie].
+type CounterSetConsumptionDieMut struct {
+	diebase.DieMutBase[*CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]
+}
+
+func (*CounterSetConsumptionDie) DieFrom(b diebase.DieBase[*CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]) *CounterSetConsumptionDie {
+	return &CounterSetConsumptionDie{b}
+}
+
+func (*CounterSetConsumptionDieMut) DieFrom(b diebase.DieMutBase[*CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]) *CounterSetConsumptionDieMut {
+	return &CounterSetConsumptionDieMut{b}
+}
+
+var CounterSetConsumptionBlank = diebase.Blank[CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type counterSetConsumptionFieldsTable struct {
+	CounterSet diefields.Field[*CounterSetConsumption, string]
+	Counters   diefields.MapField[*CounterSetConsumption, string, resource.Quantity]
+}
+
+var counterSetConsumptionFields = &diefields.Table[*counterSetConsumptionFieldsTable]{Build: func() (f *counterSetConsumptionFieldsTable) {
+	f = new(counterSetConsumptionFieldsTable)
+	_ = annotated
+	f.CounterSet = diefields.NewField[*CounterSetConsumption, string]("counterSet")
+	f.Counters = diefields.NewMap[*CounterSetConsumption, string, resource.Quantity]("counters")
+	return
+}}
+
+// counterSet identifies a counter set in the pool named by the containing
+// allocation result.
+func (d *CounterSetConsumptionDie) CounterSet() diefields.Value[string] {
+	return diefields.ValueOf(d, counterSetConsumptionFields.Get().CounterSet)
+}
+
+// counters records this allocation's resolved quantity for each counter in the set.
+// The map contains at most 32 counters; each quantity must be non-negative.
+func (d *CounterSetConsumptionDie) Counters() *diefields.Map[string, resource.Quantity] {
+	return diefields.MapOf(d, counterSetConsumptionFields.Get().Counters)
+}
+
+// counterSet identifies a counter set in the pool named by the containing
+// allocation result.
+func (d *CounterSetConsumptionDieMut) CounterSet() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, counterSetConsumptionFields.Get().CounterSet)
+}
+
+// counters records this allocation's resolved quantity for each counter in the set.
+// The map contains at most 32 counters; each quantity must be non-negative.
+func (d *CounterSetConsumptionDieMut) Counters() *diefields.MapMut[string, resource.Quantity] {
+	return diefields.MapMutOf(d, counterSetConsumptionFields.Get().Counters)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterValueFrom looks up the requested capacity value in a ResourceClaim
+// via the capacity name.
+//
+// CounterValueFromDie is immutable: it reads.
+// [CounterValueFromDieMut], its mutable die, also writes, as DieStamp passes it.
+type CounterValueFromDie struct {
+	diebase.DieBase[*CounterValueFrom, *CounterValueFromDie, *CounterValueFromDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterValueFromDieMut is the mutable die of [CounterValueFrom]: see [CounterValueFromDie].
+type CounterValueFromDieMut struct {
+	diebase.DieMutBase[*CounterValueFrom, *CounterValueFromDie, *CounterValueFromDieMut]
+}
+
+func (*CounterValueFromDie) DieFrom(b diebase.DieBase[*CounterValueFrom, *CounterValueFromDie, *CounterValueFromDieMut]) *CounterValueFromDie {
+	return &CounterValueFromDie{b}
+}
+
+func (*CounterValueFromDieMut) DieFrom(b diebase.DieMutBase[*CounterValueFrom, *CounterValueFromDie, *CounterValueFromDieMut]) *CounterValueFromDieMut {
+	return &CounterValueFromDieMut{b}
+}
+
+var CounterValueFromBlank = diebase.Blank[CounterValueFrom, *CounterValueFromDie, *CounterValueFromDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type counterValueFromFieldsTable struct {
+	CapacityName diefields.Field[*CounterValueFrom, QualifiedName]
+}
+
+var counterValueFromFields = &diefields.Table[*counterValueFromFieldsTable]{Build: func() (f *counterValueFromFieldsTable) {
+	f = new(counterValueFromFieldsTable)
+	_ = annotated
+	f.CapacityName = diefields.NewField[*CounterValueFrom, QualifiedName]("capacityName")
+	return
+}}
+
+// capacityName is the name of a capacity that can be requested in a ResourceClaim.
+// The counter value then defines a capacity that is shared between devices,
+// in contrast to the per-device capacity defined in the device's capacity map.
+// Typically a capacity is either shared or per-device, but it is also
+// valid to use the same capacity name in both places. Requests then
+// need to be satisfied by both.
+//
+// If this name has no domain prefix, the driver
+// name from the ResourceSlice is used as the domain when matching against
+// capacity requests.
+func (d *CounterValueFromDie) CapacityName() diefields.Value[QualifiedName] {
+	return diefields.ValueOf(d, counterValueFromFields.Get().CapacityName)
+}
+
+// capacityName is the name of a capacity that can be requested in a ResourceClaim.
+// The counter value then defines a capacity that is shared between devices,
+// in contrast to the per-device capacity defined in the device's capacity map.
+// Typically a capacity is either shared or per-device, but it is also
+// valid to use the same capacity name in both places. Requests then
+// need to be satisfied by both.
+//
+// If this name has no domain prefix, the driver
+// name from the ResourceSlice is used as the domain when matching against
+// capacity requests.
+func (d *CounterValueFromDieMut) CapacityName() diefields.ValueMut[QualifiedName] {
+	return diefields.ValueMutOf(d, counterValueFromFields.Get().CapacityName)
 }
 
 // +kubebuilder:object:generate=false
@@ -1003,13 +1298,13 @@ var deviceFields = &diefields.Table[*deviceFieldsTable]{Build: func() (f *device
 	return
 }}
 
-// Name is unique identifier among all devices managed by
+// name is unique identifier among all devices managed by
 // the driver in the pool. It must be a DNS label.
 func (d *DeviceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceFields.Get().Name)
 }
 
-// Attributes defines the set of attributes for this device.
+// attributes defines the set of attributes for this device.
 // The name of each attribute must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
@@ -1017,7 +1312,7 @@ func (d *DeviceDie) Attributes() diefields.Value[map[QualifiedName]DeviceAttribu
 	return diefields.ValueOf(d, deviceFields.Get().Attributes)
 }
 
-// Capacity defines the set of capacities for this device.
+// capacity defines the set of capacities for this device.
 // The name of each capacity must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
@@ -1025,7 +1320,7 @@ func (d *DeviceDie) Capacity() diefields.Value[map[QualifiedName]DeviceCapacity]
 	return diefields.ValueOf(d, deviceFields.Get().Capacity)
 }
 
-// ConsumesCounters defines a list of references to sharedCounters
+// consumesCounters defines a list of references to sharedCounters
 // and the set of counters that the device will
 // consume from those counter sets.
 //
@@ -1037,7 +1332,7 @@ func (d *DeviceDie) ConsumesCounters() *diefields.List[DeviceCounterConsumption,
 	return diefields.ListOf(d, deviceFields.Get().ConsumesCounters)
 }
 
-// NodeName identifies the node where the device is available.
+// nodeName identifies the node where the device is available.
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
@@ -1045,7 +1340,7 @@ func (d *DeviceDie) NodeName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceFields.Get().NodeName)
 }
 
-// NodeSelector defines the nodes where the device is available.
+// nodeSelector defines the nodes where the device is available.
 //
 // Must use exactly one term.
 //
@@ -1055,7 +1350,7 @@ func (d *DeviceDie) NodeSelector() *diecorev1.NodeSelectorDie {
 	return diefields.Child(d, deviceFields.Get().NodeSelector)
 }
 
-// AllNodes indicates that all nodes have access to the device.
+// allNodes indicates that all nodes have access to the device.
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
@@ -1063,7 +1358,7 @@ func (d *DeviceDie) AllNodes() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, deviceFields.Get().AllNodes)
 }
 
-// If specified, these are the driver-defined taints.
+// taints if specified, these are the driver-defined taints.
 //
 // The maximum number of taints is 16. If taints are set for
 // any device in a ResourceSlice, then the maximum number of
@@ -1075,18 +1370,15 @@ func (d *DeviceDie) Taints() *diefields.List[DeviceTaint, *DeviceTaintDie] {
 	return diefields.ListOf(d, deviceFields.Get().Taints)
 }
 
-// BindsToNode indicates if the usage of an allocation involving this device
+// bindsToNode indicates if the usage of an allocation involving this device
 // has to be limited to exactly the node that was chosen when allocating the claim.
 // If set to true, the scheduler will set the ResourceClaim.Status.Allocation.NodeSelector
 // to match the node where the allocation was made.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceDie) BindsToNode() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, deviceFields.Get().BindsToNode)
 }
 
-// BindingConditions defines the conditions for proceeding with binding.
+// bindingConditions defines the conditions for proceeding with binding.
 // All of these conditions must be set in the per-device status
 // conditions with a value of True to proceed with binding the pod to the node
 // while scheduling the pod.
@@ -1094,28 +1386,22 @@ func (d *DeviceDie) BindsToNode() diefields.Optional[bool] {
 // The maximum number of binding conditions is 4.
 //
 // The conditions must be a valid condition type string.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceDie) BindingConditions() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, deviceFields.Get().BindingConditions)
 }
 
-// BindingFailureConditions defines the conditions for binding failure.
+// bindingFailureConditions defines the conditions for binding failure.
 // They may be set in the per-device status conditions.
 // If any is set to "True", a binding failure occurred.
 //
 // The maximum number of binding failure conditions is 4.
 //
 // The conditions must be a valid condition type string.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceDie) BindingFailureConditions() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, deviceFields.Get().BindingFailureConditions)
 }
 
-// AllowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
+// allowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
 //
 // If AllowMultipleAllocations is set to true, the device can be allocated more than once,
 // and all of its capacity is consumable, regardless of whether the requestPolicy is defined or not.
@@ -1123,7 +1409,7 @@ func (d *DeviceDie) AllowMultipleAllocations() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, deviceFields.Get().AllowMultipleAllocations)
 }
 
-// NodeAllocatableResources defines the mapping of node resources
+// nodeAllocatableResources defines the mapping of node resources
 // that are managed by the DRA driver exposing this device. This includes resources currently
 // reported in v1.Node `status.allocatable` that are not extended resources
 // (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources).
@@ -1132,19 +1418,21 @@ func (d *DeviceDie) AllowMultipleAllocations() diefields.Optional[bool] {
 // can also be requested through claims and allocated by the DRA driver.
 // For example, a CPU DRA driver might allocate exclusive CPUs or auxiliary node memory
 // dependencies of an accelerator device.
+// When the device is allocated for a pod's claim, the scheduler records these resources
+// in the pod's `status.extraNodeAllocatableResources`, as described for mapping and overhead.
 // The keys of this map are the node-allocatable resource names (e.g., "cpu", "memory").
 // Extended resource names are not permitted as keys.
 func (d *DeviceDie) NodeAllocatableResources() diefields.Value[map[diecorev1.ResourceName]NodeAllocatableResource] {
 	return diefields.ValueOf(d, deviceFields.Get().NodeAllocatableResources)
 }
 
-// Name is unique identifier among all devices managed by
+// name is unique identifier among all devices managed by
 // the driver in the pool. It must be a DNS label.
 func (d *DeviceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceFields.Get().Name)
 }
 
-// Attributes defines the set of attributes for this device.
+// attributes defines the set of attributes for this device.
 // The name of each attribute must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
@@ -1152,7 +1440,7 @@ func (d *DeviceDieMut) Attributes() diefields.ValueMut[map[QualifiedName]DeviceA
 	return diefields.ValueMutOf(d, deviceFields.Get().Attributes)
 }
 
-// Capacity defines the set of capacities for this device.
+// capacity defines the set of capacities for this device.
 // The name of each capacity must be unique in that set.
 //
 // The maximum number of attributes and capacities combined is 32.
@@ -1160,7 +1448,7 @@ func (d *DeviceDieMut) Capacity() diefields.ValueMut[map[QualifiedName]DeviceCap
 	return diefields.ValueMutOf(d, deviceFields.Get().Capacity)
 }
 
-// ConsumesCounters defines a list of references to sharedCounters
+// consumesCounters defines a list of references to sharedCounters
 // and the set of counters that the device will
 // consume from those counter sets.
 //
@@ -1172,7 +1460,7 @@ func (d *DeviceDieMut) ConsumesCounters() *diefields.ListMut[DeviceCounterConsum
 	return diefields.ListMutOf(d, deviceFields.Get().ConsumesCounters)
 }
 
-// NodeName identifies the node where the device is available.
+// nodeName identifies the node where the device is available.
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
@@ -1180,7 +1468,7 @@ func (d *DeviceDieMut) NodeName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceFields.Get().NodeName)
 }
 
-// NodeSelector defines the nodes where the device is available.
+// nodeSelector defines the nodes where the device is available.
 //
 // Must use exactly one term.
 //
@@ -1190,7 +1478,7 @@ func (d *DeviceDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 	return diefields.ChildMut(d, deviceFields.Get().NodeSelector)
 }
 
-// AllNodes indicates that all nodes have access to the device.
+// allNodes indicates that all nodes have access to the device.
 //
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
@@ -1198,7 +1486,7 @@ func (d *DeviceDieMut) AllNodes() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, deviceFields.Get().AllNodes)
 }
 
-// If specified, these are the driver-defined taints.
+// taints if specified, these are the driver-defined taints.
 //
 // The maximum number of taints is 16. If taints are set for
 // any device in a ResourceSlice, then the maximum number of
@@ -1210,18 +1498,15 @@ func (d *DeviceDieMut) Taints() *diefields.ListMut[DeviceTaint, *DeviceTaintDie,
 	return diefields.ListMutOf(d, deviceFields.Get().Taints)
 }
 
-// BindsToNode indicates if the usage of an allocation involving this device
+// bindsToNode indicates if the usage of an allocation involving this device
 // has to be limited to exactly the node that was chosen when allocating the claim.
 // If set to true, the scheduler will set the ResourceClaim.Status.Allocation.NodeSelector
 // to match the node where the allocation was made.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceDieMut) BindsToNode() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, deviceFields.Get().BindsToNode)
 }
 
-// BindingConditions defines the conditions for proceeding with binding.
+// bindingConditions defines the conditions for proceeding with binding.
 // All of these conditions must be set in the per-device status
 // conditions with a value of True to proceed with binding the pod to the node
 // while scheduling the pod.
@@ -1229,28 +1514,22 @@ func (d *DeviceDieMut) BindsToNode() diefields.OptionalMut[bool] {
 // The maximum number of binding conditions is 4.
 //
 // The conditions must be a valid condition type string.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceDieMut) BindingConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, deviceFields.Get().BindingConditions)
 }
 
-// BindingFailureConditions defines the conditions for binding failure.
+// bindingFailureConditions defines the conditions for binding failure.
 // They may be set in the per-device status conditions.
 // If any is set to "True", a binding failure occurred.
 //
 // The maximum number of binding failure conditions is 4.
 //
 // The conditions must be a valid condition type string.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceDieMut) BindingFailureConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, deviceFields.Get().BindingFailureConditions)
 }
 
-// AllowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
+// allowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
 //
 // If AllowMultipleAllocations is set to true, the device can be allocated more than once,
 // and all of its capacity is consumable, regardless of whether the requestPolicy is defined or not.
@@ -1258,7 +1537,7 @@ func (d *DeviceDieMut) AllowMultipleAllocations() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, deviceFields.Get().AllowMultipleAllocations)
 }
 
-// NodeAllocatableResources defines the mapping of node resources
+// nodeAllocatableResources defines the mapping of node resources
 // that are managed by the DRA driver exposing this device. This includes resources currently
 // reported in v1.Node `status.allocatable` that are not extended resources
 // (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources).
@@ -1267,6 +1546,8 @@ func (d *DeviceDieMut) AllowMultipleAllocations() diefields.OptionalMut[bool] {
 // can also be requested through claims and allocated by the DRA driver.
 // For example, a CPU DRA driver might allocate exclusive CPUs or auxiliary node memory
 // dependencies of an accelerator device.
+// When the device is allocated for a pod's claim, the scheduler records these resources
+// in the pod's `status.extraNodeAllocatableResources`, as described for mapping and overhead.
 // The keys of this map are the node-allocatable resource names (e.g., "cpu", "memory").
 // Extended resource names are not permitted as keys.
 func (d *DeviceDieMut) NodeAllocatableResources() diefields.ValueMut[map[diecorev1.ResourceName]NodeAllocatableResource] {
@@ -1322,14 +1603,14 @@ var deviceAllocationConfigurationFields = &diefields.Table[*deviceAllocationConf
 	return
 }}
 
-// Source records whether the configuration comes from a class and thus
+// source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
 func (d *DeviceAllocationConfigurationDie) Source() diefields.Value[AllocationConfigSource] {
 	return diefields.ValueOf(d, deviceAllocationConfigurationFields.Get().Source)
 }
 
-// Requests lists the names of requests where the configuration applies.
+// requests lists the names of requests where the configuration applies.
 // If empty, its applies to all requests.
 //
 // References to subrequests must include the name of the main request
@@ -1339,7 +1620,7 @@ func (d *DeviceAllocationConfigurationDie) Requests() *diefields.List[string, di
 	return diefields.ListOf(d, deviceAllocationConfigurationFields.Get().Requests)
 }
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceAllocationConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
 	return diefields.Child(d, deviceAllocationConfigurationFields.Get().Opaque)
 }
@@ -1349,14 +1630,14 @@ func (d *DeviceAllocationConfigurationDie) DeviceConfiguration() *DeviceConfigur
 	return diefields.Child(d, deviceAllocationConfigurationFields.Get().DeviceConfiguration)
 }
 
-// Source records whether the configuration comes from a class and thus
+// source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
 func (d *DeviceAllocationConfigurationDieMut) Source() diefields.ValueMut[AllocationConfigSource] {
 	return diefields.ValueMutOf(d, deviceAllocationConfigurationFields.Get().Source)
 }
 
-// Requests lists the names of requests where the configuration applies.
+// requests lists the names of requests where the configuration applies.
 // If empty, its applies to all requests.
 //
 // References to subrequests must include the name of the main request
@@ -1366,7 +1647,7 @@ func (d *DeviceAllocationConfigurationDieMut) Requests() *diefields.ListMut[stri
 	return diefields.ListMutOf(d, deviceAllocationConfigurationFields.Get().Requests)
 }
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceAllocationConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceAllocationConfigurationFields.Get().Opaque)
 }
@@ -1421,12 +1702,12 @@ var deviceAllocationResultFields = &diefields.Table[*deviceAllocationResultField
 	return
 }}
 
-// Results lists all allocated devices.
+// results lists all allocated devices.
 func (d *DeviceAllocationResultDie) Results() *diefields.List[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie] {
 	return diefields.ListOf(d, deviceAllocationResultFields.Get().Results)
 }
 
-// This field is a combination of all the claim and class configuration parameters.
+// config is a combination of all the claim and class configuration parameters.
 // Drivers can distinguish between those based on a flag.
 //
 // This includes configuration parameters for drivers which have no allocated
@@ -1437,12 +1718,12 @@ func (d *DeviceAllocationResultDie) Config() *diefields.List[DeviceAllocationCon
 	return diefields.ListOf(d, deviceAllocationResultFields.Get().Config)
 }
 
-// Results lists all allocated devices.
+// results lists all allocated devices.
 func (d *DeviceAllocationResultDieMut) Results() *diefields.ListMut[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut] {
 	return diefields.ListMutOf(d, deviceAllocationResultFields.Get().Results)
 }
 
-// This field is a combination of all the claim and class configuration parameters.
+// config is a combination of all the claim and class configuration parameters.
 // Drivers can distinguish between those based on a flag.
 //
 // This includes configuration parameters for drivers which have no allocated
@@ -1510,100 +1791,104 @@ var deviceAttributeFields = &diefields.Table[*deviceAttributeFieldsTable]{Build:
 	return
 }}
 
-// IntValue is a number.
+// int is a number.
 func (d *DeviceAttributeDie) IntValue() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, deviceAttributeFields.Get().IntValue)
 }
 
-// BoolValue is a true/false value.
+// bool is a true/false value.
 func (d *DeviceAttributeDie) BoolValue() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, deviceAttributeFields.Get().BoolValue)
 }
 
-// StringValue is a string. Must not be longer than 64 characters.
+// string is a string. Must not be longer than 64 characters.
 func (d *DeviceAttributeDie) StringValue() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceAttributeFields.Get().StringValue)
 }
 
-// VersionValue is a semantic version according to semver.org spec 2.0.0.
+// version is a semantic version according to semver.org spec 2.0.0.
 // Must not be longer than 64 characters.
 func (d *DeviceAttributeDie) VersionValue() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceAttributeFields.Get().VersionValue)
 }
 
-// IntValues is a non-empty list of numbers.
+// ints is a non-empty list of numbers.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) IntValues() *diefields.List[int64, diefields.Value[int64]] {
 	return diefields.ListOf(d, deviceAttributeFields.Get().IntValues)
 }
 
-// BoolValues is a non-empty list of true/false values.
+// bools is a non-empty list of true/false values.
+//
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) BoolValues() *diefields.List[bool, diefields.Value[bool]] {
 	return diefields.ListOf(d, deviceAttributeFields.Get().BoolValues)
 }
 
-// StringValues is a non-empty list of strings.
+// strings is a non-empty list of strings.
 // Each string must not be longer than 64 characters.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) StringValues() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, deviceAttributeFields.Get().StringValues)
 }
 
-// VersionValues is a non-empty list of semantic versions according to semver.org spec 2.0.0.
+// versions is a non-empty list of semantic versions according to semver.org spec 2.0.0.
 // Each version string must not be longer than 64 characters.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) VersionValues() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, deviceAttributeFields.Get().VersionValues)
 }
 
-// IntValue is a number.
+// int is a number.
 func (d *DeviceAttributeDieMut) IntValue() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().IntValue)
 }
 
-// BoolValue is a true/false value.
+// bool is a true/false value.
 func (d *DeviceAttributeDieMut) BoolValue() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().BoolValue)
 }
 
-// StringValue is a string. Must not be longer than 64 characters.
+// string is a string. Must not be longer than 64 characters.
 func (d *DeviceAttributeDieMut) StringValue() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().StringValue)
 }
 
-// VersionValue is a semantic version according to semver.org spec 2.0.0.
+// version is a semantic version according to semver.org spec 2.0.0.
 // Must not be longer than 64 characters.
 func (d *DeviceAttributeDieMut) VersionValue() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().VersionValue)
 }
 
-// IntValues is a non-empty list of numbers.
+// ints is a non-empty list of numbers.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) IntValues() *diefields.ListMut[int64, diefields.Value[int64], diefields.ValueMut[int64]] {
 	return diefields.ListMutOf(d, deviceAttributeFields.Get().IntValues)
 }
 
-// BoolValues is a non-empty list of true/false values.
+// bools is a non-empty list of true/false values.
+//
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) BoolValues() *diefields.ListMut[bool, diefields.Value[bool], diefields.ValueMut[bool]] {
 	return diefields.ListMutOf(d, deviceAttributeFields.Get().BoolValues)
 }
 
-// StringValues is a non-empty list of strings.
+// strings is a non-empty list of strings.
 // Each string must not be longer than 64 characters.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) StringValues() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, deviceAttributeFields.Get().StringValues)
 }
 
-// VersionValues is a non-empty list of semantic versions according to semver.org spec 2.0.0.
+// versions is a non-empty list of semantic versions according to semver.org spec 2.0.0.
 // Each version string must not be longer than 64 characters.
 //
-// This is an alpha field and requires enabling the DRAListTypeAttributes feature gate.
+// This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) VersionValues() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, deviceAttributeFields.Get().VersionValues)
 }
@@ -1653,7 +1938,7 @@ var deviceCapacityFields = &diefields.Table[*deviceCapacityFieldsTable]{Build: f
 	return
 }}
 
-// Value defines how much of a certain capacity that device has.
+// value defines how much of a certain capacity that device has.
 //
 // This field reflects the fixed total capacity and does not change.
 // The consumed amount is tracked separately by scheduler
@@ -1662,7 +1947,7 @@ func (d *DeviceCapacityDie) Value() diefields.Value[resource.Quantity] {
 	return diefields.ValueOf(d, deviceCapacityFields.Get().Value)
 }
 
-// RequestPolicy defines how this DeviceCapacity must be consumed
+// requestPolicy defines how this DeviceCapacity must be consumed
 // when the device is allowed to be shared by multiple allocations.
 //
 // The Device must have allowMultipleAllocations set to true in order to set a requestPolicy.
@@ -1675,7 +1960,7 @@ func (d *DeviceCapacityDie) RequestPolicy() *CapacityRequestPolicyDie {
 	return diefields.Child(d, deviceCapacityFields.Get().RequestPolicy)
 }
 
-// Value defines how much of a certain capacity that device has.
+// value defines how much of a certain capacity that device has.
 //
 // This field reflects the fixed total capacity and does not change.
 // The consumed amount is tracked separately by scheduler
@@ -1684,7 +1969,7 @@ func (d *DeviceCapacityDieMut) Value() diefields.ValueMut[resource.Quantity] {
 	return diefields.ValueMutOf(d, deviceCapacityFields.Get().Value)
 }
 
-// RequestPolicy defines how this DeviceCapacity must be consumed
+// requestPolicy defines how this DeviceCapacity must be consumed
 // when the device is allowed to be shared by multiple allocations.
 //
 // The Device must have allowMultipleAllocations set to true in order to set a requestPolicy.
@@ -1744,38 +2029,38 @@ var deviceClaimFields = &diefields.Table[*deviceClaimFieldsTable]{Build: func() 
 	return
 }}
 
-// Requests represent individual requests for distinct devices which
+// requests represent individual requests for distinct devices which
 // must all be satisfied. If empty, nothing needs to be allocated.
 func (d *DeviceClaimDie) Requests() *diefields.List[DeviceRequest, *DeviceRequestDie] {
 	return diefields.ListOf(d, deviceClaimFields.Get().Requests)
 }
 
-// These constraints must be satisfied by the set of devices that get
+// constraints must be satisfied by the set of devices that get
 // allocated for the claim.
 func (d *DeviceClaimDie) Constraints() *diefields.List[DeviceConstraint, *DeviceConstraintDie] {
 	return diefields.ListOf(d, deviceClaimFields.Get().Constraints)
 }
 
-// This field holds configuration for multiple potential drivers which
+// config holds configuration for multiple potential drivers which
 // could satisfy requests in this claim. It is ignored while allocating
 // the claim.
 func (d *DeviceClaimDie) Config() *diefields.List[DeviceClaimConfiguration, *DeviceClaimConfigurationDie] {
 	return diefields.ListOf(d, deviceClaimFields.Get().Config)
 }
 
-// Requests represent individual requests for distinct devices which
+// requests represent individual requests for distinct devices which
 // must all be satisfied. If empty, nothing needs to be allocated.
 func (d *DeviceClaimDieMut) Requests() *diefields.ListMut[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut] {
 	return diefields.ListMutOf(d, deviceClaimFields.Get().Requests)
 }
 
-// These constraints must be satisfied by the set of devices that get
+// constraints must be satisfied by the set of devices that get
 // allocated for the claim.
 func (d *DeviceClaimDieMut) Constraints() *diefields.ListMut[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut] {
 	return diefields.ListMutOf(d, deviceClaimFields.Get().Constraints)
 }
 
-// This field holds configuration for multiple potential drivers which
+// config holds configuration for multiple potential drivers which
 // could satisfy requests in this claim. It is ignored while allocating
 // the claim.
 func (d *DeviceClaimDieMut) Config() *diefields.ListMut[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut] {
@@ -1829,7 +2114,7 @@ var deviceClaimConfigurationFields = &diefields.Table[*deviceClaimConfigurationF
 	return
 }}
 
-// Requests lists the names of requests where the configuration applies.
+// requests lists the names of requests where the configuration applies.
 // If empty, it applies to all requests.
 //
 // References to subrequests must include the name of the main request
@@ -1839,7 +2124,7 @@ func (d *DeviceClaimConfigurationDie) Requests() *diefields.List[string, diefiel
 	return diefields.ListOf(d, deviceClaimConfigurationFields.Get().Requests)
 }
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceClaimConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
 	return diefields.Child(d, deviceClaimConfigurationFields.Get().Opaque)
 }
@@ -1849,7 +2134,7 @@ func (d *DeviceClaimConfigurationDie) DeviceConfiguration() *DeviceConfiguration
 	return diefields.Child(d, deviceClaimConfigurationFields.Get().DeviceConfiguration)
 }
 
-// Requests lists the names of requests where the configuration applies.
+// requests lists the names of requests where the configuration applies.
 // If empty, it applies to all requests.
 //
 // References to subrequests must include the name of the main request
@@ -1859,7 +2144,7 @@ func (d *DeviceClaimConfigurationDieMut) Requests() *diefields.ListMut[string, d
 	return diefields.ListMutOf(d, deviceClaimConfigurationFields.Get().Requests)
 }
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceClaimConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceClaimConfigurationFields.Get().Opaque)
 }
@@ -1876,9 +2161,6 @@ func (d *DeviceClaimConfigurationDieMut) DeviceConfiguration() *DeviceConfigurat
 // device configuration and selectors. It can be referenced in
 // the device requests of a claim to apply these presets.
 // Cluster scoped.
-//
-// This is an alpha type and requires enabling the DynamicResourceAllocation
-// feature gate.
 //
 // DeviceClassDie is immutable: it reads.
 // [DeviceClassDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -1941,12 +2223,12 @@ func (d *DeviceClassDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceClassFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *DeviceClassDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, deviceClassFields.Get().Metadata)
 }
 
-// Spec defines what can be allocated and how to configure it.
+// spec defines what can be allocated and how to configure it.
 //
 // This is mutable. Consumers have to be prepared for classes changing
 // at any time, either because they get updated or replaced. Claim
@@ -1975,12 +2257,12 @@ func (d *DeviceClassDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceClassFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *DeviceClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, deviceClassFields.Get().Metadata)
 }
 
-// Spec defines what can be allocated and how to configure it.
+// spec defines what can be allocated and how to configure it.
 //
 // This is mutable. Consumers have to be prepared for classes changing
 // at any time, either because they get updated or replaced. Claim
@@ -2037,7 +2319,7 @@ var deviceClassConfigurationFields = &diefields.Table[*deviceClassConfigurationF
 	return
 }}
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceClassConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
 	return diefields.Child(d, deviceClassConfigurationFields.Get().Opaque)
 }
@@ -2047,7 +2329,7 @@ func (d *DeviceClassConfigurationDie) DeviceConfiguration() *DeviceConfiguration
 	return diefields.Child(d, deviceClassConfigurationFields.Get().DeviceConfiguration)
 }
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceClassConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceClassConfigurationFields.Get().Opaque)
 }
@@ -2113,9 +2395,10 @@ var DeviceClassSpecBlank = diebase.Blank[DeviceClassSpec, *DeviceClassSpecDie, *
 // +k8s:deepcopy-gen=false
 
 type deviceClassSpecFieldsTable struct {
-	Selectors            diefields.ListField[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	Config               diefields.ListField[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
-	ExtendedResourceName diefields.Field[*DeviceClassSpec, *string]
+	Selectors               diefields.ListField[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	Config                  diefields.ListField[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
+	ExtendedResourceName    diefields.Field[*DeviceClassSpec, *string]
+	ExtendedResourceRequest diefields.Struct[*DeviceClassSpec, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]
 }
 
 var deviceClassSpecFields = &diefields.Table[*deviceClassSpecFieldsTable]{Build: func() (f *deviceClassSpecFieldsTable) {
@@ -2124,15 +2407,16 @@ var deviceClassSpecFields = &diefields.Table[*deviceClassSpecFieldsTable]{Build:
 	f.Selectors = diefields.NewList[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
 	f.Config = diefields.NewList[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]("config")
 	f.ExtendedResourceName = diefields.NewField[*DeviceClassSpec, *string]("extendedResourceName")
+	f.ExtendedResourceRequest = diefields.NewStruct[*DeviceClassSpec, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]("extendedResourceRequest")
 	return
 }}
 
-// Each selector must be satisfied by a device which is claimed via this class.
+// selectors must be satisfied by a device which is claimed via this class.
 func (d *DeviceClassSpecDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
 	return diefields.ListOf(d, deviceClassSpecFields.Get().Selectors)
 }
 
-// Config defines configuration parameters that apply to each device that is claimed via this class.
+// config defines configuration parameters that apply to each device that is claimed via this class.
 // Some classses may potentially be satisfied by multiple drivers, so each instance of a vendor
 // configuration applies to exactly one driver.
 //
@@ -2141,7 +2425,7 @@ func (d *DeviceClassSpecDie) Config() *diefields.List[DeviceClassConfiguration, 
 	return diefields.ListOf(d, deviceClassSpecFields.Get().Config)
 }
 
-// ExtendedResourceName is the extended resource name for the devices of this class.
+// extendedResourceName is the extended resource name for the devices of this class.
 // The devices of this class can be used to satisfy a pod's extended resource requests.
 // It has the same format as the name of a pod's extended resource.
 // It should be unique among all the device classes in a cluster.
@@ -2153,12 +2437,23 @@ func (d *DeviceClassSpecDie) ExtendedResourceName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceClassSpecFields.Get().ExtendedResourceName)
 }
 
-// Each selector must be satisfied by a device which is claimed via this class.
+// extendedResourceRequest defines how the scheduler populates the
+// device request of each ResourceClaim it synthesizes to satisfy
+// the extended resource of this class.
+//
+// This is an alpha field and requires enabling the
+// DRAExtendedResourceCapacity feature gate, which depends on
+// DRAConsumableCapacity.
+func (d *DeviceClassSpecDie) ExtendedResourceRequest() *ExtendedResourceRequestDie {
+	return diefields.Child(d, deviceClassSpecFields.Get().ExtendedResourceRequest)
+}
+
+// selectors must be satisfied by a device which is claimed via this class.
 func (d *DeviceClassSpecDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
 	return diefields.ListMutOf(d, deviceClassSpecFields.Get().Selectors)
 }
 
-// Config defines configuration parameters that apply to each device that is claimed via this class.
+// config defines configuration parameters that apply to each device that is claimed via this class.
 // Some classses may potentially be satisfied by multiple drivers, so each instance of a vendor
 // configuration applies to exactly one driver.
 //
@@ -2167,7 +2462,7 @@ func (d *DeviceClassSpecDieMut) Config() *diefields.ListMut[DeviceClassConfigura
 	return diefields.ListMutOf(d, deviceClassSpecFields.Get().Config)
 }
 
-// ExtendedResourceName is the extended resource name for the devices of this class.
+// extendedResourceName is the extended resource name for the devices of this class.
 // The devices of this class can be used to satisfy a pod's extended resource requests.
 // It has the same format as the name of a pod's extended resource.
 // It should be unique among all the device classes in a cluster.
@@ -2177,6 +2472,17 @@ func (d *DeviceClassSpecDieMut) Config() *diefields.ListMut[DeviceClassConfigura
 // lexicographically sorted first is picked.
 func (d *DeviceClassSpecDieMut) ExtendedResourceName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceClassSpecFields.Get().ExtendedResourceName)
+}
+
+// extendedResourceRequest defines how the scheduler populates the
+// device request of each ResourceClaim it synthesizes to satisfy
+// the extended resource of this class.
+//
+// This is an alpha field and requires enabling the
+// DRAExtendedResourceCapacity feature gate, which depends on
+// DRAConsumableCapacity.
+func (d *DeviceClassSpecDieMut) ExtendedResourceRequest() *ExtendedResourceRequestDieMut {
+	return diefields.ChildMut(d, deviceClassSpecFields.Get().ExtendedResourceRequest)
 }
 
 // +kubebuilder:object:generate=false
@@ -2224,12 +2530,12 @@ var deviceConfigurationFields = &diefields.Table[*deviceConfigurationFieldsTable
 	return
 }}
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
 	return diefields.Child(d, deviceConfigurationFields.Get().Opaque)
 }
 
-// Opaque provides driver-specific configuration parameters.
+// opaque provides driver-specific configuration parameters.
 func (d *DeviceConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceConfigurationFields.Get().Opaque)
 }
@@ -2281,7 +2587,7 @@ var deviceConstraintFields = &diefields.Table[*deviceConstraintFieldsTable]{Buil
 	return
 }}
 
-// Requests is a list of the one or more requests in this claim which
+// requests is a list of the one or more requests in this claim which
 // must co-satisfy this constraint. If a request is fulfilled by
 // multiple devices, then all of the devices must satisfy the
 // constraint. If this is not specified, this constraint applies to all
@@ -2294,7 +2600,7 @@ func (d *DeviceConstraintDie) Requests() *diefields.List[string, diefields.Value
 	return diefields.ListOf(d, deviceConstraintFields.Get().Requests)
 }
 
-// MatchAttribute requires that all devices in question have this
+// matchAttribute requires that all devices in question have this
 // attribute and that its type and value are the same across those
 // devices.
 //
@@ -2315,7 +2621,7 @@ func (d *DeviceConstraintDie) MatchAttribute() diefields.Optional[FullyQualified
 	return diefields.OptionalOf(d, deviceConstraintFields.Get().MatchAttribute)
 }
 
-// DistinctAttribute requires that all devices in question have this
+// distinctAttribute requires that all devices in question have this
 // attribute and that its type and value are unique across those devices.
 //
 // When the DRAListTypeAttributes feature gate is enabled, comparison uses
@@ -2334,7 +2640,7 @@ func (d *DeviceConstraintDie) DistinctAttribute() diefields.Optional[FullyQualif
 	return diefields.OptionalOf(d, deviceConstraintFields.Get().DistinctAttribute)
 }
 
-// Requests is a list of the one or more requests in this claim which
+// requests is a list of the one or more requests in this claim which
 // must co-satisfy this constraint. If a request is fulfilled by
 // multiple devices, then all of the devices must satisfy the
 // constraint. If this is not specified, this constraint applies to all
@@ -2347,7 +2653,7 @@ func (d *DeviceConstraintDieMut) Requests() *diefields.ListMut[string, diefields
 	return diefields.ListMutOf(d, deviceConstraintFields.Get().Requests)
 }
 
-// MatchAttribute requires that all devices in question have this
+// matchAttribute requires that all devices in question have this
 // attribute and that its type and value are the same across those
 // devices.
 //
@@ -2368,7 +2674,7 @@ func (d *DeviceConstraintDieMut) MatchAttribute() diefields.OptionalMut[FullyQua
 	return diefields.OptionalMutOf(d, deviceConstraintFields.Get().MatchAttribute)
 }
 
-// DistinctAttribute requires that all devices in question have this
+// distinctAttribute requires that all devices in question have this
 // attribute and that its type and value are unique across those devices.
 //
 // When the DRAListTypeAttributes feature gate is enabled, comparison uses
@@ -2422,7 +2728,7 @@ var DeviceCounterConsumptionBlank = diebase.Blank[DeviceCounterConsumption, *Dev
 
 type deviceCounterConsumptionFieldsTable struct {
 	CounterSet          diefields.Field[*DeviceCounterConsumption, string]
-	Counters            diefields.Field[*DeviceCounterConsumption, map[string]Counter]
+	Counters            diefields.Field[*DeviceCounterConsumption, map[string]CounterRequirement]
 	CompatibilityGroups diefields.ListField[*DeviceCounterConsumption, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
@@ -2430,25 +2736,25 @@ var deviceCounterConsumptionFields = &diefields.Table[*deviceCounterConsumptionF
 	f = new(deviceCounterConsumptionFieldsTable)
 	_ = annotated
 	f.CounterSet = diefields.NewField[*DeviceCounterConsumption, string]("counterSet")
-	f.Counters = diefields.NewField[*DeviceCounterConsumption, map[string]Counter]("counters")
+	f.Counters = diefields.NewField[*DeviceCounterConsumption, map[string]CounterRequirement]("counters")
 	f.CompatibilityGroups = diefields.NewValueList[*DeviceCounterConsumption, string]("compatibilityGroups")
 	return
 }}
 
-// CounterSet is the name of the set from which the
+// counterSet is the name of the set from which the
 // counters defined will be consumed.
 func (d *DeviceCounterConsumptionDie) CounterSet() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceCounterConsumptionFields.Get().CounterSet)
 }
 
-// Counters defines the counters that will be consumed by the device.
+// counters defines the counters that will be consumed by the device.
 //
 // The maximum number of counters is 32.
-func (d *DeviceCounterConsumptionDie) Counters() diefields.Value[map[string]Counter] {
+func (d *DeviceCounterConsumptionDie) Counters() diefields.Value[map[string]CounterRequirement] {
 	return diefields.ValueOf(d, deviceCounterConsumptionFields.Get().Counters)
 }
 
-// CompatibilityGroups is a list of opaque group names for
+// compatibilityGroups is a list of opaque group names for
 // this counter set consumption.
 //
 // Devices that consume counters from the same counter set may only be
@@ -2471,20 +2777,20 @@ func (d *DeviceCounterConsumptionDie) CompatibilityGroups() *diefields.List[stri
 	return diefields.ListOf(d, deviceCounterConsumptionFields.Get().CompatibilityGroups)
 }
 
-// CounterSet is the name of the set from which the
+// counterSet is the name of the set from which the
 // counters defined will be consumed.
 func (d *DeviceCounterConsumptionDieMut) CounterSet() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceCounterConsumptionFields.Get().CounterSet)
 }
 
-// Counters defines the counters that will be consumed by the device.
+// counters defines the counters that will be consumed by the device.
 //
 // The maximum number of counters is 32.
-func (d *DeviceCounterConsumptionDieMut) Counters() diefields.ValueMut[map[string]Counter] {
+func (d *DeviceCounterConsumptionDieMut) Counters() diefields.ValueMut[map[string]CounterRequirement] {
 	return diefields.ValueMutOf(d, deviceCounterConsumptionFields.Get().Counters)
 }
 
-// CompatibilityGroups is a list of opaque group names for
+// compatibilityGroups is a list of opaque group names for
 // this counter set consumption.
 //
 // Devices that consume counters from the same counter set may only be
@@ -2552,7 +2858,7 @@ var deviceDerivedAttributeFields = &diefields.Table[*deviceDerivedAttributeField
 	return
 }}
 
-// Name is the identifier for this derived attribute, used in constraints.
+// name is the identifier for this derived attribute, used in constraints.
 //
 // It must be a DNS subdomain followed by a slash ("/") followed by a C identifier
 // (e.g. "example.com/numaNode" or "derived/numaNode").
@@ -2570,7 +2876,7 @@ func (d *DeviceDerivedAttributeDie) Name() diefields.Value[FullyQualifiedName] {
 	return diefields.ValueOf(d, deviceDerivedAttributeFields.Get().Name)
 }
 
-// Expression is a CEL expression evaluated against each candidate device.
+// expression is a CEL expression evaluated against each candidate device.
 // The expression must evaluate to a primitive scalar (string, integer,
 // boolean, or semver) or a list of these scalars ([]string, []int64,
 // []bool, []semver) to act as a virtual grouping key. Any other return type
@@ -2601,7 +2907,7 @@ func (d *DeviceDerivedAttributeDie) Expression() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceDerivedAttributeFields.Get().Expression)
 }
 
-// Name is the identifier for this derived attribute, used in constraints.
+// name is the identifier for this derived attribute, used in constraints.
 //
 // It must be a DNS subdomain followed by a slash ("/") followed by a C identifier
 // (e.g. "example.com/numaNode" or "derived/numaNode").
@@ -2619,7 +2925,7 @@ func (d *DeviceDerivedAttributeDieMut) Name() diefields.ValueMut[FullyQualifiedN
 	return diefields.ValueMutOf(d, deviceDerivedAttributeFields.Get().Name)
 }
 
-// Expression is a CEL expression evaluated against each candidate device.
+// expression is a CEL expression evaluated against each candidate device.
 // The expression must evaluate to a primitive scalar (string, integer,
 // boolean, or semver) or a list of these scalars ([]string, []int64,
 // []bool, []semver) to act as a virtual grouping key. Any other return type
@@ -2700,7 +3006,7 @@ var deviceRequestFields = &diefields.Table[*deviceRequestFieldsTable]{Build: fun
 	return
 }}
 
-// Name can be used to reference this request in a pod.spec.containers[].resources.claims
+// name can be used to reference this request in a pod.spec.containers[].resources.claims
 // entry and in a constraint of the claim.
 //
 // References using the name in the DeviceRequest will uniquely
@@ -2714,7 +3020,7 @@ func (d *DeviceRequestDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceRequestFields.Get().Name)
 }
 
-// Exactly specifies the details for a single request that must
+// exactly specifies the details for a single request that must
 // be met exactly for the request to be satisfied.
 //
 // One of Exactly or FirstAvailable must be set.
@@ -2722,7 +3028,7 @@ func (d *DeviceRequestDie) Exactly() *ExactDeviceRequestDie {
 	return diefields.Child(d, deviceRequestFields.Get().Exactly)
 }
 
-// FirstAvailable contains subrequests, of which exactly one will be
+// firstAvailable contains subrequests, of which exactly one will be
 // selected by the scheduler. It tries to
 // satisfy them in the order in which they are listed here. So if
 // there are two entries in the list, the scheduler will only check
@@ -2739,7 +3045,7 @@ func (d *DeviceRequestDie) FirstAvailable() *diefields.List[DeviceSubRequest, *D
 	return diefields.ListOf(d, deviceRequestFields.Get().FirstAvailable)
 }
 
-// Name can be used to reference this request in a pod.spec.containers[].resources.claims
+// name can be used to reference this request in a pod.spec.containers[].resources.claims
 // entry and in a constraint of the claim.
 //
 // References using the name in the DeviceRequest will uniquely
@@ -2753,7 +3059,7 @@ func (d *DeviceRequestDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceRequestFields.Get().Name)
 }
 
-// Exactly specifies the details for a single request that must
+// exactly specifies the details for a single request that must
 // be met exactly for the request to be satisfied.
 //
 // One of Exactly or FirstAvailable must be set.
@@ -2761,7 +3067,7 @@ func (d *DeviceRequestDieMut) Exactly() *ExactDeviceRequestDieMut {
 	return diefields.ChildMut(d, deviceRequestFields.Get().Exactly)
 }
 
-// FirstAvailable contains subrequests, of which exactly one will be
+// firstAvailable contains subrequests, of which exactly one will be
 // selected by the scheduler. It tries to
 // satisfy them in the order in which they are listed here. So if
 // there are two entries in the list, the scheduler will only check
@@ -2822,6 +3128,7 @@ type deviceRequestAllocationResultFieldsTable struct {
 	ShareID                  diefields.Field[*DeviceRequestAllocationResult, *types.UID]
 	ConsumedCapacity         diefields.MapField[*DeviceRequestAllocationResult, QualifiedName, resource.Quantity]
 	SkipNodeOperations       diefields.ListField[*DeviceRequestAllocationResult, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
+	ConsumedCounters         diefields.ListMapField[*DeviceRequestAllocationResult, CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut, string]
 }
 
 var deviceRequestAllocationResultFields = &diefields.Table[*deviceRequestAllocationResultFieldsTable]{Build: func() (f *deviceRequestAllocationResultFieldsTable) {
@@ -2838,10 +3145,11 @@ var deviceRequestAllocationResultFields = &diefields.Table[*deviceRequestAllocat
 	f.ShareID = diefields.NewField[*DeviceRequestAllocationResult, *types.UID]("shareID")
 	f.ConsumedCapacity = diefields.NewMap[*DeviceRequestAllocationResult, QualifiedName, resource.Quantity]("consumedCapacity")
 	f.SkipNodeOperations = diefields.NewValueList[*DeviceRequestAllocationResult, SkipNodeOperation]("skipNodeOperations")
+	f.ConsumedCounters = diefields.NewListMap[*DeviceRequestAllocationResult, CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]("consumedCounters", func(k string) []any { return []any{k} }, func(e CounterSetConsumption) string { return e.CounterSet })
 	return
 }}
 
-// Request is the name of the request in the claim which caused this
+// request is the name of the request in the claim which caused this
 // device to be allocated. If it references a subrequest in the
 // firstAvailable list on a DeviceRequest, this field must
 // include both the name of the main request and the subrequest
@@ -2852,7 +3160,7 @@ func (d *DeviceRequestAllocationResultDie) Request() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Request)
 }
 
-// Driver specifies the name of the DRA driver whose kubelet
+// driver specifies the name of the DRA driver whose kubelet
 // plugin should be invoked to process the allocation once the claim is
 // needed on a node.
 //
@@ -2862,7 +3170,7 @@ func (d *DeviceRequestAllocationResultDie) Driver() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Driver)
 }
 
-// This name together with the driver name and the device name field
+// pool together with the driver name and the device name field
 // identify which device was allocated (`<driver name>/<pool name>/<device name>`).
 //
 // Must not be longer than 253 characters and may contain one or more
@@ -2871,13 +3179,13 @@ func (d *DeviceRequestAllocationResultDie) Pool() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Pool)
 }
 
-// Device references one device instance via its name in the driver's
+// device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
 func (d *DeviceRequestAllocationResultDie) Device() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Device)
 }
 
-// AdminAccess indicates that this device was allocated for
+// adminAccess indicates that this device was allocated for
 // administrative access. See the corresponding request field
 // for a definition of mode.
 //
@@ -2888,7 +3196,7 @@ func (d *DeviceRequestAllocationResultDie) AdminAccess() diefields.Optional[bool
 	return diefields.OptionalOf(d, deviceRequestAllocationResultFields.Get().AdminAccess)
 }
 
-// A copy of all tolerations specified in the request at the time
+// tolerations is a copy of all tolerations specified in the request at the time
 // when the device got allocated.
 //
 // The maximum number of tolerations is 16.
@@ -2899,25 +3207,19 @@ func (d *DeviceRequestAllocationResultDie) Tolerations() *diefields.List[DeviceT
 	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().Tolerations)
 }
 
-// BindingConditions contains a copy of the BindingConditions
+// bindingConditions contains a copy of the BindingConditions
 // from the corresponding ResourceSlice at the time of allocation.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceRequestAllocationResultDie) BindingConditions() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().BindingConditions)
 }
 
-// BindingFailureConditions contains a copy of the BindingFailureConditions
+// bindingFailureConditions contains a copy of the BindingFailureConditions
 // from the corresponding ResourceSlice at the time of allocation.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceRequestAllocationResultDie) BindingFailureConditions() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().BindingFailureConditions)
 }
 
-// ShareID uniquely identifies an individual allocation share of the device,
+// shareID uniquely identifies an individual allocation share of the device,
 // used when the device supports multiple simultaneous allocations.
 // It serves as an additional map key to differentiate concurrent shares
 // of the same device.
@@ -2925,7 +3227,7 @@ func (d *DeviceRequestAllocationResultDie) ShareID() diefields.Optional[types.UI
 	return diefields.OptionalOf(d, deviceRequestAllocationResultFields.Get().ShareID)
 }
 
-// ConsumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
+// consumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
 // The consumed amount may differ from the requested amount: it is rounded up to the nearest valid
 // value based on the device’s requestPolicy if applicable (i.e., may not be less than the requested amount).
 //
@@ -2933,11 +3235,15 @@ func (d *DeviceRequestAllocationResultDie) ShareID() diefields.Optional[types.UI
 //
 // This field is populated only for devices that allow multiple allocations.
 // All capacity entries are included, even if the consumed amount is zero.
+// The domain prefix in the capacity name may be omitted if it is
+// the same as the driver name.
+//
+// ConsumedCapacity may have at most 32 entries. The values must not be negative.
 func (d *DeviceRequestAllocationResultDie) ConsumedCapacity() *diefields.Map[QualifiedName, resource.Quantity] {
 	return diefields.MapOf(d, deviceRequestAllocationResultFields.Get().ConsumedCapacity)
 }
 
-// SkipNodeOperations lists node-local resource operations (gRPC calls)
+// skipNodeOperations lists node-local resource operations (gRPC calls)
 // that will be skipped for this allocated device when determining whether
 // operations are necessary on the node. If all allocated devices for a driver in
 // a claim skip an operation, that gRPC call will be skipped. It is a copy of
@@ -2946,7 +3252,61 @@ func (d *DeviceRequestAllocationResultDie) SkipNodeOperations() *diefields.List[
 	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().SkipNodeOperations)
 }
 
-// Request is the name of the request in the claim which caused this
+// consumedCounters records resolved valueFrom consumption for the single device
+// identified by this allocation result, grouped by counter set in that
+// device's pool. Each result records only its own request-dependent amounts.
+// The scheduler sums these amounts across non-admin allocation results,
+// including multiple shares of the same device. Releasing one allocation
+// releases its recorded amounts without changing those of other allocations.
+//
+// Quantities are resolved at allocation time from the matching claim capacity
+// requests, including consumptionPolicy rounding. They may therefore be greater
+// than the requested amounts. If the claim omits a mapped capacity request,
+// consumption uses the shared counter's policy default, or its full value
+// when no default is defined. All resolved valueFrom counters are included,
+// even when their quantity is zero.
+//
+// The recorded amounts and counter set references remain authoritative if
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+// not move an existing allocation's consumption to a different counter set.
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+// rounding, and counts it once per (driver, pool, device) with at least one
+// non-admin allocation. If the device definition is missing, its fixed
+// consumption is not counted.
+// Current fixed consumption is added to the recorded request-dependent
+// consumption; changing a counter from valueFrom to value does not replace
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+// counter below its recorded consumption prevents further counter consumption;
+// existing allocation results are not changed.
+// Recorded amounts are still counted if the allocated device is no longer
+// present in current ResourceSlices. Amounts that refer to a missing counter
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+// Drivers must ensure that updates remain compatible with existing allocations,
+// or arrange for affected allocations to be released first.
+//
+// This field is populated only for non-admin allocations when
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+// request-dependent consumption was recorded, including for allocations
+// made before the feature was enabled.
+// If this field is absent, the scheduler counts this allocation's
+// request-dependent counter consumption as zero. It does not reconstruct
+// that consumption from the device's current valueFrom mappings.
+//
+// The list contains at most 2 counter sets (the maximum a device may consume
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+// to the order of counter sets or devices in ResourceSlices.
+func (d *DeviceRequestAllocationResultDie) ConsumedCounters() *CounterSetConsumptionListMap {
+	return diefields.ListMapOf(d, deviceRequestAllocationResultFields.Get().ConsumedCounters)
+}
+
+// request is the name of the request in the claim which caused this
 // device to be allocated. If it references a subrequest in the
 // firstAvailable list on a DeviceRequest, this field must
 // include both the name of the main request and the subrequest
@@ -2957,7 +3317,7 @@ func (d *DeviceRequestAllocationResultDieMut) Request() diefields.ValueMut[strin
 	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Request)
 }
 
-// Driver specifies the name of the DRA driver whose kubelet
+// driver specifies the name of the DRA driver whose kubelet
 // plugin should be invoked to process the allocation once the claim is
 // needed on a node.
 //
@@ -2967,7 +3327,7 @@ func (d *DeviceRequestAllocationResultDieMut) Driver() diefields.ValueMut[string
 	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Driver)
 }
 
-// This name together with the driver name and the device name field
+// pool together with the driver name and the device name field
 // identify which device was allocated (`<driver name>/<pool name>/<device name>`).
 //
 // Must not be longer than 253 characters and may contain one or more
@@ -2976,13 +3336,13 @@ func (d *DeviceRequestAllocationResultDieMut) Pool() diefields.ValueMut[string] 
 	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Pool)
 }
 
-// Device references one device instance via its name in the driver's
+// device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
 func (d *DeviceRequestAllocationResultDieMut) Device() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Device)
 }
 
-// AdminAccess indicates that this device was allocated for
+// adminAccess indicates that this device was allocated for
 // administrative access. See the corresponding request field
 // for a definition of mode.
 //
@@ -2993,7 +3353,7 @@ func (d *DeviceRequestAllocationResultDieMut) AdminAccess() diefields.OptionalMu
 	return diefields.OptionalMutOf(d, deviceRequestAllocationResultFields.Get().AdminAccess)
 }
 
-// A copy of all tolerations specified in the request at the time
+// tolerations is a copy of all tolerations specified in the request at the time
 // when the device got allocated.
 //
 // The maximum number of tolerations is 16.
@@ -3004,25 +3364,19 @@ func (d *DeviceRequestAllocationResultDieMut) Tolerations() *diefields.ListMut[D
 	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().Tolerations)
 }
 
-// BindingConditions contains a copy of the BindingConditions
+// bindingConditions contains a copy of the BindingConditions
 // from the corresponding ResourceSlice at the time of allocation.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceRequestAllocationResultDieMut) BindingConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().BindingConditions)
 }
 
-// BindingFailureConditions contains a copy of the BindingFailureConditions
+// bindingFailureConditions contains a copy of the BindingFailureConditions
 // from the corresponding ResourceSlice at the time of allocation.
-//
-// This is a beta field and requires enabling the DRADeviceBindingConditions and DRAResourceClaimDeviceStatus
-// feature gates.
 func (d *DeviceRequestAllocationResultDieMut) BindingFailureConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().BindingFailureConditions)
 }
 
-// ShareID uniquely identifies an individual allocation share of the device,
+// shareID uniquely identifies an individual allocation share of the device,
 // used when the device supports multiple simultaneous allocations.
 // It serves as an additional map key to differentiate concurrent shares
 // of the same device.
@@ -3030,7 +3384,7 @@ func (d *DeviceRequestAllocationResultDieMut) ShareID() diefields.OptionalMut[ty
 	return diefields.OptionalMutOf(d, deviceRequestAllocationResultFields.Get().ShareID)
 }
 
-// ConsumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
+// consumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
 // The consumed amount may differ from the requested amount: it is rounded up to the nearest valid
 // value based on the device’s requestPolicy if applicable (i.e., may not be less than the requested amount).
 //
@@ -3038,17 +3392,75 @@ func (d *DeviceRequestAllocationResultDieMut) ShareID() diefields.OptionalMut[ty
 //
 // This field is populated only for devices that allow multiple allocations.
 // All capacity entries are included, even if the consumed amount is zero.
+// The domain prefix in the capacity name may be omitted if it is
+// the same as the driver name.
+//
+// ConsumedCapacity may have at most 32 entries. The values must not be negative.
 func (d *DeviceRequestAllocationResultDieMut) ConsumedCapacity() *diefields.MapMut[QualifiedName, resource.Quantity] {
 	return diefields.MapMutOf(d, deviceRequestAllocationResultFields.Get().ConsumedCapacity)
 }
 
-// SkipNodeOperations lists node-local resource operations (gRPC calls)
+// skipNodeOperations lists node-local resource operations (gRPC calls)
 // that will be skipped for this allocated device when determining whether
 // operations are necessary on the node. If all allocated devices for a driver in
 // a claim skip an operation, that gRPC call will be skipped. It is a copy of
 // the ResourceSlice.spec.skipNodeOperations value at the time when the device was allocated.
 func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *diefields.ListMut[SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]] {
 	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().SkipNodeOperations)
+}
+
+// consumedCounters records resolved valueFrom consumption for the single device
+// identified by this allocation result, grouped by counter set in that
+// device's pool. Each result records only its own request-dependent amounts.
+// The scheduler sums these amounts across non-admin allocation results,
+// including multiple shares of the same device. Releasing one allocation
+// releases its recorded amounts without changing those of other allocations.
+//
+// Quantities are resolved at allocation time from the matching claim capacity
+// requests, including consumptionPolicy rounding. They may therefore be greater
+// than the requested amounts. If the claim omits a mapped capacity request,
+// consumption uses the shared counter's policy default, or its full value
+// when no default is defined. All resolved valueFrom counters are included,
+// even when their quantity is zero.
+//
+// The recorded amounts and counter set references remain authoritative if
+// ResourceSlice mappings, defaults, or policies change. A mapping change does
+// not move an existing allocation's consumption to a different counter set.
+// DRA drivers can use these amounts without access to ResourceSlices.
+//
+// Fixed counter consumption is not recorded here. The scheduler determines
+// fixed consumption from current ResourceSlices, including consumptionPolicy
+// rounding, and counts it once per (driver, pool, device) with at least one
+// non-admin allocation. If the device definition is missing, its fixed
+// consumption is not counted.
+// Current fixed consumption is added to the recorded request-dependent
+// consumption; changing a counter from valueFrom to value does not replace
+// the recorded amounts.
+//
+// Current counter values still define the total budget. Reducing a
+// counter below its recorded consumption prevents further counter consumption;
+// existing allocation results are not changed.
+// Recorded amounts are still counted if the allocated device is no longer
+// present in current ResourceSlices. Amounts that refer to a missing counter
+// set or counter are ignored.
+//
+// ResourceSlice updates do not resize or revoke existing allocations.
+// Drivers must ensure that updates remain compatible with existing allocations,
+// or arrange for affected allocations to be released first.
+//
+// This field is populated only for non-admin allocations when
+// DRASharedConsumableCapacity is enabled. An absent field means that no
+// request-dependent consumption was recorded, including for allocations
+// made before the feature was enabled.
+// If this field is absent, the scheduler counts this allocation's
+// request-dependent counter consumption as zero. It does not reconstruct
+// that consumption from the device's current valueFrom mappings.
+//
+// The list contains at most 2 counter sets (the maximum a device may consume
+// in a ResourceSlice), keyed by counter set name. Its order has no correspondence
+// to the order of counter sets or devices in ResourceSlices.
+func (d *DeviceRequestAllocationResultDieMut) ConsumedCounters() *CounterSetConsumptionListMapMut {
+	return diefields.ListMapMutOf(d, deviceRequestAllocationResultFields.Get().ConsumedCounters)
 }
 
 // +kubebuilder:object:generate=false
@@ -3094,12 +3506,12 @@ var deviceSelectorFields = &diefields.Table[*deviceSelectorFieldsTable]{Build: f
 	return
 }}
 
-// CEL contains a CEL expression for selecting a device.
+// cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDie) CEL() *CELDeviceSelectorDie {
 	return diefields.Child(d, deviceSelectorFields.Get().CEL)
 }
 
-// CEL contains a CEL expression for selecting a device.
+// cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
 	return diefields.ChildMut(d, deviceSelectorFields.Get().CEL)
 }
@@ -3168,7 +3580,7 @@ var deviceSubRequestFields = &diefields.Table[*deviceSubRequestFieldsTable]{Buil
 	return
 }}
 
-// Name can be used to reference this subrequest in the list of constraints
+// name can be used to reference this subrequest in the list of constraints
 // or the list of configurations for the claim. References must use the
 // format <main request>/<subrequest>.
 //
@@ -3177,7 +3589,7 @@ func (d *DeviceSubRequestDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceSubRequestFields.Get().Name)
 }
 
-// DeviceClassName references a specific DeviceClass, which can define
+// deviceClassName references a specific DeviceClass, which can define
 // additional configuration and selectors to be inherited by this
 // subrequest.
 //
@@ -3192,7 +3604,7 @@ func (d *DeviceSubRequestDie) DeviceClassName() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceSubRequestFields.Get().DeviceClassName)
 }
 
-// Selectors define criteria which must be satisfied by a specific
+// selectors define criteria which must be satisfied by a specific
 // device in order for that device to be considered for this
 // subrequest. All selectors must be satisfied for a device to be
 // considered.
@@ -3200,7 +3612,7 @@ func (d *DeviceSubRequestDie) Selectors() *diefields.List[DeviceSelector, *Devic
 	return diefields.ListOf(d, deviceSubRequestFields.Get().Selectors)
 }
 
-// AllocationMode and its related fields define how devices are allocated
+// allocationMode and its related fields define how devices are allocated
 // to satisfy this subrequest. Supported values are:
 //
 //   - ExactCount: This request is for a specific number of devices.
@@ -3221,13 +3633,13 @@ func (d *DeviceSubRequestDie) AllocationMode() diefields.Value[DeviceAllocationM
 	return diefields.ValueOf(d, deviceSubRequestFields.Get().AllocationMode)
 }
 
-// Count is used only when the count mode is "ExactCount". Must be greater than zero.
+// count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *DeviceSubRequestDie) Count() diefields.Value[int64] {
 	return diefields.ValueOf(d, deviceSubRequestFields.Get().Count)
 }
 
-// If specified, the request's tolerations.
+// tolerations if specified, the request's tolerations.
 //
 // Tolerations for NoSchedule are required to allocate a
 // device which has a taint with that effect. The same applies
@@ -3248,7 +3660,7 @@ func (d *DeviceSubRequestDie) Tolerations() *diefields.List[DeviceToleration, *D
 	return diefields.ListOf(d, deviceSubRequestFields.Get().Tolerations)
 }
 
-// Capacity define resource requirements against each capacity.
+// capacity define resource requirements against each capacity.
 //
 // If this field is unset and the device supports multiple allocations,
 // the default value will be applied to each capacity according to requestPolicy.
@@ -3264,7 +3676,7 @@ func (d *DeviceSubRequestDie) Capacity() *CapacityRequirementsDie {
 	return diefields.Child(d, deviceSubRequestFields.Get().Capacity)
 }
 
-// DerivedAttributes defines a set of virtual attributes computed via CEL expressions
+// derivedAttributes defines a set of virtual attributes computed via CEL expressions
 // for each candidate device. These virtual attributes can be referenced in
 // `.devices.constraints` to align and match different devices (e.g., co-allocating
 // a GPU and a NIC on the same NUMA node) even if their drivers publish different
@@ -3288,7 +3700,7 @@ func (d *DeviceSubRequestDie) DerivedAttributes() *diefields.List[DeviceDerivedA
 	return diefields.ListOf(d, deviceSubRequestFields.Get().DerivedAttributes)
 }
 
-// Name can be used to reference this subrequest in the list of constraints
+// name can be used to reference this subrequest in the list of constraints
 // or the list of configurations for the claim. References must use the
 // format <main request>/<subrequest>.
 //
@@ -3297,7 +3709,7 @@ func (d *DeviceSubRequestDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().Name)
 }
 
-// DeviceClassName references a specific DeviceClass, which can define
+// deviceClassName references a specific DeviceClass, which can define
 // additional configuration and selectors to be inherited by this
 // subrequest.
 //
@@ -3312,7 +3724,7 @@ func (d *DeviceSubRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().DeviceClassName)
 }
 
-// Selectors define criteria which must be satisfied by a specific
+// selectors define criteria which must be satisfied by a specific
 // device in order for that device to be considered for this
 // subrequest. All selectors must be satisfied for a device to be
 // considered.
@@ -3320,7 +3732,7 @@ func (d *DeviceSubRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector, 
 	return diefields.ListMutOf(d, deviceSubRequestFields.Get().Selectors)
 }
 
-// AllocationMode and its related fields define how devices are allocated
+// allocationMode and its related fields define how devices are allocated
 // to satisfy this subrequest. Supported values are:
 //
 //   - ExactCount: This request is for a specific number of devices.
@@ -3341,13 +3753,13 @@ func (d *DeviceSubRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAlloc
 	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().AllocationMode)
 }
 
-// Count is used only when the count mode is "ExactCount". Must be greater than zero.
+// count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *DeviceSubRequestDieMut) Count() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().Count)
 }
 
-// If specified, the request's tolerations.
+// tolerations if specified, the request's tolerations.
 //
 // Tolerations for NoSchedule are required to allocate a
 // device which has a taint with that effect. The same applies
@@ -3368,7 +3780,7 @@ func (d *DeviceSubRequestDieMut) Tolerations() *diefields.ListMut[DeviceTolerati
 	return diefields.ListMutOf(d, deviceSubRequestFields.Get().Tolerations)
 }
 
-// Capacity define resource requirements against each capacity.
+// capacity define resource requirements against each capacity.
 //
 // If this field is unset and the device supports multiple allocations,
 // the default value will be applied to each capacity according to requestPolicy.
@@ -3384,7 +3796,7 @@ func (d *DeviceSubRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 	return diefields.ChildMut(d, deviceSubRequestFields.Get().Capacity)
 }
 
-// DerivedAttributes defines a set of virtual attributes computed via CEL expressions
+// derivedAttributes defines a set of virtual attributes computed via CEL expressions
 // for each candidate device. These virtual attributes can be referenced in
 // `.devices.constraints` to align and match different devices (e.g., co-allocating
 // a GPU and a NIC on the same NUMA node) even if their drivers publish different
@@ -3459,19 +3871,19 @@ var deviceTaintFields = &diefields.Table[*deviceTaintFieldsTable]{Build: func() 
 	return
 }}
 
-// The taint key to be applied to a device.
+// key is the taint key to be applied to a device.
 // Must be a label name.
 func (d *DeviceTaintDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceTaintFields.Get().Key)
 }
 
-// The taint value corresponding to the taint key.
+// value is the taint value corresponding to the taint key.
 // Must be a label value.
 func (d *DeviceTaintDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceTaintFields.Get().Value)
 }
 
-// The effect of the taint on claims that do not tolerate the taint
+// effect is the effect of the taint on claims that do not tolerate the taint
 // and through such claims on the pods using them.
 //
 // Valid effects are None, NoSchedule and NoExecute. PreferNoSchedule as used for
@@ -3481,7 +3893,7 @@ func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
 	return diefields.ValueOf(d, deviceTaintFields.Get().Effect)
 }
 
-// TimeAdded represents the time at which the taint was added or
+// timeAdded represents the time at which the taint was added or
 // (only in a DeviceTaintRule) the effect was modified.
 // Added automatically during create or update if not set.
 //
@@ -3496,19 +3908,19 @@ func (d *DeviceTaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
 	return diefields.OptionalOf(d, deviceTaintFields.Get().TimeAdded)
 }
 
-// The taint key to be applied to a device.
+// key is the taint key to be applied to a device.
 // Must be a label name.
 func (d *DeviceTaintDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceTaintFields.Get().Key)
 }
 
-// The taint value corresponding to the taint key.
+// value is the taint value corresponding to the taint key.
 // Must be a label value.
 func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceTaintFields.Get().Value)
 }
 
-// The effect of the taint on claims that do not tolerate the taint
+// effect is the effect of the taint on claims that do not tolerate the taint
 // and through such claims on the pods using them.
 //
 // Valid effects are None, NoSchedule and NoExecute. PreferNoSchedule as used for
@@ -3518,7 +3930,7 @@ func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
 	return diefields.ValueMutOf(d, deviceTaintFields.Get().Effect)
 }
 
-// TimeAdded represents the time at which the taint was added or
+// timeAdded represents the time at which the taint was added or
 // (only in a DeviceTaintRule) the effect was modified.
 // Added automatically during create or update if not set.
 //
@@ -3603,19 +4015,19 @@ func (d *DeviceTaintRuleDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceTaintRuleFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *DeviceTaintRuleDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, deviceTaintRuleFields.Get().Metadata)
 }
 
-// Spec specifies the selector and one taint.
+// spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDie) Spec() *DeviceTaintRuleSpecDie {
 	return diefields.Child(d, deviceTaintRuleFields.Get().Spec)
 }
 
-// Status provides information about what was requested in the spec.
+// status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
 	return diefields.Child(d, deviceTaintRuleFields.Get().Status)
 }
@@ -3637,19 +4049,19 @@ func (d *DeviceTaintRuleDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *DeviceTaintRuleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Metadata)
 }
 
-// Spec specifies the selector and one taint.
+// spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDieMut) Spec() *DeviceTaintRuleSpecDieMut {
 	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Spec)
 }
 
-// Status provides information about what was requested in the spec.
+// status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDieMut) Status() *DeviceTaintRuleStatusDieMut {
 	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Status)
 }
@@ -3721,7 +4133,7 @@ var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable
 	return
 }}
 
-// DeviceSelector defines which device(s) the taint is applied to.
+// deviceSelector defines which device(s) the taint is applied to.
 // All selector criteria must be satisfied for a device to
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
@@ -3729,12 +4141,12 @@ func (d *DeviceTaintRuleSpecDie) DeviceSelector() *DeviceTaintSelectorDie {
 	return diefields.Child(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
 }
 
-// The taint that gets applied to matching devices.
+// taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
 	return diefields.Child(d, deviceTaintRuleSpecFields.Get().Taint)
 }
 
-// DeviceSelector defines which device(s) the taint is applied to.
+// deviceSelector defines which device(s) the taint is applied to.
 // All selector criteria must be satisfied for a device to
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
@@ -3742,7 +4154,7 @@ func (d *DeviceTaintRuleSpecDieMut) DeviceSelector() *DeviceTaintSelectorDieMut 
 	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
 }
 
-// The taint that gets applied to matching devices.
+// taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
 	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().Taint)
 }
@@ -3790,7 +4202,7 @@ var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsT
 	return
 }}
 
-// Conditions provide information about the state of the DeviceTaintRule
+// conditions provide information about the state of the DeviceTaintRule
 // and the cluster at some point in time,
 // in a machine-readable and human-readable format.
 //
@@ -3814,7 +4226,7 @@ func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
 	return diefields.ListMapOf(d, deviceTaintRuleStatusFields.Get().Conditions)
 }
 
-// Conditions provide information about the state of the DeviceTaintRule
+// conditions provide information about the state of the DeviceTaintRule
 // and the cluster at some point in time,
 // in a machine-readable and human-readable format.
 //
@@ -3876,6 +4288,7 @@ type deviceTaintSelectorFieldsTable struct {
 	Driver diefields.Field[*DeviceTaintSelector, *string]
 	Pool   diefields.Field[*DeviceTaintSelector, *string]
 	Device diefields.Field[*DeviceTaintSelector, *string]
+	All    diefields.Field[*DeviceTaintSelector, *bool]
 }
 
 var deviceTaintSelectorFields = &diefields.Table[*deviceTaintSelectorFieldsTable]{Build: func() (f *deviceTaintSelectorFieldsTable) {
@@ -3884,16 +4297,17 @@ var deviceTaintSelectorFields = &diefields.Table[*deviceTaintSelectorFieldsTable
 	f.Driver = diefields.NewField[*DeviceTaintSelector, *string]("driver")
 	f.Pool = diefields.NewField[*DeviceTaintSelector, *string]("pool")
 	f.Device = diefields.NewField[*DeviceTaintSelector, *string]("device")
+	f.All = diefields.NewField[*DeviceTaintSelector, *bool]("all")
 	return
 }}
 
-// If driver is set, only devices from that driver are selected.
+// driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
 func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Driver)
 }
 
-// If pool is set, only devices in that pool are selected.
+// pool is the pool name. If pool is set, only devices in that pool are selected.
 //
 // Also setting the driver name may be useful to avoid
 // ambiguity when different drivers use the same pool name,
@@ -3905,7 +4319,7 @@ func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Pool)
 }
 
-// If device is set, only devices with that name are selected.
+// device is the device name. If device is set, only devices with that name are selected.
 // This field corresponds to slice.spec.devices[].name.
 //
 // Setting also driver and pool may be required to avoid ambiguity,
@@ -3914,13 +4328,25 @@ func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
 	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Device)
 }
 
-// If driver is set, only devices from that driver are selected.
+// all explicitly selects every device from every driver in the
+// cluster when set to true. It must not be combined with driver, pool,
+// or device: those must all be unset when all is true.
+//
+// Leaving driver, pool, and device all unset also selects every
+// device, for historical reasons, but doing so without setting all
+// is deprecated and may be rejected in a future release. Set all
+// explicitly instead.
+func (d *DeviceTaintSelectorDie) All() diefields.Optional[bool] {
+	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().All)
+}
+
+// driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
 func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Driver)
 }
 
-// If pool is set, only devices in that pool are selected.
+// pool is the pool name. If pool is set, only devices in that pool are selected.
 //
 // Also setting the driver name may be useful to avoid
 // ambiguity when different drivers use the same pool name,
@@ -3932,13 +4358,25 @@ func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Pool)
 }
 
-// If device is set, only devices with that name are selected.
+// device is the device name. If device is set, only devices with that name are selected.
 // This field corresponds to slice.spec.devices[].name.
 //
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
 func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Device)
+}
+
+// all explicitly selects every device from every driver in the
+// cluster when set to true. It must not be combined with driver, pool,
+// or device: those must all be unset when all is true.
+//
+// Leaving driver, pool, and device all unset also selects every
+// device, for historical reasons, but doing so without setting all
+// is deprecated and may be rejected in a future release. Set all
+// explicitly instead.
+func (d *DeviceTaintSelectorDieMut) All() diefields.OptionalMut[bool] {
+	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().All)
 }
 
 // +kubebuilder:object:generate=false
@@ -3993,14 +4431,14 @@ var deviceTolerationFields = &diefields.Table[*deviceTolerationFieldsTable]{Buil
 	return
 }}
 
-// Key is the taint key that the toleration applies to. Empty means match all taint keys.
+// key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 // Must be a label name.
 func (d *DeviceTolerationDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceTolerationFields.Get().Key)
 }
 
-// Operator represents a key's relationship to the value.
+// operator represents a key's relationship to the value.
 // Valid operators are Exists and Equal. Defaults to Equal.
 // Exists is equivalent to wildcard for value, so that a ResourceClaim can
 // tolerate all taints of a particular category.
@@ -4008,20 +4446,20 @@ func (d *DeviceTolerationDie) Operator() diefields.Value[DeviceTolerationOperato
 	return diefields.ValueOf(d, deviceTolerationFields.Get().Operator)
 }
 
-// Value is the taint value the toleration matches to.
+// value is the taint value the toleration matches to.
 // If the operator is Exists, the value must be empty, otherwise just a regular string.
 // Must be a label value.
 func (d *DeviceTolerationDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, deviceTolerationFields.Get().Value)
 }
 
-// Effect indicates the taint effect to match. Empty means match all taint effects.
+// effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule and NoExecute.
 func (d *DeviceTolerationDie) Effect() diefields.Value[DeviceTaintEffect] {
 	return diefields.ValueOf(d, deviceTolerationFields.Get().Effect)
 }
 
-// TolerationSeconds represents the period of time the toleration (which must be
+// tolerationSeconds represents the period of time the toleration (which must be
 // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 // it is not set, which means tolerate the taint forever (do not evict). Zero and
 // negative values will be treated as 0 (evict immediately) by the system.
@@ -4031,14 +4469,14 @@ func (d *DeviceTolerationDie) TolerationSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, deviceTolerationFields.Get().TolerationSeconds)
 }
 
-// Key is the taint key that the toleration applies to. Empty means match all taint keys.
+// key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 // Must be a label name.
 func (d *DeviceTolerationDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Key)
 }
 
-// Operator represents a key's relationship to the value.
+// operator represents a key's relationship to the value.
 // Valid operators are Exists and Equal. Defaults to Equal.
 // Exists is equivalent to wildcard for value, so that a ResourceClaim can
 // tolerate all taints of a particular category.
@@ -4046,20 +4484,20 @@ func (d *DeviceTolerationDieMut) Operator() diefields.ValueMut[DeviceTolerationO
 	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Operator)
 }
 
-// Value is the taint value the toleration matches to.
+// value is the taint value the toleration matches to.
 // If the operator is Exists, the value must be empty, otherwise just a regular string.
 // Must be a label value.
 func (d *DeviceTolerationDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Value)
 }
 
-// Effect indicates the taint effect to match. Empty means match all taint effects.
+// effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule and NoExecute.
 func (d *DeviceTolerationDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
 	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Effect)
 }
 
-// TolerationSeconds represents the period of time the toleration (which must be
+// tolerationSeconds represents the period of time the toleration (which must be
 // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 // it is not set, which means tolerate the taint forever (do not evict). Zero and
 // negative values will be treated as 0 (evict immediately) by the system.
@@ -4126,7 +4564,7 @@ var exactDeviceRequestFields = &diefields.Table[*exactDeviceRequestFieldsTable]{
 	return
 }}
 
-// DeviceClassName references a specific DeviceClass, which can define
+// deviceClassName references a specific DeviceClass, which can define
 // additional configuration and selectors to be inherited by this
 // request.
 //
@@ -4141,7 +4579,7 @@ func (d *ExactDeviceRequestDie) DeviceClassName() diefields.Value[string] {
 	return diefields.ValueOf(d, exactDeviceRequestFields.Get().DeviceClassName)
 }
 
-// Selectors define criteria which must be satisfied by a specific
+// selectors define criteria which must be satisfied by a specific
 // device in order for that device to be considered for this
 // request. All selectors must be satisfied for a device to be
 // considered.
@@ -4149,7 +4587,7 @@ func (d *ExactDeviceRequestDie) Selectors() *diefields.List[DeviceSelector, *Dev
 	return diefields.ListOf(d, exactDeviceRequestFields.Get().Selectors)
 }
 
-// AllocationMode and its related fields define how devices are allocated
+// allocationMode and its related fields define how devices are allocated
 // to satisfy this request. Supported values are:
 //
 //   - ExactCount: This request is for a specific number of devices.
@@ -4171,13 +4609,13 @@ func (d *ExactDeviceRequestDie) AllocationMode() diefields.Value[DeviceAllocatio
 	return diefields.ValueOf(d, exactDeviceRequestFields.Get().AllocationMode)
 }
 
-// Count is used only when the count mode is "ExactCount". Must be greater than zero.
+// count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *ExactDeviceRequestDie) Count() diefields.Value[int64] {
 	return diefields.ValueOf(d, exactDeviceRequestFields.Get().Count)
 }
 
-// AdminAccess indicates that this is a claim for administrative access
+// adminAccess indicates that this is a claim for administrative access
 // to the device(s). Claims with AdminAccess are expected to be used for
 // monitoring or other management services for a device.  They ignore
 // all ordinary claims to the device with respect to access modes and
@@ -4190,7 +4628,7 @@ func (d *ExactDeviceRequestDie) AdminAccess() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, exactDeviceRequestFields.Get().AdminAccess)
 }
 
-// If specified, the request's tolerations.
+// tolerations if specified, the request's tolerations.
 //
 // Tolerations for NoSchedule are required to allocate a
 // device which has a taint with that effect. The same applies
@@ -4211,7 +4649,7 @@ func (d *ExactDeviceRequestDie) Tolerations() *diefields.List[DeviceToleration, 
 	return diefields.ListOf(d, exactDeviceRequestFields.Get().Tolerations)
 }
 
-// Capacity define resource requirements against each capacity.
+// capacity define resource requirements against each capacity.
 //
 // If this field is unset and the device supports multiple allocations,
 // the default value will be applied to each capacity according to requestPolicy.
@@ -4227,7 +4665,7 @@ func (d *ExactDeviceRequestDie) Capacity() *CapacityRequirementsDie {
 	return diefields.Child(d, exactDeviceRequestFields.Get().Capacity)
 }
 
-// DerivedAttributes defines a set of virtual attributes computed via CEL expressions
+// derivedAttributes defines a set of virtual attributes computed via CEL expressions
 // for each candidate device. These virtual attributes can be referenced in
 // `.devices.constraints` to align and match different devices (e.g., co-allocating
 // a GPU and a NIC on the same NUMA node) even if their drivers publish different
@@ -4251,7 +4689,7 @@ func (d *ExactDeviceRequestDie) DerivedAttributes() *diefields.List[DeviceDerive
 	return diefields.ListOf(d, exactDeviceRequestFields.Get().DerivedAttributes)
 }
 
-// DeviceClassName references a specific DeviceClass, which can define
+// deviceClassName references a specific DeviceClass, which can define
 // additional configuration and selectors to be inherited by this
 // request.
 //
@@ -4266,7 +4704,7 @@ func (d *ExactDeviceRequestDieMut) DeviceClassName() diefields.ValueMut[string] 
 	return diefields.ValueMutOf(d, exactDeviceRequestFields.Get().DeviceClassName)
 }
 
-// Selectors define criteria which must be satisfied by a specific
+// selectors define criteria which must be satisfied by a specific
 // device in order for that device to be considered for this
 // request. All selectors must be satisfied for a device to be
 // considered.
@@ -4274,7 +4712,7 @@ func (d *ExactDeviceRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector
 	return diefields.ListMutOf(d, exactDeviceRequestFields.Get().Selectors)
 }
 
-// AllocationMode and its related fields define how devices are allocated
+// allocationMode and its related fields define how devices are allocated
 // to satisfy this request. Supported values are:
 //
 //   - ExactCount: This request is for a specific number of devices.
@@ -4296,13 +4734,13 @@ func (d *ExactDeviceRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAll
 	return diefields.ValueMutOf(d, exactDeviceRequestFields.Get().AllocationMode)
 }
 
-// Count is used only when the count mode is "ExactCount". Must be greater than zero.
+// count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *ExactDeviceRequestDieMut) Count() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, exactDeviceRequestFields.Get().Count)
 }
 
-// AdminAccess indicates that this is a claim for administrative access
+// adminAccess indicates that this is a claim for administrative access
 // to the device(s). Claims with AdminAccess are expected to be used for
 // monitoring or other management services for a device.  They ignore
 // all ordinary claims to the device with respect to access modes and
@@ -4315,7 +4753,7 @@ func (d *ExactDeviceRequestDieMut) AdminAccess() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, exactDeviceRequestFields.Get().AdminAccess)
 }
 
-// If specified, the request's tolerations.
+// tolerations if specified, the request's tolerations.
 //
 // Tolerations for NoSchedule are required to allocate a
 // device which has a taint with that effect. The same applies
@@ -4336,7 +4774,7 @@ func (d *ExactDeviceRequestDieMut) Tolerations() *diefields.ListMut[DeviceTolera
 	return diefields.ListMutOf(d, exactDeviceRequestFields.Get().Tolerations)
 }
 
-// Capacity define resource requirements against each capacity.
+// capacity define resource requirements against each capacity.
 //
 // If this field is unset and the device supports multiple allocations,
 // the default value will be applied to each capacity according to requestPolicy.
@@ -4352,7 +4790,7 @@ func (d *ExactDeviceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 	return diefields.ChildMut(d, exactDeviceRequestFields.Get().Capacity)
 }
 
-// DerivedAttributes defines a set of virtual attributes computed via CEL expressions
+// derivedAttributes defines a set of virtual attributes computed via CEL expressions
 // for each candidate device. These virtual attributes can be referenced in
 // `.devices.constraints` to align and match different devices (e.g., co-allocating
 // a GPU and a NIC on the same NUMA node) even if their drivers publish different
@@ -4374,6 +4812,86 @@ func (d *ExactDeviceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 // feature gate.
 func (d *ExactDeviceRequestDieMut) DerivedAttributes() *diefields.ListMut[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut] {
 	return diefields.ListMutOf(d, exactDeviceRequestFields.Get().DerivedAttributes)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtendedResourceRequest defines fields which the scheduler copies onto the
+// device request it synthesizes for an extended resource.
+//
+// ExtendedResourceRequestDie is immutable: it reads.
+// [ExtendedResourceRequestDieMut], its mutable die, also writes, as DieStamp passes it.
+type ExtendedResourceRequestDie struct {
+	diebase.DieBase[*ExtendedResourceRequest, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtendedResourceRequestDieMut is the mutable die of [ExtendedResourceRequest]: see [ExtendedResourceRequestDie].
+type ExtendedResourceRequestDieMut struct {
+	diebase.DieMutBase[*ExtendedResourceRequest, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]
+}
+
+func (*ExtendedResourceRequestDie) DieFrom(b diebase.DieBase[*ExtendedResourceRequest, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]) *ExtendedResourceRequestDie {
+	return &ExtendedResourceRequestDie{b}
+}
+
+func (*ExtendedResourceRequestDieMut) DieFrom(b diebase.DieMutBase[*ExtendedResourceRequest, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]) *ExtendedResourceRequestDieMut {
+	return &ExtendedResourceRequestDieMut{b}
+}
+
+var ExtendedResourceRequestBlank = diebase.Blank[ExtendedResourceRequest, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type extendedResourceRequestFieldsTable struct {
+	Capacity diefields.Struct[*ExtendedResourceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
+}
+
+var extendedResourceRequestFields = &diefields.Table[*extendedResourceRequestFieldsTable]{Build: func() (f *extendedResourceRequestFieldsTable) {
+	f = new(extendedResourceRequestFieldsTable)
+	_ = annotated
+	f.Capacity = diefields.NewStruct[*ExtendedResourceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
+	return
+}}
+
+// capacity defines the fixed capacity amounts that the scheduler
+// requests on every ResourceClaim it synthesizes to satisfy the
+// extended resource of this class.
+//
+// The value is copied, unmodified, onto the capacity of each device
+// request synthesized for this class, so it has the same
+// semantics as DeviceRequest.capacity: it applies to each device
+// allocation. A pod requesting more than one device through the
+// extended resource gets that capacity once per device, not once
+// per pod.
+//
+// The devices selected by this class must advertise the referenced
+// capacities. Otherwise the extended resource requests cannot be
+// satisfied, the same way as with a selector that matches no devices.
+func (d *ExtendedResourceRequestDie) Capacity() *CapacityRequirementsDie {
+	return diefields.Child(d, extendedResourceRequestFields.Get().Capacity)
+}
+
+// capacity defines the fixed capacity amounts that the scheduler
+// requests on every ResourceClaim it synthesizes to satisfy the
+// extended resource of this class.
+//
+// The value is copied, unmodified, onto the capacity of each device
+// request synthesized for this class, so it has the same
+// semantics as DeviceRequest.capacity: it applies to each device
+// allocation. A pod requesting more than one device through the
+// extended resource gets that capacity once per device, not once
+// per pod.
+//
+// The devices selected by this class must advertise the referenced
+// capacities. Otherwise the extended resource requests cannot be
+// satisfied, the same way as with a selector that matches no devices.
+func (d *ExtendedResourceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
+	return diefields.ChildMut(d, extendedResourceRequestFields.Get().Capacity)
 }
 
 // +kubebuilder:object:generate=false
@@ -4425,7 +4943,7 @@ var networkDeviceDataFields = &diefields.Table[*networkDeviceDataFieldsTable]{Bu
 	return
 }}
 
-// InterfaceName specifies the name of the network interface associated with
+// interfaceName specifies the name of the network interface associated with
 // the allocated device. This might be the name of a physical or virtual
 // network interface being configured in the pod.
 //
@@ -4434,7 +4952,7 @@ func (d *NetworkDeviceDataDie) InterfaceName() diefields.Value[string] {
 	return diefields.ValueOf(d, networkDeviceDataFields.Get().InterfaceName)
 }
 
-// IPs lists the network addresses assigned to the device's network interface.
+// ips lists the network addresses assigned to the device's network interface.
 // This can include both IPv4 and IPv6 addresses.
 // The IPs are in the CIDR notation, which includes both the address and the
 // associated subnet mask.
@@ -4443,14 +4961,14 @@ func (d *NetworkDeviceDataDie) IPs() *diefields.List[string, diefields.Value[str
 	return diefields.ListOf(d, networkDeviceDataFields.Get().IPs)
 }
 
-// HardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
+// hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
 //
 // Must not be longer than 128 bytes.
 func (d *NetworkDeviceDataDie) HardwareAddress() diefields.Value[string] {
 	return diefields.ValueOf(d, networkDeviceDataFields.Get().HardwareAddress)
 }
 
-// InterfaceName specifies the name of the network interface associated with
+// interfaceName specifies the name of the network interface associated with
 // the allocated device. This might be the name of a physical or virtual
 // network interface being configured in the pod.
 //
@@ -4459,7 +4977,7 @@ func (d *NetworkDeviceDataDieMut) InterfaceName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, networkDeviceDataFields.Get().InterfaceName)
 }
 
-// IPs lists the network addresses assigned to the device's network interface.
+// ips lists the network addresses assigned to the device's network interface.
 // This can include both IPv4 and IPv6 addresses.
 // The IPs are in the CIDR notation, which includes both the address and the
 // associated subnet mask.
@@ -4468,7 +4986,7 @@ func (d *NetworkDeviceDataDieMut) IPs() *diefields.ListMut[string, diefields.Val
 	return diefields.ListMutOf(d, networkDeviceDataFields.Get().IPs)
 }
 
-// HardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
+// hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
 //
 // Must not be longer than 128 bytes.
 func (d *NetworkDeviceDataDieMut) HardwareAddress() diefields.ValueMut[string] {
@@ -4480,7 +4998,10 @@ func (d *NetworkDeviceDataDieMut) HardwareAddress() diefields.ValueMut[string] {
 
 // NodeAllocatableMapping defines how a DRA allocation directly translates into a node allocatable resource quantity.
 // The mapping can be derived from either the count of allocated devices (via deviceMultiplier) or the specific capacity consumed (via capacityKey and capacityMultiplier). These options are mutually exclusive.
-// Kubelet adds this mapped resource quantity from claim to both requests and limits at the pod-level cgroup, and to limits at the container-level cgroup for each container referencing the claim.
+// The scheduler records the mapped quantity in the pod's `status.extraNodeAllocatableResources`: once in the
+// requests and limits of the pod level entry, and in the limits of the container entry of each container
+// referencing the claim, so that each of these containers can use all of it while the pod level entry caps
+// their total usage.
 //
 // NodeAllocatableMappingDie is immutable: it reads.
 // [NodeAllocatableMappingDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -4524,22 +5045,28 @@ var nodeAllocatableMappingFields = &diefields.Table[*nodeAllocatableMappingField
 	return
 }}
 
-// CapacityKey references a capacity name defined as a key in the
+// capacityKey references a capacity name defined as a key in the
 // `spec.devices[*].capacity` map. When this field is set, the value associated with
 // this key in the `status.allocation.devices.results[*].consumedCapacity` map
 // (for a specific claim allocation) determines the base quantity for
 // the node allocatable resource. `capacityMultiplier` must also be set and is
 // multiplied with the base quantity.
+//
 // For example, if `spec.devices[*].capacity` has an entry "dra.example.com/memory": "128Gi",
 // and this field is set to "dra.example.com/memory", then for a claim allocation
 // that consumes { "dra.example.com/memory": "4Gi" } the base quantity for the
 // node allocatable resource mapping will be "4Gi".
 // The final node allocatable resource amount is `consumedCapacity[capacityKey]` * `capacityMultiplier`.
+//
+// In this example, "dra.example.com/memory" is a fictional standardized capacity name.
+// For driver-specific capacities the driver name can be omitted.
+// As defined for consumedCapacity, the capacity consumption may be recorded
+// there with or without the driver name.
 func (d *NodeAllocatableMappingDie) CapacityKey() diefields.Optional[QualifiedName] {
 	return diefields.OptionalOf(d, nodeAllocatableMappingFields.Get().CapacityKey)
 }
 
-// CapacityMultiplier is used as a multiplier for the allocated capacity consumed.
+// capacityMultiplier is used as a multiplier for the allocated capacity consumed.
 // It is only valid if `capacityKey` is set.
 // The final node allocatable resource amount is `consumedCapacity[capacityKey]` * `capacityMultiplier`.
 // For example, if a Device's capacity "dra.example.com/cores" is consumed,
@@ -4550,7 +5077,7 @@ func (d *NodeAllocatableMappingDie) CapacityMultiplier() diefields.Optional[reso
 	return diefields.OptionalOf(d, nodeAllocatableMappingFields.Get().CapacityMultiplier)
 }
 
-// DeviceMultiplier is used as a multiplier for the allocated device count in the claim.
+// deviceMultiplier is used as a multiplier for the allocated device count in the claim.
 // The final node allocatable resource amount is `deviceCount` * `deviceMultiplier`.
 // For example, a DRA driver representing each cache complex (CCX) as a device would have
 // {ResourceName: "cpu", deviceMultiplier: "8"} in its `nodeAllocatableResources`.
@@ -4560,22 +5087,28 @@ func (d *NodeAllocatableMappingDie) DeviceMultiplier() diefields.Optional[resour
 	return diefields.OptionalOf(d, nodeAllocatableMappingFields.Get().DeviceMultiplier)
 }
 
-// CapacityKey references a capacity name defined as a key in the
+// capacityKey references a capacity name defined as a key in the
 // `spec.devices[*].capacity` map. When this field is set, the value associated with
 // this key in the `status.allocation.devices.results[*].consumedCapacity` map
 // (for a specific claim allocation) determines the base quantity for
 // the node allocatable resource. `capacityMultiplier` must also be set and is
 // multiplied with the base quantity.
+//
 // For example, if `spec.devices[*].capacity` has an entry "dra.example.com/memory": "128Gi",
 // and this field is set to "dra.example.com/memory", then for a claim allocation
 // that consumes { "dra.example.com/memory": "4Gi" } the base quantity for the
 // node allocatable resource mapping will be "4Gi".
 // The final node allocatable resource amount is `consumedCapacity[capacityKey]` * `capacityMultiplier`.
+//
+// In this example, "dra.example.com/memory" is a fictional standardized capacity name.
+// For driver-specific capacities the driver name can be omitted.
+// As defined for consumedCapacity, the capacity consumption may be recorded
+// there with or without the driver name.
 func (d *NodeAllocatableMappingDieMut) CapacityKey() diefields.OptionalMut[QualifiedName] {
 	return diefields.OptionalMutOf(d, nodeAllocatableMappingFields.Get().CapacityKey)
 }
 
-// CapacityMultiplier is used as a multiplier for the allocated capacity consumed.
+// capacityMultiplier is used as a multiplier for the allocated capacity consumed.
 // It is only valid if `capacityKey` is set.
 // The final node allocatable resource amount is `consumedCapacity[capacityKey]` * `capacityMultiplier`.
 // For example, if a Device's capacity "dra.example.com/cores" is consumed,
@@ -4586,7 +5119,7 @@ func (d *NodeAllocatableMappingDieMut) CapacityMultiplier() diefields.OptionalMu
 	return diefields.OptionalMutOf(d, nodeAllocatableMappingFields.Get().CapacityMultiplier)
 }
 
-// DeviceMultiplier is used as a multiplier for the allocated device count in the claim.
+// deviceMultiplier is used as a multiplier for the allocated device count in the claim.
 // The final node allocatable resource amount is `deviceCount` * `deviceMultiplier`.
 // For example, a DRA driver representing each cache complex (CCX) as a device would have
 // {ResourceName: "cpu", deviceMultiplier: "8"} in its `nodeAllocatableResources`.
@@ -4601,7 +5134,7 @@ func (d *NodeAllocatableMappingDieMut) DeviceMultiplier() diefields.OptionalMut[
 
 // NodeAllocatableOverhead defines auxiliary resource overheads incurred when allocating a device.
 // Overheads can be specified as a fixed cost per pod referencing the claim, a variable cost per container reference, or both.
-// Kubelet accounts for this overhead by adding it to both the pod-level and container-level cgroups of referencing containers.
+// The scheduler records the overhead in the pod's `status.extraNodeAllocatableResources`, as described for perContainer.
 //
 // NodeAllocatableOverheadDie is immutable: it reads.
 // [NodeAllocatableOverheadDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -4643,40 +5176,50 @@ var nodeAllocatableOverheadFields = &diefields.Table[*nodeAllocatableOverheadFie
 	return
 }}
 
-// PerPod is overhead applied once per pod referencing the claim on this node.
+// perPod is overhead applied once per pod referencing the claim on this node.
 // This is a flat overhead incurred for every pod referencing the claim.
 func (d *NodeAllocatableOverheadDie) PerPod() diefields.Optional[resource.Quantity] {
 	return diefields.OptionalOf(d, nodeAllocatableOverheadFields.Get().PerPod)
 }
 
-// PerContainer is applied per container reference to the claim.
+// perContainer is applied per container reference to the claim.
 // This models overhead scaling linearly with the number of containers actively using the device.
 // When both PerPod and PerContainer are specified, the total overhead allocated for each pod referencing
 // the claim is computed as:
 // Quantity = PerPod + (PerContainer * NumReferences)
-// Kubelet accounts for this overhead in cgroups:
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
+// The scheduler records this overhead in the pod's `status.extraNodeAllocatableResources`:
+//   - The pod level entry (requests and limits) gets PerPod + (PerContainer * NumReferences).
+//     PerContainer of a non-restartable init container counts towards the pod's peak resource
+//     calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
+//   - The container entry of each referencing container gets PerContainer in its requests,
+//     and PerPod + PerContainer in its limits.
+//
+// This allows any single container to use the pod level overhead, while the pod level entry caps
+// the total usage to account for PerPod exactly once.
 func (d *NodeAllocatableOverheadDie) PerContainer() diefields.Optional[resource.Quantity] {
 	return diefields.OptionalOf(d, nodeAllocatableOverheadFields.Get().PerContainer)
 }
 
-// PerPod is overhead applied once per pod referencing the claim on this node.
+// perPod is overhead applied once per pod referencing the claim on this node.
 // This is a flat overhead incurred for every pod referencing the claim.
 func (d *NodeAllocatableOverheadDieMut) PerPod() diefields.OptionalMut[resource.Quantity] {
 	return diefields.OptionalMutOf(d, nodeAllocatableOverheadFields.Get().PerPod)
 }
 
-// PerContainer is applied per container reference to the claim.
+// perContainer is applied per container reference to the claim.
 // This models overhead scaling linearly with the number of containers actively using the device.
 // When both PerPod and PerContainer are specified, the total overhead allocated for each pod referencing
 // the claim is computed as:
 // Quantity = PerPod + (PerContainer * NumReferences)
-// Kubelet accounts for this overhead in cgroups:
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
+// The scheduler records this overhead in the pod's `status.extraNodeAllocatableResources`:
+//   - The pod level entry (requests and limits) gets PerPod + (PerContainer * NumReferences).
+//     PerContainer of a non-restartable init container counts towards the pod's peak resource
+//     calculation (see Pod `spec.initContainers`), not for the pod's entire duration.
+//   - The container entry of each referencing container gets PerContainer in its requests,
+//     and PerPod + PerContainer in its limits.
+//
+// This allows any single container to use the pod level overhead, while the pod level entry caps
+// the total usage to account for PerPod exactly once.
 func (d *NodeAllocatableOverheadDieMut) PerContainer() diefields.OptionalMut[resource.Quantity] {
 	return diefields.OptionalMutOf(d, nodeAllocatableOverheadFields.Get().PerContainer)
 }
@@ -4728,7 +5271,7 @@ var nodeAllocatableResourceFields = &diefields.Table[*nodeAllocatableResourceFie
 	return
 }}
 
-// Mapping is used when the device directly models a node allocatable resource like standard CPU or memory
+// mapping is used when the device directly models a node allocatable resource like standard CPU or memory
 // (e.g., with a CPU DRA driver). The calculated quantity is accounted for exactly once per claim instance
 // on the node. To prevent node cgroup isolation friction, the scheduler explicitly
 // blocks sharing mapped device claims across multiple pods.
@@ -4736,7 +5279,7 @@ func (d *NodeAllocatableResourceDie) Mapping() *NodeAllocatableMappingDie {
 	return diefields.Child(d, nodeAllocatableResourceFields.Get().Mapping)
 }
 
-// Overhead contains fields for modeling auxiliary overhead incurred on node allocatable resources
+// overhead contains fields for modeling auxiliary overhead incurred on node allocatable resources
 // when allocating devices that are not themselves modeling a node allocatable resource (e.g., host memory overhead for GPUs).
 // Sharing overhead-mapped claims across multiple pods is allowed. The node allocatable overhead is accounted
 // for individually for each pod referencing the claim.
@@ -4749,7 +5292,7 @@ func (d *NodeAllocatableResourceDie) Overhead() *NodeAllocatableOverheadDie {
 	return diefields.Child(d, nodeAllocatableResourceFields.Get().Overhead)
 }
 
-// Mapping is used when the device directly models a node allocatable resource like standard CPU or memory
+// mapping is used when the device directly models a node allocatable resource like standard CPU or memory
 // (e.g., with a CPU DRA driver). The calculated quantity is accounted for exactly once per claim instance
 // on the node. To prevent node cgroup isolation friction, the scheduler explicitly
 // blocks sharing mapped device claims across multiple pods.
@@ -4757,7 +5300,7 @@ func (d *NodeAllocatableResourceDieMut) Mapping() *NodeAllocatableMappingDieMut 
 	return diefields.ChildMut(d, nodeAllocatableResourceFields.Get().Mapping)
 }
 
-// Overhead contains fields for modeling auxiliary overhead incurred on node allocatable resources
+// overhead contains fields for modeling auxiliary overhead incurred on node allocatable resources
 // when allocating devices that are not themselves modeling a node allocatable resource (e.g., host memory overhead for GPUs).
 // Sharing overhead-mapped claims across multiple pods is allowed. The node allocatable overhead is accounted
 // for individually for each pod referencing the claim.
@@ -4816,7 +5359,7 @@ var opaqueDeviceConfigurationFields = &diefields.Table[*opaqueDeviceConfiguratio
 	return
 }}
 
-// Driver is used to determine which kubelet plugin needs
+// driver is used to determine which kubelet plugin needs
 // to be passed these configuration parameters.
 //
 // An admission policy provided by the driver developer could use this
@@ -4828,7 +5371,7 @@ func (d *OpaqueDeviceConfigurationDie) Driver() diefields.Value[string] {
 	return diefields.ValueOf(d, opaqueDeviceConfigurationFields.Get().Driver)
 }
 
-// Parameters can contain arbitrary data. It is the responsibility of
+// parameters can contain arbitrary data. It is the responsibility of
 // the driver developer to handle validation and versioning. Typically this
 // includes self-identification and a version ("kind" + "apiVersion" for
 // Kubernetes types), with conversion between different versions.
@@ -4838,7 +5381,7 @@ func (d *OpaqueDeviceConfigurationDie) Parameters() diefields.Value[runtime.RawE
 	return diefields.ValueOf(d, opaqueDeviceConfigurationFields.Get().Parameters)
 }
 
-// Driver is used to determine which kubelet plugin needs
+// driver is used to determine which kubelet plugin needs
 // to be passed these configuration parameters.
 //
 // An admission policy provided by the driver developer could use this
@@ -4850,7 +5393,7 @@ func (d *OpaqueDeviceConfigurationDieMut) Driver() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, opaqueDeviceConfigurationFields.Get().Driver)
 }
 
-// Parameters can contain arbitrary data. It is the responsibility of
+// parameters can contain arbitrary data. It is the responsibility of
 // the driver developer to handle validation and versioning. Typically this
 // includes self-identification and a version ("kind" + "apiVersion" for
 // Kubernetes types), with conversion between different versions.
@@ -4868,9 +5411,6 @@ func (d *OpaqueDeviceConfigurationDieMut) Parameters() diefields.ValueMut[runtim
 // with specific properties, this is how that request is expressed. The status
 // stanza tracks whether this claim has been satisfied and what specific
 // resources have been allocated.
-//
-// This is an alpha type and requires enabling the DynamicResourceAllocation
-// feature gate.
 //
 // ResourceClaimDie is immutable: it reads.
 // [ResourceClaimDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -4935,18 +5475,18 @@ func (d *ResourceClaimDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *ResourceClaimDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, resourceClaimFields.Get().Metadata)
 }
 
-// Spec describes what is being requested and how to configure it.
+// spec describes what is being requested and how to configure it.
 // The spec is immutable.
 func (d *ResourceClaimDie) Spec() *ResourceClaimSpecDie {
 	return diefields.Child(d, resourceClaimFields.Get().Spec)
 }
 
-// Status describes whether the claim is ready to use and what has been allocated.
+// status describes whether the claim is ready to use and what has been allocated.
 func (d *ResourceClaimDie) Status() *ResourceClaimStatusDie {
 	return diefields.Child(d, resourceClaimFields.Get().Status)
 }
@@ -4968,18 +5508,18 @@ func (d *ResourceClaimDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceClaimFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *ResourceClaimDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, resourceClaimFields.Get().Metadata)
 }
 
-// Spec describes what is being requested and how to configure it.
+// spec describes what is being requested and how to configure it.
 // The spec is immutable.
 func (d *ResourceClaimDieMut) Spec() *ResourceClaimSpecDieMut {
 	return diefields.ChildMut(d, resourceClaimFields.Get().Spec)
 }
 
-// Status describes whether the claim is ready to use and what has been allocated.
+// status describes whether the claim is ready to use and what has been allocated.
 func (d *ResourceClaimDieMut) Status() *ResourceClaimStatusDieMut {
 	return diefields.ChildMut(d, resourceClaimFields.Get().Status)
 }
@@ -5035,46 +5575,46 @@ var resourceClaimConsumerReferenceFields = &diefields.Table[*resourceClaimConsum
 	return
 }}
 
-// APIGroup is the group for the resource being referenced. It is
+// apiGroup is the group for the resource being referenced. It is
 // empty for the core API. This matches the group in the APIVersion
 // that is used when creating the resources.
 func (d *ResourceClaimConsumerReferenceDie) APIGroup() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().APIGroup)
 }
 
-// Resource is the type of resource being referenced, for example "pods".
+// resource is the type of resource being referenced, for example "pods".
 func (d *ResourceClaimConsumerReferenceDie) Resource() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().Resource)
 }
 
-// Name is the name of resource being referenced.
+// name is the name of resource being referenced.
 func (d *ResourceClaimConsumerReferenceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().Name)
 }
 
-// UID identifies exactly one incarnation of the resource.
+// uid identifies exactly one incarnation of the resource.
 func (d *ResourceClaimConsumerReferenceDie) UID() diefields.Value[types.UID] {
 	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().UID)
 }
 
-// APIGroup is the group for the resource being referenced. It is
+// apiGroup is the group for the resource being referenced. It is
 // empty for the core API. This matches the group in the APIVersion
 // that is used when creating the resources.
 func (d *ResourceClaimConsumerReferenceDieMut) APIGroup() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().APIGroup)
 }
 
-// Resource is the type of resource being referenced, for example "pods".
+// resource is the type of resource being referenced, for example "pods".
 func (d *ResourceClaimConsumerReferenceDieMut) Resource() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().Resource)
 }
 
-// Name is the name of resource being referenced.
+// name is the name of resource being referenced.
 func (d *ResourceClaimConsumerReferenceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().Name)
 }
 
-// UID identifies exactly one incarnation of the resource.
+// uid identifies exactly one incarnation of the resource.
 func (d *ResourceClaimConsumerReferenceDieMut) UID() diefields.ValueMut[types.UID] {
 	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().UID)
 }
@@ -5144,12 +5684,12 @@ var resourceClaimSpecFields = &diefields.Table[*resourceClaimSpecFieldsTable]{Bu
 	return
 }}
 
-// Devices defines how to request devices.
+// devices defines how to request devices.
 func (d *ResourceClaimSpecDie) Devices() *DeviceClaimDie {
 	return diefields.Child(d, resourceClaimSpecFields.Get().Devices)
 }
 
-// Devices defines how to request devices.
+// devices defines how to request devices.
 func (d *ResourceClaimSpecDieMut) Devices() *DeviceClaimDieMut {
 	return diefields.ChildMut(d, resourceClaimSpecFields.Get().Devices)
 }
@@ -5204,12 +5744,12 @@ var resourceClaimStatusFields = &diefields.Table[*resourceClaimStatusFieldsTable
 	return
 }}
 
-// Allocation is set once the claim has been allocated successfully.
+// allocation is set once the claim has been allocated successfully.
 func (d *ResourceClaimStatusDie) Allocation() *AllocationResultDie {
 	return diefields.Child(d, resourceClaimStatusFields.Get().Allocation)
 }
 
-// ReservedFor indicates which entities are currently allowed to use
+// reservedFor indicates which entities are currently allowed to use
 // the claim. A Pod which references a ResourceClaim which is not
 // reserved for that Pod will not be started. A claim that is in
 // use or might be in use because it has been reserved must not get
@@ -5232,19 +5772,19 @@ func (d *ResourceClaimStatusDie) ReservedFor() *ResourceClaimConsumerReferenceLi
 	return diefields.ListMapOf(d, resourceClaimStatusFields.Get().ReservedFor)
 }
 
-// Devices contains the status of each device allocated for this
+// devices contains the status of each device allocated for this
 // claim, as reported by the driver. This can include driver-specific
 // information. Entries are owned by their respective drivers.
 func (d *ResourceClaimStatusDie) Devices() *AllocatedDeviceStatusListMap {
 	return diefields.ListMapOf(d, resourceClaimStatusFields.Get().Devices)
 }
 
-// Allocation is set once the claim has been allocated successfully.
+// allocation is set once the claim has been allocated successfully.
 func (d *ResourceClaimStatusDieMut) Allocation() *AllocationResultDieMut {
 	return diefields.ChildMut(d, resourceClaimStatusFields.Get().Allocation)
 }
 
-// ReservedFor indicates which entities are currently allowed to use
+// reservedFor indicates which entities are currently allowed to use
 // the claim. A Pod which references a ResourceClaim which is not
 // reserved for that Pod will not be started. A claim that is in
 // use or might be in use because it has been reserved must not get
@@ -5267,7 +5807,7 @@ func (d *ResourceClaimStatusDieMut) ReservedFor() *ResourceClaimConsumerReferenc
 	return diefields.ListMapMutOf(d, resourceClaimStatusFields.Get().ReservedFor)
 }
 
-// Devices contains the status of each device allocated for this
+// devices contains the status of each device allocated for this
 // claim, as reported by the driver. This can include driver-specific
 // information. Entries are owned by their respective drivers.
 func (d *ResourceClaimStatusDieMut) Devices() *AllocatedDeviceStatusListMapMut {
@@ -5278,9 +5818,6 @@ func (d *ResourceClaimStatusDieMut) Devices() *AllocatedDeviceStatusListMapMut {
 // +k8s:deepcopy-gen=false
 
 // ResourceClaimTemplate is used to produce ResourceClaim objects.
-//
-// This is an alpha type and requires enabling the DynamicResourceAllocation
-// feature gate.
 //
 // ResourceClaimTemplateDie is immutable: it reads.
 // [ResourceClaimTemplateDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -5343,12 +5880,12 @@ func (d *ResourceClaimTemplateDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimTemplateFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *ResourceClaimTemplateDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, resourceClaimTemplateFields.Get().Metadata)
 }
 
-// Describes the ResourceClaim that is to be generated.
+// spec describes the ResourceClaim that is to be generated.
 //
 // This field is immutable. A ResourceClaim will get created by the
 // control plane for a Pod when needed and then not get updated
@@ -5374,12 +5911,12 @@ func (d *ResourceClaimTemplateDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceClaimTemplateFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *ResourceClaimTemplateDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, resourceClaimTemplateFields.Get().Metadata)
 }
 
-// Describes the ResourceClaim that is to be generated.
+// spec describes the ResourceClaim that is to be generated.
 //
 // This field is immutable. A ResourceClaim will get created by the
 // control plane for a Pod when needed and then not get updated
@@ -5455,28 +5992,28 @@ var resourceClaimTemplateSpecFields = &diefields.Table[*resourceClaimTemplateSpe
 	return
 }}
 
-// ObjectMeta may contain labels and annotations that will be copied into the ResourceClaim
+// metadata may contain labels and annotations that will be copied into the ResourceClaim
 // when creating it. No other fields are allowed and will be rejected during
 // validation.
 func (d *ResourceClaimTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, resourceClaimTemplateSpecFields.Get().Metadata)
 }
 
-// Spec for the ResourceClaim. The entire content is copied unchanged
+// spec for the ResourceClaim. The entire content is copied unchanged
 // into the ResourceClaim that gets created from this template. The
 // same fields as in a ResourceClaim are also valid here.
 func (d *ResourceClaimTemplateSpecDie) Spec() *ResourceClaimSpecDie {
 	return diefields.Child(d, resourceClaimTemplateSpecFields.Get().Spec)
 }
 
-// ObjectMeta may contain labels and annotations that will be copied into the ResourceClaim
+// metadata may contain labels and annotations that will be copied into the ResourceClaim
 // when creating it. No other fields are allowed and will be rejected during
 // validation.
 func (d *ResourceClaimTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, resourceClaimTemplateSpecFields.Get().Metadata)
 }
 
-// Spec for the ResourceClaim. The entire content is copied unchanged
+// spec for the ResourceClaim. The entire content is copied unchanged
 // into the ResourceClaim that gets created from this template. The
 // same fields as in a ResourceClaim are also valid here.
 func (d *ResourceClaimTemplateSpecDieMut) Spec() *ResourceClaimSpecDieMut {
@@ -5530,7 +6067,7 @@ var resourcePoolFields = &diefields.Table[*resourcePoolFieldsTable]{Build: func(
 	return
 }}
 
-// Name is used to identify the pool. For node-local devices, this
+// name is used to identify the pool. For node-local devices, this
 // is often the node name, but this is not required.
 // A field selector can be used to list only ResourceSlice objects
 // belonging to a certain pool.
@@ -5541,7 +6078,7 @@ func (d *ResourcePoolDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, resourcePoolFields.Get().Name)
 }
 
-// Generation tracks the change in a pool over time. Whenever a driver
+// generation tracks the change in a pool over time. Whenever a driver
 // changes something about one or more of the resources in a pool, it
 // must change the generation in all ResourceSlices which are part of
 // that pool. Consumers of ResourceSlices should only consider
@@ -5557,7 +6094,7 @@ func (d *ResourcePoolDie) Generation() diefields.Value[int64] {
 	return diefields.ValueOf(d, resourcePoolFields.Get().Generation)
 }
 
-// ResourceSliceCount is the total number of ResourceSlices in the pool at this
+// resourceSliceCount is the total number of ResourceSlices in the pool at this
 // generation number. Must be greater than zero.
 //
 // Consumers can use this to check whether they have seen all ResourceSlices
@@ -5566,7 +6103,7 @@ func (d *ResourcePoolDie) ResourceSliceCount() diefields.Value[int64] {
 	return diefields.ValueOf(d, resourcePoolFields.Get().ResourceSliceCount)
 }
 
-// Name is used to identify the pool. For node-local devices, this
+// name is used to identify the pool. For node-local devices, this
 // is often the node name, but this is not required.
 // A field selector can be used to list only ResourceSlice objects
 // belonging to a certain pool.
@@ -5577,7 +6114,7 @@ func (d *ResourcePoolDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourcePoolFields.Get().Name)
 }
 
-// Generation tracks the change in a pool over time. Whenever a driver
+// generation tracks the change in a pool over time. Whenever a driver
 // changes something about one or more of the resources in a pool, it
 // must change the generation in all ResourceSlices which are part of
 // that pool. Consumers of ResourceSlices should only consider
@@ -5593,7 +6130,7 @@ func (d *ResourcePoolDieMut) Generation() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, resourcePoolFields.Get().Generation)
 }
 
-// ResourceSliceCount is the total number of ResourceSlices in the pool at this
+// resourceSliceCount is the total number of ResourceSlices in the pool at this
 // generation number. Must be greater than zero.
 //
 // Consumers can use this to check whether they have seen all ResourceSlices
@@ -5626,9 +6163,6 @@ func (d *ResourcePoolDieMut) ResourceSliceCount() diefields.ValueMut[int64] {
 //
 // For resources that are not local to a node, the node name is not set. Instead,
 // the driver may use a node selector to specify where the devices are available.
-//
-// This is an alpha type and requires enabling the DynamicResourceAllocation
-// feature gate.
 //
 // ResourceSliceDie is immutable: it reads.
 // [ResourceSliceDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -5691,12 +6225,12 @@ func (d *ResourceSliceDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceSliceFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *ResourceSliceDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, resourceSliceFields.Get().Metadata)
 }
 
-// Contains the information published by the driver.
+// spec contains the information published by the driver.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *ResourceSliceDie) Spec() *ResourceSliceSpecDie {
@@ -5720,12 +6254,12 @@ func (d *ResourceSliceDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceSliceFields.Get().APIVersion)
 }
 
-// Standard object metadata
+// metadata is the standard object metadata.
 func (d *ResourceSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, resourceSliceFields.Get().Metadata)
 }
 
-// Contains the information published by the driver.
+// spec contains the information published by the driver.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *ResourceSliceDieMut) Spec() *ResourceSliceSpecDieMut {
@@ -5815,7 +6349,7 @@ var resourceSliceSpecFields = &diefields.Table[*resourceSliceSpecFieldsTable]{Bu
 	return
 }}
 
-// Driver identifies the DRA driver providing the capacity information.
+// driver identifies the DRA driver providing the capacity information.
 // A field selector can be used to list only ResourceSlice
 // objects with a certain driver name.
 //
@@ -5826,12 +6360,12 @@ func (d *ResourceSliceSpecDie) Driver() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceSliceSpecFields.Get().Driver)
 }
 
-// Pool describes the pool that this ResourceSlice belongs to.
+// pool describes the pool that this ResourceSlice belongs to.
 func (d *ResourceSliceSpecDie) Pool() *ResourcePoolDie {
 	return diefields.Child(d, resourceSliceSpecFields.Get().Pool)
 }
 
-// NodeName identifies the node which provides the resources in this pool.
+// nodeName identifies the node which provides the resources in this pool.
 // A field selector can be used to list only ResourceSlice
 // objects belonging to a certain node.
 //
@@ -5846,7 +6380,7 @@ func (d *ResourceSliceSpecDie) NodeName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().NodeName)
 }
 
-// NodeSelector defines which nodes have access to the resources in the pool,
+// nodeSelector defines which nodes have access to the resources in the pool,
 // when that pool is not limited to a single node.
 //
 // Must use exactly one term.
@@ -5856,14 +6390,14 @@ func (d *ResourceSliceSpecDie) NodeSelector() *diecorev1.NodeSelectorDie {
 	return diefields.Child(d, resourceSliceSpecFields.Get().NodeSelector)
 }
 
-// AllNodes indicates that all nodes have access to the resources in the pool.
+// allNodes indicates that all nodes have access to the resources in the pool.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDie) AllNodes() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().AllNodes)
 }
 
-// Devices lists some or all of the devices in this pool.
+// devices lists some or all of the devices in this pool.
 //
 // Must not have more than 128 entries. If any device uses taints or consumes counters the limit is 64.
 //
@@ -5872,7 +6406,7 @@ func (d *ResourceSliceSpecDie) Devices() *diefields.List[Device, *DeviceDie] {
 	return diefields.ListOf(d, resourceSliceSpecFields.Get().Devices)
 }
 
-// PerDeviceNodeSelection defines whether the access from nodes to
+// perDeviceNodeSelection defines whether the access from nodes to
 // resources in the pool is set on the ResourceSlice level or on each
 // device. If it is set to true, every device defined the ResourceSlice
 // must specify this individually.
@@ -5882,7 +6416,7 @@ func (d *ResourceSliceSpecDie) PerDeviceNodeSelection() diefields.Optional[bool]
 	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().PerDeviceNodeSelection)
 }
 
-// SharedCounters defines a list of counter sets, each of which
+// sharedCounters defines a list of counter sets, each of which
 // has a name and a list of counters available.
 //
 // The names of the counter sets must be unique in the ResourcePool.
@@ -5894,7 +6428,7 @@ func (d *ResourceSliceSpecDie) SharedCounters() *diefields.List[CounterSet, *Cou
 	return diefields.ListOf(d, resourceSliceSpecFields.Get().SharedCounters)
 }
 
-// PartitionTypeAttribute names a string device attribute (by fully
+// partitionTypeAttribute names a string device attribute (by fully
 // qualified name, e.g. "gpu.example.com/profile") whose value labels
 // each device with its partition type, such as "Full" or "Half" for a
 // MIG-style GPU.
@@ -5905,7 +6439,7 @@ func (d *ResourceSliceSpecDie) PartitionTypeAttribute() diefields.Optional[Fully
 	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().PartitionTypeAttribute)
 }
 
-// SkipNodeOperations lists node-local resource operations (gRPC calls)
+// skipNodeOperations lists node-local resource operations (gRPC calls)
 // that will be skipped for the devices in this slice when determining whether
 // operations are necessary on the node. If all allocated devices for a driver in
 // a claim skip an operation, that gRPC call will be skipped. Valid values are:
@@ -5922,7 +6456,7 @@ func (d *ResourceSliceSpecDie) SkipNodeOperations() *diefields.List[SkipNodeOper
 	return diefields.ListOf(d, resourceSliceSpecFields.Get().SkipNodeOperations)
 }
 
-// Driver identifies the DRA driver providing the capacity information.
+// driver identifies the DRA driver providing the capacity information.
 // A field selector can be used to list only ResourceSlice
 // objects with a certain driver name.
 //
@@ -5933,12 +6467,12 @@ func (d *ResourceSliceSpecDieMut) Driver() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceSliceSpecFields.Get().Driver)
 }
 
-// Pool describes the pool that this ResourceSlice belongs to.
+// pool describes the pool that this ResourceSlice belongs to.
 func (d *ResourceSliceSpecDieMut) Pool() *ResourcePoolDieMut {
 	return diefields.ChildMut(d, resourceSliceSpecFields.Get().Pool)
 }
 
-// NodeName identifies the node which provides the resources in this pool.
+// nodeName identifies the node which provides the resources in this pool.
 // A field selector can be used to list only ResourceSlice
 // objects belonging to a certain node.
 //
@@ -5953,7 +6487,7 @@ func (d *ResourceSliceSpecDieMut) NodeName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().NodeName)
 }
 
-// NodeSelector defines which nodes have access to the resources in the pool,
+// nodeSelector defines which nodes have access to the resources in the pool,
 // when that pool is not limited to a single node.
 //
 // Must use exactly one term.
@@ -5963,14 +6497,14 @@ func (d *ResourceSliceSpecDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 	return diefields.ChildMut(d, resourceSliceSpecFields.Get().NodeSelector)
 }
 
-// AllNodes indicates that all nodes have access to the resources in the pool.
+// allNodes indicates that all nodes have access to the resources in the pool.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDieMut) AllNodes() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().AllNodes)
 }
 
-// Devices lists some or all of the devices in this pool.
+// devices lists some or all of the devices in this pool.
 //
 // Must not have more than 128 entries. If any device uses taints or consumes counters the limit is 64.
 //
@@ -5979,7 +6513,7 @@ func (d *ResourceSliceSpecDieMut) Devices() *diefields.ListMut[Device, *DeviceDi
 	return diefields.ListMutOf(d, resourceSliceSpecFields.Get().Devices)
 }
 
-// PerDeviceNodeSelection defines whether the access from nodes to
+// perDeviceNodeSelection defines whether the access from nodes to
 // resources in the pool is set on the ResourceSlice level or on each
 // device. If it is set to true, every device defined the ResourceSlice
 // must specify this individually.
@@ -5989,7 +6523,7 @@ func (d *ResourceSliceSpecDieMut) PerDeviceNodeSelection() diefields.OptionalMut
 	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().PerDeviceNodeSelection)
 }
 
-// SharedCounters defines a list of counter sets, each of which
+// sharedCounters defines a list of counter sets, each of which
 // has a name and a list of counters available.
 //
 // The names of the counter sets must be unique in the ResourcePool.
@@ -6001,7 +6535,7 @@ func (d *ResourceSliceSpecDieMut) SharedCounters() *diefields.ListMut[CounterSet
 	return diefields.ListMutOf(d, resourceSliceSpecFields.Get().SharedCounters)
 }
 
-// PartitionTypeAttribute names a string device attribute (by fully
+// partitionTypeAttribute names a string device attribute (by fully
 // qualified name, e.g. "gpu.example.com/profile") whose value labels
 // each device with its partition type, such as "Full" or "Half" for a
 // MIG-style GPU.
@@ -6012,7 +6546,7 @@ func (d *ResourceSliceSpecDieMut) PartitionTypeAttribute() diefields.OptionalMut
 	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().PartitionTypeAttribute)
 }
 
-// SkipNodeOperations lists node-local resource operations (gRPC calls)
+// skipNodeOperations lists node-local resource operations (gRPC calls)
 // that will be skipped for the devices in this slice when determining whether
 // operations are necessary on the node. If all allocated devices for a driver in
 // a claim skip an operation, that gRPC call will be skipped. Valid values are:
@@ -6106,6 +6640,12 @@ type AllocatedDeviceStatusListMap = diefields.ListMap[AllocatedDeviceStatus, *Al
 // AllocatedDeviceStatusListMapMut is the list map of a mutable die's AllocatedDeviceStatus elements, keyed by driver, device, pool, shareID.
 type AllocatedDeviceStatusListMapMut = diefields.ListMapMut[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey]
 
+// CounterSetConsumptionListMap is the list map of an immutable die's CounterSetConsumption elements, keyed by counterSet.
+type CounterSetConsumptionListMap = diefields.ListMap[CounterSetConsumption, *CounterSetConsumptionDie, string]
+
+// CounterSetConsumptionListMapMut is the list map of a mutable die's CounterSetConsumption elements, keyed by counterSet.
+type CounterSetConsumptionListMapMut = diefields.ListMapMut[CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut, string]
+
 // ResourceClaimConsumerReferenceListMap is the list map of an immutable die's ResourceClaimConsumerReference elements, keyed by uid.
 type ResourceClaimConsumerReferenceListMap = diefields.ListMap[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, types.UID]
 
@@ -6148,12 +6688,26 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[CapacityRequestPolicyRange](), map[string]string{
 			"Min": "required",
 		})
+		diecodegen.Annotate(reflect.TypeFor[CapacityRequirements](), map[string]string{
+			"Requests": "maxProperties=32;each.minimum=0",
+		})
 		diecodegen.Annotate(reflect.TypeFor[Counter](), map[string]string{
-			"Value": "required",
+			"Value": "required;minimum=0",
+		})
+		diecodegen.Annotate(reflect.TypeFor[CounterRequirement](), map[string]string{
+			"Value":     "oneOf=union;minimum=0",
+			"ValueFrom": "oneOf=union",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CounterSet](), map[string]string{
 			"Name":     "required;beta.format=k8s-short-name;beta.required",
 			"Counters": "required;beta.required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[CounterSetConsumption](), map[string]string{
+			"CounterSet": "required=nonzero;format=k8s-short-name",
+			"Counters":   "required=nonzero;maxProperties=32;each.minimum=0",
+		})
+		diecodegen.Annotate(reflect.TypeFor[CounterValueFrom](), map[string]string{
+			"CapacityName": "required=nonzero",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Device](), map[string]string{
 			"Name":                     "required",
@@ -6176,7 +6730,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[DeviceAttribute](), map[string]string{
 			"IntValues":     "atomic",
 			"BoolValues":    "atomic",
-			"StringValues":  "atomic;alpha.each.maxBytes=64",
+			"StringValues":  "atomic;beta.each.maxBytes=64",
 			"VersionValues": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[DeviceCapacity](), map[string]string{
@@ -6228,7 +6782,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"BindingConditions":        "atomic;beta.maxItems=4",
 			"BindingFailureConditions": "atomic;beta.maxItems=4",
 			"ShareID":                  "beta.format=k8s-uuid",
+			"ConsumedCapacity":         "maxProperties=32;each.minimum=0",
 			"SkipNodeOperations":       "atomic;unique;each.enum=[\"*\",\"NodePrepareResources\",\"NodeUnprepareResources\"]",
+			"ConsumedCounters":         "listMap=counterSet;maxItems=2",
 		})
 		diecodegen.Annotate(reflect.TypeFor[DeviceSelector](), map[string]string{
 			"CEL": "oneOf=SelectorType",
@@ -6339,7 +6895,10 @@ var _ = diecodegen.Register(diecodegen.Package{
 		capacityRequestPolicyRangeFields.Get()
 		capacityRequirementsFields.Get()
 		counterFields.Get()
+		counterRequirementFields.Get()
 		counterSetFields.Get()
+		counterSetConsumptionFields.Get()
+		counterValueFromFields.Get()
 		deviceFields.Get()
 		deviceAllocationConfigurationFields.Get()
 		deviceAllocationResultFields.Get()
@@ -6365,6 +6924,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		deviceTaintSelectorFields.Get()
 		deviceTolerationFields.Get()
 		exactDeviceRequestFields.Get()
+		extendedResourceRequestFields.Get()
 		networkDeviceDataFields.Get()
 		nodeAllocatableMappingFields.Get()
 		nodeAllocatableOverheadFields.Get()

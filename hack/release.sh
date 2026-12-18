@@ -6,7 +6,7 @@
 # each released module on it, vX, apis/vX and client/vX, for pushing
 # together. With --dry-run, it prints what it would do. See RELEASING.md.
 #
-#   hack/release.sh [--dry-run] v2.37.0
+#   hack/release.sh [--dry-run] v2.38.0
 
 set -o errexit
 set -o nounset

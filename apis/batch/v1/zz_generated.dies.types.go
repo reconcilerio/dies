@@ -89,6 +89,7 @@ const (
 	JobComplete           = batchv1.JobComplete
 	JobFailed             = batchv1.JobFailed
 	JobFailureTarget      = batchv1.JobFailureTarget
+	JobSchedulingBlocked  = batchv1.JobSchedulingBlocked
 	JobSuccessCriteriaMet = batchv1.JobSuccessCriteriaMet
 	JobSuspended          = batchv1.JobSuspended
 )

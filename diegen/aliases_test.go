@@ -45,7 +45,8 @@ func (i upstreamImporter) Import(path string) (*types.Package, error) {
 }
 
 // An aliased package re-exports the upstream package's functions, by
-// functions of the same signature that call them, and its variables, but not
+// functions of the same signature that call them, and its variables and
+// constants, deprecated as upstream's are, but not
 // its scheme registration, nor what names what can't be named outside it.
 func TestAliasesForwardFunctionsAndVariables(t *testing.T) {
 	const upstream = `package v1
@@ -64,6 +65,26 @@ var ErrNoDuck = errors.New("no duck")
 
 // Deprecated: use ErrNoDuck.
 var ErrNoGoose = ErrNoDuck
+
+// Call is a bird's call.
+type Call string
+
+const (
+	// Quack is a duck's call.
+	Quack Call = "Quack"
+	// Honk is a goose's call.
+	//
+	// Deprecated: use Quack.
+	Honk Call = "Honk"
+)
+
+// MaxDucks is the most ducks in a flock.
+const MaxDucks = 10
+
+// MaxGeese was the most geese in a flock.
+//
+// Deprecated: use MaxDucks.
+const MaxGeese = 3
 
 var SchemeGroupVersion = struct{ Group, Version string }{"ducks.example.dev", "v1"}
 
@@ -114,6 +135,9 @@ func unexported() {}
 	for _, want := range []string{
 		"// ErrNoDuck is [duckv1.ErrNoDuck].\nvar ErrNoDuck = duckv1.ErrNoDuck\n",
 		"// ErrNoGoose is [duckv1.ErrNoGoose].\n//\n// Deprecated: use ErrNoDuck.\n//\n//lint:ignore SA1019 a variable is of its upstream variable, deprecated or not\nvar ErrNoGoose = duckv1.ErrNoGoose //nolint:staticcheck",
+		"const (\n\t// Honk is [duckv1.Honk].\n\t//\n\t// Deprecated: use Quack.\n\t//\n\t//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not\n\tHonk  = duckv1.Honk //nolint:staticcheck // a constant is of its upstream constant, deprecated or not\n\tQuack = duckv1.Quack\n)\n",
+		"const MaxDucks = duckv1.MaxDucks\n",
+		"// MaxGeese is [duckv1.MaxGeese].\n//\n// Deprecated: use MaxDucks.\n//\n//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not\nconst MaxGeese = duckv1.MaxGeese //nolint:staticcheck",
 		"// Hatch calls [duckv1.Hatch].\nfunc Hatch(p0 time.Time) duckv1.Duck {\n\treturn duckv1.Hatch(p0)\n}\n",
 		"func Flock(leader *duckv1.Duck, p1 int, followers ...duckv1.Duck) ([]duckv1.Duck, error) {\n\treturn duckv1.Flock(leader, p1, followers...)\n}\n",
 		"func Pick[T any, S ~[]T](s S) (T, bool) {\n\treturn duckv1.Pick[T, S](s)\n}\n",

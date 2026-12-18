@@ -46,7 +46,7 @@ tag_prefix() {
 }
 
 # k8s_minor returns the minor of the Kubernetes API the generated dies are of,
-# as apis/go.mod requires k8s.io/api: 37 of v0.37.0.
+# as apis/go.mod requires k8s.io/api: 38 of v0.38.0.
 k8s_minor() {
     (cd apis && go mod edit -json) | sed -n '/"Path": "k8s.io\/api"/{n;s/.*"v0\.\([0-9]*\)\..*/\1/p;}'
 }

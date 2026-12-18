@@ -1907,7 +1907,6 @@ func (d *MutatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
 // +k8s:deepcopy-gen=false
 
 // MutatingWebhookConfiguration describes the configuration of and admission webhook that accept or reject and may change the object.
-// Deprecated in v1.16, planned for removal in v1.19. Use admissionregistration.k8s.io/v1 MutatingWebhookConfiguration instead.
 //
 // MutatingWebhookConfigurationDie is immutable: it reads.
 // [MutatingWebhookConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -3823,7 +3822,6 @@ func (d *ValidatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
 // +k8s:deepcopy-gen=false
 
 // ValidatingWebhookConfiguration describes the configuration of and admission webhook that accept or reject and object without changing it.
-// Deprecated in v1.16, planned for removal in v1.19. Use admissionregistration.k8s.io/v1 ValidatingWebhookConfiguration instead.
 //
 // ValidatingWebhookConfigurationDie is immutable: it reads.
 // [ValidatingWebhookConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -4512,7 +4510,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceNames": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ParamRef](), map[string]string{
-			"Selector": "atomic",
+			"Selector":                "atomic",
+			"ParameterNotFoundAction": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[TypeChecking](), map[string]string{
 			"ExpressionWarnings": "atomic",
@@ -4527,10 +4526,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyBindingList](), "admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyBindingList")
 		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicyBindingSpec](), map[string]string{
-			"PolicyName":        "required;beta.required",
+			"PolicyName":        "required=nonzero",
 			"ParamRef":          "atomic",
 			"MatchResources":    "atomic",
-			"ValidationActions": "atomic;required;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"];beta.required",
+			"ValidationActions": "atomic;required=nonzero;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"]",
 		})
 		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyList](), "admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyList")
 		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicySpec](), map[string]string{

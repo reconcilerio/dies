@@ -313,16 +313,174 @@ var compositeGangSchedulingPolicyFields = &diefields.Table[*compositeGangSchedul
 
 // minGroupCount is the minimum number of child groups that must be schedulable
 // or scheduled at the same time for the scheduler to admit the entire group.
-// It must be a positive integer.
+// It must be a positive integer. This field is mutable to support workload scaling.
+//
+// Note that the scheduler operates on an eventually consistent model. Updates
+// to minGroupCount may not be immediately reflected in scheduling decisions due to
+// propagation delays. If minGroupCount is updated while a scheduling cycle is in
+// progress for that group, the new value may not take effect until the next
+// cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that
+// modifications to this field do not affect already-scheduled pods, applying
+// only to those evaluated in future cycles.
 func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() diefields.Value[int32] {
 	return diefields.ValueOf(d, compositeGangSchedulingPolicyFields.Get().MinGroupCount)
 }
 
 // minGroupCount is the minimum number of child groups that must be schedulable
 // or scheduled at the same time for the scheduler to admit the entire group.
-// It must be a positive integer.
+// It must be a positive integer. This field is mutable to support workload scaling.
+//
+// Note that the scheduler operates on an eventually consistent model. Updates
+// to minGroupCount may not be immediately reflected in scheduling decisions due to
+// propagation delays. If minGroupCount is updated while a scheduling cycle is in
+// progress for that group, the new value may not take effect until the next
+// cycle. Moreover, minGroupCount is only enforced during scheduling, meaning that
+// modifications to this field do not affect already-scheduled pods, applying
+// only to those evaluated in future cycles.
 func (d *CompositeGangSchedulingPolicyDieMut) MinGroupCount() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, compositeGangSchedulingPolicyFields.Get().MinGroupCount)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroup represents a runtime instance of pod groups grouped together.
+// CompositePodGroups are created by workload controllers (LWS, JobSet, etc...) from
+// Workload.compositePodGroupTemplates.
+// CompositePodGroup API enablement is toggled by the CompositePodGroup feature gate.
+//
+// CompositePodGroupDie is immutable: it reads.
+// [CompositePodGroupDieMut], its mutable die, also writes, as DieStamp passes it.
+type CompositePodGroupDie struct {
+	diebase.DieObjectBase[*CompositePodGroup, *CompositePodGroupDie, *CompositePodGroupDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupDieMut is the mutable die of [CompositePodGroup]: see [CompositePodGroupDie].
+type CompositePodGroupDieMut struct {
+	diebase.DieObjectMutBase[*CompositePodGroup, *CompositePodGroupDie, *CompositePodGroupDieMut]
+}
+
+func (*CompositePodGroupDie) DieFrom(b diebase.DieBase[*CompositePodGroup, *CompositePodGroupDie, *CompositePodGroupDieMut]) *CompositePodGroupDie {
+	return &CompositePodGroupDie{diebase.AsObject(b)}
+}
+
+func (*CompositePodGroupDieMut) DieFrom(b diebase.DieMutBase[*CompositePodGroup, *CompositePodGroupDie, *CompositePodGroupDieMut]) *CompositePodGroupDieMut {
+	return &CompositePodGroupDieMut{diebase.AsObjectMut(b)}
+}
+
+var CompositePodGroupBlank = diebase.BlankOf[CompositePodGroup, *CompositePodGroupDie, *CompositePodGroupDieMut](CompositePodGroup{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1beta1", Kind: "CompositePodGroup"}})
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type compositePodGroupFieldsTable struct {
+	Kind       diefields.Field[*CompositePodGroup, string]
+	APIVersion diefields.Field[*CompositePodGroup, string]
+	Metadata   diefields.Struct[*CompositePodGroup, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*CompositePodGroup, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]
+	Status     diefields.Struct[*CompositePodGroup, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]
+}
+
+var compositePodGroupFields = &diefields.Table[*compositePodGroupFieldsTable]{Build: func() (f *compositePodGroupFieldsTable) {
+	f = new(compositePodGroupFieldsTable)
+	_ = annotated
+	f.Kind = diefields.NewField[*CompositePodGroup, string]("kind")
+	f.APIVersion = diefields.NewField[*CompositePodGroup, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CompositePodGroup, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*CompositePodGroup, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*CompositePodGroup, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]("status")
+	return
+}}
+
+// Kind is a string value representing the REST resource this object represents.
+// Servers may infer this from the endpoint the client submits requests to.
+// Cannot be updated.
+// In CamelCase.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+func (d *CompositePodGroupDie) Kind() diefields.Value[string] {
+	return diefields.ValueOf(d, compositePodGroupFields.Get().Kind)
+}
+
+// APIVersion defines the versioned schema of this representation of an object.
+// Servers should convert recognized schemas to the latest internal value, and
+// may reject unrecognized values.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+func (d *CompositePodGroupDie) APIVersion() diefields.Value[string] {
+	return diefields.ValueOf(d, compositePodGroupFields.Get().APIVersion)
+}
+
+// metadata is the standard object metadata.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+func (d *CompositePodGroupDie) Metadata() *diemetav1.ObjectMetaDie {
+	return diefields.Child(d, compositePodGroupFields.Get().Metadata)
+}
+
+// spec defines the desired state of the CompositePodGroup.
+func (d *CompositePodGroupDie) Spec() *CompositePodGroupSpecDie {
+	return diefields.Child(d, compositePodGroupFields.Get().Spec)
+}
+
+// status represents the current observed state of the CompositePodGroup.
+func (d *CompositePodGroupDie) Status() *CompositePodGroupStatusDie {
+	return diefields.Child(d, compositePodGroupFields.Get().Status)
+}
+
+// Kind is a string value representing the REST resource this object represents.
+// Servers may infer this from the endpoint the client submits requests to.
+// Cannot be updated.
+// In CamelCase.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+func (d *CompositePodGroupDieMut) Kind() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, compositePodGroupFields.Get().Kind)
+}
+
+// APIVersion defines the versioned schema of this representation of an object.
+// Servers should convert recognized schemas to the latest internal value, and
+// may reject unrecognized values.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+func (d *CompositePodGroupDieMut) APIVersion() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, compositePodGroupFields.Get().APIVersion)
+}
+
+// metadata is the standard object metadata.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+func (d *CompositePodGroupDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
+	return diefields.ChildMut(d, compositePodGroupFields.Get().Metadata)
+}
+
+// spec defines the desired state of the CompositePodGroup.
+func (d *CompositePodGroupDieMut) Spec() *CompositePodGroupSpecDieMut {
+	return diefields.ChildMut(d, compositePodGroupFields.Get().Spec)
+}
+
+// status represents the current observed state of the CompositePodGroup.
+func (d *CompositePodGroupDieMut) Status() *CompositePodGroupStatusDieMut {
+	return diefields.ChildMut(d, compositePodGroupFields.Get().Status)
+}
+
+// CompositePodGroupList contains a list of CompositePodGroup resources.
+//
+// CompositePodGroupListDie is the CompositePodGroupList of immutable dies, CompositePodGroupDie.
+type CompositePodGroupListDie = dielists.List[*CompositePodGroupDie]
+
+// NewCompositePodGroupList returns a list with items.
+func NewCompositePodGroupList(items ...*CompositePodGroupDie) *CompositePodGroupListDie {
+	l := dielists.NewList("scheduling.k8s.io/v1beta1", "CompositePodGroupList", items...)
+	return &l
+}
+
+// CompositePodGroupList contains a list of CompositePodGroup resources.
+//
+// CompositePodGroupListDieMut is the CompositePodGroupList of mutable dies, CompositePodGroupDieMut.
+type CompositePodGroupListDieMut = dielists.List[*CompositePodGroupDieMut]
+
+// NewCompositePodGroupListMut returns a list with items.
+func NewCompositePodGroupListMut(items ...*CompositePodGroupDieMut) *CompositePodGroupListDieMut {
+	l := dielists.NewList("scheduling.k8s.io/v1beta1", "CompositePodGroupList", items...)
+	return &l
 }
 
 // +kubebuilder:object:generate=false
@@ -385,6 +543,9 @@ func (d *CompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.Lis
 
 // CompositePodGroupSchedulingPolicy defines the scheduling configuration for a CompositePodGroup.
 // Exactly one policy must be set.
+// The policy is chosen at creation time by setting either the Basic or Gang field.
+// The CompositePodGroup may not change policy after creation. Fields within chosen policy may be updated
+// after creation when their individual fields allow it.
 //
 // CompositePodGroupSchedulingPolicyDie is immutable: it reads.
 // [CompositePodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -427,27 +588,317 @@ var compositePodGroupSchedulingPolicyFields = &diefields.Table[*compositePodGrou
 }}
 
 // basic specifies that the groups of this composite group should be scheduled independently.
-// This field is immutable.
+// Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *CompositePodGroupSchedulingPolicyDie) Basic() *CompositeBasicSchedulingPolicyDie {
 	return diefields.Child(d, compositePodGroupSchedulingPolicyFields.Get().Basic)
 }
 
 // gang specifies that the groups of this composite group should be scheduled using
-// all-or-nothing semantics.
+// all-or-nothing semantics. Setting this field at group creation time
+// opts this group to gang scheduling; this field cannot be set or unset afterward.
+// The minGroupCount field within Gang scheduling policy remains mutable after group creation.
 func (d *CompositePodGroupSchedulingPolicyDie) Gang() *CompositeGangSchedulingPolicyDie {
 	return diefields.Child(d, compositePodGroupSchedulingPolicyFields.Get().Gang)
 }
 
 // basic specifies that the groups of this composite group should be scheduled independently.
-// This field is immutable.
+// Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *CompositePodGroupSchedulingPolicyDieMut) Basic() *CompositeBasicSchedulingPolicyDieMut {
 	return diefields.ChildMut(d, compositePodGroupSchedulingPolicyFields.Get().Basic)
 }
 
 // gang specifies that the groups of this composite group should be scheduled using
-// all-or-nothing semantics.
+// all-or-nothing semantics. Setting this field at group creation time
+// opts this group to gang scheduling; this field cannot be set or unset afterward.
+// The minGroupCount field within Gang scheduling policy remains mutable after group creation.
 func (d *CompositePodGroupSchedulingPolicyDieMut) Gang() *CompositeGangSchedulingPolicyDieMut {
 	return diefields.ChildMut(d, compositePodGroupSchedulingPolicyFields.Get().Gang)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupSpec defines the desired state of CompositePodGroup.
+//
+// CompositePodGroupSpecDie is immutable: it reads.
+// [CompositePodGroupSpecDieMut], its mutable die, also writes, as DieStamp passes it.
+type CompositePodGroupSpecDie struct {
+	diebase.DieBase[*CompositePodGroupSpec, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupSpecDieMut is the mutable die of [CompositePodGroupSpec]: see [CompositePodGroupSpecDie].
+type CompositePodGroupSpecDieMut struct {
+	diebase.DieMutBase[*CompositePodGroupSpec, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]
+}
+
+func (*CompositePodGroupSpecDie) DieFrom(b diebase.DieBase[*CompositePodGroupSpec, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]) *CompositePodGroupSpecDie {
+	return &CompositePodGroupSpecDie{b}
+}
+
+func (*CompositePodGroupSpecDieMut) DieFrom(b diebase.DieMutBase[*CompositePodGroupSpec, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]) *CompositePodGroupSpecDieMut {
+	return &CompositePodGroupSpecDieMut{b}
+}
+
+var CompositePodGroupSpecBlank = diebase.Blank[CompositePodGroupSpec, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type compositePodGroupSpecFieldsTable struct {
+	ParentCompositePodGroupName diefields.Field[*CompositePodGroupSpec, *string]
+	WorkloadRef                 diefields.Struct[*CompositePodGroupSpec, *WorkloadReferenceDie, *WorkloadReferenceDieMut]
+	SchedulingPolicy            diefields.Struct[*CompositePodGroupSpec, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]
+	SchedulingConstraints       diefields.Struct[*CompositePodGroupSpec, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]
+	DisruptionMode              diefields.Struct[*CompositePodGroupSpec, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]
+	PriorityClassName           diefields.Field[*CompositePodGroupSpec, string]
+	Priority                    diefields.Field[*CompositePodGroupSpec, *int32]
+	PreemptionPolicy            diefields.Field[*CompositePodGroupSpec, *PreemptionPolicy]
+}
+
+var compositePodGroupSpecFields = &diefields.Table[*compositePodGroupSpecFieldsTable]{Build: func() (f *compositePodGroupSpecFieldsTable) {
+	f = new(compositePodGroupSpecFieldsTable)
+	_ = annotated
+	f.ParentCompositePodGroupName = diefields.NewField[*CompositePodGroupSpec, *string]("parentCompositePodGroupName")
+	f.WorkloadRef = diefields.NewStruct[*CompositePodGroupSpec, *WorkloadReferenceDie, *WorkloadReferenceDieMut]("workloadRef")
+	f.SchedulingPolicy = diefields.NewStruct[*CompositePodGroupSpec, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]("schedulingPolicy")
+	f.SchedulingConstraints = diefields.NewStruct[*CompositePodGroupSpec, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
+	f.DisruptionMode = diefields.NewStruct[*CompositePodGroupSpec, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]("disruptionMode")
+	f.PriorityClassName = diefields.NewField[*CompositePodGroupSpec, string]("priorityClassName")
+	f.Priority = diefields.NewField[*CompositePodGroupSpec, *int32]("priority")
+	f.PreemptionPolicy = diefields.NewField[*CompositePodGroupSpec, *PreemptionPolicy]("preemptionPolicy")
+	return
+}}
+
+// parentCompositePodGroupName contains the name of the parent composite pod group
+// within the same namespace as this composite pod group. It must be a DNS name.
+// If it's nil, then this composite pod group is a root of a workload's hierarchy.
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) ParentCompositePodGroupName() diefields.Optional[string] {
+	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().ParentCompositePodGroupName)
+}
+
+// workloadRef references an optional CompositePodGroup template within the
+// Workload object that was used to create the CompositePodGroup.
+// This field is required.
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) WorkloadRef() *WorkloadReferenceDie {
+	return diefields.Child(d, compositePodGroupSpecFields.Get().WorkloadRef)
+}
+
+// schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+func (d *CompositePodGroupSpecDie) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDie {
+	return diefields.Child(d, compositePodGroupSpecFields.Get().SchedulingPolicy)
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroup.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) SchedulingConstraints() *CompositePodGroupSchedulingConstraintsDie {
+	return diefields.Child(d, compositePodGroupSpecFields.Get().SchedulingConstraints)
+}
+
+// disruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+// One of Single, All. Defaults to Single if unset.
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) DisruptionMode() *CompositeDisruptionModeDie {
+	return diefields.Child(d, compositePodGroupSpecFields.Get().DisruptionMode)
+}
+
+// priorityClassName defines the priority that should be considered when scheduling this CompositePodGroup.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+// If left unspecified, it is validated and resolved similarly to the PriorityClassName field in Pods
+// (i.e. if no priority class is specified, admission control can set this to the global default
+// priority class if it exists. Otherwise, the composite pod group's priority will be zero).
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) PriorityClassName() diefields.Value[string] {
+	return diefields.ValueOf(d, compositePodGroupSpecFields.Get().PriorityClassName)
+}
+
+// priority is the value of priority of this composite pod group. Various system components
+// use this field to find the priority of the composite pod group. When Priority Admission
+// Controller is enabled, it prevents users from setting this field. The admission
+// controller populates this field from PriorityClassName.
+// The higher the value, the higher the priority.
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) Priority() diefields.Optional[int32] {
+	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().Priority)
+}
+
+// preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
+// One of Never, PreemptLowerPriority. Defaults to PreemptLowerPriority if unset.
+// When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
+// and defaults to PreemptLowerPriority if value is unset in PriorityClass.
+// This field is immutable.
+func (d *CompositePodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
+	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().PreemptionPolicy)
+}
+
+// parentCompositePodGroupName contains the name of the parent composite pod group
+// within the same namespace as this composite pod group. It must be a DNS name.
+// If it's nil, then this composite pod group is a root of a workload's hierarchy.
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) ParentCompositePodGroupName() diefields.OptionalMut[string] {
+	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().ParentCompositePodGroupName)
+}
+
+// workloadRef references an optional CompositePodGroup template within the
+// Workload object that was used to create the CompositePodGroup.
+// This field is required.
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) WorkloadRef() *WorkloadReferenceDieMut {
+	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().WorkloadRef)
+}
+
+// schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+func (d *CompositePodGroupSpecDieMut) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDieMut {
+	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().SchedulingPolicy)
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroup.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) SchedulingConstraints() *CompositePodGroupSchedulingConstraintsDieMut {
+	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().SchedulingConstraints)
+}
+
+// disruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+// One of Single, All. Defaults to Single if unset.
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) DisruptionMode() *CompositeDisruptionModeDieMut {
+	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().DisruptionMode)
+}
+
+// priorityClassName defines the priority that should be considered when scheduling this CompositePodGroup.
+// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+// If left unspecified, it is validated and resolved similarly to the PriorityClassName field in Pods
+// (i.e. if no priority class is specified, admission control can set this to the global default
+// priority class if it exists. Otherwise, the composite pod group's priority will be zero).
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, compositePodGroupSpecFields.Get().PriorityClassName)
+}
+
+// priority is the value of priority of this composite pod group. Various system components
+// use this field to find the priority of the composite pod group. When Priority Admission
+// Controller is enabled, it prevents users from setting this field. The admission
+// controller populates this field from PriorityClassName.
+// The higher the value, the higher the priority.
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
+	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().Priority)
+}
+
+// preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
+// One of Never, PreemptLowerPriority. Defaults to PreemptLowerPriority if unset.
+// When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
+// and defaults to PreemptLowerPriority if value is unset in PriorityClass.
+// This field is immutable.
+func (d *CompositePodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
+	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().PreemptionPolicy)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupStatus represents information about the status of a composite pod group.
+//
+// CompositePodGroupStatusDie is immutable: it reads.
+// [CompositePodGroupStatusDieMut], its mutable die, also writes, as DieStamp passes it.
+type CompositePodGroupStatusDie struct {
+	diebase.DieBase[*CompositePodGroupStatus, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupStatusDieMut is the mutable die of [CompositePodGroupStatus]: see [CompositePodGroupStatusDie].
+type CompositePodGroupStatusDieMut struct {
+	diebase.DieMutBase[*CompositePodGroupStatus, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]
+}
+
+func (*CompositePodGroupStatusDie) DieFrom(b diebase.DieBase[*CompositePodGroupStatus, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]) *CompositePodGroupStatusDie {
+	return &CompositePodGroupStatusDie{b}
+}
+
+func (*CompositePodGroupStatusDieMut) DieFrom(b diebase.DieMutBase[*CompositePodGroupStatus, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]) *CompositePodGroupStatusDieMut {
+	return &CompositePodGroupStatusDieMut{b}
+}
+
+var CompositePodGroupStatusBlank = diebase.Blank[CompositePodGroupStatus, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type compositePodGroupStatusFieldsTable struct {
+	Conditions diefields.ListMapField[*CompositePodGroupStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+}
+
+var compositePodGroupStatusFields = &diefields.Table[*compositePodGroupStatusFieldsTable]{Build: func() (f *compositePodGroupStatusFieldsTable) {
+	f = new(compositePodGroupStatusFieldsTable)
+	_ = annotated
+	f.Conditions = diefields.NewListMap[*CompositePodGroupStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	return
+}}
+
+// conditions represent the latest observations of the CompositePodGroup's state.
+//
+// Known condition types:
+//   - "CompositePodGroupInitiallyScheduled": Indicates whether the overall scheduling requirement
+//     for the subtree under this CompositePodGroup has been satisfied. Once this condition
+//     transitions to True, it serves as a terminal state and will never revert to False,
+//     even if pods are subsequently deleted and group constraints are no longer met.
+//   - "DisruptionTarget": Indicates whether the CompositePodGroup is about to be terminated
+//     due to disruption such as preemption.
+//
+// Known reasons for the CompositePodGroupInitiallyScheduled condition:
+//   - "Scheduled": All required child groups and pods under this CompositePodGroup have been successfully scheduled.
+//   - "Unschedulable": The CompositePodGroup's subtree could not be placed, for example due to unmet
+//     minGroupCount, placement constraints, or insufficient capacity for its child groups.
+//   - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error
+//     that occurred during scheduling.
+//   - "CompositePodGroupError": The CompositePodGroup cannot be scheduled due to an invalid group layout
+//     detected during runtime validation. The `message` field details the specific layout violation (such as
+//     a detected cycle, exceeding the maximum depth of 5, or referencing multiple distinct Workloads).
+//
+// Known reasons for the DisruptionTarget condition:
+//   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
+//     higher-priority CompositePodGroups, PodGroups or Pods.
+func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
+	return diefields.ListMapOf(d, compositePodGroupStatusFields.Get().Conditions)
+}
+
+// conditions represent the latest observations of the CompositePodGroup's state.
+//
+// Known condition types:
+//   - "CompositePodGroupInitiallyScheduled": Indicates whether the overall scheduling requirement
+//     for the subtree under this CompositePodGroup has been satisfied. Once this condition
+//     transitions to True, it serves as a terminal state and will never revert to False,
+//     even if pods are subsequently deleted and group constraints are no longer met.
+//   - "DisruptionTarget": Indicates whether the CompositePodGroup is about to be terminated
+//     due to disruption such as preemption.
+//
+// Known reasons for the CompositePodGroupInitiallyScheduled condition:
+//   - "Scheduled": All required child groups and pods under this CompositePodGroup have been successfully scheduled.
+//   - "Unschedulable": The CompositePodGroup's subtree could not be placed, for example due to unmet
+//     minGroupCount, placement constraints, or insufficient capacity for its child groups.
+//   - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error
+//     that occurred during scheduling.
+//   - "CompositePodGroupError": The CompositePodGroup cannot be scheduled due to an invalid group layout
+//     detected during runtime validation. The `message` field details the specific layout violation (such as
+//     a detected cycle, exceeding the maximum depth of 5, or referencing multiple distinct Workloads).
+//
+// Known reasons for the DisruptionTarget condition:
+//   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
+//     higher-priority CompositePodGroups, PodGroups or Pods.
+func (d *CompositePodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
+	return diefields.ListMapMutOf(d, compositePodGroupStatusFields.Get().Conditions)
 }
 
 // +kubebuilder:object:generate=false
@@ -534,10 +985,7 @@ func (d *CompositePodGroupTemplateDie) DisruptionMode() *CompositeDisruptionMode
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
-// a composite pod group created from this template. If no priority class is specified,
-// admission control can set this to the global default priority class if it exists.
-// Otherwise, composite pod groups created from this template will have the priority set
-// to zero.
+// a composite pod group created from this template.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
 	return diefields.ValueOf(d, compositePodGroupTemplateFields.Get().PriorityClassName)
@@ -545,8 +993,6 @@ func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[strin
 
 // priority is the value of priority of composite pod groups created from this template.
 // Various system components use this field to find the priority of the composite pod group.
-// When Priority Admission Controller is enabled, it prevents users from setting this field.
-// The admission controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) Priority() diefields.Optional[int32] {
@@ -556,7 +1002,6 @@ func (d *CompositePodGroupTemplateDie) Priority() diefields.Optional[int32] {
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *CompositePodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, compositePodGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -600,10 +1045,7 @@ func (d *CompositePodGroupTemplateDieMut) DisruptionMode() *CompositeDisruptionM
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
-// a composite pod group created from this template. If no priority class is specified,
-// admission control can set this to the global default priority class if it exists.
-// Otherwise, composite pod groups created from this template will have the priority set
-// to zero.
+// a composite pod group created from this template.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, compositePodGroupTemplateFields.Get().PriorityClassName)
@@ -611,8 +1053,6 @@ func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut
 
 // priority is the value of priority of composite pod groups created from this template.
 // Various system components use this field to find the priority of the composite pod group.
-// When Priority Admission Controller is enabled, it prevents users from setting this field.
-// The admission controller populates this field from PriorityClassName.
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
@@ -622,7 +1062,6 @@ func (d *CompositePodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *CompositePodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, compositePodGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -1367,7 +1806,7 @@ func (d *PodGroupSpecDie) DisruptionMode() *DisruptionModeDie {
 
 // priorityClassName defines the priority that should be considered when scheduling this pod group.
 // Controllers are expected to fill this field by copying it from a PodGroupTemplate.
-// Otherwise, it is validated and resolved similarly to the PriorityClassName on PodGroupTemplate
+// Otherwise, it is validated and resolved similarly to the PriorityClassName in Pods
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
@@ -1390,7 +1829,6 @@ func (d *PodGroupSpecDie) Priority() diefields.Optional[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, podGroupSpecFields.Get().PreemptionPolicy)
 }
@@ -1449,7 +1887,7 @@ func (d *PodGroupSpecDieMut) DisruptionMode() *DisruptionModeDieMut {
 
 // priorityClassName defines the priority that should be considered when scheduling this pod group.
 // Controllers are expected to fill this field by copying it from a PodGroupTemplate.
-// Otherwise, it is validated and resolved similarly to the PriorityClassName on PodGroupTemplate
+// Otherwise, it is validated and resolved similarly to the PriorityClassName in Pods
 // (i.e. if no priority class is specified, admission control can set this to the global default
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
@@ -1472,7 +1910,6 @@ func (d *PodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // When Priority Admission Controller is enabled, it populates this field from PriorityClassName,
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, podGroupSpecFields.Get().PreemptionPolicy)
 }
@@ -1525,21 +1962,24 @@ var podGroupStatusFields = &diefields.Table[*podGroupStatusFieldsTable]{Build: f
 // conditions represent the latest observations of the PodGroup's state.
 //
 // Known condition types:
-// - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
-// Once this condition transitions to True, it serves as a terminal state and will never revert to False,
-// even if pods are subsequently evicted and group constraints are no longer met.
+//   - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
+//     Once this condition transitions to True, it serves as a terminal state and will never revert to False,
+//     even if pods are subsequently evicted and group constraints are no longer met.
 //   - "DisruptionTarget": Indicates whether the PodGroup is about to be terminated
 //     due to disruption such as preemption.
 //
 // Known reasons for the PodGroupInitiallyScheduled condition:
+//   - "Scheduled": All required pods in the PodGroup have been successfully scheduled.
 //   - "Unschedulable": The PodGroup cannot be scheduled due to resource constraints,
 //     affinity/anti-affinity rules, or insufficient capacity for the gang.
 //   - "SchedulerError": The PodGroup cannot be scheduled due to some internal error
 //     that happened during scheduling, for example due to nodeAffinity parsing errors.
+//   - "PodGroupError": The PodGroup cannot be scheduled due to an invalid group configuration
+//     detected during runtime validation (such as conflicting scheduler names, or priority/preemption policy conflicts).
 //
 // Known reasons for the DisruptionTarget condition:
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
-//     higher-priority PodGroups or Pods.
+//     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
 	return diefields.ListMapOf(d, podGroupStatusFields.Get().Conditions)
 }
@@ -1552,21 +1992,24 @@ func (d *PodGroupStatusDie) ResourceClaimStatuses() *PodGroupResourceClaimStatus
 // conditions represent the latest observations of the PodGroup's state.
 //
 // Known condition types:
-// - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
-// Once this condition transitions to True, it serves as a terminal state and will never revert to False,
-// even if pods are subsequently evicted and group constraints are no longer met.
+//   - "PodGroupInitiallyScheduled": Indicates whether the scheduling requirement has been satisfied.
+//     Once this condition transitions to True, it serves as a terminal state and will never revert to False,
+//     even if pods are subsequently evicted and group constraints are no longer met.
 //   - "DisruptionTarget": Indicates whether the PodGroup is about to be terminated
 //     due to disruption such as preemption.
 //
 // Known reasons for the PodGroupInitiallyScheduled condition:
+//   - "Scheduled": All required pods in the PodGroup have been successfully scheduled.
 //   - "Unschedulable": The PodGroup cannot be scheduled due to resource constraints,
 //     affinity/anti-affinity rules, or insufficient capacity for the gang.
 //   - "SchedulerError": The PodGroup cannot be scheduled due to some internal error
 //     that happened during scheduling, for example due to nodeAffinity parsing errors.
+//   - "PodGroupError": The PodGroup cannot be scheduled due to an invalid group configuration
+//     detected during runtime validation (such as conflicting scheduler names, or priority/preemption policy conflicts).
 //
 // Known reasons for the DisruptionTarget condition:
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
-//     higher-priority PodGroups or Pods.
+//     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
 	return diefields.ListMapMutOf(d, podGroupStatusFields.Get().Conditions)
 }
@@ -1690,7 +2133,6 @@ func (d *PodGroupTemplateDie) Priority() diefields.Optional[int32] {
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, podGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -1752,7 +2194,6 @@ func (d *PodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
-// This field is available only when the PodGroupPreemptionPolicy feature gate is enabled.
 func (d *PodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
 	return diefields.OptionalMutOf(d, podGroupTemplateFields.Get().PreemptionPolicy)
 }
@@ -2067,6 +2508,8 @@ var topologyConstraintFields = &diefields.Table[*topologyConstraintFieldsTable]{
 // key specifies the key of the node label representing the topology domain.
 // All pods within the PodGroup must be colocated within the same domain instance.
 // Different PodGroups can land on different domain instances even if they derive from the same PodGroupTemplate.
+// Nodes where this label is missing or has an empty value do not belong to any domain instance,
+// so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
 func (d *TopologyConstraintDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, topologyConstraintFields.Get().Key)
@@ -2075,6 +2518,8 @@ func (d *TopologyConstraintDie) Key() diefields.Value[string] {
 // key specifies the key of the node label representing the topology domain.
 // All pods within the PodGroup must be colocated within the same domain instance.
 // Different PodGroups can land on different domain instances even if they derive from the same PodGroupTemplate.
+// Nodes where this label is missing or has an empty value do not belong to any domain instance,
+// so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
 func (d *TopologyConstraintDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, topologyConstraintFields.Get().Key)
@@ -2435,7 +2880,8 @@ func (d *WorkloadSpecDie) PodGroupTemplates() *PodGroupTemplateListMap {
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
-// The maximum number of templates is 8. This field is immutable.
+// The maximum number of templates is 8. Templates cannot be added or removed after the workload is created.
+// Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
@@ -2460,7 +2906,8 @@ func (d *WorkloadSpecDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
-// The maximum number of templates is 8. This field is immutable.
+// The maximum number of templates is 8. Templates cannot be added or removed after the workload is created.
+// Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
@@ -2489,6 +2936,8 @@ var AddToScheme = SchemeBuilder.AddToScheme
 func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 	switch c {
 	case dieschemes.Types:
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CompositePodGroup"), &CompositePodGroup{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CompositePodGroupList"), &CompositePodGroupList{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodGroup"), &PodGroup{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodGroupList"), &PodGroupList{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClass"), &PriorityClass{})
@@ -2496,6 +2945,8 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Workload"), &Workload{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("WorkloadList"), &WorkloadList{})
 	case dieschemes.Dies:
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CompositePodGroup"), &CompositePodGroupDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CompositePodGroupList"), &CompositePodGroupListDie{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodGroup"), &PodGroupDie{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodGroupList"), &PodGroupListDie{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClass"), &PriorityClassDie{})
@@ -2503,6 +2954,8 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Workload"), &WorkloadDie{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("WorkloadList"), &WorkloadListDie{})
 	case dieschemes.DieMuts:
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CompositePodGroup"), &CompositePodGroupDieMut{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CompositePodGroupList"), &CompositePodGroupListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodGroup"), &PodGroupDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodGroupList"), &PodGroupListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClass"), &PriorityClassDieMut{})
@@ -2520,9 +2973,10 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 // namespaces or of the cluster, and with which subresources, for a
 // composite scheme to say.
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
-	"PodGroup":      {Plural: "podgroups", Singular: "podgroup", Namespaced: true, Subresources: []string{"status"}},
-	"PriorityClass": {Plural: "priorityclasses", Singular: "priorityclass"},
-	"Workload":      {Plural: "workloads", Singular: "workload", Namespaced: true},
+	"CompositePodGroup": {Plural: "compositepodgroups", Singular: "compositepodgroup", Namespaced: true, Subresources: []string{"status"}},
+	"PodGroup":          {Plural: "podgroups", Singular: "podgroup", Namespaced: true, Subresources: []string{"status"}},
+	"PriorityClass":     {Plural: "priorityclasses", Singular: "priorityclass"},
+	"Workload":          {Plural: "workloads", Singular: "workload", Namespaced: true},
 })
 
 // CompositePodGroupTemplateListMap is the list map of an immutable die's CompositePodGroupTemplate elements, keyed by name.
@@ -2561,6 +3015,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[CompositeGangSchedulingPolicy](), map[string]string{
 			"MinGroupCount": "required=nonzero;minimum=1",
 		})
+		diecodegen.Object(reflect.TypeFor[CompositePodGroup](), "scheduling.k8s.io/v1beta1", "CompositePodGroup")
+		diecodegen.Annotate(reflect.TypeFor[CompositePodGroup](), map[string]string{
+			"Spec":   "required",
+			"Status": "subresource=status",
+		})
+		diecodegen.Object(reflect.TypeFor[CompositePodGroupList](), "scheduling.k8s.io/v1beta1", "CompositePodGroupList")
 		diecodegen.Annotate(reflect.TypeFor[CompositePodGroupSchedulingConstraints](), map[string]string{
 			"Topology": "atomic;maxItems=1",
 		})
@@ -2568,14 +3028,27 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Basic": "oneOf=union;immutable",
 			"Gang":  "oneOf=union;update=NoSet,NoUnset",
 		})
+		diecodegen.Annotate(reflect.TypeFor[CompositePodGroupSpec](), map[string]string{
+			"ParentCompositePodGroupName": "format=k8s-long-name;immutable",
+			"WorkloadRef":                 "required=nonzero;immutable",
+			"SchedulingPolicy":            "required",
+			"SchedulingConstraints":       "immutable",
+			"DisruptionMode":              "default={\"single\": {}};immutable",
+			"PriorityClassName":           "format=k8s-long-name;immutable",
+			"Priority":                    "immutable",
+			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
+		})
+		diecodegen.Annotate(reflect.TypeFor[CompositePodGroupStatus](), map[string]string{
+			"Conditions": "listMap=type",
+		})
 		diecodegen.Annotate(reflect.TypeFor[CompositePodGroupTemplate](), map[string]string{
 			"Name":                       "required=nonzero;format=k8s-short-name",
 			"SchedulingPolicy":           "required",
 			"SchedulingConstraints":      "immutable",
 			"DisruptionMode":             "immutable",
 			"PriorityClassName":          "format=k8s-long-name;immutable",
-			"Priority":                   "maximum=1e+09;immutable",
-			"PreemptionPolicy":           "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":                   "immutable",
+			"PreemptionPolicy":           "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 			"PodGroupTemplates":          "listMap=name;maxItems=8;update=NoAddItem,NoRemoveItem",
 			"CompositePodGroupTemplates": "listMap=name;maxItems=8;update=NoAddItem,NoRemoveItem",
 		})
@@ -2616,8 +3089,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceClaims":              "listMap=name;maxItems=4;immutable",
 			"DisruptionMode":              "default={\"single\": {}};immutable",
 			"PriorityClassName":           "format=k8s-long-name;immutable",
-			"Priority":                    "maximum=1e+09;immutable",
-			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":                    "immutable",
+			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodGroupStatus](), map[string]string{
 			"Conditions":            "listMap=type",
@@ -2630,11 +3103,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
 			"DisruptionMode":        "immutable",
 			"PriorityClassName":     "format=k8s-long-name;immutable",
-			"Priority":              "maximum=1e+09;immutable",
-			"PreemptionPolicy":      "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
+			"Priority":              "immutable",
+			"PreemptionPolicy":      "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
 		})
 		diecodegen.Object(reflect.TypeFor[PriorityClass](), "scheduling.k8s.io/v1beta1", "PriorityClass")
 		diecodegen.Annotate(reflect.TypeFor[PriorityClass](), map[string]string{
+			"Value":            "default=0;alpha.immutable",
 			"PreemptionPolicy": "enum=[\"Never\",\"PreemptLowerPriority\"]",
 		})
 		diecodegen.Object(reflect.TypeFor[PriorityClassList](), "scheduling.k8s.io/v1beta1", "PriorityClassList")
@@ -2674,8 +3148,11 @@ var _ = diecodegen.Register(diecodegen.Package{
 		compositeBasicSchedulingPolicyFields.Get()
 		compositeDisruptionModeFields.Get()
 		compositeGangSchedulingPolicyFields.Get()
+		compositePodGroupFields.Get()
 		compositePodGroupSchedulingConstraintsFields.Get()
 		compositePodGroupSchedulingPolicyFields.Get()
+		compositePodGroupSpecFields.Get()
+		compositePodGroupStatusFields.Get()
 		compositePodGroupTemplateFields.Get()
 		disruptionModeFields.Get()
 		gangSchedulingPolicyFields.Get()

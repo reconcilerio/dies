@@ -25,8 +25,11 @@ import (
 	"strings"
 	"sync"
 
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	// the conversions between the v1 types and the internal ones, which
+	// k8s.io/apiextensions-api, of the v1 types alone, doesn't have
+	apiextensionsconversion "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	apiextensionscel "k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel"
 	structuralpruning "k8s.io/apiextensions-apiserver/pkg/apiserver/schema/pruning"
@@ -48,7 +51,7 @@ import (
 	clienttesting "k8s.io/client-go/testing"
 
 	"k8s.io/kube-openapi/pkg/validation/spec"
-	"sigs.k8s.io/structured-merge-diff/v6/typed"
+	"sigs.k8s.io/structured-merge-diff/v7/typed"
 
 	"reconciler.io/dies/v2/die/schemes"
 )
@@ -463,7 +466,7 @@ func newCustomKind(crd *apiextensionsv1.CustomResourceDefinition, v apiextension
 		return ck, nil
 	}
 	internal := &apiextensions.CustomResourceValidation{}
-	if err := apiextensionsv1.Convert_v1_CustomResourceValidation_To_apiextensions_CustomResourceValidation(v.Schema, internal, nil); err != nil {
+	if err := apiextensionsconversion.Convert_v1_CustomResourceValidation_To_apiextensions_CustomResourceValidation(v.Schema, internal, nil); err != nil {
 		return nil, err
 	}
 	s, err := structuralschema.NewStructural(internal.OpenAPIV3Schema)

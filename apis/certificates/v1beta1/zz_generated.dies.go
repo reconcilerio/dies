@@ -103,6 +103,7 @@ func (d *CertificateSigningRequestDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, certificateSigningRequestFields.Get().APIVersion)
 }
 
+// metadata is the standard object's metadata.
 func (d *CertificateSigningRequestDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, certificateSigningRequestFields.Get().Metadata)
 }
@@ -114,7 +115,7 @@ func (d *CertificateSigningRequestDie) Spec() *CertificateSigningRequestSpecDie 
 	return diefields.Child(d, certificateSigningRequestFields.Get().Spec)
 }
 
-// Derived information about the request.
+// status is the derived information about the request.
 func (d *CertificateSigningRequestDie) Status() *CertificateSigningRequestStatusDie {
 	return diefields.Child(d, certificateSigningRequestFields.Get().Status)
 }
@@ -136,6 +137,7 @@ func (d *CertificateSigningRequestDieMut) APIVersion() diefields.ValueMut[string
 	return diefields.ValueMutOf(d, certificateSigningRequestFields.Get().APIVersion)
 }
 
+// metadata is the standard object's metadata.
 func (d *CertificateSigningRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Metadata)
 }
@@ -147,7 +149,7 @@ func (d *CertificateSigningRequestDieMut) Spec() *CertificateSigningRequestSpecD
 	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Spec)
 }
 
-// Derived information about the request.
+// status is the derived information about the request.
 func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestStatusDieMut {
 	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Status)
 }
@@ -208,7 +210,7 @@ func (d *CertificateSigningRequestConditionDie) Type() diefields.Value[RequestCo
 	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
 // Defaults to "True".
 // If unset, should be treated as "True".
@@ -216,17 +218,17 @@ func (d *CertificateSigningRequestConditionDie) Status() diefields.Value[diecore
 	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Status)
 }
 
-// brief reason for the request state
+// reason is a brief reason for the request state
 func (d *CertificateSigningRequestConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Reason)
 }
 
-// human readable message with details about the request state
+// message is a human readable message with details about the request state
 func (d *CertificateSigningRequestConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Message)
 }
 
-// timestamp for the last update to this condition
+// lastUpdateTime is the timestamp for the last update to this condition
 func (d *CertificateSigningRequestConditionDie) LastUpdateTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().LastUpdateTime)
 }
@@ -243,7 +245,7 @@ func (d *CertificateSigningRequestConditionDieMut) Type() diefields.ValueMut[Req
 	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
 // Defaults to "True".
 // If unset, should be treated as "True".
@@ -251,17 +253,17 @@ func (d *CertificateSigningRequestConditionDieMut) Status() diefields.ValueMut[d
 	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Status)
 }
 
-// brief reason for the request state
+// reason is a brief reason for the request state
 func (d *CertificateSigningRequestConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Reason)
 }
 
-// human readable message with details about the request state
+// message is a human readable message with details about the request state
 func (d *CertificateSigningRequestConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Message)
 }
 
-// timestamp for the last update to this condition
+// lastUpdateTime is the timestamp for the last update to this condition
 func (d *CertificateSigningRequestConditionDieMut) LastUpdateTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().LastUpdateTime)
 }
@@ -348,12 +350,12 @@ var certificateSigningRequestSpecFields = &diefields.Table[*certificateSigningRe
 	return
 }}
 
-// Base64-encoded PKCS#10 CSR data
+// request is Base64-encoded PKCS#10 CSR data
 func (d *CertificateSigningRequestSpecDie) Request() diefields.Value[[]byte] {
 	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().Request)
 }
 
-// Requested signer for the request. It is a qualified name in the form:
+// signerName is the requested signer for the request. It is a qualified name in the form:
 // `scope-hostname.io/name`.
 // If empty, it will be defaulted:
 //  1. If it's a kubelet client certificate, it is assigned
@@ -390,7 +392,7 @@ func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() diefields.Optiona
 	return diefields.OptionalOf(d, certificateSigningRequestSpecFields.Get().ExpirationSeconds)
 }
 
-// allowedUsages specifies a set of usage contexts the key will be
+// usages specifies a set of usage contexts the key will be
 // valid for.
 // See:
 //
@@ -426,36 +428,36 @@ func (d *CertificateSigningRequestSpecDie) Usages() *diefields.List[KeyUsage, di
 	return diefields.ListOf(d, certificateSigningRequestSpecFields.Get().Usages)
 }
 
-// Information about the requesting user.
+// username is the information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDie) Username() diefields.Value[string] {
 	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().Username)
 }
 
-// UID information about the requesting user.
+// uid is the UID information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDie) UID() diefields.Value[string] {
 	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().UID)
 }
 
-// Group information about the requesting user.
+// groups is the Group information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, certificateSigningRequestSpecFields.Get().Groups)
 }
 
-// Extra information about the requesting user.
+// extra information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDie) Extra() *diefields.Map[string, ExtraValue] {
 	return diefields.MapOf(d, certificateSigningRequestSpecFields.Get().Extra)
 }
 
-// Base64-encoded PKCS#10 CSR data
+// request is Base64-encoded PKCS#10 CSR data
 func (d *CertificateSigningRequestSpecDieMut) Request() diefields.ValueMut[[]byte] {
 	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().Request)
 }
 
-// Requested signer for the request. It is a qualified name in the form:
+// signerName is the requested signer for the request. It is a qualified name in the form:
 // `scope-hostname.io/name`.
 // If empty, it will be defaulted:
 //  1. If it's a kubelet client certificate, it is assigned
@@ -492,7 +494,7 @@ func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() diefields.Opti
 	return diefields.OptionalMutOf(d, certificateSigningRequestSpecFields.Get().ExpirationSeconds)
 }
 
-// allowedUsages specifies a set of usage contexts the key will be
+// usages specifies a set of usage contexts the key will be
 // valid for.
 // See:
 //
@@ -528,25 +530,25 @@ func (d *CertificateSigningRequestSpecDieMut) Usages() *diefields.ListMut[KeyUsa
 	return diefields.ListMutOf(d, certificateSigningRequestSpecFields.Get().Usages)
 }
 
-// Information about the requesting user.
+// username is the information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDieMut) Username() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().Username)
 }
 
-// UID information about the requesting user.
+// uid is the UID information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDieMut) UID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().UID)
 }
 
-// Group information about the requesting user.
+// groups is the Group information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, certificateSigningRequestSpecFields.Get().Groups)
 }
 
-// Extra information about the requesting user.
+// extra information about the requesting user.
 // See user.Info interface for details.
 func (d *CertificateSigningRequestSpecDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
 	return diefields.MapMutOf(d, certificateSigningRequestSpecFields.Get().Extra)
@@ -1137,7 +1139,7 @@ func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() diefields.Optional
 	return diefields.OptionalOf(d, podCertificateRequestSpecFields.Get().MaxExpirationSeconds)
 }
 
-// The PKIX-serialized public key the signer will issue the certificate to.
+// pkixPublicKey is the PKIX-serialized public key the signer will issue the certificate to.
 //
 // The key must be one of RSA3072, RSA4096, ECDSAP256, ECDSAP384, ECDSAP521,
 // or ED25519. Note that this list may be expanded in the future.
@@ -1157,7 +1159,7 @@ func (d *PodCertificateRequestSpecDie) PKIXPublicKey() diefields.Value[[]byte] {
 	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().PKIXPublicKey)
 }
 
-// A proof that the requesting kubelet holds the private key corresponding
+// proofOfPossession is a proof that the requesting kubelet holds the private key corresponding
 // to pkixPublicKey.
 //
 // It is contructed by signing the ASCII bytes of the pod's UID using
@@ -1184,7 +1186,7 @@ func (d *PodCertificateRequestSpecDie) ProofOfPossession() diefields.Value[[]byt
 	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().ProofOfPossession)
 }
 
-// A PKCS#10 certificate signing request (DER-serialized) generated by
+// stubPKCS10Request is a PKCS#10 certificate signing request (DER-serialized) generated by
 // Kubelet using the subject private key.
 //
 // Most signer implementations will ignore the contents of the CSR except to
@@ -1278,7 +1280,7 @@ func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() diefields.Optio
 	return diefields.OptionalMutOf(d, podCertificateRequestSpecFields.Get().MaxExpirationSeconds)
 }
 
-// The PKIX-serialized public key the signer will issue the certificate to.
+// pkixPublicKey is the PKIX-serialized public key the signer will issue the certificate to.
 //
 // The key must be one of RSA3072, RSA4096, ECDSAP256, ECDSAP384, ECDSAP521,
 // or ED25519. Note that this list may be expanded in the future.
@@ -1298,7 +1300,7 @@ func (d *PodCertificateRequestSpecDieMut) PKIXPublicKey() diefields.ValueMut[[]b
 	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().PKIXPublicKey)
 }
 
-// A proof that the requesting kubelet holds the private key corresponding
+// proofOfPossession is a proof that the requesting kubelet holds the private key corresponding
 // to pkixPublicKey.
 //
 // It is contructed by signing the ASCII bytes of the pod's UID using
@@ -1325,7 +1327,7 @@ func (d *PodCertificateRequestSpecDieMut) ProofOfPossession() diefields.ValueMut
 	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().ProofOfPossession)
 }
 
-// A PKCS#10 certificate signing request (DER-serialized) generated by
+// stubPKCS10Request is a PKCS#10 certificate signing request (DER-serialized) generated by
 // Kubelet using the subject private key.
 //
 // Most signer implementations will ignore the contents of the CSR except to
@@ -1613,20 +1615,29 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	Annotate: func() {
 		diecodegen.Object(reflect.TypeFor[CertificateSigningRequest](), "certificates.k8s.io/v1beta1", "CertificateSigningRequest")
 		diecodegen.Annotate(reflect.TypeFor[CertificateSigningRequest](), map[string]string{
+			"Spec":   "required;alpha.immutable;alpha.required",
 			"Status": "subresource=status",
+		})
+		diecodegen.Annotate(reflect.TypeFor[CertificateSigningRequestCondition](), map[string]string{
+			"Type": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[CertificateSigningRequestList](), "certificates.k8s.io/v1beta1", "CertificateSigningRequestList")
 		diecodegen.Annotate(reflect.TypeFor[CertificateSigningRequestSpec](), map[string]string{
-			"Usages": "atomic",
-			"Groups": "atomic",
+			"Request": "required",
+			"Usages":  "atomic;alpha.required;alpha.each.enum=[\"any\",\"cert sign\",\"client auth\",\"code signing\",\"content commitment\",\"crl sign\",\"data encipherment\",\"decipher only\",\"digital signature\",\"email protection\",\"encipher only\",\"ipsec end system\",\"ipsec tunnel\",\"ipsec user\",\"key agreement\",\"key encipherment\",\"microsoft sgc\",\"netscape sgc\",\"ocsp signing\",\"s/mime\",\"server auth\",\"signing\",\"timestamping\"]",
+			"Groups":  "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CertificateSigningRequestStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
 		diecodegen.Object(reflect.TypeFor[ClusterTrustBundle](), "certificates.k8s.io/v1beta1", "ClusterTrustBundle")
+		diecodegen.Annotate(reflect.TypeFor[ClusterTrustBundle](), map[string]string{
+			"Spec": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[ClusterTrustBundleList](), "certificates.k8s.io/v1beta1", "ClusterTrustBundleList")
 		diecodegen.Annotate(reflect.TypeFor[ClusterTrustBundleSpec](), map[string]string{
-			"SignerName": "alpha.immutable",
+			"SignerName":  "beta.immutable",
+			"TrustBundle": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[PodCertificateRequest](), "certificates.k8s.io/v1beta1", "PodCertificateRequest")
 		diecodegen.Annotate(reflect.TypeFor[PodCertificateRequest](), map[string]string{

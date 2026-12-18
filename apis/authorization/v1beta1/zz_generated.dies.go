@@ -1181,7 +1181,7 @@ var subjectAccessReviewStatusFields = &diefields.Table[*subjectAccessReviewStatu
 	return
 }}
 
-// allowed is required. True if the action would be allowed, false otherwise.
+// allowed is set to true if the action is allowed, and should be set to false otherwise.
 func (d *SubjectAccessReviewStatusDie) Allowed() diefields.Value[bool] {
 	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Allowed)
 }
@@ -1206,7 +1206,7 @@ func (d *SubjectAccessReviewStatusDie) EvaluationError() diefields.Value[string]
 	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
 }
 
-// allowed is required. True if the action would be allowed, false otherwise.
+// allowed is set to true if the action is allowed, and should be set to false otherwise.
 func (d *SubjectAccessReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Allowed)
 }
@@ -1392,6 +1392,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	Annotate: func() {
 		diecodegen.Object(reflect.TypeFor[LocalSubjectAccessReview](), "authorization.k8s.io/v1beta1", "LocalSubjectAccessReview")
 		diecodegen.Annotate(reflect.TypeFor[LocalSubjectAccessReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
 		})
 		diecodegen.Annotate(reflect.TypeFor[NonResourceRule](), map[string]string{
@@ -1406,14 +1407,20 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[SelfSubjectAccessReview](), "authorization.k8s.io/v1beta1", "SelfSubjectAccessReview")
 		diecodegen.Annotate(reflect.TypeFor[SelfSubjectAccessReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
 		})
 		diecodegen.Object(reflect.TypeFor[SelfSubjectRulesReview](), "authorization.k8s.io/v1beta1", "SelfSubjectRulesReview")
 		diecodegen.Annotate(reflect.TypeFor[SelfSubjectRulesReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
+		})
+		diecodegen.Annotate(reflect.TypeFor[SelfSubjectRulesReviewSpec](), map[string]string{
+			"Namespace": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[SubjectAccessReview](), "authorization.k8s.io/v1beta1", "SubjectAccessReview")
 		diecodegen.Annotate(reflect.TypeFor[SubjectAccessReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
 		})
 		diecodegen.Annotate(reflect.TypeFor[SubjectAccessReviewSpec](), map[string]string{

@@ -1015,7 +1015,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	Annotate: func() {
 		diecodegen.Object(reflect.TypeFor[CSIStorageCapacity](), "storage.k8s.io/v1alpha1", "CSIStorageCapacity")
 		diecodegen.Annotate(reflect.TypeFor[CSIStorageCapacity](), map[string]string{
-			"NodeTopology": "atomic",
+			"NodeTopology":     "atomic",
+			"StorageClassName": "required;alpha.immutable;alpha.required",
 		})
 		diecodegen.Object(reflect.TypeFor[CSIStorageCapacityList](), "storage.k8s.io/v1alpha1", "CSIStorageCapacityList")
 		diecodegen.Object(reflect.TypeFor[VolumeAttachment](), "storage.k8s.io/v1alpha1", "VolumeAttachment")
@@ -1030,8 +1031,14 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate(reflect.TypeFor[VolumeAttachmentSpec](), map[string]string{
 			"Attacher": "required;beta.format=\"k8s-long-name-caseless\";beta.maxLength=63;beta.required",
+			"Source":   "required",
+			"NodeName": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[VolumeAttributesClass](), "storage.k8s.io/v1alpha1", "VolumeAttributesClass")
+		diecodegen.Annotate(reflect.TypeFor[VolumeAttributesClass](), map[string]string{
+			"DriverName": "required",
+			"Parameters": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[VolumeAttributesClassList](), "storage.k8s.io/v1alpha1", "VolumeAttributesClassList")
 	},
 })

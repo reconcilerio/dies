@@ -35,6 +35,417 @@ import (
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
+// AuthorizationOptions contains options for specifying the client's authorization abilities.
+//
+// AuthorizationOptionsDie is immutable: it reads.
+// [AuthorizationOptionsDieMut], its mutable die, also writes, as DieStamp passes it.
+type AuthorizationOptionsDie struct {
+	diebase.DieBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AuthorizationOptionsDieMut is the mutable die of [AuthorizationOptions]: see [AuthorizationOptionsDie].
+type AuthorizationOptionsDieMut struct {
+	diebase.DieMutBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
+}
+
+func (*AuthorizationOptionsDie) DieFrom(b diebase.DieBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]) *AuthorizationOptionsDie {
+	return &AuthorizationOptionsDie{b}
+}
+
+func (*AuthorizationOptionsDieMut) DieFrom(b diebase.DieMutBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]) *AuthorizationOptionsDieMut {
+	return &AuthorizationOptionsDieMut{b}
+}
+
+var AuthorizationOptionsBlank = diebase.Blank[AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type authorizationOptionsFieldsTable struct {
+	HandledDecisionTypes diefields.ListField[*AuthorizationOptions, ConditionsAwareDecisionType, diefields.Value[ConditionsAwareDecisionType], diefields.ValueMut[ConditionsAwareDecisionType]]
+}
+
+var authorizationOptionsFields = &diefields.Table[*authorizationOptionsFieldsTable]{Build: func() (f *authorizationOptionsFieldsTable) {
+	f = new(authorizationOptionsFieldsTable)
+	_ = annotated
+	f.HandledDecisionTypes = diefields.NewValueList[*AuthorizationOptions, ConditionsAwareDecisionType]("handledDecisionTypes")
+	return
+}}
+
+// handledDecisionTypes specifies what decision types the client can handle in the context it is in.
+// Currently valid values are:
+// - [Allow, Deny, NoOpinion] (for conditions-unaware clients) or
+// - [Allow, Deny, NoOpinion, ConditionsMap, Union, ...] (for conditions-aware clients)
+// If the authorizer would like to return conditions, but the client does not opt in to handle those here,
+//
+//	the authorizer must fail closed to a safe unconditional decision
+//	(Deny if any Deny conditions were present, otherwise NoOpinion).
+//
+// Order does not matter in this slice; set semantics should be used.
+// The server does not reject unrecognized decision types, but focuses on whether the client
+// supports a mode that the server does. All clients must support "classic", conditions-unaware authorization.
+func (d *AuthorizationOptionsDie) HandledDecisionTypes() *diefields.List[ConditionsAwareDecisionType, diefields.Value[ConditionsAwareDecisionType]] {
+	return diefields.ListOf(d, authorizationOptionsFields.Get().HandledDecisionTypes)
+}
+
+// handledDecisionTypes specifies what decision types the client can handle in the context it is in.
+// Currently valid values are:
+// - [Allow, Deny, NoOpinion] (for conditions-unaware clients) or
+// - [Allow, Deny, NoOpinion, ConditionsMap, Union, ...] (for conditions-aware clients)
+// If the authorizer would like to return conditions, but the client does not opt in to handle those here,
+//
+//	the authorizer must fail closed to a safe unconditional decision
+//	(Deny if any Deny conditions were present, otherwise NoOpinion).
+//
+// Order does not matter in this slice; set semantics should be used.
+// The server does not reject unrecognized decision types, but focuses on whether the client
+// supports a mode that the server does. All clients must support "classic", conditions-unaware authorization.
+func (d *AuthorizationOptionsDieMut) HandledDecisionTypes() *diefields.ListMut[ConditionsAwareDecisionType, diefields.Value[ConditionsAwareDecisionType], diefields.ValueMut[ConditionsAwareDecisionType]] {
+	return diefields.ListMutOf(d, authorizationOptionsFields.Get().HandledDecisionTypes)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Condition represents a single authorization condition to be evaluated against
+// data available later in the request chain, e.g. objects available in admission.
+//
+// ConditionDie is immutable: it reads.
+// [ConditionDieMut], its mutable die, also writes, as DieStamp passes it.
+type ConditionDie struct {
+	diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionDieMut is the mutable die of [Condition]: see [ConditionDie].
+type ConditionDieMut struct {
+	diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]
+}
+
+func (*ConditionDie) DieFrom(b diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDie {
+	return &ConditionDie{b}
+}
+
+func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDieMut {
+	return &ConditionDieMut{b}
+}
+
+var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type conditionFieldsTable struct {
+	ID          diefields.Field[*Condition, string]
+	Condition   diefields.Field[*Condition, string]
+	Type        diefields.Field[*Condition, string]
+	Description diefields.Field[*Condition, string]
+}
+
+var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
+	f = new(conditionFieldsTable)
+	_ = annotated
+	f.ID = diefields.NewField[*Condition, string]("id")
+	f.Condition = diefields.NewField[*Condition, string]("condition")
+	f.Type = diefields.NewField[*Condition, string]("type")
+	f.Description = diefields.NewField[*Condition, string]("description")
+	return
+}}
+
+// id uniquely identifies this condition within the scope of the authorizer
+// that authored it and ConditionsMap it is part of. Validated as a Kubernetes label key.
+// Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
+func (d *ConditionDie) ID() diefields.Value[string] {
+	return diefields.ValueOf(d, conditionFields.Get().ID)
+}
+
+// condition returns a string encoding of the condition to be evaluated.
+// It is a pure, deterministic function from ConditionsData to a boolean (or error).
+// Might or might not be human-readable.
+// Optional, if the ID alone is enough for the authorizer to know how to evaluate the condition.
+func (d *ConditionDie) Condition() diefields.Value[string] {
+	return diefields.ValueOf(d, conditionFields.Get().Condition)
+}
+
+// type describes the type of the condition, if there are multiple possibilities.
+// Should be formatted as a Kubernetes label key.
+// Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
+// authorizer.kubernetes.io/cel is a conditions type for CEL, handled by kube-apiserver.
+// Optional. Can be omitted if the authorizer already knows how to evaluate the condition.
+func (d *ConditionDie) Type() diefields.Value[string] {
+	return diefields.ValueOf(d, conditionFields.Get().Type)
+}
+
+// description is an optional human-friendly description that can be shown
+// as an error message or for debugging. Optional.
+func (d *ConditionDie) Description() diefields.Value[string] {
+	return diefields.ValueOf(d, conditionFields.Get().Description)
+}
+
+// id uniquely identifies this condition within the scope of the authorizer
+// that authored it and ConditionsMap it is part of. Validated as a Kubernetes label key.
+// Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
+func (d *ConditionDieMut) ID() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, conditionFields.Get().ID)
+}
+
+// condition returns a string encoding of the condition to be evaluated.
+// It is a pure, deterministic function from ConditionsData to a boolean (or error).
+// Might or might not be human-readable.
+// Optional, if the ID alone is enough for the authorizer to know how to evaluate the condition.
+func (d *ConditionDieMut) Condition() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, conditionFields.Get().Condition)
+}
+
+// type describes the type of the condition, if there are multiple possibilities.
+// Should be formatted as a Kubernetes label key.
+// Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
+// authorizer.kubernetes.io/cel is a conditions type for CEL, handled by kube-apiserver.
+// Optional. Can be omitted if the authorizer already knows how to evaluate the condition.
+func (d *ConditionDieMut) Type() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, conditionFields.Get().Type)
+}
+
+// description is an optional human-friendly description that can be shown
+// as an error message or for debugging. Optional.
+func (d *ConditionDieMut) Description() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, conditionFields.Get().Description)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionsAwareDecision represents one authorizer's decision. It is an enum type,
+// with variants described in ConditionsAwareDecisionType, plus a reason and error.
+//
+// ConditionsAwareDecisionDie is immutable: it reads.
+// [ConditionsAwareDecisionDieMut], its mutable die, also writes, as DieStamp passes it.
+type ConditionsAwareDecisionDie struct {
+	diebase.DieBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionsAwareDecisionDieMut is the mutable die of [ConditionsAwareDecision]: see [ConditionsAwareDecisionDie].
+type ConditionsAwareDecisionDieMut struct {
+	diebase.DieMutBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
+}
+
+func (*ConditionsAwareDecisionDie) DieFrom(b diebase.DieBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]) *ConditionsAwareDecisionDie {
+	return &ConditionsAwareDecisionDie{b}
+}
+
+func (*ConditionsAwareDecisionDieMut) DieFrom(b diebase.DieMutBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]) *ConditionsAwareDecisionDieMut {
+	return &ConditionsAwareDecisionDieMut{b}
+}
+
+var ConditionsAwareDecisionBlank = diebase.Blank[ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type conditionsAwareDecisionFieldsTable struct {
+	Type          diefields.Field[*ConditionsAwareDecision, ConditionsAwareDecisionType]
+	Deny          diefields.Struct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+	NoOpinion     diefields.Struct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+	Allow         diefields.Struct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+	ConditionsMap diefields.Struct[*ConditionsAwareDecision, *ConditionsMapDie, *ConditionsMapDieMut]
+	Union         diefields.ListMapField[*ConditionsAwareDecision, NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut, string]
+}
+
+var conditionsAwareDecisionFields = &diefields.Table[*conditionsAwareDecisionFieldsTable]{Build: func() (f *conditionsAwareDecisionFieldsTable) {
+	f = new(conditionsAwareDecisionFieldsTable)
+	_ = annotated
+	f.Type = diefields.NewField[*ConditionsAwareDecision, ConditionsAwareDecisionType]("type")
+	f.Deny = diefields.NewStruct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]("deny")
+	f.NoOpinion = diefields.NewStruct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]("noOpinion")
+	f.Allow = diefields.NewStruct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]("allow")
+	f.ConditionsMap = diefields.NewStruct[*ConditionsAwareDecision, *ConditionsMapDie, *ConditionsMapDieMut]("conditionsMap")
+	f.Union = diefields.NewListMap[*ConditionsAwareDecision, NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]("union", func(k string) []any { return []any{k} }, func(e NamedConditionsAwareDecision) string { return e.AuthorizerName })
+	return
+}}
+
+// type describes the type of the decision, and acts as an enum discriminator.
+func (d *ConditionsAwareDecisionDie) Type() diefields.Value[ConditionsAwareDecisionType] {
+	return diefields.ValueOf(d, conditionsAwareDecisionFields.Get().Type)
+}
+
+// deny represents an unconditional Deny decision.
+// Must be non-null when type == "Deny", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDie) Deny() *UnconditionalDecisionDie {
+	return diefields.Child(d, conditionsAwareDecisionFields.Get().Deny)
+}
+
+// noOpinion represents an unconditional NoOpinion decision.
+// Must be non-null when type == "NoOpinion", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDie) NoOpinion() *UnconditionalDecisionDie {
+	return diefields.Child(d, conditionsAwareDecisionFields.Get().NoOpinion)
+}
+
+// allow represents an unconditional Allow decision.
+// Must be non-null when type == "Allow", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDie) Allow() *UnconditionalDecisionDie {
+	return diefields.Child(d, conditionsAwareDecisionFields.Get().Allow)
+}
+
+// conditionsMap represents a conditional decision, modelled as a map of conditions.
+// Must be non-null when type == "ConditionsMap", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDie) ConditionsMap() *ConditionsMapDie {
+	return diefields.Child(d, conditionsAwareDecisionFields.Get().ConditionsMap)
+}
+
+// union forms an ordered tree of decisions, where the union decision is represented by
+// an internal node, and all other decision types are leaf nodes. During evaluation, the
+// leaf decisions are evaluated in depth-first order, until an Allow or Deny decision is found.
+// The order of the decisions should match the order of the authorizers in the union authorizer
+// for interpretability, but the authorizerName is the map key.
+// At least one of the leaves must be of type ConditionsMap, as otherwise the union could be trivially
+// reduced to just a single Allow/Deny/NoOpinion.
+//
+// Must have at least one element when type == "Union", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDie) Union() *NamedConditionsAwareDecisionListMap {
+	return diefields.ListMapOf(d, conditionsAwareDecisionFields.Get().Union)
+}
+
+// type describes the type of the decision, and acts as an enum discriminator.
+func (d *ConditionsAwareDecisionDieMut) Type() diefields.ValueMut[ConditionsAwareDecisionType] {
+	return diefields.ValueMutOf(d, conditionsAwareDecisionFields.Get().Type)
+}
+
+// deny represents an unconditional Deny decision.
+// Must be non-null when type == "Deny", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDieMut) Deny() *UnconditionalDecisionDieMut {
+	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().Deny)
+}
+
+// noOpinion represents an unconditional NoOpinion decision.
+// Must be non-null when type == "NoOpinion", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDieMut) NoOpinion() *UnconditionalDecisionDieMut {
+	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().NoOpinion)
+}
+
+// allow represents an unconditional Allow decision.
+// Must be non-null when type == "Allow", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDieMut) Allow() *UnconditionalDecisionDieMut {
+	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().Allow)
+}
+
+// conditionsMap represents a conditional decision, modelled as a map of conditions.
+// Must be non-null when type == "ConditionsMap", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDieMut) ConditionsMap() *ConditionsMapDieMut {
+	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().ConditionsMap)
+}
+
+// union forms an ordered tree of decisions, where the union decision is represented by
+// an internal node, and all other decision types are leaf nodes. During evaluation, the
+// leaf decisions are evaluated in depth-first order, until an Allow or Deny decision is found.
+// The order of the decisions should match the order of the authorizers in the union authorizer
+// for interpretability, but the authorizerName is the map key.
+// At least one of the leaves must be of type ConditionsMap, as otherwise the union could be trivially
+// reduced to just a single Allow/Deny/NoOpinion.
+//
+// Must have at least one element when type == "Union", otherwise this field must be unset.
+func (d *ConditionsAwareDecisionDieMut) Union() *NamedConditionsAwareDecisionListMapMut {
+	return diefields.ListMapMutOf(d, conditionsAwareDecisionFields.Get().Union)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionsMap represents a map of conditions, keyed by ID across all conditions, across
+// all effects. The ConditionsMap must have at least one Allow condition or at least one
+// Deny condition. It cannot contain more than 128 conditions in total. The conditions are evaluated
+// against data available later, to determine whether the authorizer that authored the conditions
+// allows or denies the request.
+// If all conditions in the map evaluate to false, the final decision must be NoOpinion.
+//
+// ConditionsMapDie is immutable: it reads.
+// [ConditionsMapDieMut], its mutable die, also writes, as DieStamp passes it.
+type ConditionsMapDie struct {
+	diebase.DieBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionsMapDieMut is the mutable die of [ConditionsMap]: see [ConditionsMapDie].
+type ConditionsMapDieMut struct {
+	diebase.DieMutBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]
+}
+
+func (*ConditionsMapDie) DieFrom(b diebase.DieBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]) *ConditionsMapDie {
+	return &ConditionsMapDie{b}
+}
+
+func (*ConditionsMapDieMut) DieFrom(b diebase.DieMutBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]) *ConditionsMapDieMut {
+	return &ConditionsMapDieMut{b}
+}
+
+var ConditionsMapBlank = diebase.Blank[ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type conditionsMapFieldsTable struct {
+	DenyConditions      diefields.ListMapField[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut, string]
+	NoOpinionConditions diefields.ListMapField[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut, string]
+	AllowConditions     diefields.ListMapField[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut, string]
+}
+
+var conditionsMapFields = &diefields.Table[*conditionsMapFieldsTable]{Build: func() (f *conditionsMapFieldsTable) {
+	f = new(conditionsMapFieldsTable)
+	_ = annotated
+	f.DenyConditions = diefields.NewListMap[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut]("denyConditions", func(k string) []any { return []any{k} }, func(e Condition) string { return e.ID })
+	f.NoOpinionConditions = diefields.NewListMap[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut]("noOpinionConditions", func(k string) []any { return []any{k} }, func(e Condition) string { return e.ID })
+	f.AllowConditions = diefields.NewListMap[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut]("allowConditions", func(k string) []any { return []any{k} }, func(e Condition) string { return e.ID })
+	return
+}}
+
+// denyConditions contains the conditions with Deny effect. If any such condition evaluates to
+// true or error, the ConditionsMap as a whole must evaluate to Deny.
+func (d *ConditionsMapDie) DenyConditions() *ConditionListMap {
+	return diefields.ListMapOf(d, conditionsMapFields.Get().DenyConditions)
+}
+
+// noOpinionConditions contains the conditions with NoOpinion effect. If any such condition evaluates to
+// true or error, the ConditionsMap as a whole must evaluate to NoOpinion.
+func (d *ConditionsMapDie) NoOpinionConditions() *ConditionListMap {
+	return diefields.ListMapOf(d, conditionsMapFields.Get().NoOpinionConditions)
+}
+
+// allowConditions contains the conditions with Allow effect. If any such condition evaluates to
+// true, the ConditionsMap as a whole must evaluate to Allow.
+func (d *ConditionsMapDie) AllowConditions() *ConditionListMap {
+	return diefields.ListMapOf(d, conditionsMapFields.Get().AllowConditions)
+}
+
+// denyConditions contains the conditions with Deny effect. If any such condition evaluates to
+// true or error, the ConditionsMap as a whole must evaluate to Deny.
+func (d *ConditionsMapDieMut) DenyConditions() *ConditionListMapMut {
+	return diefields.ListMapMutOf(d, conditionsMapFields.Get().DenyConditions)
+}
+
+// noOpinionConditions contains the conditions with NoOpinion effect. If any such condition evaluates to
+// true or error, the ConditionsMap as a whole must evaluate to NoOpinion.
+func (d *ConditionsMapDieMut) NoOpinionConditions() *ConditionListMapMut {
+	return diefields.ListMapMutOf(d, conditionsMapFields.Get().NoOpinionConditions)
+}
+
+// allowConditions contains the conditions with Allow effect. If any such condition evaluates to
+// true, the ConditionsMap as a whole must evaluate to Allow.
+func (d *ConditionsMapDieMut) AllowConditions() *ConditionListMapMut {
+	return diefields.ListMapMutOf(d, conditionsMapFields.Get().AllowConditions)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
 // FieldSelectorAttributes indicates a field limited access.
 // Webhook authors are encouraged to
 // * ensure rawSelector and requirements are not both set
@@ -323,6 +734,77 @@ func (d *LocalSubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
 	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Status)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamedConditionsAwareDecision is a named ConditionsAwareDecision, returned by a unioned authorizer.
+//
+// NamedConditionsAwareDecisionDie is immutable: it reads.
+// [NamedConditionsAwareDecisionDieMut], its mutable die, also writes, as DieStamp passes it.
+type NamedConditionsAwareDecisionDie struct {
+	diebase.DieBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamedConditionsAwareDecisionDieMut is the mutable die of [NamedConditionsAwareDecision]: see [NamedConditionsAwareDecisionDie].
+type NamedConditionsAwareDecisionDieMut struct {
+	diebase.DieMutBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]
+}
+
+func (*NamedConditionsAwareDecisionDie) DieFrom(b diebase.DieBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]) *NamedConditionsAwareDecisionDie {
+	return &NamedConditionsAwareDecisionDie{b}
+}
+
+func (*NamedConditionsAwareDecisionDieMut) DieFrom(b diebase.DieMutBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]) *NamedConditionsAwareDecisionDieMut {
+	return &NamedConditionsAwareDecisionDieMut{b}
+}
+
+var NamedConditionsAwareDecisionBlank = diebase.Blank[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type namedConditionsAwareDecisionFieldsTable struct {
+	AuthorizerName diefields.Field[*NamedConditionsAwareDecision, string]
+	Decision       diefields.Struct[*NamedConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
+}
+
+var namedConditionsAwareDecisionFields = &diefields.Table[*namedConditionsAwareDecisionFieldsTable]{Build: func() (f *namedConditionsAwareDecisionFieldsTable) {
+	f = new(namedConditionsAwareDecisionFieldsTable)
+	_ = annotated
+	f.AuthorizerName = diefields.NewField[*NamedConditionsAwareDecision, string]("authorizerName")
+	f.Decision = diefields.NewStruct[*NamedConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]("decision")
+	return
+}}
+
+// authorizerName details the name of the authorizer that authored the condition, such that
+// the right Decision can be paired with the right authorizer when evaluating the conditions,
+// even across API server replicas. The name must be stable over time.
+// This name must be unique within a given union authorizer, not necessarily globally.
+func (d *NamedConditionsAwareDecisionDie) AuthorizerName() diefields.Value[string] {
+	return diefields.ValueOf(d, namedConditionsAwareDecisionFields.Get().AuthorizerName)
+}
+
+// decision carries the inner decision returned from the authorizer.
+func (d *NamedConditionsAwareDecisionDie) Decision() *ConditionsAwareDecisionDie {
+	return diefields.Child(d, namedConditionsAwareDecisionFields.Get().Decision)
+}
+
+// authorizerName details the name of the authorizer that authored the condition, such that
+// the right Decision can be paired with the right authorizer when evaluating the conditions,
+// even across API server replicas. The name must be stable over time.
+// This name must be unique within a given union authorizer, not necessarily globally.
+func (d *NamedConditionsAwareDecisionDieMut) AuthorizerName() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, namedConditionsAwareDecisionFields.Get().AuthorizerName)
+}
+
+// decision carries the inner decision returned from the authorizer.
+func (d *NamedConditionsAwareDecisionDieMut) Decision() *ConditionsAwareDecisionDieMut {
+	return diefields.ChildMut(d, namedConditionsAwareDecisionFields.Get().Decision)
 }
 
 // +kubebuilder:object:generate=false
@@ -863,6 +1345,7 @@ var SelfSubjectAccessReviewSpecBlank = diebase.Blank[SelfSubjectAccessReviewSpec
 type selfSubjectAccessReviewSpecFieldsTable struct {
 	ResourceAttributes    diefields.Struct[*SelfSubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]
 	NonResourceAttributes diefields.Struct[*SelfSubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
+	AuthorizationOptions  diefields.Struct[*SelfSubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
 }
 
 var selfSubjectAccessReviewSpecFields = &diefields.Table[*selfSubjectAccessReviewSpecFieldsTable]{Build: func() (f *selfSubjectAccessReviewSpecFieldsTable) {
@@ -870,6 +1353,7 @@ var selfSubjectAccessReviewSpecFields = &diefields.Table[*selfSubjectAccessRevie
 	_ = annotated
 	f.ResourceAttributes = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]("resourceAttributes")
 	f.NonResourceAttributes = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]("nonResourceAttributes")
+	f.AuthorizationOptions = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]("authorizationOptions")
 	return
 }}
 
@@ -883,6 +1367,13 @@ func (d *SelfSubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAtt
 	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().NonResourceAttributes)
 }
 
+// authorizationOptions contains options for specifying the client's authorization abilities.
+// If unset, only unconditional authorization is supported, for backwards-compatibility.
+// Requires the ConditionalAuthorization feature to be enabled.
+func (d *SelfSubjectAccessReviewSpecDie) AuthorizationOptions() *AuthorizationOptionsDie {
+	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().AuthorizationOptions)
+}
+
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
 	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().ResourceAttributes)
@@ -891,6 +1382,13 @@ func (d *SelfSubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttrib
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
 	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().NonResourceAttributes)
+}
+
+// authorizationOptions contains options for specifying the client's authorization abilities.
+// If unset, only unconditional authorization is supported, for backwards-compatibility.
+// Requires the ConditionalAuthorization feature to be enabled.
+func (d *SelfSubjectAccessReviewSpecDieMut) AuthorizationOptions() *AuthorizationOptionsDieMut {
+	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().AuthorizationOptions)
 }
 
 // +kubebuilder:object:generate=false
@@ -1225,6 +1723,7 @@ type subjectAccessReviewSpecFieldsTable struct {
 	Groups                diefields.ListField[*SubjectAccessReviewSpec, string, diefields.Value[string], diefields.ValueMut[string]]
 	Extra                 diefields.MapField[*SubjectAccessReviewSpec, string, ExtraValue]
 	UID                   diefields.Field[*SubjectAccessReviewSpec, string]
+	AuthorizationOptions  diefields.Struct[*SubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
 }
 
 var subjectAccessReviewSpecFields = &diefields.Table[*subjectAccessReviewSpecFieldsTable]{Build: func() (f *subjectAccessReviewSpecFieldsTable) {
@@ -1236,6 +1735,7 @@ var subjectAccessReviewSpecFields = &diefields.Table[*subjectAccessReviewSpecFie
 	f.Groups = diefields.NewValueList[*SubjectAccessReviewSpec, string]("groups")
 	f.Extra = diefields.NewMap[*SubjectAccessReviewSpec, string, ExtraValue]("extra")
 	f.UID = diefields.NewField[*SubjectAccessReviewSpec, string]("uid")
+	f.AuthorizationOptions = diefields.NewStruct[*SubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]("authorizationOptions")
 	return
 }}
 
@@ -1271,6 +1771,13 @@ func (d *SubjectAccessReviewSpecDie) UID() diefields.Value[string] {
 	return diefields.ValueOf(d, subjectAccessReviewSpecFields.Get().UID)
 }
 
+// authorizationOptions contains options for specifying the client's authorization abilities.
+// If unset, only unconditional authorization is supported, for backwards-compatibility.
+// Requires the ConditionalAuthorization feature to be enabled.
+func (d *SubjectAccessReviewSpecDie) AuthorizationOptions() *AuthorizationOptionsDie {
+	return diefields.Child(d, subjectAccessReviewSpecFields.Get().AuthorizationOptions)
+}
+
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
 	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().ResourceAttributes)
@@ -1301,6 +1808,13 @@ func (d *SubjectAccessReviewSpecDieMut) Extra() *diefields.MapMut[string, ExtraV
 // uid information about the requesting user.
 func (d *SubjectAccessReviewSpecDieMut) UID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, subjectAccessReviewSpecFields.Get().UID)
+}
+
+// authorizationOptions contains options for specifying the client's authorization abilities.
+// If unset, only unconditional authorization is supported, for backwards-compatibility.
+// Requires the ConditionalAuthorization feature to be enabled.
+func (d *SubjectAccessReviewSpecDieMut) AuthorizationOptions() *AuthorizationOptionsDieMut {
+	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().AuthorizationOptions)
 }
 
 // +kubebuilder:object:generate=false
@@ -1336,10 +1850,11 @@ var SubjectAccessReviewStatusBlank = diebase.Blank[SubjectAccessReviewStatus, *S
 // +k8s:deepcopy-gen=false
 
 type subjectAccessReviewStatusFieldsTable struct {
-	Allowed         diefields.Field[*SubjectAccessReviewStatus, bool]
-	Denied          diefields.Field[*SubjectAccessReviewStatus, bool]
-	Reason          diefields.Field[*SubjectAccessReviewStatus, string]
-	EvaluationError diefields.Field[*SubjectAccessReviewStatus, string]
+	Allowed             diefields.Field[*SubjectAccessReviewStatus, bool]
+	Denied              diefields.Field[*SubjectAccessReviewStatus, bool]
+	Reason              diefields.Field[*SubjectAccessReviewStatus, string]
+	EvaluationError     diefields.Field[*SubjectAccessReviewStatus, string]
+	ConditionalDecision diefields.Struct[*SubjectAccessReviewStatus, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
 }
 
 var subjectAccessReviewStatusFields = &diefields.Table[*subjectAccessReviewStatusFieldsTable]{Build: func() (f *subjectAccessReviewStatusFieldsTable) {
@@ -1349,18 +1864,20 @@ var subjectAccessReviewStatusFields = &diefields.Table[*subjectAccessReviewStatu
 	f.Denied = diefields.NewField[*SubjectAccessReviewStatus, bool]("denied")
 	f.Reason = diefields.NewField[*SubjectAccessReviewStatus, string]("reason")
 	f.EvaluationError = diefields.NewField[*SubjectAccessReviewStatus, string]("evaluationError")
+	f.ConditionalDecision = diefields.NewStruct[*SubjectAccessReviewStatus, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]("conditionalDecision")
 	return
 }}
 
-// allowed is required. True if the action would be allowed, false otherwise.
+// allowed is true if the action would be allowed, false otherwise.
+// allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDie) Allowed() diefields.Value[bool] {
 	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Allowed)
 }
 
-// denied is optional. True if the action would be denied, otherwise
-// false. If both allowed is false and denied is false, then the
-// authorizer has no opinion on whether to authorize the action. Denied
-// may not be true if Allowed is true.
+// denied is optional. True if the action would be denied, otherwise false
+// If allowed is false, denied is false, and conditionalDecision is unset,
+// then the authorizer has no opinion on whether to authorize the action.
+// denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDie) Denied() diefields.Value[bool] {
 	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Denied)
 }
@@ -1377,15 +1894,27 @@ func (d *SubjectAccessReviewStatusDie) EvaluationError() diefields.Value[string]
 	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
 }
 
-// allowed is required. True if the action would be allowed, false otherwise.
+// conditionalDecision represents a conditional decision returned by the authorizer.
+// When conditionalDecision is set, allowed, denied, reason and evaluationError must have their zero values.
+// The top-level decision type should be ConditionsAwareDecisionTypeConditionsMap or
+// ConditionsAwareDecisionTypeUnion, as Allow/Deny/NoOpinion decisions can be represented
+// with SubjectAccessReviewStatus.Allowed and SubjectAccessReviewStatus.Denied alone.
+// May only be set if spec.authorizationOptions.handledDecisionTypes includes `ConditionsMap` and `Union`.
+// Requires the ConditionalAuthorization feature to be enabled.
+func (d *SubjectAccessReviewStatusDie) ConditionalDecision() *ConditionsAwareDecisionDie {
+	return diefields.Child(d, subjectAccessReviewStatusFields.Get().ConditionalDecision)
+}
+
+// allowed is true if the action would be allowed, false otherwise.
+// allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Allowed)
 }
 
-// denied is optional. True if the action would be denied, otherwise
-// false. If both allowed is false and denied is false, then the
-// authorizer has no opinion on whether to authorize the action. Denied
-// may not be true if Allowed is true.
+// denied is optional. True if the action would be denied, otherwise false
+// If allowed is false, denied is false, and conditionalDecision is unset,
+// then the authorizer has no opinion on whether to authorize the action.
+// denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDieMut) Denied() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Denied)
 }
@@ -1400,6 +1929,17 @@ func (d *SubjectAccessReviewStatusDieMut) Reason() diefields.ValueMut[string] {
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *SubjectAccessReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
+}
+
+// conditionalDecision represents a conditional decision returned by the authorizer.
+// When conditionalDecision is set, allowed, denied, reason and evaluationError must have their zero values.
+// The top-level decision type should be ConditionsAwareDecisionTypeConditionsMap or
+// ConditionsAwareDecisionTypeUnion, as Allow/Deny/NoOpinion decisions can be represented
+// with SubjectAccessReviewStatus.Allowed and SubjectAccessReviewStatus.Denied alone.
+// May only be set if spec.authorizationOptions.handledDecisionTypes includes `ConditionsMap` and `Union`.
+// Requires the ConditionalAuthorization feature to be enabled.
+func (d *SubjectAccessReviewStatusDieMut) ConditionalDecision() *ConditionsAwareDecisionDieMut {
+	return diefields.ChildMut(d, subjectAccessReviewStatusFields.Get().ConditionalDecision)
 }
 
 // +kubebuilder:object:generate=false
@@ -1504,6 +2044,75 @@ func (d *SubjectRulesReviewStatusDieMut) EvaluationError() diefields.ValueMut[st
 	return diefields.ValueMutOf(d, subjectRulesReviewStatusFields.Get().EvaluationError)
 }
 
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UnconditionalDecision represents the data associated with an unconditional decision.
+//
+// UnconditionalDecisionDie is immutable: it reads.
+// [UnconditionalDecisionDieMut], its mutable die, also writes, as DieStamp passes it.
+type UnconditionalDecisionDie struct {
+	diebase.DieBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UnconditionalDecisionDieMut is the mutable die of [UnconditionalDecision]: see [UnconditionalDecisionDie].
+type UnconditionalDecisionDieMut struct {
+	diebase.DieMutBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+}
+
+func (*UnconditionalDecisionDie) DieFrom(b diebase.DieBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]) *UnconditionalDecisionDie {
+	return &UnconditionalDecisionDie{b}
+}
+
+func (*UnconditionalDecisionDieMut) DieFrom(b diebase.DieMutBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]) *UnconditionalDecisionDieMut {
+	return &UnconditionalDecisionDieMut{b}
+}
+
+var UnconditionalDecisionBlank = diebase.Blank[UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type unconditionalDecisionFieldsTable struct {
+	Reason          diefields.Field[*UnconditionalDecision, string]
+	EvaluationError diefields.Field[*UnconditionalDecision, string]
+}
+
+var unconditionalDecisionFields = &diefields.Table[*unconditionalDecisionFieldsTable]{Build: func() (f *unconditionalDecisionFieldsTable) {
+	f = new(unconditionalDecisionFieldsTable)
+	_ = annotated
+	f.Reason = diefields.NewField[*UnconditionalDecision, string]("reason")
+	f.EvaluationError = diefields.NewField[*UnconditionalDecision, string]("evaluationError")
+	return
+}}
+
+// reason is optional. It indicates why a request was allowed or denied.
+func (d *UnconditionalDecisionDie) Reason() diefields.Value[string] {
+	return diefields.ValueOf(d, unconditionalDecisionFields.Get().Reason)
+}
+
+// evaluationError is an indication that some error occurred during the authorization check.
+// It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
+// For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
+func (d *UnconditionalDecisionDie) EvaluationError() diefields.Value[string] {
+	return diefields.ValueOf(d, unconditionalDecisionFields.Get().EvaluationError)
+}
+
+// reason is optional. It indicates why a request was allowed or denied.
+func (d *UnconditionalDecisionDieMut) Reason() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, unconditionalDecisionFields.Get().Reason)
+}
+
+// evaluationError is an indication that some error occurred during the authorization check.
+// It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
+// For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
+func (d *UnconditionalDecisionDieMut) EvaluationError() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, unconditionalDecisionFields.Get().EvaluationError)
+}
+
 // SchemeGroupVersion is the group version of this package's object dies.
 var SchemeGroupVersion = schema.GroupVersion{Group: "authorization.k8s.io", Version: "v1"}
 
@@ -1556,11 +2165,45 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"SubjectAccessReview":      {Plural: "subjectaccessreviews", Singular: "subjectaccessreview", Subresources: []string{"status"}},
 })
 
+// ConditionListMap is the list map of an immutable die's Condition elements, keyed by id.
+type ConditionListMap = diefields.ListMap[Condition, *ConditionDie, string]
+
+// ConditionListMapMut is the list map of a mutable die's Condition elements, keyed by id.
+type ConditionListMapMut = diefields.ListMapMut[Condition, *ConditionDie, *ConditionDieMut, string]
+
+// NamedConditionsAwareDecisionListMap is the list map of an immutable die's NamedConditionsAwareDecision elements, keyed by authorizerName.
+type NamedConditionsAwareDecisionListMap = diefields.ListMap[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, string]
+
+// NamedConditionsAwareDecisionListMapMut is the list map of a mutable die's NamedConditionsAwareDecision elements, keyed by authorizerName.
+type NamedConditionsAwareDecisionListMapMut = diefields.ListMapMut[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut, string]
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"k8s.io/api/authorization/v1",
 	},
 	Annotate: func() {
+		diecodegen.Annotate(reflect.TypeFor[AuthorizationOptions](), map[string]string{
+			"HandledDecisionTypes": "atomic;required=nonzero;maxItems=32;unique;each.enum=[\"Allow\",\"ConditionsMap\",\"Deny\",\"NoOpinion\",\"Union\"]",
+		})
+		diecodegen.Annotate(reflect.TypeFor[Condition](), map[string]string{
+			"ID":          "required=nonzero;format=k8s-prefixed-label-key",
+			"Condition":   "maxBytes=10240",
+			"Type":        "format=k8s-prefixed-label-key",
+			"Description": "maxBytes=1024",
+		})
+		diecodegen.Annotate(reflect.TypeFor[ConditionsAwareDecision](), map[string]string{
+			"Type":          "required=nonzero;enum=[\"Allow\",\"ConditionsMap\",\"Deny\",\"NoOpinion\",\"Union\"]",
+			"Deny":          "oneOf=union",
+			"NoOpinion":     "oneOf=union",
+			"Allow":         "oneOf=union",
+			"ConditionsMap": "oneOf=union",
+			"Union":         "listMap=authorizerName;oneOf=union",
+		})
+		diecodegen.Annotate(reflect.TypeFor[ConditionsMap](), map[string]string{
+			"DenyConditions":      "listMap=id;maxItems=128",
+			"NoOpinionConditions": "listMap=id;maxItems=128",
+			"AllowConditions":     "listMap=id;maxItems=128",
+		})
 		diecodegen.Annotate(reflect.TypeFor[FieldSelectorAttributes](), map[string]string{
 			"Requirements": "atomic",
 		})
@@ -1569,7 +2212,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[LocalSubjectAccessReview](), "authorization.k8s.io/v1", "LocalSubjectAccessReview")
 		diecodegen.Annotate(reflect.TypeFor[LocalSubjectAccessReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
+		})
+		diecodegen.Annotate(reflect.TypeFor[NamedConditionsAwareDecision](), map[string]string{
+			"AuthorizerName": "required=nonzero;format=k8s-long-name",
+			"Decision":       "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[NonResourceRule](), map[string]string{
 			"Verbs":           "atomic",
@@ -1583,18 +2231,31 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[SelfSubjectAccessReview](), "authorization.k8s.io/v1", "SelfSubjectAccessReview")
 		diecodegen.Annotate(reflect.TypeFor[SelfSubjectAccessReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
+		})
+		diecodegen.Annotate(reflect.TypeFor[SelfSubjectAccessReviewSpec](), map[string]string{
+			"AuthorizationOptions": "ifDisabled(ConditionalAuthorization).forbidden",
 		})
 		diecodegen.Object(reflect.TypeFor[SelfSubjectRulesReview](), "authorization.k8s.io/v1", "SelfSubjectRulesReview")
 		diecodegen.Annotate(reflect.TypeFor[SelfSubjectRulesReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
+		})
+		diecodegen.Annotate(reflect.TypeFor[SelfSubjectRulesReviewSpec](), map[string]string{
+			"Namespace": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[SubjectAccessReview](), "authorization.k8s.io/v1", "SubjectAccessReview")
 		diecodegen.Annotate(reflect.TypeFor[SubjectAccessReview](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
 		})
 		diecodegen.Annotate(reflect.TypeFor[SubjectAccessReviewSpec](), map[string]string{
-			"Groups": "atomic",
+			"Groups":               "atomic",
+			"AuthorizationOptions": "ifDisabled(ConditionalAuthorization).forbidden",
+		})
+		diecodegen.Annotate(reflect.TypeFor[SubjectAccessReviewStatus](), map[string]string{
+			"ConditionalDecision": "ifDisabled(ConditionalAuthorization).forbidden",
 		})
 		diecodegen.Annotate(reflect.TypeFor[SubjectRulesReviewStatus](), map[string]string{
 			"ResourceRules":    "atomic",
@@ -1608,9 +2269,14 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authorization/v1",
 	},
 	Tables: func() {
+		authorizationOptionsFields.Get()
+		conditionFields.Get()
+		conditionsAwareDecisionFields.Get()
+		conditionsMapFields.Get()
 		fieldSelectorAttributesFields.Get()
 		labelSelectorAttributesFields.Get()
 		localSubjectAccessReviewFields.Get()
+		namedConditionsAwareDecisionFields.Get()
 		nonResourceAttributesFields.Get()
 		nonResourceRuleFields.Get()
 		resourceAttributesFields.Get()
@@ -1623,5 +2289,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		subjectAccessReviewSpecFields.Get()
 		subjectAccessReviewStatusFields.Get()
 		subjectRulesReviewStatusFields.Get()
+		unconditionalDecisionFields.Get()
 	},
 })

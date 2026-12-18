@@ -56,8 +56,8 @@ import (
 	"reflect"
 	"strings"
 
+	"k8s.io/apimachinery/pkg/api/validate/content"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/util/validation"
 
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/fields"
@@ -263,7 +263,7 @@ func (c *Converter) WithStashAnnotation(prefix string) *Converter {
 func checkStash(prefix string, versions ...schema.GroupVersion) error {
 	for _, gv := range versions {
 		key := prefix + gv.Version
-		if errs := validation.IsQualifiedName(key); len(errs) > 0 {
+		if errs := content.IsLabelKey(key); len(errs) > 0 {
 			return core.Errorf("conversion: the stash annotation %q is not valid: %s", key, strings.Join(errs, "; "))
 		}
 	}

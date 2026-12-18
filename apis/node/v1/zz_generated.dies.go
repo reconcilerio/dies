@@ -403,7 +403,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	Annotate: func() {
 		diecodegen.Object(reflect.TypeFor[RuntimeClass](), "node.k8s.io/v1", "RuntimeClass")
 		diecodegen.Annotate(reflect.TypeFor[RuntimeClass](), map[string]string{
-			"Handler": "required;beta.format=\"k8s-short-name\";beta.immutable;beta.required",
+			"Handler": "required=nonzero;format=\"k8s-short-name\";immutable",
 		})
 		diecodegen.Object(reflect.TypeFor[RuntimeClassList](), "node.k8s.io/v1", "RuntimeClassList")
 		diecodegen.Annotate(reflect.TypeFor[Scheduling](), map[string]string{

@@ -51,6 +51,7 @@ func pod(t *testing.T, namespace, name string) *diecorev1.PodDie {
 		m.Metadata().Namespace().Set(namespace)
 		m.Metadata().Name().Set(name)
 		m.Spec().NodeName().Set("node-1")
+		m.Spec().Containers().At("app").Image().Set("app:1")
 	})
 	return stamped
 

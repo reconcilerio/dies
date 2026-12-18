@@ -14,9 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// +die:types:package=k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
+// +die:types:package=k8s.io/apiextensions-api/pkg/apis/apiextensions/v1
 
 // Package v1 has dies for
-// [k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1], whose types,
+// [k8s.io/apiextensions-api/pkg/apis/apiextensions/v1], whose types,
 // constants, functions and variables it also re-exports.
 package v1

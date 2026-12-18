@@ -12,7 +12,7 @@ Dies are three modules, released together at one version:
 
 ## Versions
 
-A version is `v2.<Kubernetes minor>.<patch>`. `v2.37.x` is of Kubernetes 1.37: `k8s.io/api`, client-go and apimachinery `v0.37.x`.
+A version is `v2.<Kubernetes minor>.<patch>`. `v2.38.x` is of Kubernetes 1.38: `k8s.io/api`, client-go and apimachinery `v0.38.x`.
 
 - A patch has the dies' own fixes and features.
 - A minor is a new Kubernetes minor, with whatever its APIs changed.
@@ -23,7 +23,7 @@ A version is `v2.<Kubernetes minor>.<patch>`. `v2.37.x` is of Kubernetes 1.37: `
 Each module that requires a released module requires it at the version being released, and replaces it with the directory beside it:
 
 ```
-require reconciler.io/dies/v2 v2.37.0
+require reconciler.io/dies/v2 v2.38.0
 replace reconciler.io/dies/v2 => ../
 ```
 
@@ -43,9 +43,9 @@ Consumers ignore `replace`, so they get the matching version. Within the reposit
 From a clean checkout of the commit to release:
 
 ```sh
-make release VERSION=v2.37.1 DRY_RUN=1   # prints what it would do
-make release VERSION=v2.37.1
-git push origin HEAD v2.37.1 apis/v2.37.1 client/v2.37.1
+make release VERSION=v2.38.1 DRY_RUN=1   # prints what it would do
+make release VERSION=v2.38.1
+git push origin HEAD v2.38.1 apis/v2.38.1 client/v2.38.1
 ```
 
 `hack/release.sh`:

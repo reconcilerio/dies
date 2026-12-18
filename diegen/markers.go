@@ -22,6 +22,7 @@ import (
 	"go/token"
 	"go/types"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -708,11 +709,13 @@ func typesMarker(lines []string) (m dieMarker, mode string, ok bool, err error) 
 	return m, mode, true, nil
 }
 
-// docText is the doc without markers or trailing blank lines.
+// docText is the doc without markers, lint directives or trailing blank
+// lines. A directive, such as upstream's nolint:kubeapilinter on a field, is
+// of the code it's on, not of the die's that copies its doc.
 func docText(lines []string) []string {
 	var out []string
 	for _, l := range lines {
-		if !strings.HasPrefix(l, "+") {
+		if !strings.HasPrefix(l, "+") && !lintDirective.MatchString(l) {
 			out = append(out, l)
 		}
 	}
@@ -721,6 +724,10 @@ func docText(lines []string) []string {
 	}
 	return out
 }
+
+// lintDirective matches a doc line that is a linter's directive, as
+// golangci-lint's nolint and staticcheck's lint:ignore are.
+var lintDirective = regexp.MustCompile(`^(nolint|lint:)`)
 
 // packageDoc returns the comments above the package clause of the first of
 // a package's files that has markers there. Markers may be in the package

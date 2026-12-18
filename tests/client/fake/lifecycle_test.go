@@ -48,6 +48,7 @@ func TestGenerateName(t *testing.T) {
 	stamped := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().GenerateName().Set("web-")
+		m.Spec().Containers().At("app").Image().Set("app:1")
 	})
 	got, err := pods.Create(ctx, stamped)
 	dietesting.NoError(t, err)
@@ -69,6 +70,7 @@ func TestGenerateName(t *testing.T) {
 	}
 	stamped3 := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
+		m.Spec().Containers().At("app").Image().Set("app:1")
 	})
 	if _, err := pods.Create(ctx, stamped3); !apierrors.IsInvalid(err) {
 		t.Errorf("without a name: %v", err)

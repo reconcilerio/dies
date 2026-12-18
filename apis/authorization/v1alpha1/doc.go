@@ -14,8 +14,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// +die:types:package=k8s.io/api/apidiscovery/v2beta1
+// +die:types:package=k8s.io/api/authorization/v1alpha1
 
-// Package v2beta1 has dies for [k8s.io/api/apidiscovery/v2beta1], whose types,
+// Package v1alpha1 has dies for [k8s.io/api/authorization/v1alpha1], whose types,
 // constants, functions and variables it also re-exports.
-package v2beta1
+package v1alpha1

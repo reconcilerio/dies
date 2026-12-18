@@ -2863,10 +2863,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Annotate(reflect.TypeFor[HTTPIngressPath](), map[string]string{
-			"PathType": "enum=[\"Exact\",\"ImplementationSpecific\",\"Prefix\"]",
+			"PathType": "required;enum=[\"Exact\",\"ImplementationSpecific\",\"Prefix\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[HTTPIngressRuleValue](), map[string]string{
-			"Paths": "atomic",
+			"Paths": "atomic;required",
 		})
 		diecodegen.Object(reflect.TypeFor[IPAddress](), "networking.k8s.io/v1", "IPAddress")
 		diecodegen.Annotate(reflect.TypeFor[IPAddress](), map[string]string{
@@ -2888,10 +2888,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Resource": "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[IngressClass](), "networking.k8s.io/v1", "IngressClass")
+		diecodegen.Annotate(reflect.TypeFor[IngressClass](), map[string]string{
+			"Spec": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[IngressClassList](), "networking.k8s.io/v1", "IngressClassList")
 		diecodegen.Annotate(reflect.TypeFor[IngressClassParametersReference](), map[string]string{
 			"Kind": "required;beta.required",
 			"Name": "required;beta.required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[IngressClassSpec](), map[string]string{
+			"Controller": "required;alpha.maxBytes=250;alpha.immutable;alpha.required",
 		})
 		diecodegen.Object(reflect.TypeFor[IngressList](), "networking.k8s.io/v1", "IngressList")
 		diecodegen.Annotate(reflect.TypeFor[IngressLoadBalancerIngress](), map[string]string{
@@ -2905,6 +2911,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Error":    "pattern=\"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$\";maxLength=316",
 		})
 		diecodegen.Annotate(reflect.TypeFor[IngressServiceBackend](), map[string]string{
+			"Name": "required",
 			"Port": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[IngressSpec](), map[string]string{

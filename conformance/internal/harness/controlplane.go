@@ -191,7 +191,7 @@ func dockerHealthy(ctx context.Context) (err error) {
 }
 
 // apiServerImage is the kube-apiserver for the version of k8s.io/api that
-// the dies are built with: v0.37.0 is Kubernetes v1.37.0.
+// the dies are built with: v0.38.0 is Kubernetes v1.38.0.
 func apiServerImage() (string, error) {
 	if image := os.Getenv("KUBE_APISERVER_IMAGE"); image != "" {
 		return image, nil

@@ -196,7 +196,7 @@ func defaultMapping(upstream string) (string, bool) {
 	switch upstream {
 	case "k8s.io/apimachinery/pkg/apis/meta/v1":
 		return dies + "meta/v1", true
-	case "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1":
+	case "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1":
 		return dies + "apiextensions/v1", true
 	case "k8s.io/kube-aggregator/pkg/apis/apiregistration/v1":
 		return dies + "apiregistration/v1", true

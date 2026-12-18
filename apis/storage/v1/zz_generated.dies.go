@@ -657,6 +657,8 @@ func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() diefields.Optional
 // they use the node-driver-registrar sidecar container, the kubelet will
 // automatically populate the CSINode object for the CSI driver as part of
 // kubelet plugin registration.
+// For a driver in spec.driverRegistrations, the kubelet only adds the
+// registration, and external-attacher populates its spec.drivers entry.
 // CSINode has the same name as a node. If the object is missing, it means either
 // there are no CSI Drivers available on the node, or the Kubelet version is low
 // enough that it doesn't create this object.
@@ -846,6 +848,8 @@ func (d *CSINodeDriverDie) NodeID() diefields.Value[string] {
 // When a driver is initialized on a node, it provides the same topology keys
 // along with values. Kubelet will expose these topology keys as labels
 // on its own node object.
+// For a driver in spec.driverRegistrations, external-attacher adds these
+// labels instead.
 // When Kubernetes does topology aware provisioning, it can use this list to
 // determine which labels it should retrieve from the node object and pass
 // back to the driver.
@@ -886,6 +890,8 @@ func (d *CSINodeDriverDieMut) NodeID() diefields.ValueMut[string] {
 // When a driver is initialized on a node, it provides the same topology keys
 // along with values. Kubelet will expose these topology keys as labels
 // on its own node object.
+// For a driver in spec.driverRegistrations, external-attacher adds these
+// labels instead.
 // When Kubernetes does topology aware provisioning, it can use this list to
 // determine which labels it should retrieve from the node object and pass
 // back to the driver.
@@ -899,6 +905,76 @@ func (d *CSINodeDriverDieMut) TopologyKeys() *diefields.ListMut[string, diefield
 // This field is beta.
 func (d *CSINodeDriverDieMut) Allocatable() *VolumeNodeResourcesDieMut {
 	return diefields.ChildMut(d, cSINodeDriverFields.Get().Allocatable)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverRegistration holds the node ID of a CSI driver whose topology and
+// volume attachment limit are reported by the CSI controller.
+//
+// CSINodeDriverRegistrationDie is immutable: it reads.
+// [CSINodeDriverRegistrationDieMut], its mutable die, also writes, as DieStamp passes it.
+type CSINodeDriverRegistrationDie struct {
+	diebase.DieBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CSINodeDriverRegistrationDieMut is the mutable die of [CSINodeDriverRegistration]: see [CSINodeDriverRegistrationDie].
+type CSINodeDriverRegistrationDieMut struct {
+	diebase.DieMutBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]
+}
+
+func (*CSINodeDriverRegistrationDie) DieFrom(b diebase.DieBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]) *CSINodeDriverRegistrationDie {
+	return &CSINodeDriverRegistrationDie{b}
+}
+
+func (*CSINodeDriverRegistrationDieMut) DieFrom(b diebase.DieMutBase[*CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]) *CSINodeDriverRegistrationDieMut {
+	return &CSINodeDriverRegistrationDieMut{b}
+}
+
+var CSINodeDriverRegistrationBlank = diebase.Blank[CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type cSINodeDriverRegistrationFieldsTable struct {
+	Name   diefields.Field[*CSINodeDriverRegistration, string]
+	NodeID diefields.Field[*CSINodeDriverRegistration, string]
+}
+
+var cSINodeDriverRegistrationFields = &diefields.Table[*cSINodeDriverRegistrationFieldsTable]{Build: func() (f *cSINodeDriverRegistrationFieldsTable) {
+	f = new(cSINodeDriverRegistrationFieldsTable)
+	_ = annotated
+	f.Name = diefields.NewField[*CSINodeDriverRegistration, string]("name")
+	f.NodeID = diefields.NewField[*CSINodeDriverRegistration, string]("nodeID")
+	return
+}}
+
+// name is the name of the CSI driver. This MUST be the same name returned by
+// the CSI GetPluginInfo() call for that driver. This field is required.
+func (d *CSINodeDriverRegistrationDie) Name() diefields.Value[string] {
+	return diefields.ValueOf(d, cSINodeDriverRegistrationFields.Get().Name)
+}
+
+// nodeID is the ID of the node from the driver's point of view, as returned
+// by the driver's NodeGetInfo call. This field is required.
+func (d *CSINodeDriverRegistrationDie) NodeID() diefields.Value[string] {
+	return diefields.ValueOf(d, cSINodeDriverRegistrationFields.Get().NodeID)
+}
+
+// name is the name of the CSI driver. This MUST be the same name returned by
+// the CSI GetPluginInfo() call for that driver. This field is required.
+func (d *CSINodeDriverRegistrationDieMut) Name() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, cSINodeDriverRegistrationFields.Get().Name)
+}
+
+// nodeID is the ID of the node from the driver's point of view, as returned
+// by the driver's NodeGetInfo call. This field is required.
+func (d *CSINodeDriverRegistrationDieMut) NodeID() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, cSINodeDriverRegistrationFields.Get().NodeID)
 }
 
 // CSINodeList is a collection of CSINode objects.
@@ -956,26 +1032,54 @@ var CSINodeSpecBlank = diebase.Blank[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecD
 // +k8s:deepcopy-gen=false
 
 type cSINodeSpecFieldsTable struct {
-	Drivers diefields.ListMapField[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
+	Drivers             diefields.ListMapField[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
+	DriverRegistrations diefields.ListMapField[*CSINodeSpec, CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut, string]
 }
 
 var cSINodeSpecFields = &diefields.Table[*cSINodeSpecFieldsTable]{Build: func() (f *cSINodeSpecFieldsTable) {
 	f = new(cSINodeSpecFieldsTable)
 	_ = annotated
 	f.Drivers = diefields.NewListMap[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]("drivers", func(k string) []any { return []any{k} }, func(e CSINodeDriver) string { return e.Name })
+	f.DriverRegistrations = diefields.NewListMap[*CSINodeSpec, CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut]("driverRegistrations", func(k string) []any { return []any{k} }, func(e CSINodeDriverRegistration) string { return e.Name })
 	return
 }}
 
 // drivers is a list of information of all CSI Drivers existing on a node.
 // If all drivers in the list are uninstalled, this can become empty.
+// A driver in driverRegistrations may be missing from this list until
+// external-attacher adds it.
 func (d *CSINodeSpecDie) Drivers() *CSINodeDriverListMap {
 	return diefields.ListMapOf(d, cSINodeSpecFields.Get().Drivers)
 }
 
+// driverRegistrations lists CSI drivers on this node whose topology and volume
+// attachment limit are reported by the CSI controller instead of the node.
+// kubelet adds an entry with the node ID returned by the driver's NodeGetInfo call,
+// and external-attacher then adds the driver to drivers using ControllerGetNodeInfo.
+// An entry's nodeID must match the nodeID of the drivers entry with the same name,
+// if one exists.
+// This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
+func (d *CSINodeSpecDie) DriverRegistrations() *CSINodeDriverRegistrationListMap {
+	return diefields.ListMapOf(d, cSINodeSpecFields.Get().DriverRegistrations)
+}
+
 // drivers is a list of information of all CSI Drivers existing on a node.
 // If all drivers in the list are uninstalled, this can become empty.
+// A driver in driverRegistrations may be missing from this list until
+// external-attacher adds it.
 func (d *CSINodeSpecDieMut) Drivers() *CSINodeDriverListMapMut {
 	return diefields.ListMapMutOf(d, cSINodeSpecFields.Get().Drivers)
+}
+
+// driverRegistrations lists CSI drivers on this node whose topology and volume
+// attachment limit are reported by the CSI controller instead of the node.
+// kubelet adds an entry with the node ID returned by the driver's NodeGetInfo call,
+// and external-attacher then adds the driver to drivers using ControllerGetNodeInfo.
+// An entry's nodeID must match the nodeID of the drivers entry with the same name,
+// if one exists.
+// This is an alpha field and requires enabling the CSIControllerGetNodeInfo feature gate.
+func (d *CSINodeSpecDieMut) DriverRegistrations() *CSINodeDriverRegistrationListMapMut {
+	return diefields.ListMapMutOf(d, cSINodeSpecFields.Get().DriverRegistrations)
 }
 
 // +kubebuilder:object:generate=false
@@ -1022,11 +1126,13 @@ var cSINodeStatusFields = &diefields.Table[*cSINodeStatusFieldsTable]{Build: fun
 }}
 
 // storageHealth contains backend health reports for CSI drivers registered on the node.
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *CSINodeStatusDie) StorageHealth() *StorageHealthListMap {
 	return diefields.ListMapOf(d, cSINodeStatusFields.Get().StorageHealth)
 }
 
 // storageHealth contains backend health reports for CSI drivers registered on the node.
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *CSINodeStatusDieMut) StorageHealth() *StorageHealthListMapMut {
 	return diefields.ListMapMutOf(d, cSINodeStatusFields.Get().StorageHealth)
 }
@@ -1552,8 +1658,11 @@ func (d *StorageHealthDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, storageHealthFields.Get().Name)
 }
 
-// healthConditions are the adverse storage backend conditions reported by the CSI driver.
+// healthConditions are the storage backend conditions reported by the CSI driver.
 // At most 16 conditions may be reported.
+// An empty list means the CSI driver either does not support storage health
+// or has not reported it yet. If the driver supports storage health and its
+// storage backend is healthy, the kubelet reports a StorageHealthy condition.
 func (d *StorageHealthDie) HealthConditions() *diefields.List[StorageHealthCondition, *StorageHealthConditionDie] {
 	return diefields.ListOf(d, storageHealthFields.Get().HealthConditions)
 }
@@ -1563,8 +1672,11 @@ func (d *StorageHealthDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, storageHealthFields.Get().Name)
 }
 
-// healthConditions are the adverse storage backend conditions reported by the CSI driver.
+// healthConditions are the storage backend conditions reported by the CSI driver.
 // At most 16 conditions may be reported.
+// An empty list means the CSI driver either does not support storage health
+// or has not reported it yet. If the driver supports storage health and its
+// storage backend is healthy, the kubelet reports a StorageHealthy condition.
 func (d *StorageHealthDieMut) HealthConditions() *diefields.ListMut[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut] {
 	return diefields.ListMutOf(d, storageHealthFields.Get().HealthConditions)
 }
@@ -1572,7 +1684,7 @@ func (d *StorageHealthDieMut) HealthConditions() *diefields.ListMut[StorageHealt
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// StorageHealthCondition represents an adverse health condition reported
+// StorageHealthCondition represents a health condition reported
 // by a CSI driver for its storage backend on a node.
 //
 // StorageHealthConditionDie is immutable: it reads.
@@ -1624,19 +1736,28 @@ var storageHealthConditionFields = &diefields.Table[*storageHealthConditionField
 }}
 
 // status is the health status category.
-// One of "StorageUnreachable", "StorageDegraded".
+// Possible values are:
+// - "StorageHealthUnknown": the driver reported an unknown health status, or a status Kubernetes does not recognize; the backend must not be considered healthy.
+// - "StorageUnreachable": the storage backend is unreachable.
+// - "StorageDegraded": the storage backend is functioning with reduced capability.
+// - "StorageHealthy": the storage backend is healthy as seen from this node.
+//
+// Additional values may be introduced as the CSI specification evolves.
+// Writers that do not recognize a status may classify it as StorageHealthUnknown.
+// Readers that do not recognize a status must use it only for health reporting
+// and observability.
 func (d *StorageHealthConditionDie) Status() diefields.Value[StorageHealthStatusType] {
 	return diefields.ValueOf(d, storageHealthConditionFields.Get().Status)
 }
 
 // reason is a brief CamelCase machine-parseable reason.
-// Maximum permitted length of a reason is 256 characters.
+// Maximum permitted length of a reason is 256 bytes.
 func (d *StorageHealthConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, storageHealthConditionFields.Get().Reason)
 }
 
 // message is a human-readable description.
-// Maximum permitted length of a message is 1024 characters.
+// Maximum permitted length of a message is 1024 bytes.
 func (d *StorageHealthConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, storageHealthConditionFields.Get().Message)
 }
@@ -1652,24 +1773,34 @@ func (d *StorageHealthConditionDie) VolumeMode() diefields.Optional[diecorev1.Pe
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
+// lastTransitionTime remains unchanged when only the message changes.
 func (d *StorageHealthConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, storageHealthConditionFields.Get().LastTransitionTime)
 }
 
 // status is the health status category.
-// One of "StorageUnreachable", "StorageDegraded".
+// Possible values are:
+// - "StorageHealthUnknown": the driver reported an unknown health status, or a status Kubernetes does not recognize; the backend must not be considered healthy.
+// - "StorageUnreachable": the storage backend is unreachable.
+// - "StorageDegraded": the storage backend is functioning with reduced capability.
+// - "StorageHealthy": the storage backend is healthy as seen from this node.
+//
+// Additional values may be introduced as the CSI specification evolves.
+// Writers that do not recognize a status may classify it as StorageHealthUnknown.
+// Readers that do not recognize a status must use it only for health reporting
+// and observability.
 func (d *StorageHealthConditionDieMut) Status() diefields.ValueMut[StorageHealthStatusType] {
 	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().Status)
 }
 
 // reason is a brief CamelCase machine-parseable reason.
-// Maximum permitted length of a reason is 256 characters.
+// Maximum permitted length of a reason is 256 bytes.
 func (d *StorageHealthConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().Reason)
 }
 
 // message is a human-readable description.
-// Maximum permitted length of a message is 1024 characters.
+// Maximum permitted length of a message is 1024 bytes.
 func (d *StorageHealthConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().Message)
 }
@@ -1685,6 +1816,7 @@ func (d *StorageHealthConditionDieMut) VolumeMode() diefields.OptionalMut[diecor
 }
 
 // lastTransitionTime is when this condition first appeared at its current state.
+// lastTransitionTime remains unchanged when only the message changes.
 func (d *StorageHealthConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, storageHealthConditionFields.Get().LastTransitionTime)
 }
@@ -2567,6 +2699,12 @@ type CSINodeDriverListMap = diefields.ListMap[CSINodeDriver, *CSINodeDriverDie, 
 // CSINodeDriverListMapMut is the list map of a mutable die's CSINodeDriver elements, keyed by name.
 type CSINodeDriverListMapMut = diefields.ListMapMut[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
 
+// CSINodeDriverRegistrationListMap is the list map of an immutable die's CSINodeDriverRegistration elements, keyed by name.
+type CSINodeDriverRegistrationListMap = diefields.ListMap[CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, string]
+
+// CSINodeDriverRegistrationListMapMut is the list map of a mutable die's CSINodeDriverRegistration elements, keyed by name.
+type CSINodeDriverRegistrationListMapMut = diefields.ListMapMut[CSINodeDriverRegistration, *CSINodeDriverRegistrationDie, *CSINodeDriverRegistrationDieMut, string]
+
 // StorageHealthListMap is the list map of an immutable die's StorageHealth elements, keyed by name.
 type StorageHealthListMap = diefields.ListMap[StorageHealth, *StorageHealthDie, string]
 
@@ -2581,7 +2719,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object(reflect.TypeFor[CSIDriver](), "storage.k8s.io/v1", "CSIDriver")
 		diecodegen.Object(reflect.TypeFor[CSIDriverList](), "storage.k8s.io/v1", "CSIDriverList")
 		diecodegen.Annotate(reflect.TypeFor[CSIDriverSpec](), map[string]string{
-			"VolumeLifecycleModes": "atomic;unique;alpha.immutable",
+			"VolumeLifecycleModes": "atomic;unique;beta.immutable",
 			"TokenRequests":        "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[CSINode](), "storage.k8s.io/v1", "CSINode")
@@ -2589,37 +2727,46 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Status": "subresource=status",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CSINodeDriver](), map[string]string{
+			"Name":         "required",
+			"NodeID":       "required",
 			"TopologyKeys": "atomic",
+		})
+		diecodegen.Annotate(reflect.TypeFor[CSINodeDriverRegistration](), map[string]string{
+			"Name":   "required=nonzero;format=k8s-long-name-caseless;maxLength=63",
+			"NodeID": "required=nonzero;maxBytes=256",
 		})
 		diecodegen.Object(reflect.TypeFor[CSINodeList](), "storage.k8s.io/v1", "CSINodeList")
 		diecodegen.Annotate(reflect.TypeFor[CSINodeSpec](), map[string]string{
-			"Drivers": "listMap=name",
+			"Drivers":             "listMap=name",
+			"DriverRegistrations": "listMap=name",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CSINodeStatus](), map[string]string{
 			"StorageHealth": "listMap=name",
 		})
 		diecodegen.Object(reflect.TypeFor[CSIStorageCapacity](), "storage.k8s.io/v1", "CSIStorageCapacity")
 		diecodegen.Annotate(reflect.TypeFor[CSIStorageCapacity](), map[string]string{
-			"NodeTopology": "atomic",
+			"NodeTopology":     "atomic",
+			"StorageClassName": "required;alpha.immutable;alpha.required",
 		})
 		diecodegen.Object(reflect.TypeFor[CSIStorageCapacityList](), "storage.k8s.io/v1", "CSIStorageCapacityList")
 		diecodegen.Object(reflect.TypeFor[StorageClass](), "storage.k8s.io/v1", "StorageClass")
 		diecodegen.Annotate(reflect.TypeFor[StorageClass](), map[string]string{
-			"Provisioner":       "required;beta.immutable;beta.required",
-			"Parameters":        "beta.immutable",
-			"ReclaimPolicy":     "enum=[\"Delete\",\"Recycle\",\"Retain\"];beta.immutable",
+			"Provisioner":       "required=nonzero;immutable",
+			"Parameters":        "immutable",
+			"ReclaimPolicy":     "enum=[\"Delete\",\"Recycle\",\"Retain\"];immutable",
 			"MountOptions":      "atomic",
-			"VolumeBindingMode": "enum=[\"Immediate\",\"WaitForFirstConsumer\"];beta.immutable",
+			"VolumeBindingMode": "enum=[\"Immediate\",\"WaitForFirstConsumer\"];immutable",
 			"AllowedTopologies": "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[StorageClassList](), "storage.k8s.io/v1", "StorageClassList")
 		diecodegen.Annotate(reflect.TypeFor[StorageHealth](), map[string]string{
-			"Name":             "required",
-			"HealthConditions": "atomic",
+			"Name":             "required;alpha.required",
+			"HealthConditions": "atomic;alpha.maxItems=16",
 		})
 		diecodegen.Annotate(reflect.TypeFor[StorageHealthCondition](), map[string]string{
-			"Status":     "required;enum=[\"StorageDegraded\",\"StorageUnreachable\"]",
-			"Reason":     "required",
+			"Status":     "required;enum=[\"StorageDegraded\",\"StorageHealthUnknown\",\"StorageHealthy\",\"StorageUnreachable\"];alpha.enum=[\"StorageDegraded\",\"StorageHealthUnknown\",\"StorageHealthy\",\"StorageUnreachable\"];alpha.required",
+			"Reason":     "required;alpha.format=k8s-condition-reason;alpha.maxBytes=256;alpha.required",
+			"Message":    "alpha.maxBytes=1024",
 			"AccessMode": "enum=[\"ReadOnlyMany\",\"ReadWriteMany\",\"ReadWriteOnce\",\"ReadWriteOncePod\"]",
 			"VolumeMode": "enum=[\"Block\",\"Filesystem\"]",
 		})
@@ -2635,8 +2782,14 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate(reflect.TypeFor[VolumeAttachmentSpec](), map[string]string{
 			"Attacher": "required;beta.format=\"k8s-long-name-caseless\";beta.maxLength=63;beta.required",
+			"Source":   "required",
+			"NodeName": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[VolumeAttributesClass](), "storage.k8s.io/v1", "VolumeAttributesClass")
+		diecodegen.Annotate(reflect.TypeFor[VolumeAttributesClass](), map[string]string{
+			"DriverName": "required",
+			"Parameters": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[VolumeAttributesClassList](), "storage.k8s.io/v1", "VolumeAttributesClassList")
 	},
 })
@@ -2650,6 +2803,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		cSIDriverSpecFields.Get()
 		cSINodeFields.Get()
 		cSINodeDriverFields.Get()
+		cSINodeDriverRegistrationFields.Get()
 		cSINodeSpecFields.Get()
 		cSINodeStatusFields.Get()
 		cSIStorageCapacityFields.Get()

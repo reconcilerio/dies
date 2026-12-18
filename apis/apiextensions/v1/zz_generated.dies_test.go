@@ -19,7 +19,7 @@ limitations under the License.
 package v1_test
 
 import (
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"

@@ -27,6 +27,7 @@ import (
 	intstr "k8s.io/apimachinery/pkg/util/intstr"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	dieschedulingv1 "reconciler.io/dies/apis/v2/scheduling/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -105,19 +106,19 @@ func (d *DaemonSetDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, daemonSetFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *DaemonSetDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, daemonSetFields.Get().Metadata)
 }
 
-// The desired behavior of this daemon set.
+// spec is the desired behavior of this daemon set.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *DaemonSetDie) Spec() *DaemonSetSpecDie {
 	return diefields.Child(d, daemonSetFields.Get().Spec)
 }
 
-// The current status of this daemon set. This data may be
+// status is the current status of this daemon set. This data may be
 // out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -143,19 +144,19 @@ func (d *DaemonSetDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, daemonSetFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *DaemonSetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, daemonSetFields.Get().Metadata)
 }
 
-// The desired behavior of this daemon set.
+// spec is the desired behavior of this daemon set.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *DaemonSetDieMut) Spec() *DaemonSetSpecDieMut {
 	return diefields.ChildMut(d, daemonSetFields.Get().Spec)
 }
 
-// The current status of this daemon set. This data may be
+// status is the current status of this daemon set. This data may be
 // out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -215,52 +216,52 @@ var daemonSetConditionFields = &diefields.Table[*daemonSetConditionFieldsTable]{
 	return
 }}
 
-// Type of DaemonSet condition.
+// type is the type of DaemonSet condition.
 func (d *DaemonSetConditionDie) Type() diefields.Value[DaemonSetConditionType] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *DaemonSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DaemonSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *DaemonSetConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *DaemonSetConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Message)
 }
 
-// Type of DaemonSet condition.
+// type is the type of DaemonSet condition.
 func (d *DaemonSetConditionDieMut) Type() diefields.ValueMut[DaemonSetConditionType] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *DaemonSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DaemonSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *DaemonSetConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *DaemonSetConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Message)
 }
@@ -340,7 +341,7 @@ var daemonSetSpecFields = &diefields.Table[*daemonSetSpecFieldsTable]{Build: fun
 	return
 }}
 
-// A label query over pods that are managed by the daemon set.
+// selector is a label query over pods that are managed by the daemon set.
 // Must match in order to be controlled.
 // If empty, defaulted to labels on Pod template.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -348,7 +349,7 @@ func (d *DaemonSetSpecDie) Selector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, daemonSetSpecFields.Get().Selector)
 }
 
-// An object that describes the pod that will be created.
+// template is an object that describes the pod that will be created.
 // The DaemonSet will create exactly one copy of this pod on every node
 // that matches the template's node selector (or on every node if no node
 // selector is specified).
@@ -357,12 +358,12 @@ func (d *DaemonSetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 	return diefields.Child(d, daemonSetSpecFields.Get().Template)
 }
 
-// An update strategy to replace existing DaemonSet pods with new pods.
+// updateStrategy is an update strategy to replace existing DaemonSet pods with new pods.
 func (d *DaemonSetSpecDie) UpdateStrategy() *DaemonSetUpdateStrategyDie {
 	return diefields.Child(d, daemonSetSpecFields.Get().UpdateStrategy)
 }
 
-// The minimum number of seconds for which a newly created DaemonSet pod should
+// minReadySeconds is the minimum number of seconds for which a newly created DaemonSet pod should
 // be ready without any of its container crashing, for it to be considered
 // available. Defaults to 0 (pod will be considered available as soon as it
 // is ready).
@@ -370,21 +371,20 @@ func (d *DaemonSetSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetSpecFields.Get().MinReadySeconds)
 }
 
-// DEPRECATED.
-// A sequence number representing a specific generation of the template.
+// templateGeneration is a sequence number representing a specific generation of the template, it is DEPRECATED.
 // Populated by the system. It can be set only during the creation.
 func (d *DaemonSetSpecDie) TemplateGeneration() diefields.Value[int64] {
 	return diefields.ValueOf(d, daemonSetSpecFields.Get().TemplateGeneration)
 }
 
-// The number of old history to retain to allow rollback.
+// revisionHistoryLimit is the number of old history to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
 func (d *DaemonSetSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, daemonSetSpecFields.Get().RevisionHistoryLimit)
 }
 
-// A label query over pods that are managed by the daemon set.
+// selector is a label query over pods that are managed by the daemon set.
 // Must match in order to be controlled.
 // If empty, defaulted to labels on Pod template.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -392,7 +392,7 @@ func (d *DaemonSetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, daemonSetSpecFields.Get().Selector)
 }
 
-// An object that describes the pod that will be created.
+// template is an object that describes the pod that will be created.
 // The DaemonSet will create exactly one copy of this pod on every node
 // that matches the template's node selector (or on every node if no node
 // selector is specified).
@@ -401,12 +401,12 @@ func (d *DaemonSetSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 	return diefields.ChildMut(d, daemonSetSpecFields.Get().Template)
 }
 
-// An update strategy to replace existing DaemonSet pods with new pods.
+// updateStrategy is an update strategy to replace existing DaemonSet pods with new pods.
 func (d *DaemonSetSpecDieMut) UpdateStrategy() *DaemonSetUpdateStrategyDieMut {
 	return diefields.ChildMut(d, daemonSetSpecFields.Get().UpdateStrategy)
 }
 
-// The minimum number of seconds for which a newly created DaemonSet pod should
+// minReadySeconds is the minimum number of seconds for which a newly created DaemonSet pod should
 // be ready without any of its container crashing, for it to be considered
 // available. Defaults to 0 (pod will be considered available as soon as it
 // is ready).
@@ -414,14 +414,13 @@ func (d *DaemonSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetSpecFields.Get().MinReadySeconds)
 }
 
-// DEPRECATED.
-// A sequence number representing a specific generation of the template.
+// templateGeneration is a sequence number representing a specific generation of the template, it is DEPRECATED.
 // Populated by the system. It can be set only during the creation.
 func (d *DaemonSetSpecDieMut) TemplateGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, daemonSetSpecFields.Get().TemplateGeneration)
 }
 
-// The number of old history to retain to allow rollback.
+// revisionHistoryLimit is the number of old history to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
 func (d *DaemonSetSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int32] {
@@ -662,13 +661,13 @@ var daemonSetUpdateStrategyFields = &diefields.Table[*daemonSetUpdateStrategyFie
 	return
 }}
 
-// Type of daemon set update. Can be "RollingUpdate" or "OnDelete".
+// type is the type of daemon set update. Can be "RollingUpdate" or "OnDelete".
 // Default is OnDelete.
 func (d *DaemonSetUpdateStrategyDie) Type() diefields.Value[DaemonSetUpdateStrategyType] {
 	return diefields.ValueOf(d, daemonSetUpdateStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if type = "RollingUpdate".
+// rollingUpdate is the rolling update config params. Present only if type = "RollingUpdate".
 // ---
 // TODO: Update this to follow our convention for oneOf, whatever we decide it
 // to be. Same as Deployment `strategy.rollingUpdate`.
@@ -677,13 +676,13 @@ func (d *DaemonSetUpdateStrategyDie) RollingUpdate() *RollingUpdateDaemonSetDie 
 	return diefields.Child(d, daemonSetUpdateStrategyFields.Get().RollingUpdate)
 }
 
-// Type of daemon set update. Can be "RollingUpdate" or "OnDelete".
+// type is the type of daemon set update. Can be "RollingUpdate" or "OnDelete".
 // Default is OnDelete.
 func (d *DaemonSetUpdateStrategyDieMut) Type() diefields.ValueMut[DaemonSetUpdateStrategyType] {
 	return diefields.ValueMutOf(d, daemonSetUpdateStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if type = "RollingUpdate".
+// rollingUpdate is the rolling update config params. Present only if type = "RollingUpdate".
 // ---
 // TODO: Update this to follow our convention for oneOf, whatever we decide it
 // to be. Same as Deployment `strategy.rollingUpdate`.
@@ -762,17 +761,17 @@ func (d *DeploymentDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentFields.Get().APIVersion)
 }
 
-// Standard object metadata.
+// metadata is the standard object metadata.
 func (d *DeploymentDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, deploymentFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the Deployment.
+// spec is the specification of the desired behavior of the Deployment.
 func (d *DeploymentDie) Spec() *DeploymentSpecDie {
 	return diefields.Child(d, deploymentFields.Get().Spec)
 }
 
-// Most recently observed status of the Deployment.
+// status is the most recently observed status of the Deployment.
 func (d *DeploymentDie) Status() *DeploymentStatusDie {
 	return diefields.Child(d, deploymentFields.Get().Status)
 }
@@ -794,17 +793,17 @@ func (d *DeploymentDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentFields.Get().APIVersion)
 }
 
-// Standard object metadata.
+// metadata is the standard object metadata.
 func (d *DeploymentDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, deploymentFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the Deployment.
+// spec is the specification of the desired behavior of the Deployment.
 func (d *DeploymentDieMut) Spec() *DeploymentSpecDieMut {
 	return diefields.ChildMut(d, deploymentFields.Get().Spec)
 }
 
-// Most recently observed status of the Deployment.
+// status is the most recently observed status of the Deployment.
 func (d *DeploymentDieMut) Status() *DeploymentStatusDieMut {
 	return diefields.ChildMut(d, deploymentFields.Get().Status)
 }
@@ -862,62 +861,62 @@ var deploymentConditionFields = &diefields.Table[*deploymentConditionFieldsTable
 	return
 }}
 
-// Type of deployment condition.
+// type is the type of deployment condition.
 func (d *DeploymentConditionDie) Type() diefields.Value[DeploymentConditionType] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *DeploymentConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Status)
 }
 
-// The last time this condition was updated.
+// lastUpdateTime is the last time this condition was updated.
 func (d *DeploymentConditionDie) LastUpdateTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().LastUpdateTime)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DeploymentConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *DeploymentConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *DeploymentConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Message)
 }
 
-// Type of deployment condition.
+// type is the type of deployment condition.
 func (d *DeploymentConditionDieMut) Type() diefields.ValueMut[DeploymentConditionType] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *DeploymentConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Status)
 }
 
-// The last time this condition was updated.
+// lastUpdateTime is the last time this condition was updated.
 func (d *DeploymentConditionDieMut) LastUpdateTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().LastUpdateTime)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DeploymentConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *DeploymentConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *DeploymentConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Message)
 }
@@ -1013,17 +1012,17 @@ func (d *DeploymentRollbackDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentRollbackFields.Get().APIVersion)
 }
 
-// Required: This must match the Name of a deployment.
+// name is required: This must match the Name of a deployment.
 func (d *DeploymentRollbackDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentRollbackFields.Get().Name)
 }
 
-// The annotations to be updated to a deployment
+// updatedAnnotations are the annotations to be updated to a deployment
 func (d *DeploymentRollbackDie) UpdatedAnnotations() *diefields.Map[string, string] {
 	return diefields.MapOf(d, deploymentRollbackFields.Get().UpdatedAnnotations)
 }
 
-// The config of this deployment rollback.
+// rollbackTo is the config of this deployment rollback.
 func (d *DeploymentRollbackDie) RollbackTo() *RollbackConfigDie {
 	return diefields.Child(d, deploymentRollbackFields.Get().RollbackTo)
 }
@@ -1045,19 +1044,137 @@ func (d *DeploymentRollbackDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentRollbackFields.Get().APIVersion)
 }
 
-// Required: This must match the Name of a deployment.
+// name is required: This must match the Name of a deployment.
 func (d *DeploymentRollbackDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentRollbackFields.Get().Name)
 }
 
-// The annotations to be updated to a deployment
+// updatedAnnotations are the annotations to be updated to a deployment
 func (d *DeploymentRollbackDieMut) UpdatedAnnotations() *diefields.MapMut[string, string] {
 	return diefields.MapMutOf(d, deploymentRollbackFields.Get().UpdatedAnnotations)
 }
 
-// The config of this deployment rollback.
+// rollbackTo is the config of this deployment rollback.
 func (d *DeploymentRollbackDieMut) RollbackTo() *RollbackConfigDieMut {
 	return diefields.ChildMut(d, deploymentRollbackFields.Get().RollbackTo)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentSchedulingConfiguration composes the reusable scheduling building blocks
+// from scheduling.k8s.io for use on a Deployment.
+//
+// DeploymentSchedulingConfigurationDie is immutable: it reads.
+// [DeploymentSchedulingConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
+type DeploymentSchedulingConfigurationDie struct {
+	diebase.DieBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentSchedulingConfigurationDieMut is the mutable die of [DeploymentSchedulingConfiguration]: see [DeploymentSchedulingConfigurationDie].
+type DeploymentSchedulingConfigurationDieMut struct {
+	diebase.DieMutBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]
+}
+
+func (*DeploymentSchedulingConfigurationDie) DieFrom(b diebase.DieBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]) *DeploymentSchedulingConfigurationDie {
+	return &DeploymentSchedulingConfigurationDie{b}
+}
+
+func (*DeploymentSchedulingConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]) *DeploymentSchedulingConfigurationDieMut {
+	return &DeploymentSchedulingConfigurationDieMut{b}
+}
+
+var DeploymentSchedulingConfigurationBlank = diebase.Blank[DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type deploymentSchedulingConfigurationFieldsTable struct {
+	SchedulingPolicy      diefields.Struct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut]
+	SchedulingConstraints diefields.Struct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut]
+	DisruptionMode        diefields.Struct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut]
+	ResourceClaims        diefields.ListMapField[*DeploymentSchedulingConfiguration, dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string]
+}
+
+var deploymentSchedulingConfigurationFields = &diefields.Table[*deploymentSchedulingConfigurationFieldsTable]{Build: func() (f *deploymentSchedulingConfigurationFieldsTable) {
+	f = new(deploymentSchedulingConfigurationFieldsTable)
+	_ = annotated
+	f.SchedulingPolicy = diefields.NewStruct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut]("schedulingPolicy")
+	f.SchedulingConstraints = diefields.NewStruct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
+	f.DisruptionMode = diefields.NewStruct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut]("disruptionMode")
+	f.ResourceClaims = diefields.NewListMap[*DeploymentSchedulingConfiguration, dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e dieschedulingv1.WorkloadPodGroupResourceClaim) string { return e.Name })
+	return
+}}
+
+// schedulingPolicy defines the scheduling policy for this Deployment. If
+// spec.scheduling.schedulingPolicy is omitted, the Basic policy is used.
+// Otherwise, exactly one of Basic or Gang must be set. For Gang, minCount may
+// be omitted to derive it from replicas.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingPolicy() *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie {
+	return diefields.Child(d, deploymentSchedulingConfigurationFields.Get().SchedulingPolicy)
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology)
+// for the Deployment's pods.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingConstraints() *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie {
+	return diefields.Child(d, deploymentSchedulingConfigurationFields.Get().SchedulingConstraints)
+}
+
+// disruptionMode defines the mode in which the Deployment's pods can be disrupted.
+// One of Single or All.
+// If omitted, standard per-pod disruption behavior is used.
+// The All mode requires a gang schedulingPolicy.
+// disruptionMode affects scheduler preemption only. It does not affect
+// eviction or PodDisruptionBudgets.
+func (d *DeploymentSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1.WorkloadPodGroupDisruptionModeDie {
+	return diefields.Child(d, deploymentSchedulingConfigurationFields.Get().DisruptionMode)
+}
+
+// resourceClaims defines which ResourceClaims may be shared among Pods in
+// the Deployment. Pods consume the devices allocated to a PodGroup's claim by
+// defining a claim in its own Spec.ResourceClaims that matches the
+// PodGroup's claim exactly. The claim must have the same name and refer to
+// the same ResourceClaim or ResourceClaimTemplate.
+// At most 4 claims may be set, matching the limit on the resulting PodGroup.
+func (d *DeploymentSchedulingConfigurationDie) ResourceClaims() *diefields.ListMap[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, string] {
+	return diefields.ListMapOf(d, deploymentSchedulingConfigurationFields.Get().ResourceClaims)
+}
+
+// schedulingPolicy defines the scheduling policy for this Deployment. If
+// spec.scheduling.schedulingPolicy is omitted, the Basic policy is used.
+// Otherwise, exactly one of Basic or Gang must be set. For Gang, minCount may
+// be omitted to derive it from replicas.
+func (d *DeploymentSchedulingConfigurationDieMut) SchedulingPolicy() *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut {
+	return diefields.ChildMut(d, deploymentSchedulingConfigurationFields.Get().SchedulingPolicy)
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology)
+// for the Deployment's pods.
+func (d *DeploymentSchedulingConfigurationDieMut) SchedulingConstraints() *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut {
+	return diefields.ChildMut(d, deploymentSchedulingConfigurationFields.Get().SchedulingConstraints)
+}
+
+// disruptionMode defines the mode in which the Deployment's pods can be disrupted.
+// One of Single or All.
+// If omitted, standard per-pod disruption behavior is used.
+// The All mode requires a gang schedulingPolicy.
+// disruptionMode affects scheduler preemption only. It does not affect
+// eviction or PodDisruptionBudgets.
+func (d *DeploymentSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut {
+	return diefields.ChildMut(d, deploymentSchedulingConfigurationFields.Get().DisruptionMode)
+}
+
+// resourceClaims defines which ResourceClaims may be shared among Pods in
+// the Deployment. Pods consume the devices allocated to a PodGroup's claim by
+// defining a claim in its own Spec.ResourceClaims that matches the
+// PodGroup's claim exactly. The claim must have the same name and refer to
+// the same ResourceClaim or ResourceClaimTemplate.
+// At most 4 claims may be set, matching the limit on the resulting PodGroup.
+func (d *DeploymentSchedulingConfigurationDieMut) ResourceClaims() *diefields.ListMapMut[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string] {
+	return diefields.ListMapMutOf(d, deploymentSchedulingConfigurationFields.Get().ResourceClaims)
 }
 
 // +kubebuilder:object:generate=false
@@ -1102,6 +1219,7 @@ type deploymentSpecFieldsTable struct {
 	Paused                  diefields.Field[*DeploymentSpec, bool]
 	RollbackTo              diefields.Struct[*DeploymentSpec, *RollbackConfigDie, *RollbackConfigDieMut]
 	ProgressDeadlineSeconds diefields.Field[*DeploymentSpec, *int32]
+	Scheduling              diefields.Struct[*DeploymentSpec, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]
 }
 
 var deploymentSpecFields = &diefields.Table[*deploymentSpecFieldsTable]{Build: func() (f *deploymentSpecFieldsTable) {
@@ -1116,39 +1234,40 @@ var deploymentSpecFields = &diefields.Table[*deploymentSpecFieldsTable]{Build: f
 	f.Paused = diefields.NewField[*DeploymentSpec, bool]("paused")
 	f.RollbackTo = diefields.NewStruct[*DeploymentSpec, *RollbackConfigDie, *RollbackConfigDieMut]("rollbackTo")
 	f.ProgressDeadlineSeconds = diefields.NewField[*DeploymentSpec, *int32]("progressDeadlineSeconds")
+	f.Scheduling = diefields.NewStruct[*DeploymentSpec, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]("scheduling")
 	return
 }}
 
-// Number of desired pods. This is a pointer to distinguish between explicit
+// replicas is the number of desired pods. This is a pointer to distinguish between explicit
 // zero and not specified. Defaults to 1.
 func (d *DeploymentSpecDie) Replicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentSpecFields.Get().Replicas)
 }
 
-// Label selector for pods. Existing ReplicaSets whose pods are
+// selector is the label selector for pods. Existing ReplicaSets whose pods are
 // selected by this will be the ones affected by this deployment.
 func (d *DeploymentSpecDie) Selector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, deploymentSpecFields.Get().Selector)
 }
 
-// Template describes the pods that will be created.
+// template describes the pods that will be created.
 func (d *DeploymentSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 	return diefields.Child(d, deploymentSpecFields.Get().Template)
 }
 
-// The deployment strategy to use to replace existing pods with new ones.
+// strategy is the deployment strategy to use to replace existing pods with new ones.
 func (d *DeploymentSpecDie) Strategy() *DeploymentStrategyDie {
 	return diefields.Child(d, deploymentSpecFields.Get().Strategy)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
+// minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *DeploymentSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentSpecFields.Get().MinReadySeconds)
 }
 
-// The number of old ReplicaSets to retain to allow rollback.
+// revisionHistoryLimit is the number of old ReplicaSets to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // This is set to the max value of int32 (i.e. 2147483647) by default, which
 // means "retaining all old ReplicaSets".
@@ -1156,19 +1275,18 @@ func (d *DeploymentSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentSpecFields.Get().RevisionHistoryLimit)
 }
 
-// Indicates that the deployment is paused and will not be processed by the
+// paused indicates that the deployment is paused and will not be processed by the
 // deployment controller.
 func (d *DeploymentSpecDie) Paused() diefields.Value[bool] {
 	return diefields.ValueOf(d, deploymentSpecFields.Get().Paused)
 }
 
-// DEPRECATED.
-// The config this deployment is rolling back to. Will be cleared after rollback is done.
+// rollbackTo is the config this deployment is rolling back to. Will be cleared after rollback is done. it is DEPRECATED.
 func (d *DeploymentSpecDie) RollbackTo() *RollbackConfigDie {
 	return diefields.Child(d, deploymentSpecFields.Get().RollbackTo)
 }
 
-// The maximum time in seconds for a deployment to make progress before it
+// progressDeadlineSeconds is the maximum time in seconds for a deployment to make progress before it
 // is considered to be failed. The deployment controller will continue to
 // process failed deployments and a condition with a ProgressDeadlineExceeded
 // reason will be surfaced in the deployment status. Note that progress will
@@ -1178,36 +1296,52 @@ func (d *DeploymentSpecDie) ProgressDeadlineSeconds() diefields.Optional[int32] 
 	return diefields.OptionalOf(d, deploymentSpecFields.Get().ProgressDeadlineSeconds)
 }
 
-// Number of desired pods. This is a pointer to distinguish between explicit
+// scheduling defines the Workload-aware Scheduling configuration for this Deployment.
+// When set, it specifies the scheduling policy (basic or gang), topology
+// constraints, disruption mode, and shared resource claims.
+// When spec.scheduling is omitted, no Workload or PodGroup is created and the
+// Deployment uses standard pod-by-pod scheduling.
+// This field is gated by the WorkloadWithDeployment feature gate.
+// Once set, this field is immutable except for schedulingPolicy.gang.minCount.
+//
+// - The scheduling field can only be set when the Deployment is created.
+// - A gang schedulingPolicy requires strategy.type Recreate.
+// - When schedulingPolicy.gang.minCount is set, replicas must be 0 or at least minCount.
+// - template.spec.schedulingGroup must be unset.
+func (d *DeploymentSpecDie) Scheduling() *DeploymentSchedulingConfigurationDie {
+	return diefields.Child(d, deploymentSpecFields.Get().Scheduling)
+}
+
+// replicas is the number of desired pods. This is a pointer to distinguish between explicit
 // zero and not specified. Defaults to 1.
 func (d *DeploymentSpecDieMut) Replicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentSpecFields.Get().Replicas)
 }
 
-// Label selector for pods. Existing ReplicaSets whose pods are
+// selector is the label selector for pods. Existing ReplicaSets whose pods are
 // selected by this will be the ones affected by this deployment.
 func (d *DeploymentSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().Selector)
 }
 
-// Template describes the pods that will be created.
+// template describes the pods that will be created.
 func (d *DeploymentSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().Template)
 }
 
-// The deployment strategy to use to replace existing pods with new ones.
+// strategy is the deployment strategy to use to replace existing pods with new ones.
 func (d *DeploymentSpecDieMut) Strategy() *DeploymentStrategyDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().Strategy)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
+// minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *DeploymentSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentSpecFields.Get().MinReadySeconds)
 }
 
-// The number of old ReplicaSets to retain to allow rollback.
+// revisionHistoryLimit is the number of old ReplicaSets to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // This is set to the max value of int32 (i.e. 2147483647) by default, which
 // means "retaining all old ReplicaSets".
@@ -1215,19 +1349,18 @@ func (d *DeploymentSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int3
 	return diefields.OptionalMutOf(d, deploymentSpecFields.Get().RevisionHistoryLimit)
 }
 
-// Indicates that the deployment is paused and will not be processed by the
+// paused indicates that the deployment is paused and will not be processed by the
 // deployment controller.
 func (d *DeploymentSpecDieMut) Paused() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, deploymentSpecFields.Get().Paused)
 }
 
-// DEPRECATED.
-// The config this deployment is rolling back to. Will be cleared after rollback is done.
+// rollbackTo is the config this deployment is rolling back to. Will be cleared after rollback is done. it is DEPRECATED.
 func (d *DeploymentSpecDieMut) RollbackTo() *RollbackConfigDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().RollbackTo)
 }
 
-// The maximum time in seconds for a deployment to make progress before it
+// progressDeadlineSeconds is the maximum time in seconds for a deployment to make progress before it
 // is considered to be failed. The deployment controller will continue to
 // process failed deployments and a condition with a ProgressDeadlineExceeded
 // reason will be surfaced in the deployment status. Note that progress will
@@ -1235,6 +1368,22 @@ func (d *DeploymentSpecDieMut) RollbackTo() *RollbackConfigDieMut {
 // the max value of int32 (i.e. 2147483647) by default, which means "no deadline".
 func (d *DeploymentSpecDieMut) ProgressDeadlineSeconds() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentSpecFields.Get().ProgressDeadlineSeconds)
+}
+
+// scheduling defines the Workload-aware Scheduling configuration for this Deployment.
+// When set, it specifies the scheduling policy (basic or gang), topology
+// constraints, disruption mode, and shared resource claims.
+// When spec.scheduling is omitted, no Workload or PodGroup is created and the
+// Deployment uses standard pod-by-pod scheduling.
+// This field is gated by the WorkloadWithDeployment feature gate.
+// Once set, this field is immutable except for schedulingPolicy.gang.minCount.
+//
+// - The scheduling field can only be set when the Deployment is created.
+// - A gang schedulingPolicy requires strategy.type Recreate.
+// - When schedulingPolicy.gang.minCount is set, replicas must be 0 or at least minCount.
+// - template.spec.schedulingGroup must be unset.
+func (d *DeploymentSpecDieMut) Scheduling() *DeploymentSchedulingConfigurationDieMut {
+	return diefields.ChildMut(d, deploymentSpecFields.Get().Scheduling)
 }
 
 // +kubebuilder:object:generate=false
@@ -1445,12 +1594,12 @@ var deploymentStrategyFields = &diefields.Table[*deploymentStrategyFieldsTable]{
 	return
 }}
 
-// Type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
+// type is the type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
 func (d *DeploymentStrategyDie) Type() diefields.Value[DeploymentStrategyType] {
 	return diefields.ValueOf(d, deploymentStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if DeploymentStrategyType =
+// rollingUpdate is the rolling update config params. Present only if DeploymentStrategyType =
 // RollingUpdate.
 // ---
 // TODO: Update this to follow our convention for oneOf, whatever we decide it
@@ -1459,12 +1608,12 @@ func (d *DeploymentStrategyDie) RollingUpdate() *RollingUpdateDeploymentDie {
 	return diefields.Child(d, deploymentStrategyFields.Get().RollingUpdate)
 }
 
-// Type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
+// type is the type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
 func (d *DeploymentStrategyDieMut) Type() diefields.ValueMut[DeploymentStrategyType] {
 	return diefields.ValueMutOf(d, deploymentStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if DeploymentStrategyType =
+// rollingUpdate is the rolling update config params. Present only if DeploymentStrategyType =
 // RollingUpdate.
 // ---
 // TODO: Update this to follow our convention for oneOf, whatever we decide it
@@ -1521,7 +1670,7 @@ var hTTPIngressPathFields = &diefields.Table[*hTTPIngressPathFieldsTable]{Build:
 	return
 }}
 
-// Path is matched against the path of an incoming request. Currently it can
+// path is matched against the path of an incoming request. Currently it can
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/'. When unspecified,
 // all paths from incoming requests are matched.
@@ -1529,7 +1678,7 @@ func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, hTTPIngressPathFields.Get().Path)
 }
 
-// PathType determines the interpretation of the Path matching. PathType can
+// pathType determines the interpretation of the Path matching. PathType can
 // be one of the following values:
 //   - Exact: Matches the URL path exactly.
 //   - Prefix: Matches based on a URL path prefix split by '/'. Matching is
@@ -1549,13 +1698,13 @@ func (d *HTTPIngressPathDie) PathType() diefields.Optional[PathType] {
 	return diefields.OptionalOf(d, hTTPIngressPathFields.Get().PathType)
 }
 
-// Backend defines the referenced service endpoint to which the traffic
+// backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
 	return diefields.Child(d, hTTPIngressPathFields.Get().Backend)
 }
 
-// Path is matched against the path of an incoming request. Currently it can
+// path is matched against the path of an incoming request. Currently it can
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/'. When unspecified,
 // all paths from incoming requests are matched.
@@ -1563,7 +1712,7 @@ func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hTTPIngressPathFields.Get().Path)
 }
 
-// PathType determines the interpretation of the Path matching. PathType can
+// pathType determines the interpretation of the Path matching. PathType can
 // be one of the following values:
 //   - Exact: Matches the URL path exactly.
 //   - Prefix: Matches based on a URL path prefix split by '/'. Matching is
@@ -1583,7 +1732,7 @@ func (d *HTTPIngressPathDieMut) PathType() diefields.OptionalMut[PathType] {
 	return diefields.OptionalMutOf(d, hTTPIngressPathFields.Get().PathType)
 }
 
-// Backend defines the referenced service endpoint to which the traffic
+// backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDieMut) Backend() *IngressBackendDieMut {
 	return diefields.ChildMut(d, hTTPIngressPathFields.Get().Backend)
@@ -1636,12 +1785,12 @@ var hTTPIngressRuleValueFields = &diefields.Table[*hTTPIngressRuleValueFieldsTab
 	return
 }}
 
-// A collection of paths that map requests to backends.
+// paths is a collection of paths that map requests to backends.
 func (d *HTTPIngressRuleValueDie) Paths() *diefields.List[HTTPIngressPath, *HTTPIngressPathDie] {
 	return diefields.ListOf(d, hTTPIngressRuleValueFields.Get().Paths)
 }
 
-// A collection of paths that map requests to backends.
+// paths is a collection of paths that map requests to backends.
 func (d *HTTPIngressRuleValueDieMut) Paths() *diefields.ListMut[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut] {
 	return diefields.ListMutOf(d, hTTPIngressRuleValueFields.Get().Paths)
 }
@@ -1694,26 +1843,26 @@ var iPBlockFields = &diefields.Table[*iPBlockFieldsTable]{Build: func() (f *iPBl
 	return
 }}
 
-// CIDR is a string representing the IP Block
+// cidr is a string representing the IP Block
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
 func (d *IPBlockDie) CIDR() diefields.Value[string] {
 	return diefields.ValueOf(d, iPBlockFields.Get().CIDR)
 }
 
-// Except is a slice of CIDRs that should not be included within an IP Block
+// except is a slice of CIDRs that should not be included within an IP Block
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
 // Except values will be rejected if they are outside the CIDR range
 func (d *IPBlockDie) Except() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, iPBlockFields.Get().Except)
 }
 
-// CIDR is a string representing the IP Block
+// cidr is a string representing the IP Block
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
 func (d *IPBlockDieMut) CIDR() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, iPBlockFields.Get().CIDR)
 }
 
-// Except is a slice of CIDRs that should not be included within an IP Block
+// except is a slice of CIDRs that should not be included within an IP Block
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
 // Except values will be rejected if they are outside the CIDR range
 func (d *IPBlockDieMut) Except() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
@@ -1792,17 +1941,17 @@ func (d *IngressDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, ingressFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, ingressFields.Get().Metadata)
 }
 
-// Spec is the desired state of the Ingress.
+// spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDie) Spec() *IngressSpecDie { return diefields.Child(d, ingressFields.Get().Spec) }
 
-// Status is the current state of the Ingress.
+// status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDie) Status() *IngressStatusDie {
 	return diefields.Child(d, ingressFields.Get().Status)
@@ -1825,19 +1974,19 @@ func (d *IngressDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ingressFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, ingressFields.Get().Metadata)
 }
 
-// Spec is the desired state of the Ingress.
+// spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Spec() *IngressSpecDieMut {
 	return diefields.ChildMut(d, ingressFields.Get().Spec)
 }
 
-// Status is the current state of the Ingress.
+// status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Status() *IngressStatusDieMut {
 	return diefields.ChildMut(d, ingressFields.Get().Status)
@@ -1890,34 +2039,34 @@ var ingressBackendFields = &diefields.Table[*ingressBackendFieldsTable]{Build: f
 	return
 }}
 
-// Specifies the name of the referenced service.
+// serviceName specifies the name of the referenced service.
 func (d *IngressBackendDie) ServiceName() diefields.Value[string] {
 	return diefields.ValueOf(d, ingressBackendFields.Get().ServiceName)
 }
 
-// Specifies the port of the referenced service.
+// servicePort specifies the port of the referenced service.
 func (d *IngressBackendDie) ServicePort() diefields.Value[intstr.IntOrString] {
 	return diefields.ValueOf(d, ingressBackendFields.Get().ServicePort)
 }
 
-// Resource is an ObjectRef to another Kubernetes resource in the namespace
+// resource is an ObjectRef to another Kubernetes resource in the namespace
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
 	return diefields.Child(d, ingressBackendFields.Get().Resource)
 }
 
-// Specifies the name of the referenced service.
+// serviceName specifies the name of the referenced service.
 func (d *IngressBackendDieMut) ServiceName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ingressBackendFields.Get().ServiceName)
 }
 
-// Specifies the port of the referenced service.
+// servicePort specifies the port of the referenced service.
 func (d *IngressBackendDieMut) ServicePort() diefields.ValueMut[intstr.IntOrString] {
 	return diefields.ValueMutOf(d, ingressBackendFields.Get().ServicePort)
 }
 
-// Resource is an ObjectRef to another Kubernetes resource in the namespace
+// resource is an ObjectRef to another Kubernetes resource in the namespace
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDieMut) Resource() *diecorev1.TypedLocalObjectReferenceDieMut {
@@ -1993,32 +2142,32 @@ var ingressLoadBalancerIngressFields = &diefields.Table[*ingressLoadBalancerIngr
 	return
 }}
 
-// IP is set for load-balancer ingress points that are IP based.
+// ip is set for load-balancer ingress points that are IP based.
 func (d *IngressLoadBalancerIngressDie) IP() diefields.Value[string] {
 	return diefields.ValueOf(d, ingressLoadBalancerIngressFields.Get().IP)
 }
 
-// Hostname is set for load-balancer ingress points that are DNS based.
+// hostname is set for load-balancer ingress points that are DNS based.
 func (d *IngressLoadBalancerIngressDie) Hostname() diefields.Value[string] {
 	return diefields.ValueOf(d, ingressLoadBalancerIngressFields.Get().Hostname)
 }
 
-// Ports provides information about the ports exposed by this LoadBalancer.
+// ports provides information about the ports exposed by this LoadBalancer.
 func (d *IngressLoadBalancerIngressDie) Ports() *diefields.List[IngressPortStatus, *IngressPortStatusDie] {
 	return diefields.ListOf(d, ingressLoadBalancerIngressFields.Get().Ports)
 }
 
-// IP is set for load-balancer ingress points that are IP based.
+// ip is set for load-balancer ingress points that are IP based.
 func (d *IngressLoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ingressLoadBalancerIngressFields.Get().IP)
 }
 
-// Hostname is set for load-balancer ingress points that are DNS based.
+// hostname is set for load-balancer ingress points that are DNS based.
 func (d *IngressLoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ingressLoadBalancerIngressFields.Get().Hostname)
 }
 
-// Ports provides information about the ports exposed by this LoadBalancer.
+// ports provides information about the ports exposed by this LoadBalancer.
 func (d *IngressLoadBalancerIngressDieMut) Ports() *diefields.ListMut[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut] {
 	return diefields.ListMutOf(d, ingressLoadBalancerIngressFields.Get().Ports)
 }
@@ -2066,12 +2215,12 @@ var ingressLoadBalancerStatusFields = &diefields.Table[*ingressLoadBalancerStatu
 	return
 }}
 
-// Ingress is a list containing ingress points for the load-balancer.
+// ingress is a list containing ingress points for the load-balancer.
 func (d *IngressLoadBalancerStatusDie) Ingress() *diefields.List[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie] {
 	return diefields.ListOf(d, ingressLoadBalancerStatusFields.Get().Ingress)
 }
 
-// Ingress is a list containing ingress points for the load-balancer.
+// ingress is a list containing ingress points for the load-balancer.
 func (d *IngressLoadBalancerStatusDieMut) Ingress() *diefields.ListMut[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut] {
 	return diefields.ListMutOf(d, ingressLoadBalancerStatusFields.Get().Ingress)
 }
@@ -2123,18 +2272,18 @@ var ingressPortStatusFields = &diefields.Table[*ingressPortStatusFieldsTable]{Bu
 	return
 }}
 
-// Port is the port number of the ingress port.
+// port is the port number of the ingress port.
 func (d *IngressPortStatusDie) Port() diefields.Value[int32] {
 	return diefields.ValueOf(d, ingressPortStatusFields.Get().Port)
 }
 
-// Protocol is the protocol of the ingress port.
+// protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
 	return diefields.ValueOf(d, ingressPortStatusFields.Get().Protocol)
 }
 
-// Error is to record the problem with the service port
+// error is to record the problem with the service port
 // The format of the error shall comply with the following rules:
 //   - built-in error values shall be specified in this file and those shall use
 //     CamelCase names
@@ -2147,18 +2296,18 @@ func (d *IngressPortStatusDie) Error() diefields.Optional[string] {
 	return diefields.OptionalOf(d, ingressPortStatusFields.Get().Error)
 }
 
-// Port is the port number of the ingress port.
+// port is the port number of the ingress port.
 func (d *IngressPortStatusDieMut) Port() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, ingressPortStatusFields.Get().Port)
 }
 
-// Protocol is the protocol of the ingress port.
+// protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protocol] {
 	return diefields.ValueMutOf(d, ingressPortStatusFields.Get().Protocol)
 }
 
-// Error is to record the problem with the service port
+// error is to record the problem with the service port
 // The format of the error shall comply with the following rules:
 //   - built-in error values shall be specified in this file and those shall use
 //     CamelCase names
@@ -2220,7 +2369,7 @@ var ingressRuleFields = &diefields.Table[*ingressRuleFieldsTable]{Build: func() 
 	return
 }}
 
-// Host is the fully qualified domain name of a network host, as defined by RFC 3986.
+// host is the fully qualified domain name of a network host, as defined by RFC 3986.
 // Note the following deviations from the "host" part of the
 // URI as defined in RFC 3986:
 //  1. IPs are not allowed. Currently an IngressRuleValue can only apply to
@@ -2267,7 +2416,7 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 	return diefields.Child(d, ingressRuleFields.Get().IngressRuleValue)
 }
 
-// Host is the fully qualified domain name of a network host, as defined by RFC 3986.
+// host is the fully qualified domain name of a network host, as defined by RFC 3986.
 // Note the following deviations from the "host" part of the
 // URI as defined in RFC 3986:
 //  1. IPs are not allowed. Currently an IngressRuleValue can only apply to
@@ -2429,7 +2578,7 @@ var ingressSpecFields = &diefields.Table[*ingressSpecFieldsTable]{Build: func() 
 	return
 }}
 
-// IngressClassName is the name of the IngressClass cluster resource. The
+// ingressClassName is the name of the IngressClass cluster resource. The
 // associated IngressClass defines which controller will implement the
 // resource. This replaces the deprecated `kubernetes.io/ingress.class`
 // annotation. For backwards compatibility, when that annotation is set, it
@@ -2443,7 +2592,7 @@ func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, ingressSpecFields.Get().IngressClassName)
 }
 
-// A default backend capable of servicing requests that don't match any
+// backend is a default backend capable of servicing requests that don't match any
 // rule. At least one of 'backend' or 'rules' must be specified. This field
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
@@ -2451,7 +2600,7 @@ func (d *IngressSpecDie) Backend() *IngressBackendDie {
 	return diefields.Child(d, ingressSpecFields.Get().Backend)
 }
 
-// TLS configuration. Currently the Ingress only supports a single TLS
+// tls is TLS configuration. Currently the Ingress only supports a single TLS
 // port, 443. If multiple members of this list specify different hosts, they
 // will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
@@ -2460,13 +2609,13 @@ func (d *IngressSpecDie) TLS() *diefields.List[IngressTLS, *IngressTLSDie] {
 	return diefields.ListOf(d, ingressSpecFields.Get().TLS)
 }
 
-// A list of host rules used to configure the Ingress. If unspecified, or
+// rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
 func (d *IngressSpecDie) Rules() *diefields.List[IngressRule, *IngressRuleDie] {
 	return diefields.ListOf(d, ingressSpecFields.Get().Rules)
 }
 
-// IngressClassName is the name of the IngressClass cluster resource. The
+// ingressClassName is the name of the IngressClass cluster resource. The
 // associated IngressClass defines which controller will implement the
 // resource. This replaces the deprecated `kubernetes.io/ingress.class`
 // annotation. For backwards compatibility, when that annotation is set, it
@@ -2480,7 +2629,7 @@ func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, ingressSpecFields.Get().IngressClassName)
 }
 
-// A default backend capable of servicing requests that don't match any
+// backend is a default backend capable of servicing requests that don't match any
 // rule. At least one of 'backend' or 'rules' must be specified. This field
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
@@ -2488,7 +2637,7 @@ func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
 	return diefields.ChildMut(d, ingressSpecFields.Get().Backend)
 }
 
-// TLS configuration. Currently the Ingress only supports a single TLS
+// tls is TLS configuration. Currently the Ingress only supports a single TLS
 // port, 443. If multiple members of this list specify different hosts, they
 // will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
@@ -2497,7 +2646,7 @@ func (d *IngressSpecDieMut) TLS() *diefields.ListMut[IngressTLS, *IngressTLSDie,
 	return diefields.ListMutOf(d, ingressSpecFields.Get().TLS)
 }
 
-// A list of host rules used to configure the Ingress. If unspecified, or
+// rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
 func (d *IngressSpecDieMut) Rules() *diefields.ListMut[IngressRule, *IngressRuleDie, *IngressRuleDieMut] {
 	return diefields.ListMutOf(d, ingressSpecFields.Get().Rules)
@@ -2506,7 +2655,7 @@ func (d *IngressSpecDieMut) Rules() *diefields.ListMut[IngressRule, *IngressRule
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// IngressStatus describe the current state of the Ingress.
+// ingressStatus describe the current state of the Ingress.
 //
 // IngressStatusDie is immutable: it reads.
 // [IngressStatusDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -2546,12 +2695,12 @@ var ingressStatusFields = &diefields.Table[*ingressStatusFieldsTable]{Build: fun
 	return
 }}
 
-// LoadBalancer contains the current status of the load-balancer.
+// loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDie) LoadBalancer() *IngressLoadBalancerStatusDie {
 	return diefields.Child(d, ingressStatusFields.Get().LoadBalancer)
 }
 
-// LoadBalancer contains the current status of the load-balancer.
+// loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDieMut) LoadBalancer() *IngressLoadBalancerStatusDieMut {
 	return diefields.ChildMut(d, ingressStatusFields.Get().LoadBalancer)
 }
@@ -2601,7 +2750,7 @@ var ingressTLSFields = &diefields.Table[*ingressTLSFieldsTable]{Build: func() (f
 	return
 }}
 
-// Hosts are a list of hosts included in the TLS certificate. The values in
+// hosts are a list of hosts included in the TLS certificate. The values in
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
@@ -2609,7 +2758,7 @@ func (d *IngressTLSDie) Hosts() *diefields.List[string, diefields.Value[string]]
 	return diefields.ListOf(d, ingressTLSFields.Get().Hosts)
 }
 
-// SecretName is the name of the secret used to terminate SSL traffic on 443.
+// secretName is the name of the secret used to terminate SSL traffic on 443.
 // Field is left optional to allow SSL routing based on SNI hostname alone.
 // If the SNI host in a listener conflicts with the "Host" header field used
 // by an IngressRule, the SNI host is used for termination and value of the
@@ -2618,7 +2767,7 @@ func (d *IngressTLSDie) SecretName() diefields.Value[string] {
 	return diefields.ValueOf(d, ingressTLSFields.Get().SecretName)
 }
 
-// Hosts are a list of hosts included in the TLS certificate. The values in
+// hosts are a list of hosts included in the TLS certificate. The values in
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
@@ -2626,7 +2775,7 @@ func (d *IngressTLSDieMut) Hosts() *diefields.ListMut[string, diefields.Value[st
 	return diefields.ListMutOf(d, ingressTLSFields.Get().Hosts)
 }
 
-// SecretName is the name of the secret used to terminate SSL traffic on 443.
+// secretName is the name of the secret used to terminate SSL traffic on 443.
 // Field is left optional to allow SSL routing based on SNI hostname alone.
 // If the SNI host in a listener conflicts with the "Host" header field used
 // by an IngressRule, the SNI host is used for termination and value of the
@@ -2702,13 +2851,13 @@ func (d *NetworkPolicyDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, networkPolicyFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *NetworkPolicyDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, networkPolicyFields.Get().Metadata)
 }
 
-// Specification of the desired behavior for this NetworkPolicy.
+// spec is the specification of the desired behavior for this NetworkPolicy.
 func (d *NetworkPolicyDie) Spec() *NetworkPolicySpecDie {
 	return diefields.Child(d, networkPolicyFields.Get().Spec)
 }
@@ -2730,13 +2879,13 @@ func (d *NetworkPolicyDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, networkPolicyFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *NetworkPolicyDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, networkPolicyFields.Get().Metadata)
 }
 
-// Specification of the desired behavior for this NetworkPolicy.
+// spec is the specification of the desired behavior for this NetworkPolicy.
 func (d *NetworkPolicyDieMut) Spec() *NetworkPolicySpecDieMut {
 	return diefields.ChildMut(d, networkPolicyFields.Get().Spec)
 }
@@ -2789,7 +2938,7 @@ var networkPolicyEgressRuleFields = &diefields.Table[*networkPolicyEgressRuleFie
 	return
 }}
 
-// List of destination ports for outgoing traffic.
+// ports is the list of destination ports for outgoing traffic.
 // Each item in this list is combined using a logical OR. If this field is
 // empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows
@@ -2798,7 +2947,7 @@ func (d *NetworkPolicyEgressRuleDie) Ports() *diefields.List[NetworkPolicyPort, 
 	return diefields.ListOf(d, networkPolicyEgressRuleFields.Get().Ports)
 }
 
-// List of destinations for outgoing traffic of pods selected for this rule.
+// to is the list of destinations for outgoing traffic of pods selected for this rule.
 // Items in this list are combined using a logical OR operation. If this field is
 // empty or missing, this rule matches all destinations (traffic not restricted by
 // destination). If this field is present and contains at least one item, this rule
@@ -2807,7 +2956,7 @@ func (d *NetworkPolicyEgressRuleDie) To() *diefields.List[NetworkPolicyPeer, *Ne
 	return diefields.ListOf(d, networkPolicyEgressRuleFields.Get().To)
 }
 
-// List of destination ports for outgoing traffic.
+// ports is the list of destination ports for outgoing traffic.
 // Each item in this list is combined using a logical OR. If this field is
 // empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows
@@ -2816,7 +2965,7 @@ func (d *NetworkPolicyEgressRuleDieMut) Ports() *diefields.ListMut[NetworkPolicy
 	return diefields.ListMutOf(d, networkPolicyEgressRuleFields.Get().Ports)
 }
 
-// List of destinations for outgoing traffic of pods selected for this rule.
+// to is the list of destinations for outgoing traffic of pods selected for this rule.
 // Items in this list are combined using a logical OR operation. If this field is
 // empty or missing, this rule matches all destinations (traffic not restricted by
 // destination). If this field is present and contains at least one item, this rule
@@ -2871,7 +3020,7 @@ var networkPolicyIngressRuleFields = &diefields.Table[*networkPolicyIngressRuleF
 	return
 }}
 
-// List of ports which should be made accessible on the pods selected for this rule.
+// ports is the list of ports which should be made accessible on the pods selected for this rule.
 // Each item in this list is combined using a logical OR.
 // If this field is empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows traffic
@@ -2880,7 +3029,7 @@ func (d *NetworkPolicyIngressRuleDie) Ports() *diefields.List[NetworkPolicyPort,
 	return diefields.ListOf(d, networkPolicyIngressRuleFields.Get().Ports)
 }
 
-// List of sources which should be able to access the pods selected for this rule.
+// from is the list of sources which should be able to access the pods selected for this rule.
 // Items in this list are combined using a logical OR operation.
 // If this field is empty or missing, this rule matches all sources (traffic not restricted by source).
 // If this field is present and contains at least one item, this rule allows traffic only if the
@@ -2889,7 +3038,7 @@ func (d *NetworkPolicyIngressRuleDie) From() *diefields.List[NetworkPolicyPeer, 
 	return diefields.ListOf(d, networkPolicyIngressRuleFields.Get().From)
 }
 
-// List of ports which should be made accessible on the pods selected for this rule.
+// ports is the list of ports which should be made accessible on the pods selected for this rule.
 // Each item in this list is combined using a logical OR.
 // If this field is empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows traffic
@@ -2898,7 +3047,7 @@ func (d *NetworkPolicyIngressRuleDieMut) Ports() *diefields.ListMut[NetworkPolic
 	return diefields.ListMutOf(d, networkPolicyIngressRuleFields.Get().Ports)
 }
 
-// List of sources which should be able to access the pods selected for this rule.
+// from is the list of sources which should be able to access the pods selected for this rule.
 // Items in this list are combined using a logical OR operation.
 // If this field is empty or missing, this rule matches all sources (traffic not restricted by source).
 // If this field is present and contains at least one item, this rule allows traffic only if the
@@ -2978,7 +3127,7 @@ var networkPolicyPeerFields = &diefields.Table[*networkPolicyPeerFieldsTable]{Bu
 	return
 }}
 
-// This is a label selector which selects Pods. This field follows standard label
+// podSelector is a label selector which selects Pods. This field follows standard label
 // selector semantics; if present but empty, it selects all pods.
 //
 // If NamespaceSelector is also set, then the NetworkPolicyPeer as a whole selects
@@ -2988,7 +3137,7 @@ func (d *NetworkPolicyPeerDie) PodSelector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, networkPolicyPeerFields.Get().PodSelector)
 }
 
-// Selects Namespaces using cluster-scoped labels. This field follows standard label
+// namespaceSelector selects Namespaces using cluster-scoped labels. This field follows standard label
 // selector semantics; if present but empty, it selects all namespaces.
 //
 // If PodSelector is also set, then the NetworkPolicyPeer as a whole selects
@@ -2998,13 +3147,13 @@ func (d *NetworkPolicyPeerDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, networkPolicyPeerFields.Get().NamespaceSelector)
 }
 
-// IPBlock defines policy on a particular IPBlock. If this field is set then
+// ipBlock defines policy on a particular IPBlock. If this field is set then
 // neither of the other fields can be.
 func (d *NetworkPolicyPeerDie) IPBlock() *IPBlockDie {
 	return diefields.Child(d, networkPolicyPeerFields.Get().IPBlock)
 }
 
-// This is a label selector which selects Pods. This field follows standard label
+// podSelector is a label selector which selects Pods. This field follows standard label
 // selector semantics; if present but empty, it selects all pods.
 //
 // If NamespaceSelector is also set, then the NetworkPolicyPeer as a whole selects
@@ -3014,7 +3163,7 @@ func (d *NetworkPolicyPeerDieMut) PodSelector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, networkPolicyPeerFields.Get().PodSelector)
 }
 
-// Selects Namespaces using cluster-scoped labels. This field follows standard label
+// namespaceSelector selects Namespaces using cluster-scoped labels. This field follows standard label
 // selector semantics; if present but empty, it selects all namespaces.
 //
 // If PodSelector is also set, then the NetworkPolicyPeer as a whole selects
@@ -3024,7 +3173,7 @@ func (d *NetworkPolicyPeerDieMut) NamespaceSelector() *diemetav1.LabelSelectorDi
 	return diefields.ChildMut(d, networkPolicyPeerFields.Get().NamespaceSelector)
 }
 
-// IPBlock defines policy on a particular IPBlock. If this field is set then
+// ipBlock defines policy on a particular IPBlock. If this field is set then
 // neither of the other fields can be.
 func (d *NetworkPolicyPeerDieMut) IPBlock() *IPBlockDieMut {
 	return diefields.ChildMut(d, networkPolicyPeerFields.Get().IPBlock)
@@ -3077,13 +3226,13 @@ var networkPolicyPortFields = &diefields.Table[*networkPolicyPortFieldsTable]{Bu
 	return
 }}
 
-// Optional.  The protocol (TCP, UDP, or SCTP) which traffic must match.
+// protocol is the protocol (TCP, UDP, or SCTP) which traffic must match.
 // If not specified, this field defaults to TCP.
 func (d *NetworkPolicyPortDie) Protocol() diefields.Optional[diecorev1.Protocol] {
 	return diefields.OptionalOf(d, networkPolicyPortFields.Get().Protocol)
 }
 
-// The port on the given protocol. This can either be a numerical or named
+// port is the port on the given protocol. This can either be a numerical or named
 // port on a pod. If this field is not provided, this matches all port names and
 // numbers.
 // If present, only traffic on the specified protocol AND port will be matched.
@@ -3091,7 +3240,7 @@ func (d *NetworkPolicyPortDie) Port() diefields.Optional[intstr.IntOrString] {
 	return diefields.OptionalOf(d, networkPolicyPortFields.Get().Port)
 }
 
-// If set, indicates that the range of ports from port to endPort, inclusive,
+// endPort indicates that the range of ports from port to endPort, inclusive,
 // should be allowed by the policy. This field cannot be defined if the port field
 // is not defined or if the port field is defined as a named (string) port.
 // The endPort must be equal or greater than port.
@@ -3099,13 +3248,13 @@ func (d *NetworkPolicyPortDie) EndPort() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, networkPolicyPortFields.Get().EndPort)
 }
 
-// Optional.  The protocol (TCP, UDP, or SCTP) which traffic must match.
+// protocol is the protocol (TCP, UDP, or SCTP) which traffic must match.
 // If not specified, this field defaults to TCP.
 func (d *NetworkPolicyPortDieMut) Protocol() diefields.OptionalMut[diecorev1.Protocol] {
 	return diefields.OptionalMutOf(d, networkPolicyPortFields.Get().Protocol)
 }
 
-// The port on the given protocol. This can either be a numerical or named
+// port is the port on the given protocol. This can either be a numerical or named
 // port on a pod. If this field is not provided, this matches all port names and
 // numbers.
 // If present, only traffic on the specified protocol AND port will be matched.
@@ -3113,7 +3262,7 @@ func (d *NetworkPolicyPortDieMut) Port() diefields.OptionalMut[intstr.IntOrStrin
 	return diefields.OptionalMutOf(d, networkPolicyPortFields.Get().Port)
 }
 
-// If set, indicates that the range of ports from port to endPort, inclusive,
+// endPort indicates that the range of ports from port to endPort, inclusive,
 // should be allowed by the policy. This field cannot be defined if the port field
 // is not defined or if the port field is defined as a named (string) port.
 // The endPort must be equal or greater than port.
@@ -3170,7 +3319,7 @@ var networkPolicySpecFields = &diefields.Table[*networkPolicySpecFieldsTable]{Bu
 	return
 }}
 
-// Selects the pods to which this NetworkPolicy object applies.  The array of ingress rules
+// podSelector selects the pods to which this NetworkPolicy object applies.  The array of ingress rules
 // is applied to any pods selected by this field. Multiple network policies can select the
 // same set of pods.  In this case, the ingress rules for each are combined additively.
 // This field is NOT optional and follows standard label selector semantics.
@@ -3179,7 +3328,7 @@ func (d *NetworkPolicySpecDie) PodSelector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, networkPolicySpecFields.Get().PodSelector)
 }
 
-// List of ingress rules to be applied to the selected pods.
+// ingress is the list of ingress rules to be applied to the selected pods.
 // Traffic is allowed to a pod if there are no NetworkPolicies selecting the pod
 // OR if the traffic source is the pod's local node,
 // OR if the traffic matches at least one ingress rule across all of the NetworkPolicy
@@ -3190,7 +3339,7 @@ func (d *NetworkPolicySpecDie) Ingress() *diefields.List[NetworkPolicyIngressRul
 	return diefields.ListOf(d, networkPolicySpecFields.Get().Ingress)
 }
 
-// List of egress rules to be applied to the selected pods. Outgoing traffic is
+// egress is the list of egress rules to be applied to the selected pods. Outgoing traffic is
 // allowed if there are no NetworkPolicies selecting the pod (and cluster policy
 // otherwise allows the traffic), OR if the traffic matches at least one egress rule
 // across all of the NetworkPolicy objects whose podSelector matches the pod. If
@@ -3201,7 +3350,7 @@ func (d *NetworkPolicySpecDie) Egress() *diefields.List[NetworkPolicyEgressRule,
 	return diefields.ListOf(d, networkPolicySpecFields.Get().Egress)
 }
 
-// List of rule types that the NetworkPolicy relates to.
+// policyTypes is the list of rule types that the NetworkPolicy relates to.
 // Valid options are ["Ingress"], ["Egress"], or ["Ingress", "Egress"].
 // If this field is not specified, it will default based on the existence of Ingress or Egress rules;
 // policies that contain an Egress section are assumed to affect Egress, and all policies
@@ -3215,7 +3364,7 @@ func (d *NetworkPolicySpecDie) PolicyTypes() *diefields.List[PolicyType, diefiel
 	return diefields.ListOf(d, networkPolicySpecFields.Get().PolicyTypes)
 }
 
-// Selects the pods to which this NetworkPolicy object applies.  The array of ingress rules
+// podSelector selects the pods to which this NetworkPolicy object applies.  The array of ingress rules
 // is applied to any pods selected by this field. Multiple network policies can select the
 // same set of pods.  In this case, the ingress rules for each are combined additively.
 // This field is NOT optional and follows standard label selector semantics.
@@ -3224,7 +3373,7 @@ func (d *NetworkPolicySpecDieMut) PodSelector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, networkPolicySpecFields.Get().PodSelector)
 }
 
-// List of ingress rules to be applied to the selected pods.
+// ingress is the list of ingress rules to be applied to the selected pods.
 // Traffic is allowed to a pod if there are no NetworkPolicies selecting the pod
 // OR if the traffic source is the pod's local node,
 // OR if the traffic matches at least one ingress rule across all of the NetworkPolicy
@@ -3235,7 +3384,7 @@ func (d *NetworkPolicySpecDieMut) Ingress() *diefields.ListMut[NetworkPolicyIngr
 	return diefields.ListMutOf(d, networkPolicySpecFields.Get().Ingress)
 }
 
-// List of egress rules to be applied to the selected pods. Outgoing traffic is
+// egress is the list of egress rules to be applied to the selected pods. Outgoing traffic is
 // allowed if there are no NetworkPolicies selecting the pod (and cluster policy
 // otherwise allows the traffic), OR if the traffic matches at least one egress rule
 // across all of the NetworkPolicy objects whose podSelector matches the pod. If
@@ -3246,7 +3395,7 @@ func (d *NetworkPolicySpecDieMut) Egress() *diefields.ListMut[NetworkPolicyEgres
 	return diefields.ListMutOf(d, networkPolicySpecFields.Get().Egress)
 }
 
-// List of rule types that the NetworkPolicy relates to.
+// policyTypes is the list of rule types that the NetworkPolicy relates to.
 // Valid options are ["Ingress"], ["Egress"], or ["Ingress", "Egress"].
 // If this field is not specified, it will default based on the existence of Ingress or Egress rules;
 // policies that contain an Egress section are assumed to affect Egress, and all policies
@@ -3330,6 +3479,7 @@ func (d *ReplicaSetDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, replicaSetFields.Get().APIVersion)
 }
 
+// metadata is the standard object metadata.
 // If the Labels of a ReplicaSet are empty, they are defaulted to
 // be the same as the Pod(s) that the ReplicaSet manages.
 // Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
@@ -3337,13 +3487,13 @@ func (d *ReplicaSetDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, replicaSetFields.Get().Metadata)
 }
 
-// Spec defines the specification of the desired behavior of the ReplicaSet.
+// spec defines the specification of the desired behavior of the ReplicaSet.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ReplicaSetDie) Spec() *ReplicaSetSpecDie {
 	return diefields.Child(d, replicaSetFields.Get().Spec)
 }
 
-// Status is the most recently observed status of the ReplicaSet.
+// status is the most recently observed status of the ReplicaSet.
 // This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -3369,6 +3519,7 @@ func (d *ReplicaSetDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicaSetFields.Get().APIVersion)
 }
 
+// metadata is the standard object metadata.
 // If the Labels of a ReplicaSet are empty, they are defaulted to
 // be the same as the Pod(s) that the ReplicaSet manages.
 // Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
@@ -3376,13 +3527,13 @@ func (d *ReplicaSetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, replicaSetFields.Get().Metadata)
 }
 
-// Spec defines the specification of the desired behavior of the ReplicaSet.
+// spec defines the specification of the desired behavior of the ReplicaSet.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ReplicaSetDieMut) Spec() *ReplicaSetSpecDieMut {
 	return diefields.ChildMut(d, replicaSetFields.Get().Spec)
 }
 
-// Status is the most recently observed status of the ReplicaSet.
+// status is the most recently observed status of the ReplicaSet.
 // This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -3442,52 +3593,52 @@ var replicaSetConditionFields = &diefields.Table[*replicaSetConditionFieldsTable
 	return
 }}
 
-// Type of replica set condition.
+// type of replica set condition.
 func (d *ReplicaSetConditionDie) Type() diefields.Value[ReplicaSetConditionType] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *ReplicaSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Status)
 }
 
-// The last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *ReplicaSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *ReplicaSetConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *ReplicaSetConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Message)
 }
 
-// Type of replica set condition.
+// type of replica set condition.
 func (d *ReplicaSetConditionDieMut) Type() diefields.ValueMut[ReplicaSetConditionType] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *ReplicaSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Status)
 }
 
-// The last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *ReplicaSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *ReplicaSetConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *ReplicaSetConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Message)
 }
@@ -3563,7 +3714,7 @@ var replicaSetSpecFields = &diefields.Table[*replicaSetSpecFieldsTable]{Build: f
 	return
 }}
 
-// Replicas is the number of desired pods.
+// replicas is the number of desired pods.
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
@@ -3571,14 +3722,14 @@ func (d *ReplicaSetSpecDie) Replicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, replicaSetSpecFields.Get().Replicas)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
+// minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *ReplicaSetSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicaSetSpecFields.Get().MinReadySeconds)
 }
 
-// Selector is a label query over pods that should match the replica count.
+// selector is a label query over pods that should match the replica count.
 // If the selector is empty, it is defaulted to the labels present on the pod template.
 // Label keys and values that must match in order to be controlled by this replica set.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -3586,14 +3737,14 @@ func (d *ReplicaSetSpecDie) Selector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, replicaSetSpecFields.Get().Selector)
 }
 
-// Template is the object that describes the pod that will be created if
+// template is the object that describes the pod that will be created if
 // insufficient replicas are detected.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/#pod-template
 func (d *ReplicaSetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 	return diefields.Child(d, replicaSetSpecFields.Get().Template)
 }
 
-// Replicas is the number of desired pods.
+// replicas is the number of desired pods.
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
@@ -3601,14 +3752,14 @@ func (d *ReplicaSetSpecDieMut) Replicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, replicaSetSpecFields.Get().Replicas)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
+// minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *ReplicaSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicaSetSpecFields.Get().MinReadySeconds)
 }
 
-// Selector is a label query over pods that should match the replica count.
+// selector is a label query over pods that should match the replica count.
 // If the selector is empty, it is defaulted to the labels present on the pod template.
 // Label keys and values that must match in order to be controlled by this replica set.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -3616,7 +3767,7 @@ func (d *ReplicaSetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, replicaSetSpecFields.Get().Selector)
 }
 
-// Template is the object that describes the pod that will be created if
+// template is the object that describes the pod that will be created if
 // insufficient replicas are detected.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/#pod-template
 func (d *ReplicaSetSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
@@ -3799,12 +3950,12 @@ var rollbackConfigFields = &diefields.Table[*rollbackConfigFieldsTable]{Build: f
 	return
 }}
 
-// The revision to rollback to. If set to 0, rollback to the last revision.
+// revision is the revision to rollback to. If set to 0, rollback to the last revision.
 func (d *RollbackConfigDie) Revision() diefields.Value[int64] {
 	return diefields.ValueOf(d, rollbackConfigFields.Get().Revision)
 }
 
-// The revision to rollback to. If set to 0, rollback to the last revision.
+// revision is the revision to rollback to. If set to 0, rollback to the last revision.
 func (d *RollbackConfigDieMut) Revision() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, rollbackConfigFields.Get().Revision)
 }
@@ -3854,7 +4005,7 @@ var rollingUpdateDaemonSetFields = &diefields.Table[*rollingUpdateDaemonSetField
 	return
 }}
 
-// The maximum number of DaemonSet pods that can be unavailable during the
+// maxUnavailable is the maximum number of DaemonSet pods that can be unavailable during the
 // update. Value can be an absolute number (ex: 5) or a percentage of total
 // number of DaemonSet pods at the start of the update (ex: 10%). Absolute
 // number is calculated from percentage by rounding up.
@@ -3872,7 +4023,7 @@ func (d *RollingUpdateDaemonSetDie) MaxUnavailable() diefields.Optional[intstr.I
 	return diefields.OptionalOf(d, rollingUpdateDaemonSetFields.Get().MaxUnavailable)
 }
 
-// The maximum number of nodes with an existing available DaemonSet pod that
+// maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
 // can have an updated DaemonSet pod during during an update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // This can not be 0 if MaxUnavailable is 0.
@@ -3895,7 +4046,7 @@ func (d *RollingUpdateDaemonSetDie) MaxSurge() diefields.Optional[intstr.IntOrSt
 	return diefields.OptionalOf(d, rollingUpdateDaemonSetFields.Get().MaxSurge)
 }
 
-// The maximum number of DaemonSet pods that can be unavailable during the
+// maxUnavailable is the maximum number of DaemonSet pods that can be unavailable during the
 // update. Value can be an absolute number (ex: 5) or a percentage of total
 // number of DaemonSet pods at the start of the update (ex: 10%). Absolute
 // number is calculated from percentage by rounding up.
@@ -3913,7 +4064,7 @@ func (d *RollingUpdateDaemonSetDieMut) MaxUnavailable() diefields.OptionalMut[in
 	return diefields.OptionalMutOf(d, rollingUpdateDaemonSetFields.Get().MaxUnavailable)
 }
 
-// The maximum number of nodes with an existing available DaemonSet pod that
+// maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
 // can have an updated DaemonSet pod during during an update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // This can not be 0 if MaxUnavailable is 0.
@@ -3981,7 +4132,7 @@ var rollingUpdateDeploymentFields = &diefields.Table[*rollingUpdateDeploymentFie
 	return
 }}
 
-// The maximum number of pods that can be unavailable during the update.
+// maxUnavailable is the maximum number of pods that can be unavailable during the update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // Absolute number is calculated from percentage by rounding down.
 // This can not be 0 if MaxSurge is 0.
@@ -3995,7 +4146,7 @@ func (d *RollingUpdateDeploymentDie) MaxUnavailable() diefields.Optional[intstr.
 	return diefields.OptionalOf(d, rollingUpdateDeploymentFields.Get().MaxUnavailable)
 }
 
-// The maximum number of pods that can be scheduled above the desired number of
+// maxSurge is the maximum number of pods that can be scheduled above the desired number of
 // pods.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // This can not be 0 if MaxUnavailable is 0.
@@ -4010,7 +4161,7 @@ func (d *RollingUpdateDeploymentDie) MaxSurge() diefields.Optional[intstr.IntOrS
 	return diefields.OptionalOf(d, rollingUpdateDeploymentFields.Get().MaxSurge)
 }
 
-// The maximum number of pods that can be unavailable during the update.
+// maxUnavailable is the maximum number of pods that can be unavailable during the update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // Absolute number is calculated from percentage by rounding down.
 // This can not be 0 if MaxSurge is 0.
@@ -4024,7 +4175,7 @@ func (d *RollingUpdateDeploymentDieMut) MaxUnavailable() diefields.OptionalMut[i
 	return diefields.OptionalMutOf(d, rollingUpdateDeploymentFields.Get().MaxUnavailable)
 }
 
-// The maximum number of pods that can be scheduled above the desired number of
+// maxSurge is the maximum number of pods that can be scheduled above the desired number of
 // pods.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // This can not be 0 if MaxUnavailable is 0.
@@ -4107,15 +4258,15 @@ func (d *ScaleDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, scaleFields.Get().APIVersion)
 }
 
-// Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
+// metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ScaleDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, scaleFields.Get().Metadata)
 }
 
-// defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+// spec defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *ScaleDie) Spec() *ScaleSpecDie { return diefields.Child(d, scaleFields.Get().Spec) }
 
-// current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
+// status is current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
 func (d *ScaleDie) Status() *ScaleStatusDie { return diefields.Child(d, scaleFields.Get().Status) }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4135,15 +4286,15 @@ func (d *ScaleDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, scaleFields.Get().APIVersion)
 }
 
-// Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
+// metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ScaleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, scaleFields.Get().Metadata)
 }
 
-// defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+// spec defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *ScaleDieMut) Spec() *ScaleSpecDieMut { return diefields.ChildMut(d, scaleFields.Get().Spec) }
 
-// current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
+// status is current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
 func (d *ScaleDieMut) Status() *ScaleStatusDieMut {
 	return diefields.ChildMut(d, scaleFields.Get().Status)
 }
@@ -4191,12 +4342,12 @@ var scaleSpecFields = &diefields.Table[*scaleSpecFieldsTable]{Build: func() (f *
 	return
 }}
 
-// desired number of instances for the scaled object.
+// replicas is the desired number of instances for the scaled object.
 func (d *ScaleSpecDie) Replicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, scaleSpecFields.Get().Replicas)
 }
 
-// desired number of instances for the scaled object.
+// replicas is the desired number of instances for the scaled object.
 func (d *ScaleSpecDieMut) Replicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, scaleSpecFields.Get().Replicas)
 }
@@ -4248,7 +4399,7 @@ var scaleStatusFields = &diefields.Table[*scaleStatusFieldsTable]{Build: func() 
 	return
 }}
 
-// actual number of observed instances of the scaled object.
+// replicas is the actual number of observed instances of the scaled object.
 func (d *ScaleStatusDie) Replicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, scaleStatusFields.Get().Replicas)
 }
@@ -4258,7 +4409,7 @@ func (d *ScaleStatusDie) Selector() diefields.Value[map[string]string] {
 	return diefields.ValueOf(d, scaleStatusFields.Get().Selector)
 }
 
-// label selector for pods that should match the replicas count. This is a serializated
+// targetSelector is the label selector for pods that should match the replicas count. This is a serializated
 // version of both map-based and more expressive set-based selectors. This is done to
 // avoid introspection in the clients. The string will be in the same format as the
 // query-param syntax. If the target type only supports map-based selectors, both this
@@ -4268,7 +4419,7 @@ func (d *ScaleStatusDie) TargetSelector() diefields.Value[string] {
 	return diefields.ValueOf(d, scaleStatusFields.Get().TargetSelector)
 }
 
-// actual number of observed instances of the scaled object.
+// replicas is the actual number of observed instances of the scaled object.
 func (d *ScaleStatusDieMut) Replicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, scaleStatusFields.Get().Replicas)
 }
@@ -4278,7 +4429,7 @@ func (d *ScaleStatusDieMut) Selector() diefields.ValueMut[map[string]string] {
 	return diefields.ValueMutOf(d, scaleStatusFields.Get().Selector)
 }
 
-// label selector for pods that should match the replicas count. This is a serializated
+// targetSelector is the label selector for pods that should match the replicas count. This is a serializated
 // version of both map-based and more expressive set-based selectors. This is done to
 // avoid introspection in the clients. The string will be in the same format as the
 // query-param syntax. If the target type only supports map-based selectors, both this
@@ -4406,8 +4557,15 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[DeploymentList](), "extensions/v1beta1", "DeploymentList")
 		diecodegen.Object(reflect.TypeFor[DeploymentRollback](), "extensions/v1beta1", "DeploymentRollback")
+		diecodegen.Annotate(reflect.TypeFor[DeploymentSchedulingConfiguration](), map[string]string{
+			"SchedulingPolicy":      "update=NoSet,NoUnset",
+			"SchedulingConstraints": "immutable",
+			"DisruptionMode":        "immutable",
+			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
+		})
 		diecodegen.Annotate(reflect.TypeFor[DeploymentSpec](), map[string]string{
-			"Selector": "atomic",
+			"Selector":   "atomic",
+			"Scheduling": "update=NoSet,NoUnset;ifDisabled(WorkloadWithDeployment).forbidden",
 		})
 		diecodegen.Annotate(reflect.TypeFor[DeploymentStatus](), map[string]string{
 			"Conditions": "listMap=type",
@@ -4501,6 +4659,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		deploymentFields.Get()
 		deploymentConditionFields.Get()
 		deploymentRollbackFields.Get()
+		deploymentSchedulingConfigurationFields.Get()
 		deploymentSpecFields.Get()
 		deploymentStatusFields.Get()
 		deploymentStrategyFields.Get()

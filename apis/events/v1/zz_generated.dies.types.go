@@ -40,6 +40,7 @@ var ErrInvalidLengthGenerated = eventsv1.ErrInvalidLengthGenerated
 var ErrUnexpectedEndOfGroupGenerated = eventsv1.ErrUnexpectedEndOfGroupGenerated
 
 // +die:object:apiVersion=events.k8s.io/v1,kind=Event
+// +die:field:name=series,structType=atomic
 // +die:field:name=regarding,structType=atomic
 // +die:field:name=related,structType=atomic
 type Event = eventsv1.Event

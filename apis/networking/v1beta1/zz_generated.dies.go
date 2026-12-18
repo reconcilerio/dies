@@ -805,6 +805,8 @@ func (d *IngressClassParametersReferenceDie) Name() diefields.Value[string] {
 
 // scope represents if this refers to a cluster or namespace scoped resource.
 // This may be set to "Cluster" (default) or "Namespace".
+// Note: unlike networking.k8s.io/v1, this API version has no defaulting
+// for this field, so it must be set explicitly.
 func (d *IngressClassParametersReferenceDie) Scope() diefields.Optional[string] {
 	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().Scope)
 }
@@ -835,6 +837,8 @@ func (d *IngressClassParametersReferenceDieMut) Name() diefields.ValueMut[string
 
 // scope represents if this refers to a cluster or namespace scoped resource.
 // This may be set to "Cluster" (default) or "Namespace".
+// Note: unlike networking.k8s.io/v1, this API version has no defaulting
+// for this field, so it must be set explicitly.
 func (d *IngressClassParametersReferenceDieMut) Scope() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().Scope)
 }
@@ -2031,7 +2035,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Annotate(reflect.TypeFor[HTTPIngressRuleValue](), map[string]string{
-			"Paths": "atomic",
+			"Paths": "atomic;required",
 		})
 		diecodegen.Object(reflect.TypeFor[IPAddress](), "networking.k8s.io/v1beta1", "IPAddress")
 		diecodegen.Annotate(reflect.TypeFor[IPAddress](), map[string]string{
@@ -2049,10 +2053,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Resource": "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[IngressClass](), "networking.k8s.io/v1beta1", "IngressClass")
+		diecodegen.Annotate(reflect.TypeFor[IngressClass](), map[string]string{
+			"Spec": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[IngressClassList](), "networking.k8s.io/v1beta1", "IngressClassList")
 		diecodegen.Annotate(reflect.TypeFor[IngressClassParametersReference](), map[string]string{
-			"Kind": "required;beta.required",
-			"Name": "required;beta.required",
+			"Kind":  "required;beta.required",
+			"Name":  "required;beta.required",
+			"Scope": "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[IngressClassSpec](), map[string]string{
+			"Controller": "required;alpha.maxBytes=250;alpha.immutable;alpha.required",
 		})
 		diecodegen.Object(reflect.TypeFor[IngressList](), "networking.k8s.io/v1beta1", "IngressList")
 		diecodegen.Annotate(reflect.TypeFor[IngressLoadBalancerIngress](), map[string]string{

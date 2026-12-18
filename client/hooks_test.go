@@ -59,6 +59,7 @@ func TestHooks(t *testing.T) {
 	pod := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set("web")
+		m.Spec().Containers().At("app").Image().Set("app:1")
 	})
 	_, err := pods.Create(ctx, pod)
 	dietesting.NoError(t, err)

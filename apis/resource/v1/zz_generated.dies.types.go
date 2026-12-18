@@ -80,7 +80,17 @@ type CapacityRequirements = resourcev1.CapacityRequirements
 type Counter = resourcev1.Counter
 
 // +die
+// +die:union:name=union,members={value,valueFrom},oneOf=true
+type CounterRequirement = resourcev1.CounterRequirement
+
+// +die
 type CounterSet = resourcev1.CounterSet
+
+// +die
+type CounterSetConsumption = resourcev1.CounterSetConsumption
+
+// +die
+type CounterValueFrom = resourcev1.CounterValueFrom
 
 const DRAAdminNamespaceLabelKey = resourcev1.DRAAdminNamespaceLabelKey
 
@@ -186,7 +196,10 @@ type DeviceRequest = resourcev1.DeviceRequest
 // +die:field:name=bindingConditions,listType=atomic
 // +die:field:name=bindingFailureConditions,listType=atomic
 // +die:field:name=skipNodeOperations,listType=set
+// +die:field:name=consumedCounters,listType=map,listMapKey=counterSet
 type DeviceRequestAllocationResult = resourcev1.DeviceRequestAllocationResult
+
+const DeviceRequestAllocationResultMaxConsumedCounterSets = resourcev1.DeviceRequestAllocationResultMaxConsumedCounterSets
 
 const DeviceRequestsMaxSize = resourcev1.DeviceRequestsMaxSize
 
@@ -271,6 +284,9 @@ type ExactDeviceRequest = resourcev1.ExactDeviceRequest
 
 const ExtendedResourceClaimAnnotation = resourcev1.ExtendedResourceClaimAnnotation
 
+// +die
+type ExtendedResourceRequest = resourcev1.ExtendedResourceRequest
+
 const Finalizer = resourcev1.Finalizer
 
 const FirstAvailableDeviceRequestMaxSize = resourcev1.FirstAvailableDeviceRequestMaxSize
@@ -278,6 +294,8 @@ const FirstAvailableDeviceRequestMaxSize = resourcev1.FirstAvailableDeviceReques
 type FullyQualifiedName = resourcev1.FullyQualifiedName
 
 const GroupName = resourcev1.GroupName
+
+const MaxCapacityRequirements = resourcev1.MaxCapacityRequirements
 
 // +die
 // +die:field:name=ips,listType=atomic
@@ -416,9 +434,34 @@ func Validate_AllocationResult(ctx context.Context, op operation.Operation, fldP
 	return resourcev1.Validate_AllocationResult(ctx, op, fldPath, obj, oldObj)
 }
 
+// Validate_CapacityRequirements calls [resourcev1.Validate_CapacityRequirements].
+func Validate_CapacityRequirements(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.CapacityRequirements, oldObj *resourcev1.CapacityRequirements) field.ErrorList {
+	return resourcev1.Validate_CapacityRequirements(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_Counter calls [resourcev1.Validate_Counter].
+func Validate_Counter(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.Counter, oldObj *resourcev1.Counter) field.ErrorList {
+	return resourcev1.Validate_Counter(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_CounterRequirement calls [resourcev1.Validate_CounterRequirement].
+func Validate_CounterRequirement(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.CounterRequirement, oldObj *resourcev1.CounterRequirement) field.ErrorList {
+	return resourcev1.Validate_CounterRequirement(ctx, op, fldPath, obj, oldObj)
+}
+
 // Validate_CounterSet calls [resourcev1.Validate_CounterSet].
 func Validate_CounterSet(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.CounterSet, oldObj *resourcev1.CounterSet) field.ErrorList {
 	return resourcev1.Validate_CounterSet(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_CounterSetConsumption calls [resourcev1.Validate_CounterSetConsumption].
+func Validate_CounterSetConsumption(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.CounterSetConsumption, oldObj *resourcev1.CounterSetConsumption) field.ErrorList {
+	return resourcev1.Validate_CounterSetConsumption(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_CounterValueFrom calls [resourcev1.Validate_CounterValueFrom].
+func Validate_CounterValueFrom(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.CounterValueFrom, oldObj *resourcev1.CounterValueFrom) field.ErrorList {
+	return resourcev1.Validate_CounterValueFrom(ctx, op, fldPath, obj, oldObj)
 }
 
 // Validate_Device calls [resourcev1.Validate_Device].
@@ -521,6 +564,11 @@ func Validate_DeviceTaintRuleStatus(ctx context.Context, op operation.Operation,
 	return resourcev1.Validate_DeviceTaintRuleStatus(ctx, op, fldPath, obj, oldObj)
 }
 
+// Validate_DeviceTaintSelector calls [resourcev1.Validate_DeviceTaintSelector].
+func Validate_DeviceTaintSelector(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.DeviceTaintSelector, oldObj *resourcev1.DeviceTaintSelector) field.ErrorList {
+	return resourcev1.Validate_DeviceTaintSelector(ctx, op, fldPath, obj, oldObj)
+}
+
 // Validate_DeviceToleration calls [resourcev1.Validate_DeviceToleration].
 func Validate_DeviceToleration(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.DeviceToleration, oldObj *resourcev1.DeviceToleration) field.ErrorList {
 	return resourcev1.Validate_DeviceToleration(ctx, op, fldPath, obj, oldObj)
@@ -534,6 +582,11 @@ func Validate_DeviceTolerationOperator(ctx context.Context, op operation.Operati
 // Validate_ExactDeviceRequest calls [resourcev1.Validate_ExactDeviceRequest].
 func Validate_ExactDeviceRequest(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.ExactDeviceRequest, oldObj *resourcev1.ExactDeviceRequest) field.ErrorList {
 	return resourcev1.Validate_ExactDeviceRequest(ctx, op, fldPath, obj, oldObj)
+}
+
+// Validate_ExtendedResourceRequest calls [resourcev1.Validate_ExtendedResourceRequest].
+func Validate_ExtendedResourceRequest(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *resourcev1.ExtendedResourceRequest, oldObj *resourcev1.ExtendedResourceRequest) field.ErrorList {
+	return resourcev1.Validate_ExtendedResourceRequest(ctx, op, fldPath, obj, oldObj)
 }
 
 // Validate_NetworkDeviceData calls [resourcev1.Validate_NetworkDeviceData].

@@ -92,7 +92,6 @@ func (d *AggregationRuleDieMut) ClusterRoleSelectors() *diefields.ListMut[diemet
 // +k8s:deepcopy-gen=false
 
 // ClusterRole is a cluster level, logical grouping of PolicyRules that can be referenced as a unit by a RoleBinding or ClusterRoleBinding.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRole, and will no longer be served in v1.22.
 //
 // ClusterRoleDie is immutable: it reads.
 // [ClusterRoleDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -213,7 +212,6 @@ func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
 
 // ClusterRoleBinding references a ClusterRole, but not contain it.  It can reference a ClusterRole in the global namespace,
 // and adds who information via Subject.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoleBinding, and will no longer be served in v1.22.
 //
 // ClusterRoleBindingDie is immutable: it reads.
 // [ClusterRoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -328,7 +326,6 @@ func (d *ClusterRoleBindingDieMut) RoleRef() *RoleRefDieMut {
 }
 
 // ClusterRoleBindingList is a collection of ClusterRoleBindings.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoleBindingList, and will no longer be served in v1.22.
 //
 // ClusterRoleBindingListDie is the ClusterRoleBindingList of immutable dies, ClusterRoleBindingDie.
 type ClusterRoleBindingListDie = dielists.List[*ClusterRoleBindingDie]
@@ -340,7 +337,6 @@ func NewClusterRoleBindingList(items ...*ClusterRoleBindingDie) *ClusterRoleBind
 }
 
 // ClusterRoleBindingList is a collection of ClusterRoleBindings.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoleBindingList, and will no longer be served in v1.22.
 //
 // ClusterRoleBindingListDieMut is the ClusterRoleBindingList of mutable dies, ClusterRoleBindingDieMut.
 type ClusterRoleBindingListDieMut = dielists.List[*ClusterRoleBindingDieMut]
@@ -352,7 +348,6 @@ func NewClusterRoleBindingListMut(items ...*ClusterRoleBindingDieMut) *ClusterRo
 }
 
 // ClusterRoleList is a collection of ClusterRoles.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoles, and will no longer be served in v1.22.
 //
 // ClusterRoleListDie is the ClusterRoleList of immutable dies, ClusterRoleDie.
 type ClusterRoleListDie = dielists.List[*ClusterRoleDie]
@@ -364,7 +359,6 @@ func NewClusterRoleList(items ...*ClusterRoleDie) *ClusterRoleListDie {
 }
 
 // ClusterRoleList is a collection of ClusterRoles.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoles, and will no longer be served in v1.22.
 //
 // ClusterRoleListDieMut is the ClusterRoleList of mutable dies, ClusterRoleDieMut.
 type ClusterRoleListDieMut = dielists.List[*ClusterRoleDieMut]
@@ -489,7 +483,6 @@ func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefield
 // +k8s:deepcopy-gen=false
 
 // Role is a namespaced, logical grouping of PolicyRules that can be referenced as a unit by a RoleBinding.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 Role, and will no longer be served in v1.22.
 //
 // RoleDie is immutable: it reads.
 // [RoleDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -593,7 +586,6 @@ func (d *RoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *Pol
 // RoleBinding references a role, but does not contain it.  It can reference a Role in the same namespace or a ClusterRole in the global namespace.
 // It adds who information via Subjects and namespace information by which namespace it exists in.  RoleBindings in a given
 // namespace only have effect in that namespace.
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleBinding, and will no longer be served in v1.22.
 //
 // RoleBindingDie is immutable: it reads.
 // [RoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -708,7 +700,6 @@ func (d *RoleBindingDieMut) RoleRef() *RoleRefDieMut {
 }
 
 // RoleBindingList is a collection of RoleBindings
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleBindingList, and will no longer be served in v1.22.
 //
 // RoleBindingListDie is the RoleBindingList of immutable dies, RoleBindingDie.
 type RoleBindingListDie = dielists.List[*RoleBindingDie]
@@ -720,7 +711,6 @@ func NewRoleBindingList(items ...*RoleBindingDie) *RoleBindingListDie {
 }
 
 // RoleBindingList is a collection of RoleBindings
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleBindingList, and will no longer be served in v1.22.
 //
 // RoleBindingListDieMut is the RoleBindingList of mutable dies, RoleBindingDieMut.
 type RoleBindingListDieMut = dielists.List[*RoleBindingDieMut]
@@ -732,7 +722,6 @@ func NewRoleBindingListMut(items ...*RoleBindingDieMut) *RoleBindingListDieMut {
 }
 
 // RoleList is a collection of Roles
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleList, and will no longer be served in v1.22.
 //
 // RoleListDie is the RoleList of immutable dies, RoleDie.
 type RoleListDie = dielists.List[*RoleDie]
@@ -744,7 +733,6 @@ func NewRoleList(items ...*RoleDie) *RoleListDie {
 }
 
 // RoleList is a collection of Roles
-// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleList, and will no longer be served in v1.22.
 //
 // RoleListDieMut is the RoleList of mutable dies, RoleDieMut.
 type RoleListDieMut = dielists.List[*RoleDieMut]
@@ -1009,12 +997,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object(reflect.TypeFor[ClusterRoleBinding](), "rbac.authorization.k8s.io/v1beta1", "ClusterRoleBinding")
 		diecodegen.Annotate(reflect.TypeFor[ClusterRoleBinding](), map[string]string{
 			"Subjects": "atomic",
-			"RoleRef":  "required;alpha.immutable",
+			"RoleRef":  "required;beta.immutable",
 		})
 		diecodegen.Object(reflect.TypeFor[ClusterRoleBindingList](), "rbac.authorization.k8s.io/v1beta1", "ClusterRoleBindingList")
 		diecodegen.Object(reflect.TypeFor[ClusterRoleList](), "rbac.authorization.k8s.io/v1beta1", "ClusterRoleList")
 		diecodegen.Annotate(reflect.TypeFor[PolicyRule](), map[string]string{
-			"Verbs":           "atomic;required;beta.required",
+			"Verbs":           "atomic;required=nonzero",
 			"APIGroups":       "atomic",
 			"Resources":       "atomic",
 			"ResourceNames":   "atomic",
@@ -1027,7 +1015,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object(reflect.TypeFor[RoleBinding](), "rbac.authorization.k8s.io/v1beta1", "RoleBinding")
 		diecodegen.Annotate(reflect.TypeFor[RoleBinding](), map[string]string{
 			"Subjects": "atomic",
-			"RoleRef":  "required;alpha.immutable",
+			"RoleRef":  "required;beta.immutable",
 		})
 		diecodegen.Object(reflect.TypeFor[RoleBindingList](), "rbac.authorization.k8s.io/v1beta1", "RoleBindingList")
 		diecodegen.Object(reflect.TypeFor[RoleList](), "rbac.authorization.k8s.io/v1beta1", "RoleList")

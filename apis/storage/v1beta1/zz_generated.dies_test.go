@@ -34,6 +34,7 @@ func TestDiesMatchTypes(t *testing.T) {
 		diecodegen.CheckManaged[diestoragev1beta1.CSIDriverSpec],
 		diecodegen.CheckManaged[diestoragev1beta1.CSINode],
 		diecodegen.CheckManaged[diestoragev1beta1.CSINodeDriver],
+		diecodegen.CheckManaged[diestoragev1beta1.CSINodeDriverRegistration],
 		diecodegen.CheckList[diestoragev1beta1.CSINodeList],
 		diecodegen.CheckManaged[diestoragev1beta1.CSINodeSpec],
 		diecodegen.CheckManaged[diestoragev1beta1.CSINodeStatus],

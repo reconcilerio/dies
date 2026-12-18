@@ -63,6 +63,10 @@ type DeploymentList = appsv1beta1.DeploymentList
 type DeploymentRollback = appsv1beta1.DeploymentRollback
 
 // +die
+// +die:field:name=resourceClaims,listType=map,listMapKey=name
+type DeploymentSchedulingConfiguration = appsv1beta1.DeploymentSchedulingConfiguration
+
+// +die
 // +die:field:name=selector,structType=atomic
 type DeploymentSpec = appsv1beta1.DeploymentSpec
 

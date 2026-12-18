@@ -27,7 +27,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
-	dieschedulingv1alpha3 "reconciler.io/dies/apis/v2/scheduling/v1alpha3"
+	dieschedulingv1 "reconciler.io/dies/apis/v2/scheduling/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -104,17 +104,17 @@ func (d *CronJobDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, cronJobFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CronJobDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, cronJobFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of a cron job, including the schedule.
+// spec is the specification of the desired behavior of a cron job, including the schedule.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDie) Spec() *CronJobSpecDie { return diefields.Child(d, cronJobFields.Get().Spec) }
 
-// Current status of a cron job.
+// status is the current status of a cron job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDie) Status() *CronJobStatusDie {
 	return diefields.Child(d, cronJobFields.Get().Status)
@@ -137,19 +137,19 @@ func (d *CronJobDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, cronJobFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CronJobDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, cronJobFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of a cron job, including the schedule.
+// spec is the specification of the desired behavior of a cron job, including the schedule.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDieMut) Spec() *CronJobSpecDieMut {
 	return diefields.ChildMut(d, cronJobFields.Get().Spec)
 }
 
-// Current status of a cron job.
+// status is the current status of a cron job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDieMut) Status() *CronJobStatusDieMut {
 	return diefields.ChildMut(d, cronJobFields.Get().Status)
@@ -234,12 +234,12 @@ var cronJobSpecFields = &diefields.Table[*cronJobSpecFieldsTable]{Build: func() 
 	return
 }}
 
-// The schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
+// schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
 func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
 	return diefields.ValueOf(d, cronJobSpecFields.Get().Schedule)
 }
 
-// The time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
+// timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
 // If not specified, this will default to the time zone of the kube-controller-manager process.
 // The set of valid time zone names and the time zone offset is loaded from the system-wide time zone
 // database by the API server during CronJob validation and the controller manager during execution.
@@ -252,13 +252,13 @@ func (d *CronJobSpecDie) TimeZone() diefields.Optional[string] {
 	return diefields.OptionalOf(d, cronJobSpecFields.Get().TimeZone)
 }
 
-// Optional deadline in seconds for starting the job if it misses scheduled
+// startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
 func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, cronJobSpecFields.Get().StartingDeadlineSeconds)
 }
 
-// Specifies how to treat concurrent executions of a Job.
+// concurrencyPolicy specifies how to treat concurrent executions of a Job.
 // Valid values are:
 //
 // - "Allow" (default): allows CronJobs to run concurrently;
@@ -268,35 +268,35 @@ func (d *CronJobSpecDie) ConcurrencyPolicy() diefields.Value[ConcurrencyPolicy] 
 	return diefields.ValueOf(d, cronJobSpecFields.Get().ConcurrencyPolicy)
 }
 
-// This flag tells the controller to suspend subsequent executions, it does
+// suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
 func (d *CronJobSpecDie) Suspend() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, cronJobSpecFields.Get().Suspend)
 }
 
-// Specifies the job that will be created when executing a CronJob.
+// jobTemplate specifies the job that will be created when executing a CronJob.
 func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
 	return diefields.Child(d, cronJobSpecFields.Get().JobTemplate)
 }
 
-// The number of successful finished jobs to retain. Value must be non-negative integer.
+// successfulJobsHistoryLimit is the number of successful finished jobs to retain. Value must be non-negative integer.
 // Defaults to 3.
 func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, cronJobSpecFields.Get().SuccessfulJobsHistoryLimit)
 }
 
-// The number of failed finished jobs to retain. Value must be non-negative integer.
+// failedJobsHistoryLimit is the number of failed finished jobs to retain. Value must be non-negative integer.
 // Defaults to 1.
 func (d *CronJobSpecDie) FailedJobsHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, cronJobSpecFields.Get().FailedJobsHistoryLimit)
 }
 
-// The schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
+// schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
 func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, cronJobSpecFields.Get().Schedule)
 }
 
-// The time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
+// timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
 // If not specified, this will default to the time zone of the kube-controller-manager process.
 // The set of valid time zone names and the time zone offset is loaded from the system-wide time zone
 // database by the API server during CronJob validation and the controller manager during execution.
@@ -309,13 +309,13 @@ func (d *CronJobSpecDieMut) TimeZone() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().TimeZone)
 }
 
-// Optional deadline in seconds for starting the job if it misses scheduled
+// startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
 func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().StartingDeadlineSeconds)
 }
 
-// Specifies how to treat concurrent executions of a Job.
+// concurrencyPolicy specifies how to treat concurrent executions of a Job.
 // Valid values are:
 //
 // - "Allow" (default): allows CronJobs to run concurrently;
@@ -325,24 +325,24 @@ func (d *CronJobSpecDieMut) ConcurrencyPolicy() diefields.ValueMut[ConcurrencyPo
 	return diefields.ValueMutOf(d, cronJobSpecFields.Get().ConcurrencyPolicy)
 }
 
-// This flag tells the controller to suspend subsequent executions, it does
+// suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
 func (d *CronJobSpecDieMut) Suspend() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().Suspend)
 }
 
-// Specifies the job that will be created when executing a CronJob.
+// jobTemplate specifies the job that will be created when executing a CronJob.
 func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
 	return diefields.ChildMut(d, cronJobSpecFields.Get().JobTemplate)
 }
 
-// The number of successful finished jobs to retain. Value must be non-negative integer.
+// successfulJobsHistoryLimit is the number of successful finished jobs to retain. Value must be non-negative integer.
 // Defaults to 3.
 func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().SuccessfulJobsHistoryLimit)
 }
 
-// The number of failed finished jobs to retain. Value must be non-negative integer.
+// failedJobsHistoryLimit is the number of failed finished jobs to retain. Value must be non-negative integer.
 // Defaults to 1.
 func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().FailedJobsHistoryLimit)
@@ -491,17 +491,17 @@ func (d *JobDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, jobFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, jobFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of a job.
+// spec is the specification of the desired behavior of a job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobDie) Spec() *JobSpecDie { return diefields.Child(d, jobFields.Get().Spec) }
 
-// Current status of a job.
+// status is the current status of a job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobDie) Status() *JobStatusDie { return diefields.Child(d, jobFields.Get().Status) }
 
@@ -522,17 +522,17 @@ func (d *JobDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, jobFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, jobFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of a job.
+// spec is the specification of the desired behavior of a job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobDieMut) Spec() *JobSpecDieMut { return diefields.ChildMut(d, jobFields.Get().Spec) }
 
-// Current status of a job.
+// status is the current status of a job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobDieMut) Status() *JobStatusDieMut { return diefields.ChildMut(d, jobFields.Get().Status) }
 
@@ -589,62 +589,62 @@ var jobConditionFields = &diefields.Table[*jobConditionFieldsTable]{Build: func(
 	return
 }}
 
-// Type of job condition, Complete or Failed.
+// type is the type of job condition, Complete or Failed.
 func (d *JobConditionDie) Type() diefields.Value[JobConditionType] {
 	return diefields.ValueOf(d, jobConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *JobConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, jobConditionFields.Get().Status)
 }
 
-// Last time the condition was checked.
+// lastProbeTime is the last time the condition was checked.
 func (d *JobConditionDie) LastProbeTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, jobConditionFields.Get().LastProbeTime)
 }
 
-// Last time the condition transit from one status to another.
+// lastTransitionTime is the last time the condition transit from one status to another.
 func (d *JobConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, jobConditionFields.Get().LastTransitionTime)
 }
 
-// (brief) reason for the condition's last transition.
+// reason is the brief reason for the condition's last transition.
 func (d *JobConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, jobConditionFields.Get().Reason)
 }
 
-// Human readable message indicating details about last transition.
+// message is human readable message indicating details about last transition.
 func (d *JobConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, jobConditionFields.Get().Message)
 }
 
-// Type of job condition, Complete or Failed.
+// type is the type of job condition, Complete or Failed.
 func (d *JobConditionDieMut) Type() diefields.ValueMut[JobConditionType] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *JobConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().Status)
 }
 
-// Last time the condition was checked.
+// lastProbeTime is the last time the condition was checked.
 func (d *JobConditionDieMut) LastProbeTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().LastProbeTime)
 }
 
-// Last time the condition transit from one status to another.
+// lastTransitionTime is the last time the condition transit from one status to another.
 func (d *JobConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().LastTransitionTime)
 }
 
-// (brief) reason for the condition's last transition.
+// reason is the brief reason for the condition's last transition.
 func (d *JobConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().Reason)
 }
 
-// Human readable message indicating details about last transition.
+// message is human readable message indicating details about last transition.
 func (d *JobConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().Message)
 }
@@ -705,47 +705,47 @@ var JobSchedulingConfigurationBlank = diebase.Blank[JobSchedulingConfiguration, 
 // +k8s:deepcopy-gen=false
 
 type jobSchedulingConfigurationFieldsTable struct {
-	SchedulingPolicy      diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut]
-	SchedulingConstraints diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut]
-	DisruptionMode        diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut]
-	ResourceClaims        diefields.ListMapField[*JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut, string]
+	SchedulingPolicy      diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut]
+	SchedulingConstraints diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut]
+	DisruptionMode        diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut]
+	ResourceClaims        diefields.ListMapField[*JobSchedulingConfiguration, dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string]
 }
 
 var jobSchedulingConfigurationFields = &diefields.Table[*jobSchedulingConfigurationFieldsTable]{Build: func() (f *jobSchedulingConfigurationFieldsTable) {
 	f = new(jobSchedulingConfigurationFieldsTable)
 	_ = annotated
-	f.SchedulingPolicy = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut]("schedulingPolicy")
-	f.SchedulingConstraints = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
-	f.DisruptionMode = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut]("disruptionMode")
-	f.ResourceClaims = diefields.NewListMap[*JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e dieschedulingv1alpha3.WorkloadPodGroupResourceClaim) string { return e.Name })
+	f.SchedulingPolicy = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut]("schedulingPolicy")
+	f.SchedulingConstraints = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
+	f.DisruptionMode = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut]("disruptionMode")
+	f.ResourceClaims = diefields.NewListMap[*JobSchedulingConfiguration, dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e dieschedulingv1.WorkloadPodGroupResourceClaim) string { return e.Name })
 	return
 }}
 
-// SchedulingPolicy defines the scheduling policy for this Job.
+// schedulingPolicy defines the scheduling policy for this Job.
 // Exactly one of Basic or Gang must be set.
 // This field is immutable after creation: the policy may not be added or
 // removed. The policy variant (basic/gang) is frozen by hand-written
 // validation; only schedulingPolicy.gang.minCount may be changed.
-func (d *JobSchedulingConfigurationDie) SchedulingPolicy() *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie {
+func (d *JobSchedulingConfigurationDie) SchedulingPolicy() *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie {
 	return diefields.Child(d, jobSchedulingConfigurationFields.Get().SchedulingPolicy)
 }
 
-// SchedulingConstraints defines scheduling constraints (e.g. topology)
+// schedulingConstraints defines scheduling constraints (e.g. topology)
 // for the Job's pods.
 // This field is immutable after creation.
-func (d *JobSchedulingConfigurationDie) SchedulingConstraints() *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie {
+func (d *JobSchedulingConfigurationDie) SchedulingConstraints() *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie {
 	return diefields.Child(d, jobSchedulingConfigurationFields.Get().SchedulingConstraints)
 }
 
-// DisruptionMode defines the mode in which the Job's pods can be disrupted.
+// disruptionMode defines the mode in which the Job's pods can be disrupted.
 // One of Single, All.
 // This field is immutable after creation: it may not be added or removed,
 // and the selected mode may not be changed.
-func (d *JobSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie {
+func (d *JobSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1.WorkloadPodGroupDisruptionModeDie {
 	return diefields.Child(d, jobSchedulingConfigurationFields.Get().DisruptionMode)
 }
 
-// ResourceClaims defines which ResourceClaims may be shared among Pods in
+// resourceClaims defines which ResourceClaims may be shared among Pods in
 // the Job. Pods consume the devices allocated to a PodGroup's claim by
 // defining a claim in its own Spec.ResourceClaims that matches the
 // PodGroup's claim exactly. The claim must have the same name and refer to
@@ -753,35 +753,35 @@ func (d *JobSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1alpha3.
 // At most 4 claims may be set, matching the limit on the resulting PodGroup.
 // This list is immutable after creation: entries may neither be added,
 // removed, nor modified.
-func (d *JobSchedulingConfigurationDie) ResourceClaims() *diefields.ListMap[dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, string] {
+func (d *JobSchedulingConfigurationDie) ResourceClaims() *diefields.ListMap[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, string] {
 	return diefields.ListMapOf(d, jobSchedulingConfigurationFields.Get().ResourceClaims)
 }
 
-// SchedulingPolicy defines the scheduling policy for this Job.
+// schedulingPolicy defines the scheduling policy for this Job.
 // Exactly one of Basic or Gang must be set.
 // This field is immutable after creation: the policy may not be added or
 // removed. The policy variant (basic/gang) is frozen by hand-written
 // validation; only schedulingPolicy.gang.minCount may be changed.
-func (d *JobSchedulingConfigurationDieMut) SchedulingPolicy() *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut {
+func (d *JobSchedulingConfigurationDieMut) SchedulingPolicy() *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut {
 	return diefields.ChildMut(d, jobSchedulingConfigurationFields.Get().SchedulingPolicy)
 }
 
-// SchedulingConstraints defines scheduling constraints (e.g. topology)
+// schedulingConstraints defines scheduling constraints (e.g. topology)
 // for the Job's pods.
 // This field is immutable after creation.
-func (d *JobSchedulingConfigurationDieMut) SchedulingConstraints() *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut {
+func (d *JobSchedulingConfigurationDieMut) SchedulingConstraints() *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut {
 	return diefields.ChildMut(d, jobSchedulingConfigurationFields.Get().SchedulingConstraints)
 }
 
-// DisruptionMode defines the mode in which the Job's pods can be disrupted.
+// disruptionMode defines the mode in which the Job's pods can be disrupted.
 // One of Single, All.
 // This field is immutable after creation: it may not be added or removed,
 // and the selected mode may not be changed.
-func (d *JobSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut {
+func (d *JobSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut {
 	return diefields.ChildMut(d, jobSchedulingConfigurationFields.Get().DisruptionMode)
 }
 
-// ResourceClaims defines which ResourceClaims may be shared among Pods in
+// resourceClaims defines which ResourceClaims may be shared among Pods in
 // the Job. Pods consume the devices allocated to a PodGroup's claim by
 // defining a claim in its own Spec.ResourceClaims that matches the
 // PodGroup's claim exactly. The claim must have the same name and refer to
@@ -789,7 +789,7 @@ func (d *JobSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1alph
 // At most 4 claims may be set, matching the limit on the resulting PodGroup.
 // This list is immutable after creation: entries may neither be added,
 // removed, nor modified.
-func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *diefields.ListMapMut[dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut, string] {
+func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *diefields.ListMapMut[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string] {
 	return diefields.ListMapMutOf(d, jobSchedulingConfigurationFields.Get().ResourceClaims)
 }
 
@@ -868,7 +868,7 @@ var jobSpecFields = &diefields.Table[*jobSpecFieldsTable]{Build: func() (f *jobS
 	return
 }}
 
-// Specifies the maximum desired number of pods the job should
+// parallelism specifies the maximum desired number of pods the job should
 // run at any given time. The actual number of pods running in steady state will
 // be less than this number when ((.spec.completions - .status.successful) < .spec.parallelism),
 // i.e. when the work left to do is less than max parallelism.
@@ -877,7 +877,7 @@ func (d *JobSpecDie) Parallelism() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().Parallelism)
 }
 
-// Specifies the desired number of successfully finished pods the
+// completions specifies the desired number of successfully finished pods the
 // job should be run with.  Setting to null means that the success of any
 // pod signals the success of all pods, and allows parallelism to have any positive
 // value.  Setting to 1 means that parallelism is limited to 1 and the success of that
@@ -887,7 +887,7 @@ func (d *JobSpecDie) Completions() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().Completions)
 }
 
-// Specifies the duration in seconds relative to the startTime that the job
+// activeDeadlineSeconds specifies the duration in seconds relative to the startTime that the job
 // may be continuously active before the system tries to terminate it; value
 // must be positive integer. If a Job is suspended (at creation or through an
 // update), this timer will effectively be stopped and reset when the Job is
@@ -896,7 +896,7 @@ func (d *JobSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().ActiveDeadlineSeconds)
 }
 
-// Specifies the policy of handling failed pods. In particular, it allows to
+// podFailurePolicy specifies the policy of handling failed pods. In particular, it allows to
 // specify the set of actions and conditions which need to be
 // satisfied to take the associated action.
 // If empty, the default behaviour applies - the counter of failed pods,
@@ -916,14 +916,14 @@ func (d *JobSpecDie) SuccessPolicy() *SuccessPolicyDie {
 	return diefields.Child(d, jobSpecFields.Get().SuccessPolicy)
 }
 
-// Specifies the number of retries before marking this job failed.
+// backoffLimit specifies the number of retries before marking this job failed.
 // Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified.
 // When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.
 func (d *JobSpecDie) BackoffLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().BackoffLimit)
 }
 
-// Specifies the limit for the number of retries within an
+// backoffLimitPerIndex specifies the limit for the number of retries within an
 // index before marking this index as failed. When enabled the number of
 // failures per index is kept in the pod's
 // batch.kubernetes.io/job-index-failure-count annotation. It can only
@@ -933,7 +933,7 @@ func (d *JobSpecDie) BackoffLimitPerIndex() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().BackoffLimitPerIndex)
 }
 
-// Specifies the maximal number of failed indexes before marking the Job as
+// maxFailedIndexes specifies the maximal number of failed indexes before marking the Job as
 // failed, when backoffLimitPerIndex is set. Once the number of failed
 // indexes exceeds this number the entire Job is marked as Failed and its
 // execution is terminated. When left as null the job continues execution of
@@ -945,7 +945,7 @@ func (d *JobSpecDie) MaxFailedIndexes() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().MaxFailedIndexes)
 }
 
-// A label query over pods that should match the pod count.
+// selector is a label query over pods that should match the pod count.
 // Normally, the system sets this field for you.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
 func (d *JobSpecDie) Selector() *diemetav1.LabelSelectorDie {
@@ -966,7 +966,7 @@ func (d *JobSpecDie) ManualSelector() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, jobSpecFields.Get().ManualSelector)
 }
 
-// Describes the pod that will be created when executing a job.
+// template describes the pod that will be created when executing a job.
 // The only allowed template.spec.restartPolicy values are "Never" or "OnFailure".
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
 func (d *JobSpecDie) Template() *diecorev1.PodTemplateSpecDie {
@@ -1034,7 +1034,7 @@ func (d *JobSpecDie) PodReplacementPolicy() diefields.Optional[PodReplacementPol
 	return diefields.OptionalOf(d, jobSpecFields.Get().PodReplacementPolicy)
 }
 
-// ManagedBy field indicates the controller that manages a Job. The k8s Job
+// managedBy field indicates the controller that manages a Job. The k8s Job
 // controller reconciles jobs which don't have this field at all or the field
 // value is the reserved string `kubernetes.io/job-controller`, but skips
 // reconciling Jobs with a custom value for this field.
@@ -1051,15 +1051,16 @@ func (d *JobSpecDie) ManagedBy() diefields.Optional[string] {
 // When set, it specifies the scheduling policy (basic or gang), topology
 // constraints, disruption mode, and shared resource claims.
 // When omitted, the Job defaults to the basic scheduling policy, which behaves
-// as standard pod-by-pod scheduling.
-// This field is alpha-level and requires the WorkloadWithJob feature gate.
+// as standard pod-by-pod scheduling. This field is gated by the WorkloadWithJob
+// feature gate.
+//
 // This field is immutable, including whether it is set at all, only
 // policy.gang.minCount may be changed after creation.
 func (d *JobSpecDie) Scheduling() *JobSchedulingConfigurationDie {
 	return diefields.Child(d, jobSpecFields.Get().Scheduling)
 }
 
-// Specifies the maximum desired number of pods the job should
+// parallelism specifies the maximum desired number of pods the job should
 // run at any given time. The actual number of pods running in steady state will
 // be less than this number when ((.spec.completions - .status.successful) < .spec.parallelism),
 // i.e. when the work left to do is less than max parallelism.
@@ -1068,7 +1069,7 @@ func (d *JobSpecDieMut) Parallelism() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().Parallelism)
 }
 
-// Specifies the desired number of successfully finished pods the
+// completions specifies the desired number of successfully finished pods the
 // job should be run with.  Setting to null means that the success of any
 // pod signals the success of all pods, and allows parallelism to have any positive
 // value.  Setting to 1 means that parallelism is limited to 1 and the success of that
@@ -1078,7 +1079,7 @@ func (d *JobSpecDieMut) Completions() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().Completions)
 }
 
-// Specifies the duration in seconds relative to the startTime that the job
+// activeDeadlineSeconds specifies the duration in seconds relative to the startTime that the job
 // may be continuously active before the system tries to terminate it; value
 // must be positive integer. If a Job is suspended (at creation or through an
 // update), this timer will effectively be stopped and reset when the Job is
@@ -1087,7 +1088,7 @@ func (d *JobSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().ActiveDeadlineSeconds)
 }
 
-// Specifies the policy of handling failed pods. In particular, it allows to
+// podFailurePolicy specifies the policy of handling failed pods. In particular, it allows to
 // specify the set of actions and conditions which need to be
 // satisfied to take the associated action.
 // If empty, the default behaviour applies - the counter of failed pods,
@@ -1107,14 +1108,14 @@ func (d *JobSpecDieMut) SuccessPolicy() *SuccessPolicyDieMut {
 	return diefields.ChildMut(d, jobSpecFields.Get().SuccessPolicy)
 }
 
-// Specifies the number of retries before marking this job failed.
+// backoffLimit specifies the number of retries before marking this job failed.
 // Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified.
 // When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.
 func (d *JobSpecDieMut) BackoffLimit() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().BackoffLimit)
 }
 
-// Specifies the limit for the number of retries within an
+// backoffLimitPerIndex specifies the limit for the number of retries within an
 // index before marking this index as failed. When enabled the number of
 // failures per index is kept in the pod's
 // batch.kubernetes.io/job-index-failure-count annotation. It can only
@@ -1124,7 +1125,7 @@ func (d *JobSpecDieMut) BackoffLimitPerIndex() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().BackoffLimitPerIndex)
 }
 
-// Specifies the maximal number of failed indexes before marking the Job as
+// maxFailedIndexes specifies the maximal number of failed indexes before marking the Job as
 // failed, when backoffLimitPerIndex is set. Once the number of failed
 // indexes exceeds this number the entire Job is marked as Failed and its
 // execution is terminated. When left as null the job continues execution of
@@ -1136,7 +1137,7 @@ func (d *JobSpecDieMut) MaxFailedIndexes() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().MaxFailedIndexes)
 }
 
-// A label query over pods that should match the pod count.
+// selector is a label query over pods that should match the pod count.
 // Normally, the system sets this field for you.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
 func (d *JobSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
@@ -1157,7 +1158,7 @@ func (d *JobSpecDieMut) ManualSelector() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().ManualSelector)
 }
 
-// Describes the pod that will be created when executing a job.
+// template describes the pod that will be created when executing a job.
 // The only allowed template.spec.restartPolicy values are "Never" or "OnFailure".
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
 func (d *JobSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
@@ -1225,7 +1226,7 @@ func (d *JobSpecDieMut) PodReplacementPolicy() diefields.OptionalMut[PodReplacem
 	return diefields.OptionalMutOf(d, jobSpecFields.Get().PodReplacementPolicy)
 }
 
-// ManagedBy field indicates the controller that manages a Job. The k8s Job
+// managedBy field indicates the controller that manages a Job. The k8s Job
 // controller reconciles jobs which don't have this field at all or the field
 // value is the reserved string `kubernetes.io/job-controller`, but skips
 // reconciling Jobs with a custom value for this field.
@@ -1242,8 +1243,9 @@ func (d *JobSpecDieMut) ManagedBy() diefields.OptionalMut[string] {
 // When set, it specifies the scheduling policy (basic or gang), topology
 // constraints, disruption mode, and shared resource claims.
 // When omitted, the Job defaults to the basic scheduling policy, which behaves
-// as standard pod-by-pod scheduling.
-// This field is alpha-level and requires the WorkloadWithJob feature gate.
+// as standard pod-by-pod scheduling. This field is gated by the WorkloadWithJob
+// feature gate.
+//
 // This field is immutable, including whether it is set at all, only
 // policy.gang.minCount may be changed after creation.
 func (d *JobSpecDieMut) Scheduling() *JobSchedulingConfigurationDieMut {
@@ -1584,25 +1586,25 @@ var jobTemplateSpecFields = &diefields.Table[*jobTemplateSpecFieldsTable]{Build:
 	return
 }}
 
-// Standard object's metadata of the jobs created from this template.
+// metadata is the standard object's metadata of the jobs created from this template.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, jobTemplateSpecFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the job.
+// spec is the specification of the desired behavior of the job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobTemplateSpecDie) Spec() *JobSpecDie {
 	return diefields.Child(d, jobTemplateSpecFields.Get().Spec)
 }
 
-// Standard object's metadata of the jobs created from this template.
+// metadata is the standard object's metadata of the jobs created from this template.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, jobTemplateSpecFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the job.
+// spec is the specification of the desired behavior of the job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobTemplateSpecDieMut) Spec() *JobSpecDieMut {
 	return diefields.ChildMut(d, jobTemplateSpecFields.Get().Spec)
@@ -1651,7 +1653,7 @@ var podFailurePolicyFields = &diefields.Table[*podFailurePolicyFieldsTable]{Buil
 	return
 }}
 
-// A list of pod failure policy rules. The rules are evaluated in order.
+// rules is a list of pod failure policy rules. The rules are evaluated in order.
 // Once a rule matches a Pod failure, the remaining of the rules are ignored.
 // When no rule matches the Pod failure, the default handling applies - the
 // counter of pod failures is incremented and it is checked against
@@ -1660,7 +1662,7 @@ func (d *PodFailurePolicyDie) Rules() *diefields.List[PodFailurePolicyRule, *Pod
 	return diefields.ListOf(d, podFailurePolicyFields.Get().Rules)
 }
 
-// A list of pod failure policy rules. The rules are evaluated in order.
+// rules is a list of pod failure policy rules. The rules are evaluated in order.
 // Once a rule matches a Pod failure, the remaining of the rules are ignored.
 // When no rule matches the Pod failure, the default handling applies - the
 // counter of pod failures is incremented and it is checked against
@@ -1721,7 +1723,7 @@ var podFailurePolicyOnExitCodesRequirementFields = &diefields.Table[*podFailureP
 	return
 }}
 
-// Restricts the check for exit codes to the container with the
+// containerName restricts the check for exit codes to the container with the
 // specified name. When null, the rule applies to all containers.
 // When specified, it should match one the container or initContainer
 // names in the pod template.
@@ -1729,7 +1731,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() diefields.Op
 	return diefields.OptionalOf(d, podFailurePolicyOnExitCodesRequirementFields.Get().ContainerName)
 }
 
-// Represents the relationship between the container exit code(s) and the
+// operator represents the relationship between the container exit code(s) and the
 // specified values. Containers completed with success (exit code 0) are
 // excluded from the requirement check. Possible values are:
 //
@@ -1746,7 +1748,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) Operator() diefields.Value[P
 	return diefields.ValueOf(d, podFailurePolicyOnExitCodesRequirementFields.Get().Operator)
 }
 
-// Specifies the set of values. Each returned container exit code (might be
+// values specifies the set of values. Each returned container exit code (might be
 // multiple in case of multiple containers) is checked against this set of
 // values with respect to the operator. The list of values must be ordered
 // and must not contain duplicates. Value '0' cannot be used for the In operator.
@@ -1755,7 +1757,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) Values() *diefields.List[int
 	return diefields.ListOf(d, podFailurePolicyOnExitCodesRequirementFields.Get().Values)
 }
 
-// Restricts the check for exit codes to the container with the
+// containerName restricts the check for exit codes to the container with the
 // specified name. When null, the rule applies to all containers.
 // When specified, it should match one the container or initContainer
 // names in the pod template.
@@ -1763,7 +1765,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() diefields
 	return diefields.OptionalMutOf(d, podFailurePolicyOnExitCodesRequirementFields.Get().ContainerName)
 }
 
-// Represents the relationship between the container exit code(s) and the
+// operator represents the relationship between the container exit code(s) and the
 // specified values. Containers completed with success (exit code 0) are
 // excluded from the requirement check. Possible values are:
 //
@@ -1780,7 +1782,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Operator() diefields.Valu
 	return diefields.ValueMutOf(d, podFailurePolicyOnExitCodesRequirementFields.Get().Operator)
 }
 
-// Specifies the set of values. Each returned container exit code (might be
+// values specifies the set of values. Each returned container exit code (might be
 // multiple in case of multiple containers) is checked against this set of
 // values with respect to the operator. The list of values must be ordered
 // and must not contain duplicates. Value '0' cannot be used for the In operator.
@@ -1835,26 +1837,26 @@ var podFailurePolicyOnPodConditionsPatternFields = &diefields.Table[*podFailureP
 	return
 }}
 
-// Specifies the required Pod condition type. To match a pod condition
+// type specifies the required Pod condition type. To match a pod condition
 // it is required that specified type equals the pod condition type.
 func (d *PodFailurePolicyOnPodConditionsPatternDie) Type() diefields.Value[diecorev1.PodConditionType] {
 	return diefields.ValueOf(d, podFailurePolicyOnPodConditionsPatternFields.Get().Type)
 }
 
-// Specifies the required Pod condition status. To match a pod condition
+// status specifies the required Pod condition status. To match a pod condition
 // it is required that the specified status equals the pod condition status.
 // Defaults to True.
 func (d *PodFailurePolicyOnPodConditionsPatternDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, podFailurePolicyOnPodConditionsPatternFields.Get().Status)
 }
 
-// Specifies the required Pod condition type. To match a pod condition
+// type specifies the required Pod condition type. To match a pod condition
 // it is required that specified type equals the pod condition type.
 func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Type() diefields.ValueMut[diecorev1.PodConditionType] {
 	return diefields.ValueMutOf(d, podFailurePolicyOnPodConditionsPatternFields.Get().Type)
 }
 
-// Specifies the required Pod condition status. To match a pod condition
+// status specifies the required Pod condition status. To match a pod condition
 // it is required that the specified status equals the pod condition status.
 // Defaults to True.
 func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
@@ -1898,6 +1900,7 @@ type podFailurePolicyRuleFieldsTable struct {
 	Action          diefields.Field[*PodFailurePolicyRule, PodFailurePolicyAction]
 	OnExitCodes     diefields.Struct[*PodFailurePolicyRule, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
 	OnPodConditions diefields.ListField[*PodFailurePolicyRule, PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
+	Name            diefields.Field[*PodFailurePolicyRule, *string]
 }
 
 var podFailurePolicyRuleFields = &diefields.Table[*podFailurePolicyRuleFieldsTable]{Build: func() (f *podFailurePolicyRuleFieldsTable) {
@@ -1906,10 +1909,11 @@ var podFailurePolicyRuleFields = &diefields.Table[*podFailurePolicyRuleFieldsTab
 	f.Action = diefields.NewField[*PodFailurePolicyRule, PodFailurePolicyAction]("action")
 	f.OnExitCodes = diefields.NewStruct[*PodFailurePolicyRule, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]("onExitCodes")
 	f.OnPodConditions = diefields.NewList[*PodFailurePolicyRule, PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]("onPodConditions")
+	f.Name = diefields.NewField[*PodFailurePolicyRule, *string]("name")
 	return
 }}
 
-// Specifies the action taken on a pod failure when the requirements are satisfied.
+// action specifies the action taken on a pod failure when the requirements are satisfied.
 // Possible values are:
 //
 //   - FailJob: indicates that the pod's job is marked as Failed and all
@@ -1927,19 +1931,32 @@ func (d *PodFailurePolicyRuleDie) Action() diefields.Value[PodFailurePolicyActio
 	return diefields.ValueOf(d, podFailurePolicyRuleFields.Get().Action)
 }
 
-// Represents the requirement on the container exit codes.
+// onExitCodes represents the requirement on the container exit codes.
 func (d *PodFailurePolicyRuleDie) OnExitCodes() *PodFailurePolicyOnExitCodesRequirementDie {
 	return diefields.Child(d, podFailurePolicyRuleFields.Get().OnExitCodes)
 }
 
-// Represents the requirement on the pod conditions. The requirement is represented
+// onPodConditions represents the requirement on the pod conditions. The requirement is represented
 // as a list of pod condition patterns. The requirement is satisfied if at
 // least one pattern matches an actual pod condition. At most 20 elements are allowed.
 func (d *PodFailurePolicyRuleDie) OnPodConditions() *diefields.List[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie] {
 	return diefields.ListOf(d, podFailurePolicyRuleFields.Get().OnPodConditions)
 }
 
-// Specifies the action taken on a pod failure when the requirements are satisfied.
+// name of the pod failure policy rule. When a rule with the FailJob action
+// fails the Job, its name is included in the Job failure condition message.
+// The condition reason remains PodFailurePolicy. Unnamed rules are identified
+// by their zero-based index in the message.
+// The name must be a non-empty DNS label of at most 63 characters, containing
+// only lowercase alphanumeric characters or hyphens, starting and ending with
+// an alphanumeric character, and must be unique within the Job.
+// This field is alpha-level and is only honored by servers that enable the
+// PodFailurePolicyName feature gate.
+func (d *PodFailurePolicyRuleDie) Name() diefields.Optional[string] {
+	return diefields.OptionalOf(d, podFailurePolicyRuleFields.Get().Name)
+}
+
+// action specifies the action taken on a pod failure when the requirements are satisfied.
 // Possible values are:
 //
 //   - FailJob: indicates that the pod's job is marked as Failed and all
@@ -1957,16 +1974,29 @@ func (d *PodFailurePolicyRuleDieMut) Action() diefields.ValueMut[PodFailurePolic
 	return diefields.ValueMutOf(d, podFailurePolicyRuleFields.Get().Action)
 }
 
-// Represents the requirement on the container exit codes.
+// onExitCodes represents the requirement on the container exit codes.
 func (d *PodFailurePolicyRuleDieMut) OnExitCodes() *PodFailurePolicyOnExitCodesRequirementDieMut {
 	return diefields.ChildMut(d, podFailurePolicyRuleFields.Get().OnExitCodes)
 }
 
-// Represents the requirement on the pod conditions. The requirement is represented
+// onPodConditions represents the requirement on the pod conditions. The requirement is represented
 // as a list of pod condition patterns. The requirement is satisfied if at
 // least one pattern matches an actual pod condition. At most 20 elements are allowed.
 func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *diefields.ListMut[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut] {
 	return diefields.ListMutOf(d, podFailurePolicyRuleFields.Get().OnPodConditions)
+}
+
+// name of the pod failure policy rule. When a rule with the FailJob action
+// fails the Job, its name is included in the Job failure condition message.
+// The condition reason remains PodFailurePolicy. Unnamed rules are identified
+// by their zero-based index in the message.
+// The name must be a non-empty DNS label of at most 63 characters, containing
+// only lowercase alphanumeric characters or hyphens, starting and ending with
+// an alphanumeric character, and must be unique within the Job.
+// This field is alpha-level and is only honored by servers that enable the
+// PodFailurePolicyName feature gate.
+func (d *PodFailurePolicyRuleDieMut) Name() diefields.OptionalMut[string] {
+	return diefields.OptionalMutOf(d, podFailurePolicyRuleFields.Get().Name)
 }
 
 // +kubebuilder:object:generate=false
@@ -2264,14 +2294,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[CronJobList](), "batch/v1", "CronJobList")
 		diecodegen.Annotate(reflect.TypeFor[CronJobSpec](), map[string]string{
-			"Schedule":          "required;beta.required",
+			"Schedule":          "required=nonzero",
 			"ConcurrencyPolicy": "enum=[\"Allow\",\"Forbid\",\"Replace\"]",
+			"JobTemplate":       "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CronJobStatus](), map[string]string{
 			"Active": "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[Job](), "batch/v1", "Job")
 		diecodegen.Annotate(reflect.TypeFor[Job](), map[string]string{
+			"Spec":   "required",
 			"Status": "subresource=status",
 		})
 		diecodegen.Object(reflect.TypeFor[JobList](), "batch/v1", "JobList")
@@ -2282,27 +2314,42 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[JobSpec](), map[string]string{
-			"Selector":             "atomic",
-			"CompletionMode":       "enum=[\"Indexed\",\"NonIndexed\"]",
-			"PodReplacementPolicy": "enum=[\"Failed\",\"TerminatingOrFailed\"]",
-			"Scheduling":           "update=NoSet,NoUnset;ifDisabled(WorkloadWithJob).forbidden",
+			"Parallelism":             "alpha.minimum=0",
+			"Completions":             "alpha.minimum=0",
+			"ActiveDeadlineSeconds":   "alpha.minimum=0",
+			"BackoffLimit":            "alpha.minimum=0",
+			"BackoffLimitPerIndex":    "alpha.minimum=0",
+			"MaxFailedIndexes":        "alpha.minimum=0",
+			"Selector":                "atomic",
+			"Template":                "required",
+			"TTLSecondsAfterFinished": "alpha.minimum=0",
+			"CompletionMode":          "enum=[\"Indexed\",\"NonIndexed\"]",
+			"PodReplacementPolicy":    "enum=[\"Failed\",\"TerminatingOrFailed\"]",
+			"Scheduling":              "update=NoSet,NoUnset;ifDisabled(WorkloadWithJob).forbidden",
 		})
 		diecodegen.Annotate(reflect.TypeFor[JobStatus](), map[string]string{
 			"Conditions": "atomic",
+		})
+		diecodegen.Annotate(reflect.TypeFor[JobTemplateSpec](), map[string]string{
+			"Spec": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicy](), map[string]string{
 			"Rules": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicyOnExitCodesRequirement](), map[string]string{
-			"Operator": "enum=[\"In\",\"NotIn\"]",
-			"Values":   "atomic;unique",
+			"Operator": "required;enum=[\"In\",\"NotIn\"]",
+			"Values":   "atomic;required;unique",
+		})
+		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicyOnPodConditionsPattern](), map[string]string{
+			"Type": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicyRule](), map[string]string{
-			"Action":          "enum=[\"Count\",\"FailIndex\",\"FailJob\",\"Ignore\"]",
+			"Action":          "required;enum=[\"Count\",\"FailIndex\",\"FailJob\",\"Ignore\"]",
 			"OnPodConditions": "atomic",
+			"Name":            "format=k8s-short-name",
 		})
 		diecodegen.Annotate(reflect.TypeFor[SuccessPolicy](), map[string]string{
-			"Rules": "atomic",
+			"Rules": "atomic;required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[UncountedTerminatedPods](), map[string]string{
 			"Succeeded": "atomic;unique",

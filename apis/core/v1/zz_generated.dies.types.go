@@ -137,6 +137,16 @@ type CephFSPersistentVolumeSource = corev1.CephFSPersistentVolumeSource
 // +die:field:name=secretRef,structType=atomic
 type CephFSVolumeSource = corev1.CephFSVolumeSource
 
+type CgroupMountMode = corev1.CgroupMountMode
+
+const (
+	CgroupMountModeReadOnly  = corev1.CgroupMountModeReadOnly
+	CgroupMountModeReadWrite = corev1.CgroupMountModeReadWrite
+)
+
+// +die
+type CgroupOptions = corev1.CgroupOptions
+
 // +die
 // +die:field:name=secretRef,structType=atomic
 type CinderPersistentVolumeSource = corev1.CinderPersistentVolumeSource
@@ -320,7 +330,12 @@ const DefaultTerminationGracePeriodSeconds = corev1.DefaultTerminationGracePerio
 
 const DeprecatedAnnotationTopologyAwareHints = corev1.DeprecatedAnnotationTopologyAwareHints
 
-const DeprecatedAppArmorBetaContainerAnnotationKeyPrefix = corev1.DeprecatedAppArmorBetaContainerAnnotationKeyPrefix
+// DeprecatedAppArmorBetaContainerAnnotationKeyPrefix is [corev1.DeprecatedAppArmorBetaContainerAnnotationKeyPrefix].
+//
+// Deprecated: use a pod or container security context `appArmorProfile` field instead.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const DeprecatedAppArmorBetaContainerAnnotationKeyPrefix = corev1.DeprecatedAppArmorBetaContainerAnnotationKeyPrefix //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 const DeprecatedAppArmorBetaProfileNamePrefix = corev1.DeprecatedAppArmorBetaProfileNamePrefix
 
@@ -328,7 +343,12 @@ const DeprecatedAppArmorBetaProfileNameUnconfined = corev1.DeprecatedAppArmorBet
 
 const DeprecatedAppArmorBetaProfileRuntimeDefault = corev1.DeprecatedAppArmorBetaProfileRuntimeDefault
 
-const DeprecatedSeccompProfileDockerDefault = corev1.DeprecatedSeccompProfileDockerDefault
+// DeprecatedSeccompProfileDockerDefault is [corev1.DeprecatedSeccompProfileDockerDefault].
+//
+// Deprecated: set a pod or container security context `seccompProfile` of type "RuntimeDefault" instead.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const DeprecatedSeccompProfileDockerDefault = corev1.DeprecatedSeccompProfileDockerDefault //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 const DockerConfigJsonKey = corev1.DockerConfigJsonKey
 
@@ -363,19 +383,11 @@ type EndpointPort = corev1.EndpointPort
 // +die:field:name=addresses,listType=atomic
 // +die:field:name=notReadyAddresses,listType=atomic
 // +die:field:name=ports,listType=atomic
-//
-// Deprecated: This API is deprecated in v1.33+.
-//
-//lint:ignore SA1019 an alias is of its type, deprecated or not
-type EndpointSubset = corev1.EndpointSubset //nolint:staticcheck // an alias is of its type, deprecated or not
+type EndpointSubset = corev1.EndpointSubset
 
 // +die:object:apiVersion=v1,kind=Endpoints
 // +die:field:name=subsets,listType=atomic
-//
-// Deprecated: This API is deprecated in v1.33+. Use discoveryv1.EndpointSlice.
-//
-//lint:ignore SA1019 an alias is of its type, deprecated or not
-type Endpoints = corev1.Endpoints //nolint:staticcheck // an alias is of its type, deprecated or not
+type Endpoints = corev1.Endpoints
 
 const EndpointsLastChangeTriggerTime = corev1.EndpointsLastChangeTriggerTime
 
@@ -427,6 +439,7 @@ var ErrUnexpectedEndOfGroupGenerated = corev1.ErrUnexpectedEndOfGroupGenerated
 
 // +die:object:apiVersion=v1,kind=Event
 // +die:field:name=involvedObject,structType=atomic
+// +die:field:name=series,structType=atomic
 // +die:field:name=related,structType=atomic
 type Event = corev1.Event
 
@@ -459,6 +472,9 @@ const ExecStdinParam = corev1.ExecStdinParam
 const ExecStdoutParam = corev1.ExecStdoutParam
 
 const ExecTTYParam = corev1.ExecTTYParam
+
+// +die
+type ExtraNodeAllocatableResource = corev1.ExtraNodeAllocatableResource
 
 // +die
 // +die:field:name=targetWWNs,listType=atomic
@@ -501,7 +517,13 @@ const (
 )
 
 // +die
-type GitRepoVolumeSource = corev1.GitRepoVolumeSource
+//
+// Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
+// EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
+// into the Pod's container.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type GitRepoVolumeSource = corev1.GitRepoVolumeSource //nolint:staticcheck // an alias is of its type, deprecated or not
 
 // +die
 type GlusterfsPersistentVolumeSource = corev1.GlusterfsPersistentVolumeSource
@@ -794,18 +816,6 @@ const (
 type NodeAffinity = corev1.NodeAffinity
 
 // +die
-type NodeAllocatableMappedResources = corev1.NodeAllocatableMappedResources
-
-// +die
-type NodeAllocatableOverheadResources = corev1.NodeAllocatableOverheadResources
-
-// +die
-// +die:field:name=containers,listType=set
-// +die:field:name=mapping,listType=map,listMapKey=name
-// +die:field:name=overhead,listType=map,listMapKey=name
-type NodeAllocatableResourceClaimStatus = corev1.NodeAllocatableResourceClaimStatus
-
-// +die
 type NodeCondition = corev1.NodeCondition
 
 type NodeConditionType = corev1.NodeConditionType
@@ -1042,6 +1052,7 @@ type PersistentVolumeStatus = corev1.PersistentVolumeStatus
 type PhotonPersistentDiskVolumeSource = corev1.PhotonPersistentDiskVolumeSource
 
 // +die:object:apiVersion=v1,kind=Pod
+// +die:subresource:name=dynamic
 // +die:subresource:name=ephemeralcontainers
 // +die:subresource:name=eviction
 // +die:subresource:name=resize
@@ -1078,15 +1089,16 @@ type PodCondition = corev1.PodCondition
 type PodConditionType = corev1.PodConditionType
 
 const (
-	AllContainersRestarting   = corev1.AllContainersRestarting
-	ContainersReady           = corev1.ContainersReady
-	DisruptionTarget          = corev1.DisruptionTarget
-	PodInitialized            = corev1.PodInitialized
-	PodReady                  = corev1.PodReady
-	PodReadyToStartContainers = corev1.PodReadyToStartContainers
-	PodResizeInProgress       = corev1.PodResizeInProgress
-	PodResizePending          = corev1.PodResizePending
-	PodScheduled              = corev1.PodScheduled
+	AllContainersRestarting      = corev1.AllContainersRestarting
+	ContainersReady              = corev1.ContainersReady
+	DisruptionTarget             = corev1.DisruptionTarget
+	PodInitialized               = corev1.PodInitialized
+	PodReady                     = corev1.PodReady
+	PodReadyToStartContainers    = corev1.PodReadyToStartContainers
+	PodResizeInProgress          = corev1.PodResizeInProgress
+	PodResizePending             = corev1.PodResizePending
+	PodScheduled                 = corev1.PodScheduled
+	SchedulerEvaluationCompleted = corev1.SchedulerEvaluationCompleted
 )
 
 // +die
@@ -1124,6 +1136,13 @@ type PodList = corev1.PodList
 // +die:object:apiVersion=v1,kind=PodLogOptions
 type PodLogOptions = corev1.PodLogOptions
 
+type PodNetwork = corev1.PodNetwork
+
+const (
+	PodNetworkDefault  = corev1.PodNetworkDefault
+	PodNetworkIsolated = corev1.PodNetworkIsolated
+)
+
 // +die
 type PodOS = corev1.PodOS
 
@@ -1134,7 +1153,12 @@ const (
 	PodPending   = corev1.PodPending
 	PodRunning   = corev1.PodRunning
 	PodSucceeded = corev1.PodSucceeded
-	PodUnknown   = corev1.PodUnknown
+	// PodUnknown is [corev1.PodUnknown].
+	//
+	// Deprecated: It isn't being set since 2015 (74da3b14b0c0f658b3bb8d2def5094686d0e9095)
+	//
+	//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+	PodUnknown = corev1.PodUnknown //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 )
 
 // +die:object:apiVersion=v1,kind=PodPortForwardOptions
@@ -1156,6 +1180,8 @@ const (
 type PodReadinessGate = corev1.PodReadinessGate
 
 const PodReasonDeferred = corev1.PodReasonDeferred
+
+const PodReasonDeferredPodResize = corev1.PodReasonDeferredPodResize
 
 const PodReasonError = corev1.PodReasonError
 
@@ -1235,8 +1261,8 @@ type PodSpec = corev1.PodSpec
 // +die:field:name=containerStatuses,listType=atomic
 // +die:field:name=ephemeralContainerStatuses,listType=atomic
 // +die:field:name=resourceClaimStatuses,listType=map,listMapKey=name
-// +die:field:name=nodeAllocatableResourceClaimStatuses,listType=map,listMapKey=resourceClaimName
-// +die:field:name=volumeHealth,listType=map,listMapKey=name
+// +die:field:name=extraNodeAllocatableResources,listType=map,listMapKey=containerName
+// +die:field:name=volumeStatuses,listType=map,listMapKey=name
 type PodStatus = corev1.PodStatus
 
 // +die:object:apiVersion=v1,kind=PodTemplate
@@ -1248,9 +1274,16 @@ type PodTemplateList = corev1.PodTemplateList
 // +die
 type PodTemplateSpec = corev1.PodTemplateSpec
 
+type PodVolumeHostPhase = corev1.PodVolumeHostPhase
+
+const (
+	PodVolumeHostMounted    = corev1.PodVolumeHostMounted
+	PodVolumeHostPending    = corev1.PodVolumeHostPending
+	PodVolumeHostUnmounting = corev1.PodVolumeHostUnmounting
+)
+
 // +die
-// +die:field:name=healthConditions,listType=map,listMapKey={status,reason}
-type PodVolumeHealth = corev1.PodVolumeHealth
+type PodVolumeStatus = corev1.PodVolumeStatus
 
 const PortForwardRequestIDHeader = corev1.PortForwardRequestIDHeader
 
@@ -1421,6 +1454,7 @@ const (
 	ResourceLimitsEphemeralStorage   = corev1.ResourceLimitsEphemeralStorage
 	ResourceLimitsMemory             = corev1.ResourceLimitsMemory
 	ResourceMemory                   = corev1.ResourceMemory
+	ResourcePID                      = corev1.ResourcePID
 	ResourcePersistentVolumeClaims   = corev1.ResourcePersistentVolumeClaims
 	ResourcePods                     = corev1.ResourcePods
 	ResourceQuotas                   = corev1.ResourceQuotas
@@ -1434,6 +1468,7 @@ const (
 	ResourceServicesLoadBalancers    = corev1.ResourceServicesLoadBalancers
 	ResourceServicesNodePorts        = corev1.ResourceServicesNodePorts
 	ResourceStorage                  = corev1.ResourceStorage
+	ResourceSwap                     = corev1.ResourceSwap
 )
 
 // +die:object:apiVersion=v1,kind=ResourceQuota
@@ -1522,24 +1557,40 @@ const (
 // +die:field:name=values,listType=atomic
 type ScopedResourceSelectorRequirement = corev1.ScopedResourceSelectorRequirement
 
-const SeccompContainerAnnotationKeyPrefix = corev1.SeccompContainerAnnotationKeyPrefix
+// SeccompContainerAnnotationKeyPrefix is [corev1.SeccompContainerAnnotationKeyPrefix].
+//
+// Deprecated: set a container security context `seccompProfile` field.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const SeccompContainerAnnotationKeyPrefix = corev1.SeccompContainerAnnotationKeyPrefix //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 const SeccompLocalhostProfileNamePrefix = corev1.SeccompLocalhostProfileNamePrefix
 
-const SeccompPodAnnotationKey = corev1.SeccompPodAnnotationKey
+// SeccompPodAnnotationKey is [corev1.SeccompPodAnnotationKey].
+//
+// Deprecated: set a pod security context `seccompProfile` field.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const SeccompPodAnnotationKey = corev1.SeccompPodAnnotationKey //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 // +die
-// +die:union:name=union,members={localhostProfile},discriminator=type
+// +die:union:name=union,members={localhostProfile,oci},discriminator=type
 type SeccompProfile = corev1.SeccompProfile
 
 const SeccompProfileNameUnconfined = corev1.SeccompProfileNameUnconfined
 
-const SeccompProfileRuntimeDefault = corev1.SeccompProfileRuntimeDefault
+// SeccompProfileRuntimeDefault is [corev1.SeccompProfileRuntimeDefault].
+//
+// Deprecated: set a pod or container security context `seccompProfile` of type "RuntimeDefault" instead.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const SeccompProfileRuntimeDefault = corev1.SeccompProfileRuntimeDefault //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 type SeccompProfileType = corev1.SeccompProfileType
 
 const (
 	SeccompProfileTypeLocalhost      = corev1.SeccompProfileTypeLocalhost
+	SeccompProfileTypeOCI            = corev1.SeccompProfileTypeOCI
 	SeccompProfileTypeRuntimeDefault = corev1.SeccompProfileTypeRuntimeDefault
 	SeccompProfileTypeUnconfined     = corev1.SeccompProfileTypeUnconfined
 )
@@ -1587,6 +1638,20 @@ const SecretVolumeSourceDefaultMode = corev1.SecretVolumeSourceDefaultMode
 
 // +die
 type SecurityContext = corev1.SecurityContext
+
+// +die
+type SecurityProfileOCI = corev1.SecurityProfileOCI
+
+// +die
+// +die:union:name=union,members={localhostProfile},discriminator=type
+type SecurityProfileOCIBase = corev1.SecurityProfileOCIBase
+
+type SecurityProfileOCIBaseType = corev1.SecurityProfileOCIBaseType
+
+const (
+	SecurityProfileOCIBaseTypeLocalhost      = corev1.SecurityProfileOCIBaseTypeLocalhost
+	SecurityProfileOCIBaseTypeRuntimeDefault = corev1.SecurityProfileOCIBaseTypeRuntimeDefault
+)
 
 // +die:object:apiVersion=v1,kind=SerializedReference
 // +die:field:name=reference,structType=atomic
@@ -1676,7 +1741,12 @@ type ServiceSpec = corev1.ServiceSpec
 // +die:field:name=conditions,listType=map,listMapKey=type
 type ServiceStatus = corev1.ServiceStatus
 
-const ServiceTrafficDistributionPreferClose = corev1.ServiceTrafficDistributionPreferClose
+// ServiceTrafficDistributionPreferClose is [corev1.ServiceTrafficDistributionPreferClose].
+//
+// Deprecated: use "PreferSameZone" instead.
+//
+//lint:ignore SA1019 a constant is of its upstream constant, deprecated or not
+const ServiceTrafficDistributionPreferClose = corev1.ServiceTrafficDistributionPreferClose //nolint:staticcheck // a constant is of its upstream constant, deprecated or not
 
 const ServiceTrafficDistributionPreferSameNode = corev1.ServiceTrafficDistributionPreferSameNode
 
@@ -1920,7 +1990,9 @@ type VolumeHealthStatusType = corev1.VolumeHealthStatusType
 const (
 	VolumeHealthDataLoss     = corev1.VolumeHealthDataLoss
 	VolumeHealthDegraded     = corev1.VolumeHealthDegraded
+	VolumeHealthHealthy      = corev1.VolumeHealthHealthy
 	VolumeHealthInaccessible = corev1.VolumeHealthInaccessible
+	VolumeHealthUnknown      = corev1.VolumeHealthUnknown
 )
 
 // +die

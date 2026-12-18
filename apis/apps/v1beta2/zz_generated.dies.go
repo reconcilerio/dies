@@ -27,6 +27,7 @@ import (
 	intstr "k8s.io/apimachinery/pkg/util/intstr"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	dieschedulingv1 "reconciler.io/dies/apis/v2/scheduling/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -113,18 +114,18 @@ func (d *ControllerRevisionDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, controllerRevisionFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ControllerRevisionDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, controllerRevisionFields.Get().Metadata)
 }
 
-// Data is the serialized representation of the state.
+// data is the serialized representation of the state.
 func (d *ControllerRevisionDie) Data() diefields.Value[runtime.RawExtension] {
 	return diefields.ValueOf(d, controllerRevisionFields.Get().Data)
 }
 
-// Revision indicates the revision of the state represented by Data.
+// revision indicates the revision of the state represented by Data.
 func (d *ControllerRevisionDie) Revision() diefields.Value[int64] {
 	return diefields.ValueOf(d, controllerRevisionFields.Get().Revision)
 }
@@ -146,18 +147,18 @@ func (d *ControllerRevisionDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, controllerRevisionFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ControllerRevisionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, controllerRevisionFields.Get().Metadata)
 }
 
-// Data is the serialized representation of the state.
+// data is the serialized representation of the state.
 func (d *ControllerRevisionDieMut) Data() diefields.ValueMut[runtime.RawExtension] {
 	return diefields.ValueMutOf(d, controllerRevisionFields.Get().Data)
 }
 
-// Revision indicates the revision of the state represented by Data.
+// revision indicates the revision of the state represented by Data.
 func (d *ControllerRevisionDieMut) Revision() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, controllerRevisionFields.Get().Revision)
 }
@@ -254,20 +255,19 @@ func (d *DaemonSetDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, daemonSetFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *DaemonSetDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, daemonSetFields.Get().Metadata)
 }
 
-// The desired behavior of this daemon set.
+// spec defines the desired behavior of this daemon set.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *DaemonSetDie) Spec() *DaemonSetSpecDie {
 	return diefields.Child(d, daemonSetFields.Get().Spec)
 }
 
-// The current status of this daemon set. This data may be
-// out of date by some window of time.
+// status reports the current status of this daemon set. This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
@@ -292,20 +292,19 @@ func (d *DaemonSetDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, daemonSetFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *DaemonSetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, daemonSetFields.Get().Metadata)
 }
 
-// The desired behavior of this daemon set.
+// spec defines the desired behavior of this daemon set.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *DaemonSetDieMut) Spec() *DaemonSetSpecDieMut {
 	return diefields.ChildMut(d, daemonSetFields.Get().Spec)
 }
 
-// The current status of this daemon set. This data may be
-// out of date by some window of time.
+// status reports the current status of this daemon set. This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
@@ -364,52 +363,52 @@ var daemonSetConditionFields = &diefields.Table[*daemonSetConditionFieldsTable]{
 	return
 }}
 
-// Type of DaemonSet condition.
+// type of DaemonSet condition.
 func (d *DaemonSetConditionDie) Type() diefields.Value[DaemonSetConditionType] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *DaemonSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DaemonSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *DaemonSetConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *DaemonSetConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, daemonSetConditionFields.Get().Message)
 }
 
-// Type of DaemonSet condition.
+// type of DaemonSet condition.
 func (d *DaemonSetConditionDieMut) Type() diefields.ValueMut[DaemonSetConditionType] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *DaemonSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DaemonSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *DaemonSetConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *DaemonSetConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, daemonSetConditionFields.Get().Message)
 }
@@ -487,7 +486,7 @@ var daemonSetSpecFields = &diefields.Table[*daemonSetSpecFieldsTable]{Build: fun
 	return
 }}
 
-// A label query over pods that are managed by the daemon set.
+// selector is the label query to identify pods that are managed by the daemon set.
 // Must match in order to be controlled.
 // It must match the pod template's labels.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -495,7 +494,7 @@ func (d *DaemonSetSpecDie) Selector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, daemonSetSpecFields.Get().Selector)
 }
 
-// An object that describes the pod that will be created.
+// template describes the pod that will be created.
 // The DaemonSet will create exactly one copy of this pod on every node
 // that matches the template's node selector (or on every node if no node
 // selector is specified).
@@ -505,27 +504,26 @@ func (d *DaemonSetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 	return diefields.Child(d, daemonSetSpecFields.Get().Template)
 }
 
-// An update strategy to replace existing DaemonSet pods with new pods.
+// updateStrategy to replace existing DaemonSet pods with new pods.
 func (d *DaemonSetSpecDie) UpdateStrategy() *DaemonSetUpdateStrategyDie {
 	return diefields.Child(d, daemonSetSpecFields.Get().UpdateStrategy)
 }
 
-// The minimum number of seconds for which a newly created DaemonSet pod should
-// be ready without any of its container crashing, for it to be considered
-// available. Defaults to 0 (pod will be considered available as soon as it
-// is ready).
+// minReadySeconds is the minimum number of seconds for which a newly created DaemonSet
+// pod should be ready without any of its container crashing, for it to be considered
+// available. Defaults to 0 (pod will be considered available as soon as it is ready).
 func (d *DaemonSetSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetSpecFields.Get().MinReadySeconds)
 }
 
-// The number of old history to retain to allow rollback.
+// revisionHistoryLimit is the maximum number of old revisions to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
 func (d *DaemonSetSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, daemonSetSpecFields.Get().RevisionHistoryLimit)
 }
 
-// A label query over pods that are managed by the daemon set.
+// selector is the label query to identify pods that are managed by the daemon set.
 // Must match in order to be controlled.
 // It must match the pod template's labels.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -533,7 +531,7 @@ func (d *DaemonSetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, daemonSetSpecFields.Get().Selector)
 }
 
-// An object that describes the pod that will be created.
+// template describes the pod that will be created.
 // The DaemonSet will create exactly one copy of this pod on every node
 // that matches the template's node selector (or on every node if no node
 // selector is specified).
@@ -543,20 +541,19 @@ func (d *DaemonSetSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 	return diefields.ChildMut(d, daemonSetSpecFields.Get().Template)
 }
 
-// An update strategy to replace existing DaemonSet pods with new pods.
+// updateStrategy to replace existing DaemonSet pods with new pods.
 func (d *DaemonSetSpecDieMut) UpdateStrategy() *DaemonSetUpdateStrategyDieMut {
 	return diefields.ChildMut(d, daemonSetSpecFields.Get().UpdateStrategy)
 }
 
-// The minimum number of seconds for which a newly created DaemonSet pod should
-// be ready without any of its container crashing, for it to be considered
-// available. Defaults to 0 (pod will be considered available as soon as it
-// is ready).
+// minReadySeconds is the minimum number of seconds for which a newly created DaemonSet
+// pod should be ready without any of its container crashing, for it to be considered
+// available. Defaults to 0 (pod will be considered available as soon as it is ready).
 func (d *DaemonSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetSpecFields.Get().MinReadySeconds)
 }
 
-// The number of old history to retain to allow rollback.
+// revisionHistoryLimit is the maximum number of old revisions to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
 func (d *DaemonSetSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int32] {
@@ -624,128 +621,130 @@ var daemonSetStatusFields = &diefields.Table[*daemonSetStatusFieldsTable]{Build:
 	return
 }}
 
-// The number of nodes that are running at least 1
-// daemon pod and are supposed to run the daemon pod.
+// currentNumberScheduled is the number of nodes that are running
+// at least 1 daemon pod and are supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 func (d *DaemonSetStatusDie) CurrentNumberScheduled() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().CurrentNumberScheduled)
 }
 
-// The number of nodes that are running the daemon pod, but are
-// not supposed to run the daemon pod.
+// numberMisscheduled is the number of nodes that are running
+// the daemon pod, but are not supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 func (d *DaemonSetStatusDie) NumberMisscheduled() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().NumberMisscheduled)
 }
 
-// The total number of nodes that should be running the daemon
-// pod (including nodes correctly running the daemon pod).
+// desiredNumberScheduled is the total number of nodes that should be running
+// the daemon pod (including nodes correctly running the daemon pod).
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 func (d *DaemonSetStatusDie) DesiredNumberScheduled() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().DesiredNumberScheduled)
 }
 
-// Total number of nodes that should be running the daemon pod and have one
+// numberReady is the total number of nodes that should be running the daemon pod and have one
 // or more of the daemon pod running with a Ready Condition by passing the readinessProbe.
 func (d *DaemonSetStatusDie) NumberReady() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().NumberReady)
 }
 
-// The most recent generation observed by the daemon set controller.
+// observedGeneration is the most recent generation observed by the daemon set controller.
 func (d *DaemonSetStatusDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().ObservedGeneration)
 }
 
-// The total number of nodes that are running updated daemon pod
+// updatedNumberScheduled is the total number of nodes that are running updated daemon pod.
 func (d *DaemonSetStatusDie) UpdatedNumberScheduled() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().UpdatedNumberScheduled)
 }
 
-// The number of nodes that should be running the
-// daemon pod and have one or more of the daemon pod running and
-// available (ready for at least spec.minReadySeconds)
+// numberAvailable is the number of nodes that should be running
+// the daemon pod and have one or more of the daemon pod running
+// and available (ready for at least spec.minReadySeconds).
 func (d *DaemonSetStatusDie) NumberAvailable() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().NumberAvailable)
 }
 
-// The number of nodes that should be running the
+// numberUnavailable is the number of nodes that should be running the
 // daemon pod and have none of the daemon pod running and available
-// (ready for at least spec.minReadySeconds)
+// (ready for at least spec.minReadySeconds).
 func (d *DaemonSetStatusDie) NumberUnavailable() diefields.Value[int32] {
 	return diefields.ValueOf(d, daemonSetStatusFields.Get().NumberUnavailable)
 }
 
-// Count of hash collisions for the DaemonSet. The DaemonSet controller
-// uses this field as a collision avoidance mechanism when it needs to
-// create the name for the newest ControllerRevision.
+// collisionCount is the number of hash collisions for the DaemonSet.
+// The DaemonSet controller uses this field as a collision avoidance
+// mechanism when it needs to create the name for the newest
+// ControllerRevision.
 func (d *DaemonSetStatusDie) CollisionCount() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, daemonSetStatusFields.Get().CollisionCount)
 }
 
-// Represents the latest available observations of a DaemonSet's current state.
+// conditions lists the latest available observations of a DaemonSet's current state.
 func (d *DaemonSetStatusDie) Conditions() *DaemonSetConditionListMap {
 	return diefields.ListMapOf(d, daemonSetStatusFields.Get().Conditions)
 }
 
-// The number of nodes that are running at least 1
-// daemon pod and are supposed to run the daemon pod.
+// currentNumberScheduled is the number of nodes that are running
+// at least 1 daemon pod and are supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 func (d *DaemonSetStatusDieMut) CurrentNumberScheduled() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().CurrentNumberScheduled)
 }
 
-// The number of nodes that are running the daemon pod, but are
-// not supposed to run the daemon pod.
+// numberMisscheduled is the number of nodes that are running
+// the daemon pod, but are not supposed to run the daemon pod.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 func (d *DaemonSetStatusDieMut) NumberMisscheduled() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().NumberMisscheduled)
 }
 
-// The total number of nodes that should be running the daemon
-// pod (including nodes correctly running the daemon pod).
+// desiredNumberScheduled is the total number of nodes that should be running
+// the daemon pod (including nodes correctly running the daemon pod).
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 func (d *DaemonSetStatusDieMut) DesiredNumberScheduled() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().DesiredNumberScheduled)
 }
 
-// Total number of nodes that should be running the daemon pod and have one
+// numberReady is the total number of nodes that should be running the daemon pod and have one
 // or more of the daemon pod running with a Ready Condition by passing the readinessProbe.
 func (d *DaemonSetStatusDieMut) NumberReady() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().NumberReady)
 }
 
-// The most recent generation observed by the daemon set controller.
+// observedGeneration is the most recent generation observed by the daemon set controller.
 func (d *DaemonSetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().ObservedGeneration)
 }
 
-// The total number of nodes that are running updated daemon pod
+// updatedNumberScheduled is the total number of nodes that are running updated daemon pod.
 func (d *DaemonSetStatusDieMut) UpdatedNumberScheduled() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().UpdatedNumberScheduled)
 }
 
-// The number of nodes that should be running the
-// daemon pod and have one or more of the daemon pod running and
-// available (ready for at least spec.minReadySeconds)
+// numberAvailable is the number of nodes that should be running
+// the daemon pod and have one or more of the daemon pod running
+// and available (ready for at least spec.minReadySeconds).
 func (d *DaemonSetStatusDieMut) NumberAvailable() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().NumberAvailable)
 }
 
-// The number of nodes that should be running the
+// numberUnavailable is the number of nodes that should be running the
 // daemon pod and have none of the daemon pod running and available
-// (ready for at least spec.minReadySeconds)
+// (ready for at least spec.minReadySeconds).
 func (d *DaemonSetStatusDieMut) NumberUnavailable() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, daemonSetStatusFields.Get().NumberUnavailable)
 }
 
-// Count of hash collisions for the DaemonSet. The DaemonSet controller
-// uses this field as a collision avoidance mechanism when it needs to
-// create the name for the newest ControllerRevision.
+// collisionCount is the number of hash collisions for the DaemonSet.
+// The DaemonSet controller uses this field as a collision avoidance
+// mechanism when it needs to create the name for the newest
+// ControllerRevision.
 func (d *DaemonSetStatusDieMut) CollisionCount() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, daemonSetStatusFields.Get().CollisionCount)
 }
 
-// Represents the latest available observations of a DaemonSet's current state.
+// conditions lists the latest available observations of a DaemonSet's current state.
 func (d *DaemonSetStatusDieMut) Conditions() *DaemonSetConditionListMapMut {
 	return diefields.ListMapMutOf(d, daemonSetStatusFields.Get().Conditions)
 }
@@ -795,12 +794,12 @@ var daemonSetUpdateStrategyFields = &diefields.Table[*daemonSetUpdateStrategyFie
 	return
 }}
 
-// Type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.
+// type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.
 func (d *DaemonSetUpdateStrategyDie) Type() diefields.Value[DaemonSetUpdateStrategyType] {
 	return diefields.ValueOf(d, daemonSetUpdateStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if type = "RollingUpdate".
+// rollingUpdate config params. Present only if type = "RollingUpdate".
 // ---
 // TODO: Update this to follow our convention for oneOf, whatever we decide it
 // to be. Same as Deployment `strategy.rollingUpdate`.
@@ -809,12 +808,12 @@ func (d *DaemonSetUpdateStrategyDie) RollingUpdate() *RollingUpdateDaemonSetDie 
 	return diefields.Child(d, daemonSetUpdateStrategyFields.Get().RollingUpdate)
 }
 
-// Type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.
+// type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.
 func (d *DaemonSetUpdateStrategyDieMut) Type() diefields.ValueMut[DaemonSetUpdateStrategyType] {
 	return diefields.ValueMutOf(d, daemonSetUpdateStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if type = "RollingUpdate".
+// rollingUpdate config params. Present only if type = "RollingUpdate".
 // ---
 // TODO: Update this to follow our convention for oneOf, whatever we decide it
 // to be. Same as Deployment `strategy.rollingUpdate`.
@@ -893,17 +892,17 @@ func (d *DeploymentDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentFields.Get().APIVersion)
 }
 
-// Standard object metadata.
+// metadata is the standard object metadata.
 func (d *DeploymentDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, deploymentFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the Deployment.
+// spec defines the desired behavior of the Deployment.
 func (d *DeploymentDie) Spec() *DeploymentSpecDie {
 	return diefields.Child(d, deploymentFields.Get().Spec)
 }
 
-// Most recently observed status of the Deployment.
+// status is the most recently observed status of the Deployment.
 func (d *DeploymentDie) Status() *DeploymentStatusDie {
 	return diefields.Child(d, deploymentFields.Get().Status)
 }
@@ -925,17 +924,17 @@ func (d *DeploymentDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentFields.Get().APIVersion)
 }
 
-// Standard object metadata.
+// metadata is the standard object metadata.
 func (d *DeploymentDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, deploymentFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the Deployment.
+// spec defines the desired behavior of the Deployment.
 func (d *DeploymentDieMut) Spec() *DeploymentSpecDieMut {
 	return diefields.ChildMut(d, deploymentFields.Get().Spec)
 }
 
-// Most recently observed status of the Deployment.
+// status is the most recently observed status of the Deployment.
 func (d *DeploymentDieMut) Status() *DeploymentStatusDieMut {
 	return diefields.ChildMut(d, deploymentFields.Get().Status)
 }
@@ -993,62 +992,62 @@ var deploymentConditionFields = &diefields.Table[*deploymentConditionFieldsTable
 	return
 }}
 
-// Type of deployment condition.
+// type of deployment condition.
 func (d *DeploymentConditionDie) Type() diefields.Value[DeploymentConditionType] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *DeploymentConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Status)
 }
 
-// The last time this condition was updated.
+// lastUpdateTime is the last time this condition was updated.
 func (d *DeploymentConditionDie) LastUpdateTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().LastUpdateTime)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DeploymentConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *DeploymentConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *DeploymentConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, deploymentConditionFields.Get().Message)
 }
 
-// Type of deployment condition.
+// type of deployment condition.
 func (d *DeploymentConditionDieMut) Type() diefields.ValueMut[DeploymentConditionType] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *DeploymentConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Status)
 }
 
-// The last time this condition was updated.
+// lastUpdateTime is the last time this condition was updated.
 func (d *DeploymentConditionDieMut) LastUpdateTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().LastUpdateTime)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *DeploymentConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *DeploymentConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *DeploymentConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, deploymentConditionFields.Get().Message)
 }
@@ -1073,6 +1072,124 @@ type DeploymentListDieMut = dielists.List[*DeploymentDieMut]
 func NewDeploymentListMut(items ...*DeploymentDieMut) *DeploymentListDieMut {
 	l := dielists.NewList("apps/v1beta2", "DeploymentList", items...)
 	return &l
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentSchedulingConfiguration composes the reusable scheduling building blocks
+// from scheduling.k8s.io for use on a Deployment.
+//
+// DeploymentSchedulingConfigurationDie is immutable: it reads.
+// [DeploymentSchedulingConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
+type DeploymentSchedulingConfigurationDie struct {
+	diebase.DieBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeploymentSchedulingConfigurationDieMut is the mutable die of [DeploymentSchedulingConfiguration]: see [DeploymentSchedulingConfigurationDie].
+type DeploymentSchedulingConfigurationDieMut struct {
+	diebase.DieMutBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]
+}
+
+func (*DeploymentSchedulingConfigurationDie) DieFrom(b diebase.DieBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]) *DeploymentSchedulingConfigurationDie {
+	return &DeploymentSchedulingConfigurationDie{b}
+}
+
+func (*DeploymentSchedulingConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]) *DeploymentSchedulingConfigurationDieMut {
+	return &DeploymentSchedulingConfigurationDieMut{b}
+}
+
+var DeploymentSchedulingConfigurationBlank = diebase.Blank[DeploymentSchedulingConfiguration, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type deploymentSchedulingConfigurationFieldsTable struct {
+	SchedulingPolicy      diefields.Struct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut]
+	SchedulingConstraints diefields.Struct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut]
+	DisruptionMode        diefields.Struct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut]
+	ResourceClaims        diefields.ListMapField[*DeploymentSchedulingConfiguration, dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string]
+}
+
+var deploymentSchedulingConfigurationFields = &diefields.Table[*deploymentSchedulingConfigurationFieldsTable]{Build: func() (f *deploymentSchedulingConfigurationFieldsTable) {
+	f = new(deploymentSchedulingConfigurationFieldsTable)
+	_ = annotated
+	f.SchedulingPolicy = diefields.NewStruct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut]("schedulingPolicy")
+	f.SchedulingConstraints = diefields.NewStruct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
+	f.DisruptionMode = diefields.NewStruct[*DeploymentSchedulingConfiguration, *dieschedulingv1.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut]("disruptionMode")
+	f.ResourceClaims = diefields.NewListMap[*DeploymentSchedulingConfiguration, dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e dieschedulingv1.WorkloadPodGroupResourceClaim) string { return e.Name })
+	return
+}}
+
+// schedulingPolicy defines the scheduling policy for this Deployment. If
+// spec.scheduling.schedulingPolicy is omitted, the Basic policy is used.
+// Otherwise, exactly one of Basic or Gang must be set. For Gang, minCount may
+// be omitted to derive it from replicas.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingPolicy() *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie {
+	return diefields.Child(d, deploymentSchedulingConfigurationFields.Get().SchedulingPolicy)
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology)
+// for the Deployment's pods.
+func (d *DeploymentSchedulingConfigurationDie) SchedulingConstraints() *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie {
+	return diefields.Child(d, deploymentSchedulingConfigurationFields.Get().SchedulingConstraints)
+}
+
+// disruptionMode defines the mode in which the Deployment's pods can be disrupted.
+// One of Single or All.
+// If omitted, standard per-pod disruption behavior is used.
+// The All mode requires a gang schedulingPolicy.
+// disruptionMode affects scheduler preemption only. It does not affect
+// eviction or PodDisruptionBudgets.
+func (d *DeploymentSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1.WorkloadPodGroupDisruptionModeDie {
+	return diefields.Child(d, deploymentSchedulingConfigurationFields.Get().DisruptionMode)
+}
+
+// resourceClaims defines which ResourceClaims may be shared among Pods in
+// the Deployment. Pods consume the devices allocated to a PodGroup's claim by
+// defining a claim in its own Spec.ResourceClaims that matches the
+// PodGroup's claim exactly. The claim must have the same name and refer to
+// the same ResourceClaim or ResourceClaimTemplate.
+// At most 4 claims may be set, matching the limit on the resulting PodGroup.
+func (d *DeploymentSchedulingConfigurationDie) ResourceClaims() *diefields.ListMap[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, string] {
+	return diefields.ListMapOf(d, deploymentSchedulingConfigurationFields.Get().ResourceClaims)
+}
+
+// schedulingPolicy defines the scheduling policy for this Deployment. If
+// spec.scheduling.schedulingPolicy is omitted, the Basic policy is used.
+// Otherwise, exactly one of Basic or Gang must be set. For Gang, minCount may
+// be omitted to derive it from replicas.
+func (d *DeploymentSchedulingConfigurationDieMut) SchedulingPolicy() *dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut {
+	return diefields.ChildMut(d, deploymentSchedulingConfigurationFields.Get().SchedulingPolicy)
+}
+
+// schedulingConstraints defines optional scheduling constraints (e.g. topology)
+// for the Deployment's pods.
+func (d *DeploymentSchedulingConfigurationDieMut) SchedulingConstraints() *dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut {
+	return diefields.ChildMut(d, deploymentSchedulingConfigurationFields.Get().SchedulingConstraints)
+}
+
+// disruptionMode defines the mode in which the Deployment's pods can be disrupted.
+// One of Single or All.
+// If omitted, standard per-pod disruption behavior is used.
+// The All mode requires a gang schedulingPolicy.
+// disruptionMode affects scheduler preemption only. It does not affect
+// eviction or PodDisruptionBudgets.
+func (d *DeploymentSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut {
+	return diefields.ChildMut(d, deploymentSchedulingConfigurationFields.Get().DisruptionMode)
+}
+
+// resourceClaims defines which ResourceClaims may be shared among Pods in
+// the Deployment. Pods consume the devices allocated to a PodGroup's claim by
+// defining a claim in its own Spec.ResourceClaims that matches the
+// PodGroup's claim exactly. The claim must have the same name and refer to
+// the same ResourceClaim or ResourceClaimTemplate.
+// At most 4 claims may be set, matching the limit on the resulting PodGroup.
+func (d *DeploymentSchedulingConfigurationDieMut) ResourceClaims() *diefields.ListMapMut[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string] {
+	return diefields.ListMapMutOf(d, deploymentSchedulingConfigurationFields.Get().ResourceClaims)
 }
 
 // +kubebuilder:object:generate=false
@@ -1116,6 +1233,7 @@ type deploymentSpecFieldsTable struct {
 	RevisionHistoryLimit    diefields.Field[*DeploymentSpec, *int32]
 	Paused                  diefields.Field[*DeploymentSpec, bool]
 	ProgressDeadlineSeconds diefields.Field[*DeploymentSpec, *int32]
+	Scheduling              diefields.Struct[*DeploymentSpec, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]
 }
 
 var deploymentSpecFields = &diefields.Table[*deploymentSpecFieldsTable]{Build: func() (f *deploymentSpecFieldsTable) {
@@ -1129,111 +1247,146 @@ var deploymentSpecFields = &diefields.Table[*deploymentSpecFieldsTable]{Build: f
 	f.RevisionHistoryLimit = diefields.NewField[*DeploymentSpec, *int32]("revisionHistoryLimit")
 	f.Paused = diefields.NewField[*DeploymentSpec, bool]("paused")
 	f.ProgressDeadlineSeconds = diefields.NewField[*DeploymentSpec, *int32]("progressDeadlineSeconds")
+	f.Scheduling = diefields.NewStruct[*DeploymentSpec, *DeploymentSchedulingConfigurationDie, *DeploymentSchedulingConfigurationDieMut]("scheduling")
 	return
 }}
 
-// Number of desired pods. This is a pointer to distinguish between explicit
-// zero and not specified. Defaults to 1.
+// replicas is the desired number of pods. This is a pointer to distinguish
+// between explicit zero and not specified. Defaults to 1.
 func (d *DeploymentSpecDie) Replicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentSpecFields.Get().Replicas)
 }
 
-// Label selector for pods. Existing ReplicaSets whose pods are
+// selector is a label selector for pods. Existing ReplicaSets whose pods are
 // selected by this will be the ones affected by this deployment.
 // It must match the pod template's labels.
 func (d *DeploymentSpecDie) Selector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, deploymentSpecFields.Get().Selector)
 }
 
-// Template describes the pods that will be created.
+// template describes the pods that will be created.
 // The only allowed template.spec.restartPolicy value is "Always".
 func (d *DeploymentSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 	return diefields.Child(d, deploymentSpecFields.Get().Template)
 }
 
-// The deployment strategy to use to replace existing pods with new ones.
+// strategy to use to replace existing Deployment pods with new ones.
 func (d *DeploymentSpecDie) Strategy() *DeploymentStrategyDie {
 	return diefields.Child(d, deploymentSpecFields.Get().Strategy)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
-// without any of its container crashing, for it to be considered available.
-// Defaults to 0 (pod will be considered available as soon as it is ready)
+// minReadySeconds is the minimum number of seconds for which a newly created pod should
+// be ready without any of its container crashing, for it to be considered available.
+// Defaults to 0 (pod will be considered available as soon as it is ready).
 func (d *DeploymentSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentSpecFields.Get().MinReadySeconds)
 }
 
-// The number of old ReplicaSets to retain to allow rollback.
+// revisionHistoryLimit is the maximum number of old ReplicaSets to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
 func (d *DeploymentSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentSpecFields.Get().RevisionHistoryLimit)
 }
 
-// Indicates that the deployment is paused.
+// paused indicates that the deployment is paused.
 func (d *DeploymentSpecDie) Paused() diefields.Value[bool] {
 	return diefields.ValueOf(d, deploymentSpecFields.Get().Paused)
 }
 
-// The maximum time in seconds for a deployment to make progress before it
-// is considered to be failed. The deployment controller will continue to
-// process failed deployments and a condition with a ProgressDeadlineExceeded
-// reason will be surfaced in the deployment status. Note that progress will
-// not be estimated during the time a deployment is paused. Defaults to 600s.
+// progressDeadlineSeconds is the maximum time in seconds for a deployment to
+// make progress before it is considered to be failed. The deployment controller
+// will continue to process failed deployments and a condition with a
+// ProgressDeadlineExceeded reason will be surfaced in the deployment status.
+// Note that progress will not be estimated during the time a deployment is paused.
+// Defaults to 600s.
 func (d *DeploymentSpecDie) ProgressDeadlineSeconds() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentSpecFields.Get().ProgressDeadlineSeconds)
 }
 
-// Number of desired pods. This is a pointer to distinguish between explicit
-// zero and not specified. Defaults to 1.
+// scheduling defines the Workload-aware Scheduling configuration for this Deployment.
+// When set, it specifies the scheduling policy (basic or gang), topology
+// constraints, disruption mode, and shared resource claims.
+// When spec.scheduling is omitted, no Workload or PodGroup is created and the
+// Deployment uses standard pod-by-pod scheduling.
+// This field is gated by the WorkloadWithDeployment feature gate.
+// Once set, this field is immutable except for schedulingPolicy.gang.minCount.
+//
+// - The scheduling field can only be set when the Deployment is created.
+// - A gang schedulingPolicy requires strategy.type Recreate.
+// - When schedulingPolicy.gang.minCount is set, replicas must be 0 or at least minCount.
+// - template.spec.schedulingGroup must be unset.
+func (d *DeploymentSpecDie) Scheduling() *DeploymentSchedulingConfigurationDie {
+	return diefields.Child(d, deploymentSpecFields.Get().Scheduling)
+}
+
+// replicas is the desired number of pods. This is a pointer to distinguish
+// between explicit zero and not specified. Defaults to 1.
 func (d *DeploymentSpecDieMut) Replicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentSpecFields.Get().Replicas)
 }
 
-// Label selector for pods. Existing ReplicaSets whose pods are
+// selector is a label selector for pods. Existing ReplicaSets whose pods are
 // selected by this will be the ones affected by this deployment.
 // It must match the pod template's labels.
 func (d *DeploymentSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().Selector)
 }
 
-// Template describes the pods that will be created.
+// template describes the pods that will be created.
 // The only allowed template.spec.restartPolicy value is "Always".
 func (d *DeploymentSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().Template)
 }
 
-// The deployment strategy to use to replace existing pods with new ones.
+// strategy to use to replace existing Deployment pods with new ones.
 func (d *DeploymentSpecDieMut) Strategy() *DeploymentStrategyDieMut {
 	return diefields.ChildMut(d, deploymentSpecFields.Get().Strategy)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
-// without any of its container crashing, for it to be considered available.
-// Defaults to 0 (pod will be considered available as soon as it is ready)
+// minReadySeconds is the minimum number of seconds for which a newly created pod should
+// be ready without any of its container crashing, for it to be considered available.
+// Defaults to 0 (pod will be considered available as soon as it is ready).
 func (d *DeploymentSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentSpecFields.Get().MinReadySeconds)
 }
 
-// The number of old ReplicaSets to retain to allow rollback.
+// revisionHistoryLimit is the maximum number of old ReplicaSets to retain to allow rollback.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 10.
 func (d *DeploymentSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentSpecFields.Get().RevisionHistoryLimit)
 }
 
-// Indicates that the deployment is paused.
+// paused indicates that the deployment is paused.
 func (d *DeploymentSpecDieMut) Paused() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, deploymentSpecFields.Get().Paused)
 }
 
-// The maximum time in seconds for a deployment to make progress before it
-// is considered to be failed. The deployment controller will continue to
-// process failed deployments and a condition with a ProgressDeadlineExceeded
-// reason will be surfaced in the deployment status. Note that progress will
-// not be estimated during the time a deployment is paused. Defaults to 600s.
+// progressDeadlineSeconds is the maximum time in seconds for a deployment to
+// make progress before it is considered to be failed. The deployment controller
+// will continue to process failed deployments and a condition with a
+// ProgressDeadlineExceeded reason will be surfaced in the deployment status.
+// Note that progress will not be estimated during the time a deployment is paused.
+// Defaults to 600s.
 func (d *DeploymentSpecDieMut) ProgressDeadlineSeconds() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentSpecFields.Get().ProgressDeadlineSeconds)
+}
+
+// scheduling defines the Workload-aware Scheduling configuration for this Deployment.
+// When set, it specifies the scheduling policy (basic or gang), topology
+// constraints, disruption mode, and shared resource claims.
+// When spec.scheduling is omitted, no Workload or PodGroup is created and the
+// Deployment uses standard pod-by-pod scheduling.
+// This field is gated by the WorkloadWithDeployment feature gate.
+// Once set, this field is immutable except for schedulingPolicy.gang.minCount.
+//
+// - The scheduling field can only be set when the Deployment is created.
+// - A gang schedulingPolicy requires strategy.type Recreate.
+// - When schedulingPolicy.gang.minCount is set, replicas must be 0 or at least minCount.
+// - template.spec.schedulingGroup must be unset.
+func (d *DeploymentSpecDieMut) Scheduling() *DeploymentSchedulingConfigurationDieMut {
+	return diefields.ChildMut(d, deploymentSpecFields.Get().Scheduling)
 }
 
 // +kubebuilder:object:generate=false
@@ -1295,106 +1448,114 @@ var deploymentStatusFields = &diefields.Table[*deploymentStatusFieldsTable]{Buil
 	return
 }}
 
-// The generation observed by the deployment controller.
+// observedGeneration is the most recent generation observed by the deployment controller.
 func (d *DeploymentStatusDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf(d, deploymentStatusFields.Get().ObservedGeneration)
 }
 
-// Total number of non-terminating pods targeted by this deployment (their labels match the selector).
+// replicas is the total number of non-terminating pods targeted
+// by this deployment (their labels match the selector).
 func (d *DeploymentStatusDie) Replicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentStatusFields.Get().Replicas)
 }
 
-// Total number of non-terminating pods targeted by this deployment that have the desired template spec.
+// updatedReplicas is total number of non-terminating pods targeted
+// by this deployment that have the desired template spec.
 func (d *DeploymentStatusDie) UpdatedReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentStatusFields.Get().UpdatedReplicas)
 }
 
-// Total number of non-terminating pods targeted by this Deployment with a Ready Condition.
+// readyReplicas is the total number of non-terminating pods targeted by this Deployment with a Ready Condition.
 func (d *DeploymentStatusDie) ReadyReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentStatusFields.Get().ReadyReplicas)
 }
 
-// Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.
+// availableReplicas is the total number of available non-terminating pods
+// (ready for at least minReadySeconds) targeted by this deployment.
 func (d *DeploymentStatusDie) AvailableReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentStatusFields.Get().AvailableReplicas)
 }
 
-// Total number of unavailable pods targeted by this deployment. This is the total number of
-// pods that are still required for the deployment to have 100% available capacity. They may
-// either be pods that are running but not yet available or pods that still have not been created.
+// unavailableReplicas is the total number of unavailable pods targeted by this deployment.
+// This is the total number of pods that are still required for the deployment to have 100%
+// available capacity. They may either be pods that are running but not yet available or
+// pods that still have not been created.
 func (d *DeploymentStatusDie) UnavailableReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, deploymentStatusFields.Get().UnavailableReplicas)
 }
 
-// Total number of terminating pods targeted by this deployment. Terminating pods have a non-null
-// .metadata.deletionTimestamp and have not yet reached the Failed or Succeeded .status.phase.
+// terminatingReplicas is the number of terminating pods targeted by this deployment.
+// Terminating pods have a non-null .metadata.deletionTimestamp and have not yet
+// reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
 func (d *DeploymentStatusDie) TerminatingReplicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentStatusFields.Get().TerminatingReplicas)
 }
 
-// Represents the latest available observations of a deployment's current state.
+// conditions lists the latest available observations of a deployment's current state.
 func (d *DeploymentStatusDie) Conditions() *DeploymentConditionListMap {
 	return diefields.ListMapOf(d, deploymentStatusFields.Get().Conditions)
 }
 
-// Count of hash collisions for the Deployment. The Deployment controller uses this
-// field as a collision avoidance mechanism when it needs to create the name for the
-// newest ReplicaSet.
+// collisionCount is the number of hash collisions for the Deployment. The Deployment controller uses this
+// field as a collision avoidance mechanism when it needs to create the name for the newest ReplicaSet.
 func (d *DeploymentStatusDie) CollisionCount() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, deploymentStatusFields.Get().CollisionCount)
 }
 
-// The generation observed by the deployment controller.
+// observedGeneration is the most recent generation observed by the deployment controller.
 func (d *DeploymentStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, deploymentStatusFields.Get().ObservedGeneration)
 }
 
-// Total number of non-terminating pods targeted by this deployment (their labels match the selector).
+// replicas is the total number of non-terminating pods targeted
+// by this deployment (their labels match the selector).
 func (d *DeploymentStatusDieMut) Replicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentStatusFields.Get().Replicas)
 }
 
-// Total number of non-terminating pods targeted by this deployment that have the desired template spec.
+// updatedReplicas is total number of non-terminating pods targeted
+// by this deployment that have the desired template spec.
 func (d *DeploymentStatusDieMut) UpdatedReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentStatusFields.Get().UpdatedReplicas)
 }
 
-// Total number of non-terminating pods targeted by this Deployment with a Ready Condition.
+// readyReplicas is the total number of non-terminating pods targeted by this Deployment with a Ready Condition.
 func (d *DeploymentStatusDieMut) ReadyReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentStatusFields.Get().ReadyReplicas)
 }
 
-// Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.
+// availableReplicas is the total number of available non-terminating pods
+// (ready for at least minReadySeconds) targeted by this deployment.
 func (d *DeploymentStatusDieMut) AvailableReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentStatusFields.Get().AvailableReplicas)
 }
 
-// Total number of unavailable pods targeted by this deployment. This is the total number of
-// pods that are still required for the deployment to have 100% available capacity. They may
-// either be pods that are running but not yet available or pods that still have not been created.
+// unavailableReplicas is the total number of unavailable pods targeted by this deployment.
+// This is the total number of pods that are still required for the deployment to have 100%
+// available capacity. They may either be pods that are running but not yet available or
+// pods that still have not been created.
 func (d *DeploymentStatusDieMut) UnavailableReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, deploymentStatusFields.Get().UnavailableReplicas)
 }
 
-// Total number of terminating pods targeted by this deployment. Terminating pods have a non-null
-// .metadata.deletionTimestamp and have not yet reached the Failed or Succeeded .status.phase.
+// terminatingReplicas is the number of terminating pods targeted by this deployment.
+// Terminating pods have a non-null .metadata.deletionTimestamp and have not yet
+// reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
 func (d *DeploymentStatusDieMut) TerminatingReplicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentStatusFields.Get().TerminatingReplicas)
 }
 
-// Represents the latest available observations of a deployment's current state.
+// conditions lists the latest available observations of a deployment's current state.
 func (d *DeploymentStatusDieMut) Conditions() *DeploymentConditionListMapMut {
 	return diefields.ListMapMutOf(d, deploymentStatusFields.Get().Conditions)
 }
 
-// Count of hash collisions for the Deployment. The Deployment controller uses this
-// field as a collision avoidance mechanism when it needs to create the name for the
-// newest ReplicaSet.
+// collisionCount is the number of hash collisions for the Deployment. The Deployment controller uses this
+// field as a collision avoidance mechanism when it needs to create the name for the newest ReplicaSet.
 func (d *DeploymentStatusDieMut) CollisionCount() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, deploymentStatusFields.Get().CollisionCount)
 }
@@ -1444,30 +1605,26 @@ var deploymentStrategyFields = &diefields.Table[*deploymentStrategyFieldsTable]{
 	return
 }}
 
-// Type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
+// type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
 func (d *DeploymentStrategyDie) Type() diefields.Value[DeploymentStrategyType] {
 	return diefields.ValueOf(d, deploymentStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if DeploymentStrategyType =
-// RollingUpdate.
+// rollingUpdate config params. Present only if type = RollingUpdate.
 // ---
-// TODO: Update this to follow our convention for oneOf, whatever we decide it
-// to be.
+// TODO: Update this to follow our convention for oneOf, whatever we decide it to be.
 func (d *DeploymentStrategyDie) RollingUpdate() *RollingUpdateDeploymentDie {
 	return diefields.Child(d, deploymentStrategyFields.Get().RollingUpdate)
 }
 
-// Type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
+// type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.
 func (d *DeploymentStrategyDieMut) Type() diefields.ValueMut[DeploymentStrategyType] {
 	return diefields.ValueMutOf(d, deploymentStrategyFields.Get().Type)
 }
 
-// Rolling update config params. Present only if DeploymentStrategyType =
-// RollingUpdate.
+// rollingUpdate config params. Present only if type = RollingUpdate.
 // ---
-// TODO: Update this to follow our convention for oneOf, whatever we decide it
-// to be.
+// TODO: Update this to follow our convention for oneOf, whatever we decide it to be.
 func (d *DeploymentStrategyDieMut) RollingUpdate() *RollingUpdateDeploymentDieMut {
 	return diefields.ChildMut(d, deploymentStrategyFields.Get().RollingUpdate)
 }
@@ -1542,20 +1699,21 @@ func (d *ReplicaSetDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, replicaSetFields.Get().APIVersion)
 }
 
+// metadata is the standard object metadata.
 // If the Labels of a ReplicaSet are empty, they are defaulted to
 // be the same as the Pod(s) that the ReplicaSet manages.
-// Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+// Standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ReplicaSetDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, replicaSetFields.Get().Metadata)
 }
 
-// Spec defines the specification of the desired behavior of the ReplicaSet.
+// spec defines the desired behavior of the ReplicaSet.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ReplicaSetDie) Spec() *ReplicaSetSpecDie {
 	return diefields.Child(d, replicaSetFields.Get().Spec)
 }
 
-// Status is the most recently observed status of the ReplicaSet.
+// status is the most recently observed status of the ReplicaSet.
 // This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -1581,20 +1739,21 @@ func (d *ReplicaSetDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicaSetFields.Get().APIVersion)
 }
 
+// metadata is the standard object metadata.
 // If the Labels of a ReplicaSet are empty, they are defaulted to
 // be the same as the Pod(s) that the ReplicaSet manages.
-// Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+// Standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ReplicaSetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, replicaSetFields.Get().Metadata)
 }
 
-// Spec defines the specification of the desired behavior of the ReplicaSet.
+// spec defines the desired behavior of the ReplicaSet.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ReplicaSetDieMut) Spec() *ReplicaSetSpecDieMut {
 	return diefields.ChildMut(d, replicaSetFields.Get().Spec)
 }
 
-// Status is the most recently observed status of the ReplicaSet.
+// status is the most recently observed status of the ReplicaSet.
 // This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -1654,52 +1813,52 @@ var replicaSetConditionFields = &diefields.Table[*replicaSetConditionFieldsTable
 	return
 }}
 
-// Type of replica set condition.
+// type of replica set condition.
 func (d *ReplicaSetConditionDie) Type() diefields.Value[ReplicaSetConditionType] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *ReplicaSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Status)
 }
 
-// The last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *ReplicaSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *ReplicaSetConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *ReplicaSetConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, replicaSetConditionFields.Get().Message)
 }
 
-// Type of replica set condition.
+// type of replica set condition.
 func (d *ReplicaSetConditionDieMut) Type() diefields.ValueMut[ReplicaSetConditionType] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *ReplicaSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Status)
 }
 
-// The last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *ReplicaSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *ReplicaSetConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *ReplicaSetConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicaSetConditionFields.Get().Message)
 }
@@ -1775,7 +1934,7 @@ var replicaSetSpecFields = &diefields.Table[*replicaSetSpecFieldsTable]{Build: f
 	return
 }}
 
-// Replicas is the number of desired pods.
+// replicas is the number of desired pods.
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
@@ -1783,14 +1942,15 @@ func (d *ReplicaSetSpecDie) Replicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, replicaSetSpecFields.Get().Replicas)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
-// without any of its container crashing, for it to be considered available.
+// minReadySeconds is the minimum number of seconds for which a newly created
+// pod should be ready without any of its container crashing, for it to be
+// considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *ReplicaSetSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicaSetSpecFields.Get().MinReadySeconds)
 }
 
-// Selector is a label query over pods that should match the replica count.
+// selector is a label query over pods that should match the replica count.
 // Label keys and values that must match in order to be controlled by this replica set.
 // It must match the pod template's labels.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -1798,14 +1958,14 @@ func (d *ReplicaSetSpecDie) Selector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, replicaSetSpecFields.Get().Selector)
 }
 
-// Template is the object that describes the pod that will be created if
+// template is the object that describes the pod that will be created if
 // insufficient replicas are detected.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/#pod-template
 func (d *ReplicaSetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 	return diefields.Child(d, replicaSetSpecFields.Get().Template)
 }
 
-// Replicas is the number of desired pods.
+// replicas is the number of desired pods.
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
@@ -1813,14 +1973,15 @@ func (d *ReplicaSetSpecDieMut) Replicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, replicaSetSpecFields.Get().Replicas)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
-// without any of its container crashing, for it to be considered available.
+// minReadySeconds is the minimum number of seconds for which a newly created
+// pod should be ready without any of its container crashing, for it to be
+// considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *ReplicaSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicaSetSpecFields.Get().MinReadySeconds)
 }
 
-// Selector is a label query over pods that should match the replica count.
+// selector is a label query over pods that should match the replica count.
 // Label keys and values that must match in order to be controlled by this replica set.
 // It must match the pod template's labels.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
@@ -1828,7 +1989,7 @@ func (d *ReplicaSetSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, replicaSetSpecFields.Get().Selector)
 }
 
-// Template is the object that describes the pod that will be created if
+// template is the object that describes the pod that will be created if
 // insufficient replicas are detected.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/#pod-template
 func (d *ReplicaSetSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
@@ -1890,80 +2051,84 @@ var replicaSetStatusFields = &diefields.Table[*replicaSetStatusFieldsTable]{Buil
 	return
 }}
 
-// Replicas is the most recently observed number of non-terminating pods.
+// replicas is the most recently observed number of non-terminating pods.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
 func (d *ReplicaSetStatusDie) Replicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicaSetStatusFields.Get().Replicas)
 }
 
-// The number of non-terminating pods that have labels matching the labels of the pod template of the replicaset.
+// fullyLabeledReplicas is the number of non-terminating pods that have labels matching the labels of the pod
+// template of the replicaset.
 func (d *ReplicaSetStatusDie) FullyLabeledReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicaSetStatusFields.Get().FullyLabeledReplicas)
 }
 
-// The number of non-terminating pods targeted by this ReplicaSet with a Ready Condition.
+// readyReplicas is the number of non-terminating pods targeted by this ReplicaSet with a Ready Condition.
 func (d *ReplicaSetStatusDie) ReadyReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicaSetStatusFields.Get().ReadyReplicas)
 }
 
-// The number of available non-terminating pods (ready for at least minReadySeconds) for this replica set.
+// availableReplicas is the number of available non-terminating pods (ready for at least minReadySeconds) for this
+// replica set.
 func (d *ReplicaSetStatusDie) AvailableReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicaSetStatusFields.Get().AvailableReplicas)
 }
 
-// The number of terminating pods for this replica set. Terminating pods have a non-null .metadata.deletionTimestamp
-// and have not yet reached the Failed or Succeeded .status.phase.
+// terminatingReplicas is the number of terminating pods for this replica set. Terminating pods have a non-null
+// .metadata.deletionTimestamp and have not yet reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
 func (d *ReplicaSetStatusDie) TerminatingReplicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, replicaSetStatusFields.Get().TerminatingReplicas)
 }
 
-// ObservedGeneration reflects the generation of the most recently observed ReplicaSet.
+// observedGeneration reflects the generation of the most recently observed ReplicaSet.
 func (d *ReplicaSetStatusDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf(d, replicaSetStatusFields.Get().ObservedGeneration)
 }
 
-// Represents the latest available observations of a replica set's current state.
+// conditions lists the latest available observations of a replica set's current state.
 func (d *ReplicaSetStatusDie) Conditions() *ReplicaSetConditionListMap {
 	return diefields.ListMapOf(d, replicaSetStatusFields.Get().Conditions)
 }
 
-// Replicas is the most recently observed number of non-terminating pods.
+// replicas is the most recently observed number of non-terminating pods.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset
 func (d *ReplicaSetStatusDieMut) Replicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicaSetStatusFields.Get().Replicas)
 }
 
-// The number of non-terminating pods that have labels matching the labels of the pod template of the replicaset.
+// fullyLabeledReplicas is the number of non-terminating pods that have labels matching the labels of the pod
+// template of the replicaset.
 func (d *ReplicaSetStatusDieMut) FullyLabeledReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicaSetStatusFields.Get().FullyLabeledReplicas)
 }
 
-// The number of non-terminating pods targeted by this ReplicaSet with a Ready Condition.
+// readyReplicas is the number of non-terminating pods targeted by this ReplicaSet with a Ready Condition.
 func (d *ReplicaSetStatusDieMut) ReadyReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicaSetStatusFields.Get().ReadyReplicas)
 }
 
-// The number of available non-terminating pods (ready for at least minReadySeconds) for this replica set.
+// availableReplicas is the number of available non-terminating pods (ready for at least minReadySeconds) for this
+// replica set.
 func (d *ReplicaSetStatusDieMut) AvailableReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicaSetStatusFields.Get().AvailableReplicas)
 }
 
-// The number of terminating pods for this replica set. Terminating pods have a non-null .metadata.deletionTimestamp
-// and have not yet reached the Failed or Succeeded .status.phase.
+// terminatingReplicas is the number of terminating pods for this replica set. Terminating pods have a non-null
+// .metadata.deletionTimestamp and have not yet reached the Failed or Succeeded .status.phase.
 //
 // This is a beta field and requires enabling DeploymentReplicaSetTerminatingReplicas feature (enabled by default).
 func (d *ReplicaSetStatusDieMut) TerminatingReplicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, replicaSetStatusFields.Get().TerminatingReplicas)
 }
 
-// ObservedGeneration reflects the generation of the most recently observed ReplicaSet.
+// observedGeneration reflects the generation of the most recently observed ReplicaSet.
 func (d *ReplicaSetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, replicaSetStatusFields.Get().ObservedGeneration)
 }
 
-// Represents the latest available observations of a replica set's current state.
+// conditions lists the latest available observations of a replica set's current state.
 func (d *ReplicaSetStatusDieMut) Conditions() *ReplicaSetConditionListMapMut {
 	return diefields.ListMapMutOf(d, replicaSetStatusFields.Get().Conditions)
 }
@@ -2013,9 +2178,9 @@ var rollingUpdateDaemonSetFields = &diefields.Table[*rollingUpdateDaemonSetField
 	return
 }}
 
-// The maximum number of DaemonSet pods that can be unavailable during the
-// update. Value can be an absolute number (ex: 5) or a percentage of total
-// number of DaemonSet pods at the start of the update (ex: 10%). Absolute
+// maxUnavailable is the maximum number of DaemonSet pods that can be unavailable
+// during the update. Value can be an absolute number (ex: 5) or a percentage of
+// total number of DaemonSet pods at the start of the update (ex: 10%). Absolute
 // number is calculated from percentage by rounding up.
 // This cannot be 0 if MaxSurge is 0
 // Default value is 1.
@@ -2031,10 +2196,10 @@ func (d *RollingUpdateDaemonSetDie) MaxUnavailable() diefields.Optional[intstr.I
 	return diefields.OptionalOf(d, rollingUpdateDaemonSetFields.Get().MaxUnavailable)
 }
 
-// The maximum number of nodes with an existing available DaemonSet pod that
-// can have an updated DaemonSet pod during during an update.
+// maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
+// can have an updated DaemonSet pod during an update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
-// This can not be 0 if MaxUnavailable is 0.
+// This cannot be 0 if MaxUnavailable is 0.
 // Absolute number is calculated from percentage by rounding up to a minimum of 1.
 // Default value is 0.
 // Example: when this is set to 30%, at most 30% of the total number of nodes
@@ -2053,9 +2218,9 @@ func (d *RollingUpdateDaemonSetDie) MaxSurge() diefields.Optional[intstr.IntOrSt
 	return diefields.OptionalOf(d, rollingUpdateDaemonSetFields.Get().MaxSurge)
 }
 
-// The maximum number of DaemonSet pods that can be unavailable during the
-// update. Value can be an absolute number (ex: 5) or a percentage of total
-// number of DaemonSet pods at the start of the update (ex: 10%). Absolute
+// maxUnavailable is the maximum number of DaemonSet pods that can be unavailable
+// during the update. Value can be an absolute number (ex: 5) or a percentage of
+// total number of DaemonSet pods at the start of the update (ex: 10%). Absolute
 // number is calculated from percentage by rounding up.
 // This cannot be 0 if MaxSurge is 0
 // Default value is 1.
@@ -2071,10 +2236,10 @@ func (d *RollingUpdateDaemonSetDieMut) MaxUnavailable() diefields.OptionalMut[in
 	return diefields.OptionalMutOf(d, rollingUpdateDaemonSetFields.Get().MaxUnavailable)
 }
 
-// The maximum number of nodes with an existing available DaemonSet pod that
-// can have an updated DaemonSet pod during during an update.
+// maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
+// can have an updated DaemonSet pod during an update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
-// This can not be 0 if MaxUnavailable is 0.
+// This cannot be 0 if MaxUnavailable is 0.
 // Absolute number is calculated from percentage by rounding up to a minimum of 1.
 // Default value is 0.
 // Example: when this is set to 30%, at most 30% of the total number of nodes
@@ -2138,7 +2303,7 @@ var rollingUpdateDeploymentFields = &diefields.Table[*rollingUpdateDeploymentFie
 	return
 }}
 
-// The maximum number of pods that can be unavailable during the update.
+// maxUnavailable is the maximum number of pods that can be unavailable during the update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // Absolute number is calculated from percentage by rounding down.
 // This can not be 0 if MaxSurge is 0.
@@ -2152,8 +2317,7 @@ func (d *RollingUpdateDeploymentDie) MaxUnavailable() diefields.Optional[intstr.
 	return diefields.OptionalOf(d, rollingUpdateDeploymentFields.Get().MaxUnavailable)
 }
 
-// The maximum number of pods that can be scheduled above the desired number of
-// pods.
+// maxSurge is the maximum number of pods that can be scheduled above the desired number of pods.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // This can not be 0 if MaxUnavailable is 0.
 // Absolute number is calculated from percentage by rounding up.
@@ -2167,7 +2331,7 @@ func (d *RollingUpdateDeploymentDie) MaxSurge() diefields.Optional[intstr.IntOrS
 	return diefields.OptionalOf(d, rollingUpdateDeploymentFields.Get().MaxSurge)
 }
 
-// The maximum number of pods that can be unavailable during the update.
+// maxUnavailable is the maximum number of pods that can be unavailable during the update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // Absolute number is calculated from percentage by rounding down.
 // This can not be 0 if MaxSurge is 0.
@@ -2181,8 +2345,7 @@ func (d *RollingUpdateDeploymentDieMut) MaxUnavailable() diefields.OptionalMut[i
 	return diefields.OptionalMutOf(d, rollingUpdateDeploymentFields.Get().MaxUnavailable)
 }
 
-// The maximum number of pods that can be scheduled above the desired number of
-// pods.
+// maxSurge is the maximum number of pods that can be scheduled above the desired number of pods.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 // This can not be 0 if MaxUnavailable is 0.
 // Absolute number is calculated from percentage by rounding up.
@@ -2241,7 +2404,7 @@ var rollingUpdateStatefulSetStrategyFields = &diefields.Table[*rollingUpdateStat
 	return
 }}
 
-// Partition indicates the ordinal at which the StatefulSet should be partitioned
+// partition indicates the ordinal at which the StatefulSet should be partitioned
 // for updates. During a rolling update, all pods from ordinal Replicas-1 to
 // Partition are updated. All pods from ordinal Partition-1 to 0 remain untouched.
 // This is helpful in being able to do a canary based deployment. The default value is 0.
@@ -2249,9 +2412,9 @@ func (d *RollingUpdateStatefulSetStrategyDie) Partition() diefields.Optional[int
 	return diefields.OptionalOf(d, rollingUpdateStatefulSetStrategyFields.Get().Partition)
 }
 
-// The maximum number of pods that can be unavailable during the update.
+// maxUnavailable is the maximum number of pods that can be unavailable during the update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
-// Absolute number is calculated from percentage by rounding up. This can not be 0.
+// Absolute number is calculated from percentage by rounding down. This can not be 0.
 // Defaults to 1. This field is beta-level and is enabled by default. The field applies to all pods in the range 0 to
 // Replicas-1. That means if there is any unavailable pod in the range 0 to Replicas-1, it
 // will be counted towards MaxUnavailable.
@@ -2260,7 +2423,7 @@ func (d *RollingUpdateStatefulSetStrategyDie) MaxUnavailable() diefields.Optiona
 	return diefields.OptionalOf(d, rollingUpdateStatefulSetStrategyFields.Get().MaxUnavailable)
 }
 
-// Partition indicates the ordinal at which the StatefulSet should be partitioned
+// partition indicates the ordinal at which the StatefulSet should be partitioned
 // for updates. During a rolling update, all pods from ordinal Replicas-1 to
 // Partition are updated. All pods from ordinal Partition-1 to 0 remain untouched.
 // This is helpful in being able to do a canary based deployment. The default value is 0.
@@ -2268,9 +2431,9 @@ func (d *RollingUpdateStatefulSetStrategyDieMut) Partition() diefields.OptionalM
 	return diefields.OptionalMutOf(d, rollingUpdateStatefulSetStrategyFields.Get().Partition)
 }
 
-// The maximum number of pods that can be unavailable during the update.
+// maxUnavailable is the maximum number of pods that can be unavailable during the update.
 // Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
-// Absolute number is calculated from percentage by rounding up. This can not be 0.
+// Absolute number is calculated from percentage by rounding down. This can not be 0.
 // Defaults to 1. This field is beta-level and is enabled by default. The field applies to all pods in the range 0 to
 // Replicas-1. That means if there is any unavailable pod in the range 0 to Replicas-1, it
 // will be counted towards MaxUnavailable.
@@ -2347,15 +2510,19 @@ func (d *ScaleDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, scaleFields.Get().APIVersion)
 }
 
-// Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
+// metadata is the standard object metadata.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ScaleDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, scaleFields.Get().Metadata)
 }
 
-// defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+// spec defines the behavior of the scale.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *ScaleDie) Spec() *ScaleSpecDie { return diefields.Child(d, scaleFields.Get().Spec) }
 
-// current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
+// status of the scale.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+// Read-only.
 func (d *ScaleDie) Status() *ScaleStatusDie { return diefields.Child(d, scaleFields.Get().Status) }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2375,15 +2542,19 @@ func (d *ScaleDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, scaleFields.Get().APIVersion)
 }
 
-// Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
+// metadata is the standard object metadata.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ScaleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, scaleFields.Get().Metadata)
 }
 
-// defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+// spec defines the behavior of the scale.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *ScaleDieMut) Spec() *ScaleSpecDieMut { return diefields.ChildMut(d, scaleFields.Get().Spec) }
 
-// current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
+// status of the scale.
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
+// Read-only.
 func (d *ScaleDieMut) Status() *ScaleStatusDieMut {
 	return diefields.ChildMut(d, scaleFields.Get().Status)
 }
@@ -2431,12 +2602,12 @@ var scaleSpecFields = &diefields.Table[*scaleSpecFieldsTable]{Build: func() (f *
 	return
 }}
 
-// desired number of instances for the scaled object.
+// replicas defines the desired number of instances for the scaled object.
 func (d *ScaleSpecDie) Replicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, scaleSpecFields.Get().Replicas)
 }
 
-// desired number of instances for the scaled object.
+// replicas defines the desired number of instances for the scaled object.
 func (d *ScaleSpecDieMut) Replicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, scaleSpecFields.Get().Replicas)
 }
@@ -2488,7 +2659,7 @@ var scaleStatusFields = &diefields.Table[*scaleStatusFieldsTable]{Build: func() 
 	return
 }}
 
-// actual number of observed instances of the scaled object.
+// replicas is the actual number of observed instances of the scaled object.
 func (d *ScaleStatusDie) Replicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, scaleStatusFields.Get().Replicas)
 }
@@ -2498,17 +2669,17 @@ func (d *ScaleStatusDie) Selector() diefields.Value[map[string]string] {
 	return diefields.ValueOf(d, scaleStatusFields.Get().Selector)
 }
 
-// label selector for pods that should match the replicas count. This is a serializated
-// version of both map-based and more expressive set-based selectors. This is done to
-// avoid introspection in the clients. The string will be in the same format as the
-// query-param syntax. If the target type only supports map-based selectors, both this
+// targetSelector is the label selector for pods that should match the replicas count.
+// This is a serialized version of both map-based and more expressive set-based selectors.
+// This is done to avoid introspection in the clients. The string will be in the same format
+// as the query-param syntax. If the target type only supports map-based selectors, both this
 // field and map-based selector field are populated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
 func (d *ScaleStatusDie) TargetSelector() diefields.Value[string] {
 	return diefields.ValueOf(d, scaleStatusFields.Get().TargetSelector)
 }
 
-// actual number of observed instances of the scaled object.
+// replicas is the actual number of observed instances of the scaled object.
 func (d *ScaleStatusDieMut) Replicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, scaleStatusFields.Get().Replicas)
 }
@@ -2518,10 +2689,10 @@ func (d *ScaleStatusDieMut) Selector() diefields.ValueMut[map[string]string] {
 	return diefields.ValueMutOf(d, scaleStatusFields.Get().Selector)
 }
 
-// label selector for pods that should match the replicas count. This is a serializated
-// version of both map-based and more expressive set-based selectors. This is done to
-// avoid introspection in the clients. The string will be in the same format as the
-// query-param syntax. If the target type only supports map-based selectors, both this
+// targetSelector is the label selector for pods that should match the replicas count.
+// This is a serialized version of both map-based and more expressive set-based selectors.
+// This is done to avoid introspection in the clients. The string will be in the same format
+// as the query-param syntax. If the target type only supports map-based selectors, both this
 // field and map-based selector field are populated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors
 func (d *ScaleStatusDieMut) TargetSelector() diefields.ValueMut[string] {
@@ -2604,16 +2775,17 @@ func (d *StatefulSetDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, statefulSetFields.Get().APIVersion)
 }
 
+// metadata is the standard object metadata.
 func (d *StatefulSetDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, statefulSetFields.Get().Metadata)
 }
 
-// Spec defines the desired identities of pods in this set.
+// spec defines the desired identities of pods in this set.
 func (d *StatefulSetDie) Spec() *StatefulSetSpecDie {
 	return diefields.Child(d, statefulSetFields.Get().Spec)
 }
 
-// Status is the current status of Pods in this StatefulSet. This data
+// status is the current status of Pods in this StatefulSet. This data
 // may be out of date by some window of time.
 func (d *StatefulSetDie) Status() *StatefulSetStatusDie {
 	return diefields.Child(d, statefulSetFields.Get().Status)
@@ -2636,16 +2808,17 @@ func (d *StatefulSetDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, statefulSetFields.Get().APIVersion)
 }
 
+// metadata is the standard object metadata.
 func (d *StatefulSetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, statefulSetFields.Get().Metadata)
 }
 
-// Spec defines the desired identities of pods in this set.
+// spec defines the desired identities of pods in this set.
 func (d *StatefulSetDieMut) Spec() *StatefulSetSpecDieMut {
 	return diefields.ChildMut(d, statefulSetFields.Get().Spec)
 }
 
-// Status is the current status of Pods in this StatefulSet. This data
+// status is the current status of Pods in this StatefulSet. This data
 // may be out of date by some window of time.
 func (d *StatefulSetDieMut) Status() *StatefulSetStatusDieMut {
 	return diefields.ChildMut(d, statefulSetFields.Get().Status)
@@ -2702,52 +2875,52 @@ var statefulSetConditionFields = &diefields.Table[*statefulSetConditionFieldsTab
 	return
 }}
 
-// Type of statefulset condition.
+// type of statefulset condition.
 func (d *StatefulSetConditionDie) Type() diefields.Value[StatefulSetConditionType] {
 	return diefields.ValueOf(d, statefulSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *StatefulSetConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
 	return diefields.ValueOf(d, statefulSetConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *StatefulSetConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, statefulSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *StatefulSetConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, statefulSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *StatefulSetConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, statefulSetConditionFields.Get().Message)
 }
 
-// Type of statefulset condition.
+// type of statefulset condition.
 func (d *StatefulSetConditionDieMut) Type() diefields.ValueMut[StatefulSetConditionType] {
 	return diefields.ValueMutOf(d, statefulSetConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *StatefulSetConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
 	return diefields.ValueMutOf(d, statefulSetConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *StatefulSetConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, statefulSetConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason for the condition's last transition.
 func (d *StatefulSetConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, statefulSetConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable string indicating details about the transition.
 func (d *StatefulSetConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, statefulSetConditionFields.Get().Message)
 }
@@ -2894,7 +3067,7 @@ var statefulSetPersistentVolumeClaimRetentionPolicyFields = &diefields.Table[*st
 	return
 }}
 
-// WhenDeleted specifies what happens to PVCs created from StatefulSet
+// whenDeleted specifies what happens to PVCs created from StatefulSet
 // VolumeClaimTemplates when the StatefulSet is deleted. The default policy
 // of `Retain` causes PVCs to not be affected by StatefulSet deletion. The
 // `Delete` policy causes those PVCs to be deleted.
@@ -2902,7 +3075,7 @@ func (d *StatefulSetPersistentVolumeClaimRetentionPolicyDie) WhenDeleted() diefi
 	return diefields.ValueOf(d, statefulSetPersistentVolumeClaimRetentionPolicyFields.Get().WhenDeleted)
 }
 
-// WhenScaled specifies what happens to PVCs created from StatefulSet
+// whenScaled specifies what happens to PVCs created from StatefulSet
 // VolumeClaimTemplates when the StatefulSet is scaled down. The default
 // policy of `Retain` causes PVCs to not be affected by a scaledown. The
 // `Delete` policy causes the associated PVCs for any excess pods above
@@ -2911,7 +3084,7 @@ func (d *StatefulSetPersistentVolumeClaimRetentionPolicyDie) WhenScaled() diefie
 	return diefields.ValueOf(d, statefulSetPersistentVolumeClaimRetentionPolicyFields.Get().WhenScaled)
 }
 
-// WhenDeleted specifies what happens to PVCs created from StatefulSet
+// whenDeleted specifies what happens to PVCs created from StatefulSet
 // VolumeClaimTemplates when the StatefulSet is deleted. The default policy
 // of `Retain` causes PVCs to not be affected by StatefulSet deletion. The
 // `Delete` policy causes those PVCs to be deleted.
@@ -2919,7 +3092,7 @@ func (d *StatefulSetPersistentVolumeClaimRetentionPolicyDieMut) WhenDeleted() di
 	return diefields.ValueMutOf(d, statefulSetPersistentVolumeClaimRetentionPolicyFields.Get().WhenDeleted)
 }
 
-// WhenScaled specifies what happens to PVCs created from StatefulSet
+// whenScaled specifies what happens to PVCs created from StatefulSet
 // VolumeClaimTemplates when the StatefulSet is scaled down. The default
 // policy of `Retain` causes PVCs to not be affected by a scaledown. The
 // `Delete` policy causes the associated PVCs for any excess pods above
@@ -3065,9 +3238,9 @@ func (d *StatefulSetSpecDie) RevisionHistoryLimit() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, statefulSetSpecFields.Get().RevisionHistoryLimit)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
-// without any of its container crashing for it to be considered available.
-// Defaults to 0 (pod will be considered available as soon as it is ready)
+// minReadySeconds is the minimum number of seconds for which a newly created pod should
+// be ready without any of its container crashing for it to be considered available.
+// Defaults to 0 (pod will be considered available as soon as it is ready).
 func (d *StatefulSetSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, statefulSetSpecFields.Get().MinReadySeconds)
 }
@@ -3163,9 +3336,9 @@ func (d *StatefulSetSpecDieMut) RevisionHistoryLimit() diefields.OptionalMut[int
 	return diefields.OptionalMutOf(d, statefulSetSpecFields.Get().RevisionHistoryLimit)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
-// without any of its container crashing for it to be considered available.
-// Defaults to 0 (pod will be considered available as soon as it is ready)
+// minReadySeconds is the minimum number of seconds for which a newly created pod should
+// be ready without any of its container crashing for it to be considered available.
+// Defaults to 0 (pod will be considered available as soon as it is ready).
 func (d *StatefulSetSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, statefulSetSpecFields.Get().MinReadySeconds)
 }
@@ -3282,7 +3455,7 @@ func (d *StatefulSetStatusDie) CurrentRevision() diefields.Value[string] {
 	return diefields.ValueOf(d, statefulSetStatusFields.Get().CurrentRevision)
 }
 
-// updateRevision, if not empty, indicates the version of the StatefulSet used to generate Pods in the sequence
+// updateRevision indicates the version of the StatefulSet used to generate Pods in the sequence
 // [replicas-updatedReplicas,replicas)
 func (d *StatefulSetStatusDie) UpdateRevision() diefields.Value[string] {
 	return diefields.ValueOf(d, statefulSetStatusFields.Get().UpdateRevision)
@@ -3295,12 +3468,13 @@ func (d *StatefulSetStatusDie) CollisionCount() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, statefulSetStatusFields.Get().CollisionCount)
 }
 
-// Represents the latest available observations of a statefulset's current state.
+// conditions lists the latest available observations of a StatefulSet's current state.
 func (d *StatefulSetStatusDie) Conditions() *StatefulSetConditionListMap {
 	return diefields.ListMapOf(d, statefulSetStatusFields.Get().Conditions)
 }
 
-// Total number of available pods (ready for at least minReadySeconds) targeted by this StatefulSet.
+// availableReplicas is the number of available non-terminating pods (ready for at
+// least minReadySeconds) targeted by this StatefulSet.
 func (d *StatefulSetStatusDie) AvailableReplicas() diefields.Value[int32] {
 	return diefields.ValueOf(d, statefulSetStatusFields.Get().AvailableReplicas)
 }
@@ -3339,7 +3513,7 @@ func (d *StatefulSetStatusDieMut) CurrentRevision() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, statefulSetStatusFields.Get().CurrentRevision)
 }
 
-// updateRevision, if not empty, indicates the version of the StatefulSet used to generate Pods in the sequence
+// updateRevision indicates the version of the StatefulSet used to generate Pods in the sequence
 // [replicas-updatedReplicas,replicas)
 func (d *StatefulSetStatusDieMut) UpdateRevision() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, statefulSetStatusFields.Get().UpdateRevision)
@@ -3352,12 +3526,13 @@ func (d *StatefulSetStatusDieMut) CollisionCount() diefields.OptionalMut[int32] 
 	return diefields.OptionalMutOf(d, statefulSetStatusFields.Get().CollisionCount)
 }
 
-// Represents the latest available observations of a statefulset's current state.
+// conditions lists the latest available observations of a StatefulSet's current state.
 func (d *StatefulSetStatusDieMut) Conditions() *StatefulSetConditionListMapMut {
 	return diefields.ListMapMutOf(d, statefulSetStatusFields.Get().Conditions)
 }
 
-// Total number of available pods (ready for at least minReadySeconds) targeted by this StatefulSet.
+// availableReplicas is the number of available non-terminating pods (ready for at
+// least minReadySeconds) targeted by this StatefulSet.
 func (d *StatefulSetStatusDieMut) AvailableReplicas() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, statefulSetStatusFields.Get().AvailableReplicas)
 }
@@ -3409,24 +3584,24 @@ var statefulSetUpdateStrategyFields = &diefields.Table[*statefulSetUpdateStrateg
 	return
 }}
 
-// Type indicates the type of the StatefulSetUpdateStrategy.
+// type indicates the type of the StatefulSetUpdateStrategy.
 // Default is RollingUpdate.
 func (d *StatefulSetUpdateStrategyDie) Type() diefields.Value[StatefulSetUpdateStrategyType] {
 	return diefields.ValueOf(d, statefulSetUpdateStrategyFields.Get().Type)
 }
 
-// RollingUpdate is used to communicate parameters when Type is RollingUpdateStatefulSetStrategyType.
+// rollingUpdate is used to communicate parameters when Type is RollingUpdateStatefulSetStrategyType.
 func (d *StatefulSetUpdateStrategyDie) RollingUpdate() *RollingUpdateStatefulSetStrategyDie {
 	return diefields.Child(d, statefulSetUpdateStrategyFields.Get().RollingUpdate)
 }
 
-// Type indicates the type of the StatefulSetUpdateStrategy.
+// type indicates the type of the StatefulSetUpdateStrategy.
 // Default is RollingUpdate.
 func (d *StatefulSetUpdateStrategyDieMut) Type() diefields.ValueMut[StatefulSetUpdateStrategyType] {
 	return diefields.ValueMutOf(d, statefulSetUpdateStrategyFields.Get().Type)
 }
 
-// RollingUpdate is used to communicate parameters when Type is RollingUpdateStatefulSetStrategyType.
+// rollingUpdate is used to communicate parameters when Type is RollingUpdateStatefulSetStrategyType.
 func (d *StatefulSetUpdateStrategyDieMut) RollingUpdate() *RollingUpdateStatefulSetStrategyDieMut {
 	return diefields.ChildMut(d, statefulSetUpdateStrategyFields.Get().RollingUpdate)
 }
@@ -3559,9 +3734,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Status": "subresource=status",
 		})
 		diecodegen.Object(reflect.TypeFor[DeploymentList](), "apps/v1beta2", "DeploymentList")
+		diecodegen.Annotate(reflect.TypeFor[DeploymentSchedulingConfiguration](), map[string]string{
+			"SchedulingPolicy":      "update=NoSet,NoUnset",
+			"SchedulingConstraints": "immutable",
+			"DisruptionMode":        "immutable",
+			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
+		})
 		diecodegen.Annotate(reflect.TypeFor[DeploymentSpec](), map[string]string{
-			"Selector": "atomic;required",
-			"Template": "required",
+			"Selector":   "atomic;required",
+			"Template":   "required",
+			"Scheduling": "update=NoSet,NoUnset;ifDisabled(WorkloadWithDeployment).forbidden",
 		})
 		diecodegen.Annotate(reflect.TypeFor[DeploymentStatus](), map[string]string{
 			"Conditions": "listMap=type",
@@ -3592,11 +3774,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[StatefulSetList](), "apps/v1beta2", "StatefulSetList")
 		diecodegen.Annotate(reflect.TypeFor[StatefulSetSpec](), map[string]string{
-			"Selector":             "atomic;required;alpha.immutable;alpha.required",
+			"Selector":             "atomic;required;beta.immutable;beta.required",
 			"Template":             "required",
-			"VolumeClaimTemplates": "atomic;alpha.immutable",
-			"ServiceName":          "alpha.immutable",
-			"PodManagementPolicy":  "alpha.immutable",
+			"VolumeClaimTemplates": "atomic;beta.immutable",
+			"ServiceName":          "beta.immutable",
+			"PodManagementPolicy":  "beta.immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[StatefulSetStatus](), map[string]string{
 			"Conditions": "listMap=type",
@@ -3617,6 +3799,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		daemonSetUpdateStrategyFields.Get()
 		deploymentFields.Get()
 		deploymentConditionFields.Get()
+		deploymentSchedulingConfigurationFields.Get()
 		deploymentSpecFields.Get()
 		deploymentStatusFields.Get()
 		deploymentStrategyFields.Get()

@@ -49,6 +49,23 @@ type CompositeDisruptionMode = schedulingv1beta1.CompositeDisruptionMode
 // +die
 type CompositeGangSchedulingPolicy = schedulingv1beta1.CompositeGangSchedulingPolicy
 
+// +die:object:apiVersion=scheduling.k8s.io/v1beta1,kind=CompositePodGroup
+// +die:subresource:name=status
+type CompositePodGroup = schedulingv1beta1.CompositePodGroup
+
+const CompositePodGroupInitiallyScheduled = schedulingv1beta1.CompositePodGroupInitiallyScheduled
+
+// +die:object:apiVersion=scheduling.k8s.io/v1beta1,kind=CompositePodGroupList
+type CompositePodGroupList = schedulingv1beta1.CompositePodGroupList
+
+const CompositePodGroupReasonCompositePodGroupError = schedulingv1beta1.CompositePodGroupReasonCompositePodGroupError
+
+const CompositePodGroupReasonScheduled = schedulingv1beta1.CompositePodGroupReasonScheduled
+
+const CompositePodGroupReasonSchedulerError = schedulingv1beta1.CompositePodGroupReasonSchedulerError
+
+const CompositePodGroupReasonUnschedulable = schedulingv1beta1.CompositePodGroupReasonUnschedulable
+
 // +die
 // +die:field:name=topology,listType=atomic
 type CompositePodGroupSchedulingConstraints = schedulingv1beta1.CompositePodGroupSchedulingConstraints
@@ -56,6 +73,14 @@ type CompositePodGroupSchedulingConstraints = schedulingv1beta1.CompositePodGrou
 // +die
 // +die:union:name=union,members={basic,gang},oneOf=true
 type CompositePodGroupSchedulingPolicy = schedulingv1beta1.CompositePodGroupSchedulingPolicy
+
+// +die
+// +die:field:name=disruptionMode,default={"single": {}}
+type CompositePodGroupSpec = schedulingv1beta1.CompositePodGroupSpec
+
+// +die
+// +die:field:name=conditions,listType=map,listMapKey=type
+type CompositePodGroupStatus = schedulingv1beta1.CompositePodGroupStatus
 
 // +die
 // +die:field:name=podGroupTemplates,listType=map,listMapKey=name
@@ -93,7 +118,11 @@ const PodGroupInitiallyScheduled = schedulingv1beta1.PodGroupInitiallyScheduled
 // +die:object:apiVersion=scheduling.k8s.io/v1beta1,kind=PodGroupList
 type PodGroupList = schedulingv1beta1.PodGroupList
 
+const PodGroupReasonPodGroupError = schedulingv1beta1.PodGroupReasonPodGroupError
+
 const PodGroupReasonPreemptionByScheduler = schedulingv1beta1.PodGroupReasonPreemptionByScheduler
+
+const PodGroupReasonScheduled = schedulingv1beta1.PodGroupReasonScheduled
 
 const PodGroupReasonSchedulerError = schedulingv1beta1.PodGroupReasonSchedulerError
 
@@ -136,6 +165,7 @@ const (
 )
 
 // +die:object:apiVersion=scheduling.k8s.io/v1beta1,kind=PriorityClass
+// +die:field:name=value,default=0
 // +die:resource:scope=Cluster
 type PriorityClass = schedulingv1beta1.PriorityClass
 

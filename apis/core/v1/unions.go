@@ -63,11 +63,15 @@ type _ = corev1.FlockerVolumeSource
 type _ = corev1.PodResourceClaim
 
 // The discriminated unions of a security profile: upstream's +union, whose
-// discriminator's value for the localhost profile is Localhost. The other
-// values, RuntimeDefault and Unconfined, have no member.
+// discriminator's value for the localhost profile is Localhost, and for a
+// seccomp profile from an OCI registry, OCI. The other values,
+// RuntimeDefault and Unconfined, have no member.
 //
 // +die:union:name=union,members={localhostProfile},values={Localhost}
 type _ = corev1.AppArmorProfile
 
-// +die:union:name=union,members={localhostProfile},values={Localhost}
+// +die:union:name=union,members={localhostProfile,oci},values={Localhost,OCI}
 type _ = corev1.SeccompProfile
+
+// +die:union:name=union,members={localhostProfile},values={Localhost}
+type _ = corev1.SecurityProfileOCIBase

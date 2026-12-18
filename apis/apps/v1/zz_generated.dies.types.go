@@ -92,6 +92,10 @@ const (
 type DeploymentList = appsv1.DeploymentList
 
 // +die
+// +die:field:name=resourceClaims,listType=map,listMapKey=name
+type DeploymentSchedulingConfiguration = appsv1.DeploymentSchedulingConfiguration
+
+// +die
 // +die:field:name=selector,structType=atomic
 type DeploymentSpec = appsv1.DeploymentSpec
 

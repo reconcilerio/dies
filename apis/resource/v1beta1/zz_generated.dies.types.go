@@ -86,7 +86,17 @@ type CapacityRequirements = resourcev1beta1.CapacityRequirements
 type Counter = resourcev1beta1.Counter
 
 // +die
+// +die:union:name=union,members={value,valueFrom},oneOf=true
+type CounterRequirement = resourcev1beta1.CounterRequirement
+
+// +die
 type CounterSet = resourcev1beta1.CounterSet
+
+// +die
+type CounterSetConsumption = resourcev1beta1.CounterSetConsumption
+
+// +die
+type CounterValueFrom = resourcev1beta1.CounterValueFrom
 
 const DRAAdminNamespaceLabelKey = resourcev1beta1.DRAAdminNamespaceLabelKey
 
@@ -191,7 +201,10 @@ type DeviceRequest = resourcev1beta1.DeviceRequest
 // +die:field:name=bindingConditions,listType=atomic
 // +die:field:name=bindingFailureConditions,listType=atomic
 // +die:field:name=skipNodeOperations,listType=set
+// +die:field:name=consumedCounters,listType=map,listMapKey=counterSet
 type DeviceRequestAllocationResult = resourcev1beta1.DeviceRequestAllocationResult
+
+const DeviceRequestAllocationResultMaxConsumedCounterSets = resourcev1beta1.DeviceRequestAllocationResultMaxConsumedCounterSets
 
 const DeviceRequestsMaxSize = resourcev1beta1.DeviceRequestsMaxSize
 
@@ -247,6 +260,9 @@ var ErrUnexpectedEndOfGroupGenerated = resourcev1beta1.ErrUnexpectedEndOfGroupGe
 
 const ExtendedResourceClaimAnnotation = resourcev1beta1.ExtendedResourceClaimAnnotation
 
+// +die
+type ExtendedResourceRequest = resourcev1beta1.ExtendedResourceRequest
+
 const Finalizer = resourcev1beta1.Finalizer
 
 const FirstAvailableDeviceRequestMaxSize = resourcev1beta1.FirstAvailableDeviceRequestMaxSize
@@ -254,6 +270,8 @@ const FirstAvailableDeviceRequestMaxSize = resourcev1beta1.FirstAvailableDeviceR
 type FullyQualifiedName = resourcev1beta1.FullyQualifiedName
 
 const GroupName = resourcev1beta1.GroupName
+
+const MaxCapacityRequirements = resourcev1beta1.MaxCapacityRequirements
 
 // +die
 // +die:field:name=ips,listType=atomic

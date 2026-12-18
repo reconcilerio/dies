@@ -820,7 +820,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Annotate(reflect.TypeFor[Endpoint](), map[string]string{
-			"Addresses": "atomic;required;unique;beta.maxItems=100;beta.required",
+			"Addresses": "atomic;required=nonzero;maxItems=100;unique",
 			"TargetRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[EndpointHints](), map[string]string{
@@ -832,11 +832,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[EndpointSlice](), "discovery.k8s.io/v1beta1", "EndpointSlice")
 		diecodegen.Annotate(reflect.TypeFor[EndpointSlice](), map[string]string{
-			"AddressType": "required;enum=[\"FQDN\",\"IPv4\",\"IPv6\"];beta.enum=[\"FQDN\",\"IPv4\",\"IPv6\"];beta.immutable;beta.required",
+			"AddressType": "required=nonzero;enum=[\"FQDN\",\"IPv4\",\"IPv6\"];immutable",
 			"Endpoints":   "atomic",
 			"Ports":       "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[EndpointSliceList](), "discovery.k8s.io/v1beta1", "EndpointSliceList")
+		diecodegen.Annotate(reflect.TypeFor[ForNode](), map[string]string{
+			"Name": "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[ForZone](), map[string]string{
+			"Name": "required",
+		})
 	},
 })
 

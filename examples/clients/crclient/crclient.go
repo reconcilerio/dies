@@ -56,6 +56,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/watch"
 	crclient "sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/v2/die"
@@ -83,7 +84,22 @@ func (c *Client) Untyped() client.Client { return c.c }
 // package's AddToScheme registers them, for code that takes one.
 func (c *Client) Scheme() *runtime.Scheme { return c.c.Scheme().Scheme(schemes.DieMuts) }
 
-func (c *Client) RESTMapper() meta.RESTMapper { return c.c.RESTMapper() }
+func (c *Client) RESTMapper() apiutil.RESTMapper { return restMapperOf(c.c.RESTMapper()) }
+
+// restMapperOf returns a REST mapper as controller-runtime takes one, with
+// the methods of a context of [meta.RESTMapperWithContext] beside those of
+// [meta.RESTMapper], which the dies client's has.
+func restMapperOf(m meta.RESTMapper) apiutil.RESTMapper {
+	if r, ok := m.(apiutil.RESTMapper); ok {
+		return r
+	}
+	return restMapper{RESTMapper: m, RESTMapperWithContext: meta.ToRESTMapperWithContext(m)}
+}
+
+type restMapper struct {
+	meta.RESTMapper
+	meta.RESTMapperWithContext
+}
 
 // GroupVersionKindFor returns the kind of an object of any category, or of a
 // type the scheme doesn't register, the object's own.
@@ -91,12 +107,12 @@ func (c *Client) GroupVersionKindFor(obj runtime.Object) (schema.GroupVersionKin
 	return client.KindOf(c.c.Scheme(), obj)
 }
 
-func (c *Client) IsObjectNamespaced(obj runtime.Object) (bool, error) {
+func (c *Client) IsObjectNamespaced(ctx context.Context, obj runtime.Object) (bool, error) {
 	gvk, err := c.GroupVersionKindFor(obj)
 	if err != nil {
 		return false, err
 	}
-	m, err := c.RESTMapper().RESTMapping(gvk.GroupKind(), gvk.Version)
+	m, err := c.RESTMapper().RESTMappingWithContext(ctx, gvk.GroupKind(), gvk.Version)
 	if err != nil {
 		return false, err
 	}

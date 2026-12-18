@@ -92,6 +92,10 @@ const (
 type DeploymentList = appsv1beta2.DeploymentList
 
 // +die
+// +die:field:name=resourceClaims,listType=map,listMapKey=name
+type DeploymentSchedulingConfiguration = appsv1beta2.DeploymentSchedulingConfiguration
+
+// +die
 // +die:field:name=selector,structType=atomic
 type DeploymentSpec = appsv1beta2.DeploymentSpec
 

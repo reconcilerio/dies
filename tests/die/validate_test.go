@@ -219,7 +219,10 @@ spec:
 	dietesting.NoError(t, die.FeedYAML(m, []byte(`
 spec:
   selector: {}
-  template: {}
+  template:
+    spec:
+      containers:
+      - name: app
   volumeClaimTemplates:
   - spec:
       accessModes: [ReadWriteOnce, ReadWriteSometimes]
@@ -372,7 +375,7 @@ func validated(t *testing.T) func(field.ErrorList, error) field.ErrorList {
 	}
 }
 
-// An update's checks may be gated too: a Secret's type is alpha immutable.
+// An update's checks may be gated too: a Secret's type is beta immutable.
 func TestValidateGatedUpdate(t *testing.T) {
 	old := diecorev1.SecretBlank.DieStamp(func(d *diecorev1.SecretDieMut) {
 		d.Metadata().Name().Set("creds")
@@ -383,9 +386,9 @@ func TestValidateGatedUpdate(t *testing.T) {
 	})
 	errs := validated(t)(die.ValidateUpdate(context.Background(), changed, old))
 	assertErrors(t, errs, `type: Invalid value: null: field is immutable`)
-	if len(errs) == 1 && !errs[0].IsAlpha() {
-		t.Errorf("not marked alpha: %v", errs[0])
+	if len(errs) == 1 && !errs[0].IsBeta() {
+		t.Errorf("not marked beta: %v", errs[0])
 	}
-	ctx := die.WithValidationOptions(context.Background(), die.ValidationOptions{SkipAlpha: true})
+	ctx := die.WithValidationOptions(context.Background(), die.ValidationOptions{SkipBeta: true})
 	assertErrors(t, validated(t)(die.ValidateUpdate(ctx, changed, old)))
 }

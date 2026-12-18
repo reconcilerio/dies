@@ -28,9 +28,14 @@ import (
 
 func TestDiesMatchTypes(t *testing.T) {
 	for _, check := range []func() error{
+		diecodegen.CheckManaged[dieauthorizationv1.AuthorizationOptions],
+		diecodegen.CheckManaged[dieauthorizationv1.Condition],
+		diecodegen.CheckManaged[dieauthorizationv1.ConditionsAwareDecision],
+		diecodegen.CheckManaged[dieauthorizationv1.ConditionsMap],
 		diecodegen.CheckManaged[dieauthorizationv1.FieldSelectorAttributes],
 		diecodegen.CheckManaged[dieauthorizationv1.LabelSelectorAttributes],
 		diecodegen.CheckManaged[dieauthorizationv1.LocalSubjectAccessReview],
+		diecodegen.CheckManaged[dieauthorizationv1.NamedConditionsAwareDecision],
 		diecodegen.CheckManaged[dieauthorizationv1.NonResourceAttributes],
 		diecodegen.CheckManaged[dieauthorizationv1.NonResourceRule],
 		diecodegen.CheckManaged[dieauthorizationv1.ResourceAttributes],
@@ -43,6 +48,7 @@ func TestDiesMatchTypes(t *testing.T) {
 		diecodegen.CheckManaged[dieauthorizationv1.SubjectAccessReviewSpec],
 		diecodegen.CheckManaged[dieauthorizationv1.SubjectAccessReviewStatus],
 		diecodegen.CheckManaged[dieauthorizationv1.SubjectRulesReviewStatus],
+		diecodegen.CheckManaged[dieauthorizationv1.UnconditionalDecision],
 	} {
 		if err := check(); err != nil {
 			t.Error(err)

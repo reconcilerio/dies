@@ -820,9 +820,9 @@ func (d *ApplyOptionsDieMut) FieldManager() diefields.ValueMut[string] {
 //	    // +patchStrategy=merge
 //	    // +listType=map
 //	    // +listMapKey=type
-//	    // +k8s:alpha(since: "1.37")=+k8s:optional
-//	    // +k8s:alpha(since: "1.37")=+k8s:listType=map
-//	    // +k8s:alpha(since: "1.37")=+k8s:listMapKey=type
+//	    // +k8s:beta(since: "1.38")=+k8s:optional
+//	    // +k8s:beta(since: "1.38")=+k8s:listType=map
+//	    // +k8s:beta(since: "1.38")=+k8s:listMapKey=type
 //	    Conditions []metav1.Condition `json:"conditions,omitempty" patchStrategy:"merge" patchMergeKey:"type" protobuf:"bytes,1,rep,name=conditions"`
 //
 //	    // other fields
@@ -2329,7 +2329,7 @@ func (d *ListMetaDie) RemainingItemCount() diefields.Optional[int64] {
 // Clients should not cache sharded list responses as a full representation
 // of the collection.
 //
-// This is an alpha field and requires enabling the ShardedListAndWatch feature gate.
+// This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListMetaDie) ShardInfo() *ShardInfoDie {
 	return diefields.Child(d, listMetaFields.Get().ShardInfo)
 }
@@ -2379,7 +2379,7 @@ func (d *ListMetaDieMut) RemainingItemCount() diefields.OptionalMut[int64] {
 // Clients should not cache sharded list responses as a full representation
 // of the collection.
 //
-// This is an alpha field and requires enabling the ShardedListAndWatch feature gate.
+// This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListMetaDieMut) ShardInfo() *ShardInfoDieMut {
 	return diefields.ChildMut(d, listMetaFields.Get().ShardInfo)
 }
@@ -2615,7 +2615,7 @@ func (d *ListOptionsDie) SendInitialEvents() diefields.Optional[bool] {
 //	  shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')
 //	  shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')
 //
-// This is an alpha field and requires enabling the ShardedListAndWatch feature gate.
+// This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListOptionsDie) ShardSelector() diefields.Value[string] {
 	return diefields.ValueOf(d, listOptionsFields.Get().ShardSelector)
 }
@@ -2784,7 +2784,7 @@ func (d *ListOptionsDieMut) SendInitialEvents() diefields.OptionalMut[bool] {
 //	  shard 2: shardRange(object.metadata.uid, '0x8000000000000000', '0xc000000000000000')
 //	  shard 3: shardRange(object.metadata.uid, '0xc000000000000000', '0x10000000000000000')
 //
-// This is an alpha field and requires enabling the ShardedListAndWatch feature gate.
+// This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListOptionsDieMut) ShardSelector() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, listOptionsFields.Get().ShardSelector)
 }
@@ -5513,12 +5513,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"DryRun": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Condition](), map[string]string{
-			"Type":               "required;pattern=\"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$\";maxLength=316;alpha.required",
-			"Status":             "required;enum=[\"True\",\"False\",\"Unknown\"];alpha.enum=[\"False\",\"True\",\"Unknown\"];alpha.required",
-			"ObservedGeneration": "minimum=0;alpha.minimum=0",
+			"Type":               "required;pattern=\"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$\";maxLength=316;alpha.format=k8s-label-key;beta.required",
+			"Status":             "required;enum=[\"True\",\"False\",\"Unknown\"];beta.enum=[\"False\",\"True\",\"Unknown\"];beta.required",
+			"ObservedGeneration": "minimum=0;beta.minimum=0",
 			"LastTransitionTime": "required;format=date-time",
-			"Reason":             "required;pattern=\"^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$\";minLength=1;maxLength=1024;alpha.maxBytes=1024;alpha.required",
-			"Message":            "required;maxLength=32768",
+			"Reason":             "required;pattern=\"^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$\";minLength=1;maxLength=1024;alpha.maxBytes=1024;beta.required",
+			"Message":            "default=\"\";maxLength=32768;alpha.maxBytes=32768",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CreateOptions](), map[string]string{
 			"DryRun": "atomic",
@@ -5536,23 +5536,24 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Values": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ManagedFieldsEntry](), map[string]string{
-			"Operation": "alpha.enum=[\"Apply\",\"Update\"];alpha.required",
+			"Operation": "beta.enum=[\"Apply\",\"Update\"];beta.required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ObjectMeta](), map[string]string{
-			"UID":                        "alpha.immutable",
-			"Generation":                 "alpha.minimum=0",
-			"CreationTimestamp":          "alpha.immutable",
-			"DeletionTimestamp":          "alpha.immutable",
-			"DeletionGracePeriodSeconds": "alpha.immutable",
+			"Namespace":                  "alpha.immutable",
+			"UID":                        "beta.immutable",
+			"Generation":                 "alpha.update=NoUnset;beta.minimum=0",
+			"CreationTimestamp":          "beta.immutable",
+			"DeletionTimestamp":          "beta.immutable",
+			"DeletionGracePeriodSeconds": "beta.immutable",
 			"OwnerReferences":            "listMap=uid",
 			"Finalizers":                 "atomic;unique",
 			"ManagedFields":              "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[OwnerReference](), map[string]string{
-			"APIVersion": "alpha.required",
-			"Kind":       "alpha.required",
-			"Name":       "alpha.required",
-			"UID":        "alpha.required",
+			"APIVersion": "beta.required",
+			"Kind":       "beta.required",
+			"Name":       "beta.required",
+			"UID":        "beta.required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PatchOptions](), map[string]string{
 			"DryRun": "atomic",
@@ -5575,7 +5576,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Conditions": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[TableRowCondition](), map[string]string{
-			"Status": "alpha.enum=[\"False\",\"True\",\"Unknown\"]",
+			"Status": "beta.enum=[\"False\",\"True\",\"Unknown\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[UpdateOptions](), map[string]string{
 			"DryRun": "atomic",

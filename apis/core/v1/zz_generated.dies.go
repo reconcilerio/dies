@@ -195,32 +195,32 @@ var affinityFields = &diefields.Table[*affinityFieldsTable]{Build: func() (f *af
 	return
 }}
 
-// Describes node affinity scheduling rules for the pod.
+// nodeAffinity describes node affinity scheduling rules for the pod.
 func (d *AffinityDie) NodeAffinity() *NodeAffinityDie {
 	return diefields.Child(d, affinityFields.Get().NodeAffinity)
 }
 
-// Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+// podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
 func (d *AffinityDie) PodAffinity() *PodAffinityDie {
 	return diefields.Child(d, affinityFields.Get().PodAffinity)
 }
 
-// Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+// podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
 func (d *AffinityDie) PodAntiAffinity() *PodAntiAffinityDie {
 	return diefields.Child(d, affinityFields.Get().PodAntiAffinity)
 }
 
-// Describes node affinity scheduling rules for the pod.
+// nodeAffinity describes node affinity scheduling rules for the pod.
 func (d *AffinityDieMut) NodeAffinity() *NodeAffinityDieMut {
 	return diefields.ChildMut(d, affinityFields.Get().NodeAffinity)
 }
 
-// Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+// podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
 func (d *AffinityDieMut) PodAffinity() *PodAffinityDieMut {
 	return diefields.ChildMut(d, affinityFields.Get().PodAffinity)
 }
 
-// Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+// podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
 func (d *AffinityDieMut) PodAntiAffinity() *PodAntiAffinityDieMut {
 	return diefields.ChildMut(d, affinityFields.Get().PodAntiAffinity)
 }
@@ -351,22 +351,30 @@ var attachedVolumeFields = &diefields.Table[*attachedVolumeFieldsTable]{Build: f
 	return
 }}
 
-// Name of the attached volume
+// name of the attached volume
 func (d *AttachedVolumeDie) Name() diefields.Value[UniqueVolumeName] {
 	return diefields.ValueOf(d, attachedVolumeFields.Get().Name)
 }
 
-// DevicePath represents the device path where the volume should be available
+// devicePath represents the path where the attached volume is available on
+// the node. On Linux nodes, this is the host block-device node (e.g. /dev/xvdX)
+// that the kubelet uses to mount and format the volume. On Windows nodes there
+// is no /dev device tree, so this carries the CSI VolumeID (the attach identity
+// reported by the CSI driver) instead of a device path.
 func (d *AttachedVolumeDie) DevicePath() diefields.Value[string] {
 	return diefields.ValueOf(d, attachedVolumeFields.Get().DevicePath)
 }
 
-// Name of the attached volume
+// name of the attached volume
 func (d *AttachedVolumeDieMut) Name() diefields.ValueMut[UniqueVolumeName] {
 	return diefields.ValueMutOf(d, attachedVolumeFields.Get().Name)
 }
 
-// DevicePath represents the device path where the volume should be available
+// devicePath represents the path where the attached volume is available on
+// the node. On Linux nodes, this is the host block-device node (e.g. /dev/xvdX)
+// that the kubelet uses to mount and format the volume. On Windows nodes there
+// is no /dev device tree, so this carries the CSI VolumeID (the attach identity
+// reported by the CSI driver) instead of a device path.
 func (d *AttachedVolumeDieMut) DevicePath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, attachedVolumeFields.Get().DevicePath)
 }
@@ -416,13 +424,13 @@ var avoidPodsFields = &diefields.Table[*avoidPodsFieldsTable]{Build: func() (f *
 	return
 }}
 
-// Bounded-sized list of signatures of pods that should avoid this node, sorted
+// preferAvoidPods is a bounded-sized list of signatures of pods that should avoid this node, sorted
 // in timestamp order from oldest to newest. Size of the slice is unspecified.
 func (d *AvoidPodsDie) PreferAvoidPods() *diefields.List[PreferAvoidPodsEntry, *PreferAvoidPodsEntryDie] {
 	return diefields.ListOf(d, avoidPodsFields.Get().PreferAvoidPods)
 }
 
-// Bounded-sized list of signatures of pods that should avoid this node, sorted
+// preferAvoidPods is a bounded-sized list of signatures of pods that should avoid this node, sorted
 // in timestamp order from oldest to newest. Size of the slice is unspecified.
 func (d *AvoidPodsDieMut) PreferAvoidPods() *diefields.ListMut[PreferAvoidPodsEntry, *PreferAvoidPodsEntryDie, *PreferAvoidPodsEntryDieMut] {
 	return diefields.ListMutOf(d, avoidPodsFields.Get().PreferAvoidPods)
@@ -722,7 +730,7 @@ func (d *AzureFileVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// Binding ties one object to another; for example, a pod is bound to a node by a scheduler.
+// Binding assigns a pod to a node.
 //
 // BindingDie is immutable: it reads.
 // [BindingDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -785,13 +793,13 @@ func (d *BindingDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, bindingFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *BindingDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, bindingFields.Get().Metadata)
 }
 
-// The target object that you want to bind to the standard object.
+// target is the node that you want to bind the pod to.
 func (d *BindingDie) Target() *ObjectReferenceDie {
 	return diefields.Child(d, bindingFields.Get().Target)
 }
@@ -813,13 +821,13 @@ func (d *BindingDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, bindingFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *BindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, bindingFields.Get().Metadata)
 }
 
-// The target object that you want to bind to the standard object.
+// target is the node that you want to bind the pod to.
 func (d *BindingDieMut) Target() *ObjectReferenceDieMut {
 	return diefields.ChildMut(d, bindingFields.Get().Target)
 }
@@ -1199,22 +1207,22 @@ var capabilitiesFields = &diefields.Table[*capabilitiesFieldsTable]{Build: func(
 	return
 }}
 
-// Added capabilities
+// add lists the capabilities to add to the container.
 func (d *CapabilitiesDie) Add() *diefields.List[Capability, diefields.Value[Capability]] {
 	return diefields.ListOf(d, capabilitiesFields.Get().Add)
 }
 
-// Removed capabilities
+// drop lists the capabilities to remove from the container.
 func (d *CapabilitiesDie) Drop() *diefields.List[Capability, diefields.Value[Capability]] {
 	return diefields.ListOf(d, capabilitiesFields.Get().Drop)
 }
 
-// Added capabilities
+// add lists the capabilities to add to the container.
 func (d *CapabilitiesDieMut) Add() *diefields.ListMut[Capability, diefields.Value[Capability], diefields.ValueMut[Capability]] {
 	return diefields.ListMutOf(d, capabilitiesFields.Get().Add)
 }
 
-// Removed capabilities
+// drop lists the capabilities to remove from the container.
 func (d *CapabilitiesDieMut) Drop() *diefields.ListMut[Capability, diefields.Value[Capability], diefields.ValueMut[Capability]] {
 	return diefields.ListMutOf(d, capabilitiesFields.Get().Drop)
 }
@@ -1469,6 +1477,71 @@ func (d *CephFSVolumeSourceDieMut) SecretRef() *LocalObjectReferenceDieMut {
 // More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
 func (d *CephFSVolumeSourceDieMut) ReadOnly() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, cephFSVolumeSourceFields.Get().ReadOnly)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CgroupOptions defines options for cgroup filesystem access.
+//
+// CgroupOptionsDie is immutable: it reads.
+// [CgroupOptionsDieMut], its mutable die, also writes, as DieStamp passes it.
+type CgroupOptionsDie struct {
+	diebase.DieBase[*CgroupOptions, *CgroupOptionsDie, *CgroupOptionsDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CgroupOptionsDieMut is the mutable die of [CgroupOptions]: see [CgroupOptionsDie].
+type CgroupOptionsDieMut struct {
+	diebase.DieMutBase[*CgroupOptions, *CgroupOptionsDie, *CgroupOptionsDieMut]
+}
+
+func (*CgroupOptionsDie) DieFrom(b diebase.DieBase[*CgroupOptions, *CgroupOptionsDie, *CgroupOptionsDieMut]) *CgroupOptionsDie {
+	return &CgroupOptionsDie{b}
+}
+
+func (*CgroupOptionsDieMut) DieFrom(b diebase.DieMutBase[*CgroupOptions, *CgroupOptionsDie, *CgroupOptionsDieMut]) *CgroupOptionsDieMut {
+	return &CgroupOptionsDieMut{b}
+}
+
+var CgroupOptionsBlank = diebase.Blank[CgroupOptions, *CgroupOptionsDie, *CgroupOptionsDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type cgroupOptionsFieldsTable struct {
+	MountMode diefields.Field[*CgroupOptions, *CgroupMountMode]
+}
+
+var cgroupOptionsFields = &diefields.Table[*cgroupOptionsFieldsTable]{Build: func() (f *cgroupOptionsFieldsTable) {
+	f = new(cgroupOptionsFieldsTable)
+	_ = annotated
+	f.MountMode = diefields.NewField[*CgroupOptions, *CgroupMountMode]("mountMode")
+	return
+}}
+
+// mountMode controls how the cgroup filesystem is mounted in the container.
+// Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+// container runtime's default mount mode is used.
+// The kubelet refuses to create a container with an unrecognized value.
+// "ReadOnly" cannot be set when the container's privileged field is true.
+// "ReadWrite" cannot be set when spec.hostNetwork is true and
+// spec.hostUsers is false.
+func (d *CgroupOptionsDie) MountMode() diefields.Optional[CgroupMountMode] {
+	return diefields.OptionalOf(d, cgroupOptionsFields.Get().MountMode)
+}
+
+// mountMode controls how the cgroup filesystem is mounted in the container.
+// Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+// container runtime's default mount mode is used.
+// The kubelet refuses to create a container with an unrecognized value.
+// "ReadOnly" cannot be set when the container's privileged field is true.
+// "ReadWrite" cannot be set when spec.hostNetwork is true and
+// spec.hostUsers is false.
+func (d *CgroupOptionsDieMut) MountMode() diefields.OptionalMut[CgroupMountMode] {
+	return diefields.OptionalMutOf(d, cgroupOptionsFields.Get().MountMode)
 }
 
 // +kubebuilder:object:generate=false
@@ -1795,20 +1868,20 @@ var clusterTrustBundleProjectionFields = &diefields.Table[*clusterTrustBundlePro
 	return
 }}
 
-// Select a single ClusterTrustBundle by object name.  Mutually-exclusive
+// name selects a single ClusterTrustBundle by object name.  Mutually-exclusive
 // with signerName and labelSelector.
 func (d *ClusterTrustBundleProjectionDie) Name() diefields.Optional[string] {
 	return diefields.OptionalOf(d, clusterTrustBundleProjectionFields.Get().Name)
 }
 
-// Select all ClusterTrustBundles that match this signer name.
+// signerName selects all ClusterTrustBundles that match this signer name.
 // Mutually-exclusive with name.  The contents of all selected
 // ClusterTrustBundles will be unified and deduplicated.
 func (d *ClusterTrustBundleProjectionDie) SignerName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, clusterTrustBundleProjectionFields.Get().SignerName)
 }
 
-// Select all ClusterTrustBundles that match this label selector.  Only has
+// labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
 // effect if signerName is set.  Mutually-exclusive with name.  If unset,
 // interpreted as "match nothing".  If set but empty, interpreted as "match
 // everything".
@@ -1816,7 +1889,7 @@ func (d *ClusterTrustBundleProjectionDie) LabelSelector() *diemetav1.LabelSelect
 	return diefields.Child(d, clusterTrustBundleProjectionFields.Get().LabelSelector)
 }
 
-// If true, don't block pod startup if the referenced ClusterTrustBundle(s)
+// optional indicates that if true, don't block pod startup if the referenced ClusterTrustBundle(s)
 // aren't available.  If using name, then the named ClusterTrustBundle is
 // allowed not to exist.  If using signerName, then the combination of
 // signerName and labelSelector is allowed to match zero
@@ -1825,32 +1898,32 @@ func (d *ClusterTrustBundleProjectionDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, clusterTrustBundleProjectionFields.Get().Optional)
 }
 
-// Relative path from the volume root to write the bundle.
+// path is the relative path from the volume root to write the bundle.
 func (d *ClusterTrustBundleProjectionDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, clusterTrustBundleProjectionFields.Get().Path)
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ClusterTrustBundleProjectionDie) User() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, clusterTrustBundleProjectionFields.Get().User)
 }
 
-// Select a single ClusterTrustBundle by object name.  Mutually-exclusive
+// name selects a single ClusterTrustBundle by object name.  Mutually-exclusive
 // with signerName and labelSelector.
 func (d *ClusterTrustBundleProjectionDieMut) Name() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, clusterTrustBundleProjectionFields.Get().Name)
 }
 
-// Select all ClusterTrustBundles that match this signer name.
+// signerName selects all ClusterTrustBundles that match this signer name.
 // Mutually-exclusive with name.  The contents of all selected
 // ClusterTrustBundles will be unified and deduplicated.
 func (d *ClusterTrustBundleProjectionDieMut) SignerName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, clusterTrustBundleProjectionFields.Get().SignerName)
 }
 
-// Select all ClusterTrustBundles that match this label selector.  Only has
+// labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
 // effect if signerName is set.  Mutually-exclusive with name.  If unset,
 // interpreted as "match nothing".  If set but empty, interpreted as "match
 // everything".
@@ -1858,7 +1931,7 @@ func (d *ClusterTrustBundleProjectionDieMut) LabelSelector() *diemetav1.LabelSel
 	return diefields.ChildMut(d, clusterTrustBundleProjectionFields.Get().LabelSelector)
 }
 
-// If true, don't block pod startup if the referenced ClusterTrustBundle(s)
+// optional indicates that if true, don't block pod startup if the referenced ClusterTrustBundle(s)
 // aren't available.  If using name, then the named ClusterTrustBundle is
 // allowed not to exist.  If using signerName, then the combination of
 // signerName and labelSelector is allowed to match zero
@@ -1867,14 +1940,14 @@ func (d *ClusterTrustBundleProjectionDieMut) Optional() diefields.OptionalMut[bo
 	return diefields.OptionalMutOf(d, clusterTrustBundleProjectionFields.Get().Optional)
 }
 
-// Relative path from the volume root to write the bundle.
+// path is the relative path from the volume root to write the bundle.
 func (d *ClusterTrustBundleProjectionDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, clusterTrustBundleProjectionFields.Get().Path)
 }
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ClusterTrustBundleProjectionDieMut) User() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, clusterTrustBundleProjectionFields.Get().User)
 }
@@ -1928,49 +2001,49 @@ var componentConditionFields = &diefields.Table[*componentConditionFieldsTable]{
 	return
 }}
 
-// Type of condition for a component.
+// type of condition for a component.
 // Valid value: "Healthy"
 func (d *ComponentConditionDie) Type() diefields.Value[ComponentConditionType] {
 	return diefields.ValueOf(d, componentConditionFields.Get().Type)
 }
 
-// Status of the condition for a component.
+// status of the condition for a component.
 // Valid values for "Healthy": "True", "False", or "Unknown".
 func (d *ComponentConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, componentConditionFields.Get().Status)
 }
 
-// Message about the condition for a component.
+// message about the condition for a component.
 // For example, information about a health check.
 func (d *ComponentConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, componentConditionFields.Get().Message)
 }
 
-// Condition error code for a component.
+// error is the condition error code for a component.
 // For example, a health check error code.
 func (d *ComponentConditionDie) Error() diefields.Value[string] {
 	return diefields.ValueOf(d, componentConditionFields.Get().Error)
 }
 
-// Type of condition for a component.
+// type of condition for a component.
 // Valid value: "Healthy"
 func (d *ComponentConditionDieMut) Type() diefields.ValueMut[ComponentConditionType] {
 	return diefields.ValueMutOf(d, componentConditionFields.Get().Type)
 }
 
-// Status of the condition for a component.
+// status of the condition for a component.
 // Valid values for "Healthy": "True", "False", or "Unknown".
 func (d *ComponentConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, componentConditionFields.Get().Status)
 }
 
-// Message about the condition for a component.
+// message about the condition for a component.
 // For example, information about a health check.
 func (d *ComponentConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, componentConditionFields.Get().Message)
 }
 
-// Condition error code for a component.
+// error is the condition error code for a component.
 // For example, a health check error code.
 func (d *ComponentConditionDieMut) Error() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, componentConditionFields.Get().Error)
@@ -1980,7 +2053,6 @@ func (d *ComponentConditionDieMut) Error() diefields.ValueMut[string] {
 // +k8s:deepcopy-gen=false
 
 // ComponentStatus (and ComponentStatusList) holds the cluster validation info.
-// Deprecated: This API is deprecated in v1.19+
 //
 // ComponentStatusDie is immutable: it reads.
 // [ComponentStatusDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -2083,7 +2155,6 @@ func (d *ComponentStatusDieMut) Conditions() *ComponentConditionListMapMut {
 }
 
 // Status of all the conditions for the component as a list of ComponentStatus objects.
-// Deprecated: This API is deprecated in v1.19+
 //
 // ComponentStatusListDie is the ComponentStatusList of immutable dies, ComponentStatusDie.
 type ComponentStatusListDie = dielists.List[*ComponentStatusDie]
@@ -2095,7 +2166,6 @@ func NewComponentStatusList(items ...*ComponentStatusDie) *ComponentStatusListDi
 }
 
 // Status of all the conditions for the component as a list of ComponentStatus objects.
-// Deprecated: This API is deprecated in v1.19+
 //
 // ComponentStatusListDieMut is the ComponentStatusList of mutable dies, ComponentStatusDieMut.
 type ComponentStatusListDieMut = dielists.List[*ComponentStatusDieMut]
@@ -2176,13 +2246,13 @@ func (d *ConfigMapDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ConfigMapDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, configMapFields.Get().Metadata)
 }
 
-// Immutable, if set to true, ensures that data stored in the ConfigMap cannot
+// immutable if set to true, ensures that data stored in the ConfigMap cannot
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
@@ -2190,7 +2260,7 @@ func (d *ConfigMapDie) Immutable() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, configMapFields.Get().Immutable)
 }
 
-// Data contains the configuration data.
+// data contains the configuration data.
 // Each key must consist of alphanumeric characters, '-', '_' or '.'.
 // Values with non-UTF-8 byte sequences must use the BinaryData field.
 // The keys stored in Data must not overlap with the keys in
@@ -2199,7 +2269,7 @@ func (d *ConfigMapDie) Data() *diefields.Map[string, string] {
 	return diefields.MapOf(d, configMapFields.Get().Data)
 }
 
-// BinaryData contains the binary data.
+// binaryData contains the binary data.
 // Each key must consist of alphanumeric characters, '-', '_' or '.'.
 // BinaryData can contain byte sequences that are not in the UTF-8 range.
 // The keys stored in BinaryData must not overlap with the ones in
@@ -2229,13 +2299,13 @@ func (d *ConfigMapDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ConfigMapDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, configMapFields.Get().Metadata)
 }
 
-// Immutable, if set to true, ensures that data stored in the ConfigMap cannot
+// immutable if set to true, ensures that data stored in the ConfigMap cannot
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
@@ -2243,7 +2313,7 @@ func (d *ConfigMapDieMut) Immutable() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, configMapFields.Get().Immutable)
 }
 
-// Data contains the configuration data.
+// data contains the configuration data.
 // Each key must consist of alphanumeric characters, '-', '_' or '.'.
 // Values with non-UTF-8 byte sequences must use the BinaryData field.
 // The keys stored in Data must not overlap with the keys in
@@ -2252,7 +2322,7 @@ func (d *ConfigMapDieMut) Data() *diefields.MapMut[string, string] {
 	return diefields.MapMutOf(d, configMapFields.Get().Data)
 }
 
-// BinaryData contains the binary data.
+// binaryData contains the binary data.
 // Each key must consist of alphanumeric characters, '-', '_' or '.'.
 // BinaryData can contain byte sequences that are not in the UTF-8 range.
 // The keys stored in BinaryData must not overlap with the ones in
@@ -2317,7 +2387,7 @@ var configMapEnvSourceFields = &diefields.Table[*configMapEnvSourceFieldsTable]{
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2327,7 +2397,7 @@ func (d *ConfigMapEnvSourceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapEnvSourceFields.Get().Name)
 }
 
-// Specify whether the ConfigMap must be defined
+// optional specifies whether the ConfigMap must be defined
 func (d *ConfigMapEnvSourceDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, configMapEnvSourceFields.Get().Optional)
 }
@@ -2338,7 +2408,7 @@ func (d *ConfigMapEnvSourceDie) LocalObjectReference() *LocalObjectReferenceDie 
 	return diefields.Child(d, configMapEnvSourceFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2348,7 +2418,7 @@ func (d *ConfigMapEnvSourceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapEnvSourceFields.Get().Name)
 }
 
-// Specify whether the ConfigMap must be defined
+// optional specifies whether the ConfigMap must be defined
 func (d *ConfigMapEnvSourceDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, configMapEnvSourceFields.Get().Optional)
 }
@@ -2408,7 +2478,7 @@ var configMapKeySelectorFields = &diefields.Table[*configMapKeySelectorFieldsTab
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2418,13 +2488,13 @@ func (d *ConfigMapKeySelectorDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapKeySelectorFields.Get().Name)
 }
 
-// The key to select from the ConfigMap's Data field.
+// key is the key to select from the ConfigMap's Data field.
 // Keys in the BinaryData field are not currently propagated to container env vars.
 func (d *ConfigMapKeySelectorDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapKeySelectorFields.Get().Key)
 }
 
-// Specify whether the ConfigMap or its key must be defined
+// optional specifies whether the ConfigMap or its key must be defined
 func (d *ConfigMapKeySelectorDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, configMapKeySelectorFields.Get().Optional)
 }
@@ -2435,7 +2505,7 @@ func (d *ConfigMapKeySelectorDie) LocalObjectReference() *LocalObjectReferenceDi
 	return diefields.Child(d, configMapKeySelectorFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2445,13 +2515,13 @@ func (d *ConfigMapKeySelectorDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapKeySelectorFields.Get().Name)
 }
 
-// The key to select from the ConfigMap's Data field.
+// key is the key to select from the ConfigMap's Data field.
 // Keys in the BinaryData field are not currently propagated to container env vars.
 func (d *ConfigMapKeySelectorDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapKeySelectorFields.Get().Key)
 }
 
-// Specify whether the ConfigMap or its key must be defined
+// optional specifies whether the ConfigMap or its key must be defined
 func (d *ConfigMapKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, configMapKeySelectorFields.Get().Optional)
 }
@@ -2536,61 +2606,61 @@ var configMapNodeConfigSourceFields = &diefields.Table[*configMapNodeConfigSourc
 	return
 }}
 
-// Namespace is the metadata.namespace of the referenced ConfigMap.
+// namespace is the metadata.namespace of the referenced ConfigMap.
 // This field is required in all cases.
 func (d *ConfigMapNodeConfigSourceDie) Namespace() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapNodeConfigSourceFields.Get().Namespace)
 }
 
-// Name is the metadata.name of the referenced ConfigMap.
+// name is the metadata.name of the referenced ConfigMap.
 // This field is required in all cases.
 func (d *ConfigMapNodeConfigSourceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapNodeConfigSourceFields.Get().Name)
 }
 
-// UID is the metadata.UID of the referenced ConfigMap.
+// uid is the metadata.UID of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
 func (d *ConfigMapNodeConfigSourceDie) UID() diefields.Value[types.UID] {
 	return diefields.ValueOf(d, configMapNodeConfigSourceFields.Get().UID)
 }
 
-// ResourceVersion is the metadata.ResourceVersion of the referenced ConfigMap.
+// resourceVersion is the metadata.ResourceVersion of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
 func (d *ConfigMapNodeConfigSourceDie) ResourceVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapNodeConfigSourceFields.Get().ResourceVersion)
 }
 
-// KubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure
+// kubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure
 // This field is required in all cases.
 func (d *ConfigMapNodeConfigSourceDie) KubeletConfigKey() diefields.Value[string] {
 	return diefields.ValueOf(d, configMapNodeConfigSourceFields.Get().KubeletConfigKey)
 }
 
-// Namespace is the metadata.namespace of the referenced ConfigMap.
+// namespace is the metadata.namespace of the referenced ConfigMap.
 // This field is required in all cases.
 func (d *ConfigMapNodeConfigSourceDieMut) Namespace() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapNodeConfigSourceFields.Get().Namespace)
 }
 
-// Name is the metadata.name of the referenced ConfigMap.
+// name is the metadata.name of the referenced ConfigMap.
 // This field is required in all cases.
 func (d *ConfigMapNodeConfigSourceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapNodeConfigSourceFields.Get().Name)
 }
 
-// UID is the metadata.UID of the referenced ConfigMap.
+// uid is the metadata.UID of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
 func (d *ConfigMapNodeConfigSourceDieMut) UID() diefields.ValueMut[types.UID] {
 	return diefields.ValueMutOf(d, configMapNodeConfigSourceFields.Get().UID)
 }
 
-// ResourceVersion is the metadata.ResourceVersion of the referenced ConfigMap.
+// resourceVersion is the metadata.ResourceVersion of the referenced ConfigMap.
 // This field is forbidden in Node.Spec, and required in Node.Status.
 func (d *ConfigMapNodeConfigSourceDieMut) ResourceVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapNodeConfigSourceFields.Get().ResourceVersion)
 }
 
-// KubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure
+// kubeletConfigKey declares which key of the referenced ConfigMap corresponds to the KubeletConfiguration structure
 // This field is required in all cases.
 func (d *ConfigMapNodeConfigSourceDieMut) KubeletConfigKey() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configMapNodeConfigSourceFields.Get().KubeletConfigKey)
@@ -2651,7 +2721,7 @@ var configMapProjectionFields = &diefields.Table[*configMapProjectionFieldsTable
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2682,7 +2752,7 @@ func (d *ConfigMapProjectionDie) LocalObjectReference() *LocalObjectReferenceDie
 	return diefields.Child(d, configMapProjectionFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2771,7 +2841,7 @@ var configMapVolumeSourceFields = &diefields.Table[*configMapVolumeSourceFieldsT
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2810,7 +2880,7 @@ func (d *ConfigMapVolumeSourceDie) Optional() diefields.Optional[bool] {
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ConfigMapVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, configMapVolumeSourceFields.Get().DefaultUser)
 }
@@ -2820,7 +2890,7 @@ func (d *ConfigMapVolumeSourceDie) LocalObjectReference() *LocalObjectReferenceD
 	return diefields.Child(d, configMapVolumeSourceFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -2859,7 +2929,7 @@ func (d *ConfigMapVolumeSourceDieMut) Optional() diefields.OptionalMut[bool] {
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ConfigMapVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, configMapVolumeSourceFields.Get().DefaultUser)
 }
@@ -2924,6 +2994,7 @@ type containerFieldsTable struct {
 	TerminationMessagePolicy diefields.Field[*Container, TerminationMessagePolicy]
 	ImagePullPolicy          diefields.Field[*Container, PullPolicy]
 	SecurityContext          diefields.Struct[*Container, *SecurityContextDie, *SecurityContextDieMut]
+	HostCgroupNamespace      diefields.Field[*Container, *bool]
 	Stdin                    diefields.Field[*Container, bool]
 	StdinOnce                diefields.Field[*Container, bool]
 	TTY                      diefields.Field[*Container, bool]
@@ -2956,20 +3027,21 @@ var containerFields = &diefields.Table[*containerFieldsTable]{Build: func() (f *
 	f.TerminationMessagePolicy = diefields.NewField[*Container, TerminationMessagePolicy]("terminationMessagePolicy")
 	f.ImagePullPolicy = diefields.NewField[*Container, PullPolicy]("imagePullPolicy")
 	f.SecurityContext = diefields.NewStruct[*Container, *SecurityContextDie, *SecurityContextDieMut]("securityContext")
+	f.HostCgroupNamespace = diefields.NewField[*Container, *bool]("hostCgroupNamespace")
 	f.Stdin = diefields.NewField[*Container, bool]("stdin")
 	f.StdinOnce = diefields.NewField[*Container, bool]("stdinOnce")
 	f.TTY = diefields.NewField[*Container, bool]("tty")
 	return
 }}
 
-// Name of the container specified as a DNS_LABEL.
+// name of the container specified as a DNS_LABEL.
 // Each container in a pod must have a unique name (DNS_LABEL).
 // Cannot be updated.
 func (d *ContainerDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, containerFields.Get().Name)
 }
 
-// Container image name.
+// image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 // This field is optional to allow higher level config management to default or override
 // container images in workload controllers like Deployments and StatefulSets.
@@ -2977,7 +3049,7 @@ func (d *ContainerDie) Image() diefields.Value[string] {
 	return diefields.ValueOf(d, containerFields.Get().Image)
 }
 
-// Entrypoint array. Not executed within a shell.
+// command is the entrypoint array. Not executed within a shell.
 // The container image's ENTRYPOINT is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -2989,7 +3061,7 @@ func (d *ContainerDie) Command() *diefields.List[string, diefields.Value[string]
 	return diefields.ListOf(d, containerFields.Get().Command)
 }
 
-// Arguments to the entrypoint.
+// args are the arguments to the entrypoint.
 // The container image's CMD is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -3001,7 +3073,7 @@ func (d *ContainerDie) Args() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, containerFields.Get().Args)
 }
 
-// Container's working directory.
+// workingDir is the Container's working directory.
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
@@ -3009,7 +3081,7 @@ func (d *ContainerDie) WorkingDir() diefields.Value[string] {
 	return diefields.ValueOf(d, containerFields.Get().WorkingDir)
 }
 
-// List of ports to expose from the container. Not specifying a port here
+// ports is the list of ports to expose from the container. Not specifying a port here
 // DOES NOT prevent that port from being exposed. Any port which is
 // listening on the default "0.0.0.0" address inside a container will be
 // accessible from the network.
@@ -3020,7 +3092,7 @@ func (d *ContainerDie) Ports() *ContainerPortListMap {
 	return diefields.ListMapOf(d, containerFields.Get().Ports)
 }
 
-// List of sources to populate environment variables in the container.
+// envFrom is the list of sources to populate environment variables in the container.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // When a key exists in multiple
 // sources, the value associated with the last source will take precedence.
@@ -3030,24 +3102,24 @@ func (d *ContainerDie) EnvFrom() *diefields.List[EnvFromSource, *EnvFromSourceDi
 	return diefields.ListOf(d, containerFields.Get().EnvFrom)
 }
 
-// List of environment variables to set in the container.
+// env is the list of environment variables to set in the container.
 // Cannot be updated.
 func (d *ContainerDie) Env() *EnvVarListMap { return diefields.ListMapOf(d, containerFields.Get().Env) }
 
-// Compute Resources required by this container.
+// resources is the compute Resources required by this container.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *ContainerDie) Resources() *ResourceRequirementsDie {
 	return diefields.Child(d, containerFields.Get().Resources)
 }
 
-// Resources resize policy for the container.
+// resizePolicy is the resize policy for the container.
 // This field cannot be set on ephemeral containers.
 func (d *ContainerDie) ResizePolicy() *diefields.List[ContainerResizePolicy, *ContainerResizePolicyDie] {
 	return diefields.ListOf(d, containerFields.Get().ResizePolicy)
 }
 
-// RestartPolicy defines the restart behavior of individual containers in a pod.
+// restartPolicy defines the restart behavior of individual containers in a pod.
 // This overrides the pod-level restart policy. When this field is not specified,
 // the restart behavior is defined by the Pod's restart policy and the container type.
 // Additionally, setting the RestartPolicy as "Always" for the init container will
@@ -3066,7 +3138,7 @@ func (d *ContainerDie) RestartPolicy() diefields.Optional[ContainerRestartPolicy
 	return diefields.OptionalOf(d, containerFields.Get().RestartPolicy)
 }
 
-// Represents a list of rules to be checked to determine if the
+// restartPolicyRules represents a list of rules to be checked to determine if the
 // container should be restarted on exit. The rules are evaluated in
 // order. Once a rule matches a container exit condition, the remaining
 // rules are ignored. If no rule matches the container exit condition,
@@ -3081,7 +3153,7 @@ func (d *ContainerDie) RestartPolicyRules() *diefields.List[ContainerRestartRule
 	return diefields.ListOf(d, containerFields.Get().RestartPolicyRules)
 }
 
-// Pod volumes to mount into the container's filesystem.
+// volumeMounts are the pod volumes to mount into the container's filesystem.
 // Cannot be updated.
 func (d *ContainerDie) VolumeMounts() *VolumeMountListMap {
 	return diefields.ListMapOf(d, containerFields.Get().VolumeMounts)
@@ -3092,7 +3164,7 @@ func (d *ContainerDie) VolumeDevices() *VolumeDeviceListMap {
 	return diefields.ListMapOf(d, containerFields.Get().VolumeDevices)
 }
 
-// Periodic probe of container liveness.
+// livenessProbe is the periodic probe of container liveness.
 // Container will be restarted if the probe fails.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -3100,7 +3172,7 @@ func (d *ContainerDie) LivenessProbe() *ProbeDie {
 	return diefields.Child(d, containerFields.Get().LivenessProbe)
 }
 
-// Periodic probe of container service readiness.
+// readinessProbe is the periodic probe of container service readiness.
 // Container will be removed from service endpoints if the probe fails.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -3108,7 +3180,7 @@ func (d *ContainerDie) ReadinessProbe() *ProbeDie {
 	return diefields.Child(d, containerFields.Get().ReadinessProbe)
 }
 
-// StartupProbe indicates that the Pod has successfully initialized.
+// startupProbe indicates that the Pod has successfully initialized.
 // If specified, no other probes are executed until this completes successfully.
 // If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 // This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -3119,13 +3191,13 @@ func (d *ContainerDie) StartupProbe() *ProbeDie {
 	return diefields.Child(d, containerFields.Get().StartupProbe)
 }
 
-// Actions that the management system should take in response to container lifecycle events.
+// lifecycle are the actions that the management system should take in response to container lifecycle events.
 // Cannot be updated.
 func (d *ContainerDie) Lifecycle() *LifecycleDie {
 	return diefields.Child(d, containerFields.Get().Lifecycle)
 }
 
-// Optional: Path at which the file to which the container's termination message
+// terminationMessagePath is the optional path at which the file to which the container's termination message
 // will be written is mounted into the container's filesystem.
 // Message written is intended to be brief final status, such as an assertion failure message.
 // Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -3136,7 +3208,7 @@ func (d *ContainerDie) TerminationMessagePath() diefields.Value[string] {
 	return diefields.ValueOf(d, containerFields.Get().TerminationMessagePath)
 }
 
-// Indicate how the termination message should be populated. File will use the contents of
+// terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 // terminationMessagePath to populate the container status message on both success and failure.
 // FallbackToLogsOnError will use the last chunk of container log output if the termination
 // message file is empty and the container exited with an error.
@@ -3147,7 +3219,7 @@ func (d *ContainerDie) TerminationMessagePolicy() diefields.Value[TerminationMes
 	return diefields.ValueOf(d, containerFields.Get().TerminationMessagePolicy)
 }
 
-// Image pull policy.
+// imagePullPolicy is the image pull policy.
 // One of Always, Never, IfNotPresent.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
@@ -3156,21 +3228,38 @@ func (d *ContainerDie) ImagePullPolicy() diefields.Value[PullPolicy] {
 	return diefields.ValueOf(d, containerFields.Get().ImagePullPolicy)
 }
 
-// SecurityContext defines the security options the container should be run with.
+// securityContext defines the security options the container should be run with.
 // If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
 func (d *ContainerDie) SecurityContext() *SecurityContextDie {
 	return diefields.Child(d, containerFields.Get().SecurityContext)
 }
 
-// Whether this container should allocate a buffer for stdin in the container runtime. If this
+// hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+// If true, the container shares the cgroup namespace with the host, so cgroups
+// other than the container's own cgroup are visible to the container.
+// If false, a new cgroup namespace rooted at the container's own cgroup is created
+// for the container.
+// If unset, the container runtime selects the behavior.
+// Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+// Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+// unless securityContext.privileged is true.
+// Must not be set when spec.os.name is windows.
+// The runtime handler must support cgroup namespaces, otherwise the container will
+// fail to start.
+// Cannot be updated.
+func (d *ContainerDie) HostCgroupNamespace() diefields.Optional[bool] {
+	return diefields.OptionalOf(d, containerFields.Get().HostCgroupNamespace)
+}
+
+// stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
 func (d *ContainerDie) Stdin() diefields.Value[bool] {
 	return diefields.ValueOf(d, containerFields.Get().Stdin)
 }
 
-// Whether the container runtime should close the stdin channel after it has been opened by
+// stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 // a single attach. When stdin is true the stdin stream will remain open across multiple attach
 // sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 // first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -3181,20 +3270,20 @@ func (d *ContainerDie) StdinOnce() diefields.Value[bool] {
 	return diefields.ValueOf(d, containerFields.Get().StdinOnce)
 }
 
-// Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+// tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
 func (d *ContainerDie) TTY() diefields.Value[bool] {
 	return diefields.ValueOf(d, containerFields.Get().TTY)
 }
 
-// Name of the container specified as a DNS_LABEL.
+// name of the container specified as a DNS_LABEL.
 // Each container in a pod must have a unique name (DNS_LABEL).
 // Cannot be updated.
 func (d *ContainerDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerFields.Get().Name)
 }
 
-// Container image name.
+// image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 // This field is optional to allow higher level config management to default or override
 // container images in workload controllers like Deployments and StatefulSets.
@@ -3202,7 +3291,7 @@ func (d *ContainerDieMut) Image() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerFields.Get().Image)
 }
 
-// Entrypoint array. Not executed within a shell.
+// command is the entrypoint array. Not executed within a shell.
 // The container image's ENTRYPOINT is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -3214,7 +3303,7 @@ func (d *ContainerDieMut) Command() *diefields.ListMut[string, diefields.Value[s
 	return diefields.ListMutOf(d, containerFields.Get().Command)
 }
 
-// Arguments to the entrypoint.
+// args are the arguments to the entrypoint.
 // The container image's CMD is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -3226,7 +3315,7 @@ func (d *ContainerDieMut) Args() *diefields.ListMut[string, diefields.Value[stri
 	return diefields.ListMutOf(d, containerFields.Get().Args)
 }
 
-// Container's working directory.
+// workingDir is the Container's working directory.
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
@@ -3234,7 +3323,7 @@ func (d *ContainerDieMut) WorkingDir() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerFields.Get().WorkingDir)
 }
 
-// List of ports to expose from the container. Not specifying a port here
+// ports is the list of ports to expose from the container. Not specifying a port here
 // DOES NOT prevent that port from being exposed. Any port which is
 // listening on the default "0.0.0.0" address inside a container will be
 // accessible from the network.
@@ -3245,7 +3334,7 @@ func (d *ContainerDieMut) Ports() *ContainerPortListMapMut {
 	return diefields.ListMapMutOf(d, containerFields.Get().Ports)
 }
 
-// List of sources to populate environment variables in the container.
+// envFrom is the list of sources to populate environment variables in the container.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // When a key exists in multiple
 // sources, the value associated with the last source will take precedence.
@@ -3255,26 +3344,26 @@ func (d *ContainerDieMut) EnvFrom() *diefields.ListMut[EnvFromSource, *EnvFromSo
 	return diefields.ListMutOf(d, containerFields.Get().EnvFrom)
 }
 
-// List of environment variables to set in the container.
+// env is the list of environment variables to set in the container.
 // Cannot be updated.
 func (d *ContainerDieMut) Env() *EnvVarListMapMut {
 	return diefields.ListMapMutOf(d, containerFields.Get().Env)
 }
 
-// Compute Resources required by this container.
+// resources is the compute Resources required by this container.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *ContainerDieMut) Resources() *ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, containerFields.Get().Resources)
 }
 
-// Resources resize policy for the container.
+// resizePolicy is the resize policy for the container.
 // This field cannot be set on ephemeral containers.
 func (d *ContainerDieMut) ResizePolicy() *diefields.ListMut[ContainerResizePolicy, *ContainerResizePolicyDie, *ContainerResizePolicyDieMut] {
 	return diefields.ListMutOf(d, containerFields.Get().ResizePolicy)
 }
 
-// RestartPolicy defines the restart behavior of individual containers in a pod.
+// restartPolicy defines the restart behavior of individual containers in a pod.
 // This overrides the pod-level restart policy. When this field is not specified,
 // the restart behavior is defined by the Pod's restart policy and the container type.
 // Additionally, setting the RestartPolicy as "Always" for the init container will
@@ -3293,7 +3382,7 @@ func (d *ContainerDieMut) RestartPolicy() diefields.OptionalMut[ContainerRestart
 	return diefields.OptionalMutOf(d, containerFields.Get().RestartPolicy)
 }
 
-// Represents a list of rules to be checked to determine if the
+// restartPolicyRules represents a list of rules to be checked to determine if the
 // container should be restarted on exit. The rules are evaluated in
 // order. Once a rule matches a container exit condition, the remaining
 // rules are ignored. If no rule matches the container exit condition,
@@ -3308,7 +3397,7 @@ func (d *ContainerDieMut) RestartPolicyRules() *diefields.ListMut[ContainerResta
 	return diefields.ListMutOf(d, containerFields.Get().RestartPolicyRules)
 }
 
-// Pod volumes to mount into the container's filesystem.
+// volumeMounts are the pod volumes to mount into the container's filesystem.
 // Cannot be updated.
 func (d *ContainerDieMut) VolumeMounts() *VolumeMountListMapMut {
 	return diefields.ListMapMutOf(d, containerFields.Get().VolumeMounts)
@@ -3319,7 +3408,7 @@ func (d *ContainerDieMut) VolumeDevices() *VolumeDeviceListMapMut {
 	return diefields.ListMapMutOf(d, containerFields.Get().VolumeDevices)
 }
 
-// Periodic probe of container liveness.
+// livenessProbe is the periodic probe of container liveness.
 // Container will be restarted if the probe fails.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -3327,7 +3416,7 @@ func (d *ContainerDieMut) LivenessProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, containerFields.Get().LivenessProbe)
 }
 
-// Periodic probe of container service readiness.
+// readinessProbe is the periodic probe of container service readiness.
 // Container will be removed from service endpoints if the probe fails.
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -3335,7 +3424,7 @@ func (d *ContainerDieMut) ReadinessProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, containerFields.Get().ReadinessProbe)
 }
 
-// StartupProbe indicates that the Pod has successfully initialized.
+// startupProbe indicates that the Pod has successfully initialized.
 // If specified, no other probes are executed until this completes successfully.
 // If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 // This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -3346,13 +3435,13 @@ func (d *ContainerDieMut) StartupProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, containerFields.Get().StartupProbe)
 }
 
-// Actions that the management system should take in response to container lifecycle events.
+// lifecycle are the actions that the management system should take in response to container lifecycle events.
 // Cannot be updated.
 func (d *ContainerDieMut) Lifecycle() *LifecycleDieMut {
 	return diefields.ChildMut(d, containerFields.Get().Lifecycle)
 }
 
-// Optional: Path at which the file to which the container's termination message
+// terminationMessagePath is the optional path at which the file to which the container's termination message
 // will be written is mounted into the container's filesystem.
 // Message written is intended to be brief final status, such as an assertion failure message.
 // Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -3363,7 +3452,7 @@ func (d *ContainerDieMut) TerminationMessagePath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerFields.Get().TerminationMessagePath)
 }
 
-// Indicate how the termination message should be populated. File will use the contents of
+// terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 // terminationMessagePath to populate the container status message on both success and failure.
 // FallbackToLogsOnError will use the last chunk of container log output if the termination
 // message file is empty and the container exited with an error.
@@ -3374,7 +3463,7 @@ func (d *ContainerDieMut) TerminationMessagePolicy() diefields.ValueMut[Terminat
 	return diefields.ValueMutOf(d, containerFields.Get().TerminationMessagePolicy)
 }
 
-// Image pull policy.
+// imagePullPolicy is the image pull policy.
 // One of Always, Never, IfNotPresent.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
@@ -3383,21 +3472,38 @@ func (d *ContainerDieMut) ImagePullPolicy() diefields.ValueMut[PullPolicy] {
 	return diefields.ValueMutOf(d, containerFields.Get().ImagePullPolicy)
 }
 
-// SecurityContext defines the security options the container should be run with.
+// securityContext defines the security options the container should be run with.
 // If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
 func (d *ContainerDieMut) SecurityContext() *SecurityContextDieMut {
 	return diefields.ChildMut(d, containerFields.Get().SecurityContext)
 }
 
-// Whether this container should allocate a buffer for stdin in the container runtime. If this
+// hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+// If true, the container shares the cgroup namespace with the host, so cgroups
+// other than the container's own cgroup are visible to the container.
+// If false, a new cgroup namespace rooted at the container's own cgroup is created
+// for the container.
+// If unset, the container runtime selects the behavior.
+// Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+// Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+// unless securityContext.privileged is true.
+// Must not be set when spec.os.name is windows.
+// The runtime handler must support cgroup namespaces, otherwise the container will
+// fail to start.
+// Cannot be updated.
+func (d *ContainerDieMut) HostCgroupNamespace() diefields.OptionalMut[bool] {
+	return diefields.OptionalMutOf(d, containerFields.Get().HostCgroupNamespace)
+}
+
+// stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
 func (d *ContainerDieMut) Stdin() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, containerFields.Get().Stdin)
 }
 
-// Whether the container runtime should close the stdin channel after it has been opened by
+// stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 // a single attach. When stdin is true the stdin stream will remain open across multiple attach
 // sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 // first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -3408,7 +3514,7 @@ func (d *ContainerDieMut) StdinOnce() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, containerFields.Get().StdinOnce)
 }
 
-// Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+// tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
 func (d *ContainerDieMut) TTY() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, containerFields.Get().TTY)
@@ -3462,32 +3568,32 @@ var containerExtendedResourceRequestFields = &diefields.Table[*containerExtended
 	return
 }}
 
-// The name of the container requesting resources.
+// containerName is the name of the container requesting resources.
 func (d *ContainerExtendedResourceRequestDie) ContainerName() diefields.Value[string] {
 	return diefields.ValueOf(d, containerExtendedResourceRequestFields.Get().ContainerName)
 }
 
-// The name of the extended resource in that container which gets backed by DRA.
+// resourceName is the name of the extended resource in that container which gets backed by DRA.
 func (d *ContainerExtendedResourceRequestDie) ResourceName() diefields.Value[string] {
 	return diefields.ValueOf(d, containerExtendedResourceRequestFields.Get().ResourceName)
 }
 
-// The name of the request in the special ResourceClaim which corresponds to the extended resource.
+// requestName is the name of the request in the special ResourceClaim which corresponds to the extended resource.
 func (d *ContainerExtendedResourceRequestDie) RequestName() diefields.Value[string] {
 	return diefields.ValueOf(d, containerExtendedResourceRequestFields.Get().RequestName)
 }
 
-// The name of the container requesting resources.
+// containerName is the name of the container requesting resources.
 func (d *ContainerExtendedResourceRequestDieMut) ContainerName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerExtendedResourceRequestFields.Get().ContainerName)
 }
 
-// The name of the extended resource in that container which gets backed by DRA.
+// resourceName is the name of the extended resource in that container which gets backed by DRA.
 func (d *ContainerExtendedResourceRequestDieMut) ResourceName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerExtendedResourceRequestFields.Get().ResourceName)
 }
 
-// The name of the request in the special ResourceClaim which corresponds to the extended resource.
+// requestName is the name of the request in the special ResourceClaim which corresponds to the extended resource.
 func (d *ContainerExtendedResourceRequestDieMut) RequestName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerExtendedResourceRequestFields.Get().RequestName)
 }
@@ -3537,24 +3643,24 @@ var containerImageFields = &diefields.Table[*containerImageFieldsTable]{Build: f
 	return
 }}
 
-// Names by which this image is known.
+// names by which this image is known.
 // e.g. ["kubernetes.example/hyperkube:v1.0.7", "cloud-vendor.registry.example/cloud-vendor/hyperkube:v1.0.7"]
 func (d *ContainerImageDie) Names() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, containerImageFields.Get().Names)
 }
 
-// The size of the image in bytes.
+// sizeBytes is the size of the image in bytes.
 func (d *ContainerImageDie) SizeBytes() diefields.Value[int64] {
 	return diefields.ValueOf(d, containerImageFields.Get().SizeBytes)
 }
 
-// Names by which this image is known.
+// names by which this image is known.
 // e.g. ["kubernetes.example/hyperkube:v1.0.7", "cloud-vendor.registry.example/cloud-vendor/hyperkube:v1.0.7"]
 func (d *ContainerImageDieMut) Names() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, containerImageFields.Get().Names)
 }
 
-// The size of the image in bytes.
+// sizeBytes is the size of the image in bytes.
 func (d *ContainerImageDieMut) SizeBytes() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, containerImageFields.Get().SizeBytes)
 }
@@ -3610,14 +3716,14 @@ var containerPortFields = &diefields.Table[*containerPortFieldsTable]{Build: fun
 	return
 }}
 
-// If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
+// name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 // named port in a pod must have a unique name. Name for the port that can be
 // referred to by services.
 func (d *ContainerPortDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, containerPortFields.Get().Name)
 }
 
-// Number of port to expose on the host.
+// hostPort is the number of port to expose on the host.
 // If specified, this must be a valid port number, 0 < x < 65536.
 // If HostNetwork is specified, this must match ContainerPort.
 // Most containers do not need this.
@@ -3625,31 +3731,31 @@ func (d *ContainerPortDie) HostPort() diefields.Value[int32] {
 	return diefields.ValueOf(d, containerPortFields.Get().HostPort)
 }
 
-// Number of port to expose on the pod's IP address.
+// containerPort is the number of port to expose on the pod's IP address.
 // This must be a valid port number, 0 < x < 65536.
 func (d *ContainerPortDie) ContainerPort() diefields.Value[int32] {
 	return diefields.ValueOf(d, containerPortFields.Get().ContainerPort)
 }
 
-// Protocol for port. Must be UDP, TCP, or SCTP.
+// protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 // Defaults to "TCP".
 func (d *ContainerPortDie) Protocol() diefields.Value[Protocol] {
 	return diefields.ValueOf(d, containerPortFields.Get().Protocol)
 }
 
-// What host IP to bind the external port to.
+// hostIP is the host IP to bind the external port to.
 func (d *ContainerPortDie) HostIP() diefields.Value[string] {
 	return diefields.ValueOf(d, containerPortFields.Get().HostIP)
 }
 
-// If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
+// name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 // named port in a pod must have a unique name. Name for the port that can be
 // referred to by services.
 func (d *ContainerPortDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerPortFields.Get().Name)
 }
 
-// Number of port to expose on the host.
+// hostPort is the number of port to expose on the host.
 // If specified, this must be a valid port number, 0 < x < 65536.
 // If HostNetwork is specified, this must match ContainerPort.
 // Most containers do not need this.
@@ -3657,19 +3763,19 @@ func (d *ContainerPortDieMut) HostPort() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, containerPortFields.Get().HostPort)
 }
 
-// Number of port to expose on the pod's IP address.
+// containerPort is the number of port to expose on the pod's IP address.
 // This must be a valid port number, 0 < x < 65536.
 func (d *ContainerPortDieMut) ContainerPort() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, containerPortFields.Get().ContainerPort)
 }
 
-// Protocol for port. Must be UDP, TCP, or SCTP.
+// protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 // Defaults to "TCP".
 func (d *ContainerPortDieMut) Protocol() diefields.ValueMut[Protocol] {
 	return diefields.ValueMutOf(d, containerPortFields.Get().Protocol)
 }
 
-// What host IP to bind the external port to.
+// hostIP is the host IP to bind the external port to.
 func (d *ContainerPortDieMut) HostIP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerPortFields.Get().HostIP)
 }
@@ -3719,25 +3825,25 @@ var containerResizePolicyFields = &diefields.Table[*containerResizePolicyFieldsT
 	return
 }}
 
-// Name of the resource to which this resource resize policy applies.
+// resourceName is the name of the resource to which this resource resize policy applies.
 // Supported values: cpu, memory.
 func (d *ContainerResizePolicyDie) ResourceName() diefields.Value[ResourceName] {
 	return diefields.ValueOf(d, containerResizePolicyFields.Get().ResourceName)
 }
 
-// Restart policy to apply when specified resource is resized.
+// restartPolicy is the restart policy to apply when specified resource is resized.
 // If not specified, it defaults to NotRequired.
 func (d *ContainerResizePolicyDie) RestartPolicy() diefields.Value[ResourceResizeRestartPolicy] {
 	return diefields.ValueOf(d, containerResizePolicyFields.Get().RestartPolicy)
 }
 
-// Name of the resource to which this resource resize policy applies.
+// resourceName is the name of the resource to which this resource resize policy applies.
 // Supported values: cpu, memory.
 func (d *ContainerResizePolicyDieMut) ResourceName() diefields.ValueMut[ResourceName] {
 	return diefields.ValueMutOf(d, containerResizePolicyFields.Get().ResourceName)
 }
 
-// Restart policy to apply when specified resource is resized.
+// restartPolicy is the restart policy to apply when specified resource is resized.
 // If not specified, it defaults to NotRequired.
 func (d *ContainerResizePolicyDieMut) RestartPolicy() diefields.ValueMut[ResourceResizeRestartPolicy] {
 	return diefields.ValueMutOf(d, containerResizePolicyFields.Get().RestartPolicy)
@@ -3788,26 +3894,26 @@ var containerRestartRuleFields = &diefields.Table[*containerRestartRuleFieldsTab
 	return
 }}
 
-// Specifies the action taken on a container exit if the requirements
+// action specifies the action taken on a container exit if the requirements
 // are satisfied. The only possible value is "Restart" to restart the
 // container.
 func (d *ContainerRestartRuleDie) Action() diefields.Value[ContainerRestartRuleAction] {
 	return diefields.ValueOf(d, containerRestartRuleFields.Get().Action)
 }
 
-// Represents the exit codes to check on container exits.
+// exitCodes represents the exit codes to check on container exits.
 func (d *ContainerRestartRuleDie) ExitCodes() *ContainerRestartRuleOnExitCodesDie {
 	return diefields.Child(d, containerRestartRuleFields.Get().ExitCodes)
 }
 
-// Specifies the action taken on a container exit if the requirements
+// action specifies the action taken on a container exit if the requirements
 // are satisfied. The only possible value is "Restart" to restart the
 // container.
 func (d *ContainerRestartRuleDieMut) Action() diefields.ValueMut[ContainerRestartRuleAction] {
 	return diefields.ValueMutOf(d, containerRestartRuleFields.Get().Action)
 }
 
-// Represents the exit codes to check on container exits.
+// exitCodes represents the exit codes to check on container exits.
 func (d *ContainerRestartRuleDieMut) ExitCodes() *ContainerRestartRuleOnExitCodesDieMut {
 	return diefields.ChildMut(d, containerRestartRuleFields.Get().ExitCodes)
 }
@@ -3858,7 +3964,7 @@ var containerRestartRuleOnExitCodesFields = &diefields.Table[*containerRestartRu
 	return
 }}
 
-// Represents the relationship between the container exit code(s) and the
+// operator represents the relationship between the container exit code(s) and the
 // specified values. Possible values are:
 //   - In: the requirement is satisfied if the container exit code is in the
 //     set of specified values.
@@ -3868,13 +3974,13 @@ func (d *ContainerRestartRuleOnExitCodesDie) Operator() diefields.Value[Containe
 	return diefields.ValueOf(d, containerRestartRuleOnExitCodesFields.Get().Operator)
 }
 
-// Specifies the set of values to check for container exit codes.
+// values specifies the set of values to check for container exit codes.
 // At most 255 elements are allowed.
 func (d *ContainerRestartRuleOnExitCodesDie) Values() *diefields.List[int32, diefields.Value[int32]] {
 	return diefields.ListOf(d, containerRestartRuleOnExitCodesFields.Get().Values)
 }
 
-// Represents the relationship between the container exit code(s) and the
+// operator represents the relationship between the container exit code(s) and the
 // specified values. Possible values are:
 //   - In: the requirement is satisfied if the container exit code is in the
 //     set of specified values.
@@ -3884,7 +3990,7 @@ func (d *ContainerRestartRuleOnExitCodesDieMut) Operator() diefields.ValueMut[Co
 	return diefields.ValueMutOf(d, containerRestartRuleOnExitCodesFields.Get().Operator)
 }
 
-// Specifies the set of values to check for container exit codes.
+// values specifies the set of values to check for container exit codes.
 // At most 255 elements are allowed.
 func (d *ContainerRestartRuleOnExitCodesDieMut) Values() *diefields.ListMut[int32, diefields.Value[int32], diefields.ValueMut[int32]] {
 	return diefields.ListMutOf(d, containerRestartRuleOnExitCodesFields.Get().Values)
@@ -3939,32 +4045,32 @@ var containerStateFields = &diefields.Table[*containerStateFieldsTable]{Build: f
 	return
 }}
 
-// Details about a waiting container
+// waiting is details about a waiting container
 func (d *ContainerStateDie) Waiting() *ContainerStateWaitingDie {
 	return diefields.Child(d, containerStateFields.Get().Waiting)
 }
 
-// Details about a running container
+// running is details about a running container
 func (d *ContainerStateDie) Running() *ContainerStateRunningDie {
 	return diefields.Child(d, containerStateFields.Get().Running)
 }
 
-// Details about a terminated container
+// terminated is details about a terminated container
 func (d *ContainerStateDie) Terminated() *ContainerStateTerminatedDie {
 	return diefields.Child(d, containerStateFields.Get().Terminated)
 }
 
-// Details about a waiting container
+// waiting is details about a waiting container
 func (d *ContainerStateDieMut) Waiting() *ContainerStateWaitingDieMut {
 	return diefields.ChildMut(d, containerStateFields.Get().Waiting)
 }
 
-// Details about a running container
+// running is details about a running container
 func (d *ContainerStateDieMut) Running() *ContainerStateRunningDieMut {
 	return diefields.ChildMut(d, containerStateFields.Get().Running)
 }
 
-// Details about a terminated container
+// terminated is details about a terminated container
 func (d *ContainerStateDieMut) Terminated() *ContainerStateTerminatedDieMut {
 	return diefields.ChildMut(d, containerStateFields.Get().Terminated)
 }
@@ -4012,12 +4118,12 @@ var containerStateRunningFields = &diefields.Table[*containerStateRunningFieldsT
 	return
 }}
 
-// Time at which the container was last (re-)started
+// startedAt is the time at which the container was last (re-)started
 func (d *ContainerStateRunningDie) StartedAt() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, containerStateRunningFields.Get().StartedAt)
 }
 
-// Time at which the container was last (re-)started
+// startedAt is the time at which the container was last (re-)started
 func (d *ContainerStateRunningDieMut) StartedAt() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, containerStateRunningFields.Get().StartedAt)
 }
@@ -4077,72 +4183,72 @@ var containerStateTerminatedFields = &diefields.Table[*containerStateTerminatedF
 	return
 }}
 
-// Exit status from the last termination of the container
+// exitCode is the exit status from the last termination of the container
 func (d *ContainerStateTerminatedDie) ExitCode() diefields.Value[int32] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().ExitCode)
 }
 
-// Signal from the last termination of the container
+// signal from the last termination of the container
 func (d *ContainerStateTerminatedDie) Signal() diefields.Value[int32] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().Signal)
 }
 
-// (brief) reason from the last termination of the container
+// reason from the last termination of the container
 func (d *ContainerStateTerminatedDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().Reason)
 }
 
-// Message regarding the last termination of the container
+// message regarding the last termination of the container
 func (d *ContainerStateTerminatedDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().Message)
 }
 
-// Time at which previous execution of the container started
+// startedAt is the time at which previous execution of the container started
 func (d *ContainerStateTerminatedDie) StartedAt() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().StartedAt)
 }
 
-// Time at which the container last terminated
+// finishedAt is the time at which the container last terminated
 func (d *ContainerStateTerminatedDie) FinishedAt() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().FinishedAt)
 }
 
-// Container's ID in the format '<type>://<container_id>'
+// containerID is the container's ID in the format '<type>://<container_id>'
 func (d *ContainerStateTerminatedDie) ContainerID() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStateTerminatedFields.Get().ContainerID)
 }
 
-// Exit status from the last termination of the container
+// exitCode is the exit status from the last termination of the container
 func (d *ContainerStateTerminatedDieMut) ExitCode() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().ExitCode)
 }
 
-// Signal from the last termination of the container
+// signal from the last termination of the container
 func (d *ContainerStateTerminatedDieMut) Signal() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().Signal)
 }
 
-// (brief) reason from the last termination of the container
+// reason from the last termination of the container
 func (d *ContainerStateTerminatedDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().Reason)
 }
 
-// Message regarding the last termination of the container
+// message regarding the last termination of the container
 func (d *ContainerStateTerminatedDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().Message)
 }
 
-// Time at which previous execution of the container started
+// startedAt is the time at which previous execution of the container started
 func (d *ContainerStateTerminatedDieMut) StartedAt() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().StartedAt)
 }
 
-// Time at which the container last terminated
+// finishedAt is the time at which the container last terminated
 func (d *ContainerStateTerminatedDieMut) FinishedAt() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().FinishedAt)
 }
 
-// Container's ID in the format '<type>://<container_id>'
+// containerID is the container's ID in the format '<type>://<container_id>'
 func (d *ContainerStateTerminatedDieMut) ContainerID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStateTerminatedFields.Get().ContainerID)
 }
@@ -4192,22 +4298,22 @@ var containerStateWaitingFields = &diefields.Table[*containerStateWaitingFieldsT
 	return
 }}
 
-// (brief) reason the container is not yet running.
+// reason the container is not yet running.
 func (d *ContainerStateWaitingDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStateWaitingFields.Get().Reason)
 }
 
-// Message regarding why the container is not yet running.
+// message regarding why the container is not yet running.
 func (d *ContainerStateWaitingDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStateWaitingFields.Get().Message)
 }
 
-// (brief) reason the container is not yet running.
+// reason the container is not yet running.
 func (d *ContainerStateWaitingDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStateWaitingFields.Get().Reason)
 }
 
-// Message regarding why the container is not yet running.
+// message regarding why the container is not yet running.
 func (d *ContainerStateWaitingDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStateWaitingFields.Get().Message)
 }
@@ -4283,26 +4389,26 @@ var containerStatusFields = &diefields.Table[*containerStatusFieldsTable]{Build:
 	return
 }}
 
-// Name is a DNS_LABEL representing the unique name of the container.
+// name is a DNS_LABEL representing the unique name of the container.
 // Each container in a pod must have a unique name across all container types.
 // Cannot be updated.
 func (d *ContainerStatusDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStatusFields.Get().Name)
 }
 
-// State holds details about the container's current condition.
+// state holds details about the container's current condition.
 func (d *ContainerStatusDie) State() *ContainerStateDie {
 	return diefields.Child(d, containerStatusFields.Get().State)
 }
 
-// LastTerminationState holds the last termination state of the container to
+// lastState holds the last termination state of the container to
 // help debug container crashes and restarts. This field is not
 // populated if the container is still running and RestartCount is 0.
 func (d *ContainerStatusDie) LastTerminationState() *ContainerStateDie {
 	return diefields.Child(d, containerStatusFields.Get().LastTerminationState)
 }
 
-// Ready specifies whether the container is currently passing its readiness check.
+// ready specifies whether the container is currently passing its readiness check.
 // The value will change as readiness probes keep executing. If no readiness
 // probes are specified, this field defaults to true once the container is
 // fully started (see Started field).
@@ -4313,7 +4419,7 @@ func (d *ContainerStatusDie) Ready() diefields.Value[bool] {
 	return diefields.ValueOf(d, containerStatusFields.Get().Ready)
 }
 
-// RestartCount holds the number of times the container has been restarted.
+// restartCount holds the number of times the container has been restarted.
 // Kubelet makes an effort to always increment the value, but there
 // are cases when the state may be lost due to node restarts and then the value
 // may be reset to 0. The value is never negative.
@@ -4321,7 +4427,7 @@ func (d *ContainerStatusDie) RestartCount() diefields.Value[int32] {
 	return diefields.ValueOf(d, containerStatusFields.Get().RestartCount)
 }
 
-// Image is the name of container image that the container is running.
+// image is the name of container image that the container is running.
 // The container image may not match the image used in the PodSpec,
 // as it may have been resolved by the runtime.
 // More info: https://kubernetes.io/docs/concepts/containers/images.
@@ -4329,21 +4435,21 @@ func (d *ContainerStatusDie) Image() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStatusFields.Get().Image)
 }
 
-// ImageID is the image ID of the container's image. The image ID may not
+// imageID is the image ID of the container's image. The image ID may not
 // match the image ID of the image used in the PodSpec, as it may have been
 // resolved by the runtime.
 func (d *ContainerStatusDie) ImageID() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStatusFields.Get().ImageID)
 }
 
-// ContainerID is the ID of the container in the format '<type>://<container_id>'.
+// containerID is the ID of the container in the format '<type>://<container_id>'.
 // Where type is a container runtime identifier, returned from Version call of CRI API
 // (for example "containerd").
 func (d *ContainerStatusDie) ContainerID() diefields.Value[string] {
 	return diefields.ValueOf(d, containerStatusFields.Get().ContainerID)
 }
 
-// Started indicates whether the container has finished its postStart lifecycle hook
+// started indicates whether the container has finished its postStart lifecycle hook
 // and passed its startup probe.
 // Initialized as false, becomes true after startupProbe is considered
 // successful. Resets to false when the container is restarted, or if kubelet
@@ -4355,60 +4461,60 @@ func (d *ContainerStatusDie) Started() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, containerStatusFields.Get().Started)
 }
 
-// AllocatedResources represents the compute resources allocated for this container by the
+// allocatedResources represents the compute resources allocated for this container by the
 // node. Kubelet sets this value to Container.Resources.Requests upon successful pod admission
 // and after successfully admitting desired pod resize.
 func (d *ContainerStatusDie) AllocatedResources() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, containerStatusFields.Get().AllocatedResources)
 }
 
-// Resources represents the compute resource requests and limits that have been successfully
+// resources represents the compute resource requests and limits that have been successfully
 // enacted on the running container after it has been started or has been successfully resized.
 func (d *ContainerStatusDie) Resources() *ResourceRequirementsDie {
 	return diefields.Child(d, containerStatusFields.Get().Resources)
 }
 
-// Status of volume mounts.
+// volumeMounts represents the status of volume mounts.
 func (d *ContainerStatusDie) VolumeMounts() *VolumeMountStatusListMap {
 	return diefields.ListMapOf(d, containerStatusFields.Get().VolumeMounts)
 }
 
-// User represents user identity information initially attached to the first process of the container
+// user represents user identity information initially attached to the first process of the container
 func (d *ContainerStatusDie) User() *ContainerUserDie {
 	return diefields.Child(d, containerStatusFields.Get().User)
 }
 
-// AllocatedResourcesStatus represents the status of various resources
+// allocatedResourcesStatus represents the status of various resources
 // allocated for this Pod.
 func (d *ContainerStatusDie) AllocatedResourcesStatus() *ResourceStatusListMap {
 	return diefields.ListMapOf(d, containerStatusFields.Get().AllocatedResourcesStatus)
 }
 
-// StopSignal reports the effective stop signal for this container
+// stopSignal reports the effective stop signal for this container
 func (d *ContainerStatusDie) StopSignal() diefields.Optional[Signal] {
 	return diefields.OptionalOf(d, containerStatusFields.Get().StopSignal)
 }
 
-// Name is a DNS_LABEL representing the unique name of the container.
+// name is a DNS_LABEL representing the unique name of the container.
 // Each container in a pod must have a unique name across all container types.
 // Cannot be updated.
 func (d *ContainerStatusDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStatusFields.Get().Name)
 }
 
-// State holds details about the container's current condition.
+// state holds details about the container's current condition.
 func (d *ContainerStatusDieMut) State() *ContainerStateDieMut {
 	return diefields.ChildMut(d, containerStatusFields.Get().State)
 }
 
-// LastTerminationState holds the last termination state of the container to
+// lastState holds the last termination state of the container to
 // help debug container crashes and restarts. This field is not
 // populated if the container is still running and RestartCount is 0.
 func (d *ContainerStatusDieMut) LastTerminationState() *ContainerStateDieMut {
 	return diefields.ChildMut(d, containerStatusFields.Get().LastTerminationState)
 }
 
-// Ready specifies whether the container is currently passing its readiness check.
+// ready specifies whether the container is currently passing its readiness check.
 // The value will change as readiness probes keep executing. If no readiness
 // probes are specified, this field defaults to true once the container is
 // fully started (see Started field).
@@ -4419,7 +4525,7 @@ func (d *ContainerStatusDieMut) Ready() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, containerStatusFields.Get().Ready)
 }
 
-// RestartCount holds the number of times the container has been restarted.
+// restartCount holds the number of times the container has been restarted.
 // Kubelet makes an effort to always increment the value, but there
 // are cases when the state may be lost due to node restarts and then the value
 // may be reset to 0. The value is never negative.
@@ -4427,7 +4533,7 @@ func (d *ContainerStatusDieMut) RestartCount() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, containerStatusFields.Get().RestartCount)
 }
 
-// Image is the name of container image that the container is running.
+// image is the name of container image that the container is running.
 // The container image may not match the image used in the PodSpec,
 // as it may have been resolved by the runtime.
 // More info: https://kubernetes.io/docs/concepts/containers/images.
@@ -4435,21 +4541,21 @@ func (d *ContainerStatusDieMut) Image() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStatusFields.Get().Image)
 }
 
-// ImageID is the image ID of the container's image. The image ID may not
+// imageID is the image ID of the container's image. The image ID may not
 // match the image ID of the image used in the PodSpec, as it may have been
 // resolved by the runtime.
 func (d *ContainerStatusDieMut) ImageID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStatusFields.Get().ImageID)
 }
 
-// ContainerID is the ID of the container in the format '<type>://<container_id>'.
+// containerID is the ID of the container in the format '<type>://<container_id>'.
 // Where type is a container runtime identifier, returned from Version call of CRI API
 // (for example "containerd").
 func (d *ContainerStatusDieMut) ContainerID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, containerStatusFields.Get().ContainerID)
 }
 
-// Started indicates whether the container has finished its postStart lifecycle hook
+// started indicates whether the container has finished its postStart lifecycle hook
 // and passed its startup probe.
 // Initialized as false, becomes true after startupProbe is considered
 // successful. Resets to false when the container is restarted, or if kubelet
@@ -4461,36 +4567,36 @@ func (d *ContainerStatusDieMut) Started() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, containerStatusFields.Get().Started)
 }
 
-// AllocatedResources represents the compute resources allocated for this container by the
+// allocatedResources represents the compute resources allocated for this container by the
 // node. Kubelet sets this value to Container.Resources.Requests upon successful pod admission
 // and after successfully admitting desired pod resize.
 func (d *ContainerStatusDieMut) AllocatedResources() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, containerStatusFields.Get().AllocatedResources)
 }
 
-// Resources represents the compute resource requests and limits that have been successfully
+// resources represents the compute resource requests and limits that have been successfully
 // enacted on the running container after it has been started or has been successfully resized.
 func (d *ContainerStatusDieMut) Resources() *ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, containerStatusFields.Get().Resources)
 }
 
-// Status of volume mounts.
+// volumeMounts represents the status of volume mounts.
 func (d *ContainerStatusDieMut) VolumeMounts() *VolumeMountStatusListMapMut {
 	return diefields.ListMapMutOf(d, containerStatusFields.Get().VolumeMounts)
 }
 
-// User represents user identity information initially attached to the first process of the container
+// user represents user identity information initially attached to the first process of the container
 func (d *ContainerStatusDieMut) User() *ContainerUserDieMut {
 	return diefields.ChildMut(d, containerStatusFields.Get().User)
 }
 
-// AllocatedResourcesStatus represents the status of various resources
+// allocatedResourcesStatus represents the status of various resources
 // allocated for this Pod.
 func (d *ContainerStatusDieMut) AllocatedResourcesStatus() *ResourceStatusListMapMut {
 	return diefields.ListMapMutOf(d, containerStatusFields.Get().AllocatedResourcesStatus)
 }
 
-// StopSignal reports the effective stop signal for this container
+// stopSignal reports the effective stop signal for this container
 func (d *ContainerStatusDieMut) StopSignal() diefields.OptionalMut[Signal] {
 	return diefields.OptionalMutOf(d, containerStatusFields.Get().StopSignal)
 }
@@ -4538,13 +4644,13 @@ var containerUserFields = &diefields.Table[*containerUserFieldsTable]{Build: fun
 	return
 }}
 
-// Linux holds user identity information initially attached to the first process of the containers in Linux.
+// linux holds user identity information initially attached to the first process of the containers in Linux.
 // Note that the actual running identity can be changed if the process has enough privilege to do so.
 func (d *ContainerUserDie) Linux() *LinuxContainerUserDie {
 	return diefields.Child(d, containerUserFields.Get().Linux)
 }
 
-// Linux holds user identity information initially attached to the first process of the containers in Linux.
+// linux holds user identity information initially attached to the first process of the containers in Linux.
 // Note that the actual running identity can be changed if the process has enough privilege to do so.
 func (d *ContainerUserDieMut) Linux() *LinuxContainerUserDieMut {
 	return diefields.ChildMut(d, containerUserFields.Get().Linux)
@@ -4648,12 +4754,12 @@ var downwardAPIProjectionFields = &diefields.Table[*downwardAPIProjectionFieldsT
 	return
 }}
 
-// Items is a list of DownwardAPIVolume file
+// items is a list of DownwardAPIVolume file
 func (d *DownwardAPIProjectionDie) Items() *diefields.List[DownwardAPIVolumeFile, *DownwardAPIVolumeFileDie] {
 	return diefields.ListOf(d, downwardAPIProjectionFields.Get().Items)
 }
 
-// Items is a list of DownwardAPIVolume file
+// items is a list of DownwardAPIVolume file
 func (d *DownwardAPIProjectionDieMut) Items() *diefields.ListMut[DownwardAPIVolumeFile, *DownwardAPIVolumeFileDie, *DownwardAPIVolumeFileDieMut] {
 	return diefields.ListMutOf(d, downwardAPIProjectionFields.Get().Items)
 }
@@ -4709,23 +4815,23 @@ var downwardAPIVolumeFileFields = &diefields.Table[*downwardAPIVolumeFileFieldsT
 	return
 }}
 
-// Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
+// path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
 func (d *DownwardAPIVolumeFileDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, downwardAPIVolumeFileFields.Get().Path)
 }
 
-// Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.
+// fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
 func (d *DownwardAPIVolumeFileDie) FieldRef() *ObjectFieldSelectorDie {
 	return diefields.Child(d, downwardAPIVolumeFileFields.Get().FieldRef)
 }
 
-// Selects a resource of the container: only resources limits and requests
+// resourceFieldRef selects a resource of the container: only resources limits and requests
 // (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.
 func (d *DownwardAPIVolumeFileDie) ResourceFieldRef() *ResourceFieldSelectorDie {
 	return diefields.Child(d, downwardAPIVolumeFileFields.Get().ResourceFieldRef)
 }
 
-// Optional: mode bits used to set permissions on this file, must be an octal value
+// mode is optional: mode bits used to set permissions on this file, must be an octal value
 // between 0000 and 0777 or a decimal value between 0 and 511.
 // YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
 // If not specified, the volume defaultMode will be used.
@@ -4737,28 +4843,28 @@ func (d *DownwardAPIVolumeFileDie) Mode() diefields.Optional[int32] {
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *DownwardAPIVolumeFileDie) User() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, downwardAPIVolumeFileFields.Get().User)
 }
 
-// Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
+// path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
 func (d *DownwardAPIVolumeFileDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, downwardAPIVolumeFileFields.Get().Path)
 }
 
-// Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.
+// fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
 func (d *DownwardAPIVolumeFileDieMut) FieldRef() *ObjectFieldSelectorDieMut {
 	return diefields.ChildMut(d, downwardAPIVolumeFileFields.Get().FieldRef)
 }
 
-// Selects a resource of the container: only resources limits and requests
+// resourceFieldRef selects a resource of the container: only resources limits and requests
 // (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.
 func (d *DownwardAPIVolumeFileDieMut) ResourceFieldRef() *ResourceFieldSelectorDieMut {
 	return diefields.ChildMut(d, downwardAPIVolumeFileFields.Get().ResourceFieldRef)
 }
 
-// Optional: mode bits used to set permissions on this file, must be an octal value
+// mode is optional: mode bits used to set permissions on this file, must be an octal value
 // between 0000 and 0777 or a decimal value between 0 and 511.
 // YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
 // If not specified, the volume defaultMode will be used.
@@ -4770,7 +4876,7 @@ func (d *DownwardAPIVolumeFileDieMut) Mode() diefields.OptionalMut[int32] {
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *DownwardAPIVolumeFileDieMut) User() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, downwardAPIVolumeFileFields.Get().User)
 }
@@ -4823,12 +4929,12 @@ var downwardAPIVolumeSourceFields = &diefields.Table[*downwardAPIVolumeSourceFie
 	return
 }}
 
-// Items is a list of downward API volume file
+// items is a list of downward API volume file
 func (d *DownwardAPIVolumeSourceDie) Items() *diefields.List[DownwardAPIVolumeFile, *DownwardAPIVolumeFileDie] {
 	return diefields.ListOf(d, downwardAPIVolumeSourceFields.Get().Items)
 }
 
-// Optional: mode bits to use on created files by default. Must be a
+// defaultMode is mode bits to use on created files by default. Must be a
 // Optional: mode bits used to set permissions on created files by default.
 // Must be an octal value between 0000 and 0777 or a decimal value between 0 and 511.
 // YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
@@ -4842,17 +4948,17 @@ func (d *DownwardAPIVolumeSourceDie) DefaultMode() diefields.Optional[int32] {
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *DownwardAPIVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, downwardAPIVolumeSourceFields.Get().DefaultUser)
 }
 
-// Items is a list of downward API volume file
+// items is a list of downward API volume file
 func (d *DownwardAPIVolumeSourceDieMut) Items() *diefields.ListMut[DownwardAPIVolumeFile, *DownwardAPIVolumeFileDie, *DownwardAPIVolumeFileDieMut] {
 	return diefields.ListMutOf(d, downwardAPIVolumeSourceFields.Get().Items)
 }
 
-// Optional: mode bits to use on created files by default. Must be a
+// defaultMode is mode bits to use on created files by default. Must be a
 // Optional: mode bits used to set permissions on created files by default.
 // Must be an octal value between 0000 and 0777 or a decimal value between 0 and 511.
 // YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
@@ -4866,7 +4972,7 @@ func (d *DownwardAPIVolumeSourceDieMut) DefaultMode() diefields.OptionalMut[int3
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *DownwardAPIVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, downwardAPIVolumeSourceFields.Get().DefaultUser)
 }
@@ -4983,7 +5089,6 @@ func (d *EmptyDirVolumeSourceDieMut) Mode() diefields.OptionalMut[int32] {
 // +k8s:deepcopy-gen=false
 
 // EndpointAddress is a tuple that describes single IP address.
-// Deprecated: This API is deprecated in v1.33+.
 //
 // EndpointAddressDie is immutable: it reads.
 // [EndpointAddressDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -5077,7 +5182,6 @@ func (d *EndpointAddressDieMut) TargetRef() *ObjectReferenceDieMut {
 // +k8s:deepcopy-gen=false
 
 // EndpointPort is a tuple that describes a single port.
-// Deprecated: This API is deprecated in v1.33+.
 //
 // EndpointPortDie is immutable: it reads.
 // [EndpointPortDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -5204,9 +5308,6 @@ func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// Deprecated: This API is deprecated in v1.33+.
-//
-// lint:ignore SA1019 an alias is of its type, deprecated or not
 // EndpointSubset is a group of addresses with a common set of ports. The
 // expanded set of endpoints is the Cartesian product of Addresses x Ports.
 // For example, given:
@@ -5220,8 +5321,6 @@ func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
 //
 //	a: [ 10.10.1.1:8675, 10.10.2.2:8675 ],
 //	b: [ 10.10.1.1:309, 10.10.2.2:309 ]
-//
-// Deprecated: This API is deprecated in v1.33+.
 //
 // EndpointSubsetDie is immutable: it reads.
 // [EndpointSubsetDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -5304,9 +5403,6 @@ func (d *EndpointSubsetDieMut) Ports() *diefields.ListMut[EndpointPort, *Endpoin
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// Deprecated: This API is deprecated in v1.33+. Use discoveryv1.EndpointSlice.
-//
-// lint:ignore SA1019 an alias is of its type, deprecated or not
 // Endpoints is a collection of endpoints that implement the actual service. Example:
 //
 //	 Name: "mysvc",
@@ -5323,8 +5419,6 @@ func (d *EndpointSubsetDieMut) Ports() *diefields.ListMut[EndpointPort, *Endpoin
 //
 // Endpoints is a legacy API and does not contain information about all Service features.
 // Use discoveryv1.EndpointSlice for complete information about Service endpoints.
-//
-// Deprecated: This API is deprecated in v1.33+. Use discoveryv1.EndpointSlice.
 //
 // EndpointsDie is immutable: it reads.
 // [EndpointsDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -5439,7 +5533,6 @@ func (d *EndpointsDieMut) Subsets() *diefields.ListMut[EndpointSubset, *Endpoint
 }
 
 // EndpointsList is a list of endpoints.
-// Deprecated: This API is deprecated in v1.33+.
 //
 // EndpointsListDie is the EndpointsList of immutable dies, EndpointsDie.
 type EndpointsListDie = dielists.List[*EndpointsDie]
@@ -5451,7 +5544,6 @@ func NewEndpointsList(items ...*EndpointsDie) *EndpointsListDie {
 }
 
 // EndpointsList is a list of endpoints.
-// Deprecated: This API is deprecated in v1.33+.
 //
 // EndpointsListDieMut is the EndpointsList of mutable dies, EndpointsDieMut.
 type EndpointsListDieMut = dielists.List[*EndpointsDieMut]
@@ -5509,34 +5601,34 @@ var envFromSourceFields = &diefields.Table[*envFromSourceFieldsTable]{Build: fun
 	return
 }}
 
-// Optional text to prepend to the name of each environment variable.
+// prefix is the text to prepend to the name of each environment variable.
 // May consist of any printable ASCII characters except '='.
 func (d *EnvFromSourceDie) Prefix() diefields.Value[string] {
 	return diefields.ValueOf(d, envFromSourceFields.Get().Prefix)
 }
 
-// The ConfigMap to select from
+// configMapRef is the ConfigMap to select from
 func (d *EnvFromSourceDie) ConfigMapRef() *ConfigMapEnvSourceDie {
 	return diefields.Child(d, envFromSourceFields.Get().ConfigMapRef)
 }
 
-// The Secret to select from
+// secretRef is the Secret to select from
 func (d *EnvFromSourceDie) SecretRef() *SecretEnvSourceDie {
 	return diefields.Child(d, envFromSourceFields.Get().SecretRef)
 }
 
-// Optional text to prepend to the name of each environment variable.
+// prefix is the text to prepend to the name of each environment variable.
 // May consist of any printable ASCII characters except '='.
 func (d *EnvFromSourceDieMut) Prefix() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, envFromSourceFields.Get().Prefix)
 }
 
-// The ConfigMap to select from
+// configMapRef is the ConfigMap to select from
 func (d *EnvFromSourceDieMut) ConfigMapRef() *ConfigMapEnvSourceDieMut {
 	return diefields.ChildMut(d, envFromSourceFields.Get().ConfigMapRef)
 }
 
-// The Secret to select from
+// secretRef is the Secret to select from
 func (d *EnvFromSourceDieMut) SecretRef() *SecretEnvSourceDieMut {
 	return diefields.ChildMut(d, envFromSourceFields.Get().SecretRef)
 }
@@ -5588,13 +5680,13 @@ var envVarFields = &diefields.Table[*envVarFieldsTable]{Build: func() (f *envVar
 	return
 }}
 
-// Name of the environment variable.
+// name is the name of the environment variable.
 // May consist of any printable ASCII characters except '='.
 func (d *EnvVarDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, envVarFields.Get().Name)
 }
 
-// Variable references $(VAR_NAME) are expanded
+// value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 // using the previously defined environment variables in the container and
 // any service environment variables. If a variable cannot be resolved,
 // the reference in the input string will be unchanged. Double $$ are reduced
@@ -5607,18 +5699,18 @@ func (d *EnvVarDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, envVarFields.Get().Value)
 }
 
-// Source for the environment variable's value. Cannot be used if value is not empty.
+// valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 func (d *EnvVarDie) ValueFrom() *EnvVarSourceDie {
 	return diefields.Child(d, envVarFields.Get().ValueFrom)
 }
 
-// Name of the environment variable.
+// name is the name of the environment variable.
 // May consist of any printable ASCII characters except '='.
 func (d *EnvVarDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, envVarFields.Get().Name)
 }
 
-// Variable references $(VAR_NAME) are expanded
+// value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 // using the previously defined environment variables in the container and
 // any service environment variables. If a variable cannot be resolved,
 // the reference in the input string will be unchanged. Double $$ are reduced
@@ -5631,7 +5723,7 @@ func (d *EnvVarDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, envVarFields.Get().Value)
 }
 
-// Source for the environment variable's value. Cannot be used if value is not empty.
+// valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 func (d *EnvVarDieMut) ValueFrom() *EnvVarSourceDieMut {
 	return diefields.ChildMut(d, envVarFields.Get().ValueFrom)
 }
@@ -5687,57 +5779,57 @@ var envVarSourceFields = &diefields.Table[*envVarSourceFieldsTable]{Build: func(
 	return
 }}
 
-// Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+// fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 // spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 func (d *EnvVarSourceDie) FieldRef() *ObjectFieldSelectorDie {
 	return diefields.Child(d, envVarSourceFields.Get().FieldRef)
 }
 
-// Selects a resource of the container: only resources limits and requests
+// resourceFieldRef selects a resource of the container: only resources limits and requests
 // (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 func (d *EnvVarSourceDie) ResourceFieldRef() *ResourceFieldSelectorDie {
 	return diefields.Child(d, envVarSourceFields.Get().ResourceFieldRef)
 }
 
-// Selects a key of a ConfigMap.
+// configMapKeyRef selects a key of a ConfigMap.
 func (d *EnvVarSourceDie) ConfigMapKeyRef() *ConfigMapKeySelectorDie {
 	return diefields.Child(d, envVarSourceFields.Get().ConfigMapKeyRef)
 }
 
-// Selects a key of a secret in the pod's namespace
+// secretKeyRef selects a key of a secret in the pod's namespace
 func (d *EnvVarSourceDie) SecretKeyRef() *SecretKeySelectorDie {
 	return diefields.Child(d, envVarSourceFields.Get().SecretKeyRef)
 }
 
-// FileKeyRef selects a key of the env file.
+// fileKeyRef selects a key of the env file.
 // Requires the EnvFiles feature gate to be enabled.
 func (d *EnvVarSourceDie) FileKeyRef() *FileKeySelectorDie {
 	return diefields.Child(d, envVarSourceFields.Get().FileKeyRef)
 }
 
-// Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+// fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 // spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 func (d *EnvVarSourceDieMut) FieldRef() *ObjectFieldSelectorDieMut {
 	return diefields.ChildMut(d, envVarSourceFields.Get().FieldRef)
 }
 
-// Selects a resource of the container: only resources limits and requests
+// resourceFieldRef selects a resource of the container: only resources limits and requests
 // (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 func (d *EnvVarSourceDieMut) ResourceFieldRef() *ResourceFieldSelectorDieMut {
 	return diefields.ChildMut(d, envVarSourceFields.Get().ResourceFieldRef)
 }
 
-// Selects a key of a ConfigMap.
+// configMapKeyRef selects a key of a ConfigMap.
 func (d *EnvVarSourceDieMut) ConfigMapKeyRef() *ConfigMapKeySelectorDieMut {
 	return diefields.ChildMut(d, envVarSourceFields.Get().ConfigMapKeyRef)
 }
 
-// Selects a key of a secret in the pod's namespace
+// secretKeyRef selects a key of a secret in the pod's namespace
 func (d *EnvVarSourceDieMut) SecretKeyRef() *SecretKeySelectorDieMut {
 	return diefields.ChildMut(d, envVarSourceFields.Get().SecretKeyRef)
 }
 
-// FileKeyRef selects a key of the env file.
+// fileKeyRef selects a key of the env file.
 // Requires the EnvFiles feature gate to be enabled.
 func (d *EnvVarSourceDieMut) FileKeyRef() *FileKeySelectorDieMut {
 	return diefields.ChildMut(d, envVarSourceFields.Get().FileKeyRef)
@@ -5805,6 +5897,7 @@ type ephemeralContainerFieldsTable struct {
 	TerminationMessagePolicy diefields.Field[*EphemeralContainer, TerminationMessagePolicy]
 	ImagePullPolicy          diefields.Field[*EphemeralContainer, PullPolicy]
 	SecurityContext          diefields.Struct[*EphemeralContainer, *SecurityContextDie, *SecurityContextDieMut]
+	HostCgroupNamespace      diefields.Field[*EphemeralContainer, *bool]
 	Stdin                    diefields.Field[*EphemeralContainer, bool]
 	StdinOnce                diefields.Field[*EphemeralContainer, bool]
 	TTY                      diefields.Field[*EphemeralContainer, bool]
@@ -5839,6 +5932,7 @@ var ephemeralContainerFields = &diefields.Table[*ephemeralContainerFieldsTable]{
 	f.TerminationMessagePolicy = diefields.NewField[*EphemeralContainer, TerminationMessagePolicy]("terminationMessagePolicy")
 	f.ImagePullPolicy = diefields.NewField[*EphemeralContainer, PullPolicy]("imagePullPolicy")
 	f.SecurityContext = diefields.NewStruct[*EphemeralContainer, *SecurityContextDie, *SecurityContextDieMut]("securityContext")
+	f.HostCgroupNamespace = diefields.NewField[*EphemeralContainer, *bool]("hostCgroupNamespace")
 	f.Stdin = diefields.NewField[*EphemeralContainer, bool]("stdin")
 	f.StdinOnce = diefields.NewField[*EphemeralContainer, bool]("stdinOnce")
 	f.TTY = diefields.NewField[*EphemeralContainer, bool]("tty")
@@ -5847,19 +5941,19 @@ var ephemeralContainerFields = &diefields.Table[*ephemeralContainerFieldsTable]{
 	return
 }}
 
-// Name of the ephemeral container specified as a DNS_LABEL.
+// name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
 func (d *EphemeralContainerDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().Name)
 }
 
-// Container image name.
+// image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 func (d *EphemeralContainerDie) Image() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().Image)
 }
 
-// Entrypoint array. Not executed within a shell.
+// command is the entrypoint array. Not executed within a shell.
 // The image's ENTRYPOINT is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -5871,7 +5965,7 @@ func (d *EphemeralContainerDie) Command() *diefields.List[string, diefields.Valu
 	return diefields.ListOf(d, ephemeralContainerFields.Get().Command)
 }
 
-// Arguments to the entrypoint.
+// args are the arguments to the entrypoint.
 // The image's CMD is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -5883,7 +5977,7 @@ func (d *EphemeralContainerDie) Args() *diefields.List[string, diefields.Value[s
 	return diefields.ListOf(d, ephemeralContainerFields.Get().Args)
 }
 
-// Container's working directory.
+// workingDir is the container's working directory.
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
@@ -5891,12 +5985,12 @@ func (d *EphemeralContainerDie) WorkingDir() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().WorkingDir)
 }
 
-// Ports are not allowed for ephemeral containers.
+// ports are not allowed for ephemeral containers.
 func (d *EphemeralContainerDie) Ports() *ContainerPortListMap {
 	return diefields.ListMapOf(d, ephemeralContainerFields.Get().Ports)
 }
 
-// List of sources to populate environment variables in the container.
+// envFrom is the list of sources to populate environment variables in the container.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // When a key exists in multiple
 // sources, the value associated with the last source will take precedence.
@@ -5906,38 +6000,38 @@ func (d *EphemeralContainerDie) EnvFrom() *diefields.List[EnvFromSource, *EnvFro
 	return diefields.ListOf(d, ephemeralContainerFields.Get().EnvFrom)
 }
 
-// List of environment variables to set in the container.
+// env is the list of environment variables to set in the container.
 // Cannot be updated.
 func (d *EphemeralContainerDie) Env() *EnvVarListMap {
 	return diefields.ListMapOf(d, ephemeralContainerFields.Get().Env)
 }
 
-// Resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
+// resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
 // already allocated to the pod.
 func (d *EphemeralContainerDie) Resources() *ResourceRequirementsDie {
 	return diefields.Child(d, ephemeralContainerFields.Get().Resources)
 }
 
-// Resources resize policy for the container.
+// resizePolicy is the resources resize policy for the container.
 func (d *EphemeralContainerDie) ResizePolicy() *diefields.List[ContainerResizePolicy, *ContainerResizePolicyDie] {
 	return diefields.ListOf(d, ephemeralContainerFields.Get().ResizePolicy)
 }
 
-// Restart policy for the container to manage the restart behavior of each
+// restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
 func (d *EphemeralContainerDie) RestartPolicy() diefields.Optional[ContainerRestartPolicy] {
 	return diefields.OptionalOf(d, ephemeralContainerFields.Get().RestartPolicy)
 }
 
-// Represents a list of rules to be checked to determine if the
+// restartPolicyRules represents a list of rules to be checked to determine if the
 // container should be restarted on exit. You cannot set this field on
 // ephemeral containers.
 func (d *EphemeralContainerDie) RestartPolicyRules() *diefields.List[ContainerRestartRule, *ContainerRestartRuleDie] {
 	return diefields.ListOf(d, ephemeralContainerFields.Get().RestartPolicyRules)
 }
 
-// Pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
+// volumeMounts are the pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
 // Cannot be updated.
 func (d *EphemeralContainerDie) VolumeMounts() *VolumeMountListMap {
 	return diefields.ListMapOf(d, ephemeralContainerFields.Get().VolumeMounts)
@@ -5948,27 +6042,27 @@ func (d *EphemeralContainerDie) VolumeDevices() *VolumeDeviceListMap {
 	return diefields.ListMapOf(d, ephemeralContainerFields.Get().VolumeDevices)
 }
 
-// Probes are not allowed for ephemeral containers.
+// livenessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerDie) LivenessProbe() *ProbeDie {
 	return diefields.Child(d, ephemeralContainerFields.Get().LivenessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// readinessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerDie) ReadinessProbe() *ProbeDie {
 	return diefields.Child(d, ephemeralContainerFields.Get().ReadinessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// startupProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerDie) StartupProbe() *ProbeDie {
 	return diefields.Child(d, ephemeralContainerFields.Get().StartupProbe)
 }
 
-// Lifecycle is not allowed for ephemeral containers.
+// lifecycle is not allowed for ephemeral containers.
 func (d *EphemeralContainerDie) Lifecycle() *LifecycleDie {
 	return diefields.Child(d, ephemeralContainerFields.Get().Lifecycle)
 }
 
-// Optional: Path at which the file to which the container's termination message
+// terminationMessagePath is the optional path at which the file to which the container's termination message
 // will be written is mounted into the container's filesystem.
 // Message written is intended to be brief final status, such as an assertion failure message.
 // Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -5979,7 +6073,7 @@ func (d *EphemeralContainerDie) TerminationMessagePath() diefields.Value[string]
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().TerminationMessagePath)
 }
 
-// Indicate how the termination message should be populated. File will use the contents of
+// terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 // terminationMessagePath to populate the container status message on both success and failure.
 // FallbackToLogsOnError will use the last chunk of container log output if the termination
 // message file is empty and the container exited with an error.
@@ -5990,7 +6084,7 @@ func (d *EphemeralContainerDie) TerminationMessagePolicy() diefields.Value[Termi
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().TerminationMessagePolicy)
 }
 
-// Image pull policy.
+// imagePullPolicy is the image pull policy.
 // One of Always, Never, IfNotPresent.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
@@ -5999,20 +6093,25 @@ func (d *EphemeralContainerDie) ImagePullPolicy() diefields.Value[PullPolicy] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().ImagePullPolicy)
 }
 
-// Optional: SecurityContext defines the security options the ephemeral container should be run with.
+// securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
 // If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 func (d *EphemeralContainerDie) SecurityContext() *SecurityContextDie {
 	return diefields.Child(d, ephemeralContainerFields.Get().SecurityContext)
 }
 
-// Whether this container should allocate a buffer for stdin in the container runtime. If this
+// hostCgroupNamespace is not allowed for ephemeral containers.
+func (d *EphemeralContainerDie) HostCgroupNamespace() diefields.Optional[bool] {
+	return diefields.OptionalOf(d, ephemeralContainerFields.Get().HostCgroupNamespace)
+}
+
+// stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
 func (d *EphemeralContainerDie) Stdin() diefields.Value[bool] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().Stdin)
 }
 
-// Whether the container runtime should close the stdin channel after it has been opened by
+// stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 // a single attach. When stdin is true the stdin stream will remain open across multiple attach
 // sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 // first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -6023,13 +6122,13 @@ func (d *EphemeralContainerDie) StdinOnce() diefields.Value[bool] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().StdinOnce)
 }
 
-// Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+// tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
 func (d *EphemeralContainerDie) TTY() diefields.Value[bool] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().TTY)
 }
 
-// If set, the name of the container from PodSpec that this ephemeral container targets.
+// targetContainerName if set, the name of the container from PodSpec that this ephemeral container targets.
 // The ephemeral container will be run in the namespaces (IPC, PID, etc) of this container.
 // If not set then the ephemeral container uses the namespaces configured in the Pod spec.
 //
@@ -6048,19 +6147,19 @@ func (d *EphemeralContainerDie) EphemeralContainerCommon() *EphemeralContainerCo
 	return diefields.Child(d, ephemeralContainerFields.Get().EphemeralContainerCommon)
 }
 
-// Name of the ephemeral container specified as a DNS_LABEL.
+// name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
 func (d *EphemeralContainerDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().Name)
 }
 
-// Container image name.
+// image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 func (d *EphemeralContainerDieMut) Image() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().Image)
 }
 
-// Entrypoint array. Not executed within a shell.
+// command is the entrypoint array. Not executed within a shell.
 // The image's ENTRYPOINT is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6072,7 +6171,7 @@ func (d *EphemeralContainerDieMut) Command() *diefields.ListMut[string, diefield
 	return diefields.ListMutOf(d, ephemeralContainerFields.Get().Command)
 }
 
-// Arguments to the entrypoint.
+// args are the arguments to the entrypoint.
 // The image's CMD is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6084,7 +6183,7 @@ func (d *EphemeralContainerDieMut) Args() *diefields.ListMut[string, diefields.V
 	return diefields.ListMutOf(d, ephemeralContainerFields.Get().Args)
 }
 
-// Container's working directory.
+// workingDir is the container's working directory.
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
@@ -6092,12 +6191,12 @@ func (d *EphemeralContainerDieMut) WorkingDir() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().WorkingDir)
 }
 
-// Ports are not allowed for ephemeral containers.
+// ports are not allowed for ephemeral containers.
 func (d *EphemeralContainerDieMut) Ports() *ContainerPortListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerFields.Get().Ports)
 }
 
-// List of sources to populate environment variables in the container.
+// envFrom is the list of sources to populate environment variables in the container.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // When a key exists in multiple
 // sources, the value associated with the last source will take precedence.
@@ -6107,38 +6206,38 @@ func (d *EphemeralContainerDieMut) EnvFrom() *diefields.ListMut[EnvFromSource, *
 	return diefields.ListMutOf(d, ephemeralContainerFields.Get().EnvFrom)
 }
 
-// List of environment variables to set in the container.
+// env is the list of environment variables to set in the container.
 // Cannot be updated.
 func (d *EphemeralContainerDieMut) Env() *EnvVarListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerFields.Get().Env)
 }
 
-// Resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
+// resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
 // already allocated to the pod.
 func (d *EphemeralContainerDieMut) Resources() *ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, ephemeralContainerFields.Get().Resources)
 }
 
-// Resources resize policy for the container.
+// resizePolicy is the resources resize policy for the container.
 func (d *EphemeralContainerDieMut) ResizePolicy() *diefields.ListMut[ContainerResizePolicy, *ContainerResizePolicyDie, *ContainerResizePolicyDieMut] {
 	return diefields.ListMutOf(d, ephemeralContainerFields.Get().ResizePolicy)
 }
 
-// Restart policy for the container to manage the restart behavior of each
+// restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
 func (d *EphemeralContainerDieMut) RestartPolicy() diefields.OptionalMut[ContainerRestartPolicy] {
 	return diefields.OptionalMutOf(d, ephemeralContainerFields.Get().RestartPolicy)
 }
 
-// Represents a list of rules to be checked to determine if the
+// restartPolicyRules represents a list of rules to be checked to determine if the
 // container should be restarted on exit. You cannot set this field on
 // ephemeral containers.
 func (d *EphemeralContainerDieMut) RestartPolicyRules() *diefields.ListMut[ContainerRestartRule, *ContainerRestartRuleDie, *ContainerRestartRuleDieMut] {
 	return diefields.ListMutOf(d, ephemeralContainerFields.Get().RestartPolicyRules)
 }
 
-// Pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
+// volumeMounts are the pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
 // Cannot be updated.
 func (d *EphemeralContainerDieMut) VolumeMounts() *VolumeMountListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerFields.Get().VolumeMounts)
@@ -6149,27 +6248,27 @@ func (d *EphemeralContainerDieMut) VolumeDevices() *VolumeDeviceListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerFields.Get().VolumeDevices)
 }
 
-// Probes are not allowed for ephemeral containers.
+// livenessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerDieMut) LivenessProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, ephemeralContainerFields.Get().LivenessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// readinessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerDieMut) ReadinessProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, ephemeralContainerFields.Get().ReadinessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// startupProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerDieMut) StartupProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, ephemeralContainerFields.Get().StartupProbe)
 }
 
-// Lifecycle is not allowed for ephemeral containers.
+// lifecycle is not allowed for ephemeral containers.
 func (d *EphemeralContainerDieMut) Lifecycle() *LifecycleDieMut {
 	return diefields.ChildMut(d, ephemeralContainerFields.Get().Lifecycle)
 }
 
-// Optional: Path at which the file to which the container's termination message
+// terminationMessagePath is the optional path at which the file to which the container's termination message
 // will be written is mounted into the container's filesystem.
 // Message written is intended to be brief final status, such as an assertion failure message.
 // Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -6180,7 +6279,7 @@ func (d *EphemeralContainerDieMut) TerminationMessagePath() diefields.ValueMut[s
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().TerminationMessagePath)
 }
 
-// Indicate how the termination message should be populated. File will use the contents of
+// terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 // terminationMessagePath to populate the container status message on both success and failure.
 // FallbackToLogsOnError will use the last chunk of container log output if the termination
 // message file is empty and the container exited with an error.
@@ -6191,7 +6290,7 @@ func (d *EphemeralContainerDieMut) TerminationMessagePolicy() diefields.ValueMut
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().TerminationMessagePolicy)
 }
 
-// Image pull policy.
+// imagePullPolicy is the image pull policy.
 // One of Always, Never, IfNotPresent.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
@@ -6200,20 +6299,25 @@ func (d *EphemeralContainerDieMut) ImagePullPolicy() diefields.ValueMut[PullPoli
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().ImagePullPolicy)
 }
 
-// Optional: SecurityContext defines the security options the ephemeral container should be run with.
+// securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
 // If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 func (d *EphemeralContainerDieMut) SecurityContext() *SecurityContextDieMut {
 	return diefields.ChildMut(d, ephemeralContainerFields.Get().SecurityContext)
 }
 
-// Whether this container should allocate a buffer for stdin in the container runtime. If this
+// hostCgroupNamespace is not allowed for ephemeral containers.
+func (d *EphemeralContainerDieMut) HostCgroupNamespace() diefields.OptionalMut[bool] {
+	return diefields.OptionalMutOf(d, ephemeralContainerFields.Get().HostCgroupNamespace)
+}
+
+// stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
 func (d *EphemeralContainerDieMut) Stdin() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().Stdin)
 }
 
-// Whether the container runtime should close the stdin channel after it has been opened by
+// stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 // a single attach. When stdin is true the stdin stream will remain open across multiple attach
 // sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 // first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -6224,13 +6328,13 @@ func (d *EphemeralContainerDieMut) StdinOnce() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().StdinOnce)
 }
 
-// Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+// tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
 func (d *EphemeralContainerDieMut) TTY() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().TTY)
 }
 
-// If set, the name of the container from PodSpec that this ephemeral container targets.
+// targetContainerName if set, the name of the container from PodSpec that this ephemeral container targets.
 // The ephemeral container will be run in the namespaces (IPC, PID, etc) of this container.
 // If not set then the ephemeral container uses the namespaces configured in the Pod spec.
 //
@@ -6307,6 +6411,7 @@ type ephemeralContainerCommonFieldsTable struct {
 	TerminationMessagePolicy diefields.Field[*EphemeralContainerCommon, TerminationMessagePolicy]
 	ImagePullPolicy          diefields.Field[*EphemeralContainerCommon, PullPolicy]
 	SecurityContext          diefields.Struct[*EphemeralContainerCommon, *SecurityContextDie, *SecurityContextDieMut]
+	HostCgroupNamespace      diefields.Field[*EphemeralContainerCommon, *bool]
 	Stdin                    diefields.Field[*EphemeralContainerCommon, bool]
 	StdinOnce                diefields.Field[*EphemeralContainerCommon, bool]
 	TTY                      diefields.Field[*EphemeralContainerCommon, bool]
@@ -6339,25 +6444,26 @@ var ephemeralContainerCommonFields = &diefields.Table[*ephemeralContainerCommonF
 	f.TerminationMessagePolicy = diefields.NewField[*EphemeralContainerCommon, TerminationMessagePolicy]("terminationMessagePolicy")
 	f.ImagePullPolicy = diefields.NewField[*EphemeralContainerCommon, PullPolicy]("imagePullPolicy")
 	f.SecurityContext = diefields.NewStruct[*EphemeralContainerCommon, *SecurityContextDie, *SecurityContextDieMut]("securityContext")
+	f.HostCgroupNamespace = diefields.NewField[*EphemeralContainerCommon, *bool]("hostCgroupNamespace")
 	f.Stdin = diefields.NewField[*EphemeralContainerCommon, bool]("stdin")
 	f.StdinOnce = diefields.NewField[*EphemeralContainerCommon, bool]("stdinOnce")
 	f.TTY = diefields.NewField[*EphemeralContainerCommon, bool]("tty")
 	return
 }}
 
-// Name of the ephemeral container specified as a DNS_LABEL.
+// name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
 func (d *EphemeralContainerCommonDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().Name)
 }
 
-// Container image name.
+// image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 func (d *EphemeralContainerCommonDie) Image() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().Image)
 }
 
-// Entrypoint array. Not executed within a shell.
+// command is the entrypoint array. Not executed within a shell.
 // The image's ENTRYPOINT is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6369,7 +6475,7 @@ func (d *EphemeralContainerCommonDie) Command() *diefields.List[string, diefield
 	return diefields.ListOf(d, ephemeralContainerCommonFields.Get().Command)
 }
 
-// Arguments to the entrypoint.
+// args are the arguments to the entrypoint.
 // The image's CMD is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6381,7 +6487,7 @@ func (d *EphemeralContainerCommonDie) Args() *diefields.List[string, diefields.V
 	return diefields.ListOf(d, ephemeralContainerCommonFields.Get().Args)
 }
 
-// Container's working directory.
+// workingDir is the container's working directory.
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
@@ -6389,12 +6495,12 @@ func (d *EphemeralContainerCommonDie) WorkingDir() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().WorkingDir)
 }
 
-// Ports are not allowed for ephemeral containers.
+// ports are not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDie) Ports() *ContainerPortListMap {
 	return diefields.ListMapOf(d, ephemeralContainerCommonFields.Get().Ports)
 }
 
-// List of sources to populate environment variables in the container.
+// envFrom is the list of sources to populate environment variables in the container.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // When a key exists in multiple
 // sources, the value associated with the last source will take precedence.
@@ -6404,38 +6510,38 @@ func (d *EphemeralContainerCommonDie) EnvFrom() *diefields.List[EnvFromSource, *
 	return diefields.ListOf(d, ephemeralContainerCommonFields.Get().EnvFrom)
 }
 
-// List of environment variables to set in the container.
+// env is the list of environment variables to set in the container.
 // Cannot be updated.
 func (d *EphemeralContainerCommonDie) Env() *EnvVarListMap {
 	return diefields.ListMapOf(d, ephemeralContainerCommonFields.Get().Env)
 }
 
-// Resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
+// resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
 // already allocated to the pod.
 func (d *EphemeralContainerCommonDie) Resources() *ResourceRequirementsDie {
 	return diefields.Child(d, ephemeralContainerCommonFields.Get().Resources)
 }
 
-// Resources resize policy for the container.
+// resizePolicy is the resources resize policy for the container.
 func (d *EphemeralContainerCommonDie) ResizePolicy() *diefields.List[ContainerResizePolicy, *ContainerResizePolicyDie] {
 	return diefields.ListOf(d, ephemeralContainerCommonFields.Get().ResizePolicy)
 }
 
-// Restart policy for the container to manage the restart behavior of each
+// restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
 func (d *EphemeralContainerCommonDie) RestartPolicy() diefields.Optional[ContainerRestartPolicy] {
 	return diefields.OptionalOf(d, ephemeralContainerCommonFields.Get().RestartPolicy)
 }
 
-// Represents a list of rules to be checked to determine if the
+// restartPolicyRules represents a list of rules to be checked to determine if the
 // container should be restarted on exit. You cannot set this field on
 // ephemeral containers.
 func (d *EphemeralContainerCommonDie) RestartPolicyRules() *diefields.List[ContainerRestartRule, *ContainerRestartRuleDie] {
 	return diefields.ListOf(d, ephemeralContainerCommonFields.Get().RestartPolicyRules)
 }
 
-// Pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
+// volumeMounts are the pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
 // Cannot be updated.
 func (d *EphemeralContainerCommonDie) VolumeMounts() *VolumeMountListMap {
 	return diefields.ListMapOf(d, ephemeralContainerCommonFields.Get().VolumeMounts)
@@ -6446,27 +6552,27 @@ func (d *EphemeralContainerCommonDie) VolumeDevices() *VolumeDeviceListMap {
 	return diefields.ListMapOf(d, ephemeralContainerCommonFields.Get().VolumeDevices)
 }
 
-// Probes are not allowed for ephemeral containers.
+// livenessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDie) LivenessProbe() *ProbeDie {
 	return diefields.Child(d, ephemeralContainerCommonFields.Get().LivenessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// readinessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDie) ReadinessProbe() *ProbeDie {
 	return diefields.Child(d, ephemeralContainerCommonFields.Get().ReadinessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// startupProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDie) StartupProbe() *ProbeDie {
 	return diefields.Child(d, ephemeralContainerCommonFields.Get().StartupProbe)
 }
 
-// Lifecycle is not allowed for ephemeral containers.
+// lifecycle is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDie) Lifecycle() *LifecycleDie {
 	return diefields.Child(d, ephemeralContainerCommonFields.Get().Lifecycle)
 }
 
-// Optional: Path at which the file to which the container's termination message
+// terminationMessagePath is the optional path at which the file to which the container's termination message
 // will be written is mounted into the container's filesystem.
 // Message written is intended to be brief final status, such as an assertion failure message.
 // Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -6477,7 +6583,7 @@ func (d *EphemeralContainerCommonDie) TerminationMessagePath() diefields.Value[s
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().TerminationMessagePath)
 }
 
-// Indicate how the termination message should be populated. File will use the contents of
+// terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 // terminationMessagePath to populate the container status message on both success and failure.
 // FallbackToLogsOnError will use the last chunk of container log output if the termination
 // message file is empty and the container exited with an error.
@@ -6488,7 +6594,7 @@ func (d *EphemeralContainerCommonDie) TerminationMessagePolicy() diefields.Value
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().TerminationMessagePolicy)
 }
 
-// Image pull policy.
+// imagePullPolicy is the image pull policy.
 // One of Always, Never, IfNotPresent.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
@@ -6497,20 +6603,25 @@ func (d *EphemeralContainerCommonDie) ImagePullPolicy() diefields.Value[PullPoli
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().ImagePullPolicy)
 }
 
-// Optional: SecurityContext defines the security options the ephemeral container should be run with.
+// securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
 // If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 func (d *EphemeralContainerCommonDie) SecurityContext() *SecurityContextDie {
 	return diefields.Child(d, ephemeralContainerCommonFields.Get().SecurityContext)
 }
 
-// Whether this container should allocate a buffer for stdin in the container runtime. If this
+// hostCgroupNamespace is not allowed for ephemeral containers.
+func (d *EphemeralContainerCommonDie) HostCgroupNamespace() diefields.Optional[bool] {
+	return diefields.OptionalOf(d, ephemeralContainerCommonFields.Get().HostCgroupNamespace)
+}
+
+// stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
 func (d *EphemeralContainerCommonDie) Stdin() diefields.Value[bool] {
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().Stdin)
 }
 
-// Whether the container runtime should close the stdin channel after it has been opened by
+// stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 // a single attach. When stdin is true the stdin stream will remain open across multiple attach
 // sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 // first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -6521,25 +6632,25 @@ func (d *EphemeralContainerCommonDie) StdinOnce() diefields.Value[bool] {
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().StdinOnce)
 }
 
-// Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+// tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
 func (d *EphemeralContainerCommonDie) TTY() diefields.Value[bool] {
 	return diefields.ValueOf(d, ephemeralContainerCommonFields.Get().TTY)
 }
 
-// Name of the ephemeral container specified as a DNS_LABEL.
+// name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().Name)
 }
 
-// Container image name.
+// image is the container image name.
 // More info: https://kubernetes.io/docs/concepts/containers/images
 func (d *EphemeralContainerCommonDieMut) Image() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().Image)
 }
 
-// Entrypoint array. Not executed within a shell.
+// command is the entrypoint array. Not executed within a shell.
 // The image's ENTRYPOINT is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6551,7 +6662,7 @@ func (d *EphemeralContainerCommonDieMut) Command() *diefields.ListMut[string, di
 	return diefields.ListMutOf(d, ephemeralContainerCommonFields.Get().Command)
 }
 
-// Arguments to the entrypoint.
+// args are the arguments to the entrypoint.
 // The image's CMD is used if this is not provided.
 // Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 // cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6563,7 +6674,7 @@ func (d *EphemeralContainerCommonDieMut) Args() *diefields.ListMut[string, diefi
 	return diefields.ListMutOf(d, ephemeralContainerCommonFields.Get().Args)
 }
 
-// Container's working directory.
+// workingDir is the container's working directory.
 // If not specified, the container runtime's default will be used, which
 // might be configured in the container image.
 // Cannot be updated.
@@ -6571,12 +6682,12 @@ func (d *EphemeralContainerCommonDieMut) WorkingDir() diefields.ValueMut[string]
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().WorkingDir)
 }
 
-// Ports are not allowed for ephemeral containers.
+// ports are not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) Ports() *ContainerPortListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerCommonFields.Get().Ports)
 }
 
-// List of sources to populate environment variables in the container.
+// envFrom is the list of sources to populate environment variables in the container.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // When a key exists in multiple
 // sources, the value associated with the last source will take precedence.
@@ -6586,38 +6697,38 @@ func (d *EphemeralContainerCommonDieMut) EnvFrom() *diefields.ListMut[EnvFromSou
 	return diefields.ListMutOf(d, ephemeralContainerCommonFields.Get().EnvFrom)
 }
 
-// List of environment variables to set in the container.
+// env is the list of environment variables to set in the container.
 // Cannot be updated.
 func (d *EphemeralContainerCommonDieMut) Env() *EnvVarListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerCommonFields.Get().Env)
 }
 
-// Resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
+// resources are not allowed for ephemeral containers. Ephemeral containers use spare resources
 // already allocated to the pod.
 func (d *EphemeralContainerCommonDieMut) Resources() *ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, ephemeralContainerCommonFields.Get().Resources)
 }
 
-// Resources resize policy for the container.
+// resizePolicy is the resources resize policy for the container.
 func (d *EphemeralContainerCommonDieMut) ResizePolicy() *diefields.ListMut[ContainerResizePolicy, *ContainerResizePolicyDie, *ContainerResizePolicyDieMut] {
 	return diefields.ListMutOf(d, ephemeralContainerCommonFields.Get().ResizePolicy)
 }
 
-// Restart policy for the container to manage the restart behavior of each
+// restartPolicy is the restart policy for the container to manage the restart behavior of each
 // container within a pod.
 // You cannot set this field on ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) RestartPolicy() diefields.OptionalMut[ContainerRestartPolicy] {
 	return diefields.OptionalMutOf(d, ephemeralContainerCommonFields.Get().RestartPolicy)
 }
 
-// Represents a list of rules to be checked to determine if the
+// restartPolicyRules represents a list of rules to be checked to determine if the
 // container should be restarted on exit. You cannot set this field on
 // ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) RestartPolicyRules() *diefields.ListMut[ContainerRestartRule, *ContainerRestartRuleDie, *ContainerRestartRuleDieMut] {
 	return diefields.ListMutOf(d, ephemeralContainerCommonFields.Get().RestartPolicyRules)
 }
 
-// Pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
+// volumeMounts are the pod volumes to mount into the container's filesystem. Subpath mounts are not allowed for ephemeral containers.
 // Cannot be updated.
 func (d *EphemeralContainerCommonDieMut) VolumeMounts() *VolumeMountListMapMut {
 	return diefields.ListMapMutOf(d, ephemeralContainerCommonFields.Get().VolumeMounts)
@@ -6628,27 +6739,27 @@ func (d *EphemeralContainerCommonDieMut) VolumeDevices() *VolumeDeviceListMapMut
 	return diefields.ListMapMutOf(d, ephemeralContainerCommonFields.Get().VolumeDevices)
 }
 
-// Probes are not allowed for ephemeral containers.
+// livenessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) LivenessProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, ephemeralContainerCommonFields.Get().LivenessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// readinessProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) ReadinessProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, ephemeralContainerCommonFields.Get().ReadinessProbe)
 }
 
-// Probes are not allowed for ephemeral containers.
+// startupProbe is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) StartupProbe() *ProbeDieMut {
 	return diefields.ChildMut(d, ephemeralContainerCommonFields.Get().StartupProbe)
 }
 
-// Lifecycle is not allowed for ephemeral containers.
+// lifecycle is not allowed for ephemeral containers.
 func (d *EphemeralContainerCommonDieMut) Lifecycle() *LifecycleDieMut {
 	return diefields.ChildMut(d, ephemeralContainerCommonFields.Get().Lifecycle)
 }
 
-// Optional: Path at which the file to which the container's termination message
+// terminationMessagePath is the optional path at which the file to which the container's termination message
 // will be written is mounted into the container's filesystem.
 // Message written is intended to be brief final status, such as an assertion failure message.
 // Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -6659,7 +6770,7 @@ func (d *EphemeralContainerCommonDieMut) TerminationMessagePath() diefields.Valu
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().TerminationMessagePath)
 }
 
-// Indicate how the termination message should be populated. File will use the contents of
+// terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 // terminationMessagePath to populate the container status message on both success and failure.
 // FallbackToLogsOnError will use the last chunk of container log output if the termination
 // message file is empty and the container exited with an error.
@@ -6670,7 +6781,7 @@ func (d *EphemeralContainerCommonDieMut) TerminationMessagePolicy() diefields.Va
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().TerminationMessagePolicy)
 }
 
-// Image pull policy.
+// imagePullPolicy is the image pull policy.
 // One of Always, Never, IfNotPresent.
 // Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 // Cannot be updated.
@@ -6679,20 +6790,25 @@ func (d *EphemeralContainerCommonDieMut) ImagePullPolicy() diefields.ValueMut[Pu
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().ImagePullPolicy)
 }
 
-// Optional: SecurityContext defines the security options the ephemeral container should be run with.
+// securityContext is optional: SecurityContext defines the security options the ephemeral container should be run with.
 // If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 func (d *EphemeralContainerCommonDieMut) SecurityContext() *SecurityContextDieMut {
 	return diefields.ChildMut(d, ephemeralContainerCommonFields.Get().SecurityContext)
 }
 
-// Whether this container should allocate a buffer for stdin in the container runtime. If this
+// hostCgroupNamespace is not allowed for ephemeral containers.
+func (d *EphemeralContainerCommonDieMut) HostCgroupNamespace() diefields.OptionalMut[bool] {
+	return diefields.OptionalMutOf(d, ephemeralContainerCommonFields.Get().HostCgroupNamespace)
+}
+
+// stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 // is not set, reads from stdin in the container will always result in EOF.
 // Default is false.
 func (d *EphemeralContainerCommonDieMut) Stdin() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().Stdin)
 }
 
-// Whether the container runtime should close the stdin channel after it has been opened by
+// stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 // a single attach. When stdin is true the stdin stream will remain open across multiple attach
 // sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 // first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -6703,7 +6819,7 @@ func (d *EphemeralContainerCommonDieMut) StdinOnce() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().StdinOnce)
 }
 
-// Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+// tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 // Default is false.
 func (d *EphemeralContainerCommonDieMut) TTY() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, ephemeralContainerCommonFields.Get().TTY)
@@ -6752,7 +6868,7 @@ var ephemeralVolumeSourceFields = &diefields.Table[*ephemeralVolumeSourceFieldsT
 	return
 }}
 
-// Will be used to create a stand-alone PVC to provision the volume.
+// volumeClaimTemplate will be used to create a stand-alone PVC to provision the volume.
 // The pod in which this EphemeralVolumeSource is embedded will be the
 // owner of the PVC, i.e. the PVC will be deleted together with the
 // pod.  The name of the PVC will be `<pod name>-<volume name>` where
@@ -6777,7 +6893,7 @@ func (d *EphemeralVolumeSourceDie) VolumeClaimTemplate() *PersistentVolumeClaimT
 	return diefields.Child(d, ephemeralVolumeSourceFields.Get().VolumeClaimTemplate)
 }
 
-// Will be used to create a stand-alone PVC to provision the volume.
+// volumeClaimTemplate will be used to create a stand-alone PVC to provision the volume.
 // The pod in which this EphemeralVolumeSource is embedded will be the
 // owner of the PVC, i.e. the PVC will be deleted together with the
 // pod.  The name of the PVC will be `<pod name>-<volume name>` where
@@ -6899,77 +7015,77 @@ func (d *EventDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, eventFields.Get().Metadata)
 }
 
-// The object that this event is about.
+// involvedObject is the object that this event is about.
 func (d *EventDie) InvolvedObject() *ObjectReferenceDie {
 	return diefields.Child(d, eventFields.Get().InvolvedObject)
 }
 
-// This should be a short, machine understandable string that gives the reason
+// reason is a short, machine understandable string that gives the reason
 // for the transition into the object's current status.
 // TODO: provide exact specification for format.
 func (d *EventDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().Reason)
 }
 
-// A human-readable description of the status of this operation.
+// message is a human-readable description of the status of this operation.
 // TODO: decide on maximum length.
 func (d *EventDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().Message)
 }
 
-// The component reporting this event. Should be a short machine understandable string.
+// source is the component reporting this event. Should be a short machine understandable string.
 func (d *EventDie) Source() *EventSourceDie { return diefields.Child(d, eventFields.Get().Source) }
 
-// The time at which the event was first recorded. (Time of server receipt is in TypeMeta.)
+// firstTimestamp is the time at which the event was first recorded. (Time of server receipt is in TypeMeta.)
 func (d *EventDie) FirstTimestamp() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, eventFields.Get().FirstTimestamp)
 }
 
-// The time at which the most recent occurrence of this event was recorded.
+// lastTimestamp is the time at which the most recent occurrence of this event was recorded.
 func (d *EventDie) LastTimestamp() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, eventFields.Get().LastTimestamp)
 }
 
-// The number of times this event has occurred.
+// count is the number of times this event has occurred.
 func (d *EventDie) Count() diefields.Value[int32] {
 	return diefields.ValueOf(d, eventFields.Get().Count)
 }
 
-// Type of this event (Normal, Warning), new types could be added in the future
+// type is the type of this event (Normal, Warning), new types could be added in the future
 func (d *EventDie) Type() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().Type)
 }
 
-// Time when this Event was first observed.
+// eventTime is the time when this Event was first observed.
 func (d *EventDie) EventTime() diefields.Value[diemetav1.MicroTime] {
 	return diefields.ValueOf(d, eventFields.Get().EventTime)
 }
 
-// Data about the Event series this event represents or nil if it's a singleton Event.
+// series is data about the Event series this event represents or nil if it's a singleton Event.
 func (d *EventDie) Series() *EventSeriesDie { return diefields.Child(d, eventFields.Get().Series) }
 
-// What action was taken/failed regarding to the Regarding object.
+// action is what action was taken/failed regarding to the Regarding object.
 func (d *EventDie) Action() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().Action)
 }
 
-// Optional secondary object for more complex actions.
+// related is an optional secondary object for more complex actions.
 func (d *EventDie) Related() *ObjectReferenceDie {
 	return diefields.Child(d, eventFields.Get().Related)
 }
 
-// Name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
+// reportingComponent is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 func (d *EventDie) ReportingController() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().ReportingController)
 }
 
-// ID of the controller instance, e.g. `kubelet-xyzf`.
+// reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 func (d *EventDie) ReportingInstance() diefields.Value[string] {
 	return diefields.ValueOf(d, eventFields.Get().ReportingInstance)
 }
@@ -6991,81 +7107,81 @@ func (d *EventDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, eventFields.Get().Metadata)
 }
 
-// The object that this event is about.
+// involvedObject is the object that this event is about.
 func (d *EventDieMut) InvolvedObject() *ObjectReferenceDieMut {
 	return diefields.ChildMut(d, eventFields.Get().InvolvedObject)
 }
 
-// This should be a short, machine understandable string that gives the reason
+// reason is a short, machine understandable string that gives the reason
 // for the transition into the object's current status.
 // TODO: provide exact specification for format.
 func (d *EventDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().Reason)
 }
 
-// A human-readable description of the status of this operation.
+// message is a human-readable description of the status of this operation.
 // TODO: decide on maximum length.
 func (d *EventDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().Message)
 }
 
-// The component reporting this event. Should be a short machine understandable string.
+// source is the component reporting this event. Should be a short machine understandable string.
 func (d *EventDieMut) Source() *EventSourceDieMut {
 	return diefields.ChildMut(d, eventFields.Get().Source)
 }
 
-// The time at which the event was first recorded. (Time of server receipt is in TypeMeta.)
+// firstTimestamp is the time at which the event was first recorded. (Time of server receipt is in TypeMeta.)
 func (d *EventDieMut) FirstTimestamp() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, eventFields.Get().FirstTimestamp)
 }
 
-// The time at which the most recent occurrence of this event was recorded.
+// lastTimestamp is the time at which the most recent occurrence of this event was recorded.
 func (d *EventDieMut) LastTimestamp() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, eventFields.Get().LastTimestamp)
 }
 
-// The number of times this event has occurred.
+// count is the number of times this event has occurred.
 func (d *EventDieMut) Count() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, eventFields.Get().Count)
 }
 
-// Type of this event (Normal, Warning), new types could be added in the future
+// type is the type of this event (Normal, Warning), new types could be added in the future
 func (d *EventDieMut) Type() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().Type)
 }
 
-// Time when this Event was first observed.
+// eventTime is the time when this Event was first observed.
 func (d *EventDieMut) EventTime() diefields.ValueMut[diemetav1.MicroTime] {
 	return diefields.ValueMutOf(d, eventFields.Get().EventTime)
 }
 
-// Data about the Event series this event represents or nil if it's a singleton Event.
+// series is data about the Event series this event represents or nil if it's a singleton Event.
 func (d *EventDieMut) Series() *EventSeriesDieMut {
 	return diefields.ChildMut(d, eventFields.Get().Series)
 }
 
-// What action was taken/failed regarding to the Regarding object.
+// action is what action was taken/failed regarding to the Regarding object.
 func (d *EventDieMut) Action() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().Action)
 }
 
-// Optional secondary object for more complex actions.
+// related is an optional secondary object for more complex actions.
 func (d *EventDieMut) Related() *ObjectReferenceDieMut {
 	return diefields.ChildMut(d, eventFields.Get().Related)
 }
 
-// Name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
+// reportingComponent is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 func (d *EventDieMut) ReportingController() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().ReportingController)
 }
 
-// ID of the controller instance, e.g. `kubelet-xyzf`.
+// reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 func (d *EventDieMut) ReportingInstance() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventFields.Get().ReportingInstance)
 }
@@ -7138,22 +7254,22 @@ var eventSeriesFields = &diefields.Table[*eventSeriesFieldsTable]{Build: func() 
 	return
 }}
 
-// Number of occurrences in this series up to the last heartbeat time
+// count is the number of occurrences in this series up to the last heartbeat time
 func (d *EventSeriesDie) Count() diefields.Value[int32] {
 	return diefields.ValueOf(d, eventSeriesFields.Get().Count)
 }
 
-// Time of the last occurrence observed
+// lastObservedTime is the time of the last occurrence observed
 func (d *EventSeriesDie) LastObservedTime() diefields.Value[diemetav1.MicroTime] {
 	return diefields.ValueOf(d, eventSeriesFields.Get().LastObservedTime)
 }
 
-// Number of occurrences in this series up to the last heartbeat time
+// count is the number of occurrences in this series up to the last heartbeat time
 func (d *EventSeriesDieMut) Count() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, eventSeriesFields.Get().Count)
 }
 
-// Time of the last occurrence observed
+// lastObservedTime is the time of the last occurrence observed
 func (d *EventSeriesDieMut) LastObservedTime() diefields.ValueMut[diemetav1.MicroTime] {
 	return diefields.ValueMutOf(d, eventSeriesFields.Get().LastObservedTime)
 }
@@ -7203,22 +7319,22 @@ var eventSourceFields = &diefields.Table[*eventSourceFieldsTable]{Build: func() 
 	return
 }}
 
-// Component from which the event is generated.
+// component from which the event is generated.
 func (d *EventSourceDie) Component() diefields.Value[string] {
 	return diefields.ValueOf(d, eventSourceFields.Get().Component)
 }
 
-// Node name on which the event is generated.
+// host name on which the event is generated.
 func (d *EventSourceDie) Host() diefields.Value[string] {
 	return diefields.ValueOf(d, eventSourceFields.Get().Host)
 }
 
-// Component from which the event is generated.
+// component from which the event is generated.
 func (d *EventSourceDieMut) Component() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventSourceFields.Get().Component)
 }
 
-// Node name on which the event is generated.
+// host name on which the event is generated.
 func (d *EventSourceDieMut) Host() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, eventSourceFields.Get().Host)
 }
@@ -7365,7 +7481,7 @@ var execActionFields = &diefields.Table[*execActionFieldsTable]{Build: func() (f
 	return
 }}
 
-// Command is the command line to execute inside the container, the working directory for the
+// command is the command line to execute inside the container, the working directory for the
 // command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 // not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 // a shell, you need to explicitly call out to that shell.
@@ -7374,13 +7490,149 @@ func (d *ExecActionDie) Command() *diefields.List[string, diefields.Value[string
 	return diefields.ListOf(d, execActionFields.Get().Command)
 }
 
-// Command is the command line to execute inside the container, the working directory for the
+// command is the command line to execute inside the container, the working directory for the
 // command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 // not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 // a shell, you need to explicitly call out to that shell.
 // Exit status of 0 is treated as live/healthy and non-zero is unhealthy.
 func (d *ExecActionDieMut) Command() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, execActionFields.Get().Command)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraNodeAllocatableResource describes node allocatable resources that are added to the
+// resources of a pod or of one of its containers.
+//
+// A list that is not empty must satisfy:
+//   - It has exactly one pod entry (empty containerName).
+//   - Each container entry names an init or regular container.
+//   - No two entries have the same containerName.
+//   - In each entry, requests must not exceed limits for the resources that have both.
+//   - The sum of the requests of the regular and sidecar container entries must not exceed the
+//     pod entry's requests.
+//   - The limits of each regular and sidecar container entry must not exceed the pod entry's limits
+//     for the resources that the pod entry limits.
+//
+// Non-restartable init container entries are not checked against the pod entry, because the spec
+// of the containers that run after them may already cover them.
+//
+// For DRA, the scheduler fills the entries from the `nodeAllocatableResources` of the devices
+// allocated to the pod's claims:
+//   - Each container entry, summed over the devices that the container uses:
+//     `overhead.perContainer` in requests, and `mapping` + `overhead.perPod` +
+//     `overhead.perContainer` in limits.
+//   - The pod entry: `mapping` + `overhead.perPod`, summed over all devices, plus what the
+//     container entries' requests add to the peak of the spec requests and limits.
+//
+// A container can use all the resources of its devices, while the pod entry caps the extra
+// resources that the containers use together.
+//
+// ExtraNodeAllocatableResourceDie is immutable: it reads.
+// [ExtraNodeAllocatableResourceDieMut], its mutable die, also writes, as DieStamp passes it.
+type ExtraNodeAllocatableResourceDie struct {
+	diebase.DieBase[*ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraNodeAllocatableResourceDieMut is the mutable die of [ExtraNodeAllocatableResource]: see [ExtraNodeAllocatableResourceDie].
+type ExtraNodeAllocatableResourceDieMut struct {
+	diebase.DieMutBase[*ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut]
+}
+
+func (*ExtraNodeAllocatableResourceDie) DieFrom(b diebase.DieBase[*ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut]) *ExtraNodeAllocatableResourceDie {
+	return &ExtraNodeAllocatableResourceDie{b}
+}
+
+func (*ExtraNodeAllocatableResourceDieMut) DieFrom(b diebase.DieMutBase[*ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut]) *ExtraNodeAllocatableResourceDieMut {
+	return &ExtraNodeAllocatableResourceDieMut{b}
+}
+
+var ExtraNodeAllocatableResourceBlank = diebase.Blank[ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type extraNodeAllocatableResourceFieldsTable struct {
+	ContainerName diefields.Field[*ExtraNodeAllocatableResource, string]
+	Requests      diefields.MapField[*ExtraNodeAllocatableResource, ResourceName, resource.Quantity]
+	Limits        diefields.MapField[*ExtraNodeAllocatableResource, ResourceName, resource.Quantity]
+}
+
+var extraNodeAllocatableResourceFields = &diefields.Table[*extraNodeAllocatableResourceFieldsTable]{Build: func() (f *extraNodeAllocatableResourceFieldsTable) {
+	f = new(extraNodeAllocatableResourceFieldsTable)
+	_ = annotated
+	f.ContainerName = diefields.NewField[*ExtraNodeAllocatableResource, string]("containerName")
+	f.Requests = diefields.NewMap[*ExtraNodeAllocatableResource, ResourceName, resource.Quantity]("requests")
+	f.Limits = diefields.NewMap[*ExtraNodeAllocatableResource, ResourceName, resource.Quantity]("limits")
+	return
+}}
+
+// containerName is the name of the init or regular container that these resources are added to.
+// An empty name marks the pod entry, whose requests and limits apply to the entire pod.
+func (d *ExtraNodeAllocatableResourceDie) ContainerName() diefields.Value[string] {
+	return diefields.ValueOf(d, extraNodeAllocatableResourceFields.Get().ContainerName)
+}
+
+// requests are added to the requests of the pod or container, as described in containerName.
+// A resource that is missing from requests counts as zero; it is not defaulted from limits.
+// The kubelet applies them as follows:
+//   - Pod cgroup: the requests of the pod entry are added to the aggregate of the containers'
+//     spec requests, unless the pod level resources (`spec.resources`) set the resource. That value
+//     is then used as is and must already include the extra resources.
+//   - Container cgroup: the requests of the container entry are added to the container's spec
+//     requests.
+func (d *ExtraNodeAllocatableResourceDie) Requests() *diefields.Map[ResourceName, resource.Quantity] {
+	return diefields.MapOf(d, extraNodeAllocatableResourceFields.Get().Requests)
+}
+
+// limits are added to the limits of the pod or container, as described in containerName.
+// The kubelet applies them as follows:
+//   - Pod cgroup: the limits of the pod entry are added to the aggregate of the containers' spec
+//     limits when they are set, unless the pod level resources (`spec.resources`) set the resource.
+//     That value is then used as is and must already include the extra resources.
+//   - Container cgroup: the limits of the container entry are added to the container's spec limits.
+//     For cpu and memory only when the container spec sets a limit; for hugepages also when it does
+//     not, unless the pod level resources (`spec.resources`) set a hugepages limit.
+//   - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
+//     and the pod's limits that kubelet eviction uses, when the spec sets one.
+func (d *ExtraNodeAllocatableResourceDie) Limits() *diefields.Map[ResourceName, resource.Quantity] {
+	return diefields.MapOf(d, extraNodeAllocatableResourceFields.Get().Limits)
+}
+
+// containerName is the name of the init or regular container that these resources are added to.
+// An empty name marks the pod entry, whose requests and limits apply to the entire pod.
+func (d *ExtraNodeAllocatableResourceDieMut) ContainerName() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, extraNodeAllocatableResourceFields.Get().ContainerName)
+}
+
+// requests are added to the requests of the pod or container, as described in containerName.
+// A resource that is missing from requests counts as zero; it is not defaulted from limits.
+// The kubelet applies them as follows:
+//   - Pod cgroup: the requests of the pod entry are added to the aggregate of the containers'
+//     spec requests, unless the pod level resources (`spec.resources`) set the resource. That value
+//     is then used as is and must already include the extra resources.
+//   - Container cgroup: the requests of the container entry are added to the container's spec
+//     requests.
+func (d *ExtraNodeAllocatableResourceDieMut) Requests() *diefields.MapMut[ResourceName, resource.Quantity] {
+	return diefields.MapMutOf(d, extraNodeAllocatableResourceFields.Get().Requests)
+}
+
+// limits are added to the limits of the pod or container, as described in containerName.
+// The kubelet applies them as follows:
+//   - Pod cgroup: the limits of the pod entry are added to the aggregate of the containers' spec
+//     limits when they are set, unless the pod level resources (`spec.resources`) set the resource.
+//     That value is then used as is and must already include the extra resources.
+//   - Container cgroup: the limits of the container entry are added to the container's spec limits.
+//     For cpu and memory only when the container spec sets a limit; for hugepages also when it does
+//     not, unless the pod level resources (`spec.resources`) set a hugepages limit.
+//   - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
+//     and the pod's limits that kubelet eviction uses, when the spec sets one.
+func (d *ExtraNodeAllocatableResourceDieMut) Limits() *diefields.MapMut[ResourceName, resource.Quantity] {
+	return diefields.MapMutOf(d, extraNodeAllocatableResourceFields.Get().Limits)
 }
 
 // +kubebuilder:object:generate=false
@@ -7545,25 +7797,25 @@ var fileKeySelectorFields = &diefields.Table[*fileKeySelectorFieldsTable]{Build:
 	return
 }}
 
-// The name of the volume mount containing the env file.
+// volumeName is the name of the volume mount containing the env file.
 func (d *FileKeySelectorDie) VolumeName() diefields.Value[string] {
 	return diefields.ValueOf(d, fileKeySelectorFields.Get().VolumeName)
 }
 
-// The path within the volume from which to select the file.
+// path is the path within the volume from which to select the file.
 // Must be relative and may not contain the '..' path or start with '..'.
 func (d *FileKeySelectorDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, fileKeySelectorFields.Get().Path)
 }
 
-// The key within the env file. An invalid key will prevent the pod from starting.
+// key is the key within the env file. An invalid key will prevent the pod from starting.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.
 func (d *FileKeySelectorDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, fileKeySelectorFields.Get().Key)
 }
 
-// Specify whether the file or its key must be defined. If the file or key
+// optional specifies whether the file or its key must be defined. If the file or key
 // does not exist, then the env var is not published.
 // If optional is set to true and the specified key does not exist,
 // the environment variable will not be set in the Pod's containers.
@@ -7574,25 +7826,25 @@ func (d *FileKeySelectorDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, fileKeySelectorFields.Get().Optional)
 }
 
-// The name of the volume mount containing the env file.
+// volumeName is the name of the volume mount containing the env file.
 func (d *FileKeySelectorDieMut) VolumeName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, fileKeySelectorFields.Get().VolumeName)
 }
 
-// The path within the volume from which to select the file.
+// path is the path within the volume from which to select the file.
 // Must be relative and may not contain the '..' path or start with '..'.
 func (d *FileKeySelectorDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, fileKeySelectorFields.Get().Path)
 }
 
-// The key within the env file. An invalid key will prevent the pod from starting.
+// key is the key within the env file. An invalid key will prevent the pod from starting.
 // The keys defined within a source may consist of any printable ASCII characters except '='.
 // During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.
 func (d *FileKeySelectorDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, fileKeySelectorFields.Get().Key)
 }
 
-// Specify whether the file or its key must be defined. If the file or key
+// optional specifies whether the file or its key must be defined. If the file or key
 // does not exist, then the env var is not published.
 // If optional is set to true and the specified key does not exist,
 // the environment variable will not be set in the Pod's containers.
@@ -8067,12 +8319,12 @@ var gRPCActionFields = &diefields.Table[*gRPCActionFieldsTable]{Build: func() (f
 	return
 }}
 
-// Port number of the gRPC service. Number must be in the range 1 to 65535.
+// port is the number of the gRPC service. Number must be in the range 1 to 65535.
 func (d *GRPCActionDie) Port() diefields.Value[int32] {
 	return diefields.ValueOf(d, gRPCActionFields.Get().Port)
 }
 
-// Service is the name of the service to place in the gRPC HealthCheckRequest
+// service is the name of the service to place in the gRPC HealthCheckRequest
 // (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 //
 // If this is not specified, the default behavior is defined by gRPC.
@@ -8088,12 +8340,12 @@ func (d *GRPCActionDie) Mode() diefields.Optional[GRPCProbeMode] {
 	return diefields.OptionalOf(d, gRPCActionFields.Get().Mode)
 }
 
-// Port number of the gRPC service. Number must be in the range 1 to 65535.
+// port is the number of the gRPC service. Number must be in the range 1 to 65535.
 func (d *GRPCActionDieMut) Port() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, gRPCActionFields.Get().Port)
 }
 
-// Service is the name of the service to place in the gRPC HealthCheckRequest
+// service is the name of the service to place in the gRPC HealthCheckRequest
 // (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 //
 // If this is not specified, the default behavior is defined by gRPC.
@@ -8112,11 +8364,15 @@ func (d *GRPCActionDieMut) Mode() diefields.OptionalMut[GRPCProbeMode] {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
+// Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
+// EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
+// into the Pod's container.
+//
 // Represents a volume that is populated with the contents of a git repository.
 // Git repo volumes do not support ownership management.
 // Git repo volumes support SELinux relabeling.
 //
-// DEPRECATED: GitRepo is deprecated. To provision a container with a git repo, mount an
+// Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 // EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 // into the Pod's container.
 //
@@ -8437,71 +8693,71 @@ var hTTPGetActionFields = &diefields.Table[*hTTPGetActionFieldsTable]{Build: fun
 	return
 }}
 
-// Path to access on the HTTP server.
+// path is the path to access on the HTTP server.
 func (d *HTTPGetActionDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, hTTPGetActionFields.Get().Path)
 }
 
-// Name or number of the port to access on the container.
+// port is the name or number of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
 func (d *HTTPGetActionDie) Port() diefields.Value[intstr.IntOrString] {
 	return diefields.ValueOf(d, hTTPGetActionFields.Get().Port)
 }
 
-// Host name to connect to, defaults to the pod IP. You probably want to set
+// host is the host name to connect to, defaults to the pod IP. You probably want to set
 // "Host" in httpHeaders instead.
 func (d *HTTPGetActionDie) Host() diefields.Value[string] {
 	return diefields.ValueOf(d, hTTPGetActionFields.Get().Host)
 }
 
-// Scheme to use for connecting to the host.
+// scheme is the scheme to use for connecting to the host.
 // Defaults to HTTP.
 func (d *HTTPGetActionDie) Scheme() diefields.Value[URIScheme] {
 	return diefields.ValueOf(d, hTTPGetActionFields.Get().Scheme)
 }
 
-// Custom headers to set in the request. HTTP allows repeated headers.
+// httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.
 func (d *HTTPGetActionDie) HTTPHeaders() *diefields.List[HTTPHeader, *HTTPHeaderDie] {
 	return diefields.ListOf(d, hTTPGetActionFields.Get().HTTPHeaders)
 }
 
-// Protocol selects the wire protocol for the probe connection.
+// protocol selects the wire protocol for the probe connection.
 // Nil defaults to HTTP/1.1.
 func (d *HTTPGetActionDie) Protocol() diefields.Optional[HTTPProtocol] {
 	return diefields.OptionalOf(d, hTTPGetActionFields.Get().Protocol)
 }
 
-// Path to access on the HTTP server.
+// path is the path to access on the HTTP server.
 func (d *HTTPGetActionDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hTTPGetActionFields.Get().Path)
 }
 
-// Name or number of the port to access on the container.
+// port is the name or number of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
 func (d *HTTPGetActionDieMut) Port() diefields.ValueMut[intstr.IntOrString] {
 	return diefields.ValueMutOf(d, hTTPGetActionFields.Get().Port)
 }
 
-// Host name to connect to, defaults to the pod IP. You probably want to set
+// host is the host name to connect to, defaults to the pod IP. You probably want to set
 // "Host" in httpHeaders instead.
 func (d *HTTPGetActionDieMut) Host() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hTTPGetActionFields.Get().Host)
 }
 
-// Scheme to use for connecting to the host.
+// scheme is the scheme to use for connecting to the host.
 // Defaults to HTTP.
 func (d *HTTPGetActionDieMut) Scheme() diefields.ValueMut[URIScheme] {
 	return diefields.ValueMutOf(d, hTTPGetActionFields.Get().Scheme)
 }
 
-// Custom headers to set in the request. HTTP allows repeated headers.
+// httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.
 func (d *HTTPGetActionDieMut) HTTPHeaders() *diefields.ListMut[HTTPHeader, *HTTPHeaderDie, *HTTPHeaderDieMut] {
 	return diefields.ListMutOf(d, hTTPGetActionFields.Get().HTTPHeaders)
 }
 
-// Protocol selects the wire protocol for the probe connection.
+// protocol selects the wire protocol for the probe connection.
 // Nil defaults to HTTP/1.1.
 func (d *HTTPGetActionDieMut) Protocol() diefields.OptionalMut[HTTPProtocol] {
 	return diefields.OptionalMutOf(d, hTTPGetActionFields.Get().Protocol)
@@ -8552,24 +8808,24 @@ var hTTPHeaderFields = &diefields.Table[*hTTPHeaderFieldsTable]{Build: func() (f
 	return
 }}
 
-// The header field name.
+// name is the header field name.
 // This will be canonicalized upon output, so case-variant names will be understood as the same header.
 func (d *HTTPHeaderDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, hTTPHeaderFields.Get().Name)
 }
 
-// The header field value
+// value is the header field value
 func (d *HTTPHeaderDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, hTTPHeaderFields.Get().Value)
 }
 
-// The header field name.
+// name is the header field name.
 // This will be canonicalized upon output, so case-variant names will be understood as the same header.
 func (d *HTTPHeaderDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hTTPHeaderFields.Get().Name)
 }
 
-// The header field value
+// value is the header field value
 func (d *HTTPHeaderDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hTTPHeaderFields.Get().Value)
 }
@@ -8620,22 +8876,22 @@ var hostAliasFields = &diefields.Table[*hostAliasFieldsTable]{Build: func() (f *
 	return
 }}
 
-// IP address of the host file entry.
+// ip address of the host file entry.
 func (d *HostAliasDie) IP() diefields.Value[string] {
 	return diefields.ValueOf(d, hostAliasFields.Get().IP)
 }
 
-// Hostnames for the above IP address.
+// hostnames for the above IP address.
 func (d *HostAliasDie) Hostnames() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, hostAliasFields.Get().Hostnames)
 }
 
-// IP address of the host file entry.
+// ip address of the host file entry.
 func (d *HostAliasDieMut) IP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hostAliasFields.Get().IP)
 }
 
-// Hostnames for the above IP address.
+// hostnames for the above IP address.
 func (d *HostAliasDieMut) Hostnames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, hostAliasFields.Get().Hostnames)
 }
@@ -8683,10 +8939,10 @@ var hostIPFields = &diefields.Table[*hostIPFieldsTable]{Build: func() (f *hostIP
 	return
 }}
 
-// IP is the IP address assigned to the host
+// ip is the IP address assigned to the host
 func (d *HostIPDie) IP() diefields.Value[string] { return diefields.ValueOf(d, hostIPFields.Get().IP) }
 
-// IP is the IP address assigned to the host
+// ip is the IP address assigned to the host
 func (d *HostIPDieMut) IP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, hostIPFields.Get().IP)
 }
@@ -9200,7 +9456,7 @@ var imageVolumeSourceFields = &diefields.Table[*imageVolumeSourceFieldsTable]{Bu
 	return
 }}
 
-// Required: Image or artifact reference to be used.
+// reference is required: Image or artifact reference to be used.
 // Behaves in the same way as pod.spec.containers[*].image.
 // Pull secrets will be assembled in the same way as for the container image by looking up node credentials, SA image pull secrets, and pod spec image pull secrets.
 // More info: https://kubernetes.io/docs/concepts/containers/images
@@ -9210,7 +9466,7 @@ func (d *ImageVolumeSourceDie) Reference() diefields.Value[string] {
 	return diefields.ValueOf(d, imageVolumeSourceFields.Get().Reference)
 }
 
-// Policy for pulling OCI objects. Possible values are:
+// pullPolicy is the policy for pulling OCI objects. Possible values are:
 // Always: the kubelet always attempts to pull the reference. Container creation will fail If the pull fails.
 // Never: the kubelet never pulls the reference and only uses a local image or artifact. Container creation will fail if the reference isn't present.
 // IfNotPresent: the kubelet pulls if the reference isn't already present on disk. Container creation will fail if the reference isn't present and the pull fails.
@@ -9219,7 +9475,7 @@ func (d *ImageVolumeSourceDie) PullPolicy() diefields.Value[PullPolicy] {
 	return diefields.ValueOf(d, imageVolumeSourceFields.Get().PullPolicy)
 }
 
-// Required: Image or artifact reference to be used.
+// reference is required: Image or artifact reference to be used.
 // Behaves in the same way as pod.spec.containers[*].image.
 // Pull secrets will be assembled in the same way as for the container image by looking up node credentials, SA image pull secrets, and pod spec image pull secrets.
 // More info: https://kubernetes.io/docs/concepts/containers/images
@@ -9229,7 +9485,7 @@ func (d *ImageVolumeSourceDieMut) Reference() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, imageVolumeSourceFields.Get().Reference)
 }
 
-// Policy for pulling OCI objects. Possible values are:
+// pullPolicy is the policy for pulling OCI objects. Possible values are:
 // Always: the kubelet always attempts to pull the reference. Container creation will fail If the pull fails.
 // Never: the kubelet never pulls the reference and only uses a local image or artifact. Container creation will fail if the reference isn't present.
 // IfNotPresent: the kubelet pulls if the reference isn't already present on disk. Container creation will fail if the reference isn't present and the pull fails.
@@ -9281,14 +9537,14 @@ var imageVolumeStatusFields = &diefields.Table[*imageVolumeStatusFieldsTable]{Bu
 	return
 }}
 
-// ImageRef is the digest of the image used for this volume.
+// imageRef is the digest of the image used for this volume.
 // It should have a value that's similar to the pod's status.containerStatuses[i].imageID.
 // The ImageRef length should not exceed 256 characters.
 func (d *ImageVolumeStatusDie) ImageRef() diefields.Value[string] {
 	return diefields.ValueOf(d, imageVolumeStatusFields.Get().ImageRef)
 }
 
-// ImageRef is the digest of the image used for this volume.
+// imageRef is the digest of the image used for this volume.
 // It should have a value that's similar to the pod's status.containerStatuses[i].imageID.
 // The ImageRef length should not exceed 256 characters.
 func (d *ImageVolumeStatusDieMut) ImageRef() diefields.ValueMut[string] {
@@ -9369,7 +9625,7 @@ func (d *KeyToPathDie) Mode() diefields.Optional[int32] {
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *KeyToPathDie) User() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, keyToPathFields.Get().User)
 }
@@ -9399,7 +9655,7 @@ func (d *KeyToPathDieMut) Mode() diefields.OptionalMut[int32] {
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *KeyToPathDieMut) User() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, keyToPathFields.Get().User)
 }
@@ -9453,7 +9709,7 @@ var lifecycleFields = &diefields.Table[*lifecycleFieldsTable]{Build: func() (f *
 	return
 }}
 
-// PostStart is called immediately after a container is created. If the handler fails,
+// postStart is called immediately after a container is created. If the handler fails,
 // the container is terminated and restarted according to its restart policy.
 // Other management of the container blocks until the hook completes.
 // More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -9461,7 +9717,7 @@ func (d *LifecycleDie) PostStart() *LifecycleHandlerDie {
 	return diefields.Child(d, lifecycleFields.Get().PostStart)
 }
 
-// PreStop is called immediately before a container is terminated due to an
+// preStop is called immediately before a container is terminated due to an
 // API request or management event such as liveness/startup probe failure,
 // preemption, resource contention, etc. The handler is not called if the
 // container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -9474,14 +9730,14 @@ func (d *LifecycleDie) PreStop() *LifecycleHandlerDie {
 	return diefields.Child(d, lifecycleFields.Get().PreStop)
 }
 
-// StopSignal defines which signal will be sent to a container when it is being stopped.
+// stopSignal defines which signal will be sent to a container when it is being stopped.
 // If not specified, the default is defined by the container runtime in use.
 // StopSignal can only be set for Pods with a non-empty .spec.os.name
 func (d *LifecycleDie) StopSignal() diefields.Optional[Signal] {
 	return diefields.OptionalOf(d, lifecycleFields.Get().StopSignal)
 }
 
-// PostStart is called immediately after a container is created. If the handler fails,
+// postStart is called immediately after a container is created. If the handler fails,
 // the container is terminated and restarted according to its restart policy.
 // Other management of the container blocks until the hook completes.
 // More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -9489,7 +9745,7 @@ func (d *LifecycleDieMut) PostStart() *LifecycleHandlerDieMut {
 	return diefields.ChildMut(d, lifecycleFields.Get().PostStart)
 }
 
-// PreStop is called immediately before a container is terminated due to an
+// preStop is called immediately before a container is terminated due to an
 // API request or management event such as liveness/startup probe failure,
 // preemption, resource contention, etc. The handler is not called if the
 // container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -9502,7 +9758,7 @@ func (d *LifecycleDieMut) PreStop() *LifecycleHandlerDieMut {
 	return diefields.ChildMut(d, lifecycleFields.Get().PreStop)
 }
 
-// StopSignal defines which signal will be sent to a container when it is being stopped.
+// stopSignal defines which signal will be sent to a container when it is being stopped.
 // If not specified, the default is defined by the container runtime in use.
 // StopSignal can only be set for Pods with a non-empty .spec.os.name
 func (d *LifecycleDieMut) StopSignal() diefields.OptionalMut[Signal] {
@@ -9559,46 +9815,46 @@ var lifecycleHandlerFields = &diefields.Table[*lifecycleHandlerFieldsTable]{Buil
 	return
 }}
 
-// Exec specifies a command to execute in the container.
+// exec specifies a command to execute in the container.
 func (d *LifecycleHandlerDie) Exec() *ExecActionDie {
 	return diefields.Child(d, lifecycleHandlerFields.Get().Exec)
 }
 
-// HTTPGet specifies an HTTP GET request to perform.
+// httpGet specifies an HTTP GET request to perform.
 func (d *LifecycleHandlerDie) HTTPGet() *HTTPGetActionDie {
 	return diefields.Child(d, lifecycleHandlerFields.Get().HTTPGet)
 }
 
-// Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+// tcpSocket is NOT supported as a LifecycleHandler and kept
 // for backward compatibility. There is no validation of this field and
-// lifecycle hooks will fail at runtime when it is specified.
+// lifecycle hooks will fail at runtime when it is specified. Deprecated.
 func (d *LifecycleHandlerDie) TCPSocket() *TCPSocketActionDie {
 	return diefields.Child(d, lifecycleHandlerFields.Get().TCPSocket)
 }
 
-// Sleep represents a duration that the container should sleep.
+// sleep represents a duration that the container should sleep.
 func (d *LifecycleHandlerDie) Sleep() *SleepActionDie {
 	return diefields.Child(d, lifecycleHandlerFields.Get().Sleep)
 }
 
-// Exec specifies a command to execute in the container.
+// exec specifies a command to execute in the container.
 func (d *LifecycleHandlerDieMut) Exec() *ExecActionDieMut {
 	return diefields.ChildMut(d, lifecycleHandlerFields.Get().Exec)
 }
 
-// HTTPGet specifies an HTTP GET request to perform.
+// httpGet specifies an HTTP GET request to perform.
 func (d *LifecycleHandlerDieMut) HTTPGet() *HTTPGetActionDieMut {
 	return diefields.ChildMut(d, lifecycleHandlerFields.Get().HTTPGet)
 }
 
-// Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+// tcpSocket is NOT supported as a LifecycleHandler and kept
 // for backward compatibility. There is no validation of this field and
-// lifecycle hooks will fail at runtime when it is specified.
+// lifecycle hooks will fail at runtime when it is specified. Deprecated.
 func (d *LifecycleHandlerDieMut) TCPSocket() *TCPSocketActionDieMut {
 	return diefields.ChildMut(d, lifecycleHandlerFields.Get().TCPSocket)
 }
 
-// Sleep represents a duration that the container should sleep.
+// sleep represents a duration that the container should sleep.
 func (d *LifecycleHandlerDieMut) Sleep() *SleepActionDieMut {
 	return diefields.ChildMut(d, lifecycleHandlerFields.Get().Sleep)
 }
@@ -9669,13 +9925,13 @@ func (d *LimitRangeDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, limitRangeFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LimitRangeDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, limitRangeFields.Get().Metadata)
 }
 
-// Spec defines the limits enforced.
+// spec defines the limits enforced.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *LimitRangeDie) Spec() *LimitRangeSpecDie {
 	return diefields.Child(d, limitRangeFields.Get().Spec)
@@ -9698,13 +9954,13 @@ func (d *LimitRangeDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, limitRangeFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LimitRangeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, limitRangeFields.Get().Metadata)
 }
 
-// Spec defines the limits enforced.
+// spec defines the limits enforced.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *LimitRangeDieMut) Spec() *LimitRangeSpecDieMut {
 	return diefields.ChildMut(d, limitRangeFields.Get().Spec)
@@ -9763,62 +10019,62 @@ var limitRangeItemFields = &diefields.Table[*limitRangeItemFieldsTable]{Build: f
 	return
 }}
 
-// Type of resource that this limit applies to.
+// type of resource that this limit applies to.
 func (d *LimitRangeItemDie) Type() diefields.Value[LimitType] {
 	return diefields.ValueOf(d, limitRangeItemFields.Get().Type)
 }
 
-// Max usage constraints on this kind by resource name.
+// max usage constraints on this kind by resource name.
 func (d *LimitRangeItemDie) Max() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, limitRangeItemFields.Get().Max)
 }
 
-// Min usage constraints on this kind by resource name.
+// min usage constraints on this kind by resource name.
 func (d *LimitRangeItemDie) Min() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, limitRangeItemFields.Get().Min)
 }
 
-// Default resource requirement limit value by resource name if resource limit is omitted.
+// default specifies resource limit values by resource name. These are applied to containers which do not specify their own limits for those resources.
 func (d *LimitRangeItemDie) Default() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, limitRangeItemFields.Get().Default)
 }
 
-// DefaultRequest is the default resource requirement request value by resource name if resource request is omitted.
+// defaultRequest specifies resource request values by resource name. These are applied to containers which do not specify their own requests for those resources.
 func (d *LimitRangeItemDie) DefaultRequest() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, limitRangeItemFields.Get().DefaultRequest)
 }
 
-// MaxLimitRequestRatio if specified, the named resource must have a request and limit that are both non-zero where limit divided by request is less than or equal to the enumerated value; this represents the max burst for the named resource.
+// maxLimitRequestRatio if specified, the named resource must have a request and limit that are both non-zero where limit divided by request is less than or equal to the enumerated value; this represents the max burst for the named resource.
 func (d *LimitRangeItemDie) MaxLimitRequestRatio() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, limitRangeItemFields.Get().MaxLimitRequestRatio)
 }
 
-// Type of resource that this limit applies to.
+// type of resource that this limit applies to.
 func (d *LimitRangeItemDieMut) Type() diefields.ValueMut[LimitType] {
 	return diefields.ValueMutOf(d, limitRangeItemFields.Get().Type)
 }
 
-// Max usage constraints on this kind by resource name.
+// max usage constraints on this kind by resource name.
 func (d *LimitRangeItemDieMut) Max() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, limitRangeItemFields.Get().Max)
 }
 
-// Min usage constraints on this kind by resource name.
+// min usage constraints on this kind by resource name.
 func (d *LimitRangeItemDieMut) Min() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, limitRangeItemFields.Get().Min)
 }
 
-// Default resource requirement limit value by resource name if resource limit is omitted.
+// default specifies resource limit values by resource name. These are applied to containers which do not specify their own limits for those resources.
 func (d *LimitRangeItemDieMut) Default() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, limitRangeItemFields.Get().Default)
 }
 
-// DefaultRequest is the default resource requirement request value by resource name if resource request is omitted.
+// defaultRequest specifies resource request values by resource name. These are applied to containers which do not specify their own requests for those resources.
 func (d *LimitRangeItemDieMut) DefaultRequest() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, limitRangeItemFields.Get().DefaultRequest)
 }
 
-// MaxLimitRequestRatio if specified, the named resource must have a request and limit that are both non-zero where limit divided by request is less than or equal to the enumerated value; this represents the max burst for the named resource.
+// maxLimitRequestRatio if specified, the named resource must have a request and limit that are both non-zero where limit divided by request is less than or equal to the enumerated value; this represents the max burst for the named resource.
 func (d *LimitRangeItemDieMut) MaxLimitRequestRatio() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, limitRangeItemFields.Get().MaxLimitRequestRatio)
 }
@@ -9888,12 +10144,12 @@ var limitRangeSpecFields = &diefields.Table[*limitRangeSpecFieldsTable]{Build: f
 	return
 }}
 
-// Limits is the list of LimitRangeItem objects that are enforced.
+// limits is the list of LimitRangeItem objects that are enforced.
 func (d *LimitRangeSpecDie) Limits() *diefields.List[LimitRangeItem, *LimitRangeItemDie] {
 	return diefields.ListOf(d, limitRangeSpecFields.Get().Limits)
 }
 
-// Limits is the list of LimitRangeItem objects that are enforced.
+// limits is the list of LimitRangeItem objects that are enforced.
 func (d *LimitRangeSpecDieMut) Limits() *diefields.ListMut[LimitRangeItem, *LimitRangeItemDie, *LimitRangeItemDieMut] {
 	return diefields.ListMutOf(d, limitRangeSpecFields.Get().Limits)
 }
@@ -9945,32 +10201,32 @@ var linuxContainerUserFields = &diefields.Table[*linuxContainerUserFieldsTable]{
 	return
 }}
 
-// UID is the primary uid initially attached to the first process in the container
+// uid is the primary uid initially attached to the first process in the container
 func (d *LinuxContainerUserDie) UID() diefields.Value[int64] {
 	return diefields.ValueOf(d, linuxContainerUserFields.Get().UID)
 }
 
-// GID is the primary gid initially attached to the first process in the container
+// gid is the primary gid initially attached to the first process in the container
 func (d *LinuxContainerUserDie) GID() diefields.Value[int64] {
 	return diefields.ValueOf(d, linuxContainerUserFields.Get().GID)
 }
 
-// SupplementalGroups are the supplemental groups initially attached to the first process in the container
+// supplementalGroups are the supplemental groups initially attached to the first process in the container
 func (d *LinuxContainerUserDie) SupplementalGroups() *diefields.List[int64, diefields.Value[int64]] {
 	return diefields.ListOf(d, linuxContainerUserFields.Get().SupplementalGroups)
 }
 
-// UID is the primary uid initially attached to the first process in the container
+// uid is the primary uid initially attached to the first process in the container
 func (d *LinuxContainerUserDieMut) UID() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, linuxContainerUserFields.Get().UID)
 }
 
-// GID is the primary gid initially attached to the first process in the container
+// gid is the primary gid initially attached to the first process in the container
 func (d *LinuxContainerUserDieMut) GID() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, linuxContainerUserFields.Get().GID)
 }
 
-// SupplementalGroups are the supplemental groups initially attached to the first process in the container
+// supplementalGroups are the supplemental groups initially attached to the first process in the container
 func (d *LinuxContainerUserDieMut) SupplementalGroups() *diefields.ListMut[int64, diefields.Value[int64], diefields.ValueMut[int64]] {
 	return diefields.ListMutOf(d, linuxContainerUserFields.Get().SupplementalGroups)
 }
@@ -10128,19 +10384,19 @@ var loadBalancerIngressFields = &diefields.Table[*loadBalancerIngressFieldsTable
 	return
 }}
 
-// IP is set for load-balancer ingress points that are IP based
+// ip is set for load-balancer ingress points that are IP based
 // (typically GCE or OpenStack load-balancers)
 func (d *LoadBalancerIngressDie) IP() diefields.Value[string] {
 	return diefields.ValueOf(d, loadBalancerIngressFields.Get().IP)
 }
 
-// Hostname is set for load-balancer ingress points that are DNS based
+// hostname is set for load-balancer ingress points that are DNS based
 // (typically AWS load-balancers)
 func (d *LoadBalancerIngressDie) Hostname() diefields.Value[string] {
 	return diefields.ValueOf(d, loadBalancerIngressFields.Get().Hostname)
 }
 
-// IPMode specifies how the load-balancer IP behaves, and may only be specified when the ip field is specified.
+// ipMode specifies how the load-balancer IP behaves, and may only be specified when the ip field is specified.
 // Setting this to "VIP" indicates that traffic is delivered to the node with
 // the destination set to the load-balancer's IP and port.
 // Setting this to "Proxy" indicates that traffic is delivered to the node or pod with
@@ -10150,25 +10406,25 @@ func (d *LoadBalancerIngressDie) IPMode() diefields.Optional[LoadBalancerIPMode]
 	return diefields.OptionalOf(d, loadBalancerIngressFields.Get().IPMode)
 }
 
-// Ports is a list of records of service ports
+// ports is a list of records of service ports
 // If used, every port defined in the service should have an entry in it
 func (d *LoadBalancerIngressDie) Ports() *diefields.List[PortStatus, *PortStatusDie] {
 	return diefields.ListOf(d, loadBalancerIngressFields.Get().Ports)
 }
 
-// IP is set for load-balancer ingress points that are IP based
+// ip is set for load-balancer ingress points that are IP based
 // (typically GCE or OpenStack load-balancers)
 func (d *LoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, loadBalancerIngressFields.Get().IP)
 }
 
-// Hostname is set for load-balancer ingress points that are DNS based
+// hostname is set for load-balancer ingress points that are DNS based
 // (typically AWS load-balancers)
 func (d *LoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, loadBalancerIngressFields.Get().Hostname)
 }
 
-// IPMode specifies how the load-balancer IP behaves, and may only be specified when the ip field is specified.
+// ipMode specifies how the load-balancer IP behaves, and may only be specified when the ip field is specified.
 // Setting this to "VIP" indicates that traffic is delivered to the node with
 // the destination set to the load-balancer's IP and port.
 // Setting this to "Proxy" indicates that traffic is delivered to the node or pod with
@@ -10178,7 +10434,7 @@ func (d *LoadBalancerIngressDieMut) IPMode() diefields.OptionalMut[LoadBalancerI
 	return diefields.OptionalMutOf(d, loadBalancerIngressFields.Get().IPMode)
 }
 
-// Ports is a list of records of service ports
+// ports is a list of records of service ports
 // If used, every port defined in the service should have an entry in it
 func (d *LoadBalancerIngressDieMut) Ports() *diefields.ListMut[PortStatus, *PortStatusDie, *PortStatusDieMut] {
 	return diefields.ListMutOf(d, loadBalancerIngressFields.Get().Ports)
@@ -10227,13 +10483,13 @@ var loadBalancerStatusFields = &diefields.Table[*loadBalancerStatusFieldsTable]{
 	return
 }}
 
-// Ingress is a list containing ingress points for the load-balancer.
+// ingress is a list containing ingress points for the load-balancer.
 // Traffic intended for the service should be sent to these ingress points.
 func (d *LoadBalancerStatusDie) Ingress() *diefields.List[LoadBalancerIngress, *LoadBalancerIngressDie] {
 	return diefields.ListOf(d, loadBalancerStatusFields.Get().Ingress)
 }
 
-// Ingress is a list containing ingress points for the load-balancer.
+// ingress is a list containing ingress points for the load-balancer.
 // Traffic intended for the service should be sent to these ingress points.
 func (d *LoadBalancerStatusDieMut) Ingress() *diefields.ListMut[LoadBalancerIngress, *LoadBalancerIngressDie, *LoadBalancerIngressDieMut] {
 	return diefields.ListMutOf(d, loadBalancerStatusFields.Get().Ingress)
@@ -10294,7 +10550,7 @@ var localObjectReferenceFields = &diefields.Table[*localObjectReferenceFieldsTab
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -10304,7 +10560,7 @@ func (d *LocalObjectReferenceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, localObjectReferenceFields.Get().Name)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -10627,19 +10883,19 @@ func (d *NamespaceDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, namespaceFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *NamespaceDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, namespaceFields.Get().Metadata)
 }
 
-// Spec defines the behavior of the Namespace.
+// spec defines the behavior of the Namespace.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *NamespaceDie) Spec() *NamespaceSpecDie {
 	return diefields.Child(d, namespaceFields.Get().Spec)
 }
 
-// Status describes the current status of a Namespace.
+// status describes the current status of a Namespace.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *NamespaceDie) Status() *NamespaceStatusDie {
 	return diefields.Child(d, namespaceFields.Get().Status)
@@ -10662,19 +10918,19 @@ func (d *NamespaceDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, namespaceFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *NamespaceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, namespaceFields.Get().Metadata)
 }
 
-// Spec defines the behavior of the Namespace.
+// spec defines the behavior of the Namespace.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *NamespaceDieMut) Spec() *NamespaceSpecDieMut {
 	return diefields.ChildMut(d, namespaceFields.Get().Spec)
 }
 
-// Status describes the current status of a Namespace.
+// status describes the current status of a Namespace.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *NamespaceDieMut) Status() *NamespaceStatusDieMut {
 	return diefields.ChildMut(d, namespaceFields.Get().Status)
@@ -10731,52 +10987,52 @@ var namespaceConditionFields = &diefields.Table[*namespaceConditionFieldsTable]{
 	return
 }}
 
-// Type of namespace controller condition.
+// type of namespace controller condition.
 func (d *NamespaceConditionDie) Type() diefields.Value[NamespaceConditionType] {
 	return diefields.ValueOf(d, namespaceConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *NamespaceConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, namespaceConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *NamespaceConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, namespaceConditionFields.Get().LastTransitionTime)
 }
 
-// Unique, one-word, CamelCase reason for the condition's last transition.
+// reason is the unique, one-word, CamelCase reason for the condition's last transition.
 func (d *NamespaceConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, namespaceConditionFields.Get().Reason)
 }
 
-// Human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *NamespaceConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, namespaceConditionFields.Get().Message)
 }
 
-// Type of namespace controller condition.
+// type of namespace controller condition.
 func (d *NamespaceConditionDieMut) Type() diefields.ValueMut[NamespaceConditionType] {
 	return diefields.ValueMutOf(d, namespaceConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *NamespaceConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, namespaceConditionFields.Get().Status)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *NamespaceConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, namespaceConditionFields.Get().LastTransitionTime)
 }
 
-// Unique, one-word, CamelCase reason for the condition's last transition.
+// reason is the unique, one-word, CamelCase reason for the condition's last transition.
 func (d *NamespaceConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, namespaceConditionFields.Get().Reason)
 }
 
-// Human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *NamespaceConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, namespaceConditionFields.Get().Message)
 }
@@ -10846,13 +11102,13 @@ var namespaceSpecFields = &diefields.Table[*namespaceSpecFieldsTable]{Build: fun
 	return
 }}
 
-// Finalizers is an opaque list of values that must be empty to permanently remove object from storage.
+// finalizers is an opaque list of values that must be empty to permanently remove object from storage.
 // More info: https://kubernetes.io/docs/tasks/administer-cluster/namespaces/
 func (d *NamespaceSpecDie) Finalizers() *diefields.List[FinalizerName, diefields.Value[FinalizerName]] {
 	return diefields.ListOf(d, namespaceSpecFields.Get().Finalizers)
 }
 
-// Finalizers is an opaque list of values that must be empty to permanently remove object from storage.
+// finalizers is an opaque list of values that must be empty to permanently remove object from storage.
 // More info: https://kubernetes.io/docs/tasks/administer-cluster/namespaces/
 func (d *NamespaceSpecDieMut) Finalizers() *diefields.ListMut[FinalizerName, diefields.Value[FinalizerName], diefields.ValueMut[FinalizerName]] {
 	return diefields.ListMutOf(d, namespaceSpecFields.Get().Finalizers)
@@ -10992,17 +11248,17 @@ func (d *NodeDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *NodeDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, nodeFields.Get().Metadata)
 }
 
-// Spec defines the behavior of a node.
+// spec defines the behavior of a node.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *NodeDie) Spec() *NodeSpecDie { return diefields.Child(d, nodeFields.Get().Spec) }
 
-// Most recently observed status of the node.
+// status is the most recently observed status of the node.
 // Populated by the system.
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
@@ -11025,17 +11281,17 @@ func (d *NodeDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *NodeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, nodeFields.Get().Metadata)
 }
 
-// Spec defines the behavior of a node.
+// spec defines the behavior of a node.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *NodeDieMut) Spec() *NodeSpecDieMut { return diefields.ChildMut(d, nodeFields.Get().Spec) }
 
-// Most recently observed status of the node.
+// status is the most recently observed status of the node.
 // Populated by the system.
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
@@ -11088,22 +11344,22 @@ var nodeAddressFields = &diefields.Table[*nodeAddressFieldsTable]{Build: func() 
 	return
 }}
 
-// Node address type, one of Hostname, ExternalIP or InternalIP.
+// type is the node address type, one of Hostname, ExternalIP or InternalIP.
 func (d *NodeAddressDie) Type() diefields.Value[NodeAddressType] {
 	return diefields.ValueOf(d, nodeAddressFields.Get().Type)
 }
 
-// The node address.
+// address is the node address.
 func (d *NodeAddressDie) Address() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeAddressFields.Get().Address)
 }
 
-// Node address type, one of Hostname, ExternalIP or InternalIP.
+// type is the node address type, one of Hostname, ExternalIP or InternalIP.
 func (d *NodeAddressDieMut) Type() diefields.ValueMut[NodeAddressType] {
 	return diefields.ValueMutOf(d, nodeAddressFields.Get().Type)
 }
 
-// The node address.
+// address is the node address.
 func (d *NodeAddressDieMut) Address() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeAddressFields.Get().Address)
 }
@@ -11153,7 +11409,7 @@ var nodeAffinityFields = &diefields.Table[*nodeAffinityFieldsTable]{Build: func(
 	return
 }}
 
-// If the affinity requirements specified by this field are not met at
+// requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 // scheduling time, the pod will not be scheduled onto the node.
 // If the affinity requirements specified by this field cease to be met
 // at some point during pod execution (e.g. due to an update), the system
@@ -11162,7 +11418,7 @@ func (d *NodeAffinityDie) RequiredDuringSchedulingIgnoredDuringExecution() *Node
 	return diefields.Child(d, nodeAffinityFields.Get().RequiredDuringSchedulingIgnoredDuringExecution)
 }
 
-// The scheduler will prefer to schedule pods to nodes that satisfy
+// preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 // the affinity expressions specified by this field, but it may choose
 // a node that violates one or more of the expressions. The node that is
 // most preferred is the one with the greatest sum of weights, i.e.
@@ -11175,7 +11431,7 @@ func (d *NodeAffinityDie) PreferredDuringSchedulingIgnoredDuringExecution() *die
 	return diefields.ListOf(d, nodeAffinityFields.Get().PreferredDuringSchedulingIgnoredDuringExecution)
 }
 
-// If the affinity requirements specified by this field are not met at
+// requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 // scheduling time, the pod will not be scheduled onto the node.
 // If the affinity requirements specified by this field cease to be met
 // at some point during pod execution (e.g. due to an update), the system
@@ -11184,7 +11440,7 @@ func (d *NodeAffinityDieMut) RequiredDuringSchedulingIgnoredDuringExecution() *N
 	return diefields.ChildMut(d, nodeAffinityFields.Get().RequiredDuringSchedulingIgnoredDuringExecution)
 }
 
-// The scheduler will prefer to schedule pods to nodes that satisfy
+// preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 // the affinity expressions specified by this field, but it may choose
 // a node that violates one or more of the expressions. The node that is
 // most preferred is the one with the greatest sum of weights, i.e.
@@ -11195,265 +11451,6 @@ func (d *NodeAffinityDieMut) RequiredDuringSchedulingIgnoredDuringExecution() *N
 // node(s) with the highest sum are the most preferred.
 func (d *NodeAffinityDieMut) PreferredDuringSchedulingIgnoredDuringExecution() *diefields.ListMut[PreferredSchedulingTerm, *PreferredSchedulingTermDie, *PreferredSchedulingTermDieMut] {
 	return diefields.ListMutOf(d, nodeAffinityFields.Get().PreferredDuringSchedulingIgnoredDuringExecution)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// NodeAllocatableMappedResources describes mapped node allocatable resource allocations.
-//
-// NodeAllocatableMappedResourcesDie is immutable: it reads.
-// [NodeAllocatableMappedResourcesDieMut], its mutable die, also writes, as DieStamp passes it.
-type NodeAllocatableMappedResourcesDie struct {
-	diebase.DieBase[*NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// NodeAllocatableMappedResourcesDieMut is the mutable die of [NodeAllocatableMappedResources]: see [NodeAllocatableMappedResourcesDie].
-type NodeAllocatableMappedResourcesDieMut struct {
-	diebase.DieMutBase[*NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut]
-}
-
-func (*NodeAllocatableMappedResourcesDie) DieFrom(b diebase.DieBase[*NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut]) *NodeAllocatableMappedResourcesDie {
-	return &NodeAllocatableMappedResourcesDie{b}
-}
-
-func (*NodeAllocatableMappedResourcesDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut]) *NodeAllocatableMappedResourcesDieMut {
-	return &NodeAllocatableMappedResourcesDieMut{b}
-}
-
-var NodeAllocatableMappedResourcesBlank = diebase.Blank[NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nodeAllocatableMappedResourcesFieldsTable struct {
-	Name     diefields.Field[*NodeAllocatableMappedResources, ResourceName]
-	Quantity diefields.Field[*NodeAllocatableMappedResources, *resource.Quantity]
-}
-
-var nodeAllocatableMappedResourcesFields = &diefields.Table[*nodeAllocatableMappedResourcesFieldsTable]{Build: func() (f *nodeAllocatableMappedResourcesFieldsTable) {
-	f = new(nodeAllocatableMappedResourcesFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*NodeAllocatableMappedResources, ResourceName]("name")
-	f.Quantity = diefields.NewField[*NodeAllocatableMappedResources, *resource.Quantity]("quantity")
-	return
-}}
-
-// Name is the name of the resource (e.g., cpu, memory).
-func (d *NodeAllocatableMappedResourcesDie) Name() diefields.Value[ResourceName] {
-	return diefields.ValueOf(d, nodeAllocatableMappedResourcesFields.Get().Name)
-}
-
-// Quantity is the total node allocatable resource capacity allocated for the claim.
-// This claim's allocated devices is shared by all the containers referencing the claim.
-// Kubelet adds this value to both requests and limits at the pod-level cgroup, and to limits at the container-level cgroup for each container referencing the claim.
-func (d *NodeAllocatableMappedResourcesDie) Quantity() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableMappedResourcesFields.Get().Quantity)
-}
-
-// Name is the name of the resource (e.g., cpu, memory).
-func (d *NodeAllocatableMappedResourcesDieMut) Name() diefields.ValueMut[ResourceName] {
-	return diefields.ValueMutOf(d, nodeAllocatableMappedResourcesFields.Get().Name)
-}
-
-// Quantity is the total node allocatable resource capacity allocated for the claim.
-// This claim's allocated devices is shared by all the containers referencing the claim.
-// Kubelet adds this value to both requests and limits at the pod-level cgroup, and to limits at the container-level cgroup for each container referencing the claim.
-func (d *NodeAllocatableMappedResourcesDieMut) Quantity() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableMappedResourcesFields.Get().Quantity)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// NodeAllocatableOverheadResources describes auxiliary overhead resource allocations.
-//
-// NodeAllocatableOverheadResourcesDie is immutable: it reads.
-// [NodeAllocatableOverheadResourcesDieMut], its mutable die, also writes, as DieStamp passes it.
-type NodeAllocatableOverheadResourcesDie struct {
-	diebase.DieBase[*NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// NodeAllocatableOverheadResourcesDieMut is the mutable die of [NodeAllocatableOverheadResources]: see [NodeAllocatableOverheadResourcesDie].
-type NodeAllocatableOverheadResourcesDieMut struct {
-	diebase.DieMutBase[*NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut]
-}
-
-func (*NodeAllocatableOverheadResourcesDie) DieFrom(b diebase.DieBase[*NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut]) *NodeAllocatableOverheadResourcesDie {
-	return &NodeAllocatableOverheadResourcesDie{b}
-}
-
-func (*NodeAllocatableOverheadResourcesDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut]) *NodeAllocatableOverheadResourcesDieMut {
-	return &NodeAllocatableOverheadResourcesDieMut{b}
-}
-
-var NodeAllocatableOverheadResourcesBlank = diebase.Blank[NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nodeAllocatableOverheadResourcesFieldsTable struct {
-	Name         diefields.Field[*NodeAllocatableOverheadResources, ResourceName]
-	PerPod       diefields.Field[*NodeAllocatableOverheadResources, *resource.Quantity]
-	PerContainer diefields.Field[*NodeAllocatableOverheadResources, *resource.Quantity]
-}
-
-var nodeAllocatableOverheadResourcesFields = &diefields.Table[*nodeAllocatableOverheadResourcesFieldsTable]{Build: func() (f *nodeAllocatableOverheadResourcesFieldsTable) {
-	f = new(nodeAllocatableOverheadResourcesFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*NodeAllocatableOverheadResources, ResourceName]("name")
-	f.PerPod = diefields.NewField[*NodeAllocatableOverheadResources, *resource.Quantity]("perPod")
-	f.PerContainer = diefields.NewField[*NodeAllocatableOverheadResources, *resource.Quantity]("perContainer")
-	return
-}}
-
-// Name is the name of the resource (e.g., cpu, memory).
-func (d *NodeAllocatableOverheadResourcesDie) Name() diefields.Value[ResourceName] {
-	return diefields.ValueOf(d, nodeAllocatableOverheadResourcesFields.Get().Name)
-}
-
-// PerPod is the flat overhead quantity allocated per pod.
-// Adding to each container limit allows individual containers to utilize the overhead, while the parent pod-level cgroup limit caps the total usage at the pod boundary where the overhead is accounted for exactly once.
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-func (d *NodeAllocatableOverheadResourcesDie) PerPod() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableOverheadResourcesFields.Get().PerPod)
-}
-
-// PerContainer is the variable overhead quantity applied for each container referencing the claim.
-// The container references are recorded in `nodeAllocatableResourceClaimStatuses.containers`.
-// The total overhead quantity allocated for the claim is computed as:
-// Quantity = PerPod + (PerContainer * NumReferences)
-// Kubelet accounts for this overhead in cgroups:
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-func (d *NodeAllocatableOverheadResourcesDie) PerContainer() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableOverheadResourcesFields.Get().PerContainer)
-}
-
-// Name is the name of the resource (e.g., cpu, memory).
-func (d *NodeAllocatableOverheadResourcesDieMut) Name() diefields.ValueMut[ResourceName] {
-	return diefields.ValueMutOf(d, nodeAllocatableOverheadResourcesFields.Get().Name)
-}
-
-// PerPod is the flat overhead quantity allocated per pod.
-// Adding to each container limit allows individual containers to utilize the overhead, while the parent pod-level cgroup limit caps the total usage at the pod boundary where the overhead is accounted for exactly once.
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-func (d *NodeAllocatableOverheadResourcesDieMut) PerPod() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableOverheadResourcesFields.Get().PerPod)
-}
-
-// PerContainer is the variable overhead quantity applied for each container referencing the claim.
-// The container references are recorded in `nodeAllocatableResourceClaimStatuses.containers`.
-// The total overhead quantity allocated for the claim is computed as:
-// Quantity = PerPod + (PerContainer * NumReferences)
-// Kubelet accounts for this overhead in cgroups:
-// - Pod-level cgroup (requests and limits): Kubelet adds PerPod + (PerContainer * NumReferences).
-// - Container-level cgroup (limits only): Kubelet adds PerPod + PerContainer for each referencing container.
-// This allows any single container to access the pod-level overhead, while the parent cgroup caps the total usage to account for PerPod exactly once.
-// At least one of PerPod or PerContainer must be specified. Specifying neither is an invalid configuration.
-func (d *NodeAllocatableOverheadResourcesDieMut) PerContainer() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableOverheadResourcesFields.Get().PerContainer)
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// NodeAllocatableResourceClaimStatus describes the status of node allocatable resources allocated via DRA.
-//
-// NodeAllocatableResourceClaimStatusDie is immutable: it reads.
-// [NodeAllocatableResourceClaimStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type NodeAllocatableResourceClaimStatusDie struct {
-	diebase.DieBase[*NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut]
-}
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-// NodeAllocatableResourceClaimStatusDieMut is the mutable die of [NodeAllocatableResourceClaimStatus]: see [NodeAllocatableResourceClaimStatusDie].
-type NodeAllocatableResourceClaimStatusDieMut struct {
-	diebase.DieMutBase[*NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut]
-}
-
-func (*NodeAllocatableResourceClaimStatusDie) DieFrom(b diebase.DieBase[*NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut]) *NodeAllocatableResourceClaimStatusDie {
-	return &NodeAllocatableResourceClaimStatusDie{b}
-}
-
-func (*NodeAllocatableResourceClaimStatusDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut]) *NodeAllocatableResourceClaimStatusDieMut {
-	return &NodeAllocatableResourceClaimStatusDieMut{b}
-}
-
-var NodeAllocatableResourceClaimStatusBlank = diebase.Blank[NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut]()
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nodeAllocatableResourceClaimStatusFieldsTable struct {
-	ResourceClaimName diefields.Field[*NodeAllocatableResourceClaimStatus, string]
-	Containers        diefields.ListField[*NodeAllocatableResourceClaimStatus, string, diefields.Value[string], diefields.ValueMut[string]]
-	Mapping           diefields.ListMapField[*NodeAllocatableResourceClaimStatus, NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut, ResourceName]
-	Overhead          diefields.ListMapField[*NodeAllocatableResourceClaimStatus, NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut, ResourceName]
-}
-
-var nodeAllocatableResourceClaimStatusFields = &diefields.Table[*nodeAllocatableResourceClaimStatusFieldsTable]{Build: func() (f *nodeAllocatableResourceClaimStatusFieldsTable) {
-	f = new(nodeAllocatableResourceClaimStatusFieldsTable)
-	_ = annotated
-	f.ResourceClaimName = diefields.NewField[*NodeAllocatableResourceClaimStatus, string]("resourceClaimName")
-	f.Containers = diefields.NewValueList[*NodeAllocatableResourceClaimStatus, string]("containers")
-	f.Mapping = diefields.NewListMap[*NodeAllocatableResourceClaimStatus, NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut]("mapping", func(k ResourceName) []any { return []any{k} }, func(e NodeAllocatableMappedResources) ResourceName { return e.Name })
-	f.Overhead = diefields.NewListMap[*NodeAllocatableResourceClaimStatus, NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut]("overhead", func(k ResourceName) []any { return []any{k} }, func(e NodeAllocatableOverheadResources) ResourceName { return e.Name })
-	return
-}}
-
-// ResourceClaimName is the resource claim referenced by the pod that resulted in this node allocatable resource allocation.
-func (d *NodeAllocatableResourceClaimStatusDie) ResourceClaimName() diefields.Value[string] {
-	return diefields.ValueOf(d, nodeAllocatableResourceClaimStatusFields.Get().ResourceClaimName)
-}
-
-// Containers lists the names of all containers in this pod that reference the claim.
-func (d *NodeAllocatableResourceClaimStatusDie) Containers() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nodeAllocatableResourceClaimStatusFields.Get().Containers)
-}
-
-// Mapping contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].mapping` field.
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDie) Mapping() *NodeAllocatableMappedResourcesListMap {
-	return diefields.ListMapOf(d, nodeAllocatableResourceClaimStatusFields.Get().Mapping)
-}
-
-// Overhead contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].overhead` field.
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDie) Overhead() *NodeAllocatableOverheadResourcesListMap {
-	return diefields.ListMapOf(d, nodeAllocatableResourceClaimStatusFields.Get().Overhead)
-}
-
-// ResourceClaimName is the resource claim referenced by the pod that resulted in this node allocatable resource allocation.
-func (d *NodeAllocatableResourceClaimStatusDieMut) ResourceClaimName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, nodeAllocatableResourceClaimStatusFields.Get().ResourceClaimName)
-}
-
-// Containers lists the names of all containers in this pod that reference the claim.
-func (d *NodeAllocatableResourceClaimStatusDieMut) Containers() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nodeAllocatableResourceClaimStatusFields.Get().Containers)
-}
-
-// Mapping contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].mapping` field.
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDieMut) Mapping() *NodeAllocatableMappedResourcesListMapMut {
-	return diefields.ListMapMutOf(d, nodeAllocatableResourceClaimStatusFields.Get().Mapping)
-}
-
-// Overhead contains allocations through devices mapped in the device spec's `nodeAllocatableResources[...].overhead` field.
-// This is used by kubelet for pod level and container-level cgroup enforcement.
-func (d *NodeAllocatableResourceClaimStatusDieMut) Overhead() *NodeAllocatableOverheadResourcesListMapMut {
-	return diefields.ListMapMutOf(d, nodeAllocatableResourceClaimStatusFields.Get().Overhead)
 }
 
 // +kubebuilder:object:generate=false
@@ -11509,62 +11506,62 @@ var nodeConditionFields = &diefields.Table[*nodeConditionFieldsTable]{Build: fun
 	return
 }}
 
-// Type of node condition.
+// type is the type of node condition.
 func (d *NodeConditionDie) Type() diefields.Value[NodeConditionType] {
 	return diefields.ValueOf(d, nodeConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *NodeConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, nodeConditionFields.Get().Status)
 }
 
-// Last time we got an update on a given condition.
+// lastHeartbeatTime is the last time we got an update on a given condition.
 func (d *NodeConditionDie) LastHeartbeatTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, nodeConditionFields.Get().LastHeartbeatTime)
 }
 
-// Last time the condition transit from one status to another.
+// lastTransitionTime is the last time the condition transit from one status to another.
 func (d *NodeConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, nodeConditionFields.Get().LastTransitionTime)
 }
 
-// (brief) reason for the condition's last transition.
+// reason is the (brief) reason for the condition's last transition.
 func (d *NodeConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeConditionFields.Get().Reason)
 }
 
-// Human readable message indicating details about last transition.
+// message is a human readable message indicating details about last transition.
 func (d *NodeConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeConditionFields.Get().Message)
 }
 
-// Type of node condition.
+// type is the type of node condition.
 func (d *NodeConditionDieMut) Type() diefields.ValueMut[NodeConditionType] {
 	return diefields.ValueMutOf(d, nodeConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status is the status of the condition, one of True, False, Unknown.
 func (d *NodeConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, nodeConditionFields.Get().Status)
 }
 
-// Last time we got an update on a given condition.
+// lastHeartbeatTime is the last time we got an update on a given condition.
 func (d *NodeConditionDieMut) LastHeartbeatTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, nodeConditionFields.Get().LastHeartbeatTime)
 }
 
-// Last time the condition transit from one status to another.
+// lastTransitionTime is the last time the condition transit from one status to another.
 func (d *NodeConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, nodeConditionFields.Get().LastTransitionTime)
 }
 
-// (brief) reason for the condition's last transition.
+// reason is the (brief) reason for the condition's last transition.
 func (d *NodeConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeConditionFields.Get().Reason)
 }
 
-// Human readable message indicating details about last transition.
+// message is a human readable message indicating details about last transition.
 func (d *NodeConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeConditionFields.Get().Message)
 }
@@ -11613,12 +11610,12 @@ var nodeConfigSourceFields = &diefields.Table[*nodeConfigSourceFieldsTable]{Buil
 	return
 }}
 
-// ConfigMap is a reference to a Node's ConfigMap
+// configMap is a reference to a Node's ConfigMap
 func (d *NodeConfigSourceDie) ConfigMap() *ConfigMapNodeConfigSourceDie {
 	return diefields.Child(d, nodeConfigSourceFields.Get().ConfigMap)
 }
 
-// ConfigMap is a reference to a Node's ConfigMap
+// configMap is a reference to a Node's ConfigMap
 func (d *NodeConfigSourceDieMut) ConfigMap() *ConfigMapNodeConfigSourceDieMut {
 	return diefields.ChildMut(d, nodeConfigSourceFields.Get().ConfigMap)
 }
@@ -11672,7 +11669,7 @@ var nodeConfigStatusFields = &diefields.Table[*nodeConfigStatusFieldsTable]{Buil
 	return
 }}
 
-// Assigned reports the checkpointed config the node will try to use.
+// assigned reports the checkpointed config the node will try to use.
 // When Node.Spec.ConfigSource is updated, the node checkpoints the associated
 // config payload to local disk, along with a record indicating intended
 // config. The node refers to this record to choose its config checkpoint, and
@@ -11684,7 +11681,7 @@ func (d *NodeConfigStatusDie) Assigned() *NodeConfigSourceDie {
 	return diefields.Child(d, nodeConfigStatusFields.Get().Assigned)
 }
 
-// Active reports the checkpointed config the node is actively using.
+// active reports the checkpointed config the node is actively using.
 // Active will represent either the current version of the Assigned config,
 // or the current LastKnownGood config, depending on whether attempting to use the
 // Assigned config results in an error.
@@ -11692,7 +11689,7 @@ func (d *NodeConfigStatusDie) Active() *NodeConfigSourceDie {
 	return diefields.Child(d, nodeConfigStatusFields.Get().Active)
 }
 
-// LastKnownGood reports the checkpointed config the node will fall back to
+// lastKnownGood reports the checkpointed config the node will fall back to
 // when it encounters an error attempting to use the Assigned config.
 // The Assigned config becomes the LastKnownGood config when the node determines
 // that the Assigned config is stable and correct.
@@ -11707,7 +11704,7 @@ func (d *NodeConfigStatusDie) LastKnownGood() *NodeConfigSourceDie {
 	return diefields.Child(d, nodeConfigStatusFields.Get().LastKnownGood)
 }
 
-// Error describes any problems reconciling the Spec.ConfigSource to the Active config.
+// error describes any problems reconciling the Spec.ConfigSource to the Active config.
 // Errors may occur, for example, attempting to checkpoint Spec.ConfigSource to the local Assigned
 // record, attempting to checkpoint the payload associated with Spec.ConfigSource, attempting
 // to load or validate the Assigned config, etc.
@@ -11723,7 +11720,7 @@ func (d *NodeConfigStatusDie) Error() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeConfigStatusFields.Get().Error)
 }
 
-// Assigned reports the checkpointed config the node will try to use.
+// assigned reports the checkpointed config the node will try to use.
 // When Node.Spec.ConfigSource is updated, the node checkpoints the associated
 // config payload to local disk, along with a record indicating intended
 // config. The node refers to this record to choose its config checkpoint, and
@@ -11735,7 +11732,7 @@ func (d *NodeConfigStatusDieMut) Assigned() *NodeConfigSourceDieMut {
 	return diefields.ChildMut(d, nodeConfigStatusFields.Get().Assigned)
 }
 
-// Active reports the checkpointed config the node is actively using.
+// active reports the checkpointed config the node is actively using.
 // Active will represent either the current version of the Assigned config,
 // or the current LastKnownGood config, depending on whether attempting to use the
 // Assigned config results in an error.
@@ -11743,7 +11740,7 @@ func (d *NodeConfigStatusDieMut) Active() *NodeConfigSourceDieMut {
 	return diefields.ChildMut(d, nodeConfigStatusFields.Get().Active)
 }
 
-// LastKnownGood reports the checkpointed config the node will fall back to
+// lastKnownGood reports the checkpointed config the node will fall back to
 // when it encounters an error attempting to use the Assigned config.
 // The Assigned config becomes the LastKnownGood config when the node determines
 // that the Assigned config is stable and correct.
@@ -11758,7 +11755,7 @@ func (d *NodeConfigStatusDieMut) LastKnownGood() *NodeConfigSourceDieMut {
 	return diefields.ChildMut(d, nodeConfigStatusFields.Get().LastKnownGood)
 }
 
-// Error describes any problems reconciling the Spec.ConfigSource to the Active config.
+// error describes any problems reconciling the Spec.ConfigSource to the Active config.
 // Errors may occur, for example, attempting to checkpoint Spec.ConfigSource to the local Assigned
 // record, attempting to checkpoint the payload associated with Spec.ConfigSource, attempting
 // to load or validate the Assigned config, etc.
@@ -11872,12 +11869,12 @@ var nodeFeaturesFields = &diefields.Table[*nodeFeaturesFieldsTable]{Build: func(
 	return
 }}
 
-// SupplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.
+// supplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.
 func (d *NodeFeaturesDie) SupplementalGroupsPolicy() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, nodeFeaturesFields.Get().SupplementalGroupsPolicy)
 }
 
-// SupplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.
+// supplementalGroupsPolicy is set to true if the runtime supports SupplementalGroupsPolicy and ContainerUser.
 func (d *NodeFeaturesDieMut) SupplementalGroupsPolicy() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, nodeFeaturesFields.Get().SupplementalGroupsPolicy)
 }
@@ -11947,18 +11944,18 @@ var nodePodPreemptionPolicyFields = &diefields.Table[*nodePodPreemptionPolicyFie
 	return
 }}
 
-// DisableResizePreemption lists the owners (e.g., autoscalers, operators, administrators)
+// disableResizePreemption lists the owners (e.g., autoscalers, operators, administrators)
 // that have requested to disable scheduler and Kubelet preemption for in-place pod resize on this node.
 // If this list is non-empty, resize-induced preemption is disabled on this node.
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodePodPreemptionPolicyDie) DisableResizePreemption() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, nodePodPreemptionPolicyFields.Get().DisableResizePreemption)
 }
 
-// DisableResizePreemption lists the owners (e.g., autoscalers, operators, administrators)
+// disableResizePreemption lists the owners (e.g., autoscalers, operators, administrators)
 // that have requested to disable scheduler and Kubelet preemption for in-place pod resize on this node.
 // If this list is non-empty, resize-induced preemption is disabled on this node.
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodePodPreemptionPolicyDieMut) DisableResizePreemption() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, nodePodPreemptionPolicyFields.Get().DisableResizePreemption)
 }
@@ -12027,7 +12024,7 @@ func (d *NodeProxyOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeProxyOptionsFields.Get().APIVersion)
 }
 
-// Path is the URL path to use for the current proxy request to node.
+// path is the URL path to use for the current proxy request to node.
 func (d *NodeProxyOptionsDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeProxyOptionsFields.Get().Path)
 }
@@ -12049,7 +12046,7 @@ func (d *NodeProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeProxyOptionsFields.Get().APIVersion)
 }
 
-// Path is the URL path to use for the current proxy request to node.
+// path is the URL path to use for the current proxy request to node.
 func (d *NodeProxyOptionsDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeProxyOptionsFields.Get().Path)
 }
@@ -12099,24 +12096,24 @@ var nodeRuntimeHandlerFields = &diefields.Table[*nodeRuntimeHandlerFieldsTable]{
 	return
 }}
 
-// Runtime handler name.
+// name is the runtime handler name.
 // Empty for the default runtime handler.
 func (d *NodeRuntimeHandlerDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeRuntimeHandlerFields.Get().Name)
 }
 
-// Supported features.
+// features is the set of supported features.
 func (d *NodeRuntimeHandlerDie) Features() *NodeRuntimeHandlerFeaturesDie {
 	return diefields.Child(d, nodeRuntimeHandlerFields.Get().Features)
 }
 
-// Runtime handler name.
+// name is the runtime handler name.
 // Empty for the default runtime handler.
 func (d *NodeRuntimeHandlerDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeRuntimeHandlerFields.Get().Name)
 }
 
-// Supported features.
+// features is the set of supported features.
 func (d *NodeRuntimeHandlerDieMut) Features() *NodeRuntimeHandlerFeaturesDieMut {
 	return diefields.ChildMut(d, nodeRuntimeHandlerFields.Get().Features)
 }
@@ -12156,6 +12153,7 @@ var NodeRuntimeHandlerFeaturesBlank = diebase.Blank[NodeRuntimeHandlerFeatures, 
 type nodeRuntimeHandlerFeaturesFieldsTable struct {
 	RecursiveReadOnlyMounts diefields.Field[*NodeRuntimeHandlerFeatures, *bool]
 	UserNamespaces          diefields.Field[*NodeRuntimeHandlerFeatures, *bool]
+	CgroupNamespaces        diefields.Field[*NodeRuntimeHandlerFeatures, *bool]
 }
 
 var nodeRuntimeHandlerFeaturesFields = &diefields.Table[*nodeRuntimeHandlerFeaturesFieldsTable]{Build: func() (f *nodeRuntimeHandlerFeaturesFieldsTable) {
@@ -12163,27 +12161,40 @@ var nodeRuntimeHandlerFeaturesFields = &diefields.Table[*nodeRuntimeHandlerFeatu
 	_ = annotated
 	f.RecursiveReadOnlyMounts = diefields.NewField[*NodeRuntimeHandlerFeatures, *bool]("recursiveReadOnlyMounts")
 	f.UserNamespaces = diefields.NewField[*NodeRuntimeHandlerFeatures, *bool]("userNamespaces")
+	f.CgroupNamespaces = diefields.NewField[*NodeRuntimeHandlerFeatures, *bool]("cgroupNamespaces")
 	return
 }}
 
-// RecursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.
+// recursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.
 func (d *NodeRuntimeHandlerFeaturesDie) RecursiveReadOnlyMounts() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, nodeRuntimeHandlerFeaturesFields.Get().RecursiveReadOnlyMounts)
 }
 
-// UserNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.
+// userNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.
 func (d *NodeRuntimeHandlerFeaturesDie) UserNamespaces() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, nodeRuntimeHandlerFeaturesFields.Get().UserNamespaces)
 }
 
-// RecursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.
+// cgroupNamespaces is set to true if the runtime handler supports specifying
+// whether to use the host cgroup namespace for privileged and non-privileged containers.
+func (d *NodeRuntimeHandlerFeaturesDie) CgroupNamespaces() diefields.Optional[bool] {
+	return diefields.OptionalOf(d, nodeRuntimeHandlerFeaturesFields.Get().CgroupNamespaces)
+}
+
+// recursiveReadOnlyMounts is set to true if the runtime handler supports RecursiveReadOnlyMounts.
 func (d *NodeRuntimeHandlerFeaturesDieMut) RecursiveReadOnlyMounts() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, nodeRuntimeHandlerFeaturesFields.Get().RecursiveReadOnlyMounts)
 }
 
-// UserNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.
+// userNamespaces is set to true if the runtime handler supports UserNamespaces, including for volumes.
 func (d *NodeRuntimeHandlerFeaturesDieMut) UserNamespaces() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, nodeRuntimeHandlerFeaturesFields.Get().UserNamespaces)
+}
+
+// cgroupNamespaces is set to true if the runtime handler supports specifying
+// whether to use the host cgroup namespace for privileged and non-privileged containers.
+func (d *NodeRuntimeHandlerFeaturesDieMut) CgroupNamespaces() diefields.OptionalMut[bool] {
+	return diefields.OptionalMutOf(d, nodeRuntimeHandlerFeaturesFields.Get().CgroupNamespaces)
 }
 
 // +kubebuilder:object:generate=false
@@ -12231,11 +12242,13 @@ var nodeSelectorFields = &diefields.Table[*nodeSelectorFieldsTable]{Build: func(
 	return
 }}
 
+// nodeSelectorTerms is a list of node selector terms. The terms are ORed.
 // Required. A list of node selector terms. The terms are ORed.
 func (d *NodeSelectorDie) NodeSelectorTerms() *diefields.List[NodeSelectorTerm, *NodeSelectorTermDie] {
 	return diefields.ListOf(d, nodeSelectorFields.Get().NodeSelectorTerms)
 }
 
+// nodeSelectorTerms is a list of node selector terms. The terms are ORed.
 // Required. A list of node selector terms. The terms are ORed.
 func (d *NodeSelectorDieMut) NodeSelectorTerms() *diefields.ListMut[NodeSelectorTerm, *NodeSelectorTermDie, *NodeSelectorTermDieMut] {
 	return diefields.ListMutOf(d, nodeSelectorFields.Get().NodeSelectorTerms)
@@ -12289,18 +12302,18 @@ var nodeSelectorRequirementFields = &diefields.Table[*nodeSelectorRequirementFie
 	return
 }}
 
-// The label key that the selector applies to.
+// key is the label key that the selector applies to.
 func (d *NodeSelectorRequirementDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSelectorRequirementFields.Get().Key)
 }
 
-// Represents a key's relationship to a set of values.
+// operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
 func (d *NodeSelectorRequirementDie) Operator() diefields.Value[NodeSelectorOperator] {
 	return diefields.ValueOf(d, nodeSelectorRequirementFields.Get().Operator)
 }
 
-// An array of string values. If the operator is In or NotIn,
+// values is an array of string values. If the operator is In or NotIn,
 // the values array must be non-empty. If the operator is Exists or DoesNotExist,
 // the values array must be empty. If the operator is Gt or Lt, the values
 // array must have a single element, which will be interpreted as an integer.
@@ -12309,18 +12322,18 @@ func (d *NodeSelectorRequirementDie) Values() *diefields.List[string, diefields.
 	return diefields.ListOf(d, nodeSelectorRequirementFields.Get().Values)
 }
 
-// The label key that the selector applies to.
+// key is the label key that the selector applies to.
 func (d *NodeSelectorRequirementDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSelectorRequirementFields.Get().Key)
 }
 
-// Represents a key's relationship to a set of values.
+// operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
 func (d *NodeSelectorRequirementDieMut) Operator() diefields.ValueMut[NodeSelectorOperator] {
 	return diefields.ValueMutOf(d, nodeSelectorRequirementFields.Get().Operator)
 }
 
-// An array of string values. If the operator is In or NotIn,
+// values is an array of string values. If the operator is In or NotIn,
 // the values array must be non-empty. If the operator is Exists or DoesNotExist,
 // the values array must be empty. If the operator is Gt or Lt, the values
 // array must have a single element, which will be interpreted as an integer.
@@ -12376,22 +12389,22 @@ var nodeSelectorTermFields = &diefields.Table[*nodeSelectorTermFieldsTable]{Buil
 	return
 }}
 
-// A list of node selector requirements by node's labels.
+// matchExpressions is a list of node selector requirements by node's labels.
 func (d *NodeSelectorTermDie) MatchExpressions() *diefields.List[NodeSelectorRequirement, *NodeSelectorRequirementDie] {
 	return diefields.ListOf(d, nodeSelectorTermFields.Get().MatchExpressions)
 }
 
-// A list of node selector requirements by node's fields.
+// matchFields is a list of node selector requirements by node's fields.
 func (d *NodeSelectorTermDie) MatchFields() *diefields.List[NodeSelectorRequirement, *NodeSelectorRequirementDie] {
 	return diefields.ListOf(d, nodeSelectorTermFields.Get().MatchFields)
 }
 
-// A list of node selector requirements by node's labels.
+// matchExpressions is a list of node selector requirements by node's labels.
 func (d *NodeSelectorTermDieMut) MatchExpressions() *diefields.ListMut[NodeSelectorRequirement, *NodeSelectorRequirementDie, *NodeSelectorRequirementDieMut] {
 	return diefields.ListMutOf(d, nodeSelectorTermFields.Get().MatchExpressions)
 }
 
-// A list of node selector requirements by node's fields.
+// matchFields is a list of node selector requirements by node's fields.
 func (d *NodeSelectorTermDieMut) MatchFields() *diefields.ListMut[NodeSelectorRequirement, *NodeSelectorRequirementDie, *NodeSelectorRequirementDieMut] {
 	return diefields.ListMutOf(d, nodeSelectorTermFields.Get().MatchFields)
 }
@@ -12453,7 +12466,7 @@ var nodeSpecFields = &diefields.Table[*nodeSpecFieldsTable]{Build: func() (f *no
 	return
 }}
 
-// PodCIDR represents the pod IP range assigned to the node.
+// podCIDR represents the pod IP range assigned to the node.
 func (d *NodeSpecDie) PodCIDR() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSpecFields.Get().PodCIDR)
 }
@@ -12465,40 +12478,40 @@ func (d *NodeSpecDie) PodCIDRs() *diefields.List[string, diefields.Value[string]
 	return diefields.ListOf(d, nodeSpecFields.Get().PodCIDRs)
 }
 
-// ID of the node assigned by the cloud provider in the format: <ProviderName>://<ProviderSpecificNodeID>
+// providerID is the ID of the node assigned by the cloud provider in the format: <ProviderName>://<ProviderSpecificNodeID>
 func (d *NodeSpecDie) ProviderID() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSpecFields.Get().ProviderID)
 }
 
-// Unschedulable controls node schedulability of new pods. By default, node is schedulable.
+// unschedulable controls node schedulability of new pods. By default, node is schedulable.
 // More info: https://kubernetes.io/docs/concepts/nodes/node/#manual-node-administration
 func (d *NodeSpecDie) Unschedulable() diefields.Value[bool] {
 	return diefields.ValueOf(d, nodeSpecFields.Get().Unschedulable)
 }
 
-// If specified, the node's taints.
+// taints if specified, is the node's taints.
 func (d *NodeSpecDie) Taints() *diefields.List[Taint, *TaintDie] {
 	return diefields.ListOf(d, nodeSpecFields.Get().Taints)
 }
 
-// Deprecated: Previously used to specify the source of the node's configuration for the DynamicKubeletConfig feature. This feature is removed.
+// configSource previously used to specify the source of the node's configuration for the DynamicKubeletConfig feature. Deprecated. This feature is removed.
 func (d *NodeSpecDie) ConfigSource() *NodeConfigSourceDie {
 	return diefields.Child(d, nodeSpecFields.Get().ConfigSource)
 }
 
-// Deprecated. Not all kubelets will set this field. Remove field after 1.13.
+// externalID is deprecated. Not all kubelets will set this field. Remove field after 1.13.
 // see: https://issues.k8s.io/61966
 func (d *NodeSpecDie) DoNotUseExternalID() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSpecFields.Get().DoNotUseExternalID)
 }
 
-// PodPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// podPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodeSpecDie) PodPreemptionPolicy() *NodePodPreemptionPolicyDie {
 	return diefields.Child(d, nodeSpecFields.Get().PodPreemptionPolicy)
 }
 
-// PodCIDR represents the pod IP range assigned to the node.
+// podCIDR represents the pod IP range assigned to the node.
 func (d *NodeSpecDieMut) PodCIDR() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSpecFields.Get().PodCIDR)
 }
@@ -12510,35 +12523,35 @@ func (d *NodeSpecDieMut) PodCIDRs() *diefields.ListMut[string, diefields.Value[s
 	return diefields.ListMutOf(d, nodeSpecFields.Get().PodCIDRs)
 }
 
-// ID of the node assigned by the cloud provider in the format: <ProviderName>://<ProviderSpecificNodeID>
+// providerID is the ID of the node assigned by the cloud provider in the format: <ProviderName>://<ProviderSpecificNodeID>
 func (d *NodeSpecDieMut) ProviderID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSpecFields.Get().ProviderID)
 }
 
-// Unschedulable controls node schedulability of new pods. By default, node is schedulable.
+// unschedulable controls node schedulability of new pods. By default, node is schedulable.
 // More info: https://kubernetes.io/docs/concepts/nodes/node/#manual-node-administration
 func (d *NodeSpecDieMut) Unschedulable() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, nodeSpecFields.Get().Unschedulable)
 }
 
-// If specified, the node's taints.
+// taints if specified, is the node's taints.
 func (d *NodeSpecDieMut) Taints() *diefields.ListMut[Taint, *TaintDie, *TaintDieMut] {
 	return diefields.ListMutOf(d, nodeSpecFields.Get().Taints)
 }
 
-// Deprecated: Previously used to specify the source of the node's configuration for the DynamicKubeletConfig feature. This feature is removed.
+// configSource previously used to specify the source of the node's configuration for the DynamicKubeletConfig feature. Deprecated. This feature is removed.
 func (d *NodeSpecDieMut) ConfigSource() *NodeConfigSourceDieMut {
 	return diefields.ChildMut(d, nodeSpecFields.Get().ConfigSource)
 }
 
-// Deprecated. Not all kubelets will set this field. Remove field after 1.13.
+// externalID is deprecated. Not all kubelets will set this field. Remove field after 1.13.
 // see: https://issues.k8s.io/61966
 func (d *NodeSpecDieMut) DoNotUseExternalID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSpecFields.Get().DoNotUseExternalID)
 }
 
-// PodPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
-// This is an alpha field and requires enabling the InPlacePodVerticalScalingSchedulerPreemption feature gate.
+// podPreemptionPolicy controls the node-level preemption behaviors for pods on this node.
+// This is a beta field and requires the InPlacePodVerticalScalingSchedulerPreemption feature gate to be enabled (enabled by default).
 func (d *NodeSpecDieMut) PodPreemptionPolicy() *NodePodPreemptionPolicyDieMut {
 	return diefields.ChildMut(d, nodeSpecFields.Get().PodPreemptionPolicy)
 }
@@ -12825,12 +12838,12 @@ var nodeSwapStatusFields = &diefields.Table[*nodeSwapStatusFieldsTable]{Build: f
 	return
 }}
 
-// Total amount of swap memory in bytes.
+// capacity is the total amount of swap memory in bytes.
 func (d *NodeSwapStatusDie) Capacity() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, nodeSwapStatusFields.Get().Capacity)
 }
 
-// Total amount of swap memory in bytes.
+// capacity is the total amount of swap memory in bytes.
 func (d *NodeSwapStatusDieMut) Capacity() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, nodeSwapStatusFields.Get().Capacity)
 }
@@ -12900,130 +12913,130 @@ var nodeSystemInfoFields = &diefields.Table[*nodeSystemInfoFieldsTable]{Build: f
 	return
 }}
 
-// MachineID reported by the node. For unique machine identification
+// machineID reported by the node. For unique machine identification
 // in the cluster this field is preferred. Learn more from man(5)
 // machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html
 func (d *NodeSystemInfoDie) MachineID() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().MachineID)
 }
 
-// SystemUUID reported by the node. For unique machine identification
+// systemUUID reported by the node. For unique machine identification
 // MachineID is preferred. This field is specific to Red Hat hosts
 // https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid
 func (d *NodeSystemInfoDie) SystemUUID() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().SystemUUID)
 }
 
-// Boot ID reported by the node.
+// bootID reported by the node.
 func (d *NodeSystemInfoDie) BootID() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().BootID)
 }
 
-// Kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).
+// kernelVersion is kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).
 func (d *NodeSystemInfoDie) KernelVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().KernelVersion)
 }
 
-// OS Image reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
+// osImage reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
 func (d *NodeSystemInfoDie) OSImage() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().OSImage)
 }
 
-// ContainerRuntime Version reported by the node through runtime remote API (e.g. containerd://1.4.2).
+// containerRuntimeVersion reported by the node through runtime remote API (e.g. containerd://1.4.2).
 func (d *NodeSystemInfoDie) ContainerRuntimeVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().ContainerRuntimeVersion)
 }
 
-// Kubelet Version reported by the node.
+// kubeletVersion reported by the node.
 func (d *NodeSystemInfoDie) KubeletVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().KubeletVersion)
 }
 
-// Deprecated: KubeProxy Version reported by the node.
+// kubeProxyVersion reported by the node, deprecated.
 func (d *NodeSystemInfoDie) KubeProxyVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().KubeProxyVersion)
 }
 
-// The Operating System reported by the node
+// operatingSystem reported by the node.
 func (d *NodeSystemInfoDie) OperatingSystem() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().OperatingSystem)
 }
 
-// The Architecture reported by the node
+// architecture reported by the node.
 func (d *NodeSystemInfoDie) Architecture() diefields.Value[string] {
 	return diefields.ValueOf(d, nodeSystemInfoFields.Get().Architecture)
 }
 
-// Swap Info reported by the node.
+// swap reported by the node.
 func (d *NodeSystemInfoDie) Swap() *NodeSwapStatusDie {
 	return diefields.Child(d, nodeSystemInfoFields.Get().Swap)
 }
 
-// Whether the node is running in a user namespace.
+// runningInUserNamespace indicates whether the node is running in a user namespace.
 func (d *NodeSystemInfoDie) RunningInUserNamespace() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, nodeSystemInfoFields.Get().RunningInUserNamespace)
 }
 
-// MachineID reported by the node. For unique machine identification
+// machineID reported by the node. For unique machine identification
 // in the cluster this field is preferred. Learn more from man(5)
 // machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html
 func (d *NodeSystemInfoDieMut) MachineID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().MachineID)
 }
 
-// SystemUUID reported by the node. For unique machine identification
+// systemUUID reported by the node. For unique machine identification
 // MachineID is preferred. This field is specific to Red Hat hosts
 // https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid
 func (d *NodeSystemInfoDieMut) SystemUUID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().SystemUUID)
 }
 
-// Boot ID reported by the node.
+// bootID reported by the node.
 func (d *NodeSystemInfoDieMut) BootID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().BootID)
 }
 
-// Kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).
+// kernelVersion is kernel Version reported by the node from 'uname -r' (e.g. 3.16.0-0.bpo.4-amd64).
 func (d *NodeSystemInfoDieMut) KernelVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().KernelVersion)
 }
 
-// OS Image reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
+// osImage reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
 func (d *NodeSystemInfoDieMut) OSImage() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().OSImage)
 }
 
-// ContainerRuntime Version reported by the node through runtime remote API (e.g. containerd://1.4.2).
+// containerRuntimeVersion reported by the node through runtime remote API (e.g. containerd://1.4.2).
 func (d *NodeSystemInfoDieMut) ContainerRuntimeVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().ContainerRuntimeVersion)
 }
 
-// Kubelet Version reported by the node.
+// kubeletVersion reported by the node.
 func (d *NodeSystemInfoDieMut) KubeletVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().KubeletVersion)
 }
 
-// Deprecated: KubeProxy Version reported by the node.
+// kubeProxyVersion reported by the node, deprecated.
 func (d *NodeSystemInfoDieMut) KubeProxyVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().KubeProxyVersion)
 }
 
-// The Operating System reported by the node
+// operatingSystem reported by the node.
 func (d *NodeSystemInfoDieMut) OperatingSystem() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().OperatingSystem)
 }
 
-// The Architecture reported by the node
+// architecture reported by the node.
 func (d *NodeSystemInfoDieMut) Architecture() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, nodeSystemInfoFields.Get().Architecture)
 }
 
-// Swap Info reported by the node.
+// swap reported by the node.
 func (d *NodeSystemInfoDieMut) Swap() *NodeSwapStatusDieMut {
 	return diefields.ChildMut(d, nodeSystemInfoFields.Get().Swap)
 }
 
-// Whether the node is running in a user namespace.
+// runningInUserNamespace indicates whether the node is running in a user namespace.
 func (d *NodeSystemInfoDieMut) RunningInUserNamespace() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, nodeSystemInfoFields.Get().RunningInUserNamespace)
 }
@@ -13073,22 +13086,22 @@ var objectFieldSelectorFields = &diefields.Table[*objectFieldSelectorFieldsTable
 	return
 }}
 
-// Version of the schema the FieldPath is written in terms of, defaults to "v1".
+// apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".
 func (d *ObjectFieldSelectorDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, objectFieldSelectorFields.Get().APIVersion)
 }
 
-// Path of the field to select in the specified API version.
+// fieldPath is the path of the field to select in the specified API version.
 func (d *ObjectFieldSelectorDie) FieldPath() diefields.Value[string] {
 	return diefields.ValueOf(d, objectFieldSelectorFields.Get().FieldPath)
 }
 
-// Version of the schema the FieldPath is written in terms of, defaults to "v1".
+// apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".
 func (d *ObjectFieldSelectorDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectFieldSelectorFields.Get().APIVersion)
 }
 
-// Path of the field to select in the specified API version.
+// fieldPath is the path of the field to select in the specified API version.
 func (d *ObjectFieldSelectorDieMut) FieldPath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectFieldSelectorFields.Get().FieldPath)
 }
@@ -13163,42 +13176,42 @@ var objectReferenceFields = &diefields.Table[*objectReferenceFieldsTable]{Build:
 	return
 }}
 
-// Kind of the referent.
+// kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ObjectReferenceDie) Kind() diefields.Value[string] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().Kind)
 }
 
-// Namespace of the referent.
+// namespace of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
 func (d *ObjectReferenceDie) Namespace() diefields.Value[string] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().Namespace)
 }
 
-// Name of the referent.
+// name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 func (d *ObjectReferenceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().Name)
 }
 
-// UID of the referent.
+// uid of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
 func (d *ObjectReferenceDie) UID() diefields.Value[types.UID] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().UID)
 }
 
-// API version of the referent.
+// apiVersion is API version of the referent.
 func (d *ObjectReferenceDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().APIVersion)
 }
 
-// Specific resourceVersion to which this reference is made, if any.
+// resourceVersion is the specific resourceVersion to which this reference is made, if any.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
 func (d *ObjectReferenceDie) ResourceVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().ResourceVersion)
 }
 
-// If referring to a piece of an object instead of an entire object, this string
+// fieldPath if referring to a piece of an object instead of an entire object, this string
 // should contain a valid JSON/Go field access statement, such as desiredState.manifest.containers[2].
 // For example, if the object reference is to a container within a pod, this would take on a value like:
 // "spec.containers{name}" (where "name" refers to the name of the container that triggered
@@ -13210,42 +13223,42 @@ func (d *ObjectReferenceDie) FieldPath() diefields.Value[string] {
 	return diefields.ValueOf(d, objectReferenceFields.Get().FieldPath)
 }
 
-// Kind of the referent.
+// kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectReferenceFields.Get().Kind)
 }
 
-// Namespace of the referent.
+// namespace of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
 func (d *ObjectReferenceDieMut) Namespace() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectReferenceFields.Get().Namespace)
 }
 
-// Name of the referent.
+// name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 func (d *ObjectReferenceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectReferenceFields.Get().Name)
 }
 
-// UID of the referent.
+// uid of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
 func (d *ObjectReferenceDieMut) UID() diefields.ValueMut[types.UID] {
 	return diefields.ValueMutOf(d, objectReferenceFields.Get().UID)
 }
 
-// API version of the referent.
+// apiVersion is API version of the referent.
 func (d *ObjectReferenceDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectReferenceFields.Get().APIVersion)
 }
 
-// Specific resourceVersion to which this reference is made, if any.
+// resourceVersion is the specific resourceVersion to which this reference is made, if any.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
 func (d *ObjectReferenceDieMut) ResourceVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, objectReferenceFields.Get().ResourceVersion)
 }
 
-// If referring to a piece of an object instead of an entire object, this string
+// fieldPath if referring to a piece of an object instead of an entire object, this string
 // should contain a valid JSON/Go field access statement, such as desiredState.manifest.containers[2].
 // For example, if the object reference is to a container within a pod, this would take on a value like:
 // "spec.containers{name}" (where "name" refers to the name of the container that triggered
@@ -13327,7 +13340,7 @@ func (d *PersistentVolumeDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, persistentVolumeFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PersistentVolumeDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, persistentVolumeFields.Get().Metadata)
@@ -13365,7 +13378,7 @@ func (d *PersistentVolumeDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, persistentVolumeFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PersistentVolumeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, persistentVolumeFields.Get().Metadata)
@@ -13454,7 +13467,7 @@ func (d *PersistentVolumeClaimDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, persistentVolumeClaimFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PersistentVolumeClaimDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, persistentVolumeClaimFields.Get().Metadata)
@@ -13490,7 +13503,7 @@ func (d *PersistentVolumeClaimDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, persistentVolumeClaimFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PersistentVolumeClaimDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, persistentVolumeClaimFields.Get().Metadata)
@@ -13562,13 +13575,13 @@ var persistentVolumeClaimConditionFields = &diefields.Table[*persistentVolumeCla
 	return
 }}
 
-// Type is the type of the condition.
+// type is the type of the condition.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=set%20to%20%27ResizeStarted%27.-,PersistentVolumeClaimCondition,-contains%20details%20about
 func (d *PersistentVolumeClaimConditionDie) Type() diefields.Value[PersistentVolumeClaimConditionType] {
 	return diefields.ValueOf(d, persistentVolumeClaimConditionFields.Get().Type)
 }
 
-// Status is the status of the condition.
+// status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=state%20of%20pvc-,conditions.status,-(string)%2C%20required
 func (d *PersistentVolumeClaimConditionDie) Status() diefields.Value[ConditionStatus] {
@@ -13597,13 +13610,13 @@ func (d *PersistentVolumeClaimConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, persistentVolumeClaimConditionFields.Get().Message)
 }
 
-// Type is the type of the condition.
+// type is the type of the condition.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=set%20to%20%27ResizeStarted%27.-,PersistentVolumeClaimCondition,-contains%20details%20about
 func (d *PersistentVolumeClaimConditionDieMut) Type() diefields.ValueMut[PersistentVolumeClaimConditionType] {
 	return diefields.ValueMutOf(d, persistentVolumeClaimConditionFields.Get().Type)
 }
 
-// Status is the status of the condition.
+// status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=state%20of%20pvc-,conditions.status,-(string)%2C%20required
 func (d *PersistentVolumeClaimConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
@@ -14054,6 +14067,7 @@ func (d *PersistentVolumeClaimStatusDie) ModifyVolumeStatus() *ModifyVolumeStatu
 
 // healthStatus contains the latest controller-reported health information
 // for the volume bound to this claim.
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *PersistentVolumeClaimStatusDie) HealthStatus() *VolumeHealthStatusDie {
 	return diefields.Child(d, persistentVolumeClaimStatusFields.Get().HealthStatus)
 }
@@ -14159,6 +14173,7 @@ func (d *PersistentVolumeClaimStatusDieMut) ModifyVolumeStatus() *ModifyVolumeSt
 
 // healthStatus contains the latest controller-reported health information
 // for the volume bound to this claim.
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 func (d *PersistentVolumeClaimStatusDieMut) HealthStatus() *VolumeHealthStatusDieMut {
 	return diefields.ChildMut(d, persistentVolumeClaimStatusFields.Get().HealthStatus)
 }
@@ -14209,14 +14224,14 @@ var persistentVolumeClaimTemplateFields = &diefields.Table[*persistentVolumeClai
 	return
 }}
 
-// May contain labels and annotations that will be copied into the PVC
+// metadata may contain labels and annotations that will be copied into the PVC
 // when creating it. No other fields are allowed and will be rejected during
 // validation.
 func (d *PersistentVolumeClaimTemplateDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, persistentVolumeClaimTemplateFields.Get().Metadata)
 }
 
-// The specification for the PersistentVolumeClaim. The entire content is
+// spec is the specification for the PersistentVolumeClaim. The entire content is
 // copied unchanged into the PVC that gets created from this
 // template. The same fields as in a PersistentVolumeClaim
 // are also valid here.
@@ -14224,14 +14239,14 @@ func (d *PersistentVolumeClaimTemplateDie) Spec() *PersistentVolumeClaimSpecDie 
 	return diefields.Child(d, persistentVolumeClaimTemplateFields.Get().Spec)
 }
 
-// May contain labels and annotations that will be copied into the PVC
+// metadata may contain labels and annotations that will be copied into the PVC
 // when creating it. No other fields are allowed and will be rejected during
 // validation.
 func (d *PersistentVolumeClaimTemplateDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, persistentVolumeClaimTemplateFields.Get().Metadata)
 }
 
-// The specification for the PersistentVolumeClaim. The entire content is
+// spec is the specification for the PersistentVolumeClaim. The entire content is
 // copied unchanged into the PVC that gets created from this
 // template. The same fields as in a PersistentVolumeClaim
 // are also valid here.
@@ -14421,6 +14436,7 @@ var persistentVolumeSourceFields = &diefields.Table[*persistentVolumeSourceField
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -14430,6 +14446,7 @@ func (d *PersistentVolumeSourceDie) GCEPersistentDisk() *GCEPersistentDiskVolume
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -14448,6 +14465,7 @@ func (d *PersistentVolumeSourceDie) HostPath() *HostPathVolumeSourceDie {
 
 // glusterfs represents a Glusterfs volume that is attached to a host and
 // exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md
 func (d *PersistentVolumeSourceDie) Glusterfs() *GlusterfsPersistentVolumeSourceDie {
@@ -14461,6 +14479,7 @@ func (d *PersistentVolumeSourceDie) NFS() *NFSVolumeSourceDie {
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 // More info: https://examples.k8s.io/volumes/rbd/README.md
 func (d *PersistentVolumeSourceDie) RBD() *RBDPersistentVolumeSourceDie {
@@ -14474,6 +14493,7 @@ func (d *PersistentVolumeSourceDie) ISCSI() *ISCSIPersistentVolumeSourceDie {
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -14481,7 +14501,8 @@ func (d *PersistentVolumeSourceDie) Cinder() *CinderPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *PersistentVolumeSourceDie) CephFS() *CephFSPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().CephFS)
@@ -14493,6 +14514,7 @@ func (d *PersistentVolumeSourceDie) FC() *FCVolumeSourceDie {
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine and exposed to the pod for its usage. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *PersistentVolumeSourceDie) Flocker() *FlockerVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().Flocker)
@@ -14500,12 +14522,14 @@ func (d *PersistentVolumeSourceDie) Flocker() *FlockerVolumeSourceDie {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *PersistentVolumeSourceDie) FlexVolume() *FlexPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().FlexVolume)
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *PersistentVolumeSourceDie) AzureFile() *AzureFilePersistentVolumeSourceDie {
@@ -14513,6 +14537,7 @@ func (d *PersistentVolumeSourceDie) AzureFile() *AzureFilePersistentVolumeSource
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *PersistentVolumeSourceDie) VsphereVolume() *VsphereVirtualDiskVolumeSourceDie {
@@ -14520,12 +14545,14 @@ func (d *PersistentVolumeSourceDie) VsphereVolume() *VsphereVirtualDiskVolumeSou
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *PersistentVolumeSourceDie) Quobyte() *QuobyteVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *PersistentVolumeSourceDie) AzureDisk() *AzureDiskVolumeSourceDie {
@@ -14533,12 +14560,14 @@ func (d *PersistentVolumeSourceDie) AzureDisk() *AzureDiskVolumeSourceDie {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *PersistentVolumeSourceDie) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().PhotonPersistentDisk)
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *PersistentVolumeSourceDie) PortworxVolume() *PortworxVolumeSourceDie {
@@ -14546,6 +14575,7 @@ func (d *PersistentVolumeSourceDie) PortworxVolume() *PortworxVolumeSourceDie {
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *PersistentVolumeSourceDie) ScaleIO() *ScaleIOPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().ScaleIO)
@@ -14556,7 +14586,8 @@ func (d *PersistentVolumeSourceDie) Local() *LocalVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSourceFields.Get().Local)
 }
 
-// storageOS represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+// storageos represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 // More info: https://examples.k8s.io/volumes/storageos/README.md
 func (d *PersistentVolumeSourceDie) StorageOS() *StorageOSPersistentVolumeSourceDie {
@@ -14570,6 +14601,7 @@ func (d *PersistentVolumeSourceDie) CSI() *CSIPersistentVolumeSourceDie {
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -14579,6 +14611,7 @@ func (d *PersistentVolumeSourceDieMut) GCEPersistentDisk() *GCEPersistentDiskVol
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -14597,6 +14630,7 @@ func (d *PersistentVolumeSourceDieMut) HostPath() *HostPathVolumeSourceDieMut {
 
 // glusterfs represents a Glusterfs volume that is attached to a host and
 // exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md
 func (d *PersistentVolumeSourceDieMut) Glusterfs() *GlusterfsPersistentVolumeSourceDieMut {
@@ -14610,6 +14644,7 @@ func (d *PersistentVolumeSourceDieMut) NFS() *NFSVolumeSourceDieMut {
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 // More info: https://examples.k8s.io/volumes/rbd/README.md
 func (d *PersistentVolumeSourceDieMut) RBD() *RBDPersistentVolumeSourceDieMut {
@@ -14623,6 +14658,7 @@ func (d *PersistentVolumeSourceDieMut) ISCSI() *ISCSIPersistentVolumeSourceDieMu
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -14630,7 +14666,8 @@ func (d *PersistentVolumeSourceDieMut) Cinder() *CinderPersistentVolumeSourceDie
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *PersistentVolumeSourceDieMut) CephFS() *CephFSPersistentVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().CephFS)
@@ -14642,6 +14679,7 @@ func (d *PersistentVolumeSourceDieMut) FC() *FCVolumeSourceDieMut {
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine and exposed to the pod for its usage. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *PersistentVolumeSourceDieMut) Flocker() *FlockerVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().Flocker)
@@ -14649,12 +14687,14 @@ func (d *PersistentVolumeSourceDieMut) Flocker() *FlockerVolumeSourceDieMut {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *PersistentVolumeSourceDieMut) FlexVolume() *FlexPersistentVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().FlexVolume)
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *PersistentVolumeSourceDieMut) AzureFile() *AzureFilePersistentVolumeSourceDieMut {
@@ -14662,6 +14702,7 @@ func (d *PersistentVolumeSourceDieMut) AzureFile() *AzureFilePersistentVolumeSou
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *PersistentVolumeSourceDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSourceDieMut {
@@ -14669,12 +14710,14 @@ func (d *PersistentVolumeSourceDieMut) VsphereVolume() *VsphereVirtualDiskVolume
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *PersistentVolumeSourceDieMut) Quobyte() *QuobyteVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *PersistentVolumeSourceDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
@@ -14682,12 +14725,14 @@ func (d *PersistentVolumeSourceDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut 
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *PersistentVolumeSourceDieMut) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().PhotonPersistentDisk)
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *PersistentVolumeSourceDieMut) PortworxVolume() *PortworxVolumeSourceDieMut {
@@ -14695,6 +14740,7 @@ func (d *PersistentVolumeSourceDieMut) PortworxVolume() *PortworxVolumeSourceDie
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *PersistentVolumeSourceDieMut) ScaleIO() *ScaleIOPersistentVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().ScaleIO)
@@ -14705,7 +14751,8 @@ func (d *PersistentVolumeSourceDieMut) Local() *LocalVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSourceFields.Get().Local)
 }
 
-// storageOS represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+// storageos represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 // More info: https://examples.k8s.io/volumes/storageos/README.md
 func (d *PersistentVolumeSourceDieMut) StorageOS() *StorageOSPersistentVolumeSourceDieMut {
@@ -14830,6 +14877,7 @@ func (d *PersistentVolumeSpecDie) Capacity() *diefields.Map[ResourceName, resour
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -14839,6 +14887,7 @@ func (d *PersistentVolumeSpecDie) GCEPersistentDisk() *GCEPersistentDiskVolumeSo
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -14857,6 +14906,7 @@ func (d *PersistentVolumeSpecDie) HostPath() *HostPathVolumeSourceDie {
 
 // glusterfs represents a Glusterfs volume that is attached to a host and
 // exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md
 func (d *PersistentVolumeSpecDie) Glusterfs() *GlusterfsPersistentVolumeSourceDie {
@@ -14870,6 +14920,7 @@ func (d *PersistentVolumeSpecDie) NFS() *NFSVolumeSourceDie {
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 // More info: https://examples.k8s.io/volumes/rbd/README.md
 func (d *PersistentVolumeSpecDie) RBD() *RBDPersistentVolumeSourceDie {
@@ -14883,6 +14934,7 @@ func (d *PersistentVolumeSpecDie) ISCSI() *ISCSIPersistentVolumeSourceDie {
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -14890,7 +14942,8 @@ func (d *PersistentVolumeSpecDie) Cinder() *CinderPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *PersistentVolumeSpecDie) CephFS() *CephFSPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().CephFS)
@@ -14902,6 +14955,7 @@ func (d *PersistentVolumeSpecDie) FC() *FCVolumeSourceDie {
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine and exposed to the pod for its usage. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *PersistentVolumeSpecDie) Flocker() *FlockerVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().Flocker)
@@ -14909,12 +14963,14 @@ func (d *PersistentVolumeSpecDie) Flocker() *FlockerVolumeSourceDie {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *PersistentVolumeSpecDie) FlexVolume() *FlexPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().FlexVolume)
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *PersistentVolumeSpecDie) AzureFile() *AzureFilePersistentVolumeSourceDie {
@@ -14922,6 +14978,7 @@ func (d *PersistentVolumeSpecDie) AzureFile() *AzureFilePersistentVolumeSourceDi
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *PersistentVolumeSpecDie) VsphereVolume() *VsphereVirtualDiskVolumeSourceDie {
@@ -14929,12 +14986,14 @@ func (d *PersistentVolumeSpecDie) VsphereVolume() *VsphereVirtualDiskVolumeSourc
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *PersistentVolumeSpecDie) Quobyte() *QuobyteVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *PersistentVolumeSpecDie) AzureDisk() *AzureDiskVolumeSourceDie {
@@ -14942,12 +15001,14 @@ func (d *PersistentVolumeSpecDie) AzureDisk() *AzureDiskVolumeSourceDie {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *PersistentVolumeSpecDie) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().PhotonPersistentDisk)
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *PersistentVolumeSpecDie) PortworxVolume() *PortworxVolumeSourceDie {
@@ -14955,6 +15016,7 @@ func (d *PersistentVolumeSpecDie) PortworxVolume() *PortworxVolumeSourceDie {
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *PersistentVolumeSpecDie) ScaleIO() *ScaleIOPersistentVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().ScaleIO)
@@ -14965,7 +15027,8 @@ func (d *PersistentVolumeSpecDie) Local() *LocalVolumeSourceDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().Local)
 }
 
-// storageOS represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+// storageos represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 // More info: https://examples.k8s.io/volumes/storageos/README.md
 func (d *PersistentVolumeSpecDie) StorageOS() *StorageOSPersistentVolumeSourceDie {
@@ -15026,7 +15089,7 @@ func (d *PersistentVolumeSpecDie) NodeAffinity() *VolumeNodeAffinityDie {
 	return diefields.Child(d, persistentVolumeSpecFields.Get().NodeAffinity)
 }
 
-// Name of VolumeAttributesClass to which this persistent volume belongs. Empty value
+// volumeAttributesClassName is the name of VolumeAttributesClass to which this persistent volume belongs. Empty value
 // is not allowed. When this field is not set, it indicates that this volume does not belong to any
 // VolumeAttributesClass. This field is mutable and can be changed by the CSI driver
 // after a volume has been updated successfully to a new class.
@@ -15050,6 +15113,7 @@ func (d *PersistentVolumeSpecDieMut) Capacity() *diefields.MapMut[ResourceName, 
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -15059,6 +15123,7 @@ func (d *PersistentVolumeSpecDieMut) GCEPersistentDisk() *GCEPersistentDiskVolum
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -15077,6 +15142,7 @@ func (d *PersistentVolumeSpecDieMut) HostPath() *HostPathVolumeSourceDieMut {
 
 // glusterfs represents a Glusterfs volume that is attached to a host and
 // exposed to the pod. Provisioned by an admin.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 // More info: https://examples.k8s.io/volumes/glusterfs/README.md
 func (d *PersistentVolumeSpecDieMut) Glusterfs() *GlusterfsPersistentVolumeSourceDieMut {
@@ -15090,6 +15156,7 @@ func (d *PersistentVolumeSpecDieMut) NFS() *NFSVolumeSourceDieMut {
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 // More info: https://examples.k8s.io/volumes/rbd/README.md
 func (d *PersistentVolumeSpecDieMut) RBD() *RBDPersistentVolumeSourceDieMut {
@@ -15103,6 +15170,7 @@ func (d *PersistentVolumeSpecDieMut) ISCSI() *ISCSIPersistentVolumeSourceDieMut 
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -15110,7 +15178,8 @@ func (d *PersistentVolumeSpecDieMut) Cinder() *CinderPersistentVolumeSourceDieMu
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *PersistentVolumeSpecDieMut) CephFS() *CephFSPersistentVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().CephFS)
@@ -15122,6 +15191,7 @@ func (d *PersistentVolumeSpecDieMut) FC() *FCVolumeSourceDieMut {
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine and exposed to the pod for its usage. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *PersistentVolumeSpecDieMut) Flocker() *FlockerVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().Flocker)
@@ -15129,12 +15199,14 @@ func (d *PersistentVolumeSpecDieMut) Flocker() *FlockerVolumeSourceDieMut {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *PersistentVolumeSpecDieMut) FlexVolume() *FlexPersistentVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().FlexVolume)
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *PersistentVolumeSpecDieMut) AzureFile() *AzureFilePersistentVolumeSourceDieMut {
@@ -15142,6 +15214,7 @@ func (d *PersistentVolumeSpecDieMut) AzureFile() *AzureFilePersistentVolumeSourc
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *PersistentVolumeSpecDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSourceDieMut {
@@ -15149,12 +15222,14 @@ func (d *PersistentVolumeSpecDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSo
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *PersistentVolumeSpecDieMut) Quobyte() *QuobyteVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *PersistentVolumeSpecDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
@@ -15162,12 +15237,14 @@ func (d *PersistentVolumeSpecDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *PersistentVolumeSpecDieMut) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().PhotonPersistentDisk)
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *PersistentVolumeSpecDieMut) PortworxVolume() *PortworxVolumeSourceDieMut {
@@ -15175,6 +15252,7 @@ func (d *PersistentVolumeSpecDieMut) PortworxVolume() *PortworxVolumeSourceDieMu
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *PersistentVolumeSpecDieMut) ScaleIO() *ScaleIOPersistentVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().ScaleIO)
@@ -15185,7 +15263,8 @@ func (d *PersistentVolumeSpecDieMut) Local() *LocalVolumeSourceDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().Local)
 }
 
-// storageOS represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+// storageos represents a StorageOS volume that is attached to the kubelet's host machine and mounted into the pod.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 // More info: https://examples.k8s.io/volumes/storageos/README.md
 func (d *PersistentVolumeSpecDieMut) StorageOS() *StorageOSPersistentVolumeSourceDieMut {
@@ -15246,7 +15325,7 @@ func (d *PersistentVolumeSpecDieMut) NodeAffinity() *VolumeNodeAffinityDieMut {
 	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().NodeAffinity)
 }
 
-// Name of VolumeAttributesClass to which this persistent volume belongs. Empty value
+// volumeAttributesClassName is the name of VolumeAttributesClass to which this persistent volume belongs. Empty value
 // is not allowed. When this field is not set, it indicates that this volume does not belong to any
 // VolumeAttributesClass. This field is mutable and can be changed by the CSI driver
 // after a volume has been updated successfully to a new class.
@@ -15493,17 +15572,17 @@ func (d *PodDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, podFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the pod.
+// spec is the specification of the desired behavior of the pod.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodDie) Spec() *PodSpecDie { return diefields.Child(d, podFields.Get().Spec) }
 
-// Most recently observed status of the pod.
+// status is the most recently observed status of the pod.
 // This data may not be up to date.
 // Populated by the system.
 // Read-only.
@@ -15527,17 +15606,17 @@ func (d *PodDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, podFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the pod.
+// spec is the specification of the desired behavior of the pod.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodDieMut) Spec() *PodSpecDieMut { return diefields.ChildMut(d, podFields.Get().Spec) }
 
-// Most recently observed status of the pod.
+// status is the most recently observed status of the pod.
 // This data may not be up to date.
 // Populated by the system.
 // Read-only.
@@ -15589,7 +15668,7 @@ var podAffinityFields = &diefields.Table[*podAffinityFieldsTable]{Build: func() 
 	return
 }}
 
-// If the affinity requirements specified by this field are not met at
+// requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 // scheduling time, the pod will not be scheduled onto the node.
 // If the affinity requirements specified by this field cease to be met
 // at some point during pod execution (e.g. due to a pod label update), the
@@ -15600,7 +15679,7 @@ func (d *PodAffinityDie) RequiredDuringSchedulingIgnoredDuringExecution() *diefi
 	return diefields.ListOf(d, podAffinityFields.Get().RequiredDuringSchedulingIgnoredDuringExecution)
 }
 
-// The scheduler will prefer to schedule pods to nodes that satisfy
+// preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 // the affinity expressions specified by this field, but it may choose
 // a node that violates one or more of the expressions. The node that is
 // most preferred is the one with the greatest sum of weights, i.e.
@@ -15613,7 +15692,7 @@ func (d *PodAffinityDie) PreferredDuringSchedulingIgnoredDuringExecution() *dief
 	return diefields.ListOf(d, podAffinityFields.Get().PreferredDuringSchedulingIgnoredDuringExecution)
 }
 
-// If the affinity requirements specified by this field are not met at
+// requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 // scheduling time, the pod will not be scheduled onto the node.
 // If the affinity requirements specified by this field cease to be met
 // at some point during pod execution (e.g. due to a pod label update), the
@@ -15624,7 +15703,7 @@ func (d *PodAffinityDieMut) RequiredDuringSchedulingIgnoredDuringExecution() *di
 	return diefields.ListMutOf(d, podAffinityFields.Get().RequiredDuringSchedulingIgnoredDuringExecution)
 }
 
-// The scheduler will prefer to schedule pods to nodes that satisfy
+// preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 // the affinity expressions specified by this field, but it may choose
 // a node that violates one or more of the expressions. The node that is
 // most preferred is the one with the greatest sum of weights, i.e.
@@ -15695,7 +15774,7 @@ var podAffinityTermFields = &diefields.Table[*podAffinityTermFieldsTable]{Build:
 	return
 }}
 
-// A label query over a set of resources, in this case pods.
+// labelSelector is a label query over a set of resources, in this case pods.
 // If it's null, this PodAffinityTerm matches with no Pods.
 func (d *PodAffinityTermDie) LabelSelector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, podAffinityTermFields.Get().LabelSelector)
@@ -15709,6 +15788,7 @@ func (d *PodAffinityTermDie) Namespaces() *diefields.List[string, diefields.Valu
 	return diefields.ListOf(d, podAffinityTermFields.Get().Namespaces)
 }
 
+// topologyKey is the key of the node label that the system uses to denote such a topology domain.
 // This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 // the labelSelector in the specified namespaces, where co-located is defined as running on a node
 // whose value of the label with key topologyKey matches that of any node on which any of the
@@ -15718,7 +15798,7 @@ func (d *PodAffinityTermDie) TopologyKey() diefields.Value[string] {
 	return diefields.ValueOf(d, podAffinityTermFields.Get().TopologyKey)
 }
 
-// A label query over the set of namespaces that the term applies to.
+// namespaceSelector is a label query over the set of namespaces that the term applies to.
 // The term is applied to the union of the namespaces selected by this field
 // and the ones listed in the namespaces field.
 // null selector and null or empty namespaces list means "this pod's namespace".
@@ -15727,7 +15807,7 @@ func (d *PodAffinityTermDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, podAffinityTermFields.Get().NamespaceSelector)
 }
 
-// MatchLabelKeys is a set of pod label keys to select which pods will
+// matchLabelKeys is a set of pod label keys to select which pods will
 // be taken into consideration. The keys are used to lookup values from the
 // incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 // to select the group of existing pods which pods will be taken into consideration
@@ -15739,7 +15819,7 @@ func (d *PodAffinityTermDie) MatchLabelKeys() *diefields.List[string, diefields.
 	return diefields.ListOf(d, podAffinityTermFields.Get().MatchLabelKeys)
 }
 
-// MismatchLabelKeys is a set of pod label keys to select which pods will
+// mismatchLabelKeys is a set of pod label keys to select which pods will
 // be taken into consideration. The keys are used to lookup values from the
 // incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 // to select the group of existing pods which pods will be taken into consideration
@@ -15751,7 +15831,7 @@ func (d *PodAffinityTermDie) MismatchLabelKeys() *diefields.List[string, diefiel
 	return diefields.ListOf(d, podAffinityTermFields.Get().MismatchLabelKeys)
 }
 
-// A label query over a set of resources, in this case pods.
+// labelSelector is a label query over a set of resources, in this case pods.
 // If it's null, this PodAffinityTerm matches with no Pods.
 func (d *PodAffinityTermDieMut) LabelSelector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, podAffinityTermFields.Get().LabelSelector)
@@ -15765,6 +15845,7 @@ func (d *PodAffinityTermDieMut) Namespaces() *diefields.ListMut[string, diefield
 	return diefields.ListMutOf(d, podAffinityTermFields.Get().Namespaces)
 }
 
+// topologyKey is the key of the node label that the system uses to denote such a topology domain.
 // This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 // the labelSelector in the specified namespaces, where co-located is defined as running on a node
 // whose value of the label with key topologyKey matches that of any node on which any of the
@@ -15774,7 +15855,7 @@ func (d *PodAffinityTermDieMut) TopologyKey() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podAffinityTermFields.Get().TopologyKey)
 }
 
-// A label query over the set of namespaces that the term applies to.
+// namespaceSelector is a label query over the set of namespaces that the term applies to.
 // The term is applied to the union of the namespaces selected by this field
 // and the ones listed in the namespaces field.
 // null selector and null or empty namespaces list means "this pod's namespace".
@@ -15783,7 +15864,7 @@ func (d *PodAffinityTermDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieM
 	return diefields.ChildMut(d, podAffinityTermFields.Get().NamespaceSelector)
 }
 
-// MatchLabelKeys is a set of pod label keys to select which pods will
+// matchLabelKeys is a set of pod label keys to select which pods will
 // be taken into consideration. The keys are used to lookup values from the
 // incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 // to select the group of existing pods which pods will be taken into consideration
@@ -15795,7 +15876,7 @@ func (d *PodAffinityTermDieMut) MatchLabelKeys() *diefields.ListMut[string, dief
 	return diefields.ListMutOf(d, podAffinityTermFields.Get().MatchLabelKeys)
 }
 
-// MismatchLabelKeys is a set of pod label keys to select which pods will
+// mismatchLabelKeys is a set of pod label keys to select which pods will
 // be taken into consideration. The keys are used to lookup values from the
 // incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 // to select the group of existing pods which pods will be taken into consideration
@@ -15852,7 +15933,7 @@ var podAntiAffinityFields = &diefields.Table[*podAntiAffinityFieldsTable]{Build:
 	return
 }}
 
-// If the anti-affinity requirements specified by this field are not met at
+// requiredDuringSchedulingIgnoredDuringExecution specifies that if the anti-affinity requirements specified by this field are not met at
 // scheduling time, the pod will not be scheduled onto the node.
 // If the anti-affinity requirements specified by this field cease to be met
 // at some point during pod execution (e.g. due to a pod label update), the
@@ -15863,7 +15944,7 @@ func (d *PodAntiAffinityDie) RequiredDuringSchedulingIgnoredDuringExecution() *d
 	return diefields.ListOf(d, podAntiAffinityFields.Get().RequiredDuringSchedulingIgnoredDuringExecution)
 }
 
-// The scheduler will prefer to schedule pods to nodes that satisfy
+// preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 // the anti-affinity expressions specified by this field, but it may choose
 // a node that violates one or more of the expressions. The node that is
 // most preferred is the one with the greatest sum of weights, i.e.
@@ -15876,7 +15957,7 @@ func (d *PodAntiAffinityDie) PreferredDuringSchedulingIgnoredDuringExecution() *
 	return diefields.ListOf(d, podAntiAffinityFields.Get().PreferredDuringSchedulingIgnoredDuringExecution)
 }
 
-// If the anti-affinity requirements specified by this field are not met at
+// requiredDuringSchedulingIgnoredDuringExecution specifies that if the anti-affinity requirements specified by this field are not met at
 // scheduling time, the pod will not be scheduled onto the node.
 // If the anti-affinity requirements specified by this field cease to be met
 // at some point during pod execution (e.g. due to a pod label update), the
@@ -15887,7 +15968,7 @@ func (d *PodAntiAffinityDieMut) RequiredDuringSchedulingIgnoredDuringExecution()
 	return diefields.ListMutOf(d, podAntiAffinityFields.Get().RequiredDuringSchedulingIgnoredDuringExecution)
 }
 
-// The scheduler will prefer to schedule pods to nodes that satisfy
+// preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 // the anti-affinity expressions specified by this field, but it may choose
 // a node that violates one or more of the expressions. The node that is
 // most preferred is the one with the greatest sum of weights, i.e.
@@ -15975,25 +16056,25 @@ func (d *PodAttachOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podAttachOptionsFields.Get().APIVersion)
 }
 
-// Stdin if true, redirects the standard input stream of the pod for this call.
+// stdin if true, redirects the standard input stream of the pod for this call.
 // Defaults to false.
 func (d *PodAttachOptionsDie) Stdin() diefields.Value[bool] {
 	return diefields.ValueOf(d, podAttachOptionsFields.Get().Stdin)
 }
 
-// Stdout if true indicates that stdout is to be redirected for the attach call.
+// stdout if true indicates that stdout is to be redirected for the attach call.
 // Defaults to true.
 func (d *PodAttachOptionsDie) Stdout() diefields.Value[bool] {
 	return diefields.ValueOf(d, podAttachOptionsFields.Get().Stdout)
 }
 
-// Stderr if true indicates that stderr is to be redirected for the attach call.
+// stderr if true indicates that stderr is to be redirected for the attach call.
 // Defaults to true.
 func (d *PodAttachOptionsDie) Stderr() diefields.Value[bool] {
 	return diefields.ValueOf(d, podAttachOptionsFields.Get().Stderr)
 }
 
-// TTY if true indicates that a tty will be allocated for the attach call.
+// tty if true indicates that a tty will be allocated for the attach call.
 // This is passed through the container runtime so the tty
 // is allocated on the worker node by the container runtime.
 // Defaults to false.
@@ -16001,7 +16082,7 @@ func (d *PodAttachOptionsDie) TTY() diefields.Value[bool] {
 	return diefields.ValueOf(d, podAttachOptionsFields.Get().TTY)
 }
 
-// The container in which to execute the command.
+// container is the container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
 func (d *PodAttachOptionsDie) Container() diefields.Value[string] {
 	return diefields.ValueOf(d, podAttachOptionsFields.Get().Container)
@@ -16024,25 +16105,25 @@ func (d *PodAttachOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podAttachOptionsFields.Get().APIVersion)
 }
 
-// Stdin if true, redirects the standard input stream of the pod for this call.
+// stdin if true, redirects the standard input stream of the pod for this call.
 // Defaults to false.
 func (d *PodAttachOptionsDieMut) Stdin() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podAttachOptionsFields.Get().Stdin)
 }
 
-// Stdout if true indicates that stdout is to be redirected for the attach call.
+// stdout if true indicates that stdout is to be redirected for the attach call.
 // Defaults to true.
 func (d *PodAttachOptionsDieMut) Stdout() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podAttachOptionsFields.Get().Stdout)
 }
 
-// Stderr if true indicates that stderr is to be redirected for the attach call.
+// stderr if true indicates that stderr is to be redirected for the attach call.
 // Defaults to true.
 func (d *PodAttachOptionsDieMut) Stderr() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podAttachOptionsFields.Get().Stderr)
 }
 
-// TTY if true indicates that a tty will be allocated for the attach call.
+// tty if true indicates that a tty will be allocated for the attach call.
 // This is passed through the container runtime so the tty
 // is allocated on the worker node by the container runtime.
 // Defaults to false.
@@ -16050,7 +16131,7 @@ func (d *PodAttachOptionsDieMut) TTY() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podAttachOptionsFields.Get().TTY)
 }
 
-// The container in which to execute the command.
+// container is the container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
 func (d *PodAttachOptionsDieMut) Container() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podAttachOptionsFields.Get().Container)
@@ -16114,15 +16195,17 @@ var podCertificateProjectionFields = &diefields.Table[*podCertificateProjectionF
 	return
 }}
 
-// Kubelet's generated CSRs will be addressed to this signer.
+// signerName is the name of the signer. Kubelet's generated CSRs will be addressed to this signer.
 func (d *PodCertificateProjectionDie) SignerName() diefields.Value[string] {
 	return diefields.ValueOf(d, podCertificateProjectionFields.Get().SignerName)
 }
 
-// The type of keypair Kubelet will generate for the pod.
+// keyType is the type of keypair Kubelet will generate for the pod.
 //
 // Valid values are "RSA3072", "RSA4096", "ECDSAP256", "ECDSAP384",
-// "ECDSAP521", and "ED25519".
+// "ECDSAP521", "ED25519", "MLDSA44", "MLDSA65", and "MLDSA87".
+//
+// MLDSA key types are only allowed when the PodCertificateMLDSA feature gate is enabled.
 func (d *PodCertificateProjectionDie) KeyType() diefields.Value[string] {
 	return diefields.ValueOf(d, podCertificateProjectionFields.Get().KeyType)
 }
@@ -16146,7 +16229,7 @@ func (d *PodCertificateProjectionDie) MaxExpirationSeconds() diefields.Optional[
 	return diefields.OptionalOf(d, podCertificateProjectionFields.Get().MaxExpirationSeconds)
 }
 
-// Write the credential bundle at this path in the projected volume.
+// credentialBundlePath is the path to write the credential bundle at in the projected volume.
 //
 // The credential bundle is a single file that contains multiple PEM blocks.
 // The first PEM block is a PRIVATE KEY block, containing a PKCS#8 private
@@ -16163,7 +16246,7 @@ func (d *PodCertificateProjectionDie) CredentialBundlePath() diefields.Value[str
 	return diefields.ValueOf(d, podCertificateProjectionFields.Get().CredentialBundlePath)
 }
 
-// Write the key at this path in the projected volume.
+// keyPath is the path to write the key at in the projected volume.
 //
 // Most applications should use credentialBundlePath.  When using keyPath
 // and certificateChainPath, your application needs to check that the key
@@ -16173,7 +16256,7 @@ func (d *PodCertificateProjectionDie) KeyPath() diefields.Value[string] {
 	return diefields.ValueOf(d, podCertificateProjectionFields.Get().KeyPath)
 }
 
-// Write the certificate chain at this path in the projected volume.
+// certificateChainPath is the path to write the certificate chain at this path in the projected volume.
 //
 // Most applications should use credentialBundlePath.  When using keyPath
 // and certificateChainPath, your application needs to check that the key
@@ -16202,20 +16285,22 @@ func (d *PodCertificateProjectionDie) UserAnnotations() *diefields.Map[string, s
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *PodCertificateProjectionDie) User() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podCertificateProjectionFields.Get().User)
 }
 
-// Kubelet's generated CSRs will be addressed to this signer.
+// signerName is the name of the signer. Kubelet's generated CSRs will be addressed to this signer.
 func (d *PodCertificateProjectionDieMut) SignerName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podCertificateProjectionFields.Get().SignerName)
 }
 
-// The type of keypair Kubelet will generate for the pod.
+// keyType is the type of keypair Kubelet will generate for the pod.
 //
 // Valid values are "RSA3072", "RSA4096", "ECDSAP256", "ECDSAP384",
-// "ECDSAP521", and "ED25519".
+// "ECDSAP521", "ED25519", "MLDSA44", "MLDSA65", and "MLDSA87".
+//
+// MLDSA key types are only allowed when the PodCertificateMLDSA feature gate is enabled.
 func (d *PodCertificateProjectionDieMut) KeyType() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podCertificateProjectionFields.Get().KeyType)
 }
@@ -16239,7 +16324,7 @@ func (d *PodCertificateProjectionDieMut) MaxExpirationSeconds() diefields.Option
 	return diefields.OptionalMutOf(d, podCertificateProjectionFields.Get().MaxExpirationSeconds)
 }
 
-// Write the credential bundle at this path in the projected volume.
+// credentialBundlePath is the path to write the credential bundle at in the projected volume.
 //
 // The credential bundle is a single file that contains multiple PEM blocks.
 // The first PEM block is a PRIVATE KEY block, containing a PKCS#8 private
@@ -16256,7 +16341,7 @@ func (d *PodCertificateProjectionDieMut) CredentialBundlePath() diefields.ValueM
 	return diefields.ValueMutOf(d, podCertificateProjectionFields.Get().CredentialBundlePath)
 }
 
-// Write the key at this path in the projected volume.
+// keyPath is the path to write the key at in the projected volume.
 //
 // Most applications should use credentialBundlePath.  When using keyPath
 // and certificateChainPath, your application needs to check that the key
@@ -16266,7 +16351,7 @@ func (d *PodCertificateProjectionDieMut) KeyPath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podCertificateProjectionFields.Get().KeyPath)
 }
 
-// Write the certificate chain at this path in the projected volume.
+// certificateChainPath is the path to write the certificate chain at this path in the projected volume.
 //
 // Most applications should use credentialBundlePath.  When using keyPath
 // and certificateChainPath, your application needs to check that the key
@@ -16295,7 +16380,7 @@ func (d *PodCertificateProjectionDieMut) UserAnnotations() *diefields.MapMut[str
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *PodCertificateProjectionDieMut) User() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podCertificateProjectionFields.Get().User)
 }
@@ -16355,78 +16440,78 @@ var podConditionFields = &diefields.Table[*podConditionFieldsTable]{Build: func(
 	return
 }}
 
-// Type is the type of the condition.
+// type is the type of the condition.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
 func (d *PodConditionDie) Type() diefields.Value[PodConditionType] {
 	return diefields.ValueOf(d, podConditionFields.Get().Type)
 }
 
-// If set, this represents the .metadata.generation that the pod condition was set based upon.
+// observedGeneration if set, this represents the .metadata.generation that the pod condition was set based upon.
 func (d *PodConditionDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf(d, podConditionFields.Get().ObservedGeneration)
 }
 
-// Status is the status of the condition.
+// status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
 func (d *PodConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, podConditionFields.Get().Status)
 }
 
-// Last time we probed the condition.
+// lastProbeTime is the last time we probed the condition.
 func (d *PodConditionDie) LastProbeTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, podConditionFields.Get().LastProbeTime)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *PodConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, podConditionFields.Get().LastTransitionTime)
 }
 
-// Unique, one-word, CamelCase reason for the condition's last transition.
+// reason is the unique, one-word, CamelCase reason for the condition's last transition.
 func (d *PodConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, podConditionFields.Get().Reason)
 }
 
-// Human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *PodConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, podConditionFields.Get().Message)
 }
 
-// Type is the type of the condition.
+// type is the type of the condition.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
 func (d *PodConditionDieMut) Type() diefields.ValueMut[PodConditionType] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().Type)
 }
 
-// If set, this represents the .metadata.generation that the pod condition was set based upon.
+// observedGeneration if set, this represents the .metadata.generation that the pod condition was set based upon.
 func (d *PodConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().ObservedGeneration)
 }
 
-// Status is the status of the condition.
+// status is the status of the condition.
 // Can be True, False, Unknown.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#pod-conditions
 func (d *PodConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().Status)
 }
 
-// Last time we probed the condition.
+// lastProbeTime is the last time we probed the condition.
 func (d *PodConditionDieMut) LastProbeTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().LastProbeTime)
 }
 
-// Last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *PodConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().LastTransitionTime)
 }
 
-// Unique, one-word, CamelCase reason for the condition's last transition.
+// reason is the unique, one-word, CamelCase reason for the condition's last transition.
 func (d *PodConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().Reason)
 }
 
-// Human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *PodConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podConditionFields.Get().Message)
 }
@@ -16479,21 +16564,21 @@ var podDNSConfigFields = &diefields.Table[*podDNSConfigFieldsTable]{Build: func(
 	return
 }}
 
-// A list of DNS name server IP addresses.
+// nameservers is a list of DNS name server IP addresses.
 // This will be appended to the base nameservers generated from DNSPolicy.
 // Duplicated nameservers will be removed.
 func (d *PodDNSConfigDie) Nameservers() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, podDNSConfigFields.Get().Nameservers)
 }
 
-// A list of DNS search domains for host-name lookup.
+// searches is a list of DNS search domains for host-name lookup.
 // This will be appended to the base search paths generated from DNSPolicy.
 // Duplicated search paths will be removed.
 func (d *PodDNSConfigDie) Searches() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, podDNSConfigFields.Get().Searches)
 }
 
-// A list of DNS resolver options.
+// options is a list of DNS resolver options.
 // This will be merged with the base options generated from DNSPolicy.
 // Duplicated entries will be removed. Resolution options given in Options
 // will override those that appear in the base DNSPolicy.
@@ -16501,21 +16586,21 @@ func (d *PodDNSConfigDie) Options() *diefields.List[PodDNSConfigOption, *PodDNSC
 	return diefields.ListOf(d, podDNSConfigFields.Get().Options)
 }
 
-// A list of DNS name server IP addresses.
+// nameservers is a list of DNS name server IP addresses.
 // This will be appended to the base nameservers generated from DNSPolicy.
 // Duplicated nameservers will be removed.
 func (d *PodDNSConfigDieMut) Nameservers() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, podDNSConfigFields.Get().Nameservers)
 }
 
-// A list of DNS search domains for host-name lookup.
+// searches is a list of DNS search domains for host-name lookup.
 // This will be appended to the base search paths generated from DNSPolicy.
 // Duplicated search paths will be removed.
 func (d *PodDNSConfigDieMut) Searches() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, podDNSConfigFields.Get().Searches)
 }
 
-// A list of DNS resolver options.
+// options is a list of DNS resolver options.
 // This will be merged with the base options generated from DNSPolicy.
 // Duplicated entries will be removed. Resolution options given in Options
 // will override those that appear in the base DNSPolicy.
@@ -16568,24 +16653,24 @@ var podDNSConfigOptionFields = &diefields.Table[*podDNSConfigOptionFieldsTable]{
 	return
 }}
 
-// Name is this DNS resolver option's name.
+// name is this DNS resolver option's name.
 // Required.
 func (d *PodDNSConfigOptionDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, podDNSConfigOptionFields.Get().Name)
 }
 
-// Value is this DNS resolver option's value.
+// value is this DNS resolver option's value.
 func (d *PodDNSConfigOptionDie) Value() diefields.Optional[string] {
 	return diefields.OptionalOf(d, podDNSConfigOptionFields.Get().Value)
 }
 
-// Name is this DNS resolver option's name.
+// name is this DNS resolver option's name.
 // Required.
 func (d *PodDNSConfigOptionDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podDNSConfigOptionFields.Get().Name)
 }
 
-// Value is this DNS resolver option's value.
+// value is this DNS resolver option's value.
 func (d *PodDNSConfigOptionDieMut) Value() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, podDNSConfigOptionFields.Get().Value)
 }
@@ -16667,35 +16752,35 @@ func (d *PodExecOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podExecOptionsFields.Get().APIVersion)
 }
 
-// Redirect the standard input stream of the pod for this call.
+// stdin redirects the standard input stream of the pod for this call.
 // Defaults to false.
 func (d *PodExecOptionsDie) Stdin() diefields.Value[bool] {
 	return diefields.ValueOf(d, podExecOptionsFields.Get().Stdin)
 }
 
-// Redirect the standard output stream of the pod for this call.
+// stdout redirects the standard output stream of the pod for this call.
 func (d *PodExecOptionsDie) Stdout() diefields.Value[bool] {
 	return diefields.ValueOf(d, podExecOptionsFields.Get().Stdout)
 }
 
-// Redirect the standard error stream of the pod for this call.
+// stderr redirects the standard error stream of the pod for this call.
 func (d *PodExecOptionsDie) Stderr() diefields.Value[bool] {
 	return diefields.ValueOf(d, podExecOptionsFields.Get().Stderr)
 }
 
-// TTY if true indicates that a tty will be allocated for the exec call.
+// tty if true indicates that a tty will be allocated for the exec call.
 // Defaults to false.
 func (d *PodExecOptionsDie) TTY() diefields.Value[bool] {
 	return diefields.ValueOf(d, podExecOptionsFields.Get().TTY)
 }
 
-// Container in which to execute the command.
+// container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
 func (d *PodExecOptionsDie) Container() diefields.Value[string] {
 	return diefields.ValueOf(d, podExecOptionsFields.Get().Container)
 }
 
-// Command is the remote command to execute. argv array. Not executed within a shell.
+// command is the remote command to execute. argv array. Not executed within a shell.
 func (d *PodExecOptionsDie) Command() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, podExecOptionsFields.Get().Command)
 }
@@ -16717,35 +16802,35 @@ func (d *PodExecOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podExecOptionsFields.Get().APIVersion)
 }
 
-// Redirect the standard input stream of the pod for this call.
+// stdin redirects the standard input stream of the pod for this call.
 // Defaults to false.
 func (d *PodExecOptionsDieMut) Stdin() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podExecOptionsFields.Get().Stdin)
 }
 
-// Redirect the standard output stream of the pod for this call.
+// stdout redirects the standard output stream of the pod for this call.
 func (d *PodExecOptionsDieMut) Stdout() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podExecOptionsFields.Get().Stdout)
 }
 
-// Redirect the standard error stream of the pod for this call.
+// stderr redirects the standard error stream of the pod for this call.
 func (d *PodExecOptionsDieMut) Stderr() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podExecOptionsFields.Get().Stderr)
 }
 
-// TTY if true indicates that a tty will be allocated for the exec call.
+// tty if true indicates that a tty will be allocated for the exec call.
 // Defaults to false.
 func (d *PodExecOptionsDieMut) TTY() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podExecOptionsFields.Get().TTY)
 }
 
-// Container in which to execute the command.
+// container in which to execute the command.
 // Defaults to only container if there is only one container in the pod.
 func (d *PodExecOptionsDieMut) Container() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podExecOptionsFields.Get().Container)
 }
 
-// Command is the remote command to execute. argv array. Not executed within a shell.
+// command is the remote command to execute. argv array. Not executed within a shell.
 func (d *PodExecOptionsDieMut) Command() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, podExecOptionsFields.Get().Command)
 }
@@ -16797,25 +16882,25 @@ var podExtendedResourceClaimStatusFields = &diefields.Table[*podExtendedResource
 	return
 }}
 
-// RequestMappings identifies the mapping of <container, extended resource backed by DRA> to  device request
+// requestMappings identifies the mapping of <container, extended resource backed by DRA> to  device request
 // in the generated ResourceClaim.
 func (d *PodExtendedResourceClaimStatusDie) RequestMappings() *diefields.List[ContainerExtendedResourceRequest, *ContainerExtendedResourceRequestDie] {
 	return diefields.ListOf(d, podExtendedResourceClaimStatusFields.Get().RequestMappings)
 }
 
-// ResourceClaimName is the name of the ResourceClaim that was
+// resourceClaimName is the name of the ResourceClaim that was
 // generated for the Pod in the namespace of the Pod.
 func (d *PodExtendedResourceClaimStatusDie) ResourceClaimName() diefields.Value[string] {
 	return diefields.ValueOf(d, podExtendedResourceClaimStatusFields.Get().ResourceClaimName)
 }
 
-// RequestMappings identifies the mapping of <container, extended resource backed by DRA> to  device request
+// requestMappings identifies the mapping of <container, extended resource backed by DRA> to  device request
 // in the generated ResourceClaim.
 func (d *PodExtendedResourceClaimStatusDieMut) RequestMappings() *diefields.ListMut[ContainerExtendedResourceRequest, *ContainerExtendedResourceRequestDie, *ContainerExtendedResourceRequestDieMut] {
 	return diefields.ListMutOf(d, podExtendedResourceClaimStatusFields.Get().RequestMappings)
 }
 
-// ResourceClaimName is the name of the ResourceClaim that was
+// resourceClaimName is the name of the ResourceClaim that was
 // generated for the Pod in the namespace of the Pod.
 func (d *PodExtendedResourceClaimStatusDieMut) ResourceClaimName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podExtendedResourceClaimStatusFields.Get().ResourceClaimName)
@@ -16864,10 +16949,10 @@ var podIPFields = &diefields.Table[*podIPFieldsTable]{Build: func() (f *podIPFie
 	return
 }}
 
-// IP is the IP address assigned to the pod
+// ip is the IP address assigned to the pod
 func (d *PodIPDie) IP() diefields.Value[string] { return diefields.ValueOf(d, podIPFields.Get().IP) }
 
-// IP is the IP address assigned to the pod
+// ip is the IP address assigned to the pod
 func (d *PodIPDieMut) IP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podIPFields.Get().IP)
 }
@@ -16976,22 +17061,22 @@ func (d *PodLogOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podLogOptionsFields.Get().APIVersion)
 }
 
-// The container for which to stream logs. Defaults to only container if there is one container in the pod.
+// container is the container for which to stream logs. Defaults to only container if there is one container in the pod.
 func (d *PodLogOptionsDie) Container() diefields.Value[string] {
 	return diefields.ValueOf(d, podLogOptionsFields.Get().Container)
 }
 
-// Follow the log stream of the pod. Defaults to false.
+// follow indicates whether to follow the log stream of the pod. Defaults to false.
 func (d *PodLogOptionsDie) Follow() diefields.Value[bool] {
 	return diefields.ValueOf(d, podLogOptionsFields.Get().Follow)
 }
 
-// Return previous terminated container logs. Defaults to false.
+// previous indicates whether to return previous terminated container logs. Defaults to false.
 func (d *PodLogOptionsDie) Previous() diefields.Value[bool] {
 	return diefields.ValueOf(d, podLogOptionsFields.Get().Previous)
 }
 
-// A relative time in seconds before the current time from which to show logs. If this value
+// sinceSeconds is a relative time in seconds before the current time from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
@@ -16999,7 +17084,7 @@ func (d *PodLogOptionsDie) SinceSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podLogOptionsFields.Get().SinceSeconds)
 }
 
-// An RFC3339 timestamp from which to show logs. If this value
+// sinceTime is an RFC3339 timestamp from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
@@ -17007,20 +17092,20 @@ func (d *PodLogOptionsDie) SinceTime() diefields.Optional[diemetav1.Time] {
 	return diefields.OptionalOf(d, podLogOptionsFields.Get().SinceTime)
 }
 
-// If true, add an RFC3339 or RFC3339Nano timestamp at the beginning of every line
+// timestamps indicates whether to add an RFC3339 or RFC3339Nano timestamp at the beginning of every line
 // of log output. Defaults to false.
 func (d *PodLogOptionsDie) Timestamps() diefields.Value[bool] {
 	return diefields.ValueOf(d, podLogOptionsFields.Get().Timestamps)
 }
 
-// If set, the number of lines from the end of the logs to show. If not specified,
+// tailLines is the number of lines from the end of the logs to show. If not specified,
 // logs are shown from the creation of the container or sinceSeconds or sinceTime.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
 func (d *PodLogOptionsDie) TailLines() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podLogOptionsFields.Get().TailLines)
 }
 
-// If set, the number of bytes to read from the server before terminating the
+// limitBytes is the number of bytes to read from the server before terminating the
 // log output. This may not display a complete final line of logging, and may return
 // slightly more or slightly less than the specified limit.
 func (d *PodLogOptionsDie) LimitBytes() diefields.Optional[int64] {
@@ -17037,7 +17122,7 @@ func (d *PodLogOptionsDie) InsecureSkipTLSVerifyBackend() diefields.Value[bool] 
 	return diefields.ValueOf(d, podLogOptionsFields.Get().InsecureSkipTLSVerifyBackend)
 }
 
-// Specify which container log stream to return to the client.
+// stream specifies which container log stream to return to the client.
 // Acceptable values are "All", "Stdout" and "Stderr". If not specified, "All" is used, and both stdout and stderr
 // are returned interleaved.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
@@ -17062,22 +17147,22 @@ func (d *PodLogOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podLogOptionsFields.Get().APIVersion)
 }
 
-// The container for which to stream logs. Defaults to only container if there is one container in the pod.
+// container is the container for which to stream logs. Defaults to only container if there is one container in the pod.
 func (d *PodLogOptionsDieMut) Container() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podLogOptionsFields.Get().Container)
 }
 
-// Follow the log stream of the pod. Defaults to false.
+// follow indicates whether to follow the log stream of the pod. Defaults to false.
 func (d *PodLogOptionsDieMut) Follow() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podLogOptionsFields.Get().Follow)
 }
 
-// Return previous terminated container logs. Defaults to false.
+// previous indicates whether to return previous terminated container logs. Defaults to false.
 func (d *PodLogOptionsDieMut) Previous() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podLogOptionsFields.Get().Previous)
 }
 
-// A relative time in seconds before the current time from which to show logs. If this value
+// sinceSeconds is a relative time in seconds before the current time from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
@@ -17085,7 +17170,7 @@ func (d *PodLogOptionsDieMut) SinceSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podLogOptionsFields.Get().SinceSeconds)
 }
 
-// An RFC3339 timestamp from which to show logs. If this value
+// sinceTime is an RFC3339 timestamp from which to show logs. If this value
 // precedes the time a pod was started, only logs since the pod start will be returned.
 // If this value is in the future, no logs will be returned.
 // Only one of sinceSeconds or sinceTime may be specified.
@@ -17093,20 +17178,20 @@ func (d *PodLogOptionsDieMut) SinceTime() diefields.OptionalMut[diemetav1.Time] 
 	return diefields.OptionalMutOf(d, podLogOptionsFields.Get().SinceTime)
 }
 
-// If true, add an RFC3339 or RFC3339Nano timestamp at the beginning of every line
+// timestamps indicates whether to add an RFC3339 or RFC3339Nano timestamp at the beginning of every line
 // of log output. Defaults to false.
 func (d *PodLogOptionsDieMut) Timestamps() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podLogOptionsFields.Get().Timestamps)
 }
 
-// If set, the number of lines from the end of the logs to show. If not specified,
+// tailLines is the number of lines from the end of the logs to show. If not specified,
 // logs are shown from the creation of the container or sinceSeconds or sinceTime.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
 func (d *PodLogOptionsDieMut) TailLines() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podLogOptionsFields.Get().TailLines)
 }
 
-// If set, the number of bytes to read from the server before terminating the
+// limitBytes is the number of bytes to read from the server before terminating the
 // log output. This may not display a complete final line of logging, and may return
 // slightly more or slightly less than the specified limit.
 func (d *PodLogOptionsDieMut) LimitBytes() diefields.OptionalMut[int64] {
@@ -17123,7 +17208,7 @@ func (d *PodLogOptionsDieMut) InsecureSkipTLSVerifyBackend() diefields.ValueMut[
 	return diefields.ValueMutOf(d, podLogOptionsFields.Get().InsecureSkipTLSVerifyBackend)
 }
 
-// Specify which container log stream to return to the client.
+// stream specifies which container log stream to return to the client.
 // Acceptable values are "All", "Stdout" and "Stderr". If not specified, "All" is used, and both stdout and stderr
 // are returned interleaved.
 // Note that when "TailLines" is specified, "Stream" can only be set to nil or "All".
@@ -17174,7 +17259,7 @@ var podOSFields = &diefields.Table[*podOSFieldsTable]{Build: func() (f *podOSFie
 	return
 }}
 
-// Name is the name of the operating system. The currently supported values are linux and windows.
+// name is the name of the operating system. The currently supported values are linux and windows.
 // Additional value may be defined in future and can be one of:
 // https://github.com/opencontainers/runtime-spec/blob/master/config.md#platform-specific-configuration
 // Clients should expect to handle additional values and treat unrecognized values in this field as os: null
@@ -17182,7 +17267,7 @@ func (d *PodOSDie) Name() diefields.Value[OSName] {
 	return diefields.ValueOf(d, podOSFields.Get().Name)
 }
 
-// Name is the name of the operating system. The currently supported values are linux and windows.
+// name is the name of the operating system. The currently supported values are linux and windows.
 // Additional value may be defined in future and can be one of:
 // https://github.com/opencontainers/runtime-spec/blob/master/config.md#platform-specific-configuration
 // Clients should expect to handle additional values and treat unrecognized values in this field as os: null
@@ -17259,7 +17344,7 @@ func (d *PodPortForwardOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podPortForwardOptionsFields.Get().APIVersion)
 }
 
-// List of ports to forward
+// ports is the list of ports to forward
 // Required when using WebSockets
 func (d *PodPortForwardOptionsDie) Ports() *diefields.List[int32, diefields.Value[int32]] {
 	return diefields.ListOf(d, podPortForwardOptionsFields.Get().Ports)
@@ -17282,7 +17367,7 @@ func (d *PodPortForwardOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podPortForwardOptionsFields.Get().APIVersion)
 }
 
-// List of ports to forward
+// ports is the list of ports to forward
 // Required when using WebSockets
 func (d *PodPortForwardOptionsDieMut) Ports() *diefields.ListMut[int32, diefields.Value[int32], diefields.ValueMut[int32]] {
 	return diefields.ListMutOf(d, podPortForwardOptionsFields.Get().Ports)
@@ -17352,7 +17437,7 @@ func (d *PodProxyOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podProxyOptionsFields.Get().APIVersion)
 }
 
-// Path is the URL path to use for the current proxy request to pod.
+// path is the URL path to use for the current proxy request to pod.
 func (d *PodProxyOptionsDie) Path() diefields.Value[string] {
 	return diefields.ValueOf(d, podProxyOptionsFields.Get().Path)
 }
@@ -17374,7 +17459,7 @@ func (d *PodProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podProxyOptionsFields.Get().APIVersion)
 }
 
-// Path is the URL path to use for the current proxy request to pod.
+// path is the URL path to use for the current proxy request to pod.
 func (d *PodProxyOptionsDieMut) Path() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podProxyOptionsFields.Get().Path)
 }
@@ -17422,12 +17507,12 @@ var podReadinessGateFields = &diefields.Table[*podReadinessGateFieldsTable]{Buil
 	return
 }}
 
-// ConditionType refers to a condition in the pod's condition list with matching type.
+// conditionType refers to a condition in the pod's condition list with matching type.
 func (d *PodReadinessGateDie) ConditionType() diefields.Value[PodConditionType] {
 	return diefields.ValueOf(d, podReadinessGateFields.Get().ConditionType)
 }
 
-// ConditionType refers to a condition in the pod's condition list with matching type.
+// conditionType refers to a condition in the pod's condition list with matching type.
 func (d *PodReadinessGateDieMut) ConditionType() diefields.ValueMut[PodConditionType] {
 	return diefields.ValueMutOf(d, podReadinessGateFields.Get().ConditionType)
 }
@@ -17492,13 +17577,13 @@ var podResourceClaimFields = &diefields.Table[*podResourceClaimFieldsTable]{Buil
 	return
 }}
 
-// Name uniquely identifies this resource claim inside the pod.
+// name uniquely identifies this resource claim inside the pod.
 // This must be a DNS_LABEL.
 func (d *PodResourceClaimDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, podResourceClaimFields.Get().Name)
 }
 
-// ResourceClaimName is the name of a ResourceClaim object in the same
+// resourceClaimName is the name of a ResourceClaim object in the same
 // namespace as this pod.
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
@@ -17507,7 +17592,7 @@ func (d *PodResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, podResourceClaimFields.Get().ResourceClaimName)
 }
 
-// ResourceClaimTemplateName is the name of a ResourceClaimTemplate
+// resourceClaimTemplateName is the name of a ResourceClaimTemplate
 // object in the same namespace as this pod.
 //
 // The template will be used to create a new ResourceClaim, which will
@@ -17536,13 +17621,13 @@ func (d *PodResourceClaimDie) ResourceClaimTemplateName() diefields.Optional[str
 	return diefields.OptionalOf(d, podResourceClaimFields.Get().ResourceClaimTemplateName)
 }
 
-// Name uniquely identifies this resource claim inside the pod.
+// name uniquely identifies this resource claim inside the pod.
 // This must be a DNS_LABEL.
 func (d *PodResourceClaimDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podResourceClaimFields.Get().Name)
 }
 
-// ResourceClaimName is the name of a ResourceClaim object in the same
+// resourceClaimName is the name of a ResourceClaim object in the same
 // namespace as this pod.
 //
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
@@ -17551,7 +17636,7 @@ func (d *PodResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[strin
 	return diefields.OptionalMutOf(d, podResourceClaimFields.Get().ResourceClaimName)
 }
 
-// ResourceClaimTemplateName is the name of a ResourceClaimTemplate
+// resourceClaimTemplateName is the name of a ResourceClaimTemplate
 // object in the same namespace as this pod.
 //
 // The template will be used to create a new ResourceClaim, which will
@@ -17627,14 +17712,14 @@ var podResourceClaimStatusFields = &diefields.Table[*podResourceClaimStatusField
 	return
 }}
 
-// Name uniquely identifies this resource claim inside the pod.
+// name uniquely identifies this resource claim inside the pod.
 // This must match the name of an entry in pod.spec.resourceClaims,
 // which implies that the string must be a DNS_LABEL.
 func (d *PodResourceClaimStatusDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, podResourceClaimStatusFields.Get().Name)
 }
 
-// ResourceClaimName is the name of the ResourceClaim that was
+// resourceClaimName is the name of the ResourceClaim that was
 // generated for the Pod in the namespace of the Pod.
 //
 // When the DRAWorkloadResourceClaims feature is enabled and the
@@ -17649,14 +17734,14 @@ func (d *PodResourceClaimStatusDie) ResourceClaimName() diefields.Optional[strin
 	return diefields.OptionalOf(d, podResourceClaimStatusFields.Get().ResourceClaimName)
 }
 
-// Name uniquely identifies this resource claim inside the pod.
+// name uniquely identifies this resource claim inside the pod.
 // This must match the name of an entry in pod.spec.resourceClaims,
 // which implies that the string must be a DNS_LABEL.
 func (d *PodResourceClaimStatusDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podResourceClaimStatusFields.Get().Name)
 }
 
-// ResourceClaimName is the name of the ResourceClaim that was
+// resourceClaimName is the name of the ResourceClaim that was
 // generated for the Pod in the namespace of the Pod.
 //
 // When the DRAWorkloadResourceClaims feature is enabled and the
@@ -17714,13 +17799,13 @@ var podSchedulingGateFields = &diefields.Table[*podSchedulingGateFieldsTable]{Bu
 	return
 }}
 
-// Name of the scheduling gate.
+// name of the scheduling gate.
 // Each scheduling gate must have a unique name field.
 func (d *PodSchedulingGateDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, podSchedulingGateFields.Get().Name)
 }
 
-// Name of the scheduling gate.
+// name of the scheduling gate.
 // Each scheduling gate must have a unique name field.
 func (d *PodSchedulingGateDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSchedulingGateFields.Get().Name)
@@ -17771,14 +17856,14 @@ var podSchedulingGroupFields = &diefields.Table[*podSchedulingGroupFieldsTable]{
 	return
 }}
 
-// PodGroupName specifies the name of the standalone PodGroup object
+// podGroupName specifies the name of the standalone PodGroup object
 // that represents the runtime instance of this group.
 // Must be a DNS subdomain.
 func (d *PodSchedulingGroupDie) PodGroupName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, podSchedulingGroupFields.Get().PodGroupName)
 }
 
-// PodGroupName specifies the name of the standalone PodGroup object
+// podGroupName specifies the name of the standalone PodGroup object
 // that represents the runtime instance of this group.
 // Must be a DNS subdomain.
 func (d *PodSchedulingGroupDieMut) PodGroupName() diefields.OptionalMut[string] {
@@ -17854,7 +17939,7 @@ var podSecurityContextFields = &diefields.Table[*podSecurityContextFieldsTable]{
 	return
 }}
 
-// The SELinux context to be applied to all containers.
+// seLinuxOptions is the SELinux context to be applied to all containers.
 // If unspecified, the container runtime will allocate a random SELinux context for each
 // container.  May also be set in SecurityContext.  If set in
 // both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -17864,7 +17949,7 @@ func (d *PodSecurityContextDie) SELinuxOptions() *SELinuxOptionsDie {
 	return diefields.Child(d, podSecurityContextFields.Get().SELinuxOptions)
 }
 
-// The Windows specific settings applied to all containers.
+// windowsOptions is the Windows specific settings applied to all containers.
 // If unspecified, the options within a container's SecurityContext will be used.
 // If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is linux.
@@ -17872,7 +17957,7 @@ func (d *PodSecurityContextDie) WindowsOptions() *WindowsSecurityContextOptionsD
 	return diefields.Child(d, podSecurityContextFields.Get().WindowsOptions)
 }
 
-// The UID to run the entrypoint of the container process.
+// runAsUser is the UID to run the entrypoint of the container process.
 // Defaults to user specified in image metadata if unspecified.
 // May also be set in SecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -17882,7 +17967,7 @@ func (d *PodSecurityContextDie) RunAsUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().RunAsUser)
 }
 
-// The GID to run the entrypoint of the container process.
+// runAsGroup is the GID to run the entrypoint of the container process.
 // Uses runtime default if unset.
 // May also be set in SecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -17892,7 +17977,7 @@ func (d *PodSecurityContextDie) RunAsGroup() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().RunAsGroup)
 }
 
-// Indicates that the container must run as a non-root user.
+// runAsNonRoot indicates that the container must run as a non-root user.
 // If true, the Kubelet will validate the image at runtime to ensure that it
 // does not run as UID 0 (root) and fail to start the container if it does.
 // If unset or false, no such validation will be performed.
@@ -17902,7 +17987,7 @@ func (d *PodSecurityContextDie) RunAsNonRoot() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().RunAsNonRoot)
 }
 
-// A list of groups applied to the first process run in each container, in
+// supplementalGroups is a list of groups applied to the first process run in each container, in
 // addition to the container's primary GID and fsGroup (if specified).  If
 // the SupplementalGroupsPolicy feature is enabled, the
 // supplementalGroupsPolicy field determines whether these are in addition
@@ -17915,17 +18000,15 @@ func (d *PodSecurityContextDie) SupplementalGroups() *diefields.List[int64, dief
 	return diefields.ListOf(d, podSecurityContextFields.Get().SupplementalGroups)
 }
 
-// Defines how supplemental groups of the first container processes are calculated.
+// supplementalGroupsPolicy defines how supplemental groups of the first container processes are calculated.
 // Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
-// (Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled
-// and the container runtime must implement support for this feature.
+// The container runtime must implement support for this feature.
 // Note that this field cannot be set when spec.os.name is windows.
-// TODO: update the default value to "Merge" when spec.os.name is not windows in v1.34
 func (d *PodSecurityContextDie) SupplementalGroupsPolicy() diefields.Optional[SupplementalGroupsPolicy] {
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().SupplementalGroupsPolicy)
 }
 
-// A special supplemental group that applies to all containers in a pod.
+// fsGroup is a special supplemental group that applies to all containers in a pod.
 // Some volume types allow the Kubelet to change the ownership of that volume
 // to be owned by the pod:
 //
@@ -17939,7 +18022,7 @@ func (d *PodSecurityContextDie) FSGroup() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().FSGroup)
 }
 
-// Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
+// sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
 // sysctls (by the container runtime) might fail to launch.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *PodSecurityContextDie) Sysctls() *diefields.List[Sysctl, *SysctlDie] {
@@ -17957,7 +18040,7 @@ func (d *PodSecurityContextDie) FSGroupChangePolicy() diefields.Optional[PodFSGr
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().FSGroupChangePolicy)
 }
 
-// The seccomp options to use by the containers in this pod.
+// seccompProfile is the seccomp options to use by the containers in this pod.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *PodSecurityContextDie) SeccompProfile() *SeccompProfileDie {
 	return diefields.Child(d, podSecurityContextFields.Get().SeccompProfile)
@@ -17993,7 +18076,7 @@ func (d *PodSecurityContextDie) SELinuxChangePolicy() diefields.Optional[PodSELi
 	return diefields.OptionalOf(d, podSecurityContextFields.Get().SELinuxChangePolicy)
 }
 
-// The SELinux context to be applied to all containers.
+// seLinuxOptions is the SELinux context to be applied to all containers.
 // If unspecified, the container runtime will allocate a random SELinux context for each
 // container.  May also be set in SecurityContext.  If set in
 // both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -18003,7 +18086,7 @@ func (d *PodSecurityContextDieMut) SELinuxOptions() *SELinuxOptionsDieMut {
 	return diefields.ChildMut(d, podSecurityContextFields.Get().SELinuxOptions)
 }
 
-// The Windows specific settings applied to all containers.
+// windowsOptions is the Windows specific settings applied to all containers.
 // If unspecified, the options within a container's SecurityContext will be used.
 // If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is linux.
@@ -18011,7 +18094,7 @@ func (d *PodSecurityContextDieMut) WindowsOptions() *WindowsSecurityContextOptio
 	return diefields.ChildMut(d, podSecurityContextFields.Get().WindowsOptions)
 }
 
-// The UID to run the entrypoint of the container process.
+// runAsUser is the UID to run the entrypoint of the container process.
 // Defaults to user specified in image metadata if unspecified.
 // May also be set in SecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -18021,7 +18104,7 @@ func (d *PodSecurityContextDieMut) RunAsUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podSecurityContextFields.Get().RunAsUser)
 }
 
-// The GID to run the entrypoint of the container process.
+// runAsGroup is the GID to run the entrypoint of the container process.
 // Uses runtime default if unset.
 // May also be set in SecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -18031,7 +18114,7 @@ func (d *PodSecurityContextDieMut) RunAsGroup() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podSecurityContextFields.Get().RunAsGroup)
 }
 
-// Indicates that the container must run as a non-root user.
+// runAsNonRoot indicates that the container must run as a non-root user.
 // If true, the Kubelet will validate the image at runtime to ensure that it
 // does not run as UID 0 (root) and fail to start the container if it does.
 // If unset or false, no such validation will be performed.
@@ -18041,7 +18124,7 @@ func (d *PodSecurityContextDieMut) RunAsNonRoot() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, podSecurityContextFields.Get().RunAsNonRoot)
 }
 
-// A list of groups applied to the first process run in each container, in
+// supplementalGroups is a list of groups applied to the first process run in each container, in
 // addition to the container's primary GID and fsGroup (if specified).  If
 // the SupplementalGroupsPolicy feature is enabled, the
 // supplementalGroupsPolicy field determines whether these are in addition
@@ -18054,17 +18137,15 @@ func (d *PodSecurityContextDieMut) SupplementalGroups() *diefields.ListMut[int64
 	return diefields.ListMutOf(d, podSecurityContextFields.Get().SupplementalGroups)
 }
 
-// Defines how supplemental groups of the first container processes are calculated.
+// supplementalGroupsPolicy defines how supplemental groups of the first container processes are calculated.
 // Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
-// (Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled
-// and the container runtime must implement support for this feature.
+// The container runtime must implement support for this feature.
 // Note that this field cannot be set when spec.os.name is windows.
-// TODO: update the default value to "Merge" when spec.os.name is not windows in v1.34
 func (d *PodSecurityContextDieMut) SupplementalGroupsPolicy() diefields.OptionalMut[SupplementalGroupsPolicy] {
 	return diefields.OptionalMutOf(d, podSecurityContextFields.Get().SupplementalGroupsPolicy)
 }
 
-// A special supplemental group that applies to all containers in a pod.
+// fsGroup is a special supplemental group that applies to all containers in a pod.
 // Some volume types allow the Kubelet to change the ownership of that volume
 // to be owned by the pod:
 //
@@ -18078,7 +18159,7 @@ func (d *PodSecurityContextDieMut) FSGroup() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podSecurityContextFields.Get().FSGroup)
 }
 
-// Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
+// sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
 // sysctls (by the container runtime) might fail to launch.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *PodSecurityContextDieMut) Sysctls() *diefields.ListMut[Sysctl, *SysctlDie, *SysctlDieMut] {
@@ -18096,7 +18177,7 @@ func (d *PodSecurityContextDieMut) FSGroupChangePolicy() diefields.OptionalMut[P
 	return diefields.OptionalMutOf(d, podSecurityContextFields.Get().FSGroupChangePolicy)
 }
 
-// The seccomp options to use by the containers in this pod.
+// seccompProfile is the seccomp options to use by the containers in this pod.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *PodSecurityContextDieMut) SeccompProfile() *SeccompProfileDieMut {
 	return diefields.ChildMut(d, podSecurityContextFields.Get().SeccompProfile)
@@ -18176,12 +18257,12 @@ var podSignatureFields = &diefields.Table[*podSignatureFieldsTable]{Build: func(
 	return
 }}
 
-// Reference to controller whose pods should avoid this node.
+// podController is a reference to controller whose pods should avoid this node.
 func (d *PodSignatureDie) PodController() *diemetav1.OwnerReferenceDie {
 	return diefields.Child(d, podSignatureFields.Get().PodController)
 }
 
-// Reference to controller whose pods should avoid this node.
+// podController is a reference to controller whose pods should avoid this node.
 func (d *PodSignatureDieMut) PodController() *diemetav1.OwnerReferenceDieMut {
 	return diefields.ChildMut(d, podSignatureFields.Get().PodController)
 }
@@ -18262,6 +18343,7 @@ type podSpecFieldsTable struct {
 	HostnameOverride              diefields.Field[*PodSpec, *string]
 	SchedulingGroup               diefields.Struct[*PodSpec, *PodSchedulingGroupDie, *PodSchedulingGroupDieMut]
 	EvictionResponders            diefields.ListMapField[*PodSpec, EvictionResponder, *EvictionResponderDie, *EvictionResponderDieMut, string]
+	PodNetwork                    diefields.Field[*PodSpec, *PodNetwork]
 }
 
 var podSpecFields = &diefields.Table[*podSpecFieldsTable]{Build: func() (f *podSpecFieldsTable) {
@@ -18312,16 +18394,17 @@ var podSpecFields = &diefields.Table[*podSpecFieldsTable]{Build: func() (f *podS
 	f.HostnameOverride = diefields.NewField[*PodSpec, *string]("hostnameOverride")
 	f.SchedulingGroup = diefields.NewStruct[*PodSpec, *PodSchedulingGroupDie, *PodSchedulingGroupDieMut]("schedulingGroup")
 	f.EvictionResponders = diefields.NewListMap[*PodSpec, EvictionResponder, *EvictionResponderDie, *EvictionResponderDieMut]("evictionResponders", func(k string) []any { return []any{k} }, func(e EvictionResponder) string { return e.Name })
+	f.PodNetwork = diefields.NewField[*PodSpec, *PodNetwork]("podNetwork")
 	return
 }}
 
-// List of volumes that can be mounted by containers belonging to the pod.
+// volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *PodSpecDie) Volumes() *VolumeListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().Volumes)
 }
 
-// List of initialization containers belonging to the pod.
+// initContainers is the list of initialization containers belonging to the pod.
 // Init containers are executed in order prior to containers being started. If any
 // init container fails, the pod is considered to have failed and is handled according
 // to its restartPolicy. The name for an init container or normal container must be
@@ -18338,7 +18421,7 @@ func (d *PodSpecDie) InitContainers() *ContainerListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().InitContainers)
 }
 
-// List of containers belonging to the pod.
+// containers is the list of containers belonging to the pod.
 // Containers cannot currently be added or removed.
 // There must be at least one container in a Pod.
 // Cannot be updated.
@@ -18346,7 +18429,7 @@ func (d *PodSpecDie) Containers() *ContainerListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().Containers)
 }
 
-// List of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
+// ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
 // pod to perform user-initiated actions such as debugging. This list cannot be specified when
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
@@ -18354,7 +18437,7 @@ func (d *PodSpecDie) EphemeralContainers() *EphemeralContainerListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().EphemeralContainers)
 }
 
-// Restart policy for all containers within the pod.
+// restartPolicy is the restart policy for all containers within the pod.
 // One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted.
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
@@ -18362,7 +18445,7 @@ func (d *PodSpecDie) RestartPolicy() diefields.Value[RestartPolicy] {
 	return diefields.ValueOf(d, podSpecFields.Get().RestartPolicy)
 }
 
-// Optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
+// terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
 // Value must be non-negative integer. The value zero indicates stop immediately via
 // the kill signal (no opportunity to shut down).
 // If this value is nil, the default grace period will be used instead.
@@ -18374,14 +18457,14 @@ func (d *PodSpecDie) TerminationGracePeriodSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podSpecFields.Get().TerminationGracePeriodSeconds)
 }
 
-// Optional duration in seconds the pod may be active on the node relative to
+// activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
 func (d *PodSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, podSpecFields.Get().ActiveDeadlineSeconds)
 }
 
-// Set DNS policy for the pod.
+// dnsPolicy sets the DNS policy for the pod.
 // Defaults to "ClusterFirst".
 // Valid values are 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'.
 // DNS parameters given in DNSConfig will be merged with the policy selected with DNSPolicy.
@@ -18391,31 +18474,32 @@ func (d *PodSpecDie) DNSPolicy() diefields.Value[DNSPolicy] {
 	return diefields.ValueOf(d, podSpecFields.Get().DNSPolicy)
 }
 
-// NodeSelector is a selector which must be true for the pod to fit on a node.
+// nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
 func (d *PodSpecDie) NodeSelector() diefields.Value[map[string]string] {
 	return diefields.ValueOf(d, podSpecFields.Get().NodeSelector)
 }
 
-// ServiceAccountName is the name of the ServiceAccount to use to run this pod.
+// serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
 func (d *PodSpecDie) ServiceAccountName() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().ServiceAccountName)
 }
 
-// DeprecatedServiceAccount is a deprecated alias for ServiceAccountName.
+// serviceAccount is a deprecated alias for ServiceAccountName.
+//
 // Deprecated: Use serviceAccountName instead.
 func (d *PodSpecDie) DeprecatedServiceAccount() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().DeprecatedServiceAccount)
 }
 
-// AutomountServiceAccountToken indicates whether a service account token should be automatically mounted.
+// automountServiceAccountToken indicates whether a service account token should be automatically mounted.
 func (d *PodSpecDie) AutomountServiceAccountToken() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, podSpecFields.Get().AutomountServiceAccountToken)
 }
 
-// NodeName indicates in which node this pod is scheduled.
+// nodeName indicates in which node this pod is scheduled.
 // If empty, this pod is a candidate for scheduling by the scheduler defined in schedulerName.
 // Once this field is set, the kubelet for this node becomes responsible for the lifecycle of this pod.
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
@@ -18424,28 +18508,30 @@ func (d *PodSpecDie) NodeName() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().NodeName)
 }
 
-// Host networking requested for this pod. Use the host's network namespace.
-// When using HostNetwork you should specify ports so the scheduler is aware.
+// hostNetwork indicates that the pod should use the host's network namespace.
+// When using hostNetwork you should specify ports so the scheduler is aware.
 // When `hostNetwork` is true, specified `hostPort` fields in port definitions must match `containerPort`,
 // and unspecified `hostPort` fields in port definitions are defaulted to match `containerPort`.
 // Default to false.
+// When true, podNetwork may not be set: the pod has no network namespace
+// of its own.
 func (d *PodSpecDie) HostNetwork() diefields.Value[bool] {
 	return diefields.ValueOf(d, podSpecFields.Get().HostNetwork)
 }
 
-// Use the host's pid namespace.
+// hostPID uses the host's pid namespace.
 // Optional: Default to false.
 func (d *PodSpecDie) HostPID() diefields.Value[bool] {
 	return diefields.ValueOf(d, podSpecFields.Get().HostPID)
 }
 
-// Use the host's ipc namespace.
+// hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
 func (d *PodSpecDie) HostIPC() diefields.Value[bool] {
 	return diefields.ValueOf(d, podSpecFields.Get().HostIPC)
 }
 
-// Share a single process namespace between all of the containers in a pod.
+// shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
 // When this is set containers will be able to view and signal processes from other containers
 // in the same pod, and the first process in each container will not be assigned PID 1.
 // HostPID and ShareProcessNamespace cannot both be set.
@@ -18454,52 +18540,53 @@ func (d *PodSpecDie) ShareProcessNamespace() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, podSpecFields.Get().ShareProcessNamespace)
 }
 
-// SecurityContext holds pod-level security attributes and common container settings.
+// securityContext holds pod-level security attributes and common container settings.
 // Optional: Defaults to empty.  See type description for default values of each field.
 func (d *PodSpecDie) SecurityContext() *PodSecurityContextDie {
 	return diefields.Child(d, podSpecFields.Get().SecurityContext)
 }
 
-// ImagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
+// imagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *PodSpecDie) ImagePullSecrets() *LocalObjectReferenceListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().ImagePullSecrets)
 }
 
-// Specifies the hostname of the Pod
+// hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
 func (d *PodSpecDie) Hostname() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().Hostname)
 }
 
+// subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
 func (d *PodSpecDie) Subdomain() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().Subdomain)
 }
 
-// If specified, the pod's scheduling constraints
+// affinity specifies the pod's scheduling constraints
 func (d *PodSpecDie) Affinity() *AffinityDie { return diefields.Child(d, podSpecFields.Get().Affinity) }
 
-// If specified, the pod will be dispatched by specified scheduler.
+// schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
 func (d *PodSpecDie) SchedulerName() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().SchedulerName)
 }
 
-// If specified, the pod's tolerations.
+// tolerations specifies the pod's tolerations.
 func (d *PodSpecDie) Tolerations() *diefields.List[Toleration, *TolerationDie] {
 	return diefields.ListOf(d, podSpecFields.Get().Tolerations)
 }
 
-// HostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
+// hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *PodSpecDie) HostAliases() *HostAliasListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().HostAliases)
 }
 
-// If specified, indicates the pod's priority. "system-node-critical" and
+// priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
 // "system-cluster-critical" are two special keywords which indicate the
 // highest priorities with the former being the highest priority. Any other
 // name must be defined by creating a PriorityClass object with that name.
@@ -18509,7 +18596,7 @@ func (d *PodSpecDie) PriorityClassName() diefields.Value[string] {
 	return diefields.ValueOf(d, podSpecFields.Get().PriorityClassName)
 }
 
-// The priority value. Various system components use this field to find the
+// priority specifies the priority value. Various system components use this field to find the
 // priority of the pod. When Priority Admission Controller is enabled, it
 // prevents users from setting this field. The admission controller populates
 // this field from PriorityClassName.
@@ -18518,14 +18605,14 @@ func (d *PodSpecDie) Priority() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, podSpecFields.Get().Priority)
 }
 
-// Specifies the DNS parameters of a pod.
+// dnsConfig specifies the DNS parameters of a pod.
 // Parameters specified here will be merged to the generated DNS
 // configuration based on DNSPolicy.
 func (d *PodSpecDie) DNSConfig() *PodDNSConfigDie {
 	return diefields.Child(d, podSpecFields.Get().DNSConfig)
 }
 
-// If specified, all readiness gates will be evaluated for pod readiness.
+// readinessGates if specified, all readiness gates will be evaluated for pod readiness.
 // A pod is ready when all its containers are ready AND
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
@@ -18533,7 +18620,7 @@ func (d *PodSpecDie) ReadinessGates() *diefields.List[PodReadinessGate, *PodRead
 	return diefields.ListOf(d, podSpecFields.Get().ReadinessGates)
 }
 
-// RuntimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
+// runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
 // to run this pod.  If no RuntimeClass resource matches the named class, the pod will not be run.
 // If unset or empty, the "legacy" RuntimeClass will be used, which is an implicit class with an
 // empty definition that uses the default runtime handler.
@@ -18542,14 +18629,14 @@ func (d *PodSpecDie) RuntimeClassName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, podSpecFields.Get().RuntimeClassName)
 }
 
-// EnableServiceLinks indicates whether information about services should be injected into pod's
+// enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
 func (d *PodSpecDie) EnableServiceLinks() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, podSpecFields.Get().EnableServiceLinks)
 }
 
-// PreemptionPolicy is the Policy for preempting pods with lower priority.
+// preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // When Priority Admission Controller is enabled, it prevents users from setting
 // this field. The admission controller populates this field from PriorityClassName.
@@ -18558,7 +18645,7 @@ func (d *PodSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
 	return diefields.OptionalOf(d, podSpecFields.Get().PreemptionPolicy)
 }
 
-// Overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
+// overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
 // This field will be autopopulated at admission time by the RuntimeClass admission controller. If
 // the RuntimeClass admission controller is enabled, overhead must not be set in Pod create requests.
 // The RuntimeClass admission controller will reject Pod create requests which have the overhead already
@@ -18569,14 +18656,14 @@ func (d *PodSpecDie) Overhead() *diefields.Map[ResourceName, resource.Quantity] 
 	return diefields.MapOf(d, podSpecFields.Get().Overhead)
 }
 
-// TopologySpreadConstraints describes how a group of pods ought to spread across topology
+// topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
 func (d *PodSpecDie) TopologySpreadConstraints() *TopologySpreadConstraintListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().TopologySpreadConstraints)
 }
 
-// If true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
+// setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
 // In Linux containers, this means setting the FQDN in the hostname field of the kernel (the nodename field of struct utsname).
 // In Windows containers, this means setting the registry value of hostname for the registry key HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters to FQDN.
 // If a pod does not have FQDN, this has no effect.
@@ -18585,7 +18672,7 @@ func (d *PodSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, podSpecFields.Get().SetHostnameAsFQDN)
 }
 
-// Specifies the OS of the containers in the pod.
+// os specifies the OS of the containers in the pod.
 // Some pod and container fields are restricted if this is set.
 //
 // If the OS field is set to linux, the following fields must be unset:
@@ -18617,9 +18704,10 @@ func (d *PodSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
 // - spec.containers[*].securityContext.procMount
 // - spec.containers[*].securityContext.runAsUser
 // - spec.containers[*].securityContext.runAsGroup
+// - spec.containers[*].securityContext.cgroupOptions
 func (d *PodSpecDie) OS() *PodOSDie { return diefields.Child(d, podSpecFields.Get().OS) }
 
-// Use the host's user namespace.
+// hostUsers specifies whether to use the host's user namespace.
 // Optional: Default to true.
 // If set to true or not present, the pod will be run in the host user namespace, useful
 // for when the pod needs a feature only available to the host user namespace, such as
@@ -18631,7 +18719,7 @@ func (d *PodSpecDie) HostUsers() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, podSpecFields.Get().HostUsers)
 }
 
-// SchedulingGates is an opaque list of values that if specified will block scheduling the pod.
+// schedulingGates is an opaque list of values that if specified will block scheduling the pod.
 // If schedulingGates is not empty, the pod will stay in the SchedulingGated state and the
 // scheduler will not attempt to schedule the pod.
 //
@@ -18640,34 +18728,34 @@ func (d *PodSpecDie) SchedulingGates() *PodSchedulingGateListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().SchedulingGates)
 }
 
-// ResourceClaims defines which ResourceClaims must be allocated
+// resourceClaims defines which ResourceClaims must be allocated
 // and reserved before the Pod is allowed to start. The resources
 // will be made available to those containers which consume them
 // by name.
-//
-// This is a stable field but requires that the
-// DynamicResourceAllocation feature gate is enabled.
-//
 // This field is immutable.
 func (d *PodSpecDie) ResourceClaims() *PodResourceClaimListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().ResourceClaims)
 }
 
-// Resources is the total amount of CPU and Memory resources required by all
+// resources is the total amount of CPU and Memory resources required by all
 // containers in the pod. It supports specifying Requests and Limits for
 // "cpu", "memory" and "hugepages-" resource names only. ResourceClaims are not supported.
 //
 // This field enables fine-grained control over resource allocation for the
 // entire pod, allowing resource sharing among containers in a pod.
-// TODO: For beta graduation, expand this comment with a detailed explanation.
 //
-// This is an alpha field and requires enabling the PodLevelResources feature
-// gate.
+// If a limit is not specified at the pod level, the pod is limited by the aggregate of
+// its container limits:
+//   - For cpu and memory, the aggregate is used only if every init and regular container
+//     specifies a limit; otherwise the pod is not limited for that resource.
+//   - For hugepages, the container limits are summed and unspecified values are treated as 0.
+//
+// More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *PodSpecDie) Resources() *ResourceRequirementsDie {
 	return diefields.Child(d, podSpecFields.Get().Resources)
 }
 
-// HostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
+// hostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
 // This field only specifies the pod's hostname and does not affect its DNS records.
 // When this field is set to a non-empty string:
 // - It takes precedence over the values set in `hostname` and `subdomain`.
@@ -18680,7 +18768,7 @@ func (d *PodSpecDie) HostnameOverride() diefields.Optional[string] {
 	return diefields.OptionalOf(d, podSpecFields.Get().HostnameOverride)
 }
 
-// SchedulingGroup provides a reference to the immediate scheduling runtime
+// schedulingGroup provides a reference to the immediate scheduling runtime
 // grouping object that this Pod belongs to.
 // This field is used by the scheduler to identify the group and apply the
 // correct group scheduling policies. The association with a group also
@@ -18689,9 +18777,11 @@ func (d *PodSpecDie) HostnameOverride() diefields.Optional[string] {
 // the Pod is treated as a single unit in all of these aspects.
 // The group object referenced by this field may not exist at the time the
 // Pod is created.
-// This field is immutable, but a group object with the same name may be
-// recreated with different policies. Doing this during pod scheduling
-// may result in the placement not conforming to the expected policies.
+// This field is immutable. The scheduler cannot distinguish PodGroup runtime
+// instances that reuse the same namespace and name. Controllers should use a
+// new PodGroup name for each runtime instance. Reusing a name for a PodGroup
+// with different policies may result in Pod placement not conforming to the
+// expected policies.
 func (d *PodSpecDie) SchedulingGroup() *PodSchedulingGroupDie {
 	return diefields.Child(d, podSpecFields.Get().SchedulingGroup)
 }
@@ -18715,13 +18805,26 @@ func (d *PodSpecDie) EvictionResponders() *EvictionResponderListMap {
 	return diefields.ListMapOf(d, podSpecFields.Get().EvictionResponders)
 }
 
-// List of volumes that can be mounted by containers belonging to the pod.
+// podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
+// "Default" attaches the pod to the pod network. "Isolated" gives
+// the pod an isolated network namespace with only the loopback interface
+// configured, not attached to the pod network.
+// This field must be unset if hostNetwork is true. For non-hostNetwork
+// pods, this behaves as if it was set to "Default" if it is not set.
+// If a pod is "Isolated", hostPort and network-based probes and lifecycle
+// handlers are not allowed.
+// This field is immutable on Pods.
+func (d *PodSpecDie) PodNetwork() diefields.Optional[PodNetwork] {
+	return diefields.OptionalOf(d, podSpecFields.Get().PodNetwork)
+}
+
+// volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *PodSpecDieMut) Volumes() *VolumeListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().Volumes)
 }
 
-// List of initialization containers belonging to the pod.
+// initContainers is the list of initialization containers belonging to the pod.
 // Init containers are executed in order prior to containers being started. If any
 // init container fails, the pod is considered to have failed and is handled according
 // to its restartPolicy. The name for an init container or normal container must be
@@ -18738,7 +18841,7 @@ func (d *PodSpecDieMut) InitContainers() *ContainerListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().InitContainers)
 }
 
-// List of containers belonging to the pod.
+// containers is the list of containers belonging to the pod.
 // Containers cannot currently be added or removed.
 // There must be at least one container in a Pod.
 // Cannot be updated.
@@ -18746,7 +18849,7 @@ func (d *PodSpecDieMut) Containers() *ContainerListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().Containers)
 }
 
-// List of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
+// ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
 // pod to perform user-initiated actions such as debugging. This list cannot be specified when
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
@@ -18754,7 +18857,7 @@ func (d *PodSpecDieMut) EphemeralContainers() *EphemeralContainerListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().EphemeralContainers)
 }
 
-// Restart policy for all containers within the pod.
+// restartPolicy is the restart policy for all containers within the pod.
 // One of Always, OnFailure, Never. In some contexts, only a subset of those values may be permitted.
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
@@ -18762,7 +18865,7 @@ func (d *PodSpecDieMut) RestartPolicy() diefields.ValueMut[RestartPolicy] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().RestartPolicy)
 }
 
-// Optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
+// terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
 // Value must be non-negative integer. The value zero indicates stop immediately via
 // the kill signal (no opportunity to shut down).
 // If this value is nil, the default grace period will be used instead.
@@ -18774,14 +18877,14 @@ func (d *PodSpecDieMut) TerminationGracePeriodSeconds() diefields.OptionalMut[in
 	return diefields.OptionalMutOf(d, podSpecFields.Get().TerminationGracePeriodSeconds)
 }
 
-// Optional duration in seconds the pod may be active on the node relative to
+// activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
 func (d *PodSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().ActiveDeadlineSeconds)
 }
 
-// Set DNS policy for the pod.
+// dnsPolicy sets the DNS policy for the pod.
 // Defaults to "ClusterFirst".
 // Valid values are 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'.
 // DNS parameters given in DNSConfig will be merged with the policy selected with DNSPolicy.
@@ -18791,31 +18894,32 @@ func (d *PodSpecDieMut) DNSPolicy() diefields.ValueMut[DNSPolicy] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().DNSPolicy)
 }
 
-// NodeSelector is a selector which must be true for the pod to fit on a node.
+// nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
 func (d *PodSpecDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().NodeSelector)
 }
 
-// ServiceAccountName is the name of the ServiceAccount to use to run this pod.
+// serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
 func (d *PodSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().ServiceAccountName)
 }
 
-// DeprecatedServiceAccount is a deprecated alias for ServiceAccountName.
+// serviceAccount is a deprecated alias for ServiceAccountName.
+//
 // Deprecated: Use serviceAccountName instead.
 func (d *PodSpecDieMut) DeprecatedServiceAccount() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().DeprecatedServiceAccount)
 }
 
-// AutomountServiceAccountToken indicates whether a service account token should be automatically mounted.
+// automountServiceAccountToken indicates whether a service account token should be automatically mounted.
 func (d *PodSpecDieMut) AutomountServiceAccountToken() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().AutomountServiceAccountToken)
 }
 
-// NodeName indicates in which node this pod is scheduled.
+// nodeName indicates in which node this pod is scheduled.
 // If empty, this pod is a candidate for scheduling by the scheduler defined in schedulerName.
 // Once this field is set, the kubelet for this node becomes responsible for the lifecycle of this pod.
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
@@ -18824,28 +18928,30 @@ func (d *PodSpecDieMut) NodeName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().NodeName)
 }
 
-// Host networking requested for this pod. Use the host's network namespace.
-// When using HostNetwork you should specify ports so the scheduler is aware.
+// hostNetwork indicates that the pod should use the host's network namespace.
+// When using hostNetwork you should specify ports so the scheduler is aware.
 // When `hostNetwork` is true, specified `hostPort` fields in port definitions must match `containerPort`,
 // and unspecified `hostPort` fields in port definitions are defaulted to match `containerPort`.
 // Default to false.
+// When true, podNetwork may not be set: the pod has no network namespace
+// of its own.
 func (d *PodSpecDieMut) HostNetwork() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().HostNetwork)
 }
 
-// Use the host's pid namespace.
+// hostPID uses the host's pid namespace.
 // Optional: Default to false.
 func (d *PodSpecDieMut) HostPID() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().HostPID)
 }
 
-// Use the host's ipc namespace.
+// hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
 func (d *PodSpecDieMut) HostIPC() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().HostIPC)
 }
 
-// Share a single process namespace between all of the containers in a pod.
+// shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
 // When this is set containers will be able to view and signal processes from other containers
 // in the same pod, and the first process in each container will not be assigned PID 1.
 // HostPID and ShareProcessNamespace cannot both be set.
@@ -18854,54 +18960,55 @@ func (d *PodSpecDieMut) ShareProcessNamespace() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().ShareProcessNamespace)
 }
 
-// SecurityContext holds pod-level security attributes and common container settings.
+// securityContext holds pod-level security attributes and common container settings.
 // Optional: Defaults to empty.  See type description for default values of each field.
 func (d *PodSpecDieMut) SecurityContext() *PodSecurityContextDieMut {
 	return diefields.ChildMut(d, podSpecFields.Get().SecurityContext)
 }
 
-// ImagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
+// imagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *PodSpecDieMut) ImagePullSecrets() *LocalObjectReferenceListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().ImagePullSecrets)
 }
 
-// Specifies the hostname of the Pod
+// hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
 func (d *PodSpecDieMut) Hostname() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().Hostname)
 }
 
+// subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
 func (d *PodSpecDieMut) Subdomain() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().Subdomain)
 }
 
-// If specified, the pod's scheduling constraints
+// affinity specifies the pod's scheduling constraints
 func (d *PodSpecDieMut) Affinity() *AffinityDieMut {
 	return diefields.ChildMut(d, podSpecFields.Get().Affinity)
 }
 
-// If specified, the pod will be dispatched by specified scheduler.
+// schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
 func (d *PodSpecDieMut) SchedulerName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().SchedulerName)
 }
 
-// If specified, the pod's tolerations.
+// tolerations specifies the pod's tolerations.
 func (d *PodSpecDieMut) Tolerations() *diefields.ListMut[Toleration, *TolerationDie, *TolerationDieMut] {
 	return diefields.ListMutOf(d, podSpecFields.Get().Tolerations)
 }
 
-// HostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
+// hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *PodSpecDieMut) HostAliases() *HostAliasListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().HostAliases)
 }
 
-// If specified, indicates the pod's priority. "system-node-critical" and
+// priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
 // "system-cluster-critical" are two special keywords which indicate the
 // highest priorities with the former being the highest priority. Any other
 // name must be defined by creating a PriorityClass object with that name.
@@ -18911,7 +19018,7 @@ func (d *PodSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podSpecFields.Get().PriorityClassName)
 }
 
-// The priority value. Various system components use this field to find the
+// priority specifies the priority value. Various system components use this field to find the
 // priority of the pod. When Priority Admission Controller is enabled, it
 // prevents users from setting this field. The admission controller populates
 // this field from PriorityClassName.
@@ -18920,14 +19027,14 @@ func (d *PodSpecDieMut) Priority() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().Priority)
 }
 
-// Specifies the DNS parameters of a pod.
+// dnsConfig specifies the DNS parameters of a pod.
 // Parameters specified here will be merged to the generated DNS
 // configuration based on DNSPolicy.
 func (d *PodSpecDieMut) DNSConfig() *PodDNSConfigDieMut {
 	return diefields.ChildMut(d, podSpecFields.Get().DNSConfig)
 }
 
-// If specified, all readiness gates will be evaluated for pod readiness.
+// readinessGates if specified, all readiness gates will be evaluated for pod readiness.
 // A pod is ready when all its containers are ready AND
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
@@ -18935,7 +19042,7 @@ func (d *PodSpecDieMut) ReadinessGates() *diefields.ListMut[PodReadinessGate, *P
 	return diefields.ListMutOf(d, podSpecFields.Get().ReadinessGates)
 }
 
-// RuntimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
+// runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
 // to run this pod.  If no RuntimeClass resource matches the named class, the pod will not be run.
 // If unset or empty, the "legacy" RuntimeClass will be used, which is an implicit class with an
 // empty definition that uses the default runtime handler.
@@ -18944,14 +19051,14 @@ func (d *PodSpecDieMut) RuntimeClassName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().RuntimeClassName)
 }
 
-// EnableServiceLinks indicates whether information about services should be injected into pod's
+// enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
 func (d *PodSpecDieMut) EnableServiceLinks() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().EnableServiceLinks)
 }
 
-// PreemptionPolicy is the Policy for preempting pods with lower priority.
+// preemptionPolicy is the Policy for preempting pods with lower priority.
 // One of Never, PreemptLowerPriority.
 // When Priority Admission Controller is enabled, it prevents users from setting
 // this field. The admission controller populates this field from PriorityClassName.
@@ -18960,7 +19067,7 @@ func (d *PodSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolic
 	return diefields.OptionalMutOf(d, podSpecFields.Get().PreemptionPolicy)
 }
 
-// Overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
+// overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
 // This field will be autopopulated at admission time by the RuntimeClass admission controller. If
 // the RuntimeClass admission controller is enabled, overhead must not be set in Pod create requests.
 // The RuntimeClass admission controller will reject Pod create requests which have the overhead already
@@ -18971,14 +19078,14 @@ func (d *PodSpecDieMut) Overhead() *diefields.MapMut[ResourceName, resource.Quan
 	return diefields.MapMutOf(d, podSpecFields.Get().Overhead)
 }
 
-// TopologySpreadConstraints describes how a group of pods ought to spread across topology
+// topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
 func (d *PodSpecDieMut) TopologySpreadConstraints() *TopologySpreadConstraintListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().TopologySpreadConstraints)
 }
 
-// If true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
+// setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
 // In Linux containers, this means setting the FQDN in the hostname field of the kernel (the nodename field of struct utsname).
 // In Windows containers, this means setting the registry value of hostname for the registry key HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters to FQDN.
 // If a pod does not have FQDN, this has no effect.
@@ -18987,7 +19094,7 @@ func (d *PodSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().SetHostnameAsFQDN)
 }
 
-// Specifies the OS of the containers in the pod.
+// os specifies the OS of the containers in the pod.
 // Some pod and container fields are restricted if this is set.
 //
 // If the OS field is set to linux, the following fields must be unset:
@@ -19019,9 +19126,10 @@ func (d *PodSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
 // - spec.containers[*].securityContext.procMount
 // - spec.containers[*].securityContext.runAsUser
 // - spec.containers[*].securityContext.runAsGroup
+// - spec.containers[*].securityContext.cgroupOptions
 func (d *PodSpecDieMut) OS() *PodOSDieMut { return diefields.ChildMut(d, podSpecFields.Get().OS) }
 
-// Use the host's user namespace.
+// hostUsers specifies whether to use the host's user namespace.
 // Optional: Default to true.
 // If set to true or not present, the pod will be run in the host user namespace, useful
 // for when the pod needs a feature only available to the host user namespace, such as
@@ -19033,7 +19141,7 @@ func (d *PodSpecDieMut) HostUsers() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().HostUsers)
 }
 
-// SchedulingGates is an opaque list of values that if specified will block scheduling the pod.
+// schedulingGates is an opaque list of values that if specified will block scheduling the pod.
 // If schedulingGates is not empty, the pod will stay in the SchedulingGated state and the
 // scheduler will not attempt to schedule the pod.
 //
@@ -19042,34 +19150,34 @@ func (d *PodSpecDieMut) SchedulingGates() *PodSchedulingGateListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().SchedulingGates)
 }
 
-// ResourceClaims defines which ResourceClaims must be allocated
+// resourceClaims defines which ResourceClaims must be allocated
 // and reserved before the Pod is allowed to start. The resources
 // will be made available to those containers which consume them
 // by name.
-//
-// This is a stable field but requires that the
-// DynamicResourceAllocation feature gate is enabled.
-//
 // This field is immutable.
 func (d *PodSpecDieMut) ResourceClaims() *PodResourceClaimListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().ResourceClaims)
 }
 
-// Resources is the total amount of CPU and Memory resources required by all
+// resources is the total amount of CPU and Memory resources required by all
 // containers in the pod. It supports specifying Requests and Limits for
 // "cpu", "memory" and "hugepages-" resource names only. ResourceClaims are not supported.
 //
 // This field enables fine-grained control over resource allocation for the
 // entire pod, allowing resource sharing among containers in a pod.
-// TODO: For beta graduation, expand this comment with a detailed explanation.
 //
-// This is an alpha field and requires enabling the PodLevelResources feature
-// gate.
+// If a limit is not specified at the pod level, the pod is limited by the aggregate of
+// its container limits:
+//   - For cpu and memory, the aggregate is used only if every init and regular container
+//     specifies a limit; otherwise the pod is not limited for that resource.
+//   - For hugepages, the container limits are summed and unspecified values are treated as 0.
+//
+// More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *PodSpecDieMut) Resources() *ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, podSpecFields.Get().Resources)
 }
 
-// HostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
+// hostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
 // This field only specifies the pod's hostname and does not affect its DNS records.
 // When this field is set to a non-empty string:
 // - It takes precedence over the values set in `hostname` and `subdomain`.
@@ -19082,7 +19190,7 @@ func (d *PodSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, podSpecFields.Get().HostnameOverride)
 }
 
-// SchedulingGroup provides a reference to the immediate scheduling runtime
+// schedulingGroup provides a reference to the immediate scheduling runtime
 // grouping object that this Pod belongs to.
 // This field is used by the scheduler to identify the group and apply the
 // correct group scheduling policies. The association with a group also
@@ -19091,9 +19199,11 @@ func (d *PodSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
 // the Pod is treated as a single unit in all of these aspects.
 // The group object referenced by this field may not exist at the time the
 // Pod is created.
-// This field is immutable, but a group object with the same name may be
-// recreated with different policies. Doing this during pod scheduling
-// may result in the placement not conforming to the expected policies.
+// This field is immutable. The scheduler cannot distinguish PodGroup runtime
+// instances that reuse the same namespace and name. Controllers should use a
+// new PodGroup name for each runtime instance. Reusing a name for a PodGroup
+// with different policies may result in Pod placement not conforming to the
+// expected policies.
 func (d *PodSpecDieMut) SchedulingGroup() *PodSchedulingGroupDieMut {
 	return diefields.ChildMut(d, podSpecFields.Get().SchedulingGroup)
 }
@@ -19115,6 +19225,19 @@ func (d *PodSpecDieMut) SchedulingGroup() *PodSchedulingGroupDieMut {
 // This field can only be set on creation and is immutable afterwards.
 func (d *PodSpecDieMut) EvictionResponders() *EvictionResponderListMapMut {
 	return diefields.ListMapMutOf(d, podSpecFields.Get().EvictionResponders)
+}
+
+// podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
+// "Default" attaches the pod to the pod network. "Isolated" gives
+// the pod an isolated network namespace with only the loopback interface
+// configured, not attached to the pod network.
+// This field must be unset if hostNetwork is true. For non-hostNetwork
+// pods, this behaves as if it was set to "Default" if it is not set.
+// If a pod is "Isolated", hostPort and network-based probes and lifecycle
+// handlers are not allowed.
+// This field is immutable on Pods.
+func (d *PodSpecDieMut) PodNetwork() diefields.OptionalMut[PodNetwork] {
+	return diefields.OptionalMutOf(d, podSpecFields.Get().PodNetwork)
 }
 
 // +kubebuilder:object:generate=false
@@ -19152,28 +19275,28 @@ var PodStatusBlank = diebase.Blank[PodStatus, *PodStatusDie, *PodStatusDieMut]()
 // +k8s:deepcopy-gen=false
 
 type podStatusFieldsTable struct {
-	ObservedGeneration                   diefields.Field[*PodStatus, int64]
-	Phase                                diefields.Field[*PodStatus, PodPhase]
-	Conditions                           diefields.ListMapField[*PodStatus, PodCondition, *PodConditionDie, *PodConditionDieMut, PodConditionType]
-	Message                              diefields.Field[*PodStatus, string]
-	Reason                               diefields.Field[*PodStatus, string]
-	NominatedNodeName                    diefields.Field[*PodStatus, string]
-	HostIP                               diefields.Field[*PodStatus, string]
-	HostIPs                              diefields.ListField[*PodStatus, HostIP, *HostIPDie, *HostIPDieMut]
-	PodIP                                diefields.Field[*PodStatus, string]
-	PodIPs                               diefields.ListMapField[*PodStatus, PodIP, *PodIPDie, *PodIPDieMut, string]
-	StartTime                            diefields.Field[*PodStatus, *diemetav1.Time]
-	InitContainerStatuses                diefields.ListField[*PodStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
-	ContainerStatuses                    diefields.ListField[*PodStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
-	QOSClass                             diefields.Field[*PodStatus, PodQOSClass]
-	EphemeralContainerStatuses           diefields.ListField[*PodStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
-	Resize                               diefields.Field[*PodStatus, PodResizeStatus]
-	ResourceClaimStatuses                diefields.ListMapField[*PodStatus, PodResourceClaimStatus, *PodResourceClaimStatusDie, *PodResourceClaimStatusDieMut, string]
-	ExtendedResourceClaimStatus          diefields.Struct[*PodStatus, *PodExtendedResourceClaimStatusDie, *PodExtendedResourceClaimStatusDieMut]
-	AllocatedResources                   diefields.MapField[*PodStatus, ResourceName, resource.Quantity]
-	Resources                            diefields.Struct[*PodStatus, *ResourceRequirementsDie, *ResourceRequirementsDieMut]
-	NodeAllocatableResourceClaimStatuses diefields.ListMapField[*PodStatus, NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut, string]
-	VolumeHealth                         diefields.ListMapField[*PodStatus, PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut, string]
+	ObservedGeneration            diefields.Field[*PodStatus, int64]
+	Phase                         diefields.Field[*PodStatus, PodPhase]
+	Conditions                    diefields.ListMapField[*PodStatus, PodCondition, *PodConditionDie, *PodConditionDieMut, PodConditionType]
+	Message                       diefields.Field[*PodStatus, string]
+	Reason                        diefields.Field[*PodStatus, string]
+	NominatedNodeName             diefields.Field[*PodStatus, string]
+	HostIP                        diefields.Field[*PodStatus, string]
+	HostIPs                       diefields.ListField[*PodStatus, HostIP, *HostIPDie, *HostIPDieMut]
+	PodIP                         diefields.Field[*PodStatus, string]
+	PodIPs                        diefields.ListMapField[*PodStatus, PodIP, *PodIPDie, *PodIPDieMut, string]
+	StartTime                     diefields.Field[*PodStatus, *diemetav1.Time]
+	InitContainerStatuses         diefields.ListField[*PodStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
+	ContainerStatuses             diefields.ListField[*PodStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
+	QOSClass                      diefields.Field[*PodStatus, PodQOSClass]
+	EphemeralContainerStatuses    diefields.ListField[*PodStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
+	Resize                        diefields.Field[*PodStatus, PodResizeStatus]
+	ResourceClaimStatuses         diefields.ListMapField[*PodStatus, PodResourceClaimStatus, *PodResourceClaimStatusDie, *PodResourceClaimStatusDieMut, string]
+	ExtendedResourceClaimStatus   diefields.Struct[*PodStatus, *PodExtendedResourceClaimStatusDie, *PodExtendedResourceClaimStatusDieMut]
+	AllocatedResources            diefields.MapField[*PodStatus, ResourceName, resource.Quantity]
+	Resources                     diefields.Struct[*PodStatus, *ResourceRequirementsDie, *ResourceRequirementsDieMut]
+	ExtraNodeAllocatableResources diefields.ListMapField[*PodStatus, ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut, string]
+	VolumeStatuses                diefields.ListMapField[*PodStatus, PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut, string]
 }
 
 var podStatusFields = &diefields.Table[*podStatusFieldsTable]{Build: func() (f *podStatusFieldsTable) {
@@ -19199,8 +19322,8 @@ var podStatusFields = &diefields.Table[*podStatusFieldsTable]{Build: func() (f *
 	f.ExtendedResourceClaimStatus = diefields.NewStruct[*PodStatus, *PodExtendedResourceClaimStatusDie, *PodExtendedResourceClaimStatusDieMut]("extendedResourceClaimStatus")
 	f.AllocatedResources = diefields.NewMap[*PodStatus, ResourceName, resource.Quantity]("allocatedResources")
 	f.Resources = diefields.NewStruct[*PodStatus, *ResourceRequirementsDie, *ResourceRequirementsDieMut]("resources")
-	f.NodeAllocatableResourceClaimStatuses = diefields.NewListMap[*PodStatus, NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut]("nodeAllocatableResourceClaimStatuses", func(k string) []any { return []any{k} }, func(e NodeAllocatableResourceClaimStatus) string { return e.ResourceClaimName })
-	f.VolumeHealth = diefields.NewListMap[*PodStatus, PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut]("volumeHealth", func(k string) []any { return []any{k} }, func(e PodVolumeHealth) string { return e.Name })
+	f.ExtraNodeAllocatableResources = diefields.NewListMap[*PodStatus, ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut]("extraNodeAllocatableResources", func(k string) []any { return []any{k} }, func(e ExtraNodeAllocatableResource) string { return e.ContainerName })
+	f.VolumeStatuses = diefields.NewListMap[*PodStatus, PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut]("volumeStatuses", func(k string) []any { return []any{k} }, func(e PodVolumeStatus) string { return e.Name })
 	return
 }}
 
@@ -19342,6 +19465,7 @@ func (d *PodStatusDie) EphemeralContainerStatuses() *diefields.List[ContainerSta
 // Status of resources resize desired for pod's containers.
 // It is empty if no resources resize is pending.
 // Any changes to container resources will automatically set this to "Proposed"
+//
 // Deprecated: Resize status is moved to two pod conditions PodResizePending and PodResizeInProgress.
 // PodResizePending will track states where the spec has been resized, but the Kubelet has not yet allocated the resources.
 // PodResizeInProgress will track in-progress resizes, and should be present whenever allocated resources != acknowledged resources.
@@ -19359,33 +19483,42 @@ func (d *PodStatusDie) ExtendedResourceClaimStatus() *PodExtendedResourceClaimSt
 	return diefields.Child(d, podStatusFields.Get().ExtendedResourceClaimStatus)
 }
 
-// AllocatedResources is the total requests allocated for this pod by the node.
+// AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 // If pod-level requests are not set, this will be the total requests aggregated
-// across containers in the pod.
+// across containers in the pod, plus pod.spec.overhead if specified.
 func (d *PodStatusDie) AllocatedResources() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, podStatusFields.Get().AllocatedResources)
 }
 
 // Resources represents the compute resource requests and limits that have been
 // applied at the pod level if pod-level requests or limits are set in
-// PodSpec.Resources
+// PodSpec.Resources, plus pod.spec.overhead if specified (for limits, only added
+// to non-zero limits; kubelets prior to v1.38 may omit overhead from memory and
+// hugepages requests when set in PodSpec.Resources).
 func (d *PodStatusDie) Resources() *ResourceRequirementsDie {
 	return diefields.Child(d, podStatusFields.Get().Resources)
 }
 
-// NodeAllocatableResourceClaimStatuses contains the status of node-allocatable resources
-// that were allocated for this pod through DRA claims. This includes resources currently
-// reported in v1.Node `status.allocatable` that are not extended resources
-// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources).
-// Examples include "cpu", "memory", "ephemeral-storage", and hugepages.
-func (d *PodStatusDie) NodeAllocatableResourceClaimStatuses() *NodeAllocatableResourceClaimStatusListMap {
-	return diefields.ListMapOf(d, podStatusFields.Get().NodeAllocatableResourceClaimStatuses)
+// extraNodeAllocatableResources lists node allocatable resources that the pod and its containers
+// use in addition to their spec, for example for the devices allocated to the pod's DRA claims.
+// The scheduler sets them before it binds the pod. Allowed are the resources that v1.Node reports
+// in `status.allocatable` that are not extended resources
+// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources),
+// such as "cpu", "memory", "ephemeral-storage", and "hugepages-<size>".
+//
+// The list has one pod entry, with an empty containerName, and at most one entry for each init
+// or regular container. The pod's total footprint is its spec plus the pod entry, so the pod entry
+// must cover what the container entries add to the peak of the spec, across the init, sidecar,
+// and regular containers. For resources that the pod level resources (`spec.resources`) set, that
+// value is the footprint and must already include the extra resources.
+func (d *PodStatusDie) ExtraNodeAllocatableResources() *ExtraNodeAllocatableResourceListMap {
+	return diefields.ListMapOf(d, podStatusFields.Get().ExtraNodeAllocatableResources)
 }
 
-// volumeHealth contains node-reported health for each volume the pod is using.
-// Populated by the kubelet on the pod's node.
-func (d *PodStatusDie) VolumeHealth() *PodVolumeHealthListMap {
-	return diefields.ListMapOf(d, podStatusFields.Get().VolumeHealth)
+// VolumeStatuses contains the status of individual volumes used by this pod.
+// This is an alpha field and requires enabling the CSIVolumeHealth or DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodStatusDie) VolumeStatuses() *PodVolumeStatusListMap {
+	return diefields.ListMapOf(d, podStatusFields.Get().VolumeStatuses)
 }
 
 // If set, this represents the .metadata.generation that the pod status was set based upon.
@@ -19526,6 +19659,7 @@ func (d *PodStatusDieMut) EphemeralContainerStatuses() *diefields.ListMut[Contai
 // Status of resources resize desired for pod's containers.
 // It is empty if no resources resize is pending.
 // Any changes to container resources will automatically set this to "Proposed"
+//
 // Deprecated: Resize status is moved to two pod conditions PodResizePending and PodResizeInProgress.
 // PodResizePending will track states where the spec has been resized, but the Kubelet has not yet allocated the resources.
 // PodResizeInProgress will track in-progress resizes, and should be present whenever allocated resources != acknowledged resources.
@@ -19543,33 +19677,42 @@ func (d *PodStatusDieMut) ExtendedResourceClaimStatus() *PodExtendedResourceClai
 	return diefields.ChildMut(d, podStatusFields.Get().ExtendedResourceClaimStatus)
 }
 
-// AllocatedResources is the total requests allocated for this pod by the node.
+// AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 // If pod-level requests are not set, this will be the total requests aggregated
-// across containers in the pod.
+// across containers in the pod, plus pod.spec.overhead if specified.
 func (d *PodStatusDieMut) AllocatedResources() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, podStatusFields.Get().AllocatedResources)
 }
 
 // Resources represents the compute resource requests and limits that have been
 // applied at the pod level if pod-level requests or limits are set in
-// PodSpec.Resources
+// PodSpec.Resources, plus pod.spec.overhead if specified (for limits, only added
+// to non-zero limits; kubelets prior to v1.38 may omit overhead from memory and
+// hugepages requests when set in PodSpec.Resources).
 func (d *PodStatusDieMut) Resources() *ResourceRequirementsDieMut {
 	return diefields.ChildMut(d, podStatusFields.Get().Resources)
 }
 
-// NodeAllocatableResourceClaimStatuses contains the status of node-allocatable resources
-// that were allocated for this pod through DRA claims. This includes resources currently
-// reported in v1.Node `status.allocatable` that are not extended resources
-// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources).
-// Examples include "cpu", "memory", "ephemeral-storage", and hugepages.
-func (d *PodStatusDieMut) NodeAllocatableResourceClaimStatuses() *NodeAllocatableResourceClaimStatusListMapMut {
-	return diefields.ListMapMutOf(d, podStatusFields.Get().NodeAllocatableResourceClaimStatuses)
+// extraNodeAllocatableResources lists node allocatable resources that the pod and its containers
+// use in addition to their spec, for example for the devices allocated to the pod's DRA claims.
+// The scheduler sets them before it binds the pod. Allowed are the resources that v1.Node reports
+// in `status.allocatable` that are not extended resources
+// (see https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#extended-resources),
+// such as "cpu", "memory", "ephemeral-storage", and "hugepages-<size>".
+//
+// The list has one pod entry, with an empty containerName, and at most one entry for each init
+// or regular container. The pod's total footprint is its spec plus the pod entry, so the pod entry
+// must cover what the container entries add to the peak of the spec, across the init, sidecar,
+// and regular containers. For resources that the pod level resources (`spec.resources`) set, that
+// value is the footprint and must already include the extra resources.
+func (d *PodStatusDieMut) ExtraNodeAllocatableResources() *ExtraNodeAllocatableResourceListMapMut {
+	return diefields.ListMapMutOf(d, podStatusFields.Get().ExtraNodeAllocatableResources)
 }
 
-// volumeHealth contains node-reported health for each volume the pod is using.
-// Populated by the kubelet on the pod's node.
-func (d *PodStatusDieMut) VolumeHealth() *PodVolumeHealthListMapMut {
-	return diefields.ListMapMutOf(d, podStatusFields.Get().VolumeHealth)
+// VolumeStatuses contains the status of individual volumes used by this pod.
+// This is an alpha field and requires enabling the CSIVolumeHealth or DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodStatusDieMut) VolumeStatuses() *PodVolumeStatusListMapMut {
+	return diefields.ListMapMutOf(d, podStatusFields.Get().VolumeStatuses)
 }
 
 // +kubebuilder:object:generate=false
@@ -19638,13 +19781,13 @@ func (d *PodTemplateDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, podTemplateFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodTemplateDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, podTemplateFields.Get().Metadata)
 }
 
-// Template defines the pods that will be created from this pod template.
+// template defines the pods that will be created from this pod template.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodTemplateDie) Template() *PodTemplateSpecDie {
 	return diefields.Child(d, podTemplateFields.Get().Template)
@@ -19667,13 +19810,13 @@ func (d *PodTemplateDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, podTemplateFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodTemplateDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, podTemplateFields.Get().Metadata)
 }
 
-// Template defines the pods that will be created from this pod template.
+// template defines the pods that will be created from this pod template.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodTemplateDieMut) Template() *PodTemplateSpecDieMut {
 	return diefields.ChildMut(d, podTemplateFields.Get().Template)
@@ -19746,25 +19889,25 @@ var podTemplateSpecFields = &diefields.Table[*podTemplateSpecFieldsTable]{Build:
 	return
 }}
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, podTemplateSpecFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the pod.
+// spec is the specification of the desired behavior of the pod.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodTemplateSpecDie) Spec() *PodSpecDie {
 	return diefields.Child(d, podTemplateSpecFields.Get().Spec)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, podTemplateSpecFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the pod.
+// spec is the specification of the desired behavior of the pod.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodTemplateSpecDieMut) Spec() *PodSpecDieMut {
 	return diefields.ChildMut(d, podTemplateSpecFields.Get().Spec)
@@ -19773,85 +19916,92 @@ func (d *PodTemplateSpecDieMut) Spec() *PodSpecDieMut {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PodVolumeHealth contains health information for a volume used by a pod,
-// reported by the CSI node plugin via the kubelet.
+// PodVolumeStatus represents the status of an individual volume used by a pod.
 //
-// PodVolumeHealthDie is immutable: it reads.
-// [PodVolumeHealthDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodVolumeHealthDie struct {
-	diebase.DieBase[*PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut]
+// PodVolumeStatusDie is immutable: it reads.
+// [PodVolumeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
+type PodVolumeStatusDie struct {
+	diebase.DieBase[*PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// PodVolumeHealthDieMut is the mutable die of [PodVolumeHealth]: see [PodVolumeHealthDie].
-type PodVolumeHealthDieMut struct {
-	diebase.DieMutBase[*PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut]
+// PodVolumeStatusDieMut is the mutable die of [PodVolumeStatus]: see [PodVolumeStatusDie].
+type PodVolumeStatusDieMut struct {
+	diebase.DieMutBase[*PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut]
 }
 
-func (*PodVolumeHealthDie) DieFrom(b diebase.DieBase[*PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut]) *PodVolumeHealthDie {
-	return &PodVolumeHealthDie{b}
+func (*PodVolumeStatusDie) DieFrom(b diebase.DieBase[*PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut]) *PodVolumeStatusDie {
+	return &PodVolumeStatusDie{b}
 }
 
-func (*PodVolumeHealthDieMut) DieFrom(b diebase.DieMutBase[*PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut]) *PodVolumeHealthDieMut {
-	return &PodVolumeHealthDieMut{b}
+func (*PodVolumeStatusDieMut) DieFrom(b diebase.DieMutBase[*PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut]) *PodVolumeStatusDieMut {
+	return &PodVolumeStatusDieMut{b}
 }
 
-var PodVolumeHealthBlank = diebase.Blank[PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut]()
+var PodVolumeStatusBlank = diebase.Blank[PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut]()
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-type podVolumeHealthFieldsTable struct {
-	Name               diefields.Field[*PodVolumeHealth, string]
-	HealthConditions   diefields.ListMapField[*PodVolumeHealth, VolumeHealthCondition, *VolumeHealthConditionDie, *VolumeHealthConditionDieMut, VolumeHealthConditionKey]
-	LastTransitionTime diefields.Field[*PodVolumeHealth, diemetav1.Time]
+type podVolumeStatusFieldsTable struct {
+	Name         diefields.Field[*PodVolumeStatus, string]
+	HealthStatus diefields.Struct[*PodVolumeStatus, *VolumeHealthStatusDie, *VolumeHealthStatusDieMut]
+	HostPhase    diefields.Field[*PodVolumeStatus, PodVolumeHostPhase]
 }
 
-var podVolumeHealthFields = &diefields.Table[*podVolumeHealthFieldsTable]{Build: func() (f *podVolumeHealthFieldsTable) {
-	f = new(podVolumeHealthFieldsTable)
+var podVolumeStatusFields = &diefields.Table[*podVolumeStatusFieldsTable]{Build: func() (f *podVolumeStatusFieldsTable) {
+	f = new(podVolumeStatusFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[*PodVolumeHealth, string]("name")
-	f.HealthConditions = diefields.NewListMap[*PodVolumeHealth, VolumeHealthCondition, *VolumeHealthConditionDie, *VolumeHealthConditionDieMut]("healthConditions", func(k VolumeHealthConditionKey) []any { return []any{k.Status, k.Reason} }, func(e VolumeHealthCondition) VolumeHealthConditionKey {
-		return VolumeHealthConditionKey{Status: e.Status, Reason: e.Reason}
-	})
-	f.LastTransitionTime = diefields.NewField[*PodVolumeHealth, diemetav1.Time]("lastTransitionTime")
+	f.Name = diefields.NewField[*PodVolumeStatus, string]("name")
+	f.HealthStatus = diefields.NewStruct[*PodVolumeStatus, *VolumeHealthStatusDie, *VolumeHealthStatusDieMut]("healthStatus")
+	f.HostPhase = diefields.NewField[*PodVolumeStatus, PodVolumeHostPhase]("hostPhase")
 	return
 }}
 
-// name matches an entry in pod.spec.volumes.
-func (d *PodVolumeHealthDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, podVolumeHealthFields.Get().Name)
+// name matches an entry in pod.spec.volumes, or the name of a dynamically removed
+// volume that is still unmounting on the node.
+func (d *PodVolumeStatusDie) Name() diefields.Value[string] {
+	return diefields.ValueOf(d, podVolumeStatusFields.Get().Name)
 }
 
-// conditions is the set of adverse conditions reported by
-// the CSI node plugin for this volume on this node.
-// At most 16 conditions may be reported.
-func (d *PodVolumeHealthDie) HealthConditions() *VolumeHealthConditionListMap {
-	return diefields.ListMapOf(d, podVolumeHealthFields.Get().HealthConditions)
+// healthStatus contains health reported by the CSI node plugin for this volume
+// on the pod's node. Populated by the kubelet.
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
+func (d *PodVolumeStatusDie) HealthStatus() *VolumeHealthStatusDie {
+	return diefields.Child(d, podVolumeStatusFields.Get().HealthStatus)
 }
 
-// lastTransitionTime is when the current set of conditions first appeared.
-func (d *PodVolumeHealthDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, podVolumeHealthFields.Get().LastTransitionTime)
+// hostPhase represents the host-level preparation phase of the volume:
+// Pending, HostMounted, Unmounting. Currently populated only for node-local
+// ephemeral volume types supported for dynamic updates (configMap, secret,
+// projected, emptyDir, and image).
+// This is an alpha field and requires enabling the DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodVolumeStatusDie) HostPhase() diefields.Value[PodVolumeHostPhase] {
+	return diefields.ValueOf(d, podVolumeStatusFields.Get().HostPhase)
 }
 
-// name matches an entry in pod.spec.volumes.
-func (d *PodVolumeHealthDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podVolumeHealthFields.Get().Name)
+// name matches an entry in pod.spec.volumes, or the name of a dynamically removed
+// volume that is still unmounting on the node.
+func (d *PodVolumeStatusDieMut) Name() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, podVolumeStatusFields.Get().Name)
 }
 
-// conditions is the set of adverse conditions reported by
-// the CSI node plugin for this volume on this node.
-// At most 16 conditions may be reported.
-func (d *PodVolumeHealthDieMut) HealthConditions() *VolumeHealthConditionListMapMut {
-	return diefields.ListMapMutOf(d, podVolumeHealthFields.Get().HealthConditions)
+// healthStatus contains health reported by the CSI node plugin for this volume
+// on the pod's node. Populated by the kubelet.
+// This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
+func (d *PodVolumeStatusDieMut) HealthStatus() *VolumeHealthStatusDieMut {
+	return diefields.ChildMut(d, podVolumeStatusFields.Get().HealthStatus)
 }
 
-// lastTransitionTime is when the current set of conditions first appeared.
-func (d *PodVolumeHealthDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, podVolumeHealthFields.Get().LastTransitionTime)
+// hostPhase represents the host-level preparation phase of the volume:
+// Pending, HostMounted, Unmounting. Currently populated only for node-local
+// ephemeral volume types supported for dynamic updates (configMap, secret,
+// projected, emptyDir, and image).
+// This is an alpha field and requires enabling the DynamicNodeLocalEphemeralVolumes feature gate.
+func (d *PodVolumeStatusDieMut) HostPhase() diefields.ValueMut[PodVolumeHostPhase] {
+	return diefields.ValueMutOf(d, podVolumeStatusFields.Get().HostPhase)
 }
 
 // +kubebuilder:object:generate=false
@@ -19901,18 +20051,18 @@ var portStatusFields = &diefields.Table[*portStatusFieldsTable]{Build: func() (f
 	return
 }}
 
-// Port is the port number of the service port of which status is recorded here
+// port is the port number of the service port of which status is recorded here
 func (d *PortStatusDie) Port() diefields.Value[int32] {
 	return diefields.ValueOf(d, portStatusFields.Get().Port)
 }
 
-// Protocol is the protocol of the service port of which status is recorded here
+// protocol is the protocol of the service port of which status is recorded here
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *PortStatusDie) Protocol() diefields.Value[Protocol] {
 	return diefields.ValueOf(d, portStatusFields.Get().Protocol)
 }
 
-// Error is to record the problem with the service port
+// error is to record the problem with the service port
 // The format of the error shall comply with the following rules:
 //   - built-in error values shall be specified in this file and those shall use
 //     CamelCase names
@@ -19925,18 +20075,18 @@ func (d *PortStatusDie) Error() diefields.Optional[string] {
 	return diefields.OptionalOf(d, portStatusFields.Get().Error)
 }
 
-// Port is the port number of the service port of which status is recorded here
+// port is the port number of the service port of which status is recorded here
 func (d *PortStatusDieMut) Port() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, portStatusFields.Get().Port)
 }
 
-// Protocol is the protocol of the service port of which status is recorded here
+// protocol is the protocol of the service port of which status is recorded here
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *PortStatusDieMut) Protocol() diefields.ValueMut[Protocol] {
 	return diefields.ValueMutOf(d, portStatusFields.Get().Protocol)
 }
 
-// Error is to record the problem with the service port
+// error is to record the problem with the service port
 // The format of the error shall comply with the following rules:
 //   - built-in error values shall be specified in this file and those shall use
 //     CamelCase names
@@ -20001,7 +20151,7 @@ func (d *PortworxVolumeSourceDie) VolumeID() diefields.Value[string] {
 	return diefields.ValueOf(d, portworxVolumeSourceFields.Get().VolumeID)
 }
 
-// fSType represents the filesystem type to mount
+// fsType represents the filesystem type to mount
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.
 func (d *PortworxVolumeSourceDie) FSType() diefields.Value[string] {
@@ -20019,7 +20169,7 @@ func (d *PortworxVolumeSourceDieMut) VolumeID() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, portworxVolumeSourceFields.Get().VolumeID)
 }
 
-// fSType represents the filesystem type to mount
+// fsType represents the filesystem type to mount
 // Must be a filesystem type supported by the host operating system.
 // Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.
 func (d *PortworxVolumeSourceDieMut) FSType() diefields.ValueMut[string] {
@@ -20075,12 +20225,12 @@ var preconditionsFields = &diefields.Table[*preconditionsFieldsTable]{Build: fun
 	return
 }}
 
-// Specifies the target UID.
+// uid specifies the target UID.
 func (d *PreconditionsDie) UID() diefields.Optional[types.UID] {
 	return diefields.OptionalOf(d, preconditionsFields.Get().UID)
 }
 
-// Specifies the target UID.
+// uid specifies the target UID.
 func (d *PreconditionsDieMut) UID() diefields.OptionalMut[types.UID] {
 	return diefields.OptionalMutOf(d, preconditionsFields.Get().UID)
 }
@@ -20134,42 +20284,42 @@ var preferAvoidPodsEntryFields = &diefields.Table[*preferAvoidPodsEntryFieldsTab
 	return
 }}
 
-// The class of pods.
+// podSignature represents the class of pods.
 func (d *PreferAvoidPodsEntryDie) PodSignature() *PodSignatureDie {
 	return diefields.Child(d, preferAvoidPodsEntryFields.Get().PodSignature)
 }
 
-// Time at which this entry was added to the list.
+// evictionTime is the time at which this entry was added to the list.
 func (d *PreferAvoidPodsEntryDie) EvictionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, preferAvoidPodsEntryFields.Get().EvictionTime)
 }
 
-// (brief) reason why this entry was added to the list.
+// reason is the (brief) reason why this entry was added to the list.
 func (d *PreferAvoidPodsEntryDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, preferAvoidPodsEntryFields.Get().Reason)
 }
 
-// Human readable message indicating why this entry was added to the list.
+// message is a human readable message indicating why this entry was added to the list.
 func (d *PreferAvoidPodsEntryDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, preferAvoidPodsEntryFields.Get().Message)
 }
 
-// The class of pods.
+// podSignature represents the class of pods.
 func (d *PreferAvoidPodsEntryDieMut) PodSignature() *PodSignatureDieMut {
 	return diefields.ChildMut(d, preferAvoidPodsEntryFields.Get().PodSignature)
 }
 
-// Time at which this entry was added to the list.
+// evictionTime is the time at which this entry was added to the list.
 func (d *PreferAvoidPodsEntryDieMut) EvictionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, preferAvoidPodsEntryFields.Get().EvictionTime)
 }
 
-// (brief) reason why this entry was added to the list.
+// reason is the (brief) reason why this entry was added to the list.
 func (d *PreferAvoidPodsEntryDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, preferAvoidPodsEntryFields.Get().Reason)
 }
 
-// Human readable message indicating why this entry was added to the list.
+// message is a human readable message indicating why this entry was added to the list.
 func (d *PreferAvoidPodsEntryDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, preferAvoidPodsEntryFields.Get().Message)
 }
@@ -20220,22 +20370,22 @@ var preferredSchedulingTermFields = &diefields.Table[*preferredSchedulingTermFie
 	return
 }}
 
-// Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
+// weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
 func (d *PreferredSchedulingTermDie) Weight() diefields.Value[int32] {
 	return diefields.ValueOf(d, preferredSchedulingTermFields.Get().Weight)
 }
 
-// A node selector term, associated with the corresponding weight.
+// preference is a node selector term, associated with the corresponding weight.
 func (d *PreferredSchedulingTermDie) Preference() *NodeSelectorTermDie {
 	return diefields.Child(d, preferredSchedulingTermFields.Get().Preference)
 }
 
-// Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
+// weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
 func (d *PreferredSchedulingTermDieMut) Weight() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, preferredSchedulingTermFields.Get().Weight)
 }
 
-// A node selector term, associated with the corresponding weight.
+// preference is a node selector term, associated with the corresponding weight.
 func (d *PreferredSchedulingTermDieMut) Preference() *NodeSelectorTermDieMut {
 	return diefields.ChildMut(d, preferredSchedulingTermFields.Get().Preference)
 }
@@ -20304,52 +20454,52 @@ var probeFields = &diefields.Table[*probeFieldsTable]{Build: func() (f *probeFie
 	return
 }}
 
-// Exec specifies a command to execute in the container.
+// exec specifies a command to execute in the container.
 func (d *ProbeDie) Exec() *ExecActionDie { return diefields.Child(d, probeFields.Get().Exec) }
 
-// HTTPGet specifies an HTTP GET request to perform.
+// httpGet specifies an HTTP GET request to perform.
 func (d *ProbeDie) HTTPGet() *HTTPGetActionDie { return diefields.Child(d, probeFields.Get().HTTPGet) }
 
-// TCPSocket specifies a connection to a TCP port.
+// tcpSocket specifies a connection to a TCP port.
 func (d *ProbeDie) TCPSocket() *TCPSocketActionDie {
 	return diefields.Child(d, probeFields.Get().TCPSocket)
 }
 
-// GRPC specifies a GRPC HealthCheckRequest.
+// grpc specifies a GRPC HealthCheckRequest.
 func (d *ProbeDie) GRPC() *GRPCActionDie { return diefields.Child(d, probeFields.Get().GRPC) }
 
-// Number of seconds after the container has started before liveness probes are initiated.
+// initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
 func (d *ProbeDie) InitialDelaySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, probeFields.Get().InitialDelaySeconds)
 }
 
-// Number of seconds after which the probe times out.
+// timeoutSeconds is the number of seconds after which the probe times out.
 // Defaults to 1 second. Minimum value is 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
 func (d *ProbeDie) TimeoutSeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, probeFields.Get().TimeoutSeconds)
 }
 
-// How often (in seconds) to perform the probe.
+// periodSeconds is how often (in seconds) to perform the probe.
 // Default to 10 seconds. Minimum value is 1.
 func (d *ProbeDie) PeriodSeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, probeFields.Get().PeriodSeconds)
 }
 
-// Minimum consecutive successes for the probe to be considered successful after having failed.
+// successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 // Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
 func (d *ProbeDie) SuccessThreshold() diefields.Value[int32] {
 	return diefields.ValueOf(d, probeFields.Get().SuccessThreshold)
 }
 
-// Minimum consecutive failures for the probe to be considered failed after having succeeded.
+// failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 // Defaults to 3. Minimum value is 1.
 func (d *ProbeDie) FailureThreshold() diefields.Value[int32] {
 	return diefields.ValueOf(d, probeFields.Get().FailureThreshold)
 }
 
-// Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+// terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 // The grace period is the duration in seconds after the processes running in the pod are sent
 // a termination signal and the time when the processes are forcibly halted with a kill signal.
 // Set this value longer than the expected cleanup time for your process.
@@ -20369,54 +20519,54 @@ func (d *ProbeDie) ProbeHandler() *ProbeHandlerDie {
 	return diefields.Child(d, probeFields.Get().ProbeHandler)
 }
 
-// Exec specifies a command to execute in the container.
+// exec specifies a command to execute in the container.
 func (d *ProbeDieMut) Exec() *ExecActionDieMut { return diefields.ChildMut(d, probeFields.Get().Exec) }
 
-// HTTPGet specifies an HTTP GET request to perform.
+// httpGet specifies an HTTP GET request to perform.
 func (d *ProbeDieMut) HTTPGet() *HTTPGetActionDieMut {
 	return diefields.ChildMut(d, probeFields.Get().HTTPGet)
 }
 
-// TCPSocket specifies a connection to a TCP port.
+// tcpSocket specifies a connection to a TCP port.
 func (d *ProbeDieMut) TCPSocket() *TCPSocketActionDieMut {
 	return diefields.ChildMut(d, probeFields.Get().TCPSocket)
 }
 
-// GRPC specifies a GRPC HealthCheckRequest.
+// grpc specifies a GRPC HealthCheckRequest.
 func (d *ProbeDieMut) GRPC() *GRPCActionDieMut { return diefields.ChildMut(d, probeFields.Get().GRPC) }
 
-// Number of seconds after the container has started before liveness probes are initiated.
+// initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
 func (d *ProbeDieMut) InitialDelaySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, probeFields.Get().InitialDelaySeconds)
 }
 
-// Number of seconds after which the probe times out.
+// timeoutSeconds is the number of seconds after which the probe times out.
 // Defaults to 1 second. Minimum value is 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
 func (d *ProbeDieMut) TimeoutSeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, probeFields.Get().TimeoutSeconds)
 }
 
-// How often (in seconds) to perform the probe.
+// periodSeconds is how often (in seconds) to perform the probe.
 // Default to 10 seconds. Minimum value is 1.
 func (d *ProbeDieMut) PeriodSeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, probeFields.Get().PeriodSeconds)
 }
 
-// Minimum consecutive successes for the probe to be considered successful after having failed.
+// successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 // Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.
 func (d *ProbeDieMut) SuccessThreshold() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, probeFields.Get().SuccessThreshold)
 }
 
-// Minimum consecutive failures for the probe to be considered failed after having succeeded.
+// failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 // Defaults to 3. Minimum value is 1.
 func (d *ProbeDieMut) FailureThreshold() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, probeFields.Get().FailureThreshold)
 }
 
-// Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+// terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 // The grace period is the duration in seconds after the processes running in the pod are sent
 // a termination signal and the time when the processes are forcibly halted with a kill signal.
 // Set this value longer than the expected cleanup time for your process.
@@ -20486,42 +20636,42 @@ var probeHandlerFields = &diefields.Table[*probeHandlerFieldsTable]{Build: func(
 	return
 }}
 
-// Exec specifies a command to execute in the container.
+// exec specifies a command to execute in the container.
 func (d *ProbeHandlerDie) Exec() *ExecActionDie {
 	return diefields.Child(d, probeHandlerFields.Get().Exec)
 }
 
-// HTTPGet specifies an HTTP GET request to perform.
+// httpGet specifies an HTTP GET request to perform.
 func (d *ProbeHandlerDie) HTTPGet() *HTTPGetActionDie {
 	return diefields.Child(d, probeHandlerFields.Get().HTTPGet)
 }
 
-// TCPSocket specifies a connection to a TCP port.
+// tcpSocket specifies a connection to a TCP port.
 func (d *ProbeHandlerDie) TCPSocket() *TCPSocketActionDie {
 	return diefields.Child(d, probeHandlerFields.Get().TCPSocket)
 }
 
-// GRPC specifies a GRPC HealthCheckRequest.
+// grpc specifies a GRPC HealthCheckRequest.
 func (d *ProbeHandlerDie) GRPC() *GRPCActionDie {
 	return diefields.Child(d, probeHandlerFields.Get().GRPC)
 }
 
-// Exec specifies a command to execute in the container.
+// exec specifies a command to execute in the container.
 func (d *ProbeHandlerDieMut) Exec() *ExecActionDieMut {
 	return diefields.ChildMut(d, probeHandlerFields.Get().Exec)
 }
 
-// HTTPGet specifies an HTTP GET request to perform.
+// httpGet specifies an HTTP GET request to perform.
 func (d *ProbeHandlerDieMut) HTTPGet() *HTTPGetActionDieMut {
 	return diefields.ChildMut(d, probeHandlerFields.Get().HTTPGet)
 }
 
-// TCPSocket specifies a connection to a TCP port.
+// tcpSocket specifies a connection to a TCP port.
 func (d *ProbeHandlerDieMut) TCPSocket() *TCPSocketActionDieMut {
 	return diefields.ChildMut(d, probeHandlerFields.Get().TCPSocket)
 }
 
-// GRPC specifies a GRPC HealthCheckRequest.
+// grpc specifies a GRPC HealthCheckRequest.
 func (d *ProbeHandlerDieMut) GRPC() *GRPCActionDieMut {
 	return diefields.ChildMut(d, probeHandlerFields.Get().GRPC)
 }
@@ -20591,7 +20741,7 @@ func (d *ProjectedVolumeSourceDie) DefaultMode() diefields.Optional[int32] {
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ProjectedVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, projectedVolumeSourceFields.Get().DefaultUser)
 }
@@ -20614,7 +20764,7 @@ func (d *ProjectedVolumeSourceDieMut) DefaultMode() diefields.OptionalMut[int32]
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ProjectedVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, projectedVolumeSourceFields.Get().DefaultUser)
 }
@@ -21157,18 +21307,18 @@ func (d *RangeAllocationDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, rangeAllocationFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RangeAllocationDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, rangeAllocationFields.Get().Metadata)
 }
 
-// Range is string that identifies the range represented by 'data'.
+// range is string that identifies the range represented by 'data'.
 func (d *RangeAllocationDie) Range() diefields.Value[string] {
 	return diefields.ValueOf(d, rangeAllocationFields.Get().Range)
 }
 
-// Data is a bit array containing all allocated addresses in the previous segment.
+// data is a bit array containing all allocated addresses in the previous segment.
 func (d *RangeAllocationDie) Data() diefields.Value[[]byte] {
 	return diefields.ValueOf(d, rangeAllocationFields.Get().Data)
 }
@@ -21190,18 +21340,18 @@ func (d *RangeAllocationDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, rangeAllocationFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RangeAllocationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, rangeAllocationFields.Get().Metadata)
 }
 
-// Range is string that identifies the range represented by 'data'.
+// range is string that identifies the range represented by 'data'.
 func (d *RangeAllocationDieMut) Range() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, rangeAllocationFields.Get().Range)
 }
 
-// Data is a bit array containing all allocated addresses in the previous segment.
+// data is a bit array containing all allocated addresses in the previous segment.
 func (d *RangeAllocationDieMut) Data() diefields.ValueMut[[]byte] {
 	return diefields.ValueMutOf(d, rangeAllocationFields.Get().Data)
 }
@@ -21274,20 +21424,20 @@ func (d *ReplicationControllerDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, replicationControllerFields.Get().APIVersion)
 }
 
-// If the Labels of a ReplicationController are empty, they are defaulted to
+// metadata is the standard object's metadata. If the Labels of a ReplicationController are empty, they are defaulted to
 // be the same as the Pod(s) that the replication controller manages.
-// Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ReplicationControllerDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, replicationControllerFields.Get().Metadata)
 }
 
-// Spec defines the specification of the desired behavior of the replication controller.
+// spec defines the specification of the desired behavior of the replication controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ReplicationControllerDie) Spec() *ReplicationControllerSpecDie {
 	return diefields.Child(d, replicationControllerFields.Get().Spec)
 }
 
-// Status is the most recently observed status of the replication controller.
+// status is the most recently observed status of the replication controller.
 // This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -21313,20 +21463,20 @@ func (d *ReplicationControllerDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicationControllerFields.Get().APIVersion)
 }
 
-// If the Labels of a ReplicationController are empty, they are defaulted to
+// metadata is the standard object's metadata. If the Labels of a ReplicationController are empty, they are defaulted to
 // be the same as the Pod(s) that the replication controller manages.
-// Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ReplicationControllerDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, replicationControllerFields.Get().Metadata)
 }
 
-// Spec defines the specification of the desired behavior of the replication controller.
+// spec defines the specification of the desired behavior of the replication controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ReplicationControllerDieMut) Spec() *ReplicationControllerSpecDieMut {
 	return diefields.ChildMut(d, replicationControllerFields.Get().Spec)
 }
 
-// Status is the most recently observed status of the replication controller.
+// status is the most recently observed status of the replication controller.
 // This data may be out of date by some window of time.
 // Populated by the system.
 // Read-only.
@@ -21386,52 +21536,52 @@ var replicationControllerConditionFields = &diefields.Table[*replicationControll
 	return
 }}
 
-// Type of replication controller condition.
+// type is the type of replication controller condition.
 func (d *ReplicationControllerConditionDie) Type() diefields.Value[ReplicationControllerConditionType] {
 	return diefields.ValueOf(d, replicationControllerConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *ReplicationControllerConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, replicationControllerConditionFields.Get().Status)
 }
 
-// The last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *ReplicationControllerConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, replicationControllerConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *ReplicationControllerConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, replicationControllerConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *ReplicationControllerConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, replicationControllerConditionFields.Get().Message)
 }
 
-// Type of replication controller condition.
+// type is the type of replication controller condition.
 func (d *ReplicationControllerConditionDieMut) Type() diefields.ValueMut[ReplicationControllerConditionType] {
 	return diefields.ValueMutOf(d, replicationControllerConditionFields.Get().Type)
 }
 
-// Status of the condition, one of True, False, Unknown.
+// status of the condition, one of True, False, Unknown.
 func (d *ReplicationControllerConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, replicationControllerConditionFields.Get().Status)
 }
 
-// The last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *ReplicationControllerConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, replicationControllerConditionFields.Get().LastTransitionTime)
 }
 
-// The reason for the condition's last transition.
+// reason is the reason for the condition's last transition.
 func (d *ReplicationControllerConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicationControllerConditionFields.Get().Reason)
 }
 
-// A human readable message indicating details about the transition.
+// message is a human readable message indicating details about the transition.
 func (d *ReplicationControllerConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, replicationControllerConditionFields.Get().Message)
 }
@@ -21507,7 +21657,7 @@ var replicationControllerSpecFields = &diefields.Table[*replicationControllerSpe
 	return
 }}
 
-// Replicas is the number of desired replicas.
+// replicas is the number of desired replicas.
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller
@@ -21515,14 +21665,14 @@ func (d *ReplicationControllerSpecDie) Replicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, replicationControllerSpecFields.Get().Replicas)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
+// minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *ReplicationControllerSpecDie) MinReadySeconds() diefields.Value[int32] {
 	return diefields.ValueOf(d, replicationControllerSpecFields.Get().MinReadySeconds)
 }
 
-// Selector is a label query over pods that should match the Replicas count.
+// selector is a label query over pods that should match the Replicas count.
 // If Selector is empty, it is defaulted to the labels present on the Pod template.
 // Label keys and values that must match in order to be controlled by this replication
 // controller, if empty defaulted to labels on Pod template.
@@ -21531,7 +21681,7 @@ func (d *ReplicationControllerSpecDie) Selector() diefields.Value[map[string]str
 	return diefields.ValueOf(d, replicationControllerSpecFields.Get().Selector)
 }
 
-// Template is the object that describes the pod that will be created if
+// template is the object that describes the pod that will be created if
 // insufficient replicas are detected. This takes precedence over a TemplateRef.
 // The only allowed template.spec.restartPolicy value is "Always".
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template
@@ -21539,7 +21689,7 @@ func (d *ReplicationControllerSpecDie) Template() *PodTemplateSpecDie {
 	return diefields.Child(d, replicationControllerSpecFields.Get().Template)
 }
 
-// Replicas is the number of desired replicas.
+// replicas is the number of desired replicas.
 // This is a pointer to distinguish between explicit zero and unspecified.
 // Defaults to 1.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#what-is-a-replicationcontroller
@@ -21547,14 +21697,14 @@ func (d *ReplicationControllerSpecDieMut) Replicas() diefields.OptionalMut[int32
 	return diefields.OptionalMutOf(d, replicationControllerSpecFields.Get().Replicas)
 }
 
-// Minimum number of seconds for which a newly created pod should be ready
+// minReadySeconds is the minimum number of seconds for which a newly created pod should be ready
 // without any of its container crashing, for it to be considered available.
 // Defaults to 0 (pod will be considered available as soon as it is ready)
 func (d *ReplicationControllerSpecDieMut) MinReadySeconds() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, replicationControllerSpecFields.Get().MinReadySeconds)
 }
 
-// Selector is a label query over pods that should match the Replicas count.
+// selector is a label query over pods that should match the Replicas count.
 // If Selector is empty, it is defaulted to the labels present on the Pod template.
 // Label keys and values that must match in order to be controlled by this replication
 // controller, if empty defaulted to labels on Pod template.
@@ -21563,7 +21713,7 @@ func (d *ReplicationControllerSpecDieMut) Selector() diefields.ValueMut[map[stri
 	return diefields.ValueMutOf(d, replicationControllerSpecFields.Get().Selector)
 }
 
-// Template is the object that describes the pod that will be created if
+// template is the object that describes the pod that will be created if
 // insufficient replicas are detected. This takes precedence over a TemplateRef.
 // The only allowed template.spec.restartPolicy value is "Always".
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller#pod-template
@@ -21732,28 +21882,28 @@ var resourceClaimFields = &diefields.Table[*resourceClaimFieldsTable]{Build: fun
 	return
 }}
 
-// Name must match the name of one entry in pod.spec.resourceClaims of
+// name must match the name of one entry in pod.spec.resourceClaims of
 // the Pod where this field is used. It makes that resource available
 // inside a container.
 func (d *ResourceClaimDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimFields.Get().Name)
 }
 
-// Request is the name chosen for a request in the referenced claim.
+// request is the name chosen for a request in the referenced claim.
 // If empty, everything from the claim is made available, otherwise
 // only the result of this request.
 func (d *ResourceClaimDie) Request() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceClaimFields.Get().Request)
 }
 
-// Name must match the name of one entry in pod.spec.resourceClaims of
+// name must match the name of one entry in pod.spec.resourceClaims of
 // the Pod where this field is used. It makes that resource available
 // inside a container.
 func (d *ResourceClaimDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceClaimFields.Get().Name)
 }
 
-// Request is the name chosen for a request in the referenced claim.
+// request is the name chosen for a request in the referenced claim.
 // If empty, everything from the claim is made available, otherwise
 // only the result of this request.
 func (d *ResourceClaimDieMut) Request() diefields.ValueMut[string] {
@@ -21807,32 +21957,34 @@ var resourceFieldSelectorFields = &diefields.Table[*resourceFieldSelectorFieldsT
 	return
 }}
 
-// Container name: required for volumes, optional for env vars
+// containerName is the name of the container: required for volumes, optional for env vars
 func (d *ResourceFieldSelectorDie) ContainerName() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceFieldSelectorFields.Get().ContainerName)
 }
 
-// Required: resource to select
+// resource is the resource to select
 func (d *ResourceFieldSelectorDie) Resource() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceFieldSelectorFields.Get().Resource)
 }
 
-// Specifies the output format of the exposed resources, defaults to "1"
+// divisor optionally indicates how the resource from the container should be scaled.
+// If unset or 0, the resource is not scaled (divisor is treated as 1).
 func (d *ResourceFieldSelectorDie) Divisor() diefields.Value[resource.Quantity] {
 	return diefields.ValueOf(d, resourceFieldSelectorFields.Get().Divisor)
 }
 
-// Container name: required for volumes, optional for env vars
+// containerName is the name of the container: required for volumes, optional for env vars
 func (d *ResourceFieldSelectorDieMut) ContainerName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceFieldSelectorFields.Get().ContainerName)
 }
 
-// Required: resource to select
+// resource is the resource to select
 func (d *ResourceFieldSelectorDieMut) Resource() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceFieldSelectorFields.Get().Resource)
 }
 
-// Specifies the output format of the exposed resources, defaults to "1"
+// divisor optionally indicates how the resource from the container should be scaled.
+// If unset or 0, the resource is not scaled (divisor is treated as 1).
 func (d *ResourceFieldSelectorDieMut) Divisor() diefields.ValueMut[resource.Quantity] {
 	return diefields.ValueMutOf(d, resourceFieldSelectorFields.Get().Divisor)
 }
@@ -21885,12 +22037,12 @@ var resourceHealthFields = &diefields.Table[*resourceHealthFieldsTable]{Build: f
 	return
 }}
 
-// ResourceID is the unique identifier of the resource. See the ResourceID type for more information.
+// resourceID is the unique identifier of the resource. See the ResourceID type for more information.
 func (d *ResourceHealthDie) ResourceID() diefields.Value[ResourceID] {
 	return diefields.ValueOf(d, resourceHealthFields.Get().ResourceID)
 }
 
-// Health of the resource.
+// health of the resource.
 // can be one of:
 //   - Healthy: operates as normal
 //   - Unhealthy: reported unhealthy. We consider this a temporary health issue
@@ -21904,18 +22056,18 @@ func (d *ResourceHealthDie) Health() diefields.Value[ResourceHealthStatus] {
 	return diefields.ValueOf(d, resourceHealthFields.Get().Health)
 }
 
-// Message provides human-readable context for Health (e.g. "ECC error count exceeded threshold").
+// message provides human-readable context for Health (e.g. "ECC error count exceeded threshold").
 // This field is populated by the kubelet when ResourceHealthStatusMessage is enabled if the DRA plugin returns a message, and is null otherwise.
 func (d *ResourceHealthDie) Message() diefields.Optional[string] {
 	return diefields.OptionalOf(d, resourceHealthFields.Get().Message)
 }
 
-// ResourceID is the unique identifier of the resource. See the ResourceID type for more information.
+// resourceID is the unique identifier of the resource. See the ResourceID type for more information.
 func (d *ResourceHealthDieMut) ResourceID() diefields.ValueMut[ResourceID] {
 	return diefields.ValueMutOf(d, resourceHealthFields.Get().ResourceID)
 }
 
-// Health of the resource.
+// health of the resource.
 // can be one of:
 //   - Healthy: operates as normal
 //   - Unhealthy: reported unhealthy. We consider this a temporary health issue
@@ -21929,7 +22081,7 @@ func (d *ResourceHealthDieMut) Health() diefields.ValueMut[ResourceHealthStatus]
 	return diefields.ValueMutOf(d, resourceHealthFields.Get().Health)
 }
 
-// Message provides human-readable context for Health (e.g. "ECC error count exceeded threshold").
+// message provides human-readable context for Health (e.g. "ECC error count exceeded threshold").
 // This field is populated by the kubelet when ResourceHealthStatusMessage is enabled if the DRA plugin returns a message, and is null otherwise.
 func (d *ResourceHealthDieMut) Message() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, resourceHealthFields.Get().Message)
@@ -22003,19 +22155,19 @@ func (d *ResourceQuotaDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, resourceQuotaFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ResourceQuotaDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, resourceQuotaFields.Get().Metadata)
 }
 
-// Spec defines the desired quota.
+// spec defines the desired quota.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ResourceQuotaDie) Spec() *ResourceQuotaSpecDie {
 	return diefields.Child(d, resourceQuotaFields.Get().Spec)
 }
 
-// Status defines the actual enforced quota and its current usage.
+// status defines the actual enforced quota and its current usage.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ResourceQuotaDie) Status() *ResourceQuotaStatusDie {
 	return diefields.Child(d, resourceQuotaFields.Get().Status)
@@ -22038,19 +22190,19 @@ func (d *ResourceQuotaDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, resourceQuotaFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ResourceQuotaDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, resourceQuotaFields.Get().Metadata)
 }
 
-// Spec defines the desired quota.
+// spec defines the desired quota.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ResourceQuotaDieMut) Spec() *ResourceQuotaSpecDieMut {
 	return diefields.ChildMut(d, resourceQuotaFields.Get().Spec)
 }
 
-// Status defines the actual enforced quota and its current usage.
+// status defines the actual enforced quota and its current usage.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ResourceQuotaDieMut) Status() *ResourceQuotaStatusDieMut {
 	return diefields.ChildMut(d, resourceQuotaFields.Get().Status)
@@ -22131,7 +22283,7 @@ func (d *ResourceQuotaSpecDie) Hard() *diefields.Map[ResourceName, resource.Quan
 	return diefields.MapOf(d, resourceQuotaSpecFields.Get().Hard)
 }
 
-// A collection of filters that must match each object tracked by a quota.
+// scopes is a collection of filters that must match each object tracked by a quota.
 // If not specified, the quota matches all objects.
 func (d *ResourceQuotaSpecDie) Scopes() *diefields.List[ResourceQuotaScope, diefields.Value[ResourceQuotaScope]] {
 	return diefields.ListOf(d, resourceQuotaSpecFields.Get().Scopes)
@@ -22150,7 +22302,7 @@ func (d *ResourceQuotaSpecDieMut) Hard() *diefields.MapMut[ResourceName, resourc
 	return diefields.MapMutOf(d, resourceQuotaSpecFields.Get().Hard)
 }
 
-// A collection of filters that must match each object tracked by a quota.
+// scopes is a collection of filters that must match each object tracked by a quota.
 // If not specified, the quota matches all objects.
 func (d *ResourceQuotaSpecDieMut) Scopes() *diefields.ListMut[ResourceQuotaScope, diefields.Value[ResourceQuotaScope], diefields.ValueMut[ResourceQuotaScope]] {
 	return diefields.ListMutOf(d, resourceQuotaSpecFields.Get().Scopes)
@@ -22208,24 +22360,24 @@ var resourceQuotaStatusFields = &diefields.Table[*resourceQuotaStatusFieldsTable
 	return
 }}
 
-// Hard is the set of enforced hard limits for each named resource.
+// hard is the set of enforced hard limits for each named resource.
 // More info: https://kubernetes.io/docs/concepts/policy/resource-quotas/
 func (d *ResourceQuotaStatusDie) Hard() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, resourceQuotaStatusFields.Get().Hard)
 }
 
-// Used is the current observed total usage of the resource in the namespace.
+// used is the current observed total usage of the resource in the namespace.
 func (d *ResourceQuotaStatusDie) Used() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, resourceQuotaStatusFields.Get().Used)
 }
 
-// Hard is the set of enforced hard limits for each named resource.
+// hard is the set of enforced hard limits for each named resource.
 // More info: https://kubernetes.io/docs/concepts/policy/resource-quotas/
 func (d *ResourceQuotaStatusDieMut) Hard() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, resourceQuotaStatusFields.Get().Hard)
 }
 
-// Used is the current observed total usage of the resource in the namespace.
+// used is the current observed total usage of the resource in the namespace.
 func (d *ResourceQuotaStatusDieMut) Used() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, resourceQuotaStatusFields.Get().Used)
 }
@@ -22277,13 +22429,18 @@ var resourceRequirementsFields = &diefields.Table[*resourceRequirementsFieldsTab
 	return
 }}
 
-// Limits describes the maximum amount of compute resources allowed.
-// More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+// limits describes the maximum amount of compute resources allowed.
+// For kubelet cgroup enforcement:
+//   - cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+//     neither the container nor the pod specifies a limit, the resource is not limited.
+//   - hugepages: an unspecified limit is treated the same as a limit of 0.
+//
+// More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *ResourceRequirementsDie) Limits() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, resourceRequirementsFields.Get().Limits)
 }
 
-// Requests describes the minimum amount of compute resources required.
+// requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
@@ -22291,24 +22448,26 @@ func (d *ResourceRequirementsDie) Requests() *diefields.Map[ResourceName, resour
 	return diefields.MapOf(d, resourceRequirementsFields.Get().Requests)
 }
 
-// Claims lists the names of resources, defined in spec.resourceClaims,
+// claims lists the names of resources, defined in spec.resourceClaims,
 // that are used by this container.
-//
-// This field depends on the
-// DynamicResourceAllocation feature gate.
 //
 // This field is immutable. It can only be set for containers.
 func (d *ResourceRequirementsDie) Claims() *ResourceClaimListMap {
 	return diefields.ListMapOf(d, resourceRequirementsFields.Get().Claims)
 }
 
-// Limits describes the maximum amount of compute resources allowed.
-// More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+// limits describes the maximum amount of compute resources allowed.
+// For kubelet cgroup enforcement:
+//   - cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+//     neither the container nor the pod specifies a limit, the resource is not limited.
+//   - hugepages: an unspecified limit is treated the same as a limit of 0.
+//
+// More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *ResourceRequirementsDieMut) Limits() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, resourceRequirementsFields.Get().Limits)
 }
 
-// Requests describes the minimum amount of compute resources required.
+// requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
@@ -22316,11 +22475,8 @@ func (d *ResourceRequirementsDieMut) Requests() *diefields.MapMut[ResourceName, 
 	return diefields.MapMutOf(d, resourceRequirementsFields.Get().Requests)
 }
 
-// Claims lists the names of resources, defined in spec.resourceClaims,
+// claims lists the names of resources, defined in spec.resourceClaims,
 // that are used by this container.
-//
-// This field depends on the
-// DynamicResourceAllocation feature gate.
 //
 // This field is immutable. It can only be set for containers.
 func (d *ResourceRequirementsDieMut) Claims() *ResourceClaimListMapMut {
@@ -22372,7 +22528,7 @@ var resourceStatusFields = &diefields.Table[*resourceStatusFieldsTable]{Build: f
 	return
 }}
 
-// Name of the resource. Must be unique within the pod and in case of non-DRA resource, match one of the resources from the pod spec.
+// name of the resource. Must be unique within the pod and in case of non-DRA resource, match one of the resources from the pod spec.
 // For DRA resources, the value must be "claim:<claim_name>/<request>" when
 // container.resources.claims[*].request is set or "claim:<claim_name>" when
 // container.resources.claims[*].request is empty.
@@ -22384,7 +22540,7 @@ func (d *ResourceStatusDie) Name() diefields.Value[ResourceName] {
 	return diefields.ValueOf(d, resourceStatusFields.Get().Name)
 }
 
-// List of unique resources health. Each element in the list contains an unique resource ID and its health.
+// resources is the list of unique resources health. Each element in the list contains an unique resource ID and its health.
 // At a minimum, for the lifetime of a Pod, resource ID must uniquely identify the resource allocated to the Pod on the Node.
 // If other Pod on the same Node reports the status with the same resource ID, it must be the same resource they share.
 // See ResourceID type definition for a specific format it has in various use cases.
@@ -22392,7 +22548,7 @@ func (d *ResourceStatusDie) Resources() *ResourceHealthListMap {
 	return diefields.ListMapOf(d, resourceStatusFields.Get().Resources)
 }
 
-// Name of the resource. Must be unique within the pod and in case of non-DRA resource, match one of the resources from the pod spec.
+// name of the resource. Must be unique within the pod and in case of non-DRA resource, match one of the resources from the pod spec.
 // For DRA resources, the value must be "claim:<claim_name>/<request>" when
 // container.resources.claims[*].request is set or "claim:<claim_name>" when
 // container.resources.claims[*].request is empty.
@@ -22404,7 +22560,7 @@ func (d *ResourceStatusDieMut) Name() diefields.ValueMut[ResourceName] {
 	return diefields.ValueMutOf(d, resourceStatusFields.Get().Name)
 }
 
-// List of unique resources health. Each element in the list contains an unique resource ID and its health.
+// resources is the list of unique resources health. Each element in the list contains an unique resource ID and its health.
 // At a minimum, for the lifetime of a Pod, resource ID must uniquely identify the resource allocated to the Pod on the Node.
 // If other Pod on the same Node reports the status with the same resource ID, it must be the same resource they share.
 // See ResourceID type definition for a specific format it has in various use cases.
@@ -22461,42 +22617,42 @@ var sELinuxOptionsFields = &diefields.Table[*sELinuxOptionsFieldsTable]{Build: f
 	return
 }}
 
-// User is a SELinux user label that applies to the container.
+// user is a SELinux user label that applies to the container.
 func (d *SELinuxOptionsDie) User() diefields.Value[string] {
 	return diefields.ValueOf(d, sELinuxOptionsFields.Get().User)
 }
 
-// Role is a SELinux role label that applies to the container.
+// role is a SELinux role label that applies to the container.
 func (d *SELinuxOptionsDie) Role() diefields.Value[string] {
 	return diefields.ValueOf(d, sELinuxOptionsFields.Get().Role)
 }
 
-// Type is a SELinux type label that applies to the container.
+// type is a SELinux type label that applies to the container.
 func (d *SELinuxOptionsDie) Type() diefields.Value[string] {
 	return diefields.ValueOf(d, sELinuxOptionsFields.Get().Type)
 }
 
-// Level is SELinux level label that applies to the container.
+// level is SELinux level label that applies to the container.
 func (d *SELinuxOptionsDie) Level() diefields.Value[string] {
 	return diefields.ValueOf(d, sELinuxOptionsFields.Get().Level)
 }
 
-// User is a SELinux user label that applies to the container.
+// user is a SELinux user label that applies to the container.
 func (d *SELinuxOptionsDieMut) User() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sELinuxOptionsFields.Get().User)
 }
 
-// Role is a SELinux role label that applies to the container.
+// role is a SELinux role label that applies to the container.
 func (d *SELinuxOptionsDieMut) Role() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sELinuxOptionsFields.Get().Role)
 }
 
-// Type is a SELinux type label that applies to the container.
+// type is a SELinux type label that applies to the container.
 func (d *SELinuxOptionsDieMut) Type() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sELinuxOptionsFields.Get().Type)
 }
 
-// Level is SELinux level label that applies to the container.
+// level is SELinux level label that applies to the container.
 func (d *SELinuxOptionsDieMut) Level() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sELinuxOptionsFields.Get().Level)
 }
@@ -22895,12 +23051,12 @@ var scopeSelectorFields = &diefields.Table[*scopeSelectorFieldsTable]{Build: fun
 	return
 }}
 
-// A list of scope selector requirements by scope of the resources.
+// matchExpressions is a list of scope selector requirements by scope of the resources.
 func (d *ScopeSelectorDie) MatchExpressions() *diefields.List[ScopedResourceSelectorRequirement, *ScopedResourceSelectorRequirementDie] {
 	return diefields.ListOf(d, scopeSelectorFields.Get().MatchExpressions)
 }
 
-// A list of scope selector requirements by scope of the resources.
+// matchExpressions is a list of scope selector requirements by scope of the resources.
 func (d *ScopeSelectorDieMut) MatchExpressions() *diefields.ListMut[ScopedResourceSelectorRequirement, *ScopedResourceSelectorRequirementDie, *ScopedResourceSelectorRequirementDieMut] {
 	return diefields.ListMutOf(d, scopeSelectorFields.Get().MatchExpressions)
 }
@@ -22953,18 +23109,18 @@ var scopedResourceSelectorRequirementFields = &diefields.Table[*scopedResourceSe
 	return
 }}
 
-// The name of the scope that the selector applies to.
+// scopeName is the name of the scope that the selector applies to.
 func (d *ScopedResourceSelectorRequirementDie) ScopeName() diefields.Value[ResourceQuotaScope] {
 	return diefields.ValueOf(d, scopedResourceSelectorRequirementFields.Get().ScopeName)
 }
 
-// Represents a scope's relationship to a set of values.
+// operator represents a scope's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist.
 func (d *ScopedResourceSelectorRequirementDie) Operator() diefields.Value[ScopeSelectorOperator] {
 	return diefields.ValueOf(d, scopedResourceSelectorRequirementFields.Get().Operator)
 }
 
-// An array of string values. If the operator is In or NotIn,
+// values is an array of string values. If the operator is In or NotIn,
 // the values array must be non-empty. If the operator is Exists or DoesNotExist,
 // the values array must be empty.
 // This array is replaced during a strategic merge patch.
@@ -22972,18 +23128,18 @@ func (d *ScopedResourceSelectorRequirementDie) Values() *diefields.List[string, 
 	return diefields.ListOf(d, scopedResourceSelectorRequirementFields.Get().Values)
 }
 
-// The name of the scope that the selector applies to.
+// scopeName is the name of the scope that the selector applies to.
 func (d *ScopedResourceSelectorRequirementDieMut) ScopeName() diefields.ValueMut[ResourceQuotaScope] {
 	return diefields.ValueMutOf(d, scopedResourceSelectorRequirementFields.Get().ScopeName)
 }
 
-// Represents a scope's relationship to a set of values.
+// operator represents a scope's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist.
 func (d *ScopedResourceSelectorRequirementDieMut) Operator() diefields.ValueMut[ScopeSelectorOperator] {
 	return diefields.ValueMutOf(d, scopedResourceSelectorRequirementFields.Get().Operator)
 }
 
-// An array of string values. If the operator is In or NotIn,
+// values is an array of string values. If the operator is In or NotIn,
 // the values array must be non-empty. If the operator is Exists or DoesNotExist,
 // the values array must be empty.
 // This array is replaced during a strategic merge patch.
@@ -23027,6 +23183,7 @@ var SeccompProfileBlank = diebase.Blank[SeccompProfile, *SeccompProfileDie, *Sec
 type seccompProfileFieldsTable struct {
 	Type             diefields.Field[*SeccompProfile, SeccompProfileType]
 	LocalhostProfile diefields.Field[*SeccompProfile, *string]
+	OCI              diefields.Struct[*SeccompProfile, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]
 }
 
 var seccompProfileFields = &diefields.Table[*seccompProfileFieldsTable]{Build: func() (f *seccompProfileFieldsTable) {
@@ -23034,6 +23191,7 @@ var seccompProfileFields = &diefields.Table[*seccompProfileFieldsTable]{Build: f
 	_ = annotated
 	f.Type = diefields.NewField[*SeccompProfile, SeccompProfileType]("type")
 	f.LocalhostProfile = diefields.NewField[*SeccompProfile, *string]("localhostProfile")
+	f.OCI = diefields.NewStruct[*SeccompProfile, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]("oci")
 	return
 }}
 
@@ -23043,6 +23201,10 @@ var seccompProfileFields = &diefields.Table[*seccompProfileFieldsTable]{Build: f
 // Localhost - a profile defined in a file on the node should be used.
 // RuntimeDefault - the container runtime default profile should be used.
 // Unconfined - no profile should be applied.
+// OCI - a profile pulled from an OCI registry should be used, merged with a
+// base profile (see oci.baseProfile). Privileged containers cannot use it,
+// whether it is set on the container or inherited from the pod. This is an
+// alpha value and requires enabling the SecurityProfileOCI feature gate.
 func (d *SeccompProfileDie) Type() diefields.Value[SeccompProfileType] {
 	return diefields.ValueOf(d, seccompProfileFields.Get().Type)
 }
@@ -23055,12 +23217,25 @@ func (d *SeccompProfileDie) LocalhostProfile() diefields.Optional[string] {
 	return diefields.OptionalOf(d, seccompProfileFields.Get().LocalhostProfile)
 }
 
+// oci specifies a seccomp profile stored as an artifact in an OCI registry.
+// The container runtime merges the profile with a base profile, so the
+// effective profile permits an operation only if both permit it.
+// Must be set if type is "OCI". Must NOT be set for any other type.
+// This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+func (d *SeccompProfileDie) OCI() *SecurityProfileOCIDie {
+	return diefields.Child(d, seccompProfileFields.Get().OCI)
+}
+
 // type indicates which kind of seccomp profile will be applied.
 // Valid options are:
 //
 // Localhost - a profile defined in a file on the node should be used.
 // RuntimeDefault - the container runtime default profile should be used.
 // Unconfined - no profile should be applied.
+// OCI - a profile pulled from an OCI registry should be used, merged with a
+// base profile (see oci.baseProfile). Privileged containers cannot use it,
+// whether it is set on the container or inherited from the pod. This is an
+// alpha value and requires enabling the SecurityProfileOCI feature gate.
 func (d *SeccompProfileDieMut) Type() diefields.ValueMut[SeccompProfileType] {
 	return diefields.ValueMutOf(d, seccompProfileFields.Get().Type)
 }
@@ -23071,6 +23246,15 @@ func (d *SeccompProfileDieMut) Type() diefields.ValueMut[SeccompProfileType] {
 // Must be set if type is "Localhost". Must NOT be set for any other type.
 func (d *SeccompProfileDieMut) LocalhostProfile() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, seccompProfileFields.Get().LocalhostProfile)
+}
+
+// oci specifies a seccomp profile stored as an artifact in an OCI registry.
+// The container runtime merges the profile with a base profile, so the
+// effective profile permits an operation only if both permit it.
+// Must be set if type is "OCI". Must NOT be set for any other type.
+// This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+func (d *SeccompProfileDieMut) OCI() *SecurityProfileOCIDieMut {
+	return diefields.ChildMut(d, seccompProfileFields.Get().OCI)
 }
 
 // +kubebuilder:object:generate=false
@@ -23146,13 +23330,13 @@ func (d *SecretDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, secretFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SecretDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, secretFields.Get().Metadata)
 }
 
-// Immutable, if set to true, ensures that data stored in the Secret cannot
+// immutable if set to true, ensures that data stored in the Secret cannot
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
@@ -23160,7 +23344,7 @@ func (d *SecretDie) Immutable() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, secretFields.Get().Immutable)
 }
 
-// Data contains the secret data. Each key must consist of alphanumeric
+// data contains the secret data. Each key must consist of alphanumeric
 // characters, '-', '_' or '.'. The serialized form of the secret data is a
 // base64 encoded string, representing the arbitrary (possibly non-string)
 // data value here. Described in https://tools.ietf.org/html/rfc4648#section-4
@@ -23176,7 +23360,7 @@ func (d *SecretDie) StringData() *diefields.Map[string, string] {
 	return diefields.MapOf(d, secretFields.Get().StringData)
 }
 
-// Used to facilitate programmatic handling of secret data.
+// type is used to facilitate programmatic handling of secret data.
 // More info: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types
 func (d *SecretDie) Type() diefields.Value[SecretType] {
 	return diefields.ValueOf(d, secretFields.Get().Type)
@@ -23199,13 +23383,13 @@ func (d *SecretDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, secretFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SecretDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, secretFields.Get().Metadata)
 }
 
-// Immutable, if set to true, ensures that data stored in the Secret cannot
+// immutable if set to true, ensures that data stored in the Secret cannot
 // be updated (only object metadata can be modified).
 // If not set to true, the field can be modified at any time.
 // Defaulted to nil.
@@ -23213,7 +23397,7 @@ func (d *SecretDieMut) Immutable() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, secretFields.Get().Immutable)
 }
 
-// Data contains the secret data. Each key must consist of alphanumeric
+// data contains the secret data. Each key must consist of alphanumeric
 // characters, '-', '_' or '.'. The serialized form of the secret data is a
 // base64 encoded string, representing the arbitrary (possibly non-string)
 // data value here. Described in https://tools.ietf.org/html/rfc4648#section-4
@@ -23229,7 +23413,7 @@ func (d *SecretDieMut) StringData() *diefields.MapMut[string, string] {
 	return diefields.MapMutOf(d, secretFields.Get().StringData)
 }
 
-// Used to facilitate programmatic handling of secret data.
+// type is used to facilitate programmatic handling of secret data.
 // More info: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types
 func (d *SecretDieMut) Type() diefields.ValueMut[SecretType] {
 	return diefields.ValueMutOf(d, secretFields.Get().Type)
@@ -23286,7 +23470,7 @@ var secretEnvSourceFields = &diefields.Table[*secretEnvSourceFieldsTable]{Build:
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -23296,7 +23480,7 @@ func (d *SecretEnvSourceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, secretEnvSourceFields.Get().Name)
 }
 
-// Specify whether the Secret must be defined
+// optional specifies whether the Secret must be defined
 func (d *SecretEnvSourceDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, secretEnvSourceFields.Get().Optional)
 }
@@ -23307,7 +23491,7 @@ func (d *SecretEnvSourceDie) LocalObjectReference() *LocalObjectReferenceDie {
 	return diefields.Child(d, secretEnvSourceFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -23317,7 +23501,7 @@ func (d *SecretEnvSourceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, secretEnvSourceFields.Get().Name)
 }
 
-// Specify whether the Secret must be defined
+// optional specifies whether the Secret must be defined
 func (d *SecretEnvSourceDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, secretEnvSourceFields.Get().Optional)
 }
@@ -23377,7 +23561,7 @@ var secretKeySelectorFields = &diefields.Table[*secretKeySelectorFieldsTable]{Bu
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -23387,12 +23571,12 @@ func (d *SecretKeySelectorDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, secretKeySelectorFields.Get().Name)
 }
 
-// The key of the secret to select from.  Must be a valid secret key.
+// key is the key of the secret to select from.  Must be a valid secret key.
 func (d *SecretKeySelectorDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, secretKeySelectorFields.Get().Key)
 }
 
-// Specify whether the Secret or its key must be defined
+// optional specifies whether the Secret or its key must be defined
 func (d *SecretKeySelectorDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, secretKeySelectorFields.Get().Optional)
 }
@@ -23403,7 +23587,7 @@ func (d *SecretKeySelectorDie) LocalObjectReference() *LocalObjectReferenceDie {
 	return diefields.Child(d, secretKeySelectorFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -23413,12 +23597,12 @@ func (d *SecretKeySelectorDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, secretKeySelectorFields.Get().Name)
 }
 
-// The key of the secret to select from.  Must be a valid secret key.
+// key is the key of the secret to select from.  Must be a valid secret key.
 func (d *SecretKeySelectorDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, secretKeySelectorFields.Get().Key)
 }
 
-// Specify whether the Secret or its key must be defined
+// optional specifies whether the Secret or its key must be defined
 func (d *SecretKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, secretKeySelectorFields.Get().Optional)
 }
@@ -23505,7 +23689,7 @@ var secretProjectionFields = &diefields.Table[*secretProjectionFieldsTable]{Buil
 	return
 }}
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -23536,7 +23720,7 @@ func (d *SecretProjectionDie) LocalObjectReference() *LocalObjectReferenceDie {
 	return diefields.Child(d, secretProjectionFields.Get().LocalObjectReference)
 }
 
-// Name of the referent.
+// name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
 // almost certainly wrong.
@@ -23723,7 +23907,7 @@ func (d *SecretVolumeSourceDie) Optional() diefields.Optional[bool] {
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *SecretVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, secretVolumeSourceFields.Get().DefaultUser)
 }
@@ -23763,7 +23947,7 @@ func (d *SecretVolumeSourceDieMut) Optional() diefields.OptionalMut[bool] {
 
 // defaultUser is Optional: The owner UID of the created files by default.
 // The defaultUser field is only used as a fallback when the item-level user field is unset.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *SecretVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, secretVolumeSourceFields.Get().DefaultUser)
 }
@@ -23815,6 +23999,7 @@ type securityContextFieldsTable struct {
 	ProcMount                diefields.Field[*SecurityContext, *ProcMountType]
 	SeccompProfile           diefields.Struct[*SecurityContext, *SeccompProfileDie, *SeccompProfileDieMut]
 	AppArmorProfile          diefields.Struct[*SecurityContext, *AppArmorProfileDie, *AppArmorProfileDieMut]
+	CgroupOptions            diefields.Struct[*SecurityContext, *CgroupOptionsDie, *CgroupOptionsDieMut]
 }
 
 var securityContextFields = &diefields.Table[*securityContextFieldsTable]{Build: func() (f *securityContextFieldsTable) {
@@ -23832,17 +24017,18 @@ var securityContextFields = &diefields.Table[*securityContextFieldsTable]{Build:
 	f.ProcMount = diefields.NewField[*SecurityContext, *ProcMountType]("procMount")
 	f.SeccompProfile = diefields.NewStruct[*SecurityContext, *SeccompProfileDie, *SeccompProfileDieMut]("seccompProfile")
 	f.AppArmorProfile = diefields.NewStruct[*SecurityContext, *AppArmorProfileDie, *AppArmorProfileDieMut]("appArmorProfile")
+	f.CgroupOptions = diefields.NewStruct[*SecurityContext, *CgroupOptionsDie, *CgroupOptionsDieMut]("cgroupOptions")
 	return
 }}
 
-// The capabilities to add/drop when running containers.
+// capabilities is the capabilities to add/drop when running containers.
 // Defaults to the default set of capabilities granted by the container runtime.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *SecurityContextDie) Capabilities() *CapabilitiesDie {
 	return diefields.Child(d, securityContextFields.Get().Capabilities)
 }
 
-// Run container in privileged mode.
+// privileged indicates whether to run container in privileged mode.
 // Processes in privileged containers are essentially equivalent to root on the host.
 // Defaults to false.
 // Note that this field cannot be set when spec.os.name is windows.
@@ -23850,7 +24036,7 @@ func (d *SecurityContextDie) Privileged() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, securityContextFields.Get().Privileged)
 }
 
-// The SELinux context to be applied to the container.
+// seLinuxOptions is the SELinux context to be applied to the container.
 // If unspecified, the container runtime will allocate a random SELinux context for each
 // container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23859,7 +24045,7 @@ func (d *SecurityContextDie) SELinuxOptions() *SELinuxOptionsDie {
 	return diefields.Child(d, securityContextFields.Get().SELinuxOptions)
 }
 
-// The Windows specific settings applied to all containers.
+// windowsOptions is the Windows specific settings applied to all containers.
 // If unspecified, the options from the PodSecurityContext will be used.
 // If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is linux.
@@ -23867,7 +24053,7 @@ func (d *SecurityContextDie) WindowsOptions() *WindowsSecurityContextOptionsDie 
 	return diefields.Child(d, securityContextFields.Get().WindowsOptions)
 }
 
-// The UID to run the entrypoint of the container process.
+// runAsUser is the UID to run the entrypoint of the container process.
 // Defaults to user specified in image metadata if unspecified.
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23876,7 +24062,7 @@ func (d *SecurityContextDie) RunAsUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, securityContextFields.Get().RunAsUser)
 }
 
-// The GID to run the entrypoint of the container process.
+// runAsGroup is the GID to run the entrypoint of the container process.
 // Uses runtime default if unset.
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23885,7 +24071,7 @@ func (d *SecurityContextDie) RunAsGroup() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, securityContextFields.Get().RunAsGroup)
 }
 
-// Indicates that the container must run as a non-root user.
+// runAsNonRoot indicates that the container must run as a non-root user.
 // If true, the Kubelet will validate the image at runtime to ensure that it
 // does not run as UID 0 (root) and fail to start the container if it does.
 // If unset or false, no such validation will be performed.
@@ -23895,14 +24081,14 @@ func (d *SecurityContextDie) RunAsNonRoot() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, securityContextFields.Get().RunAsNonRoot)
 }
 
-// Whether this container has a read-only root filesystem.
+// readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 // Default is false.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *SecurityContextDie) ReadOnlyRootFilesystem() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, securityContextFields.Get().ReadOnlyRootFilesystem)
 }
 
-// AllowPrivilegeEscalation controls whether a process can gain more
+// allowPrivilegeEscalation controls whether a process can gain more
 // privileges than its parent process. This bool directly controls if
 // the no_new_privs flag will be set on the container process.
 // AllowPrivilegeEscalation is true always when the container is:
@@ -23921,7 +24107,7 @@ func (d *SecurityContextDie) ProcMount() diefields.Optional[ProcMountType] {
 	return diefields.OptionalOf(d, securityContextFields.Get().ProcMount)
 }
 
-// The seccomp options to use by this container. If seccomp options are
+// seccompProfile is the seccomp options to use by this container. If seccomp options are
 // provided at both the pod & container level, the container options
 // override the pod options.
 // Note that this field cannot be set when spec.os.name is windows.
@@ -23936,14 +24122,23 @@ func (d *SecurityContextDie) AppArmorProfile() *AppArmorProfileDie {
 	return diefields.Child(d, securityContextFields.Get().AppArmorProfile)
 }
 
-// The capabilities to add/drop when running containers.
+// cgroupOptions holds the cgroup options for this container.
+// If mountMode is specified, the scheduler only places the pod on a node
+// whose status.declaredFeatures includes CgroupOptions.
+// (Alpha) This field requires the CgroupOptions feature gate to be enabled.
+// This field cannot be set for ephemeral containers or when spec.os.name is windows.
+func (d *SecurityContextDie) CgroupOptions() *CgroupOptionsDie {
+	return diefields.Child(d, securityContextFields.Get().CgroupOptions)
+}
+
+// capabilities is the capabilities to add/drop when running containers.
 // Defaults to the default set of capabilities granted by the container runtime.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *SecurityContextDieMut) Capabilities() *CapabilitiesDieMut {
 	return diefields.ChildMut(d, securityContextFields.Get().Capabilities)
 }
 
-// Run container in privileged mode.
+// privileged indicates whether to run container in privileged mode.
 // Processes in privileged containers are essentially equivalent to root on the host.
 // Defaults to false.
 // Note that this field cannot be set when spec.os.name is windows.
@@ -23951,7 +24146,7 @@ func (d *SecurityContextDieMut) Privileged() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, securityContextFields.Get().Privileged)
 }
 
-// The SELinux context to be applied to the container.
+// seLinuxOptions is the SELinux context to be applied to the container.
 // If unspecified, the container runtime will allocate a random SELinux context for each
 // container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23960,7 +24155,7 @@ func (d *SecurityContextDieMut) SELinuxOptions() *SELinuxOptionsDieMut {
 	return diefields.ChildMut(d, securityContextFields.Get().SELinuxOptions)
 }
 
-// The Windows specific settings applied to all containers.
+// windowsOptions is the Windows specific settings applied to all containers.
 // If unspecified, the options from the PodSecurityContext will be used.
 // If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 // Note that this field cannot be set when spec.os.name is linux.
@@ -23968,7 +24163,7 @@ func (d *SecurityContextDieMut) WindowsOptions() *WindowsSecurityContextOptionsD
 	return diefields.ChildMut(d, securityContextFields.Get().WindowsOptions)
 }
 
-// The UID to run the entrypoint of the container process.
+// runAsUser is the UID to run the entrypoint of the container process.
 // Defaults to user specified in image metadata if unspecified.
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23977,7 +24172,7 @@ func (d *SecurityContextDieMut) RunAsUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, securityContextFields.Get().RunAsUser)
 }
 
-// The GID to run the entrypoint of the container process.
+// runAsGroup is the GID to run the entrypoint of the container process.
 // Uses runtime default if unset.
 // May also be set in PodSecurityContext.  If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23986,7 +24181,7 @@ func (d *SecurityContextDieMut) RunAsGroup() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, securityContextFields.Get().RunAsGroup)
 }
 
-// Indicates that the container must run as a non-root user.
+// runAsNonRoot indicates that the container must run as a non-root user.
 // If true, the Kubelet will validate the image at runtime to ensure that it
 // does not run as UID 0 (root) and fail to start the container if it does.
 // If unset or false, no such validation will be performed.
@@ -23996,14 +24191,14 @@ func (d *SecurityContextDieMut) RunAsNonRoot() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, securityContextFields.Get().RunAsNonRoot)
 }
 
-// Whether this container has a read-only root filesystem.
+// readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 // Default is false.
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *SecurityContextDieMut) ReadOnlyRootFilesystem() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, securityContextFields.Get().ReadOnlyRootFilesystem)
 }
 
-// AllowPrivilegeEscalation controls whether a process can gain more
+// allowPrivilegeEscalation controls whether a process can gain more
 // privileges than its parent process. This bool directly controls if
 // the no_new_privs flag will be set on the container process.
 // AllowPrivilegeEscalation is true always when the container is:
@@ -24022,7 +24217,7 @@ func (d *SecurityContextDieMut) ProcMount() diefields.OptionalMut[ProcMountType]
 	return diefields.OptionalMutOf(d, securityContextFields.Get().ProcMount)
 }
 
-// The seccomp options to use by this container. If seccomp options are
+// seccompProfile is the seccomp options to use by this container. If seccomp options are
 // provided at both the pod & container level, the container options
 // override the pod options.
 // Note that this field cannot be set when spec.os.name is windows.
@@ -24035,6 +24230,182 @@ func (d *SecurityContextDieMut) SeccompProfile() *SeccompProfileDieMut {
 // Note that this field cannot be set when spec.os.name is windows.
 func (d *SecurityContextDieMut) AppArmorProfile() *AppArmorProfileDieMut {
 	return diefields.ChildMut(d, securityContextFields.Get().AppArmorProfile)
+}
+
+// cgroupOptions holds the cgroup options for this container.
+// If mountMode is specified, the scheduler only places the pod on a node
+// whose status.declaredFeatures includes CgroupOptions.
+// (Alpha) This field requires the CgroupOptions feature gate to be enabled.
+// This field cannot be set for ephemeral containers or when spec.os.name is windows.
+func (d *SecurityContextDieMut) CgroupOptions() *CgroupOptionsDieMut {
+	return diefields.ChildMut(d, securityContextFields.Get().CgroupOptions)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecurityProfileOCI references a security profile stored as an artifact in an
+// OCI registry, with an optional base profile.
+//
+// SecurityProfileOCIDie is immutable: it reads.
+// [SecurityProfileOCIDieMut], its mutable die, also writes, as DieStamp passes it.
+type SecurityProfileOCIDie struct {
+	diebase.DieBase[*SecurityProfileOCI, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecurityProfileOCIDieMut is the mutable die of [SecurityProfileOCI]: see [SecurityProfileOCIDie].
+type SecurityProfileOCIDieMut struct {
+	diebase.DieMutBase[*SecurityProfileOCI, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]
+}
+
+func (*SecurityProfileOCIDie) DieFrom(b diebase.DieBase[*SecurityProfileOCI, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]) *SecurityProfileOCIDie {
+	return &SecurityProfileOCIDie{b}
+}
+
+func (*SecurityProfileOCIDieMut) DieFrom(b diebase.DieMutBase[*SecurityProfileOCI, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]) *SecurityProfileOCIDieMut {
+	return &SecurityProfileOCIDieMut{b}
+}
+
+var SecurityProfileOCIBlank = diebase.Blank[SecurityProfileOCI, *SecurityProfileOCIDie, *SecurityProfileOCIDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type securityProfileOCIFieldsTable struct {
+	Ref         diefields.Field[*SecurityProfileOCI, string]
+	BaseProfile diefields.Struct[*SecurityProfileOCI, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]
+}
+
+var securityProfileOCIFields = &diefields.Table[*securityProfileOCIFieldsTable]{Build: func() (f *securityProfileOCIFieldsTable) {
+	f = new(securityProfileOCIFieldsTable)
+	_ = annotated
+	f.Ref = diefields.NewField[*SecurityProfileOCI, string]("ref")
+	f.BaseProfile = diefields.NewStruct[*SecurityProfileOCI, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]("baseProfile")
+	return
+}}
+
+// ref is the OCI reference of the profile.
+// It must be a digest-pinned reference in canonical form,
+// registry/repository@<algorithm>:<digest>, with the registry spelled out
+// (for example docker.io/library/profile, not profile or docker.io/profile).
+// Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+// The maximum length is 1024 characters.
+// Pull secrets are assembled in the same way as for the container image by
+// looking up node credentials, service account image pull secrets, and pod spec image pull secrets.
+func (d *SecurityProfileOCIDie) Ref() diefields.Value[string] {
+	return diefields.ValueOf(d, securityProfileOCIFields.Get().Ref)
+}
+
+// baseProfile optionally specifies the base profile that the container
+// runtime merges with the OCI profile. The effective profile permits an
+// operation only if both permit it. When omitted, the container runtime
+// default profile is the base; a Localhost base profile takes its place.
+func (d *SecurityProfileOCIDie) BaseProfile() *SecurityProfileOCIBaseDie {
+	return diefields.Child(d, securityProfileOCIFields.Get().BaseProfile)
+}
+
+// ref is the OCI reference of the profile.
+// It must be a digest-pinned reference in canonical form,
+// registry/repository@<algorithm>:<digest>, with the registry spelled out
+// (for example docker.io/library/profile, not profile or docker.io/profile).
+// Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+// The maximum length is 1024 characters.
+// Pull secrets are assembled in the same way as for the container image by
+// looking up node credentials, service account image pull secrets, and pod spec image pull secrets.
+func (d *SecurityProfileOCIDieMut) Ref() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, securityProfileOCIFields.Get().Ref)
+}
+
+// baseProfile optionally specifies the base profile that the container
+// runtime merges with the OCI profile. The effective profile permits an
+// operation only if both permit it. When omitted, the container runtime
+// default profile is the base; a Localhost base profile takes its place.
+func (d *SecurityProfileOCIDieMut) BaseProfile() *SecurityProfileOCIBaseDieMut {
+	return diefields.ChildMut(d, securityProfileOCIFields.Get().BaseProfile)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecurityProfileOCIBase specifies the base profile of an OCI security profile.
+//
+// SecurityProfileOCIBaseDie is immutable: it reads.
+// [SecurityProfileOCIBaseDieMut], its mutable die, also writes, as DieStamp passes it.
+type SecurityProfileOCIBaseDie struct {
+	diebase.DieBase[*SecurityProfileOCIBase, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SecurityProfileOCIBaseDieMut is the mutable die of [SecurityProfileOCIBase]: see [SecurityProfileOCIBaseDie].
+type SecurityProfileOCIBaseDieMut struct {
+	diebase.DieMutBase[*SecurityProfileOCIBase, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]
+}
+
+func (*SecurityProfileOCIBaseDie) DieFrom(b diebase.DieBase[*SecurityProfileOCIBase, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]) *SecurityProfileOCIBaseDie {
+	return &SecurityProfileOCIBaseDie{b}
+}
+
+func (*SecurityProfileOCIBaseDieMut) DieFrom(b diebase.DieMutBase[*SecurityProfileOCIBase, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]) *SecurityProfileOCIBaseDieMut {
+	return &SecurityProfileOCIBaseDieMut{b}
+}
+
+var SecurityProfileOCIBaseBlank = diebase.Blank[SecurityProfileOCIBase, *SecurityProfileOCIBaseDie, *SecurityProfileOCIBaseDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type securityProfileOCIBaseFieldsTable struct {
+	Type             diefields.Field[*SecurityProfileOCIBase, SecurityProfileOCIBaseType]
+	LocalhostProfile diefields.Field[*SecurityProfileOCIBase, *string]
+}
+
+var securityProfileOCIBaseFields = &diefields.Table[*securityProfileOCIBaseFieldsTable]{Build: func() (f *securityProfileOCIBaseFieldsTable) {
+	f = new(securityProfileOCIBaseFieldsTable)
+	_ = annotated
+	f.Type = diefields.NewField[*SecurityProfileOCIBase, SecurityProfileOCIBaseType]("type")
+	f.LocalhostProfile = diefields.NewField[*SecurityProfileOCIBase, *string]("localhostProfile")
+	return
+}}
+
+// type indicates which kind of base profile will be applied.
+// Valid options are:
+//
+// Localhost - a profile defined in a file on the node should be used.
+// RuntimeDefault - the container runtime default profile should be used.
+func (d *SecurityProfileOCIBaseDie) Type() diefields.Value[SecurityProfileOCIBaseType] {
+	return diefields.ValueOf(d, securityProfileOCIBaseFields.Get().Type)
+}
+
+// localhostProfile indicates a base profile defined in a file on the node
+// should be used. The profile must be preconfigured on the node to work.
+// Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+// of at most 4096 characters.
+// Must be set if type is "Localhost". Must NOT be set for any other type.
+func (d *SecurityProfileOCIBaseDie) LocalhostProfile() diefields.Optional[string] {
+	return diefields.OptionalOf(d, securityProfileOCIBaseFields.Get().LocalhostProfile)
+}
+
+// type indicates which kind of base profile will be applied.
+// Valid options are:
+//
+// Localhost - a profile defined in a file on the node should be used.
+// RuntimeDefault - the container runtime default profile should be used.
+func (d *SecurityProfileOCIBaseDieMut) Type() diefields.ValueMut[SecurityProfileOCIBaseType] {
+	return diefields.ValueMutOf(d, securityProfileOCIBaseFields.Get().Type)
+}
+
+// localhostProfile indicates a base profile defined in a file on the node
+// should be used. The profile must be preconfigured on the node to work.
+// Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+// of at most 4096 characters.
+// Must be set if type is "Localhost". Must NOT be set for any other type.
+func (d *SecurityProfileOCIBaseDieMut) LocalhostProfile() diefields.OptionalMut[string] {
+	return diefields.OptionalMutOf(d, securityProfileOCIBaseFields.Get().LocalhostProfile)
 }
 
 // +kubebuilder:object:generate=false
@@ -24101,7 +24472,7 @@ func (d *SerializedReferenceDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, serializedReferenceFields.Get().APIVersion)
 }
 
-// The reference to an object in the system.
+// reference is the reference to an object in the system.
 func (d *SerializedReferenceDie) Reference() *ObjectReferenceDie {
 	return diefields.Child(d, serializedReferenceFields.Get().Reference)
 }
@@ -24123,7 +24494,7 @@ func (d *SerializedReferenceDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serializedReferenceFields.Get().APIVersion)
 }
 
-// The reference to an object in the system.
+// reference is the reference to an object in the system.
 func (d *SerializedReferenceDieMut) Reference() *ObjectReferenceDieMut {
 	return diefields.ChildMut(d, serializedReferenceFields.Get().Reference)
 }
@@ -24198,17 +24569,17 @@ func (d *ServiceDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, serviceFields.Get().Metadata)
 }
 
-// Spec defines the behavior of a service.
+// spec defines the behavior of a service.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceDie) Spec() *ServiceSpecDie { return diefields.Child(d, serviceFields.Get().Spec) }
 
-// Most recently observed status of the service.
+// status is the most recently observed status of the service.
 // Populated by the system.
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
@@ -24233,19 +24604,19 @@ func (d *ServiceDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, serviceFields.Get().Metadata)
 }
 
-// Spec defines the behavior of a service.
+// spec defines the behavior of a service.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceDieMut) Spec() *ServiceSpecDieMut {
 	return diefields.ChildMut(d, serviceFields.Get().Spec)
 }
 
-// Most recently observed status of the service.
+// status is the most recently observed status of the service.
 // Populated by the system.
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
@@ -24326,13 +24697,13 @@ func (d *ServiceAccountDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceAccountFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceAccountDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, serviceAccountFields.Get().Metadata)
 }
 
-// Secrets is a list of the secrets in the same namespace that pods running using this ServiceAccount are allowed to use.
+// secrets is a list of the secrets in the same namespace that pods running using this ServiceAccount are allowed to use.
 // Pods are only limited to this list if this service account has a "kubernetes.io/enforce-mountable-secrets" annotation set to "true".
 // The "kubernetes.io/enforce-mountable-secrets" annotation is deprecated since v1.32.
 // Prefer separate namespaces to isolate access to mounted secrets.
@@ -24343,7 +24714,7 @@ func (d *ServiceAccountDie) Secrets() *ObjectReferenceListMap {
 	return diefields.ListMapOf(d, serviceAccountFields.Get().Secrets)
 }
 
-// ImagePullSecrets is a list of references to secrets in the same namespace to use for pulling any images
+// imagePullSecrets is a list of references to secrets in the same namespace to use for pulling any images
 // in pods that reference this ServiceAccount. ImagePullSecrets are distinct from Secrets because Secrets
 // can be mounted in the pod, but ImagePullSecrets are only accessed by the kubelet.
 // More info: https://kubernetes.io/docs/concepts/containers/images/#specifying-imagepullsecrets-on-a-pod
@@ -24351,7 +24722,7 @@ func (d *ServiceAccountDie) ImagePullSecrets() *diefields.List[LocalObjectRefere
 	return diefields.ListOf(d, serviceAccountFields.Get().ImagePullSecrets)
 }
 
-// AutomountServiceAccountToken indicates whether pods running as this service account should have an API token automatically mounted.
+// automountServiceAccountToken indicates whether pods running as this service account should have an API token automatically mounted.
 // Can be overridden at the pod level.
 func (d *ServiceAccountDie) AutomountServiceAccountToken() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, serviceAccountFields.Get().AutomountServiceAccountToken)
@@ -24374,13 +24745,13 @@ func (d *ServiceAccountDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceAccountFields.Get().APIVersion)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceAccountDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, serviceAccountFields.Get().Metadata)
 }
 
-// Secrets is a list of the secrets in the same namespace that pods running using this ServiceAccount are allowed to use.
+// secrets is a list of the secrets in the same namespace that pods running using this ServiceAccount are allowed to use.
 // Pods are only limited to this list if this service account has a "kubernetes.io/enforce-mountable-secrets" annotation set to "true".
 // The "kubernetes.io/enforce-mountable-secrets" annotation is deprecated since v1.32.
 // Prefer separate namespaces to isolate access to mounted secrets.
@@ -24391,7 +24762,7 @@ func (d *ServiceAccountDieMut) Secrets() *ObjectReferenceListMapMut {
 	return diefields.ListMapMutOf(d, serviceAccountFields.Get().Secrets)
 }
 
-// ImagePullSecrets is a list of references to secrets in the same namespace to use for pulling any images
+// imagePullSecrets is a list of references to secrets in the same namespace to use for pulling any images
 // in pods that reference this ServiceAccount. ImagePullSecrets are distinct from Secrets because Secrets
 // can be mounted in the pod, but ImagePullSecrets are only accessed by the kubelet.
 // More info: https://kubernetes.io/docs/concepts/containers/images/#specifying-imagepullsecrets-on-a-pod
@@ -24399,7 +24770,7 @@ func (d *ServiceAccountDieMut) ImagePullSecrets() *diefields.ListMut[LocalObject
 	return diefields.ListMutOf(d, serviceAccountFields.Get().ImagePullSecrets)
 }
 
-// AutomountServiceAccountToken indicates whether pods running as this service account should have an API token automatically mounted.
+// automountServiceAccountToken indicates whether pods running as this service account should have an API token automatically mounted.
 // Can be overridden at the pod level.
 func (d *ServiceAccountDieMut) AutomountServiceAccountToken() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, serviceAccountFields.Get().AutomountServiceAccountToken)
@@ -24505,7 +24876,7 @@ func (d *ServiceAccountTokenProjectionDie) Path() diefields.Value[string] {
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ServiceAccountTokenProjectionDie) User() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, serviceAccountTokenProjectionFields.Get().User)
 }
@@ -24536,7 +24907,7 @@ func (d *ServiceAccountTokenProjectionDieMut) Path() diefields.ValueMut[string] 
 
 // user is Optional: The owner UID of the created file.
 // If specified, the item-level user field takes precedence over defaultUser.
-// (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+// (Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ServiceAccountTokenProjectionDieMut) User() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, serviceAccountTokenProjectionFields.Get().User)
 }
@@ -24616,7 +24987,7 @@ var servicePortFields = &diefields.Table[*servicePortFieldsTable]{Build: func() 
 	return
 }}
 
-// The name of this port within the service. This must be a DNS_LABEL.
+// name is the name of this port within the service. This must be a DNS_LABEL.
 // All ports within a ServiceSpec must have unique names. When considering
 // the endpoints for a Service, this must match the 'name' field in the
 // EndpointPort.
@@ -24625,13 +24996,13 @@ func (d *ServicePortDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, servicePortFields.Get().Name)
 }
 
-// The IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
+// protocol is the IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
 // Default is TCP.
 func (d *ServicePortDie) Protocol() diefields.Value[Protocol] {
 	return diefields.ValueOf(d, servicePortFields.Get().Protocol)
 }
 
-// The application protocol for this port.
+// appProtocol is the application protocol for this port.
 // This is used as a hint for implementations to offer richer behavior for protocols that they understand.
 // This field follows standard Kubernetes label syntax.
 // Valid values are either:
@@ -24650,12 +25021,12 @@ func (d *ServicePortDie) AppProtocol() diefields.Optional[string] {
 	return diefields.OptionalOf(d, servicePortFields.Get().AppProtocol)
 }
 
-// The port that will be exposed by this service.
+// port is the port that will be exposed by this service.
 func (d *ServicePortDie) Port() diefields.Value[int32] {
 	return diefields.ValueOf(d, servicePortFields.Get().Port)
 }
 
-// Number or name of the port to access on the pods targeted by the service.
+// targetPort is the number or name of the port to access on the pods targeted by the service.
 // Number must be in the range 1 to 65535. Name must be an IANA_SVC_NAME.
 // If this is a string, it will be looked up as a named port in the
 // target Pod's container ports. If this is not specified, the value
@@ -24667,7 +25038,7 @@ func (d *ServicePortDie) TargetPort() diefields.Value[intstr.IntOrString] {
 	return diefields.ValueOf(d, servicePortFields.Get().TargetPort)
 }
 
-// The port on each node on which this service is exposed when type is
+// nodePort is the port on each node on which this service is exposed when type is
 // NodePort or LoadBalancer.  Usually assigned by the system. If a value is
 // specified, in-range, and not in use it will be used, otherwise the
 // operation will fail.  If not specified, a port will be allocated if this
@@ -24680,7 +25051,7 @@ func (d *ServicePortDie) NodePort() diefields.Value[int32] {
 	return diefields.ValueOf(d, servicePortFields.Get().NodePort)
 }
 
-// The name of this port within the service. This must be a DNS_LABEL.
+// name is the name of this port within the service. This must be a DNS_LABEL.
 // All ports within a ServiceSpec must have unique names. When considering
 // the endpoints for a Service, this must match the 'name' field in the
 // EndpointPort.
@@ -24689,13 +25060,13 @@ func (d *ServicePortDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, servicePortFields.Get().Name)
 }
 
-// The IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
+// protocol is the IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
 // Default is TCP.
 func (d *ServicePortDieMut) Protocol() diefields.ValueMut[Protocol] {
 	return diefields.ValueMutOf(d, servicePortFields.Get().Protocol)
 }
 
-// The application protocol for this port.
+// appProtocol is the application protocol for this port.
 // This is used as a hint for implementations to offer richer behavior for protocols that they understand.
 // This field follows standard Kubernetes label syntax.
 // Valid values are either:
@@ -24714,12 +25085,12 @@ func (d *ServicePortDieMut) AppProtocol() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, servicePortFields.Get().AppProtocol)
 }
 
-// The port that will be exposed by this service.
+// port is the port that will be exposed by this service.
 func (d *ServicePortDieMut) Port() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, servicePortFields.Get().Port)
 }
 
-// Number or name of the port to access on the pods targeted by the service.
+// targetPort is the number or name of the port to access on the pods targeted by the service.
 // Number must be in the range 1 to 65535. Name must be an IANA_SVC_NAME.
 // If this is a string, it will be looked up as a named port in the
 // target Pod's container ports. If this is not specified, the value
@@ -24731,7 +25102,7 @@ func (d *ServicePortDieMut) TargetPort() diefields.ValueMut[intstr.IntOrString] 
 	return diefields.ValueMutOf(d, servicePortFields.Get().TargetPort)
 }
 
-// The port on each node on which this service is exposed when type is
+// nodePort is the port on each node on which this service is exposed when type is
 // NodePort or LoadBalancer.  Usually assigned by the system. If a value is
 // specified, in-range, and not in use it will be used, otherwise the
 // operation will fail.  If not specified, a port will be allocated if this
@@ -24808,7 +25179,7 @@ func (d *ServiceProxyOptionsDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceProxyOptionsFields.Get().APIVersion)
 }
 
-// Path is the part of URLs that include service endpoints, suffixes,
+// path is the part of URLs that include service endpoints, suffixes,
 // and parameters to use for the current proxy request to service.
 // For example, the whole request URL is
 // http://localhost/api/v1/namespaces/kube-system/services/elasticsearch-logging/_search?q=user:kimchy.
@@ -24834,7 +25205,7 @@ func (d *ServiceProxyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceProxyOptionsFields.Get().APIVersion)
 }
 
-// Path is the part of URLs that include service endpoints, suffixes,
+// path is the part of URLs that include service endpoints, suffixes,
 // and parameters to use for the current proxy request to service.
 // For example, the whole request URL is
 // http://localhost/api/v1/namespaces/kube-system/services/elasticsearch-logging/_search?q=user:kimchy.
@@ -24924,13 +25295,13 @@ var serviceSpecFields = &diefields.Table[*serviceSpecFieldsTable]{Build: func() 
 	return
 }}
 
-// The list of ports that are exposed by this service.
+// ports is the list of ports that are exposed by this service.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#virtual-ips-and-service-proxies
 func (d *ServiceSpecDie) Ports() *ServicePortListMap {
 	return diefields.ListMapOf(d, serviceSpecFields.Get().Ports)
 }
 
-// Route service traffic to pods with label keys and values matching this
+// selector routes service traffic to pods with label keys and values matching this
 // selector. If empty or not present, the service is assumed to have an
 // external process managing its endpoints, which Kubernetes will not
 // modify. Only applies to types ClusterIP, NodePort, and LoadBalancer.
@@ -24959,7 +25330,7 @@ func (d *ServiceSpecDie) ClusterIP() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceSpecFields.Get().ClusterIP)
 }
 
-// ClusterIPs is a list of IP addresses assigned to this service, and are
+// clusterIPs is a list of IP addresses assigned to this service, and are
 // usually assigned randomly.  If an address is specified manually, is
 // in-range (as per system configuration), and is not in use, it will be
 // allocated to the service; otherwise creation of the service will fail.
@@ -25015,7 +25386,7 @@ func (d *ServiceSpecDie) ExternalIPs() *diefields.List[string, diefields.Value[s
 	return diefields.ListOf(d, serviceSpecFields.Get().ExternalIPs)
 }
 
-// Supports "ClientIP" and "None". Used to maintain session affinity.
+// sessionAffinity supports "ClientIP" and "None". Used to maintain session affinity.
 // Enable client IP based session affinity.
 // Must be ClientIP or None.
 // Defaults to None.
@@ -25024,10 +25395,11 @@ func (d *ServiceSpecDie) SessionAffinity() diefields.Value[ServiceAffinity] {
 	return diefields.ValueOf(d, serviceSpecFields.Get().SessionAffinity)
 }
 
-// Only applies to Service Type: LoadBalancer.
+// loadBalancerIP only applies to Service Type: LoadBalancer.
 // This feature depends on whether the underlying cloud-provider supports specifying
 // the loadBalancerIP when a load balancer is created.
 // This field will be ignored if the cloud-provider does not support the feature.
+//
 // Deprecated: This field was under-specified and its meaning varies across implementations.
 // Using it is non-portable and it may not support dual-stack.
 // Users are encouraged to use implementation-specific annotations when available.
@@ -25035,7 +25407,7 @@ func (d *ServiceSpecDie) LoadBalancerIP() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceSpecFields.Get().LoadBalancerIP)
 }
 
-// If specified and supported by the platform, this will restrict traffic through the cloud-provider
+// loadBalancerSourceRanges If specified and supported by the platform, this will restrict traffic through the cloud-provider
 // load-balancer will be restricted to the specified client IPs. This field will be ignored if the
 // cloud-provider does not support the feature."
 // More info: https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/
@@ -25099,7 +25471,7 @@ func (d *ServiceSpecDie) SessionAffinityConfig() *SessionAffinityConfigDie {
 	return diefields.Child(d, serviceSpecFields.Get().SessionAffinityConfig)
 }
 
-// IPFamilies is a list of IP families (e.g. IPv4, IPv6) assigned to this
+// ipFamilies is a list of IP families (e.g. IPv4, IPv6) assigned to this
 // service. This field is usually assigned automatically based on cluster
 // configuration and the ipFamilyPolicy field. If this field is specified
 // manually, the requested family is available in the cluster,
@@ -25119,7 +25491,7 @@ func (d *ServiceSpecDie) IPFamilies() *diefields.List[IPFamily, diefields.Value[
 	return diefields.ListOf(d, serviceSpecFields.Get().IPFamilies)
 }
 
-// IPFamilyPolicy represents the dual-stack-ness requested or required by
+// ipFamilyPolicy represents the dual-stack-ness requested or required by
 // this Service. If there is no value provided, then this field will be set
 // to SingleStack. Services can be "SingleStack" (a single IP family),
 // "PreferDualStack" (two IP families on dual-stack configured clusters or
@@ -25156,7 +25528,7 @@ func (d *ServiceSpecDie) LoadBalancerClass() diefields.Optional[string] {
 	return diefields.OptionalOf(d, serviceSpecFields.Get().LoadBalancerClass)
 }
 
-// InternalTrafficPolicy describes how nodes distribute service traffic they
+// internalTrafficPolicy describes how nodes distribute service traffic they
 // receive on the ClusterIP. If set to "Local", the proxy will assume that pods
 // only want to talk to endpoints of the service on the same node as the pod,
 // dropping the traffic if there are no local endpoints. The default value,
@@ -25166,7 +25538,7 @@ func (d *ServiceSpecDie) InternalTrafficPolicy() diefields.Optional[ServiceInter
 	return diefields.OptionalOf(d, serviceSpecFields.Get().InternalTrafficPolicy)
 }
 
-// TrafficDistribution offers a way to express preferences for how traffic
+// trafficDistribution offers a way to express preferences for how traffic
 // is distributed to Service endpoints. Implementations can use this field
 // as a hint, but are not required to guarantee strict adherence. If the
 // field is not set, the implementation will apply its default routing
@@ -25176,13 +25548,13 @@ func (d *ServiceSpecDie) TrafficDistribution() diefields.Optional[string] {
 	return diefields.OptionalOf(d, serviceSpecFields.Get().TrafficDistribution)
 }
 
-// The list of ports that are exposed by this service.
+// ports is the list of ports that are exposed by this service.
 // More info: https://kubernetes.io/docs/concepts/services-networking/service/#virtual-ips-and-service-proxies
 func (d *ServiceSpecDieMut) Ports() *ServicePortListMapMut {
 	return diefields.ListMapMutOf(d, serviceSpecFields.Get().Ports)
 }
 
-// Route service traffic to pods with label keys and values matching this
+// selector routes service traffic to pods with label keys and values matching this
 // selector. If empty or not present, the service is assumed to have an
 // external process managing its endpoints, which Kubernetes will not
 // modify. Only applies to types ClusterIP, NodePort, and LoadBalancer.
@@ -25211,7 +25583,7 @@ func (d *ServiceSpecDieMut) ClusterIP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceSpecFields.Get().ClusterIP)
 }
 
-// ClusterIPs is a list of IP addresses assigned to this service, and are
+// clusterIPs is a list of IP addresses assigned to this service, and are
 // usually assigned randomly.  If an address is specified manually, is
 // in-range (as per system configuration), and is not in use, it will be
 // allocated to the service; otherwise creation of the service will fail.
@@ -25267,7 +25639,7 @@ func (d *ServiceSpecDieMut) ExternalIPs() *diefields.ListMut[string, diefields.V
 	return diefields.ListMutOf(d, serviceSpecFields.Get().ExternalIPs)
 }
 
-// Supports "ClientIP" and "None". Used to maintain session affinity.
+// sessionAffinity supports "ClientIP" and "None". Used to maintain session affinity.
 // Enable client IP based session affinity.
 // Must be ClientIP or None.
 // Defaults to None.
@@ -25276,10 +25648,11 @@ func (d *ServiceSpecDieMut) SessionAffinity() diefields.ValueMut[ServiceAffinity
 	return diefields.ValueMutOf(d, serviceSpecFields.Get().SessionAffinity)
 }
 
-// Only applies to Service Type: LoadBalancer.
+// loadBalancerIP only applies to Service Type: LoadBalancer.
 // This feature depends on whether the underlying cloud-provider supports specifying
 // the loadBalancerIP when a load balancer is created.
 // This field will be ignored if the cloud-provider does not support the feature.
+//
 // Deprecated: This field was under-specified and its meaning varies across implementations.
 // Using it is non-portable and it may not support dual-stack.
 // Users are encouraged to use implementation-specific annotations when available.
@@ -25287,7 +25660,7 @@ func (d *ServiceSpecDieMut) LoadBalancerIP() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceSpecFields.Get().LoadBalancerIP)
 }
 
-// If specified and supported by the platform, this will restrict traffic through the cloud-provider
+// loadBalancerSourceRanges If specified and supported by the platform, this will restrict traffic through the cloud-provider
 // load-balancer will be restricted to the specified client IPs. This field will be ignored if the
 // cloud-provider does not support the feature."
 // More info: https://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/
@@ -25351,7 +25724,7 @@ func (d *ServiceSpecDieMut) SessionAffinityConfig() *SessionAffinityConfigDieMut
 	return diefields.ChildMut(d, serviceSpecFields.Get().SessionAffinityConfig)
 }
 
-// IPFamilies is a list of IP families (e.g. IPv4, IPv6) assigned to this
+// ipFamilies is a list of IP families (e.g. IPv4, IPv6) assigned to this
 // service. This field is usually assigned automatically based on cluster
 // configuration and the ipFamilyPolicy field. If this field is specified
 // manually, the requested family is available in the cluster,
@@ -25371,7 +25744,7 @@ func (d *ServiceSpecDieMut) IPFamilies() *diefields.ListMut[IPFamily, diefields.
 	return diefields.ListMutOf(d, serviceSpecFields.Get().IPFamilies)
 }
 
-// IPFamilyPolicy represents the dual-stack-ness requested or required by
+// ipFamilyPolicy represents the dual-stack-ness requested or required by
 // this Service. If there is no value provided, then this field will be set
 // to SingleStack. Services can be "SingleStack" (a single IP family),
 // "PreferDualStack" (two IP families on dual-stack configured clusters or
@@ -25408,7 +25781,7 @@ func (d *ServiceSpecDieMut) LoadBalancerClass() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, serviceSpecFields.Get().LoadBalancerClass)
 }
 
-// InternalTrafficPolicy describes how nodes distribute service traffic they
+// internalTrafficPolicy describes how nodes distribute service traffic they
 // receive on the ClusterIP. If set to "Local", the proxy will assume that pods
 // only want to talk to endpoints of the service on the same node as the pod,
 // dropping the traffic if there are no local endpoints. The default value,
@@ -25418,7 +25791,7 @@ func (d *ServiceSpecDieMut) InternalTrafficPolicy() diefields.OptionalMut[Servic
 	return diefields.OptionalMutOf(d, serviceSpecFields.Get().InternalTrafficPolicy)
 }
 
-// TrafficDistribution offers a way to express preferences for how traffic
+// trafficDistribution offers a way to express preferences for how traffic
 // is distributed to Service endpoints. Implementations can use this field
 // as a hint, but are not required to guarantee strict adherence. If the
 // field is not set, the implementation will apply its default routing
@@ -25591,12 +25964,12 @@ var sleepActionFields = &diefields.Table[*sleepActionFieldsTable]{Build: func() 
 	return
 }}
 
-// Seconds is the number of seconds to sleep.
+// seconds is the number of seconds to sleep.
 func (d *SleepActionDie) Seconds() diefields.Value[int64] {
 	return diefields.ValueOf(d, sleepActionFields.Get().Seconds)
 }
 
-// Seconds is the number of seconds to sleep.
+// seconds is the number of seconds to sleep.
 func (d *SleepActionDieMut) Seconds() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf(d, sleepActionFields.Get().Seconds)
 }
@@ -25888,22 +26261,22 @@ var sysctlFields = &diefields.Table[*sysctlFieldsTable]{Build: func() (f *sysctl
 	return
 }}
 
-// Name of a property to set
+// name of a property to set
 func (d *SysctlDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, sysctlFields.Get().Name)
 }
 
-// Value of a property to set
+// value of a property to set
 func (d *SysctlDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, sysctlFields.Get().Value)
 }
 
-// Name of a property to set
+// name of a property to set
 func (d *SysctlDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sysctlFields.Get().Name)
 }
 
-// Value of a property to set
+// value of a property to set
 func (d *SysctlDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sysctlFields.Get().Value)
 }
@@ -25953,26 +26326,26 @@ var tCPSocketActionFields = &diefields.Table[*tCPSocketActionFieldsTable]{Build:
 	return
 }}
 
-// Number or name of the port to access on the container.
+// port is the number or name of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
 func (d *TCPSocketActionDie) Port() diefields.Value[intstr.IntOrString] {
 	return diefields.ValueOf(d, tCPSocketActionFields.Get().Port)
 }
 
-// Optional: Host name to connect to, defaults to the pod IP.
+// host is the optional host name to connect to, defaults to the pod IP.
 func (d *TCPSocketActionDie) Host() diefields.Value[string] {
 	return diefields.ValueOf(d, tCPSocketActionFields.Get().Host)
 }
 
-// Number or name of the port to access on the container.
+// port is the number or name of the port to access on the container.
 // Number must be in the range 1 to 65535.
 // Name must be an IANA_SVC_NAME.
 func (d *TCPSocketActionDieMut) Port() diefields.ValueMut[intstr.IntOrString] {
 	return diefields.ValueMutOf(d, tCPSocketActionFields.Get().Port)
 }
 
-// Optional: Host name to connect to, defaults to the pod IP.
+// host is the optional host name to connect to, defaults to the pod IP.
 func (d *TCPSocketActionDieMut) Host() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, tCPSocketActionFields.Get().Host)
 }
@@ -26027,44 +26400,46 @@ var taintFields = &diefields.Table[*taintFieldsTable]{Build: func() (f *taintFie
 	return
 }}
 
-// Required. The taint key to be applied to a node.
+// key is the taint key to be applied to a node. Required.
+// The taint key to be applied to a node.
 func (d *TaintDie) Key() diefields.Value[string] { return diefields.ValueOf(d, taintFields.Get().Key) }
 
-// The taint value corresponding to the taint key.
+// value is the taint value corresponding to the taint key.
 func (d *TaintDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, taintFields.Get().Value)
 }
 
-// Required. The effect of the taint on pods
-// that do not tolerate the taint.
+// effect is the effect of the taint on pods
+// that do not tolerate the taint. Required.
 // Valid effects are NoSchedule, PreferNoSchedule and NoExecute.
 func (d *TaintDie) Effect() diefields.Value[TaintEffect] {
 	return diefields.ValueOf(d, taintFields.Get().Effect)
 }
 
-// TimeAdded represents the time at which the taint was added.
+// timeAdded represents the time at which the taint was added.
 func (d *TaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
 	return diefields.OptionalOf(d, taintFields.Get().TimeAdded)
 }
 
-// Required. The taint key to be applied to a node.
+// key is the taint key to be applied to a node. Required.
+// The taint key to be applied to a node.
 func (d *TaintDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, taintFields.Get().Key)
 }
 
-// The taint value corresponding to the taint key.
+// value is the taint value corresponding to the taint key.
 func (d *TaintDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, taintFields.Get().Value)
 }
 
-// Required. The effect of the taint on pods
-// that do not tolerate the taint.
+// effect is the effect of the taint on pods
+// that do not tolerate the taint. Required.
 // Valid effects are NoSchedule, PreferNoSchedule and NoExecute.
 func (d *TaintDieMut) Effect() diefields.ValueMut[TaintEffect] {
 	return diefields.ValueMutOf(d, taintFields.Get().Effect)
 }
 
-// TimeAdded represents the time at which the taint was added.
+// timeAdded represents the time at which the taint was added.
 func (d *TaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
 	return diefields.OptionalMutOf(d, taintFields.Get().TimeAdded)
 }
@@ -26121,13 +26496,13 @@ var tolerationFields = &diefields.Table[*tolerationFieldsTable]{Build: func() (f
 	return
 }}
 
-// Key is the taint key that the toleration applies to. Empty means match all taint keys.
+// key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 func (d *TolerationDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, tolerationFields.Get().Key)
 }
 
-// Operator represents a key's relationship to the value.
+// operator represents a key's relationship to the value.
 // Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.
 // Exists is equivalent to wildcard for value, so that a pod can
 // tolerate all taints of a particular category.
@@ -26136,19 +26511,19 @@ func (d *TolerationDie) Operator() diefields.Value[TolerationOperator] {
 	return diefields.ValueOf(d, tolerationFields.Get().Operator)
 }
 
-// Value is the taint value the toleration matches to.
+// value is the taint value the toleration matches to.
 // If the operator is Exists, the value should be empty, otherwise just a regular string.
 func (d *TolerationDie) Value() diefields.Value[string] {
 	return diefields.ValueOf(d, tolerationFields.Get().Value)
 }
 
-// Effect indicates the taint effect to match. Empty means match all taint effects.
+// effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.
 func (d *TolerationDie) Effect() diefields.Value[TaintEffect] {
 	return diefields.ValueOf(d, tolerationFields.Get().Effect)
 }
 
-// TolerationSeconds represents the period of time the toleration (which must be
+// tolerationSeconds represents the period of time the toleration (which must be
 // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 // it is not set, which means tolerate the taint forever (do not evict). Zero and
 // negative values will be treated as 0 (evict immediately) by the system.
@@ -26156,13 +26531,13 @@ func (d *TolerationDie) TolerationSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, tolerationFields.Get().TolerationSeconds)
 }
 
-// Key is the taint key that the toleration applies to. Empty means match all taint keys.
+// key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 func (d *TolerationDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, tolerationFields.Get().Key)
 }
 
-// Operator represents a key's relationship to the value.
+// operator represents a key's relationship to the value.
 // Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.
 // Exists is equivalent to wildcard for value, so that a pod can
 // tolerate all taints of a particular category.
@@ -26171,19 +26546,19 @@ func (d *TolerationDieMut) Operator() diefields.ValueMut[TolerationOperator] {
 	return diefields.ValueMutOf(d, tolerationFields.Get().Operator)
 }
 
-// Value is the taint value the toleration matches to.
+// value is the taint value the toleration matches to.
 // If the operator is Exists, the value should be empty, otherwise just a regular string.
 func (d *TolerationDieMut) Value() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, tolerationFields.Get().Value)
 }
 
-// Effect indicates the taint effect to match. Empty means match all taint effects.
+// effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.
 func (d *TolerationDieMut) Effect() diefields.ValueMut[TaintEffect] {
 	return diefields.ValueMutOf(d, tolerationFields.Get().Effect)
 }
 
-// TolerationSeconds represents the period of time the toleration (which must be
+// tolerationSeconds represents the period of time the toleration (which must be
 // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 // it is not set, which means tolerate the taint forever (do not evict). Zero and
 // negative values will be treated as 0 (evict immediately) by the system.
@@ -26237,24 +26612,24 @@ var topologySelectorLabelRequirementFields = &diefields.Table[*topologySelectorL
 	return
 }}
 
-// The label key that the selector applies to.
+// key is the label key that the selector applies to.
 func (d *TopologySelectorLabelRequirementDie) Key() diefields.Value[string] {
 	return diefields.ValueOf(d, topologySelectorLabelRequirementFields.Get().Key)
 }
 
-// An array of string values. One value must match the label to be selected.
-// Each entry in Values is ORed.
+// values is an array of string values. One value must match the label to be selected.
+// Each entry in values is ORed.
 func (d *TopologySelectorLabelRequirementDie) Values() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, topologySelectorLabelRequirementFields.Get().Values)
 }
 
-// The label key that the selector applies to.
+// key is the label key that the selector applies to.
 func (d *TopologySelectorLabelRequirementDieMut) Key() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, topologySelectorLabelRequirementFields.Get().Key)
 }
 
-// An array of string values. One value must match the label to be selected.
-// Each entry in Values is ORed.
+// values is an array of string values. One value must match the label to be selected.
+// Each entry in values is ORed.
 func (d *TopologySelectorLabelRequirementDieMut) Values() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, topologySelectorLabelRequirementFields.Get().Values)
 }
@@ -26306,11 +26681,15 @@ var topologySelectorTermFields = &diefields.Table[*topologySelectorTermFieldsTab
 	return
 }}
 
+// matchLabelExpressions is a list of topology selector requirements by labels.
+// Usage: Fields of type []TopologySelectorTerm must be listType=atomic.
 // A list of topology selector requirements by labels.
 func (d *TopologySelectorTermDie) MatchLabelExpressions() *diefields.List[TopologySelectorLabelRequirement, *TopologySelectorLabelRequirementDie] {
 	return diefields.ListOf(d, topologySelectorTermFields.Get().MatchLabelExpressions)
 }
 
+// matchLabelExpressions is a list of topology selector requirements by labels.
+// Usage: Fields of type []TopologySelectorTerm must be listType=atomic.
 // A list of topology selector requirements by labels.
 func (d *TopologySelectorTermDieMut) MatchLabelExpressions() *diefields.ListMut[TopologySelectorLabelRequirement, *TopologySelectorLabelRequirementDie, *TopologySelectorLabelRequirementDieMut] {
 	return diefields.ListMutOf(d, topologySelectorTermFields.Get().MatchLabelExpressions)
@@ -26373,7 +26752,7 @@ var topologySpreadConstraintFields = &diefields.Table[*topologySpreadConstraintF
 	return
 }}
 
-// MaxSkew describes the degree to which pods may be unevenly distributed.
+// maxSkew describes the degree to which pods may be unevenly distributed.
 // When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted difference
 // between the number of matching pods in the target topology and the global minimum.
 // The global minimum is the minimum number of matching pods in an eligible domain
@@ -26394,7 +26773,7 @@ func (d *TopologySpreadConstraintDie) MaxSkew() diefields.Value[int32] {
 	return diefields.ValueOf(d, topologySpreadConstraintFields.Get().MaxSkew)
 }
 
-// TopologyKey is the key of node labels. Nodes that have a label with this key
+// topologyKey is the key of node labels. Nodes that have a label with this key
 // and identical values are considered to be in the same topology.
 // We consider each <key, value> as a "bucket", and try to put balanced number
 // of pods into each bucket.
@@ -26408,7 +26787,7 @@ func (d *TopologySpreadConstraintDie) TopologyKey() diefields.Value[string] {
 	return diefields.ValueOf(d, topologySpreadConstraintFields.Get().TopologyKey)
 }
 
-// WhenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
+// whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
 // the spread constraint.
 //   - DoNotSchedule (default) tells the scheduler not to schedule it.
 //   - ScheduleAnyway tells the scheduler to schedule the pod in any location,
@@ -26431,14 +26810,14 @@ func (d *TopologySpreadConstraintDie) WhenUnsatisfiable() diefields.Value[Unsati
 	return diefields.ValueOf(d, topologySpreadConstraintFields.Get().WhenUnsatisfiable)
 }
 
-// LabelSelector is used to find matching pods.
+// labelSelector is used to find matching pods.
 // Pods that match this label selector are counted to determine the number of pods
 // in their corresponding topology domain.
 func (d *TopologySpreadConstraintDie) LabelSelector() *diemetav1.LabelSelectorDie {
 	return diefields.Child(d, topologySpreadConstraintFields.Get().LabelSelector)
 }
 
-// MinDomains indicates a minimum number of eligible domains.
+// minDomains indicates a minimum number of eligible domains.
 // When the number of eligible domains with matching topology keys is less than minDomains,
 // Pod Topology Spread treats "global minimum" as 0, and then the calculation of Skew is performed.
 // And when the number of eligible domains with matching topology keys equals or greater than minDomains,
@@ -26461,7 +26840,7 @@ func (d *TopologySpreadConstraintDie) MinDomains() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, topologySpreadConstraintFields.Get().MinDomains)
 }
 
-// NodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
+// nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
 // when calculating pod topology spread skew. Options are:
 // - Honor: only nodes matching nodeAffinity/nodeSelector are included in the calculations.
 // - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
@@ -26471,7 +26850,7 @@ func (d *TopologySpreadConstraintDie) NodeAffinityPolicy() diefields.Optional[No
 	return diefields.OptionalOf(d, topologySpreadConstraintFields.Get().NodeAffinityPolicy)
 }
 
-// NodeTaintsPolicy indicates how we will treat node taints when calculating
+// nodeTaintsPolicy indicates how we will treat node taints when calculating
 // pod topology spread skew. Options are:
 // - Honor: nodes without taints, along with tainted nodes for which the incoming pod
 // has a toleration, are included.
@@ -26482,7 +26861,7 @@ func (d *TopologySpreadConstraintDie) NodeTaintsPolicy() diefields.Optional[Node
 	return diefields.OptionalOf(d, topologySpreadConstraintFields.Get().NodeTaintsPolicy)
 }
 
-// MatchLabelKeys is a set of pod label keys to select the pods over which
+// matchLabelKeys is a set of pod label keys to select the pods over which
 // spreading will be calculated. The keys are used to lookup values from the
 // incoming pod labels, those key-value labels are ANDed with labelSelector
 // to select the group of existing pods over which spreading will be calculated
@@ -26496,7 +26875,7 @@ func (d *TopologySpreadConstraintDie) MatchLabelKeys() *diefields.List[string, d
 	return diefields.ListOf(d, topologySpreadConstraintFields.Get().MatchLabelKeys)
 }
 
-// MaxSkew describes the degree to which pods may be unevenly distributed.
+// maxSkew describes the degree to which pods may be unevenly distributed.
 // When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted difference
 // between the number of matching pods in the target topology and the global minimum.
 // The global minimum is the minimum number of matching pods in an eligible domain
@@ -26517,7 +26896,7 @@ func (d *TopologySpreadConstraintDieMut) MaxSkew() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, topologySpreadConstraintFields.Get().MaxSkew)
 }
 
-// TopologyKey is the key of node labels. Nodes that have a label with this key
+// topologyKey is the key of node labels. Nodes that have a label with this key
 // and identical values are considered to be in the same topology.
 // We consider each <key, value> as a "bucket", and try to put balanced number
 // of pods into each bucket.
@@ -26531,7 +26910,7 @@ func (d *TopologySpreadConstraintDieMut) TopologyKey() diefields.ValueMut[string
 	return diefields.ValueMutOf(d, topologySpreadConstraintFields.Get().TopologyKey)
 }
 
-// WhenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
+// whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
 // the spread constraint.
 //   - DoNotSchedule (default) tells the scheduler not to schedule it.
 //   - ScheduleAnyway tells the scheduler to schedule the pod in any location,
@@ -26554,14 +26933,14 @@ func (d *TopologySpreadConstraintDieMut) WhenUnsatisfiable() diefields.ValueMut[
 	return diefields.ValueMutOf(d, topologySpreadConstraintFields.Get().WhenUnsatisfiable)
 }
 
-// LabelSelector is used to find matching pods.
+// labelSelector is used to find matching pods.
 // Pods that match this label selector are counted to determine the number of pods
 // in their corresponding topology domain.
 func (d *TopologySpreadConstraintDieMut) LabelSelector() *diemetav1.LabelSelectorDieMut {
 	return diefields.ChildMut(d, topologySpreadConstraintFields.Get().LabelSelector)
 }
 
-// MinDomains indicates a minimum number of eligible domains.
+// minDomains indicates a minimum number of eligible domains.
 // When the number of eligible domains with matching topology keys is less than minDomains,
 // Pod Topology Spread treats "global minimum" as 0, and then the calculation of Skew is performed.
 // And when the number of eligible domains with matching topology keys equals or greater than minDomains,
@@ -26584,7 +26963,7 @@ func (d *TopologySpreadConstraintDieMut) MinDomains() diefields.OptionalMut[int3
 	return diefields.OptionalMutOf(d, topologySpreadConstraintFields.Get().MinDomains)
 }
 
-// NodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
+// nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
 // when calculating pod topology spread skew. Options are:
 // - Honor: only nodes matching nodeAffinity/nodeSelector are included in the calculations.
 // - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
@@ -26594,7 +26973,7 @@ func (d *TopologySpreadConstraintDieMut) NodeAffinityPolicy() diefields.Optional
 	return diefields.OptionalMutOf(d, topologySpreadConstraintFields.Get().NodeAffinityPolicy)
 }
 
-// NodeTaintsPolicy indicates how we will treat node taints when calculating
+// nodeTaintsPolicy indicates how we will treat node taints when calculating
 // pod topology spread skew. Options are:
 // - Honor: nodes without taints, along with tainted nodes for which the incoming pod
 // has a toleration, are included.
@@ -26605,7 +26984,7 @@ func (d *TopologySpreadConstraintDieMut) NodeTaintsPolicy() diefields.OptionalMu
 	return diefields.OptionalMutOf(d, topologySpreadConstraintFields.Get().NodeTaintsPolicy)
 }
 
-// MatchLabelKeys is a set of pod label keys to select the pods over which
+// matchLabelKeys is a set of pod label keys to select the pods over which
 // spreading will be calculated. The keys are used to lookup values from the
 // incoming pod labels, those key-value labels are ANDed with labelSelector
 // to select the group of existing pods over which spreading will be calculated
@@ -26681,36 +27060,36 @@ var typedLocalObjectReferenceFields = &diefields.Table[*typedLocalObjectReferenc
 	return
 }}
 
-// APIGroup is the group for the resource being referenced.
+// apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
 func (d *TypedLocalObjectReferenceDie) APIGroup() diefields.Optional[string] {
 	return diefields.OptionalOf(d, typedLocalObjectReferenceFields.Get().APIGroup)
 }
 
-// Kind is the type of resource being referenced
+// kind is the type of resource being referenced
 func (d *TypedLocalObjectReferenceDie) Kind() diefields.Value[string] {
 	return diefields.ValueOf(d, typedLocalObjectReferenceFields.Get().Kind)
 }
 
-// Name is the name of resource being referenced
+// name is the name of resource being referenced
 func (d *TypedLocalObjectReferenceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, typedLocalObjectReferenceFields.Get().Name)
 }
 
-// APIGroup is the group for the resource being referenced.
+// apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
 func (d *TypedLocalObjectReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, typedLocalObjectReferenceFields.Get().APIGroup)
 }
 
-// Kind is the type of resource being referenced
+// kind is the type of resource being referenced
 func (d *TypedLocalObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, typedLocalObjectReferenceFields.Get().Kind)
 }
 
-// Name is the name of resource being referenced
+// name is the name of resource being referenced
 func (d *TypedLocalObjectReferenceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, typedLocalObjectReferenceFields.Get().Name)
 }
@@ -26764,48 +27143,48 @@ var typedObjectReferenceFields = &diefields.Table[*typedObjectReferenceFieldsTab
 	return
 }}
 
-// APIGroup is the group for the resource being referenced.
+// apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
 func (d *TypedObjectReferenceDie) APIGroup() diefields.Optional[string] {
 	return diefields.OptionalOf(d, typedObjectReferenceFields.Get().APIGroup)
 }
 
-// Kind is the type of resource being referenced
+// kind is the type of resource being referenced
 func (d *TypedObjectReferenceDie) Kind() diefields.Value[string] {
 	return diefields.ValueOf(d, typedObjectReferenceFields.Get().Kind)
 }
 
-// Name is the name of resource being referenced
+// name is the name of resource being referenced
 func (d *TypedObjectReferenceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, typedObjectReferenceFields.Get().Name)
 }
 
-// Namespace is the namespace of resource being referenced
+// namespace is the namespace of resource being referenced
 // Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 // (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.
 func (d *TypedObjectReferenceDie) Namespace() diefields.Optional[string] {
 	return diefields.OptionalOf(d, typedObjectReferenceFields.Get().Namespace)
 }
 
-// APIGroup is the group for the resource being referenced.
+// apiGroup is the group for the resource being referenced.
 // If APIGroup is not specified, the specified Kind must be in the core API group.
 // For any other third-party types, APIGroup is required.
 func (d *TypedObjectReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, typedObjectReferenceFields.Get().APIGroup)
 }
 
-// Kind is the type of resource being referenced
+// kind is the type of resource being referenced
 func (d *TypedObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, typedObjectReferenceFields.Get().Kind)
 }
 
-// Name is the name of resource being referenced
+// name is the name of resource being referenced
 func (d *TypedObjectReferenceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, typedObjectReferenceFields.Get().Name)
 }
 
-// Namespace is the namespace of resource being referenced
+// namespace is the namespace of resource being referenced
 // Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 // (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.
 func (d *TypedObjectReferenceDieMut) Namespace() diefields.OptionalMut[string] {
@@ -26944,6 +27323,7 @@ func (d *VolumeDie) EmptyDir() *EmptyDirVolumeSourceDie {
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -26953,6 +27333,7 @@ func (d *VolumeDie) GCEPersistentDisk() *GCEPersistentDiskVolumeSourceDie {
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -26961,6 +27342,7 @@ func (d *VolumeDie) AWSElasticBlockStore() *AWSElasticBlockStoreVolumeSourceDie 
 }
 
 // gitRepo represents a git repository at a particular revision.
+//
 // Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 // EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 // into the Pod's container.
@@ -26986,12 +27368,13 @@ func (d *VolumeDie) ISCSI() *ISCSIVolumeSourceDie {
 }
 
 // glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 func (d *VolumeDie) Glusterfs() *GlusterfsVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().Glusterfs)
 }
 
-// persistentVolumeClaimVolumeSource represents a reference to a
+// persistentVolumeClaim represents a reference to a
 // PersistentVolumeClaim in the same namespace.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
 func (d *VolumeDie) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSourceDie {
@@ -26999,17 +27382,20 @@ func (d *VolumeDie) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSourceDi
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 func (d *VolumeDie) RBD() *RBDVolumeSourceDie { return diefields.Child(d, volumeFields.Get().RBD) }
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *VolumeDie) FlexVolume() *FlexVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().FlexVolume)
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -27017,13 +27403,15 @@ func (d *VolumeDie) Cinder() *CinderVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *VolumeDie) CephFS() *CephFSVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().CephFS)
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *VolumeDie) Flocker() *FlockerVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().Flocker)
@@ -27038,6 +27426,7 @@ func (d *VolumeDie) DownwardAPI() *DownwardAPIVolumeSourceDie {
 func (d *VolumeDie) FC() *FCVolumeSourceDie { return diefields.Child(d, volumeFields.Get().FC) }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *VolumeDie) AzureFile() *AzureFileVolumeSourceDie {
@@ -27050,6 +27439,7 @@ func (d *VolumeDie) ConfigMap() *ConfigMapVolumeSourceDie {
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *VolumeDie) VsphereVolume() *VsphereVirtualDiskVolumeSourceDie {
@@ -27057,12 +27447,14 @@ func (d *VolumeDie) VsphereVolume() *VsphereVirtualDiskVolumeSourceDie {
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *VolumeDie) Quobyte() *QuobyteVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *VolumeDie) AzureDisk() *AzureDiskVolumeSourceDie {
@@ -27070,6 +27462,7 @@ func (d *VolumeDie) AzureDisk() *AzureDiskVolumeSourceDie {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *VolumeDie) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().PhotonPersistentDisk)
@@ -27081,6 +27474,7 @@ func (d *VolumeDie) Projected() *ProjectedVolumeSourceDie {
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *VolumeDie) PortworxVolume() *PortworxVolumeSourceDie {
@@ -27088,12 +27482,14 @@ func (d *VolumeDie) PortworxVolume() *PortworxVolumeSourceDie {
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *VolumeDie) ScaleIO() *ScaleIOVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().ScaleIO)
 }
 
-// storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+// storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 func (d *VolumeDie) StorageOS() *StorageOSVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().StorageOS)
@@ -27186,6 +27582,7 @@ func (d *VolumeDieMut) EmptyDir() *EmptyDirVolumeSourceDieMut {
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -27195,6 +27592,7 @@ func (d *VolumeDieMut) GCEPersistentDisk() *GCEPersistentDiskVolumeSourceDieMut 
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -27203,6 +27601,7 @@ func (d *VolumeDieMut) AWSElasticBlockStore() *AWSElasticBlockStoreVolumeSourceD
 }
 
 // gitRepo represents a git repository at a particular revision.
+//
 // Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 // EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 // into the Pod's container.
@@ -27230,12 +27629,13 @@ func (d *VolumeDieMut) ISCSI() *ISCSIVolumeSourceDieMut {
 }
 
 // glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 func (d *VolumeDieMut) Glusterfs() *GlusterfsVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().Glusterfs)
 }
 
-// persistentVolumeClaimVolumeSource represents a reference to a
+// persistentVolumeClaim represents a reference to a
 // PersistentVolumeClaim in the same namespace.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
 func (d *VolumeDieMut) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSourceDieMut {
@@ -27243,6 +27643,7 @@ func (d *VolumeDieMut) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSourc
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 func (d *VolumeDieMut) RBD() *RBDVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().RBD)
@@ -27250,12 +27651,14 @@ func (d *VolumeDieMut) RBD() *RBDVolumeSourceDieMut {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *VolumeDieMut) FlexVolume() *FlexVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().FlexVolume)
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -27263,13 +27666,15 @@ func (d *VolumeDieMut) Cinder() *CinderVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *VolumeDieMut) CephFS() *CephFSVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().CephFS)
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *VolumeDieMut) Flocker() *FlockerVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().Flocker)
@@ -27286,6 +27691,7 @@ func (d *VolumeDieMut) FC() *FCVolumeSourceDieMut {
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *VolumeDieMut) AzureFile() *AzureFileVolumeSourceDieMut {
@@ -27298,6 +27704,7 @@ func (d *VolumeDieMut) ConfigMap() *ConfigMapVolumeSourceDieMut {
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *VolumeDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSourceDieMut {
@@ -27305,12 +27712,14 @@ func (d *VolumeDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSourceDieMut {
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *VolumeDieMut) Quobyte() *QuobyteVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *VolumeDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
@@ -27318,6 +27727,7 @@ func (d *VolumeDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *VolumeDieMut) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().PhotonPersistentDisk)
@@ -27329,6 +27739,7 @@ func (d *VolumeDieMut) Projected() *ProjectedVolumeSourceDieMut {
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *VolumeDieMut) PortworxVolume() *PortworxVolumeSourceDieMut {
@@ -27336,12 +27747,14 @@ func (d *VolumeDieMut) PortworxVolume() *PortworxVolumeSourceDieMut {
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *VolumeDieMut) ScaleIO() *ScaleIOVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().ScaleIO)
 }
 
-// storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+// storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 func (d *VolumeDieMut) StorageOS() *StorageOSVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().StorageOS)
@@ -27477,7 +27890,8 @@ func (d *VolumeDeviceDieMut) DevicePath() diefields.ValueMut[string] {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// VolumeHealthCondition represents an adverse health condition reported for a volume.
+// VolumeHealthCondition represents a health condition reported for a volume.
+// Both pod and PVC reuse this type to report volume health in their status fields.
 //
 // VolumeHealthConditionDie is immutable: it reads.
 // [VolumeHealthConditionDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -27522,10 +27936,21 @@ var volumeHealthConditionFields = &diefields.Table[*volumeHealthConditionFieldsT
 }}
 
 // status is the machine-parseable health category.
-// Possible values:
+// Possible values are:
+// - "Unknown": the driver reported an unknown health status, or a status Kubernetes does not recognize. The volume must not be considered healthy.
 // - "Inaccessible": the volume cannot be accessed.
 // - "DataLoss": data loss has been detected on the volume.
 // - "Degraded": the volume is functioning with reduced capability.
+// - "Healthy": the volume is healthy.
+//
+// This field allows additional enum values to be added to VolumeHealthStatusType via CSI spec change.
+// A future version of a CSI driver may emit health conditions that Kubernetes components are not aware of.
+//
+// A writer which does not know how to handle incoming new VolumeHealthStatusType may classify the status
+// as unknown.
+//
+// A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
+// purposes.
 func (d *VolumeHealthConditionDie) Status() diefields.Value[VolumeHealthStatusType] {
 	return diefields.ValueOf(d, volumeHealthConditionFields.Get().Status)
 }
@@ -27544,10 +27969,21 @@ func (d *VolumeHealthConditionDie) Message() diefields.Value[string] {
 }
 
 // status is the machine-parseable health category.
-// Possible values:
+// Possible values are:
+// - "Unknown": the driver reported an unknown health status, or a status Kubernetes does not recognize. The volume must not be considered healthy.
 // - "Inaccessible": the volume cannot be accessed.
 // - "DataLoss": data loss has been detected on the volume.
 // - "Degraded": the volume is functioning with reduced capability.
+// - "Healthy": the volume is healthy.
+//
+// This field allows additional enum values to be added to VolumeHealthStatusType via CSI spec change.
+// A future version of a CSI driver may emit health conditions that Kubernetes components are not aware of.
+//
+// A writer which does not know how to handle incoming new VolumeHealthStatusType may classify the status
+// as unknown.
+//
+// A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
+// purposes.
 func (d *VolumeHealthConditionDieMut) Status() diefields.ValueMut[VolumeHealthStatusType] {
 	return diefields.ValueMutOf(d, volumeHealthConditionFields.Get().Status)
 }
@@ -27569,7 +28005,7 @@ func (d *VolumeHealthConditionDieMut) Message() diefields.ValueMut[string] {
 // +k8s:deepcopy-gen=false
 
 // VolumeHealthStatus contains health information for a volume reported
-// by the CSI controller plugin.
+// by a CSI controller or node plugin.
 //
 // VolumeHealthStatusDie is immutable: it reads.
 // [VolumeHealthStatusDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -27613,26 +28049,32 @@ var volumeHealthStatusFields = &diefields.Table[*volumeHealthStatusFieldsTable]{
 	return
 }}
 
-// conditions is the set of adverse conditions reported by
-// the CSI controller plugin. An empty list means no adverse condition.
-// At most 16 conditions may be reported.
+// healthConditions is the set of health conditions reported by
+// a CSI plugin. At most 16 conditions may be reported.
+// An empty list means the CSI driver either does not support volume health
+// or has not reported it yet. If the driver supports volume health and the
+// volume is healthy, a Healthy condition is reported.
 func (d *VolumeHealthStatusDie) HealthConditions() *VolumeHealthConditionListMap {
 	return diefields.ListMapOf(d, volumeHealthStatusFields.Get().HealthConditions)
 }
 
-// lastTransitionTime is when the current set of conditions first appeared.
+// lastTransitionTime is when the current set of (status, reason) pairs first appeared.
+// lastTransitionTime remains unchanged when only message associated with healthConditions change.
 func (d *VolumeHealthStatusDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, volumeHealthStatusFields.Get().LastTransitionTime)
 }
 
-// conditions is the set of adverse conditions reported by
-// the CSI controller plugin. An empty list means no adverse condition.
-// At most 16 conditions may be reported.
+// healthConditions is the set of health conditions reported by
+// a CSI plugin. At most 16 conditions may be reported.
+// An empty list means the CSI driver either does not support volume health
+// or has not reported it yet. If the driver supports volume health and the
+// volume is healthy, a Healthy condition is reported.
 func (d *VolumeHealthStatusDieMut) HealthConditions() *VolumeHealthConditionListMapMut {
 	return diefields.ListMapMutOf(d, volumeHealthStatusFields.Get().HealthConditions)
 }
 
-// lastTransitionTime is when the current set of conditions first appeared.
+// lastTransitionTime is when the current set of (status, reason) pairs first appeared.
+// lastTransitionTime remains unchanged when only message associated with healthConditions change.
 func (d *VolumeHealthStatusDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, volumeHealthStatusFields.Get().LastTransitionTime)
 }
@@ -27694,18 +28136,18 @@ var volumeMountFields = &diefields.Table[*volumeMountFieldsTable]{Build: func() 
 	return
 }}
 
-// This must match the Name of a Volume.
+// name must match the Name of a Volume.
 func (d *VolumeMountDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, volumeMountFields.Get().Name)
 }
 
-// Mounted read-only if true, read-write otherwise (false or unspecified).
+// readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 // Defaults to false.
 func (d *VolumeMountDie) ReadOnly() diefields.Value[bool] {
 	return diefields.ValueOf(d, volumeMountFields.Get().ReadOnly)
 }
 
-// RecursiveReadOnly specifies whether read-only mounts should be handled
+// recursiveReadOnly specifies whether read-only mounts should be handled
 // recursively.
 //
 // If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -27725,12 +28167,12 @@ func (d *VolumeMountDie) RecursiveReadOnly() diefields.Optional[RecursiveReadOnl
 	return diefields.OptionalOf(d, volumeMountFields.Get().RecursiveReadOnly)
 }
 
-// Path within the container at which the volume should be mounted.
+// mountPath is the path within the container at which the volume should be mounted.
 func (d *VolumeMountDie) MountPath() diefields.Value[string] {
 	return diefields.ValueOf(d, volumeMountFields.Get().MountPath)
 }
 
-// Path within the volume from which the container's volume should be mounted.
+// subPath is the path within the volume from which the container's volume should be mounted.
 // Defaults to "" (volume's root).
 func (d *VolumeMountDie) SubPath() diefields.Value[string] {
 	return diefields.ValueOf(d, volumeMountFields.Get().SubPath)
@@ -27746,7 +28188,7 @@ func (d *VolumeMountDie) MountPropagation() diefields.Optional[MountPropagationM
 	return diefields.OptionalOf(d, volumeMountFields.Get().MountPropagation)
 }
 
-// Expanded path within the volume from which the container's volume should be mounted.
+// subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 // Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 // Defaults to "" (volume's root).
 // SubPathExpr and SubPath are mutually exclusive.
@@ -27764,18 +28206,18 @@ func (d *VolumeMountDie) BindMountOptions() *diefields.List[string, diefields.Va
 	return diefields.ListOf(d, volumeMountFields.Get().BindMountOptions)
 }
 
-// This must match the Name of a Volume.
+// name must match the Name of a Volume.
 func (d *VolumeMountDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, volumeMountFields.Get().Name)
 }
 
-// Mounted read-only if true, read-write otherwise (false or unspecified).
+// readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 // Defaults to false.
 func (d *VolumeMountDieMut) ReadOnly() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, volumeMountFields.Get().ReadOnly)
 }
 
-// RecursiveReadOnly specifies whether read-only mounts should be handled
+// recursiveReadOnly specifies whether read-only mounts should be handled
 // recursively.
 //
 // If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -27795,12 +28237,12 @@ func (d *VolumeMountDieMut) RecursiveReadOnly() diefields.OptionalMut[RecursiveR
 	return diefields.OptionalMutOf(d, volumeMountFields.Get().RecursiveReadOnly)
 }
 
-// Path within the container at which the volume should be mounted.
+// mountPath is the path within the container at which the volume should be mounted.
 func (d *VolumeMountDieMut) MountPath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, volumeMountFields.Get().MountPath)
 }
 
-// Path within the volume from which the container's volume should be mounted.
+// subPath is the path within the volume from which the container's volume should be mounted.
 // Defaults to "" (volume's root).
 func (d *VolumeMountDieMut) SubPath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, volumeMountFields.Get().SubPath)
@@ -27816,7 +28258,7 @@ func (d *VolumeMountDieMut) MountPropagation() diefields.OptionalMut[MountPropag
 	return diefields.OptionalMutOf(d, volumeMountFields.Get().MountPropagation)
 }
 
-// Expanded path within the volume from which the container's volume should be mounted.
+// subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 // Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 // Defaults to "" (volume's root).
 // SubPathExpr and SubPath are mutually exclusive.
@@ -27885,22 +28327,22 @@ var volumeMountStatusFields = &diefields.Table[*volumeMountStatusFieldsTable]{Bu
 	return
 }}
 
-// Name corresponds to the name of the original VolumeMount.
+// name corresponds to the name of the original VolumeMount.
 func (d *VolumeMountStatusDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, volumeMountStatusFields.Get().Name)
 }
 
-// MountPath corresponds to the original VolumeMount.
+// mountPath corresponds to the original VolumeMount.
 func (d *VolumeMountStatusDie) MountPath() diefields.Value[string] {
 	return diefields.ValueOf(d, volumeMountStatusFields.Get().MountPath)
 }
 
-// ReadOnly corresponds to the original VolumeMount.
+// readOnly corresponds to the original VolumeMount.
 func (d *VolumeMountStatusDie) ReadOnly() diefields.Value[bool] {
 	return diefields.ValueOf(d, volumeMountStatusFields.Get().ReadOnly)
 }
 
-// RecursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts).
+// recursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts).
 // An IfPossible value in the original VolumeMount must be translated to Disabled or Enabled,
 // depending on the mount result.
 func (d *VolumeMountStatusDie) RecursiveReadOnly() diefields.Optional[RecursiveReadOnlyMode] {
@@ -27913,22 +28355,22 @@ func (d *VolumeMountStatusDie) VolumeStatus() *VolumeStatusDie {
 	return diefields.Child(d, volumeMountStatusFields.Get().VolumeStatus)
 }
 
-// Name corresponds to the name of the original VolumeMount.
+// name corresponds to the name of the original VolumeMount.
 func (d *VolumeMountStatusDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, volumeMountStatusFields.Get().Name)
 }
 
-// MountPath corresponds to the original VolumeMount.
+// mountPath corresponds to the original VolumeMount.
 func (d *VolumeMountStatusDieMut) MountPath() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, volumeMountStatusFields.Get().MountPath)
 }
 
-// ReadOnly corresponds to the original VolumeMount.
+// readOnly corresponds to the original VolumeMount.
 func (d *VolumeMountStatusDieMut) ReadOnly() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, volumeMountStatusFields.Get().ReadOnly)
 }
 
-// RecursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts).
+// recursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts).
 // An IfPossible value in the original VolumeMount must be translated to Disabled or Enabled,
 // depending on the mount result.
 func (d *VolumeMountStatusDieMut) RecursiveReadOnly() diefields.OptionalMut[RecursiveReadOnlyMode] {
@@ -28068,7 +28510,7 @@ func (d *VolumeProjectionDie) ServiceAccountToken() *ServiceAccountTokenProjecti
 	return diefields.Child(d, volumeProjectionFields.Get().ServiceAccountToken)
 }
 
-// ClusterTrustBundle allows a pod to access the `.spec.trustBundle` field
+// clusterTrustBundle allows a pod to access the `.spec.trustBundle` field
 // of ClusterTrustBundle objects in an auto-updating file.
 //
 // Alpha, gated by the ClusterTrustBundleProjection feature gate.
@@ -28085,7 +28527,7 @@ func (d *VolumeProjectionDie) ClusterTrustBundle() *ClusterTrustBundleProjection
 	return diefields.Child(d, volumeProjectionFields.Get().ClusterTrustBundle)
 }
 
-// Projects an auto-rotating credential bundle (private key and certificate
+// podCertificate projects an auto-rotating credential bundle (private key and certificate
 // chain) that the pod can use either as a TLS client or server.
 //
 // Kubelet generates a private key and uses it to send a
@@ -28143,7 +28585,7 @@ func (d *VolumeProjectionDieMut) ServiceAccountToken() *ServiceAccountTokenProje
 	return diefields.ChildMut(d, volumeProjectionFields.Get().ServiceAccountToken)
 }
 
-// ClusterTrustBundle allows a pod to access the `.spec.trustBundle` field
+// clusterTrustBundle allows a pod to access the `.spec.trustBundle` field
 // of ClusterTrustBundle objects in an auto-updating file.
 //
 // Alpha, gated by the ClusterTrustBundleProjection feature gate.
@@ -28160,7 +28602,7 @@ func (d *VolumeProjectionDieMut) ClusterTrustBundle() *ClusterTrustBundleProject
 	return diefields.ChildMut(d, volumeProjectionFields.Get().ClusterTrustBundle)
 }
 
-// Projects an auto-rotating credential bundle (private key and certificate
+// podCertificate projects an auto-rotating credential bundle (private key and certificate
 // chain) that the pod can use either as a TLS client or server.
 //
 // Kubelet generates a private key and uses it to send a
@@ -28243,13 +28685,13 @@ var volumeResourceRequirementsFields = &diefields.Table[*volumeResourceRequireme
 	return
 }}
 
-// Limits describes the maximum amount of compute resources allowed.
+// limits describes the maximum amount of compute resources allowed.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *VolumeResourceRequirementsDie) Limits() *diefields.Map[ResourceName, resource.Quantity] {
 	return diefields.MapOf(d, volumeResourceRequirementsFields.Get().Limits)
 }
 
-// Requests describes the minimum amount of compute resources required.
+// requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
@@ -28257,13 +28699,13 @@ func (d *VolumeResourceRequirementsDie) Requests() *diefields.Map[ResourceName, 
 	return diefields.MapOf(d, volumeResourceRequirementsFields.Get().Requests)
 }
 
-// Limits describes the maximum amount of compute resources allowed.
+// limits describes the maximum amount of compute resources allowed.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *VolumeResourceRequirementsDieMut) Limits() *diefields.MapMut[ResourceName, resource.Quantity] {
 	return diefields.MapMutOf(d, volumeResourceRequirementsFields.Get().Limits)
 }
 
-// Requests describes the minimum amount of compute resources required.
+// requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
@@ -28393,6 +28835,7 @@ func (d *VolumeSourceDie) EmptyDir() *EmptyDirVolumeSourceDie {
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -28402,6 +28845,7 @@ func (d *VolumeSourceDie) GCEPersistentDisk() *GCEPersistentDiskVolumeSourceDie 
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -28410,6 +28854,7 @@ func (d *VolumeSourceDie) AWSElasticBlockStore() *AWSElasticBlockStoreVolumeSour
 }
 
 // gitRepo represents a git repository at a particular revision.
+//
 // Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 // EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 // into the Pod's container.
@@ -28437,12 +28882,13 @@ func (d *VolumeSourceDie) ISCSI() *ISCSIVolumeSourceDie {
 }
 
 // glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 func (d *VolumeSourceDie) Glusterfs() *GlusterfsVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().Glusterfs)
 }
 
-// persistentVolumeClaimVolumeSource represents a reference to a
+// persistentVolumeClaim represents a reference to a
 // PersistentVolumeClaim in the same namespace.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
 func (d *VolumeSourceDie) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSourceDie {
@@ -28450,6 +28896,7 @@ func (d *VolumeSourceDie) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSo
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 func (d *VolumeSourceDie) RBD() *RBDVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().RBD)
@@ -28457,12 +28904,14 @@ func (d *VolumeSourceDie) RBD() *RBDVolumeSourceDie {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *VolumeSourceDie) FlexVolume() *FlexVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().FlexVolume)
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -28470,13 +28919,15 @@ func (d *VolumeSourceDie) Cinder() *CinderVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *VolumeSourceDie) CephFS() *CephFSVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().CephFS)
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *VolumeSourceDie) Flocker() *FlockerVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().Flocker)
@@ -28493,6 +28944,7 @@ func (d *VolumeSourceDie) FC() *FCVolumeSourceDie {
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *VolumeSourceDie) AzureFile() *AzureFileVolumeSourceDie {
@@ -28505,6 +28957,7 @@ func (d *VolumeSourceDie) ConfigMap() *ConfigMapVolumeSourceDie {
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *VolumeSourceDie) VsphereVolume() *VsphereVirtualDiskVolumeSourceDie {
@@ -28512,12 +28965,14 @@ func (d *VolumeSourceDie) VsphereVolume() *VsphereVirtualDiskVolumeSourceDie {
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *VolumeSourceDie) Quobyte() *QuobyteVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *VolumeSourceDie) AzureDisk() *AzureDiskVolumeSourceDie {
@@ -28525,6 +28980,7 @@ func (d *VolumeSourceDie) AzureDisk() *AzureDiskVolumeSourceDie {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *VolumeSourceDie) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().PhotonPersistentDisk)
@@ -28536,6 +28992,7 @@ func (d *VolumeSourceDie) Projected() *ProjectedVolumeSourceDie {
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *VolumeSourceDie) PortworxVolume() *PortworxVolumeSourceDie {
@@ -28543,12 +29000,14 @@ func (d *VolumeSourceDie) PortworxVolume() *PortworxVolumeSourceDie {
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *VolumeSourceDie) ScaleIO() *ScaleIOVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().ScaleIO)
 }
 
-// storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+// storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 func (d *VolumeSourceDie) StorageOS() *StorageOSVolumeSourceDie {
 	return diefields.Child(d, volumeSourceFields.Get().StorageOS)
@@ -28628,6 +29087,7 @@ func (d *VolumeSourceDieMut) EmptyDir() *EmptyDirVolumeSourceDieMut {
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 // gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -28637,6 +29097,7 @@ func (d *VolumeSourceDieMut) GCEPersistentDisk() *GCEPersistentDiskVolumeSourceD
 
 // awsElasticBlockStore represents an AWS Disk resource that is attached to a
 // kubelet's host machine and then exposed to the pod.
+//
 // Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 // awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -28645,6 +29106,7 @@ func (d *VolumeSourceDieMut) AWSElasticBlockStore() *AWSElasticBlockStoreVolumeS
 }
 
 // gitRepo represents a git repository at a particular revision.
+//
 // Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 // EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 // into the Pod's container.
@@ -28672,12 +29134,13 @@ func (d *VolumeSourceDieMut) ISCSI() *ISCSIVolumeSourceDieMut {
 }
 
 // glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 func (d *VolumeSourceDieMut) Glusterfs() *GlusterfsVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().Glusterfs)
 }
 
-// persistentVolumeClaimVolumeSource represents a reference to a
+// persistentVolumeClaim represents a reference to a
 // PersistentVolumeClaim in the same namespace.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
 func (d *VolumeSourceDieMut) PersistentVolumeClaim() *PersistentVolumeClaimVolumeSourceDieMut {
@@ -28685,6 +29148,7 @@ func (d *VolumeSourceDieMut) PersistentVolumeClaim() *PersistentVolumeClaimVolum
 }
 
 // rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+//
 // Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 func (d *VolumeSourceDieMut) RBD() *RBDVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().RBD)
@@ -28692,12 +29156,14 @@ func (d *VolumeSourceDieMut) RBD() *RBDVolumeSourceDieMut {
 
 // flexVolume represents a generic volume resource that is
 // provisioned/attached using an exec based plugin.
+//
 // Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 func (d *VolumeSourceDieMut) FlexVolume() *FlexVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().FlexVolume)
 }
 
 // cinder represents a cinder volume attached and mounted on kubelets host machine.
+//
 // Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 // are redirected to the cinder.csi.openstack.org CSI driver.
 // More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -28705,13 +29171,15 @@ func (d *VolumeSourceDieMut) Cinder() *CinderVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().Cinder)
 }
 
-// cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+// cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+//
 // Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 func (d *VolumeSourceDieMut) CephFS() *CephFSVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().CephFS)
 }
 
 // flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+//
 // Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 func (d *VolumeSourceDieMut) Flocker() *FlockerVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().Flocker)
@@ -28728,6 +29196,7 @@ func (d *VolumeSourceDieMut) FC() *FCVolumeSourceDieMut {
 }
 
 // azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 // are redirected to the file.csi.azure.com CSI driver.
 func (d *VolumeSourceDieMut) AzureFile() *AzureFileVolumeSourceDieMut {
@@ -28740,6 +29209,7 @@ func (d *VolumeSourceDieMut) ConfigMap() *ConfigMapVolumeSourceDieMut {
 }
 
 // vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+//
 // Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 // are redirected to the csi.vsphere.vmware.com CSI driver.
 func (d *VolumeSourceDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSourceDieMut {
@@ -28747,12 +29217,14 @@ func (d *VolumeSourceDieMut) VsphereVolume() *VsphereVirtualDiskVolumeSourceDieM
 }
 
 // quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+//
 // Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 func (d *VolumeSourceDieMut) Quobyte() *QuobyteVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().Quobyte)
 }
 
 // azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+//
 // Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 // are redirected to the disk.csi.azure.com CSI driver.
 func (d *VolumeSourceDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
@@ -28760,6 +29232,7 @@ func (d *VolumeSourceDieMut) AzureDisk() *AzureDiskVolumeSourceDieMut {
 }
 
 // photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+//
 // Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 func (d *VolumeSourceDieMut) PhotonPersistentDisk() *PhotonPersistentDiskVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().PhotonPersistentDisk)
@@ -28771,6 +29244,7 @@ func (d *VolumeSourceDieMut) Projected() *ProjectedVolumeSourceDieMut {
 }
 
 // portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+//
 // Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 // are redirected to the pxd.portworx.com CSI driver.
 func (d *VolumeSourceDieMut) PortworxVolume() *PortworxVolumeSourceDieMut {
@@ -28778,12 +29252,14 @@ func (d *VolumeSourceDieMut) PortworxVolume() *PortworxVolumeSourceDieMut {
 }
 
 // scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 func (d *VolumeSourceDieMut) ScaleIO() *ScaleIOVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().ScaleIO)
 }
 
-// storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+// storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+//
 // Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 func (d *VolumeSourceDieMut) StorageOS() *StorageOSVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeSourceFields.Get().StorageOS)
@@ -29041,7 +29517,7 @@ func (d *WeightedPodAffinityTermDie) Weight() diefields.Value[int32] {
 	return diefields.ValueOf(d, weightedPodAffinityTermFields.Get().Weight)
 }
 
-// Required. A pod affinity term, associated with the corresponding weight.
+// podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 func (d *WeightedPodAffinityTermDie) PodAffinityTerm() *PodAffinityTermDie {
 	return diefields.Child(d, weightedPodAffinityTermFields.Get().PodAffinityTerm)
 }
@@ -29052,7 +29528,7 @@ func (d *WeightedPodAffinityTermDieMut) Weight() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, weightedPodAffinityTermFields.Get().Weight)
 }
 
-// Required. A pod affinity term, associated with the corresponding weight.
+// podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 func (d *WeightedPodAffinityTermDieMut) PodAffinityTerm() *PodAffinityTermDieMut {
 	return diefields.ChildMut(d, weightedPodAffinityTermFields.Get().PodAffinityTerm)
 }
@@ -29106,19 +29582,19 @@ var windowsSecurityContextOptionsFields = &diefields.Table[*windowsSecurityConte
 	return
 }}
 
-// GMSACredentialSpecName is the name of the GMSA credential spec to use.
+// gmsaCredentialSpecName is the name of the GMSA credential spec to use.
 func (d *WindowsSecurityContextOptionsDie) GMSACredentialSpecName() diefields.Optional[string] {
 	return diefields.OptionalOf(d, windowsSecurityContextOptionsFields.Get().GMSACredentialSpecName)
 }
 
-// GMSACredentialSpec is where the GMSA admission webhook
+// gmsaCredentialSpec is where the GMSA admission webhook
 // (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 // GMSA credential spec named by the GMSACredentialSpecName field.
 func (d *WindowsSecurityContextOptionsDie) GMSACredentialSpec() diefields.Optional[string] {
 	return diefields.OptionalOf(d, windowsSecurityContextOptionsFields.Get().GMSACredentialSpec)
 }
 
-// The UserName in Windows to run the entrypoint of the container process.
+// runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 // Defaults to the user specified in image metadata if unspecified.
 // May also be set in PodSecurityContext. If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -29126,7 +29602,7 @@ func (d *WindowsSecurityContextOptionsDie) RunAsUserName() diefields.Optional[st
 	return diefields.OptionalOf(d, windowsSecurityContextOptionsFields.Get().RunAsUserName)
 }
 
-// HostProcess determines if a container should be run as a 'Host Process' container.
+// hostProcess determines if a container should be run as a 'Host Process' container.
 // All of a Pod's containers must have the same effective HostProcess value
 // (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 // In addition, if HostProcess is true then HostNetwork must also be set to true.
@@ -29134,19 +29610,19 @@ func (d *WindowsSecurityContextOptionsDie) HostProcess() diefields.Optional[bool
 	return diefields.OptionalOf(d, windowsSecurityContextOptionsFields.Get().HostProcess)
 }
 
-// GMSACredentialSpecName is the name of the GMSA credential spec to use.
+// gmsaCredentialSpecName is the name of the GMSA credential spec to use.
 func (d *WindowsSecurityContextOptionsDieMut) GMSACredentialSpecName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, windowsSecurityContextOptionsFields.Get().GMSACredentialSpecName)
 }
 
-// GMSACredentialSpec is where the GMSA admission webhook
+// gmsaCredentialSpec is where the GMSA admission webhook
 // (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 // GMSA credential spec named by the GMSACredentialSpecName field.
 func (d *WindowsSecurityContextOptionsDieMut) GMSACredentialSpec() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, windowsSecurityContextOptionsFields.Get().GMSACredentialSpec)
 }
 
-// The UserName in Windows to run the entrypoint of the container process.
+// runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 // Defaults to the user specified in image metadata if unspecified.
 // May also be set in PodSecurityContext. If set in both SecurityContext and
 // PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -29154,7 +29630,7 @@ func (d *WindowsSecurityContextOptionsDieMut) RunAsUserName() diefields.Optional
 	return diefields.OptionalMutOf(d, windowsSecurityContextOptionsFields.Get().RunAsUserName)
 }
 
-// HostProcess determines if a container should be run as a 'Host Process' container.
+// hostProcess determines if a container should be run as a 'Host Process' container.
 // All of a Pod's containers must have the same effective HostProcess value
 // (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 // In addition, if HostProcess is true then HostNetwork must also be set to true.
@@ -29335,7 +29811,7 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Node":                  {Plural: "nodes", Singular: "node", Subresources: []string{"proxy", "status"}},
 	"PersistentVolume":      {Plural: "persistentvolumes", Singular: "persistentvolume", Subresources: []string{"status"}},
 	"PersistentVolumeClaim": {Plural: "persistentvolumeclaims", Singular: "persistentvolumeclaim", Namespaced: true, Subresources: []string{"status"}},
-	"Pod":                   {Plural: "pods", Singular: "pod", Namespaced: true, Subresources: []string{"binding", "ephemeralcontainers", "eviction", "resize", "status"}},
+	"Pod":                   {Plural: "pods", Singular: "pod", Namespaced: true, Subresources: []string{"binding", "dynamic", "ephemeralcontainers", "eviction", "resize", "status"}},
 	"PodTemplate":           {Plural: "podtemplates", Singular: "podtemplate", Namespaced: true},
 	"RangeAllocation":       {Plural: "rangeallocations", Singular: "rangeallocation", Namespaced: true},
 	"ReplicationController": {Plural: "replicationcontrollers", Singular: "replicationcontroller", Namespaced: true, Subresources: []string{"scale", "status"}},
@@ -29381,6 +29857,12 @@ type EvictionResponderListMap = diefields.ListMap[EvictionResponder, *EvictionRe
 // EvictionResponderListMapMut is the list map of a mutable die's EvictionResponder elements, keyed by name.
 type EvictionResponderListMapMut = diefields.ListMapMut[EvictionResponder, *EvictionResponderDie, *EvictionResponderDieMut, string]
 
+// ExtraNodeAllocatableResourceListMap is the list map of an immutable die's ExtraNodeAllocatableResource elements, keyed by containerName.
+type ExtraNodeAllocatableResourceListMap = diefields.ListMap[ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, string]
+
+// ExtraNodeAllocatableResourceListMapMut is the list map of a mutable die's ExtraNodeAllocatableResource elements, keyed by containerName.
+type ExtraNodeAllocatableResourceListMapMut = diefields.ListMapMut[ExtraNodeAllocatableResource, *ExtraNodeAllocatableResourceDie, *ExtraNodeAllocatableResourceDieMut, string]
+
 // HostAliasListMap is the list map of an immutable die's HostAlias elements, keyed by ip.
 type HostAliasListMap = diefields.ListMap[HostAlias, *HostAliasDie, string]
 
@@ -29404,24 +29886,6 @@ type NodeAddressListMap = diefields.ListMap[NodeAddress, *NodeAddressDie, NodeAd
 
 // NodeAddressListMapMut is the list map of a mutable die's NodeAddress elements, keyed by type.
 type NodeAddressListMapMut = diefields.ListMapMut[NodeAddress, *NodeAddressDie, *NodeAddressDieMut, NodeAddressType]
-
-// NodeAllocatableMappedResourcesListMap is the list map of an immutable die's NodeAllocatableMappedResources elements, keyed by name.
-type NodeAllocatableMappedResourcesListMap = diefields.ListMap[NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, ResourceName]
-
-// NodeAllocatableMappedResourcesListMapMut is the list map of a mutable die's NodeAllocatableMappedResources elements, keyed by name.
-type NodeAllocatableMappedResourcesListMapMut = diefields.ListMapMut[NodeAllocatableMappedResources, *NodeAllocatableMappedResourcesDie, *NodeAllocatableMappedResourcesDieMut, ResourceName]
-
-// NodeAllocatableOverheadResourcesListMap is the list map of an immutable die's NodeAllocatableOverheadResources elements, keyed by name.
-type NodeAllocatableOverheadResourcesListMap = diefields.ListMap[NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, ResourceName]
-
-// NodeAllocatableOverheadResourcesListMapMut is the list map of a mutable die's NodeAllocatableOverheadResources elements, keyed by name.
-type NodeAllocatableOverheadResourcesListMapMut = diefields.ListMapMut[NodeAllocatableOverheadResources, *NodeAllocatableOverheadResourcesDie, *NodeAllocatableOverheadResourcesDieMut, ResourceName]
-
-// NodeAllocatableResourceClaimStatusListMap is the list map of an immutable die's NodeAllocatableResourceClaimStatus elements, keyed by resourceClaimName.
-type NodeAllocatableResourceClaimStatusListMap = diefields.ListMap[NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, string]
-
-// NodeAllocatableResourceClaimStatusListMapMut is the list map of a mutable die's NodeAllocatableResourceClaimStatus elements, keyed by resourceClaimName.
-type NodeAllocatableResourceClaimStatusListMapMut = diefields.ListMapMut[NodeAllocatableResourceClaimStatus, *NodeAllocatableResourceClaimStatusDie, *NodeAllocatableResourceClaimStatusDieMut, string]
 
 // NodeConditionListMap is the list map of an immutable die's NodeCondition elements, keyed by type.
 type NodeConditionListMap = diefields.ListMap[NodeCondition, *NodeConditionDie, NodeConditionType]
@@ -29471,11 +29935,11 @@ type PodSchedulingGateListMap = diefields.ListMap[PodSchedulingGate, *PodSchedul
 // PodSchedulingGateListMapMut is the list map of a mutable die's PodSchedulingGate elements, keyed by name.
 type PodSchedulingGateListMapMut = diefields.ListMapMut[PodSchedulingGate, *PodSchedulingGateDie, *PodSchedulingGateDieMut, string]
 
-// PodVolumeHealthListMap is the list map of an immutable die's PodVolumeHealth elements, keyed by name.
-type PodVolumeHealthListMap = diefields.ListMap[PodVolumeHealth, *PodVolumeHealthDie, string]
+// PodVolumeStatusListMap is the list map of an immutable die's PodVolumeStatus elements, keyed by name.
+type PodVolumeStatusListMap = diefields.ListMap[PodVolumeStatus, *PodVolumeStatusDie, string]
 
-// PodVolumeHealthListMapMut is the list map of a mutable die's PodVolumeHealth elements, keyed by name.
-type PodVolumeHealthListMapMut = diefields.ListMapMut[PodVolumeHealth, *PodVolumeHealthDie, *PodVolumeHealthDieMut, string]
+// PodVolumeStatusListMapMut is the list map of a mutable die's PodVolumeStatus elements, keyed by name.
+type PodVolumeStatusListMapMut = diefields.ListMapMut[PodVolumeStatus, *PodVolumeStatusDie, *PodVolumeStatusDieMut, string]
 
 // ReplicationControllerConditionListMap is the list map of an immutable die's ReplicationControllerCondition elements, keyed by type.
 type ReplicationControllerConditionListMap = diefields.ListMap[ReplicationControllerCondition, *ReplicationControllerConditionDie, ReplicationControllerConditionType]
@@ -29584,6 +30048,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/core/v1",
 	},
 	Annotate: func() {
+		diecodegen.Annotate(reflect.TypeFor[AWSElasticBlockStoreVolumeSource](), map[string]string{
+			"VolumeID": "required",
+		})
 		diecodegen.Annotate(reflect.TypeFor[AppArmorProfile](), map[string]string{
 			"Type":             "discriminator=union;enum=[\"Localhost\",\"RuntimeDefault\",\"Unconfined\"]",
 			"LocalhostProfile": "union=union;discriminated=Localhost",
@@ -29592,16 +30059,28 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"PreferAvoidPods": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[AzureDiskVolumeSource](), map[string]string{
+			"DiskName":    "required",
+			"DataDiskURI": "required",
 			"CachingMode": "default=\"ReadWrite\";enum=[\"None\",\"ReadOnly\",\"ReadWrite\"]",
 			"FSType":      "default=\"ext4\"",
 			"ReadOnly":    "default=false",
 			"Kind":        "default=\"Shared\";enum=[\"Dedicated\",\"Managed\",\"Shared\"]",
+		})
+		diecodegen.Annotate(reflect.TypeFor[AzureFilePersistentVolumeSource](), map[string]string{
+			"SecretName": "required",
+			"ShareName":  "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[AzureFileVolumeSource](), map[string]string{
+			"SecretName": "required",
+			"ShareName":  "required",
 		})
 		diecodegen.Object(reflect.TypeFor[Binding](), "v1", "Binding")
 		diecodegen.Annotate(reflect.TypeFor[Binding](), map[string]string{
 			"Target": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CSIPersistentVolumeSource](), map[string]string{
+			"Driver":                     "required",
+			"VolumeHandle":               "required",
 			"ControllerPublishSecretRef": "atomic",
 			"NodeStageSecretRef":         "atomic",
 			"NodePublishSecretRef":       "atomic",
@@ -29609,6 +30088,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"NodeExpandSecretRef":        "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CSIVolumeSource](), map[string]string{
+			"Driver":               "required",
 			"NodePublishSecretRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Capabilities](), map[string]string{
@@ -29616,21 +30096,27 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Drop": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CephFSPersistentVolumeSource](), map[string]string{
-			"Monitors":  "atomic",
+			"Monitors":  "atomic;required",
 			"SecretRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CephFSVolumeSource](), map[string]string{
-			"Monitors":  "atomic",
+			"Monitors":  "atomic;required",
 			"SecretRef": "atomic",
 		})
+		diecodegen.Annotate(reflect.TypeFor[CgroupOptions](), map[string]string{
+			"MountMode": "enum=[\"ReadOnly\",\"ReadWrite\"]",
+		})
 		diecodegen.Annotate(reflect.TypeFor[CinderPersistentVolumeSource](), map[string]string{
+			"VolumeID":  "required",
 			"SecretRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[CinderVolumeSource](), map[string]string{
+			"VolumeID":  "required",
 			"SecretRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ClusterTrustBundleProjection](), map[string]string{
 			"LabelSelector": "atomic",
+			"Path":          "required",
 		})
 		diecodegen.Object(reflect.TypeFor[ComponentStatus](), "v1", "ComponentStatus")
 		diecodegen.Annotate(reflect.TypeFor[ComponentStatus](), map[string]string{
@@ -29694,6 +30180,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Items": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[DownwardAPIVolumeFile](), map[string]string{
+			"Path":             "required",
 			"FieldRef":         "atomic",
 			"ResourceFieldRef": "atomic",
 		})
@@ -29736,9 +30223,13 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"TerminationMessagePolicy": "enum=[\"FallbackToLogsOnError\",\"File\"]",
 			"ImagePullPolicy":          "enum=[\"Always\",\"IfNotPresent\",\"Never\"]",
 		})
+		diecodegen.Annotate(reflect.TypeFor[EphemeralVolumeSource](), map[string]string{
+			"VolumeClaimTemplate": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[Event](), "v1", "Event")
 		diecodegen.Annotate(reflect.TypeFor[Event](), map[string]string{
 			"InvolvedObject": "atomic",
+			"Series":         "atomic",
 			"Related":        "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[EventList](), "v1", "EventList")
@@ -29748,6 +30239,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate(reflect.TypeFor[ExecAction](), map[string]string{
 			"Command": "atomic",
+		})
+		diecodegen.Annotate(reflect.TypeFor[ExtraNodeAllocatableResource](), map[string]string{
+			"ContainerName": "required",
+			"Limits":        "required=nonzero",
 		})
 		diecodegen.Annotate(reflect.TypeFor[FCVolumeSource](), map[string]string{
 			"TargetWWNs": "atomic",
@@ -29760,18 +30255,34 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Optional":   "default=false",
 		})
 		diecodegen.Annotate(reflect.TypeFor[FlexPersistentVolumeSource](), map[string]string{
+			"Driver":    "required",
 			"SecretRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[FlexVolumeSource](), map[string]string{
+			"Driver":    "required",
 			"SecretRef": "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[FlockerVolumeSource](), map[string]string{
 			"DatasetName": "oneOf=dataset",
 			"DatasetUUID": "oneOf=dataset",
 		})
+		diecodegen.Annotate(reflect.TypeFor[GCEPersistentDiskVolumeSource](), map[string]string{
+			"PDName": "required",
+		})
 		diecodegen.Annotate(reflect.TypeFor[GRPCAction](), map[string]string{
 			"Service": "default=\"\"",
 			"Mode":    "enum=[\"Plaintext\",\"TLS\"]",
+		})
+		diecodegen.Annotate(reflect.TypeFor[GitRepoVolumeSource](), map[string]string{
+			"Repository": "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[GlusterfsPersistentVolumeSource](), map[string]string{
+			"EndpointsName": "required",
+			"Path":          "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[GlusterfsVolumeSource](), map[string]string{
+			"EndpointsName": "required",
+			"Path":          "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[HTTPGetAction](), map[string]string{
 			"Scheme":      "enum=[\"HTTP\",\"HTTPS\"]",
@@ -29786,14 +30297,19 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"IP": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[HostPathVolumeSource](), map[string]string{
+			"Path": "required",
 			"Type": "enum=[\"\",\"BlockDevice\",\"CharDevice\",\"Directory\",\"DirectoryOrCreate\",\"File\",\"FileOrCreate\",\"Socket\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ISCSIPersistentVolumeSource](), map[string]string{
+			"TargetPortal":   "required",
+			"IQN":            "required",
 			"ISCSIInterface": "default=\"default\"",
 			"Portals":        "atomic",
 			"SecretRef":      "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ISCSIVolumeSource](), map[string]string{
+			"TargetPortal":   "required",
+			"IQN":            "required",
 			"ISCSIInterface": "default=\"default\"",
 			"Portals":        "atomic",
 			"SecretRef":      "atomic",
@@ -29803,6 +30319,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate(reflect.TypeFor[ImageVolumeStatus](), map[string]string{
 			"ImageRef": "required;maxLength=256",
+		})
+		diecodegen.Annotate(reflect.TypeFor[KeyToPath](), map[string]string{
+			"Key":  "required",
+			"Path": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Lifecycle](), map[string]string{
 			"StopSignal": "enum=[\"SIGABRT\",\"SIGALRM\",\"SIGBUS\",\"SIGCHLD\",\"SIGCLD\",\"SIGCONT\",\"SIGFPE\",\"SIGHUP\",\"SIGILL\",\"SIGINT\",\"SIGIO\",\"SIGIOT\",\"SIGKILL\",\"SIGPIPE\",\"SIGPOLL\",\"SIGPROF\",\"SIGPWR\",\"SIGQUIT\",\"SIGRTMAX\",\"SIGRTMAX-1\",\"SIGRTMAX-10\",\"SIGRTMAX-11\",\"SIGRTMAX-12\",\"SIGRTMAX-13\",\"SIGRTMAX-14\",\"SIGRTMAX-2\",\"SIGRTMAX-3\",\"SIGRTMAX-4\",\"SIGRTMAX-5\",\"SIGRTMAX-6\",\"SIGRTMAX-7\",\"SIGRTMAX-8\",\"SIGRTMAX-9\",\"SIGRTMIN\",\"SIGRTMIN+1\",\"SIGRTMIN+10\",\"SIGRTMIN+11\",\"SIGRTMIN+12\",\"SIGRTMIN+13\",\"SIGRTMIN+14\",\"SIGRTMIN+15\",\"SIGRTMIN+2\",\"SIGRTMIN+3\",\"SIGRTMIN+4\",\"SIGRTMIN+5\",\"SIGRTMIN+6\",\"SIGRTMIN+7\",\"SIGRTMIN+8\",\"SIGRTMIN+9\",\"SIGSEGV\",\"SIGSTKFLT\",\"SIGSTOP\",\"SIGSYS\",\"SIGTERM\",\"SIGTRAP\",\"SIGTSTP\",\"SIGTTIN\",\"SIGTTOU\",\"SIGURG\",\"SIGUSR1\",\"SIGUSR2\",\"SIGVTALRM\",\"SIGWINCH\",\"SIGXCPU\",\"SIGXFSZ\"]",
@@ -29831,8 +30351,15 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[LocalObjectReference](), map[string]string{
 			"Name": "default=\"\"",
 		})
+		diecodegen.Annotate(reflect.TypeFor[LocalVolumeSource](), map[string]string{
+			"Path": "required",
+		})
 		diecodegen.Annotate(reflect.TypeFor[ModifyVolumeStatus](), map[string]string{
 			"Status": "enum=[\"InProgress\",\"Infeasible\",\"Pending\"]",
+		})
+		diecodegen.Annotate(reflect.TypeFor[NFSVolumeSource](), map[string]string{
+			"Server": "required",
+			"Path":   "required",
 		})
 		diecodegen.Object(reflect.TypeFor[Namespace](), "v1", "Namespace")
 		diecodegen.Annotate(reflect.TypeFor[Namespace](), map[string]string{
@@ -29854,19 +30381,6 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"RequiredDuringSchedulingIgnoredDuringExecution":  "atomic",
 			"PreferredDuringSchedulingIgnoredDuringExecution": "atomic",
 		})
-		diecodegen.Annotate(reflect.TypeFor[NodeAllocatableMappedResources](), map[string]string{
-			"Name":     "required=nonzero",
-			"Quantity": "required=nonzero",
-		})
-		diecodegen.Annotate(reflect.TypeFor[NodeAllocatableOverheadResources](), map[string]string{
-			"Name": "required=nonzero",
-		})
-		diecodegen.Annotate(reflect.TypeFor[NodeAllocatableResourceClaimStatus](), map[string]string{
-			"ResourceClaimName": "required=nonzero",
-			"Containers":        "atomic;unique",
-			"Mapping":           "listMap=name",
-			"Overhead":          "listMap=name",
-		})
 		diecodegen.Object(reflect.TypeFor[NodeList](), "v1", "NodeList")
 		diecodegen.Annotate(reflect.TypeFor[NodePodPreemptionPolicy](), map[string]string{
 			"DisableResizePreemption": "atomic;maxItems=20;unique;each.format=k8s-label-key",
@@ -29884,8 +30398,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"MatchFields":      "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[NodeSpec](), map[string]string{
-			"PodCIDRs":            "atomic;unique",
-			"ProviderID":          "alpha.update=NoUnset",
+			"PodCIDRs":            "atomic;unique;alpha.update=NoUnset",
+			"ProviderID":          "beta.update=NoUnset",
 			"Taints":              "atomic",
 			"PodPreemptionPolicy": "ifDisabled(InPlacePodVerticalScalingSchedulerPreemption).forbidden",
 		})
@@ -29920,6 +30434,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Conditions":                "listMap=type",
 			"AllocatedResourceStatuses": "each.enum=[\"ControllerResizeInProgress\",\"ControllerResizeInfeasible\",\"NodeResizeInProgress\",\"NodeResizeInfeasible\",\"NodeResizePending\"]",
 		})
+		diecodegen.Annotate(reflect.TypeFor[PersistentVolumeClaimTemplate](), map[string]string{
+			"Spec": "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[PersistentVolumeClaimVolumeSource](), map[string]string{
+			"ClaimName": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[PersistentVolumeList](), "v1", "PersistentVolumeList")
 		diecodegen.Annotate(reflect.TypeFor[PersistentVolumeSource](), map[string]string{
 			"GCEPersistentDisk":    "oneOf=source",
@@ -29953,6 +30473,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate(reflect.TypeFor[PersistentVolumeStatus](), map[string]string{
 			"Phase": "enum=[\"Available\",\"Bound\",\"Failed\",\"Pending\",\"Released\"]",
+		})
+		diecodegen.Annotate(reflect.TypeFor[PhotonPersistentDiskVolumeSource](), map[string]string{
+			"PdID": "required",
 		})
 		diecodegen.Object(reflect.TypeFor[Pod](), "v1", "Pod")
 		diecodegen.Annotate(reflect.TypeFor[Pod](), map[string]string{
@@ -30019,9 +30542,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[PodSpec](), map[string]string{
 			"Volumes":                   "listMap=name",
 			"InitContainers":            "listMap=name",
-			"Containers":                "listMap=name",
+			"Containers":                "listMap=name;alpha.required",
 			"EphemeralContainers":       "listMap=name",
 			"RestartPolicy":             "enum=[\"Always\",\"Never\",\"OnFailure\"]",
+			"ActiveDeadlineSeconds":     "alpha.minimum=1;alpha.maximum=2.147483647e+09",
 			"DNSPolicy":                 "enum=[\"ClusterFirst\",\"ClusterFirstWithHostNet\",\"Default\",\"None\"]",
 			"NodeSelector":              "atomic",
 			"ImagePullSecrets":          "listMap=name",
@@ -30033,29 +30557,33 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"SchedulingGates":           "listMap=name",
 			"ResourceClaims":            "listMap=name",
 			"EvictionResponders":        "listMap=name;maxItems=10",
+			"PodNetwork":                "enum=[\"Default\",\"Isolated\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PodStatus](), map[string]string{
-			"Phase":                                "enum=[\"Failed\",\"Pending\",\"Running\",\"Succeeded\",\"Unknown\"]",
-			"Conditions":                           "listMap=type",
-			"HostIPs":                              "atomic",
-			"PodIPs":                               "listMap=ip",
-			"InitContainerStatuses":                "atomic",
-			"ContainerStatuses":                    "atomic",
-			"QOSClass":                             "enum=[\"BestEffort\",\"Burstable\",\"Guaranteed\"]",
-			"EphemeralContainerStatuses":           "atomic",
-			"ResourceClaimStatuses":                "listMap=name",
-			"NodeAllocatableResourceClaimStatuses": "listMap=resourceClaimName",
-			"VolumeHealth":                         "listMap=name",
+			"Phase":                         "enum=[\"Failed\",\"Pending\",\"Running\",\"Succeeded\",\"Unknown\"]",
+			"Conditions":                    "listMap=type",
+			"HostIPs":                       "atomic",
+			"PodIPs":                        "listMap=ip",
+			"InitContainerStatuses":         "atomic",
+			"ContainerStatuses":             "atomic",
+			"QOSClass":                      "enum=[\"BestEffort\",\"Burstable\",\"Guaranteed\"]",
+			"EphemeralContainerStatuses":    "atomic",
+			"ResourceClaimStatuses":         "listMap=name",
+			"ExtraNodeAllocatableResources": "listMap=containerName",
+			"VolumeStatuses":                "listMap=name",
 		})
 		diecodegen.Object(reflect.TypeFor[PodTemplate](), "v1", "PodTemplate")
 		diecodegen.Object(reflect.TypeFor[PodTemplateList](), "v1", "PodTemplateList")
-		diecodegen.Annotate(reflect.TypeFor[PodVolumeHealth](), map[string]string{
-			"Name":             "required=nonzero",
-			"HealthConditions": "listMap=status,reason;maxItems=16",
+		diecodegen.Annotate(reflect.TypeFor[PodVolumeStatus](), map[string]string{
+			"Name":      "required=nonzero",
+			"HostPhase": "enum=[\"HostMounted\",\"Pending\",\"Unmounting\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PortStatus](), map[string]string{
 			"Protocol": "enum=[\"SCTP\",\"TCP\",\"UDP\"]",
 			"Error":    "pattern=\"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$\";maxLength=316",
+		})
+		diecodegen.Annotate(reflect.TypeFor[PortworxVolumeSource](), map[string]string{
+			"VolumeID": "required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[PreferredSchedulingTerm](), map[string]string{
 			"Preference": "atomic",
@@ -30069,15 +30597,21 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[ProjectedVolumeSource](), map[string]string{
 			"Sources": "atomic",
 		})
+		diecodegen.Annotate(reflect.TypeFor[QuobyteVolumeSource](), map[string]string{
+			"Registry": "required",
+			"Volume":   "required",
+		})
 		diecodegen.Annotate(reflect.TypeFor[RBDPersistentVolumeSource](), map[string]string{
-			"CephMonitors": "atomic",
+			"CephMonitors": "atomic;required",
+			"RBDImage":     "required",
 			"RBDPool":      "default=\"rbd\"",
 			"RadosUser":    "default=\"admin\"",
 			"Keyring":      "default=\"/etc/ceph/keyring\"",
 			"SecretRef":    "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[RBDVolumeSource](), map[string]string{
-			"CephMonitors": "atomic",
+			"CephMonitors": "atomic;required",
+			"RBDImage":     "required",
 			"RBDPool":      "default=\"rbd\"",
 			"RadosUser":    "default=\"admin\"",
 			"Keyring":      "default=\"/etc/ceph/keyring\"",
@@ -30090,8 +30624,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object(reflect.TypeFor[ReplicationControllerList](), "v1", "ReplicationControllerList")
 		diecodegen.Annotate(reflect.TypeFor[ReplicationControllerSpec](), map[string]string{
-			"Replicas":        "default=1;beta.minimum=0",
-			"MinReadySeconds": "default=0;beta.minimum=0",
+			"Replicas":        "default=1;minimum=0",
+			"MinReadySeconds": "default=0;minimum=0",
 			"Selector":        "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ReplicationControllerStatus](), map[string]string{
@@ -30114,13 +30648,19 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Resources": "listMap=resourceID",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ScaleIOPersistentVolumeSource](), map[string]string{
+			"Gateway":     "required",
+			"System":      "required",
 			"SecretRef":   "atomic",
 			"StorageMode": "default=\"ThinProvisioned\"",
+			"VolumeName":  "required",
 			"FSType":      "default=\"xfs\"",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ScaleIOVolumeSource](), map[string]string{
+			"Gateway":     "required",
+			"System":      "required",
 			"SecretRef":   "atomic",
 			"StorageMode": "default=\"ThinProvisioned\"",
+			"VolumeName":  "required",
 			"FSType":      "default=\"xfs\"",
 		})
 		diecodegen.Annotate(reflect.TypeFor[ScopeSelector](), map[string]string{
@@ -30132,12 +30672,13 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Values":    "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[SeccompProfile](), map[string]string{
-			"Type":             "discriminator=union;enum=[\"Localhost\",\"RuntimeDefault\",\"Unconfined\"]",
+			"Type":             "discriminator=union;enum=[\"Localhost\",\"OCI\",\"RuntimeDefault\",\"Unconfined\"];alpha.required",
 			"LocalhostProfile": "union=union;discriminated=Localhost",
+			"OCI":              "union=union;discriminated=OCI",
 		})
 		diecodegen.Object(reflect.TypeFor[Secret](), "v1", "Secret")
 		diecodegen.Annotate(reflect.TypeFor[Secret](), map[string]string{
-			"Type": "alpha.immutable",
+			"Type": "beta.immutable",
 		})
 		diecodegen.Annotate(reflect.TypeFor[SecretEnvSource](), map[string]string{
 			"LocalObjectReference": "atomic",
@@ -30156,6 +30697,13 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate(reflect.TypeFor[SecurityContext](), map[string]string{
 			"ProcMount": "enum=[\"Default\",\"Unmasked\"]",
 		})
+		diecodegen.Annotate(reflect.TypeFor[SecurityProfileOCI](), map[string]string{
+			"Ref": "required=nonzero;maxLength=1024",
+		})
+		diecodegen.Annotate(reflect.TypeFor[SecurityProfileOCIBase](), map[string]string{
+			"Type":             "discriminator=union;required=nonzero;enum=[\"Localhost\",\"RuntimeDefault\"]",
+			"LocalhostProfile": "union=union;discriminated=Localhost;maxLength=4096",
+		})
 		diecodegen.Object(reflect.TypeFor[SerializedReference](), "v1", "SerializedReference")
 		diecodegen.Annotate(reflect.TypeFor[SerializedReference](), map[string]string{
 			"Reference": "atomic",
@@ -30170,6 +30718,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ImagePullSecrets": "atomic",
 		})
 		diecodegen.Object(reflect.TypeFor[ServiceAccountList](), "v1", "ServiceAccountList")
+		diecodegen.Annotate(reflect.TypeFor[ServiceAccountTokenProjection](), map[string]string{
+			"Path": "required",
+		})
 		diecodegen.Object(reflect.TypeFor[ServiceList](), "v1", "ServiceList")
 		diecodegen.Annotate(reflect.TypeFor[ServicePort](), map[string]string{
 			"Protocol": "default=\"TCP\";enum=[\"SCTP\",\"TCP\",\"UDP\"]",
@@ -30192,16 +30743,18 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Conditions": "listMap=type",
 		})
 		diecodegen.Annotate(reflect.TypeFor[StorageOSPersistentVolumeSource](), map[string]string{
-			"SecretRef": "atomic",
+			"VolumeName": "required",
+			"SecretRef":  "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[StorageOSVolumeSource](), map[string]string{
-			"SecretRef": "atomic",
+			"VolumeName": "required",
+			"SecretRef":  "atomic",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Taint](), map[string]string{
 			"Effect": "enum=[\"NoExecute\",\"NoSchedule\",\"PreferNoSchedule\"]",
 		})
 		diecodegen.Annotate(reflect.TypeFor[Toleration](), map[string]string{
-			"Key":      "alpha.format=k8s-label-key",
+			"Key":      "beta.format=k8s-label-key",
 			"Operator": "enum=[\"Equal\",\"Exists\",\"Gt\",\"Lt\"]",
 			"Effect":   "enum=[\"NoExecute\",\"NoSchedule\",\"PreferNoSchedule\"]",
 		})
@@ -30218,8 +30771,19 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"NodeTaintsPolicy":   "enum=[\"Honor\",\"Ignore\"]",
 			"MatchLabelKeys":     "atomic",
 		})
+		diecodegen.Annotate(reflect.TypeFor[TypedObjectReference](), map[string]string{
+			"Kind": "required",
+			"Name": "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[Volume](), map[string]string{
+			"Name": "required",
+		})
+		diecodegen.Annotate(reflect.TypeFor[VolumeDevice](), map[string]string{
+			"Name":       "required",
+			"DevicePath": "required",
+		})
 		diecodegen.Annotate(reflect.TypeFor[VolumeHealthCondition](), map[string]string{
-			"Status":  "required=nonzero;enum=[\"DataLoss\",\"Degraded\",\"Inaccessible\"]",
+			"Status":  "required=nonzero;enum=[\"DataLoss\",\"Degraded\",\"Healthy\",\"Inaccessible\",\"Unknown\"]",
 			"Reason":  "required=nonzero;maxBytes=256",
 			"Message": "maxBytes=1024",
 		})
@@ -30227,11 +30791,13 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"HealthConditions": "listMap=status,reason;maxItems=16",
 		})
 		diecodegen.Annotate(reflect.TypeFor[VolumeMount](), map[string]string{
+			"Name":             "required",
+			"MountPath":        "required",
 			"MountPropagation": "enum=[\"Bidirectional\",\"HostToContainer\",\"None\"]",
 			"BindMountOptions": "atomic;unique",
 		})
 		diecodegen.Annotate(reflect.TypeFor[VolumeNodeAffinity](), map[string]string{
-			"Required": "atomic",
+			"Required": "atomic;required",
 		})
 		diecodegen.Annotate(reflect.TypeFor[VolumeProjection](), map[string]string{
 			"Secret":              "oneOf=projection",
@@ -30273,6 +30839,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Ephemeral":             "union=source",
 			"Image":                 "union=source",
 		})
+		diecodegen.Annotate(reflect.TypeFor[VsphereVirtualDiskVolumeSource](), map[string]string{
+			"VolumePath": "required",
+		})
 	},
 })
 
@@ -30295,6 +30864,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		capabilitiesFields.Get()
 		cephFSPersistentVolumeSourceFields.Get()
 		cephFSVolumeSourceFields.Get()
+		cgroupOptionsFields.Get()
 		cinderPersistentVolumeSourceFields.Get()
 		cinderVolumeSourceFields.Get()
 		clientIPConfigFields.Get()
@@ -30340,6 +30910,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		eventSourceFields.Get()
 		evictionResponderFields.Get()
 		execActionFields.Get()
+		extraNodeAllocatableResourceFields.Get()
 		fCVolumeSourceFields.Get()
 		fileKeySelectorFields.Get()
 		flexPersistentVolumeSourceFields.Get()
@@ -30380,9 +30951,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		nodeFields.Get()
 		nodeAddressFields.Get()
 		nodeAffinityFields.Get()
-		nodeAllocatableMappedResourcesFields.Get()
-		nodeAllocatableOverheadResourcesFields.Get()
-		nodeAllocatableResourceClaimStatusFields.Get()
 		nodeConditionFields.Get()
 		nodeConfigSourceFields.Get()
 		nodeConfigStatusFields.Get()
@@ -30439,7 +31007,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		podStatusFields.Get()
 		podTemplateFields.Get()
 		podTemplateSpecFields.Get()
-		podVolumeHealthFields.Get()
+		podVolumeStatusFields.Get()
 		portStatusFields.Get()
 		portworxVolumeSourceFields.Get()
 		preconditionsFields.Get()
@@ -30477,6 +31045,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		secretReferenceFields.Get()
 		secretVolumeSourceFields.Get()
 		securityContextFields.Get()
+		securityProfileOCIFields.Get()
+		securityProfileOCIBaseFields.Get()
 		serializedReferenceFields.Get()
 		serviceFields.Get()
 		serviceAccountFields.Get()

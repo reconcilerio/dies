@@ -56,8 +56,18 @@ type CompositeGangSchedulingPolicy = schedulingv1alpha3.CompositeGangSchedulingP
 // +die:subresource:name=status
 type CompositePodGroup = schedulingv1alpha3.CompositePodGroup
 
+const CompositePodGroupInitiallyScheduled = schedulingv1alpha3.CompositePodGroupInitiallyScheduled
+
 // +die:object:apiVersion=scheduling.k8s.io/v1alpha3,kind=CompositePodGroupList
 type CompositePodGroupList = schedulingv1alpha3.CompositePodGroupList
+
+const CompositePodGroupReasonCompositePodGroupError = schedulingv1alpha3.CompositePodGroupReasonCompositePodGroupError
+
+const CompositePodGroupReasonScheduled = schedulingv1alpha3.CompositePodGroupReasonScheduled
+
+const CompositePodGroupReasonSchedulerError = schedulingv1alpha3.CompositePodGroupReasonSchedulerError
+
+const CompositePodGroupReasonUnschedulable = schedulingv1alpha3.CompositePodGroupReasonUnschedulable
 
 // +die
 // +die:field:name=topology,listType=atomic
@@ -111,7 +121,11 @@ const PodGroupInitiallyScheduled = schedulingv1alpha3.PodGroupInitiallyScheduled
 // +die:object:apiVersion=scheduling.k8s.io/v1alpha3,kind=PodGroupList
 type PodGroupList = schedulingv1alpha3.PodGroupList
 
+const PodGroupReasonPodGroupError = schedulingv1alpha3.PodGroupReasonPodGroupError
+
 const PodGroupReasonPreemptionByScheduler = schedulingv1alpha3.PodGroupReasonPreemptionByScheduler
+
+const PodGroupReasonScheduled = schedulingv1alpha3.PodGroupReasonScheduled
 
 const PodGroupReasonSchedulerError = schedulingv1alpha3.PodGroupReasonSchedulerError
 
@@ -280,51 +294,6 @@ func Validate_Workload(ctx context.Context, op operation.Operation, fldPath *fie
 	return schedulingv1alpha3.Validate_Workload(ctx, op, fldPath, obj, oldObj)
 }
 
-// Validate_WorkloadCompositePodGroupDisruptionMode calls [schedulingv1alpha3.Validate_WorkloadCompositePodGroupDisruptionMode].
-func Validate_WorkloadCompositePodGroupDisruptionMode(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadCompositePodGroupDisruptionMode, oldObj *schedulingv1alpha3.WorkloadCompositePodGroupDisruptionMode) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadCompositePodGroupDisruptionMode(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadCompositePodGroupGangSchedulingPolicy calls [schedulingv1alpha3.Validate_WorkloadCompositePodGroupGangSchedulingPolicy].
-func Validate_WorkloadCompositePodGroupGangSchedulingPolicy(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadCompositePodGroupGangSchedulingPolicy, oldObj *schedulingv1alpha3.WorkloadCompositePodGroupGangSchedulingPolicy) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadCompositePodGroupGangSchedulingPolicy(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadCompositePodGroupSchedulingConstraints calls [schedulingv1alpha3.Validate_WorkloadCompositePodGroupSchedulingConstraints].
-func Validate_WorkloadCompositePodGroupSchedulingConstraints(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadCompositePodGroupSchedulingConstraints, oldObj *schedulingv1alpha3.WorkloadCompositePodGroupSchedulingConstraints) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadCompositePodGroupSchedulingConstraints(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadCompositePodGroupSchedulingPolicy calls [schedulingv1alpha3.Validate_WorkloadCompositePodGroupSchedulingPolicy].
-func Validate_WorkloadCompositePodGroupSchedulingPolicy(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadCompositePodGroupSchedulingPolicy, oldObj *schedulingv1alpha3.WorkloadCompositePodGroupSchedulingPolicy) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadCompositePodGroupSchedulingPolicy(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadPodGroupDisruptionMode calls [schedulingv1alpha3.Validate_WorkloadPodGroupDisruptionMode].
-func Validate_WorkloadPodGroupDisruptionMode(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadPodGroupDisruptionMode, oldObj *schedulingv1alpha3.WorkloadPodGroupDisruptionMode) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadPodGroupDisruptionMode(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadPodGroupGangSchedulingPolicy calls [schedulingv1alpha3.Validate_WorkloadPodGroupGangSchedulingPolicy].
-func Validate_WorkloadPodGroupGangSchedulingPolicy(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadPodGroupGangSchedulingPolicy, oldObj *schedulingv1alpha3.WorkloadPodGroupGangSchedulingPolicy) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadPodGroupGangSchedulingPolicy(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadPodGroupResourceClaim calls [schedulingv1alpha3.Validate_WorkloadPodGroupResourceClaim].
-func Validate_WorkloadPodGroupResourceClaim(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadPodGroupResourceClaim, oldObj *schedulingv1alpha3.WorkloadPodGroupResourceClaim) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadPodGroupResourceClaim(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadPodGroupSchedulingConstraints calls [schedulingv1alpha3.Validate_WorkloadPodGroupSchedulingConstraints].
-func Validate_WorkloadPodGroupSchedulingConstraints(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadPodGroupSchedulingConstraints, oldObj *schedulingv1alpha3.WorkloadPodGroupSchedulingConstraints) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadPodGroupSchedulingConstraints(ctx, op, fldPath, obj, oldObj)
-}
-
-// Validate_WorkloadPodGroupSchedulingPolicy calls [schedulingv1alpha3.Validate_WorkloadPodGroupSchedulingPolicy].
-func Validate_WorkloadPodGroupSchedulingPolicy(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadPodGroupSchedulingPolicy, oldObj *schedulingv1alpha3.WorkloadPodGroupSchedulingPolicy) field.ErrorList {
-	return schedulingv1alpha3.Validate_WorkloadPodGroupSchedulingPolicy(ctx, op, fldPath, obj, oldObj)
-}
-
 // Validate_WorkloadReference calls [schedulingv1alpha3.Validate_WorkloadReference].
 func Validate_WorkloadReference(ctx context.Context, op operation.Operation, fldPath *field.Path, obj *schedulingv1alpha3.WorkloadReference, oldObj *schedulingv1alpha3.WorkloadReference) field.ErrorList {
 	return schedulingv1alpha3.Validate_WorkloadReference(ctx, op, fldPath, obj, oldObj)
@@ -338,29 +307,40 @@ func Validate_WorkloadSpec(ctx context.Context, op operation.Operation, fldPath 
 // +die:object:apiVersion=scheduling.k8s.io/v1alpha3,kind=Workload
 type Workload = schedulingv1alpha3.Workload
 
-// +die
-type WorkloadCompositePodGroupAllDisruptionMode = schedulingv1alpha3.WorkloadCompositePodGroupAllDisruptionMode
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupAllDisruptionMode instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupAllDisruptionMode = schedulingv1alpha3.WorkloadCompositePodGroupAllDisruptionMode //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-type WorkloadCompositePodGroupBasicSchedulingPolicy = schedulingv1alpha3.WorkloadCompositePodGroupBasicSchedulingPolicy
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupBasicSchedulingPolicy instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupBasicSchedulingPolicy = schedulingv1alpha3.WorkloadCompositePodGroupBasicSchedulingPolicy //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:union:name=union,members={single,all},oneOf=true
-type WorkloadCompositePodGroupDisruptionMode = schedulingv1alpha3.WorkloadCompositePodGroupDisruptionMode
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupDisruptionMode instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupDisruptionMode = schedulingv1alpha3.WorkloadCompositePodGroupDisruptionMode //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-type WorkloadCompositePodGroupGangSchedulingPolicy = schedulingv1alpha3.WorkloadCompositePodGroupGangSchedulingPolicy
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupGangSchedulingPolicy instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupGangSchedulingPolicy = schedulingv1alpha3.WorkloadCompositePodGroupGangSchedulingPolicy //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:field:name=topology,listType=atomic
-type WorkloadCompositePodGroupSchedulingConstraints = schedulingv1alpha3.WorkloadCompositePodGroupSchedulingConstraints
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupSchedulingConstraints instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupSchedulingConstraints = schedulingv1alpha3.WorkloadCompositePodGroupSchedulingConstraints //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:union:name=union,members={basic,gang},oneOf=true
-type WorkloadCompositePodGroupSchedulingPolicy = schedulingv1alpha3.WorkloadCompositePodGroupSchedulingPolicy
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupSchedulingPolicy instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupSchedulingPolicy = schedulingv1alpha3.WorkloadCompositePodGroupSchedulingPolicy //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-type WorkloadCompositePodGroupSingleDisruptionMode = schedulingv1alpha3.WorkloadCompositePodGroupSingleDisruptionMode
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadCompositePodGroupSingleDisruptionMode instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadCompositePodGroupSingleDisruptionMode = schedulingv1alpha3.WorkloadCompositePodGroupSingleDisruptionMode //nolint:staticcheck // an alias is of its type, deprecated or not
 
 // +die:object:apiVersion=scheduling.k8s.io/v1alpha3,kind=WorkloadList
 type WorkloadList = schedulingv1alpha3.WorkloadList
@@ -369,33 +349,45 @@ const WorkloadMaxPodGroupTemplates = schedulingv1alpha3.WorkloadMaxPodGroupTempl
 
 const WorkloadMaxTreeDepth = schedulingv1alpha3.WorkloadMaxTreeDepth
 
-// +die
-type WorkloadPodGroupAllDisruptionMode = schedulingv1alpha3.WorkloadPodGroupAllDisruptionMode
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupAllDisruptionMode instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupAllDisruptionMode = schedulingv1alpha3.WorkloadPodGroupAllDisruptionMode //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-type WorkloadPodGroupBasicSchedulingPolicy = schedulingv1alpha3.WorkloadPodGroupBasicSchedulingPolicy
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupBasicSchedulingPolicy instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupBasicSchedulingPolicy = schedulingv1alpha3.WorkloadPodGroupBasicSchedulingPolicy //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:union:name=union,members={single,all},oneOf=true
-type WorkloadPodGroupDisruptionMode = schedulingv1alpha3.WorkloadPodGroupDisruptionMode
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupDisruptionMode instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupDisruptionMode = schedulingv1alpha3.WorkloadPodGroupDisruptionMode //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-type WorkloadPodGroupGangSchedulingPolicy = schedulingv1alpha3.WorkloadPodGroupGangSchedulingPolicy
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupGangSchedulingPolicy instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupGangSchedulingPolicy = schedulingv1alpha3.WorkloadPodGroupGangSchedulingPolicy //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:union:name=union,members={resourceClaimName,resourceClaimTemplateName},oneOf=true
-type WorkloadPodGroupResourceClaim = schedulingv1alpha3.WorkloadPodGroupResourceClaim
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupResourceClaim instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupResourceClaim = schedulingv1alpha3.WorkloadPodGroupResourceClaim //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:field:name=topology,listType=atomic
-type WorkloadPodGroupSchedulingConstraints = schedulingv1alpha3.WorkloadPodGroupSchedulingConstraints
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupSchedulingConstraints instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupSchedulingConstraints = schedulingv1alpha3.WorkloadPodGroupSchedulingConstraints //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-// +die:union:name=union,members={basic,gang},oneOf=true
-type WorkloadPodGroupSchedulingPolicy = schedulingv1alpha3.WorkloadPodGroupSchedulingPolicy
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupSchedulingPolicy instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupSchedulingPolicy = schedulingv1alpha3.WorkloadPodGroupSchedulingPolicy //nolint:staticcheck // an alias is of its type, deprecated or not
 
-// +die
-type WorkloadPodGroupSingleDisruptionMode = schedulingv1alpha3.WorkloadPodGroupSingleDisruptionMode
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadPodGroupSingleDisruptionMode instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadPodGroupSingleDisruptionMode = schedulingv1alpha3.WorkloadPodGroupSingleDisruptionMode //nolint:staticcheck // an alias is of its type, deprecated or not
 
 // +die
 type WorkloadReference = schedulingv1alpha3.WorkloadReference
@@ -405,3 +397,8 @@ type WorkloadReference = schedulingv1alpha3.WorkloadReference
 // +die:field:name=compositePodGroupTemplates,listType=map,listMapKey=name
 // +die:union:name=union,members={podGroupTemplates,compositePodGroupTemplates},oneOf=true
 type WorkloadSpec = schedulingv1alpha3.WorkloadSpec
+
+// Deprecated: Use k8s.io/api/scheduling/v1.WorkloadTopologyConstraint instead.
+//
+//lint:ignore SA1019 an alias is of its type, deprecated or not
+type WorkloadTopologyConstraint = schedulingv1alpha3.WorkloadTopologyConstraint //nolint:staticcheck // an alias is of its type, deprecated or not

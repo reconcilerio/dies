@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 // Package jsonpath is the parser of kubectl's JSONPath grammar, of
-// k8s.io/client-go/util/jsonpath v0.37.0, copied, files unchanged: parser.go,
+// k8s.io/client-go/util/jsonpath v0.38.0, copied, files unchanged: parser.go,
 // node.go and parser_test.go. The dies resolve the expressions it parses
 // themselves, to locations rather than values, so they need only its
 // parser, which needs only the standard library, rather than client-go,

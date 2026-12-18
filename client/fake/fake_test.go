@@ -65,6 +65,7 @@ func pod(t *testing.T, name string, fns ...func(*diecorev1.PodDieMut)) *diecorev
 	d := diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Metadata().Namespace().Set("default")
 		m.Metadata().Name().Set(name)
+		m.Spec().Containers().At("app").Image().Set("app:1")
 		for _, fn := range fns {
 			fn(m)
 		}

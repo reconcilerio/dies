@@ -23,6 +23,7 @@ import (
 	"go/token"
 	"go/types"
 	"reflect"
+	"slices"
 	"testing"
 
 	"golang.org/x/tools/go/packages"
@@ -294,5 +295,21 @@ func TestRules(t *testing.T) {
 	}
 	if got := rulesOf(lines, "+kubebuilder:validation:items:XValidation:"); got != `[{"rule":"size(self) > 0"}]` {
 		t.Errorf("items: got %s", got)
+	}
+}
+
+// A die's doc copies its field's, without the upstream code's markers and
+// lint directives, which aren't of the die.
+func TestDocTextDropsMarkersAndLintDirectives(t *testing.T) {
+	got := docText([]string{
+		"counters records each counter's quantity.",
+		"",
+		"nolint:kubeapilinter // Keep quantity maps consistent.",
+		"lint:ignore SA1019 upstream's",
+		"+optional",
+	})
+	want := []string{"counters records each counter's quantity."}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

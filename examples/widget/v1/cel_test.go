@@ -34,10 +34,11 @@ type port struct {
 }
 
 // widget returns a widget of a name and its ports, in order, so that each
-// port's index is known.
+// port's index is known, running an app container.
 func widget(t *testing.T, name string, ports ...port) *widgetv1.WidgetDie {
 	stamped := widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		d.Metadata().Name().Set(name)
+		d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox")
 		for _, p := range ports {
 			d.Spec().Ports().At(p.name).Port().Set(p.number)
 		}

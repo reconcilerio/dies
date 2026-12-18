@@ -81,7 +81,7 @@ var exemptPriorityLevelConfigurationFields = &diefields.Table[*exemptPriorityLev
 	return
 }}
 
-// `nominalConcurrencyShares` (NCS) contributes to the computation of the
+// nominalConcurrencyShares (NCS) contributes to the computation of the
 // NominalConcurrencyLimit (NominalCL) of this level.
 // This is the number of execution seats nominally reserved for this priority level.
 // This DOES NOT limit the dispatching from this priority level
@@ -99,7 +99,7 @@ func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefiel
 	return diefields.OptionalOf(d, exemptPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
 }
 
-// `lendablePercent` prescribes the fraction of the level's NominalCL that
+// lendablePercent prescribes the fraction of the level's NominalCL that
 // can be borrowed by other priority levels.  This value of this
 // field must be between 0 and 100, inclusive, and it defaults to 0.
 // The number of seats that other levels can borrow from this level, known
@@ -110,7 +110,7 @@ func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Option
 	return diefields.OptionalOf(d, exemptPriorityLevelConfigurationFields.Get().LendablePercent)
 }
 
-// `nominalConcurrencyShares` (NCS) contributes to the computation of the
+// nominalConcurrencyShares (NCS) contributes to the computation of the
 // NominalConcurrencyLimit (NominalCL) of this level.
 // This is the number of execution seats nominally reserved for this priority level.
 // This DOES NOT limit the dispatching from this priority level
@@ -128,7 +128,7 @@ func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() dief
 	return diefields.OptionalMutOf(d, exemptPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
 }
 
-// `lendablePercent` prescribes the fraction of the level's NominalCL that
+// lendablePercent prescribes the fraction of the level's NominalCL that
 // can be borrowed by other priority levels.  This value of this
 // field must be between 0 and 100, inclusive, and it defaults to 0.
 // The number of seats that other levels can borrow from this level, known
@@ -182,14 +182,14 @@ var flowDistinguisherMethodFields = &diefields.Table[*flowDistinguisherMethodFie
 	return
 }}
 
-// `type` is the type of flow distinguisher method
+// type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
 func (d *FlowDistinguisherMethodDie) Type() diefields.Value[FlowDistinguisherMethodType] {
 	return diefields.ValueOf(d, flowDistinguisherMethodFields.Get().Type)
 }
 
-// `type` is the type of flow distinguisher method
+// type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
 func (d *FlowDistinguisherMethodDieMut) Type() diefields.ValueMut[FlowDistinguisherMethodType] {
@@ -265,19 +265,19 @@ func (d *FlowSchemaDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, flowSchemaFields.Get().APIVersion)
 }
 
-// `metadata` is the standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *FlowSchemaDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, flowSchemaFields.Get().Metadata)
 }
 
-// `spec` is the specification of the desired behavior of a FlowSchema.
+// spec is the specification of the desired behavior of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDie) Spec() *FlowSchemaSpecDie {
 	return diefields.Child(d, flowSchemaFields.Get().Spec)
 }
 
-// `status` is the current status of a FlowSchema.
+// status is the current status of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDie) Status() *FlowSchemaStatusDie {
 	return diefields.Child(d, flowSchemaFields.Get().Status)
@@ -300,19 +300,19 @@ func (d *FlowSchemaDieMut) APIVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, flowSchemaFields.Get().APIVersion)
 }
 
-// `metadata` is the standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *FlowSchemaDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, flowSchemaFields.Get().Metadata)
 }
 
-// `spec` is the specification of the desired behavior of a FlowSchema.
+// spec is the specification of the desired behavior of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDieMut) Spec() *FlowSchemaSpecDieMut {
 	return diefields.ChildMut(d, flowSchemaFields.Get().Spec)
 }
 
-// `status` is the current status of a FlowSchema.
+// status is the current status of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDieMut) Status() *FlowSchemaStatusDieMut {
 	return diefields.ChildMut(d, flowSchemaFields.Get().Status)
@@ -369,56 +369,56 @@ var flowSchemaConditionFields = &diefields.Table[*flowSchemaConditionFieldsTable
 	return
 }}
 
-// `type` is the type of the condition.
+// type is the type of the condition.
 // Required.
 func (d *FlowSchemaConditionDie) Type() diefields.Value[FlowSchemaConditionType] {
 	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Type)
 }
 
-// `status` is the status of the condition.
+// status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *FlowSchemaConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Status)
 }
 
-// `lastTransitionTime` is the last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *FlowSchemaConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, flowSchemaConditionFields.Get().LastTransitionTime)
 }
 
-// `reason` is a unique, one-word, CamelCase reason for the condition's last transition.
+// reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *FlowSchemaConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Reason)
 }
 
-// `message` is a human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *FlowSchemaConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Message)
 }
 
-// `type` is the type of the condition.
+// type is the type of the condition.
 // Required.
 func (d *FlowSchemaConditionDieMut) Type() diefields.ValueMut[FlowSchemaConditionType] {
 	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Type)
 }
 
-// `status` is the status of the condition.
+// status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *FlowSchemaConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Status)
 }
 
-// `lastTransitionTime` is the last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *FlowSchemaConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().LastTransitionTime)
 }
 
-// `reason` is a unique, one-word, CamelCase reason for the condition's last transition.
+// reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *FlowSchemaConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Reason)
 }
 
-// `message` is a human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *FlowSchemaConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Message)
 }
@@ -494,14 +494,14 @@ var flowSchemaSpecFields = &diefields.Table[*flowSchemaSpecFieldsTable]{Build: f
 	return
 }}
 
-// `priorityLevelConfiguration` should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
+// priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
 // be resolved, the FlowSchema will be ignored and marked as invalid in its status.
 // Required.
 func (d *FlowSchemaSpecDie) PriorityLevelConfiguration() *PriorityLevelConfigurationReferenceDie {
 	return diefields.Child(d, flowSchemaSpecFields.Get().PriorityLevelConfiguration)
 }
 
-// `matchingPrecedence` is used to choose among the FlowSchemas that match a given request. The chosen
+// matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen
 // FlowSchema is among those with the numerically lowest (which we take to be logically highest)
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
@@ -509,27 +509,27 @@ func (d *FlowSchemaSpecDie) MatchingPrecedence() diefields.Value[int32] {
 	return diefields.ValueOf(d, flowSchemaSpecFields.Get().MatchingPrecedence)
 }
 
-// `distinguisherMethod` defines how to compute the flow distinguisher for requests that match this schema.
+// distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
 // `nil` specifies that the distinguisher is disabled and thus will always be the empty string.
 func (d *FlowSchemaSpecDie) DistinguisherMethod() *FlowDistinguisherMethodDie {
 	return diefields.Child(d, flowSchemaSpecFields.Get().DistinguisherMethod)
 }
 
-// `rules` describes which requests will match this flow schema. This FlowSchema matches a request if and only if
+// rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
 func (d *FlowSchemaSpecDie) Rules() *diefields.List[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie] {
 	return diefields.ListOf(d, flowSchemaSpecFields.Get().Rules)
 }
 
-// `priorityLevelConfiguration` should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
+// priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
 // be resolved, the FlowSchema will be ignored and marked as invalid in its status.
 // Required.
 func (d *FlowSchemaSpecDieMut) PriorityLevelConfiguration() *PriorityLevelConfigurationReferenceDieMut {
 	return diefields.ChildMut(d, flowSchemaSpecFields.Get().PriorityLevelConfiguration)
 }
 
-// `matchingPrecedence` is used to choose among the FlowSchemas that match a given request. The chosen
+// matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen
 // FlowSchema is among those with the numerically lowest (which we take to be logically highest)
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
@@ -537,13 +537,13 @@ func (d *FlowSchemaSpecDieMut) MatchingPrecedence() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, flowSchemaSpecFields.Get().MatchingPrecedence)
 }
 
-// `distinguisherMethod` defines how to compute the flow distinguisher for requests that match this schema.
+// distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
 // `nil` specifies that the distinguisher is disabled and thus will always be the empty string.
 func (d *FlowSchemaSpecDieMut) DistinguisherMethod() *FlowDistinguisherMethodDieMut {
 	return diefields.ChildMut(d, flowSchemaSpecFields.Get().DistinguisherMethod)
 }
 
-// `rules` describes which requests will match this flow schema. This FlowSchema matches a request if and only if
+// rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
 func (d *FlowSchemaSpecDieMut) Rules() *diefields.ListMut[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut] {
@@ -707,7 +707,7 @@ var limitResponseFields = &diefields.Table[*limitResponseFieldsTable]{Build: fun
 	return
 }}
 
-// `type` is "Queue" or "Reject".
+// type is "Queue" or "Reject".
 // "Queue" means that requests that can not be executed upon arrival
 // are held in a queue until they can be executed or a queuing limit
 // is reached.
@@ -718,13 +718,13 @@ func (d *LimitResponseDie) Type() diefields.Value[LimitResponseType] {
 	return diefields.ValueOf(d, limitResponseFields.Get().Type)
 }
 
-// `queuing` holds the configuration parameters for queuing.
+// queuing holds the configuration parameters for queuing.
 // This field may be non-empty only if `type` is `"Queue"`.
 func (d *LimitResponseDie) Queuing() *QueuingConfigurationDie {
 	return diefields.Child(d, limitResponseFields.Get().Queuing)
 }
 
-// `type` is "Queue" or "Reject".
+// type is "Queue" or "Reject".
 // "Queue" means that requests that can not be executed upon arrival
 // are held in a queue until they can be executed or a queuing limit
 // is reached.
@@ -735,7 +735,7 @@ func (d *LimitResponseDieMut) Type() diefields.ValueMut[LimitResponseType] {
 	return diefields.ValueMutOf(d, limitResponseFields.Get().Type)
 }
 
-// `queuing` holds the configuration parameters for queuing.
+// queuing holds the configuration parameters for queuing.
 // This field may be non-empty only if `type` is `"Queue"`.
 func (d *LimitResponseDieMut) Queuing() *QueuingConfigurationDieMut {
 	return diefields.ChildMut(d, limitResponseFields.Get().Queuing)
@@ -793,7 +793,7 @@ var limitedPriorityLevelConfigurationFields = &diefields.Table[*limitedPriorityL
 	return
 }}
 
-// `nominalConcurrencyShares` (NCS) contributes to the computation of the
+// nominalConcurrencyShares (NCS) contributes to the computation of the
 // NominalConcurrencyLimit (NominalCL) of this level.
 // This is the number of execution seats available at this priority level.
 // This is used both for requests dispatched from this priority level
@@ -816,12 +816,12 @@ func (d *LimitedPriorityLevelConfigurationDie) NominalConcurrencyShares() diefie
 	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
 }
 
-// `limitResponse` indicates what to do with requests that can not be executed right now
+// limitResponse indicates what to do with requests that can not be executed right now
 func (d *LimitedPriorityLevelConfigurationDie) LimitResponse() *LimitResponseDie {
 	return diefields.Child(d, limitedPriorityLevelConfigurationFields.Get().LimitResponse)
 }
 
-// `lendablePercent` prescribes the fraction of the level's NominalCL that
+// lendablePercent prescribes the fraction of the level's NominalCL that
 // can be borrowed by other priority levels. The value of this
 // field must be between 0 and 100, inclusive, and it defaults to 0.
 // The number of seats that other levels can borrow from this level, known
@@ -832,8 +832,8 @@ func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optio
 	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().LendablePercent)
 }
 
-// `borrowingLimitPercent`, if present, configures a limit on how many
-// seats this priority level can borrow from other priority levels.
+// borrowingLimitPercent configures a limit on how many
+// seats this priority level can borrow from other priority levels, if present.
 // The limit is known as this level's BorrowingConcurrencyLimit
 // (BorrowingCL) and is a limit on the total number of seats that this
 // level may borrow at any one time.
@@ -851,7 +851,7 @@ func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields
 	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().BorrowingLimitPercent)
 }
 
-// `nominalConcurrencyShares` (NCS) contributes to the computation of the
+// nominalConcurrencyShares (NCS) contributes to the computation of the
 // NominalConcurrencyLimit (NominalCL) of this level.
 // This is the number of execution seats available at this priority level.
 // This is used both for requests dispatched from this priority level
@@ -874,12 +874,12 @@ func (d *LimitedPriorityLevelConfigurationDieMut) NominalConcurrencyShares() die
 	return diefields.OptionalMutOf(d, limitedPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
 }
 
-// `limitResponse` indicates what to do with requests that can not be executed right now
+// limitResponse indicates what to do with requests that can not be executed right now
 func (d *LimitedPriorityLevelConfigurationDieMut) LimitResponse() *LimitResponseDieMut {
 	return diefields.ChildMut(d, limitedPriorityLevelConfigurationFields.Get().LimitResponse)
 }
 
-// `lendablePercent` prescribes the fraction of the level's NominalCL that
+// lendablePercent prescribes the fraction of the level's NominalCL that
 // can be borrowed by other priority levels. The value of this
 // field must be between 0 and 100, inclusive, and it defaults to 0.
 // The number of seats that other levels can borrow from this level, known
@@ -890,8 +890,8 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.Op
 	return diefields.OptionalMutOf(d, limitedPriorityLevelConfigurationFields.Get().LendablePercent)
 }
 
-// `borrowingLimitPercent`, if present, configures a limit on how many
-// seats this priority level can borrow from other priority levels.
+// borrowingLimitPercent configures a limit on how many
+// seats this priority level can borrow from other priority levels, if present.
 // The limit is known as this level's BorrowingConcurrencyLimit
 // (BorrowingCL) and is a limit on the total number of seats that this
 // level may borrow at any one time.
@@ -956,14 +956,14 @@ var nonResourcePolicyRuleFields = &diefields.Table[*nonResourcePolicyRuleFieldsT
 	return
 }}
 
-// `verbs` is a list of matching verbs and may not be empty.
+// verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
 func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, nonResourcePolicyRuleFields.Get().Verbs)
 }
 
-// `nonResourceURLs` is a set of url prefixes that a user should have access to and may not be empty.
+// nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
 // For example:
 //   - "/healthz" is legal
 //   - "/hea*" is illegal
@@ -977,14 +977,14 @@ func (d *NonResourcePolicyRuleDie) NonResourceURLs() *diefields.List[string, die
 	return diefields.ListOf(d, nonResourcePolicyRuleFields.Get().NonResourceURLs)
 }
 
-// `verbs` is a list of matching verbs and may not be empty.
+// verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
 func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, nonResourcePolicyRuleFields.Get().Verbs)
 }
 
-// `nonResourceURLs` is a set of url prefixes that a user should have access to and may not be empty.
+// nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
 // For example:
 //   - "/healthz" is legal
 //   - "/hea*" is illegal
@@ -1056,14 +1056,14 @@ func (d *PolicyRulesWithSubjectsDie) Subjects() *diefields.List[Subject, *Subjec
 	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().Subjects)
 }
 
-// `resourceRules` is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
+// resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
 func (d *PolicyRulesWithSubjectsDie) ResourceRules() *diefields.List[ResourcePolicyRule, *ResourcePolicyRuleDie] {
 	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().ResourceRules)
 }
 
-// `nonResourceRules` is a list of NonResourcePolicyRules that identify matching requests according to their verb
+// nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
 func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *diefields.List[NonResourcePolicyRule, *NonResourcePolicyRuleDie] {
 	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().NonResourceRules)
@@ -1077,14 +1077,14 @@ func (d *PolicyRulesWithSubjectsDieMut) Subjects() *diefields.ListMut[Subject, *
 	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().Subjects)
 }
 
-// `resourceRules` is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
+// resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
 func (d *PolicyRulesWithSubjectsDieMut) ResourceRules() *diefields.ListMut[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut] {
 	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().ResourceRules)
 }
 
-// `nonResourceRules` is a list of NonResourcePolicyRules that identify matching requests according to their verb
+// nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
 func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *diefields.ListMut[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut] {
 	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().NonResourceRules)
@@ -1158,19 +1158,19 @@ func (d *PriorityLevelConfigurationDie) APIVersion() diefields.Value[string] {
 	return diefields.ValueOf(d, priorityLevelConfigurationFields.Get().APIVersion)
 }
 
-// `metadata` is the standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityLevelConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, priorityLevelConfigurationFields.Get().Metadata)
 }
 
-// `spec` is the specification of the desired behavior of a "request-priority".
+// spec is the specification of the desired behavior of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDie) Spec() *PriorityLevelConfigurationSpecDie {
 	return diefields.Child(d, priorityLevelConfigurationFields.Get().Spec)
 }
 
-// `status` is the current status of a "request-priority".
+// status is the current status of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDie) Status() *PriorityLevelConfigurationStatusDie {
 	return diefields.Child(d, priorityLevelConfigurationFields.Get().Status)
@@ -1193,19 +1193,19 @@ func (d *PriorityLevelConfigurationDieMut) APIVersion() diefields.ValueMut[strin
 	return diefields.ValueMutOf(d, priorityLevelConfigurationFields.Get().APIVersion)
 }
 
-// `metadata` is the standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityLevelConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Metadata)
 }
 
-// `spec` is the specification of the desired behavior of a "request-priority".
+// spec is the specification of the desired behavior of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDieMut) Spec() *PriorityLevelConfigurationSpecDieMut {
 	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Spec)
 }
 
-// `status` is the current status of a "request-priority".
+// status is the current status of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDieMut) Status() *PriorityLevelConfigurationStatusDieMut {
 	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Status)
@@ -1262,56 +1262,56 @@ var priorityLevelConfigurationConditionFields = &diefields.Table[*priorityLevelC
 	return
 }}
 
-// `type` is the type of the condition.
+// type is the type of the condition.
 // Required.
 func (d *PriorityLevelConfigurationConditionDie) Type() diefields.Value[PriorityLevelConfigurationConditionType] {
 	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Type)
 }
 
-// `status` is the status of the condition.
+// status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *PriorityLevelConfigurationConditionDie) Status() diefields.Value[ConditionStatus] {
 	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Status)
 }
 
-// `lastTransitionTime` is the last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *PriorityLevelConfigurationConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
 	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().LastTransitionTime)
 }
 
-// `reason` is a unique, one-word, CamelCase reason for the condition's last transition.
+// reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *PriorityLevelConfigurationConditionDie) Reason() diefields.Value[string] {
 	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Reason)
 }
 
-// `message` is a human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *PriorityLevelConfigurationConditionDie) Message() diefields.Value[string] {
 	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Message)
 }
 
-// `type` is the type of the condition.
+// type is the type of the condition.
 // Required.
 func (d *PriorityLevelConfigurationConditionDieMut) Type() diefields.ValueMut[PriorityLevelConfigurationConditionType] {
 	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Type)
 }
 
-// `status` is the status of the condition.
+// status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *PriorityLevelConfigurationConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
 	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Status)
 }
 
-// `lastTransitionTime` is the last time the condition transitioned from one status to another.
+// lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *PriorityLevelConfigurationConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
 	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().LastTransitionTime)
 }
 
-// `reason` is a unique, one-word, CamelCase reason for the condition's last transition.
+// reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *PriorityLevelConfigurationConditionDieMut) Reason() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Reason)
 }
 
-// `message` is a human-readable message indicating details about last transition.
+// message is a human-readable message indicating details about last transition.
 func (d *PriorityLevelConfigurationConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Message)
 }
@@ -1381,13 +1381,13 @@ var priorityLevelConfigurationReferenceFields = &diefields.Table[*priorityLevelC
 	return
 }}
 
-// `name` is the name of the priority level configuration being referenced
+// name is the name of the priority level configuration being referenced
 // Required.
 func (d *PriorityLevelConfigurationReferenceDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, priorityLevelConfigurationReferenceFields.Get().Name)
 }
 
-// `name` is the name of the priority level configuration being referenced
+// name is the name of the priority level configuration being referenced
 // Required.
 func (d *PriorityLevelConfigurationReferenceDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, priorityLevelConfigurationReferenceFields.Get().Name)
@@ -1440,7 +1440,7 @@ var priorityLevelConfigurationSpecFields = &diefields.Table[*priorityLevelConfig
 	return
 }}
 
-// `type` indicates whether this priority level is subject to
+// type indicates whether this priority level is subject to
 // limitation on request execution.  A value of `"Exempt"` means
 // that requests of this priority level are not subject to a limit
 // (and thus are never queued) and do not detract from the
@@ -1453,13 +1453,13 @@ func (d *PriorityLevelConfigurationSpecDie) Type() diefields.Value[PriorityLevel
 	return diefields.ValueOf(d, priorityLevelConfigurationSpecFields.Get().Type)
 }
 
-// `limited` specifies how requests are handled for a Limited priority level.
-// This field must be non-empty if and only if `type` is `"Limited"`.
+// limited specifies how requests are handled for a Limited priority level.
+// This field must be non-empty if and only if type is `"Limited"`.
 func (d *PriorityLevelConfigurationSpecDie) Limited() *LimitedPriorityLevelConfigurationDie {
 	return diefields.Child(d, priorityLevelConfigurationSpecFields.Get().Limited)
 }
 
-// `exempt` specifies how requests are handled for an exempt priority level.
+// exempt specifies how requests are handled for an exempt priority level.
 // This field MUST be empty if `type` is `"Limited"`.
 // This field MAY be non-empty if `type` is `"Exempt"`.
 // If empty and `type` is `"Exempt"` then the default values
@@ -1468,7 +1468,7 @@ func (d *PriorityLevelConfigurationSpecDie) Exempt() *ExemptPriorityLevelConfigu
 	return diefields.Child(d, priorityLevelConfigurationSpecFields.Get().Exempt)
 }
 
-// `type` indicates whether this priority level is subject to
+// type indicates whether this priority level is subject to
 // limitation on request execution.  A value of `"Exempt"` means
 // that requests of this priority level are not subject to a limit
 // (and thus are never queued) and do not detract from the
@@ -1481,13 +1481,13 @@ func (d *PriorityLevelConfigurationSpecDieMut) Type() diefields.ValueMut[Priorit
 	return diefields.ValueMutOf(d, priorityLevelConfigurationSpecFields.Get().Type)
 }
 
-// `limited` specifies how requests are handled for a Limited priority level.
-// This field must be non-empty if and only if `type` is `"Limited"`.
+// limited specifies how requests are handled for a Limited priority level.
+// This field must be non-empty if and only if type is `"Limited"`.
 func (d *PriorityLevelConfigurationSpecDieMut) Limited() *LimitedPriorityLevelConfigurationDieMut {
 	return diefields.ChildMut(d, priorityLevelConfigurationSpecFields.Get().Limited)
 }
 
-// `exempt` specifies how requests are handled for an exempt priority level.
+// exempt specifies how requests are handled for an exempt priority level.
 // This field MUST be empty if `type` is `"Limited"`.
 // This field MAY be non-empty if `type` is `"Exempt"`.
 // If empty and `type` is `"Exempt"` then the default values
@@ -1596,7 +1596,7 @@ var queuingConfigurationFields = &diefields.Table[*queuingConfigurationFieldsTab
 	return
 }}
 
-// `queues` is the number of queues for this priority level. The
+// queues is the number of queues for this priority level. The
 // queues exist independently at each apiserver. The value must be
 // positive.  Setting it to 1 effectively precludes
 // shufflesharding and thus makes the distinguisher method of
@@ -1606,7 +1606,7 @@ func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
 	return diefields.ValueOf(d, queuingConfigurationFields.Get().Queues)
 }
 
-// `handSize` is a small positive number that configures the
+// handSize is a small positive number that configures the
 // shuffle sharding of requests into queues.  When enqueuing a request
 // at this priority level the request's flow identifier (a string
 // pair) is hashed and the hash value is used to shuffle the list
@@ -1621,7 +1621,7 @@ func (d *QueuingConfigurationDie) HandSize() diefields.Value[int32] {
 	return diefields.ValueOf(d, queuingConfigurationFields.Get().HandSize)
 }
 
-// `queueLengthLimit` is the maximum number of requests allowed to
+// queueLengthLimit is the maximum number of requests allowed to
 // be waiting in a given queue of this priority level at a time;
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
@@ -1629,7 +1629,7 @@ func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
 	return diefields.ValueOf(d, queuingConfigurationFields.Get().QueueLengthLimit)
 }
 
-// `queues` is the number of queues for this priority level. The
+// queues is the number of queues for this priority level. The
 // queues exist independently at each apiserver. The value must be
 // positive.  Setting it to 1 effectively precludes
 // shufflesharding and thus makes the distinguisher method of
@@ -1639,7 +1639,7 @@ func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().Queues)
 }
 
-// `handSize` is a small positive number that configures the
+// handSize is a small positive number that configures the
 // shuffle sharding of requests into queues.  When enqueuing a request
 // at this priority level the request's flow identifier (a string
 // pair) is hashed and the hash value is used to shuffle the list
@@ -1654,7 +1654,7 @@ func (d *QueuingConfigurationDieMut) HandSize() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().HandSize)
 }
 
-// `queueLengthLimit` is the maximum number of requests allowed to
+// queueLengthLimit is the maximum number of requests allowed to
 // be waiting in a given queue of this priority level at a time;
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
@@ -1721,21 +1721,21 @@ var resourcePolicyRuleFields = &diefields.Table[*resourcePolicyRuleFieldsTable]{
 	return
 }}
 
-// `verbs` is a list of matching verbs and may not be empty.
+// verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Verbs)
 }
 
-// `apiGroups` is a list of matching API groups and may not be empty.
+// apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
 	return diefields.ListOf(d, resourcePolicyRuleFields.Get().APIGroups)
 }
 
-// `resources` is a list of matching resources (i.e., lowercase
+// resources is a list of matching resources (i.e., lowercase
 // and plural) with, if desired, subresource.  For example, [
 // "services", "nodes/status" ].  This list may not be empty.
 // "*" matches all resources and, if present, must be the only entry.
@@ -1744,7 +1744,7 @@ func (d *ResourcePolicyRuleDie) Resources() *diefields.List[string, diefields.Va
 	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Resources)
 }
 
-// `clusterScope` indicates whether to match requests that do not
+// clusterScope indicates whether to match requests that do not
 // specify a namespace (which happens either because the resource
 // is not namespaced or the request targets all namespaces).
 // If this field is omitted or false then the `namespaces` field
@@ -1753,7 +1753,7 @@ func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
 	return diefields.ValueOf(d, resourcePolicyRuleFields.Get().ClusterScope)
 }
 
-// `namespaces` is a list of target namespaces that restricts
+// namespaces is a list of target namespaces that restricts
 // matches.  A request that specifies a target namespace matches
 // only if either (a) this list contains that target namespace or
 // (b) this list contains "*".  Note that "*" matches any
@@ -1765,21 +1765,21 @@ func (d *ResourcePolicyRuleDie) Namespaces() *diefields.List[string, diefields.V
 	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Namespaces)
 }
 
-// `verbs` is a list of matching verbs and may not be empty.
+// verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Verbs)
 }
 
-// `apiGroups` is a list of matching API groups and may not be empty.
+// apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().APIGroups)
 }
 
-// `resources` is a list of matching resources (i.e., lowercase
+// resources is a list of matching resources (i.e., lowercase
 // and plural) with, if desired, subresource.  For example, [
 // "services", "nodes/status" ].  This list may not be empty.
 // "*" matches all resources and, if present, must be the only entry.
@@ -1788,7 +1788,7 @@ func (d *ResourcePolicyRuleDieMut) Resources() *diefields.ListMut[string, diefie
 	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Resources)
 }
 
-// `clusterScope` indicates whether to match requests that do not
+// clusterScope indicates whether to match requests that do not
 // specify a namespace (which happens either because the resource
 // is not namespaced or the request targets all namespaces).
 // If this field is omitted or false then the `namespaces` field
@@ -1797,7 +1797,7 @@ func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
 	return diefields.ValueMutOf(d, resourcePolicyRuleFields.Get().ClusterScope)
 }
 
-// `namespaces` is a list of target namespaces that restricts
+// namespaces is a list of target namespaces that restricts
 // matches.  A request that specifies a target namespace matches
 // only if either (a) this list contains that target namespace or
 // (b) this list contains "*".  Note that "*" matches any
@@ -1854,25 +1854,25 @@ var serviceAccountSubjectFields = &diefields.Table[*serviceAccountSubjectFieldsT
 	return
 }}
 
-// `namespace` is the namespace of matching ServiceAccount objects.
+// namespace is the namespace of matching ServiceAccount objects.
 // Required.
 func (d *ServiceAccountSubjectDie) Namespace() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceAccountSubjectFields.Get().Namespace)
 }
 
-// `name` is the name of matching ServiceAccount objects, or "*" to match regardless of name.
+// name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
 func (d *ServiceAccountSubjectDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, serviceAccountSubjectFields.Get().Name)
 }
 
-// `namespace` is the namespace of matching ServiceAccount objects.
+// namespace is the namespace of matching ServiceAccount objects.
 // Required.
 func (d *ServiceAccountSubjectDieMut) Namespace() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceAccountSubjectFields.Get().Namespace)
 }
 
-// `name` is the name of matching ServiceAccount objects, or "*" to match regardless of name.
+// name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
 func (d *ServiceAccountSubjectDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, serviceAccountSubjectFields.Get().Name)
@@ -1928,40 +1928,40 @@ var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subj
 	return
 }}
 
-// `kind` indicates which one of the other fields is non-empty.
+// kind indicates which one of the other fields is non-empty.
 // Required
 func (d *SubjectDie) Kind() diefields.Value[SubjectKind] {
 	return diefields.ValueOf(d, subjectFields.Get().Kind)
 }
 
-// `user` matches based on username.
+// user matches based on username.
 func (d *SubjectDie) User() *UserSubjectDie { return diefields.Child(d, subjectFields.Get().User) }
 
-// `group` matches based on user group name.
+// group matches based on user group name.
 func (d *SubjectDie) Group() *GroupSubjectDie { return diefields.Child(d, subjectFields.Get().Group) }
 
-// `serviceAccount` matches ServiceAccounts.
+// serviceAccount matches ServiceAccounts.
 func (d *SubjectDie) ServiceAccount() *ServiceAccountSubjectDie {
 	return diefields.Child(d, subjectFields.Get().ServiceAccount)
 }
 
-// `kind` indicates which one of the other fields is non-empty.
+// kind indicates which one of the other fields is non-empty.
 // Required
 func (d *SubjectDieMut) Kind() diefields.ValueMut[SubjectKind] {
 	return diefields.ValueMutOf(d, subjectFields.Get().Kind)
 }
 
-// `user` matches based on username.
+// user matches based on username.
 func (d *SubjectDieMut) User() *UserSubjectDieMut {
 	return diefields.ChildMut(d, subjectFields.Get().User)
 }
 
-// `group` matches based on user group name.
+// group matches based on user group name.
 func (d *SubjectDieMut) Group() *GroupSubjectDieMut {
 	return diefields.ChildMut(d, subjectFields.Get().Group)
 }
 
-// `serviceAccount` matches ServiceAccounts.
+// serviceAccount matches ServiceAccounts.
 func (d *SubjectDieMut) ServiceAccount() *ServiceAccountSubjectDieMut {
 	return diefields.ChildMut(d, subjectFields.Get().ServiceAccount)
 }
@@ -2009,13 +2009,13 @@ var userSubjectFields = &diefields.Table[*userSubjectFieldsTable]{Build: func() 
 	return
 }}
 
-// `name` is the username that matches, or "*" to match all usernames.
+// name is the username that matches, or "*" to match all usernames.
 // Required.
 func (d *UserSubjectDie) Name() diefields.Value[string] {
 	return diefields.ValueOf(d, userSubjectFields.Get().Name)
 }
 
-// `name` is the username that matches, or "*" to match all usernames.
+// name is the username that matches, or "*" to match all usernames.
 // Required.
 func (d *UserSubjectDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, userSubjectFields.Get().Name)

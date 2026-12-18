@@ -3061,7 +3061,7 @@ type ValidationRuleListMapMut = diefields.ListMapMut[ValidationRule, *Validation
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
-		"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1",
+		"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1",
 	},
 	Annotate: func() {
 		diecodegen.Annotate(reflect.TypeFor[ConversionRequest](), map[string]string{
@@ -3111,7 +3111,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 
 var _ = diecodegen.Register(diecodegen.Package{
 	Types: []string{
-		"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1",
+		"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1",
 	},
 	Tables: func() {
 		conversionRequestFields.Get()
