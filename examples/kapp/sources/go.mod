@@ -2,7 +2,7 @@
 // at generation time, so the dies do not depend on kapp-controller.
 module reconciler.io/dies/examples/kapp/sources
 
-go 1.27.0
+go 1.27.4
 
 // unreleased: built of the modules beside it, as go.work builds them,
 // so that it builds without the workspace too
@@ -15,7 +15,7 @@ replace (
 
 require (
 	carvel.dev/kapp-controller v0.60.10
-	carvel.dev/vendir v0.46.2
+	carvel.dev/vendir v0.47.0
 	k8s.io/apimachinery v0.38.0
 	reconciler.io/dies/examples v0.0.0
 )
