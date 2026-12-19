@@ -65,7 +65,9 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 
 ## Getting started
 
-New to dies? The [tutorials](tutorials) teach them hands-on, a lesson at a time, from the first blank to jigs and observers, in a [Codespace](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/tutorials/devcontainer.json) or on your own machine.
+New to dies? The [tutorials](tutorials) teach them hands-on, a lesson at a time, from the first blank to jigs and observers, in a [Codespace](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/devcontainer.json) or on your own machine.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/devcontainer.json)
 
 Dies are three modules, released together at the same version, so require them at the same one:
 

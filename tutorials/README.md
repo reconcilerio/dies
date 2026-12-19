@@ -2,7 +2,7 @@
 
 Hands-on lessons that teach dies from the first blank to jigs and observers. Each lesson explains a topic, then gives you code to finish and tests that tell you what's still wrong, in plain words. Each lesson builds on the ones before it.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/tutorials/devcontainer.json)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/devcontainer.json)
 
 ## Start
 
