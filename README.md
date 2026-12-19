@@ -5,6 +5,9 @@
 [![Go Reference](https://pkg.go.dev/badge/reconciler.io/dies/v2.svg)](https://pkg.go.dev/reconciler.io/dies/v2)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
+> [!IMPORTANT]
+> Dies v2 is currently experimental, breaking changes may occur. For a stable API, [Dies v0](https://github.com/reconcilerio/dies/tree/release/v0) is recommended.
+
 Dies build and change Kubernetes resources fluently, in tests and in controllers. This project has dies for every built-in Kubernetes API, and a generator, `diegen`, that creates dies for custom resources.
 
 A die records what you change, not just the resulting value. It knows whether you left a field alone, set it to its zero value, or cleared it. So it can send exactly that as a server-side apply or a JSON merge patch, without sending stale values back to the server or clearing what other writers own.
