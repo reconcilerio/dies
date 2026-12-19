@@ -14,8 +14,8 @@ replace (
 )
 
 require (
-	knative.dev/pkg v0.0.0-20261026113028-cfa0ac991c5a
-	knative.dev/serving v0.51.0
+	knative.dev/pkg v0.0.0-20261128164806-08c708b0ca6b
+	knative.dev/serving v0.51.2
 )
 
 require (
