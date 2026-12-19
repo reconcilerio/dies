@@ -26,6 +26,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"reconciler.io/dies/tutorials/vscode"
@@ -52,20 +53,107 @@ func (c *course) vscode(args []string) error {
 		fmt.Printf("Wrote %s\n", out)
 		return nil
 	}
-	code := codeServer()
-	if code == "" {
+	args = []string{"--install-extension", out, "--force"}
+	var code string
+	if s, ok := runningServer(); ok {
+		// into the extensions of the server VS Code is attached to, wherever
+		// its host keeps them: a Codespace's server keeps its data in
+		// ~/.vscode-remote, while its code-server installs into
+		// ~/.vscode-server's, where that server never looks
+		code = s.codeServer
+		if s.extensionsDir != "" {
+			args = append(args, "--extensions-dir", s.extensionsDir)
+		}
+	} else if code = codeServer(); code == "" {
 		var err error
 		if code, err = exec.LookPath("code"); err != nil {
 			return fmt.Errorf("VS Code's code command isn't on the PATH: install %s from VS Code's Extensions view, with Install from VSIX…", out)
 		}
 	}
-	cmd := exec.Command(code, "--install-extension", out, "--force")
+	cmd := exec.Command(code, args...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("%s --install-extension: %w; install %s from VS Code's Extensions view, with Install from VSIX…", filepath.Base(code), err, out)
 	}
-	fmt.Printf("%s Installed. In VS Code, run Dies Tutorials: Open, or select Dies Tutorials in the status bar.\n", green("✓"))
+	fmt.Printf("%s Installed. In VS Code, run Dies Tutorials: Open, or select Dies Tutorials in the status bar. If neither is there, run Developer: Reload Window.\n", green("✓"))
 	return nil
+}
+
+// vscodeServer is a running VS Code server: its code-server, which installs
+// extensions, and the directory it reads extensions from, or "" for
+// code-server's default.
+type vscodeServer struct {
+	codeServer, extensionsDir string
+}
+
+// runningServer finds the VS Code server running in this container, the
+// most recently started if there are several, by the command lines of its
+// processes.
+func runningServer() (vscodeServer, bool) {
+	procs, _ := filepath.Glob("/proc/[0-9]*")
+	var found vscodeServer
+	var newest time.Time
+	for _, p := range procs {
+		b, err := os.ReadFile(filepath.Join(p, "cmdline"))
+		if err != nil {
+			continue
+		}
+		s, ok := serverOf(strings.Split(strings.TrimRight(string(b), "\x00"), "\x00"))
+		if !ok {
+			continue
+		}
+		if _, err := os.Stat(s.codeServer); err != nil {
+			continue
+		}
+		info, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		if found.codeServer == "" || info.ModTime().After(newest) {
+			found, newest = s, info.ModTime()
+		}
+	}
+	return found, found.codeServer != ""
+}
+
+// serverOf returns the VS Code server a process's arguments run, if they
+// run one: node with the server's out/server-main.js, whose code-server is
+// beside it in bin. Its extensions are in --extensions-dir, or in the
+// extensions of --server-data-dir.
+func serverOf(args []string) (vscodeServer, bool) {
+	var s vscodeServer
+	var dataDir string
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		value := func(flag string) (string, bool) {
+			if v, ok := strings.CutPrefix(a, flag+"="); ok {
+				return v, true
+			}
+			if a == flag && i+1 < len(args) {
+				i++
+				return args[i], true
+			}
+			return "", false
+		}
+		if strings.HasSuffix(a, "/out/server-main.js") && s.codeServer == "" {
+			bin := filepath.Join(filepath.Dir(filepath.Dir(a)), "bin")
+			s.codeServer = filepath.Join(bin, "code-server")
+			if strings.Contains(a, "insiders") {
+				s.codeServer += "-insiders"
+			}
+		} else if v, ok := value("--extensions-dir"); ok {
+			s.extensionsDir = v
+		} else if v, ok := value("--server-data-dir"); ok {
+			dataDir = v
+		}
+	}
+	if s.codeServer == "" {
+		return vscodeServer{}, false
+	}
+	if s.extensionsDir == "" && dataDir != "" {
+		s.extensionsDir = filepath.Join(dataDir, "extensions")
+	}
+	return s, true
 }
 
 // codeServer finds the code-server of the VS Code server in a dev container
