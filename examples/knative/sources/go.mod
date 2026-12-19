@@ -2,7 +2,7 @@
 // at generation time, so the dies do not depend on knative.
 module reconciler.io/dies/examples/knative/sources
 
-go 1.27.0
+go 1.27.4
 
 // unreleased: built of the modules beside it, as go.work builds them,
 // so that it builds without the workspace too

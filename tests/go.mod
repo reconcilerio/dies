@@ -1,6 +1,6 @@
 module reconciler.io/dies/tests
 
-go 1.27.0
+go 1.27.4
 
 // unreleased: tests of the dies beside them, of their generated dies and
 // examples, which the released modules' own tests can't require

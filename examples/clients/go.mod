@@ -2,7 +2,7 @@
 // the dies do not depend on controller-runtime or reconciler.io/runtime.
 module reconciler.io/dies/examples/clients
 
-go 1.27.0
+go 1.27.4
 
 // unreleased: built of the modules beside it, as go.work builds them,
 // so that it builds without the workspace too
