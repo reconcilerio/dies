@@ -307,11 +307,12 @@ type PodList struct {
 // PodSpecable is implemented by types containing a PodTemplateSpec
 // in the manner of ReplicaSet, Deployment, DaemonSet, StatefulSet.
 type PodSpecable struct {
-	// Standard object's metadata.
+	// metadata is the standard object's metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 	// +optional
+	// +k8s:opaqueType
 	metav1.ObjectMeta `json:"metadata,omitempty"`
-	// Specification of the desired behavior of the pod.
+	// spec is the specification of the desired behavior of the pod.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 	// +optional
 	Spec corev1.PodSpec `json:"spec,omitempty"`

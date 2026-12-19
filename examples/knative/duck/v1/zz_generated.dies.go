@@ -1504,25 +1504,25 @@ var podSpecableFields = &diefields.Table[*podSpecableFieldsTable]{Build: func() 
 	return
 }}
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodSpecableDie) Metadata() *diemetav1.ObjectMetaDie {
 	return diefields.Child(d, podSpecableFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the pod.
+// spec is the specification of the desired behavior of the pod.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodSpecableDie) Spec() *diecorev1.PodSpecDie {
 	return diefields.Child(d, podSpecableFields.Get().Spec)
 }
 
-// Standard object's metadata.
+// metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodSpecableDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 	return diefields.ChildMut(d, podSpecableFields.Get().Metadata)
 }
 
-// Specification of the desired behavior of the pod.
+// spec is the specification of the desired behavior of the pod.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PodSpecableDieMut) Spec() *diecorev1.PodSpecDieMut {
 	return diefields.ChildMut(d, podSpecableFields.Get().Spec)
