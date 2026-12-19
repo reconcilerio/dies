@@ -1,6 +1,6 @@
 module reconciler.io/dies/tutorials
 
-go 1.27.0
+go 1.27.4
 
 tool reconciler.io/dies/v2/diegen
 
