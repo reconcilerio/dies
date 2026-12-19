@@ -3,26 +3,145 @@ name: CI
 on:
   push:
     branches:
-    - '**'
-    - '!dependabot/**'
+      - "**"
+      - "!dependabot/**"
     tags:
-    - '**'
+      - "**"
   pull_request: {}
 
-jobs:
+env:
+  # the tutorials' stubs, the code a learner starts each lesson from, are
+  # generated from the lessons' solutions, and in reconcilerio's repository,
+  # and the pull requests to it, make verify checks they're committed as
+  # generated; a fork's are a learner's work, which CI leaves alone
+  SKIP_TUTORIAL_STUBS: ${{ github.repository_owner != 'reconcilerio' && '1' || '' }}
 
-  test:
+jobs:
+  verify:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-go@v5
-      with:
-        go-version-file: go.mod
-    - name: Ensure generated code is committed
-      run: ./hack/update-codegen.sh && git diff --exit-code
-    - name: Test
-      run: go test ./... -coverprofile cover.out
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v4
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
+      - uses: actions/checkout@v4
+        with:
+          # the release tags, for hack/verify-versions.sh
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: '**/go.sum'
+      - name: Verify generated code and tidy modules are committed, versions in sync, and each released module builds on its own
+        run: make verify
+
+  test:
+    # groups of modules, tested in parallel: each compiles what it tests,
+    # with coverage, and the apis and the client are the most to compile
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: apis
+            modules: ./apis
+            cache-dependency-path: ./apis/go.sum
+          - name: client
+            modules: ./client
+            cache-dependency-path: ./client/go.sum
+          - name: core
+            modules: . ./tests
+            cache-dependency-path: |
+              ./go.sum
+              ./tests/go.sum
+          - name: conformance
+            modules: ./conformance
+            cache-dependency-path: ./conformance/go.sum
+          - name: examples
+            modules: ./examples ./examples/clients ./examples/kapp/sources ./examples/knative/sources
+            cache-dependency-path: './examples/**/go.sum'
+          - name: tutorials
+            # each lesson's solution, but not its stub, which fails until a
+            # learner does it: make verify checks it's generated from the
+            # solution, and make test, locally, that it fails through its
+            # tests' feedback
+            modules: ./tutorials
+            cache-dependency-path: ./tutorials/go.sum
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: ${{ matrix.cache-dependency-path }}
+      - name: Test, with coverage
+        env:
+          # the solutions only: see the tutorials' group
+          SKIP_TUTORIAL_STUBS: "1"
+        run: make coverage MODULES="${{ matrix.modules }}"
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          name: ${{ matrix.name }}
+
+  lint:
+    # the released modules: the core, apis and client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: ./go.work.sum
+      - name: Read the version of golangci-lint
+        id: golangci-lint
+        run: echo "version=$(sed -n 's/^GOLANGCI_LINT_VERSION=//p' hack/lint.sh)" >> "$GITHUB_OUTPUT"
+      - name: Install golangci-lint
+        uses: reconcilerio/go-install-action@v1
+        with:
+          package: github.com/golangci/golangci-lint/v2/cmd/golangci-lint
+          version: ${{ steps.golangci-lint.outputs.version }}
+          download-url-template: https://github.com/golangci/golangci-lint/releases/download/${version}/golangci-lint-${version:1}-${os}-${arch}.tar.gz
+          download-path-within-archive: golangci-lint-${version:1}-${os}-${arch}/golangci-lint
+          toolchain: auto
+          output-dir: /usr/local/bin
+          output-path-env: GOLANGCI_LINT
+      - name: Lint
+        run: make lint
+
+  conformance-cluster:
+    # dies with a real cluster: kind, with an aggregated API behind an
+    # APIService
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            ./conformance/go.sum
+            ./conformance/cluster/*.go
+      - name: Conformance against a kind cluster
+        run: make conformance-cluster
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: conformance/cover-cluster.out
+
+  # a single check for branch protection to require
+  ci:
+    if: always()
+    needs:
+      - verify
+      - test
+      - lint
+      - conformance-cluster
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check jobs succeeded
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "results: ${RESULTS}"
+          if jq -e 'any(. != "success")' <<< "${RESULTS}" > /dev/null ; then
+            echo "::error::a required job did not succeed"
+            exit 1
+          fi

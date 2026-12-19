@@ -1,0 +1,19 @@
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+ignore:
+  - "**/zz_generated.*.go"
+# coverage profiles name files by import path: each module's to its directory
+fixes:
+  - "reconciler.io/dies/apis/v2/::apis/"
+  - "reconciler.io/dies/client/v2/::client/"
+  - "reconciler.io/dies/examples/::examples/"
+  - "reconciler.io/dies/tests/::tests/"
+  - "reconciler.io/dies/conformance/::conformance/"
+  - "reconciler.io/dies/tutorials/::tutorials/"
+  - "reconciler.io/dies/v2/::"

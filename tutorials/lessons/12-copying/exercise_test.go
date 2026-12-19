@@ -1,0 +1,110 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package copying_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	"reconciler.io/dies/v2/die"
+
+	"reconciler.io/dies/tutorials/internal/check"
+	copying "reconciler.io/dies/tutorials/lessons/12-copying"
+)
+
+func TestCopying(t *testing.T) {
+	// current is as the server has it, and desired as a controller would have
+	// it: built from a blank
+	current := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Name().Set("web")
+		m.Metadata().ResourceVersion().Set("10")
+		m.Metadata().Labels().Set("app", "web")
+		m.Metadata().Labels().Set("tier", "frontend")
+		m.Spec().Replicas().Set(1)
+		m.Spec().MinReadySeconds().Set(5)
+	}))
+	desired := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		m.Metadata().Name().Set("web")
+		m.Metadata().Labels().Set("app", "web")
+		m.Metadata().Labels().Set("env", "prod")
+		m.Spec().Replicas().Set(3)
+	})
+
+	t.Run("task 1: replacing a map", func(t *testing.T) {
+		d := check.Call(t, func() *dieappsv1.DeploymentDie { return copying.SyncLabels(current, desired) })
+		check.Todo(t, 1, d != nil)
+		check.DeepEqual(t, "The Deployment SyncLabels returns should have the desired labels.", d.Metadata().Labels().Get(),
+			map[string]string{"app": "web", "env": "prod"},
+			"a mutable handle's Replace(src) copies src's value: m.Metadata().Labels().Replace(desired.Metadata().Labels()).")
+		check.Equal(t, "Its intent should be only the labels that differ.", die.Intent(d),
+			"set .metadata.labels[\"env\"] = \"prod\"\nclear .metadata.labels[\"tier\"]",
+			"Replace records the difference, entry by entry, as if you'd made each change by hand: stamp the current Deployment.")
+	})
+
+	t.Run("task 2: replacing a die", func(t *testing.T) {
+		d := check.Call(t, func() *dieappsv1.DeploymentDie { return copying.SyncSpec(current, desired) })
+		check.Todo(t, 2, d != nil)
+		check.Equal(t, "The Deployment SyncSpec returns should have 3 replicas.", d.Spec().Replicas().Get(), int32(3),
+			"die.Replace(m.Spec(), desired.Spec()) copies the desired spec into the current one.")
+		check.Equal(t, "It should have minReadySeconds 0, as the desired spec has none.", d.Spec().MinReadySeconds().Get(), int32(0),
+			"Replace clears the fields the source doesn't have, or, for a field Go holds by value, such as minReadySeconds, sets its zero value.")
+		check.Equal(t, "It should keep the current resource version.", d.Metadata().ResourceVersion().Get(), "10",
+			"replace only the spec: the rest stays as the current Deployment has it.")
+	})
+
+	t.Run("task 3: a patch of the difference", func(t *testing.T) {
+		b, err := check.Call2(t, func() ([]byte, error) { return copying.Reconcile(current, desired) })
+		check.NoError(t, "Reconcile should succeed.", err)
+		check.Todo(t, 3, b != nil)
+		var got, want any
+		check.NoError(t, "Reconcile should return JSON.", json.Unmarshal(b, &got))
+		_ = json.Unmarshal([]byte(`{"metadata":{"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":0,"replicas":3}}`), &want)
+		check.DeepEqual(t, "The patch should send only what differs.", got, want,
+			"replace the labels and the spec in one stamp of the current Deployment, then release a merge patch of it, as in lesson 11.")
+	})
+
+	t.Run("task 4: Go code over a die", func(t *testing.T) {
+		d := check.Call(t, func() *dieappsv1.DeploymentDie { return copying.WithFinalizer(current, "example.com/cleanup") })
+		check.Todo(t, 4, d != nil)
+		check.DeepEqual(t, "The Deployment WithFinalizer returns should have the finalizer.", d.Metadata().Finalizers().Get(),
+			[]string{"example.com/cleanup"},
+			"die.StampValue(m, func(d *appsv1.Deployment) { … }) passes a copy of the die's value to Go code: call AddFinalizer there.")
+		check.Equal(t, "Its intent should be only the finalizers.", die.Intent(d), `set .metadata.finalizers = ["example.com/cleanup"]`,
+			"StampValue records what the function changed as intent, so stamp the current Deployment, not a blank.")
+	})
+
+	t.Run("task 5: a controller's update", func(t *testing.T) {
+		b, err := check.Call2(t, func() ([]byte, error) { return copying.Update(current, desired, "example.com/cleanup") })
+		check.NoError(t, "Update should succeed.", err)
+		check.Todo(t, 5, b != nil)
+		var got, want any
+		check.NoError(t, "Update should return JSON.", json.Unmarshal(b, &got))
+		_ = json.Unmarshal([]byte(`{"metadata":{"finalizers":["example.com/cleanup"],"labels":{"env":"prod","tier":null}},"spec":{"minReadySeconds":0,"replicas":3}}`), &want)
+		check.DeepEqual(t, "The patch should send what differs, and the finalizer.", got, want,
+			"SyncLabels, of task 1, then SyncSpec, of task 2, of what it returns, then WithFinalizer, of task 4: each carries on from the one before.")
+
+		settled := die.Tare(desired.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+			m.Metadata().Finalizers().SetValue("example.com/cleanup")
+		}))
+		b, err = check.Call2(t, func() ([]byte, error) { return copying.Update(settled, desired, "example.com/cleanup") })
+		check.NoError(t, "Update of a Deployment as it should be should succeed.", err)
+		check.True(t, "Update of a Deployment as it should be should return nil.", b == nil,
+			fmt.Sprintf("its merge patch is {}: return nil instead. It returned %s.", b))
+	})
+}

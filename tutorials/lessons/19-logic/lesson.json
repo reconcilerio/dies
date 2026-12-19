@@ -1,0 +1,6 @@
+{
+  "title": "Validation and defaulting logic",
+  "minutes": 25,
+  "generate": true,
+  "expectBuildError": "undefined: (\\w+\\.)?Order\\w*(Die|DieMut|Blank)\\b|undefined: (\\w+\\.)?SchemeGroupVersion\\b"
+}

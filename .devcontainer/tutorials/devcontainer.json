@@ -1,0 +1,45 @@
+// The dies tutorials, in a Codespace or a local dev container: Go, the
+// tutorials' dependencies compiled ahead of time, and the tutor command.
+// Open it from the badge in tutorials/README.md. The repository's other dev
+// container is for its maintainers.
+{
+	"name": "dies tutorials",
+	"image": "mcr.microsoft.com/devcontainers/go",
+	// the dies compile slowly on two cores
+	"hostRequirements": {
+		"cpus": 4,
+		"memory": "8gb"
+	},
+	// compiles what the lessons need: in updateContentCommand, which a
+	// Codespaces prebuild runs, unlike postCreateCommand
+	"updateContentCommand": "go -C tutorials run ./tutor warm",
+	"postCreateCommand": "for rc in ~/.bashrc ~/.zshrc; do echo \"alias tutor='go -C ${containerWorkspaceFolder}/tutorials run ./tutor'\" >> $rc; done",
+	// installs the tutorials' extension, which shows each lesson as a page
+	// with an editor of each task: in postAttachCommand, where VS Code's code
+	// command is there to install it. It talks to tutor over stdio, so the
+	// container forwards no port.
+	"postAttachCommand": "go -C ${containerWorkspaceFolder}/tutorials run ./tutor vscode",
+	"customizations": {
+		"codespaces": {
+			"openFiles": [
+				"tutorials/README.md"
+			]
+		},
+		"vscode": {
+			"extensions": [
+				"golang.go"
+			],
+			"settings": {
+				// each module on its own, rather than the whole workspace, which
+				// has the dies of every Kubernetes API group
+				"go.toolsEnvVars": {
+					"GOWORK": "off"
+				},
+				// the lessons read as documents
+				"workbench.editorAssociations": {
+					"**/tutorials/**/README.md": "vscode.markdown.preview.editor"
+				}
+			}
+		}
+	}
+}

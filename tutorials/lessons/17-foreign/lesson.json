@@ -1,0 +1,6 @@
+{
+  "title": "Dies for another package's types",
+  "minutes": 20,
+  "generate": true,
+  "expectBuildError": "undefined: (\\w+\\.)?(Oven|Rack)\\w*\\b"
+}

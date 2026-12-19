@@ -1,0 +1,46 @@
+{
+  "name": "dies-tutorials",
+  "displayName": "Dies Tutorials",
+  "description": "The dies tutorials, a page a lesson, with an editor of each task.",
+  "publisher": "reconcilerio",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/reconcilerio/dies"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "diesTutorials.open",
+        "title": "Open",
+        "category": "Dies Tutorials"
+      },
+      {
+        "command": "diesTutorials.restart",
+        "title": "Restart",
+        "category": "Dies Tutorials"
+      }
+    ],
+    "configuration": {
+      "title": "Dies Tutorials",
+      "properties": {
+        "diesTutorials.openOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the tutorials when a window of the dies repository starts."
+        }
+      }
+    }
+  }
+}

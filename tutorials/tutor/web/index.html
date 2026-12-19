@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{nonce}}' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net data:; img-src https: data:; worker-src blob:; connect-src https://cdn.jsdelivr.net;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dies Tutorials</title>
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<div id="banner" hidden></div>
+<main id="app"><p class="loading">Loading the editor…</p></main>
+<script nonce="{{nonce}}" src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script nonce="{{nonce}}" src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script nonce="{{nonce}}">
+{{lsp}}
+</script>
+<script nonce="{{nonce}}">
+{{app}}
+</script>
+</body>
+</html>

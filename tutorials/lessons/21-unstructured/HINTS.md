@@ -1,0 +1,69 @@
+## Task 1
+
+`dieunstructured.BlankFor` returns a blank of a kind by its API version and kind, which stamps as any blank does: `dieunstructured.BlankFor("example.dev/v1", "Widget").DieStamp(func(m *dieunstructured.ObjectMut) { … })`.
+
+## Task 1
+
+Within it, `m.SetNamespace(namespace)` and `m.SetName(name)`, then `m.Node().Field("spec").Field("replicas").Set(replicas)`.
+
+## Task 2
+
+`d.Node().Field("spec").Field("replicas")` is the node. Its `Get()` returns an `any`: a type assertion reads an `int64` from it, and `Has()` says whether it's there.
+
+## Task 2
+
+```go
+n := d.Node().Field("spec").Field("replicas")
+replicas, ok := n.Get().(int64)
+return replicas, ok && n.Has()
+```
+
+## Task 3
+
+`Item(key, value)` is the item of a list whose key field has a value, added when it isn't there. Stamp `d`, as in task 1.
+
+## Task 3
+
+`m.Node().Field("spec").Field("ports").Item("name", name).Field("port").Set(port)`, inside the stamp.
+
+## Task 4
+
+Returning an error calls for a `DieStampE`, whose function returns one: in `d.DieStampE(func(m *dieunstructured.ObjectMut) error { … })`, take the node `m.Node().Field("spec").Field("replicas")`. Its `Writable()` says whether `Set` would succeed.
+
+## Task 4
+
+Within the stamp:
+
+```go
+if err := n.Writable(); err != nil {
+	return err
+}
+n.Set(replicas)
+return nil
+```
+
+Then check the stamp's error, and return its die.
+
+## Task 5
+
+`dieunstructured.JigAs` reads a node through a typed die: its type parameter is the die. The template's spec is a pod spec, at `.spec.template.spec`.
+
+## Task 5
+
+`spec := dieunstructured.JigAs[*diecorev1.PodSpecDie](d.Node().Field("spec").Field("template").Field("spec"))`, then `return spec.Containers().At("app").Image().Get()`.
+
+## Task 6
+
+Writing through a typed die needs a mutable one: `dieunstructured.JigAsMut`, of a node of a stamp of `d`.
+
+## Task 6
+
+`spec := dieunstructured.JigAsMut[*diecorev1.PodSpecDieMut](m.Node().Field("spec").Field("template").Field("spec"))`, then `spec.Containers().At("app").Image().Set(image)`.
+
+## Task 7
+
+Return nil when `AppImage(d)`, of task 5, is the image already. Otherwise make the canary with `Widget(d.GetNamespace(), d.GetName()+"-canary", 1)`, of task 1, and finish with `WithAppImage`, of task 6.
+
+## Task 7
+
+Copy the ports between: `ports := d.Node().Field("spec").Field("ports")`, then `for i := range ports.Len()`, read `ports.Index(i).Field("name").Get().(string)` and `….Field("port").Get().(int64)`, and add each with `WithPort`, of task 3.

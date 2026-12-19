@@ -1,0 +1,595 @@
+:root {
+	--pass: var(--vscode-testing-iconPassed, #3fb950);
+	--fail: var(--vscode-testing-iconFailed, #f85149);
+	--todo: var(--vscode-descriptionForeground, #8b949e);
+	--border: var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+	--card: var(--vscode-sideBar-background, rgba(128, 128, 128, 0.06));
+	--code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12));
+	--link: var(--vscode-textLink-foreground, #4daafc);
+	--accent: var(--vscode-button-background, #0e639c);
+	--accent-fg: var(--vscode-button-foreground, #fff);
+}
+
+body {
+	margin: 0;
+	font-family: var(--vscode-font-family, system-ui, sans-serif);
+	font-size: var(--vscode-font-size, 14px);
+	color: var(--vscode-foreground);
+	background: var(--vscode-editor-background);
+	line-height: 1.55;
+}
+
+main {
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 1.5em 2em 6em;
+}
+
+a {
+	color: var(--link);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+code {
+	font-family: var(--vscode-editor-font-family, monospace);
+	font-size: 0.92em;
+	background: var(--code-bg);
+	padding: 0.1em 0.35em;
+	border-radius: 4px;
+}
+
+pre {
+	background: var(--code-bg);
+	padding: 0.8em 1em;
+	border-radius: 6px;
+	overflow-x: auto;
+	line-height: 1.45;
+}
+
+pre code {
+	background: none;
+	padding: 0;
+	font-size: var(--vscode-editor-font-size, 13px);
+}
+
+h1 {
+	font-size: 1.9em;
+	margin: 0.3em 0 0.4em;
+}
+
+h2 {
+	font-size: 1.35em;
+	margin-top: 2em;
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--border);
+}
+
+h3 {
+	font-size: 1.1em;
+}
+
+button {
+	font: inherit;
+	color: var(--accent-fg);
+	background: var(--accent);
+	border: 1px solid transparent;
+	padding: 0.3em 0.9em;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+button:hover {
+	background: var(--vscode-button-hoverBackground, var(--accent));
+}
+
+button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+button.secondary {
+	color: var(--vscode-button-secondaryForeground, inherit);
+	background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
+}
+
+button.secondary:hover {
+	background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.3));
+}
+
+.loading,
+.muted {
+	color: var(--todo);
+}
+
+#banner {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	padding: 0.6em 2em;
+	background: var(--vscode-inputValidation-warningBackground, #5a4a00);
+	border-bottom: 1px solid var(--border);
+}
+
+/* navigation */
+
+.nav {
+	display: flex;
+	gap: 1em;
+	align-items: center;
+	font-size: 0.92em;
+	margin-bottom: 0.5em;
+}
+
+.nav .spacer {
+	flex: 1;
+}
+
+.progress {
+	display: flex;
+	align-items: center;
+	gap: 0.8em;
+	margin: 0.5em 0 1.5em;
+	color: var(--todo);
+	font-size: 0.92em;
+}
+
+.progress .bar {
+	flex: 1;
+	height: 6px;
+	border-radius: 3px;
+	background: var(--border);
+	overflow: hidden;
+}
+
+.progress .bar > div {
+	height: 100%;
+	background: var(--pass);
+	transition: width 0.3s;
+}
+
+/* a lesson's bar: a segment of each task, which goes to it */
+
+.progress .bar.segmented {
+	display: flex;
+	gap: 3px;
+	height: 8px;
+	background: none;
+	border-radius: 0;
+	overflow: visible;
+}
+
+.progress .bar.segmented .segment {
+	flex: 1;
+	min-width: 6px;
+	height: 100%;
+	padding: 0;
+	border: none;
+	border-radius: 3px;
+	background: var(--border);
+	cursor: pointer;
+	transition: background 0.3s, transform 0.1s;
+}
+
+.progress .bar.segmented .segment.pass {
+	background: var(--pass);
+}
+
+.progress .bar.segmented .segment.fail {
+	background: var(--fail);
+}
+
+.progress .bar.segmented .segment:hover,
+.progress .bar.segmented .segment:focus-visible {
+	transform: scaleY(1.6);
+	outline: none;
+}
+
+.progress .bar.segmented .segment:focus-visible {
+	box-shadow: 0 0 0 1px var(--vscode-focusBorder, var(--link));
+}
+
+/* a lesson's navigation, title and progress, pinned to the top as the page
+   scrolls, unless the window is too short to spare the room */
+
+.lesson-head {
+	position: sticky;
+	/* scrolls the top of its padding away before it pins */
+	top: -1em;
+	z-index: 10;
+	/* across main's padding, so the page doesn't show beside it */
+	margin: -1.5em -2em 0;
+	padding: 1.5em 2em 0;
+	background: var(--vscode-editor-background);
+	border-bottom: 1px solid var(--border);
+}
+
+.lesson-head h1 {
+	margin-bottom: 0.2em;
+}
+
+.lesson-head .progress {
+	margin: 0.3em 0 0.8em;
+}
+
+html {
+	scroll-padding-top: calc(var(--head-height, 0px) - 0.5em);
+}
+
+@media (max-height: 560px) {
+	.lesson-head {
+		position: static;
+	}
+
+	html {
+		scroll-padding-top: 0;
+	}
+}
+
+/* the course */
+
+.course h2 {
+	margin-top: 1.6em;
+}
+
+.lessons {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.lessons li {
+	display: flex;
+	gap: 0.8em;
+	align-items: baseline;
+	padding: 0.35em 0.6em;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.lessons li:hover {
+	background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.12));
+}
+
+.lessons .mark {
+	width: 1.2em;
+	text-align: center;
+}
+
+.lessons .done .mark {
+	color: var(--pass);
+}
+
+.lessons .current .mark {
+	color: var(--vscode-charts-yellow, #d29922);
+}
+
+.lessons .num {
+	width: 1.8em;
+	text-align: right;
+	color: var(--todo);
+}
+
+.lessons .title {
+	flex: 1;
+}
+
+.lessons .minutes {
+	color: var(--todo);
+	font-size: 0.9em;
+}
+
+/* a task */
+
+.task {
+	margin: 1.4em 0;
+	border: 1px solid var(--border);
+	border-left: 4px solid var(--todo);
+	border-radius: 6px;
+	background: var(--card);
+	transition: border-color 0.3s;
+}
+
+.task[data-state="pass"] {
+	border-color: var(--pass);
+}
+
+.task[data-state="fail"] {
+	border-left-color: var(--fail);
+}
+
+.task.final[data-state="todo"] {
+	border-left-color: var(--vscode-charts-purple, #a371f7);
+}
+
+.task .badge {
+	font-size: 0.78em;
+	padding: 0.05em 0.6em;
+	border-radius: 999px;
+	color: var(--vscode-badge-foreground, #fff);
+	background: var(--vscode-badge-background, #4d4d4d);
+}
+
+.task > header {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6em;
+	padding: 0.6em 1em 0;
+}
+
+.task > header h3 {
+	margin: 0;
+}
+
+.task > header .subtitle {
+	color: var(--todo);
+	font-size: 0.92em;
+}
+
+.task .icon {
+	width: 1.2em;
+	text-align: center;
+	color: var(--todo);
+}
+
+.task[data-state="pass"] .icon {
+	color: var(--pass);
+}
+
+.task[data-state="fail"] .icon {
+	color: var(--fail);
+}
+
+.task .text {
+	padding: 0 1em;
+}
+
+.task .text p {
+	margin: 0.4em 0 0.6em;
+}
+
+.task .file {
+	padding: 0 1em;
+	font-size: 0.85em;
+	color: var(--todo);
+}
+
+.task .editor {
+	margin: 0.2em 0;
+	border-top: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	min-height: 40px;
+}
+
+.task[data-state="pass"] .editor {
+	border-color: var(--pass);
+	box-shadow: inset 3px 0 0 var(--pass);
+}
+
+.task .toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.6em 1em;
+}
+
+.task .toolbar .status {
+	flex: 1;
+	text-align: right;
+	color: var(--todo);
+	font-size: 0.88em;
+}
+
+.task .elsewhere {
+	padding: 0.2em 1em 0;
+	font-size: 0.88em;
+}
+
+.task .elsewhere ul {
+	margin: 0.3em 0;
+}
+
+.task .diff {
+	height: 260px;
+	border-top: 1px solid var(--border);
+}
+
+.task .diff-label {
+	display: flex;
+	justify-content: space-between;
+	padding: 0.3em 1em;
+	font-size: 0.85em;
+	color: var(--todo);
+}
+
+/* the imports above the tasks */
+
+.imports {
+	margin: 1.4em 0;
+	border: 1px solid var(--border);
+	border-left: 4px solid var(--link);
+	border-radius: 6px;
+	background: var(--card);
+}
+
+.imports > header {
+	padding: 0.6em 1em 0;
+}
+
+.imports > header h3 {
+	margin: 0;
+}
+
+.imports .text {
+	padding: 0 1em;
+	color: var(--todo);
+	font-size: 0.92em;
+}
+
+.imports .text p {
+	margin: 0.3em 0 0.6em;
+}
+
+.imports .text p:last-child {
+	margin-bottom: 0.8em;
+}
+
+/* a task's editor's imports, above its code */
+.monaco-editor .imports-lines {
+	background: var(--code-bg);
+}
+
+/* results */
+
+.result:empty {
+	display: none;
+}
+
+.result {
+	padding: 0 1em 0.8em;
+}
+
+.result .headline {
+	font-weight: 600;
+	margin: 0.2em 0 0.5em;
+}
+
+.result .headline.pass {
+	color: var(--pass);
+}
+
+.result .headline.fail {
+	color: var(--fail);
+}
+
+.failure {
+	margin: 0.5em 0;
+	padding: 0.5em 0.8em;
+	border-radius: 4px;
+	background: var(--vscode-inputValidation-errorBackground, rgba(248, 81, 73, 0.1));
+	border: 1px solid var(--vscode-inputValidation-errorBorder, rgba(248, 81, 73, 0.4));
+}
+
+.failure .message {
+	font-weight: 600;
+}
+
+.failure pre {
+	margin: 0.4em 0 0;
+	padding: 0.5em 0.7em;
+	font-size: var(--vscode-editor-font-size, 13px);
+	white-space: pre-wrap;
+}
+
+.failure pre .add {
+	color: var(--pass);
+}
+
+.failure pre .del {
+	color: var(--fail);
+}
+
+.hint {
+	margin: 0.4em 0 0;
+	padding: 0.4em 0.7em;
+	border-left: 3px solid var(--vscode-charts-yellow, #d29922);
+	background: var(--vscode-textBlockQuote-background, rgba(210, 153, 34, 0.08));
+}
+
+.hint::before {
+	content: "💡 ";
+}
+
+.build-errors {
+	list-style: none;
+	padding: 0;
+	margin: 0.3em 0;
+	font-family: var(--vscode-editor-font-family, monospace);
+	font-size: 0.9em;
+}
+
+.build-errors li {
+	padding: 0.15em 0;
+	white-space: pre-wrap;
+}
+
+.spinner {
+	display: inline-block;
+	width: 0.9em;
+	height: 0.9em;
+	border: 2px solid var(--border);
+	border-top-color: var(--link);
+	border-radius: 50%;
+	animation: spin 0.8s linear infinite;
+	vertical-align: -0.1em;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* the whole lesson */
+
+.check {
+	margin: 1.5em 0;
+	padding: 1em;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+
+.check .summary {
+	margin-top: 0.6em;
+}
+
+.done-banner {
+	margin: 1.5em 0;
+	padding: 1em 1.2em;
+	border-radius: 6px;
+	border: 1px solid var(--pass);
+	background: rgba(63, 185, 80, 0.1);
+	font-size: 1.05em;
+}
+
+.task .hints .hint {
+	margin: 0.6em 0;
+}
+
+.task .hints .hint > p:last-child {
+	margin-bottom: 0;
+}
+
+.notice {
+	padding: 0.6em 1em;
+	border-radius: 4px;
+	border: 1px solid var(--border);
+	margin: 0.8em 0;
+}
+
+.notice.error {
+	border-color: var(--fail);
+}
+
+/* the READMEs' tables */
+
+.readme table {
+	border-collapse: collapse;
+	margin: 0.8em 0;
+	font-size: 0.95em;
+}
+
+.readme th,
+.readme td {
+	border: 1px solid var(--border);
+	padding: 0.35em 0.8em;
+	text-align: left;
+}
+
+.readme th {
+	background: var(--code-bg);
+}
