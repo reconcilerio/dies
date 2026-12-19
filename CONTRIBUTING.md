@@ -1,8 +1,8 @@
 
 
-# Contributing to reconciler.io runtime
+# Contributing to reconciler.io dies
 
-The reconciler.io runtime project team welcomes contributions from the community. A contributor license agreement (CLA) is not required. You own full rights to your contribution and agree to license the work to the community under the Apache License v2.0, via a [Developer Certificate of Origin (DCO)](https://developercertificate.org).
+The reconciler.io dies project team welcomes contributions from the community. A contributor license agreement (CLA) is not required. You own full rights to your contribution and agree to license the work to the community under the Apache License v2.0, via a [Developer Certificate of Origin (DCO)](https://developercertificate.org).
 
 ## Contribution Flow
 
@@ -17,7 +17,7 @@ This is a rough outline of what a contributor's workflow looks like:
 Example:
 
 ``` shell
-git remote add upstream https://github.com/reconcilerio/runtime.git
+git remote add upstream https://github.com/reconcilerio/dies.git
 git checkout -b my-new-feature main
 git commit -a
 git push origin my-new-feature

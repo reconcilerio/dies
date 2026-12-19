@@ -54,6 +54,7 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 	- [Markers](#markers)
 	- [Generated tests](#generated-tests)
 - [Conformance](#conformance)
+- [Known Limitations](#known-limitations)
 - [Community](#community)
 	- [Code of Conduct](#code-of-conduct)
 	- [Communication](#communication)
@@ -920,6 +921,15 @@ DIES_CLUSTER_CONTEXT=my-cluster make conformance
 ```
 
 The tests of an aggregated API need Kubernetes' sample-apiserver, which serves `wardle.example.com` behind an APIService, and are skipped without it. `./hack/conformance-cluster.sh` creates a kind cluster with sample-apiserver installed, runs the suite and deletes the cluster. It keeps the cluster's kubeconfig apart from yours, and `--keep` keeps the cluster.
+
+## Known Limitations
+
+- **Some validation isn't supported yet.** Dies don't make checks that depend on the subresource being written, and skip upstream's gated markers that have no die equivalent: `+k8s:subfield`, `+k8s:item`, `+k8s:dependentRequired` and `+k8s:ifMode`. The server still enforces them.
+- **controller-runtime's cache doesn't hand out unstructured dies.** Its informer cache holds apimachinery's `unstructured.Unstructured` for every unstructured kind, and its fake client checks for that type, so an unstructured die can't come from either. Read the cache as `unstructured.Unstructured` and feed it to a die with `die.FeedUnstructured`, or go through reconciler.io/runtime's duck wrapper, which converts typed dies the scheme doesn't know.
+- **Dies are JSON only.** Clients that send built-in types as protobuf, as controller-runtime's does by default, need their REST config's content type set to JSON (see [Dies with Kubernetes clients](#dies-with-kubernetes-clients)).
+- **Molds are a snapshot of the server's schema** when the die was made, and don't apply its defaults (see [Molds](#molds-unstructured-dies-with-the-servers-schema)).
+
+See [DESIGN.md](DESIGN.md) for why dies work the way they do, and what's deferred.
 
 ## Community
 
