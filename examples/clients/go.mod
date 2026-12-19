@@ -26,7 +26,7 @@ require (
 	reconciler.io/dies/client/v2 v2.38.0
 	reconciler.io/dies/examples v0.0.0-00010101000000-000000000000
 	reconciler.io/dies/v2 v2.38.0
-	reconciler.io/runtime v0.25.1
+	reconciler.io/runtime v0.26.1
 	sigs.k8s.io/controller-runtime v0.25.1-0.20261216021116-4d4ceef57fc9
 )
 
