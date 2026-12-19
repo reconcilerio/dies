@@ -76,7 +76,7 @@ jobs:
           SKIP_TUTORIAL_STUBS: "1"
         run: make coverage MODULES="${{ matrix.modules }}"
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           name: ${{ matrix.name }}
@@ -121,7 +121,7 @@ jobs:
       - name: Conformance against a kind cluster
         run: make conformance-cluster
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: conformance/cover-cluster.out
