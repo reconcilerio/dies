@@ -94,6 +94,8 @@ type observing struct {
 	// seenAt is the die's state when the observer last saw it, frozen
 	seenAt  *Holder
 	running bool
+	// calls is how many times it has been called
+	calls int
 }
 
 // Observe adds an observer, which has seen the value now at its target.
@@ -124,10 +126,31 @@ func (h *Holder) observe(o *Observer, target Path) (reflect.Value, bool, error) 
 // HasObservers reports whether the holder has observers.
 func (h *Holder) HasObservers() bool { return len(h.observers) > 0 }
 
+// Observed is an observer as a holder has it: the location of the die it was
+// registered on, the location it observes, how many times it has been
+// called, by this holder or the holders it was copied from, and whether it
+// is being called now.
+type Observed struct {
+	At, Target Path
+	Calls      int
+	Running    bool
+}
+
+// Observed returns the holder's observers, in the order they were added.
+func (h *Holder) Observed() []Observed {
+	out := make([]Observed, len(h.observers))
+	for i, s := range h.observers {
+		out[i] = Observed{At: s.at, Target: s.target, Calls: s.calls, Running: s.running}
+	}
+	return out
+}
+
 // ObserversOf gives the holder copies of the observers of another, the
 // source of a copy of its die at within: those registered at or below
-// within, rebased onto the copy, whose root is the value there.
+// within, rebased onto the copy, whose root is the value there. It records
+// the holder as copied from src: see DerivedFrom.
 func (h *Holder) ObserversOf(src *Holder, within Path) {
+	h.DerivedFrom(src, within)
 	h.observers = nil
 	for _, s := range src.observers {
 		if !s.at.hasPrefix(within) || !s.target.hasPrefix(within) {
@@ -148,7 +171,7 @@ func (h *Holder) ObserversOf(src *Holder, within Path) {
 				return ReadOnly(h.root(f))
 			}
 		}
-		h.observers = append(h.observers, &observing{o: s.o, at: s.at[len(within):], target: s.target[len(within):], seen: s.seen, seenHas: s.seenHas, seenAt: seenAt})
+		h.observers = append(h.observers, &observing{o: s.o, at: s.at[len(within):], target: s.target[len(within):], seen: s.seen, seenHas: s.seenHas, seenAt: seenAt, calls: s.calls})
 	}
 }
 
@@ -283,6 +306,7 @@ func (h *Holder) call(s *observing) error {
 		}
 		d := Delta{Before: s.seen, After: now, Had: s.seenHas, Has: has, Was: s.seenAt, Now: frozen}
 		s.seen, s.seenHas, s.seenAt = now, has, frozen
+		s.calls++
 		if err := s.run(h, d); err != nil {
 			return err
 		}

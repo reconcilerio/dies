@@ -28,18 +28,18 @@ import (
 // Describe returns a description of what's been changed in a Deployment, one
 // change per line.
 func Describe(d *dieappsv1.DeploymentDie) string {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): describe the die's intent.
 	return ""
 	*/
 	return die.Intent(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Update returns a die of a Deployment as the server sent it, with its
 // replicas changed: its only intent.
 func Update(server *appsv1.Deployment, replicas int32) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): feed the server's Deployment, then set the replicas.
 	return nil, nil
 	*/
@@ -54,24 +54,24 @@ func Update(server *appsv1.Deployment, replicas int32) (*dieappsv1.DeploymentDie
 		return nil, err
 	}
 	return d, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Settled returns a copy of a die whose value is what later changes are
 // measured from, without intent.
 func Settled(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): tare the die.
 	return nil
 	*/
 	return die.Tare(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Retry returns a copy of an update moved onto the server's latest
 // Deployment, keeping the update's intent.
 func Retry(update *dieappsv1.DeploymentDie, latest *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): rebase the update onto latest.
 	return nil, nil
 	*/
@@ -82,7 +82,7 @@ func Retry(update *dieappsv1.DeploymentDie, latest *appsv1.Deployment) (*dieapps
 		return nil, err
 	}
 	return d, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ErrConflict is Send's error when the Deployment changed on the server
@@ -97,7 +97,7 @@ type Send func(update *dieappsv1.DeploymentDie) (latest *appsv1.Deployment, err 
 // times, retrying it on the latest Deployment after each conflict, and
 // returns it settled.
 func Scale(server *appsv1.Deployment, replicas int32, send Send) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): make the update, send it, retry it on a conflict, and settle
 	// it when it succeeds, with your functions above. After 3 conflicts,
 	// return an error that wraps ErrConflict and describes the update.
@@ -120,5 +120,5 @@ func Scale(server *appsv1.Deployment, replicas int32, send Send) (*dieappsv1.Dep
 		}
 	}
 	return nil, fmt.Errorf("gave up after 3 conflicts: %s: %w", Describe(update), ErrConflict)
-	/*tutor:end*/
+	/*mentor:end*/
 }

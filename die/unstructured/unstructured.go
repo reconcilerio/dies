@@ -572,7 +572,9 @@ func jigAs[D base.Die](u Location) D {
 	d := reflect.New(reflect.TypeFor[D]().Elem()).Interface().(D)
 	t := core.ValueTypeOf(d)
 	src := core.DieSource{H: h}
-	core.SetState(d, &core.Holder{Base: reflect.Zero(t), Mutable: src.Mutable(), View: core.WholeView(src, at, t)}, nil)
+	held := &core.Holder{Base: reflect.Zero(t), Mutable: src.Mutable(), View: core.WholeView(src, at, t)}
+	held.DerivedFrom(h, at)
+	core.SetState(d, held, nil)
 	return d
 }
 

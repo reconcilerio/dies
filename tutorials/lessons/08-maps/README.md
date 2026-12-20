@@ -1,5 +1,7 @@
 # 8. Maps
 
+Labels and annotations are the tags on every part that leaves the shop. You learn to read and write them, and to tell an empty tag from a missing one.
+
 **What you'll learn**
 
 - reading and writing maps with string keys, such as labels and annotations
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -75,7 +77,7 @@ Promoting a Deployment to a tier labels it with the tier, and records where it c
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

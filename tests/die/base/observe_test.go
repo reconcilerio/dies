@@ -576,3 +576,56 @@ func TestChangesAreOfTheirTime(t *testing.T) {
 		t.Errorf("second change %d->%d", before, after)
 	}
 }
+
+func TestObservers(t *testing.T) {
+	d := dieappsv1.DeploymentBlank.DieMutable()
+	if got := die.Observers(d); len(got) != 0 {
+		t.Fatalf("observers %v, want none", got)
+	}
+	var running []bool
+	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
+		for _, o := range die.Observers(r.DieRoot()) {
+			running = append(running, o.Running)
+		}
+	})
+	d.Spec().DieObserve(func(m *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {})
+
+	show := func(d die.Die) string {
+		var s []string
+		for _, o := range die.Observers(d) {
+			s = append(s, fmt.Sprintf("%s@%s:%d", o.Target, o.At, o.Calls))
+		}
+		return strings.Join(s, " ")
+	}
+	if got, want := show(d), ".spec.minReadySeconds@.:0 .spec@.spec:0"; got != want {
+		t.Errorf("observers %q, want %q", got, want)
+	}
+
+	d.Spec().MinReadySeconds().Set(1)
+	d.Spec().Paused().Set(true)
+	d.Metadata().Name().Set("web") // not a target
+	if got, want := show(d), ".spec.minReadySeconds@.:1 .spec@.spec:2"; got != want {
+		t.Errorf("observers %q, want %q", got, want)
+	}
+	// an observer sees itself running, called before the spec's observer
+	if got, want := fmt.Sprint(running), "[true false]"; got != want {
+		t.Errorf("running %s, want %s", got, want)
+	}
+	for _, o := range die.Observers(d) {
+		if o.Running {
+			t.Errorf("observer of %s running after its write", o.Target)
+		}
+	}
+
+	// of a die within the root, the root's; a copy keeps their calls
+	if got, want := show(d.Spec()), show(d); got != want {
+		t.Errorf("observers of the spec %q, want the root's %q", got, want)
+	}
+	if got, want := show(d.DieImmutable()), show(d); got != want {
+		t.Errorf("observers of a copy %q, want %q", got, want)
+	}
+	// a copy of the spec keeps only its observer, within the copy
+	if got, want := show(d.Spec().DieImmutable()), ".@.:2"; got != want {
+		t.Errorf("observers of a copy of the spec %q, want %q", got, want)
+	}
+}

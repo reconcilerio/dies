@@ -1,5 +1,7 @@
 # 16. Dies for your own types
 
+An apprentice who knows the shop's tools starts to make their own. You learn to generate dies for your own types.
+
 **What you'll learn**
 
 - generating dies for your own Go types with `diegen`
@@ -8,14 +10,14 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
 Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
 -->
 
-[`exercise.go`](exercise.go) has the types of a recipe, without markers. <!-- cli -->`tutor test`<!-- /cli --><!-- gui **Run** --> generates your dies, then tests them. Their files are only yours: git ignores them.
+[`exercise.go`](exercise.go) has the types of a recipe, without markers. <!-- cli -->`mentor test`<!-- /cli --><!-- gui **Run** --> generates your dies, then tests them. Their files are only yours: git ignores them.
 
 ## diegen
 
@@ -31,7 +33,7 @@ go get -tool reconciler.io/dies/v2/diegen
 //go:generate go tool diegen -header ../hack/boilerplate.go.txt ./...
 ```
 
-In this lesson, <!-- cli -->`tutor test` runs it for you<!-- /cli --><!-- gui the page runs it for you as you save, and before each **Run** -->: `go tool diegen ./lessons/16-owntypes`.
+In this lesson, <!-- cli -->`mentor test` runs it for you<!-- /cli --><!-- gui the page runs it for you as you save, and before each **Run** -->: `go tool diegen ./lessons/16-owntypes`.
 
 ## Markers
 
@@ -97,7 +99,7 @@ A kitchen app publishes a recipe with its first rating. The recipe is the app's 
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

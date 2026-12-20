@@ -8,3 +8,6 @@ bin/
 tutorials/.progress/
 tutorials/lessons/**/zz_generated.*
 !tutorials/lessons/*/solution/**/zz_generated.*
+
+# the mentor command, as go build makes it in its directory
+tutorials/mentor/mentor

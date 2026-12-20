@@ -1,5 +1,7 @@
 # 20. Conversion between versions
 
+Parts are made to more than one revision of a drawing. You learn to convert a custom resource between its versions, as its conversion webhook does.
+
 **What you'll learn**
 
 - converting a custom resource between versions, as its conversion webhook does
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -72,7 +74,7 @@ The API server may convert a gizmo back and forth many times, as clients of each
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

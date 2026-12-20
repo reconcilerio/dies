@@ -31,7 +31,7 @@ const Manager = "tutorial"
 // Desired returns the Deployment a controller wants: built from a blank,
 // with only what it cares about.
 func Desired(namespace, name, image string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): stamp the blank: its namespace and name, a selector and pod
 	// labels of app: name, and an app container running the image.
 	return nil
@@ -43,13 +43,13 @@ func Desired(namespace, name, image string) *dieappsv1.DeploymentDie {
 		m.Spec().Template().Metadata().Labels().Set("app", name)
 		m.Spec().Template().Spec().Containers().At("app").Image().Set(image)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Apply applies a Deployment as Manager, and returns it as the server has
 // it.
 func Apply(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): release the die's apply configuration, and apply it.
 	return nil, nil
 	*/
@@ -58,13 +58,13 @@ func Apply(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 		return nil, err
 	}
 	return deployments.Apply(ctx, ac, client.FieldOwner(Manager))
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Scale applies only a Deployment's replicas, as another manager, and
 // returns the server's error if another manager owns them.
 func Scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, manager string, replicas int32) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): apply a Deployment of only its identity and replicas.
 	return nil, nil
 	*/
@@ -78,13 +78,13 @@ func Scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deploy
 		return nil, err
 	}
 	return deployments.Apply(ctx, ac, client.FieldOwner(manager))
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ForceScale is Scale, taking the replicas from any other manager that owns
 // them.
 func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, manager string, replicas int32) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): as Scale, forcing ownership.
 	return nil, nil
 	*/
@@ -98,7 +98,7 @@ func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.D
 		return nil, err
 	}
 	return deployments.Apply(ctx, ac, client.FieldOwner(manager), client.ForceOwnership)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ScaleManager is the field manager Deploy applies the replicas as.
@@ -108,7 +108,7 @@ const ScaleManager = "tutorial-scale"
 // replicas as ScaleManager, forcing them if it's told to, and returns it as
 // the server has it. Without force, it leaves replicas another manager owns.
 func Deploy(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, image string, replicas int32, force bool) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): apply the desired Deployment, then scale it, with your
 	// functions above, leaving the replicas on a conflict unless forced.
 	return nil, nil
@@ -125,5 +125,5 @@ func Deploy(ctx context.Context, deployments client.TypedClient[*dieappsv1.Deplo
 		return applied, nil
 	}
 	return scaled, err
-	/*tutor:end*/
+	/*mentor:end*/
 }

@@ -65,7 +65,7 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 
 ## Getting started
 
-New to dies? The [tutorials](tutorials) teach them hands-on, a lesson at a time, from the first blank to jigs and observers, in a [Codespace](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/devcontainer.json) or on your own machine.
+New to dies? The [tutorials](tutorials) teach them hands-on, as an apprenticeship in the tool and die shop, one lesson at a time, from the first blank to jigs and observers. Run in a [Codespace](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/devcontainer.json) or on your own machine.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/devcontainer.json)
 
@@ -784,6 +784,7 @@ What dies do less often is functions of the `die` package rather than methods, a
 | `die.Tare(d)`                               | Fold the intent into the value: a new die of an immutable die, or a mutable die in place                                                            |
 | `die.Intent(d)`                             | Describe the intent                                                                                                                                  |
 | `die.Fields(d)`                             | List the fields the die manages                                                                                                                      |
+| `die.Observers(d)`                          | List the observers of the die's root: where each was registered, what it observes, how many times it was called                                      |
 
 Object dies implement `runtime.Object` and `metav1.Object`, and have `APIVersion()`, `Kind()` and `Metadata()` accessors.
 

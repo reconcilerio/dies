@@ -21,7 +21,7 @@ import (
 	"reconciler.io/dies/v2/die"
 )
 
-/*tutor:stub
+/*mentor:stub
 // Recipe is a dish, and what it takes to make it.
 //
 // TODO(1): mark Recipe for an object's die, of kitchen.example.dev/v1 and
@@ -82,11 +82,11 @@ type RecipeStatus struct {
 	Rating int32 `json:"rating,omitempty"`
 }
 
-/*tutor:end*/
+/*mentor:end*/
 
 // Pancakes returns a recipe for pancakes, for 4: 200g of flour and 2 eggs.
 func Pancakes() *RecipeDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): stamp the blank, once its dies are generated.
 	return nil
 	*/
@@ -97,13 +97,13 @@ func Pancakes() *RecipeDie {
 		ingredients.At("flour").Amount().Set("200g")
 		ingredients.At("egg").Amount().Set("2")
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Publish returns the requests that publish Pancakes with a rating: an
 // apply of the recipe's main resource, and a merge patch of its status.
 func Publish(rating int32) (recipe, status []byte, err error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): rate your pancakes, and release each request with a scope.
 	return nil, nil, nil
 	*/
@@ -117,5 +117,5 @@ func Publish(rating int32) (recipe, status []byte, err error) {
 		return nil, nil, err
 	}
 	return recipe, status, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }

@@ -23,7 +23,11 @@
 	"containerEnv": {
 		"GOMODCACHE": "/go/pkg/mod",
 		"GOCACHE": "/home/vscode/.cache/go-build",
-		"GOTOOLCHAIN": "auto"
+		// the image's Go may be older than go.mod's, which GOTOOLCHAIN=auto
+		// downloads; the image pins GOROOT to its own, which the newer go
+		// would compile with, so it's cleared, for each go to find its own
+		"GOTOOLCHAIN": "auto",
+		"GOROOT": ""
 	},
 	// Ensure the non-root user owns the mounted volume directories
 	"updateContentCommand": "sudo chown -R vscode:golang /go && sudo chown -R vscode:vscode /home/vscode/.cache",

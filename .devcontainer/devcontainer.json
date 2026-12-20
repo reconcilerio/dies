@@ -1,5 +1,5 @@
 // The dies tutorials, in a Codespace or a local dev container: Go, the
-// tutorials' dependencies compiled ahead of time, and the tutor command.
+// tutorials' dependencies compiled ahead of time, and the mentor command.
 // It's the default, so a Codespace of the repository opens the tutorials,
 // as the badge in tutorials/README.md does. The maintainers' dev container
 // is maintainers/devcontainer.json.
@@ -11,18 +11,22 @@
 		"cpus": 4,
 		"memory": "8gb"
 	},
+	// the image's Go may be older than go.mod's, which GOTOOLCHAIN=auto
+	// downloads; the image pins GOROOT to its own, which the newer go would
+	// compile with, so it's cleared, for each go to find its own
 	"containerEnv": {
-		"GOTOOLCHAIN": "auto"
+		"GOTOOLCHAIN": "auto",
+		"GOROOT": ""
 	},
 	// compiles what the lessons need: in updateContentCommand, which a
 	// Codespaces prebuild runs, unlike postCreateCommand
-	"updateContentCommand": "go -C tutorials run ./tutor warm",
-	"postCreateCommand": "for rc in ~/.bashrc ~/.zshrc; do echo \"alias tutor='go -C ${containerWorkspaceFolder}/tutorials run ./tutor'\" >> $rc; done",
+	"updateContentCommand": "go -C tutorials run ./mentor warm",
+	"postCreateCommand": "for rc in ~/.bashrc ~/.zshrc; do echo \"alias mentor='go -C ${containerWorkspaceFolder}/tutorials run ./mentor'\" >> $rc; done",
 	// installs the tutorials' extension, which shows each lesson as a page
 	// with an editor of each task: in postAttachCommand, where VS Code's code
-	// command is there to install it. It talks to tutor over stdio, so the
+	// command is there to install it. It talks to mentor over stdio, so the
 	// container forwards no port.
-	"postAttachCommand": "go -C ${containerWorkspaceFolder}/tutorials run ./tutor vscode",
+	"postAttachCommand": "go -C ${containerWorkspaceFolder}/tutorials run ./mentor vscode",
 	"customizations": {
 		"codespaces": {
 			"openFiles": [

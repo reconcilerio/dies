@@ -14,9 +14,10 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package vscode is the tutorials' VS Code extension, which shows each
-// lesson as a page in a webview, served by tutor serve --stdio, and which
-// tutor vscode installs.
+// Package vscode is the tutorials' VS Code extension, which lists the
+// lessons and gauges in a view of the activity bar, and shows each in a
+// webview panel of its own, served by mentor serve --stdio, and which mentor
+// vscode installs.
 package vscode
 
 import "embed"
@@ -24,5 +25,5 @@ import "embed"
 // Files is the extension's files, as the extension's own directory has
 // them.
 //
-//go:embed package.json extension.js
+//go:embed package.json extension.js media/*.svg
 var Files embed.FS

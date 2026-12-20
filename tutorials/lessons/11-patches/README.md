@@ -1,5 +1,7 @@
 # 11. Patches and scopes
 
+What leaves the shop is often not a whole part but a change order: just what you changed. You learn to release intent as a patch, and to choose which changes go.
+
 **What you'll learn**
 
 - releasing intent as a merge patch or a server-side apply
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -70,10 +72,11 @@ A Deployment has a second subresource, `/scale`, which takes the replicas as a m
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further
 
+- [Patches of one change](../../gauges/patches), a gauge: step through a few writes, and compare what each patch sends for them, in each scope.
 - [Server-side apply](../../../README.md#server-side-apply), [Merge patches](../../../README.md#merge-patches) and [Choosing what to send](../../../README.md#choosing-what-to-send) in the README.
 - Lesson 14 sends applies to a server, and shows what comes back.

@@ -28,7 +28,7 @@ import (
 // Load returns a die of a Deployment, or an error when the die can't hold
 // it.
 func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): feed the Deployment to the blank in a DieStampE, and return
 	// its error.
 	return nil, nil
@@ -40,34 +40,34 @@ func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
 		return nil, err
 	}
 	return d, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // IsDieError reports whether an error is, or wraps, a die's error.
 func IsDieError(err error) bool {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): use errors.As with a *die.Error.
 	return false
 	*/
 	var de *die.Error
 	return errors.As(err, &de)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // IsImmutable reports whether an error is from a write to an immutable die.
 func IsImmutable(err error) bool {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): use errors.Is with die.ErrImmutable.
 	return false
 	*/
 	return errors.Is(err, die.ErrImmutable)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Import loads Deployments into a namespace, returning those it loaded and,
 // joined, an error of each it couldn't, naming it.
 func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): load each with your function above and set its namespace,
 	// skipping those that fail, and join their errors, each wrapped with its
 	// name.
@@ -86,5 +86,5 @@ func Import(namespace string, deployments []*appsv1.Deployment) ([]*dieappsv1.De
 		}))
 	}
 	return loaded, errors.Join(errs...)
-	/*tutor:end*/
+	/*mentor:end*/
 }

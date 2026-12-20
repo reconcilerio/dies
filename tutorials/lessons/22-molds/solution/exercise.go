@@ -30,7 +30,7 @@ var WidgetKind = schema.GroupVersionKind{Group: "example.dev", Version: "v1", Ki
 // Load returns the molds of an OpenAPI v3 document of example.dev/v1, saved
 // in a file, as a server publishes it.
 func Load(file string) (*dieunstructured.Molds, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): read the file, and make molds of it, as static specs.
 	return nil, nil
 	*/
@@ -39,34 +39,34 @@ func Load(file string) (*dieunstructured.Molds, error) {
 		return nil, err
 	}
 	return dieunstructured.NewMolds(dieunstructured.StaticSpecs{WidgetKind.GroupVersion(): doc}), nil
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Blank returns a widget's blank, in its mold.
 func Blank(molds *dieunstructured.Molds) (*dieunstructured.Object, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): a blank of WidgetKind.
 	return nil, nil
 	*/
 	return molds.Blank(WidgetKind)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Shape returns a widget read without its mold, such as from a file, in its
 // mold.
 func Shape(molds *dieunstructured.Molds, d *dieunstructured.Object) (*dieunstructured.Object, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): cast the die.
 	return nil, nil
 	*/
 	return molds.Cast(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Reweigh returns a server-side apply of a change to the weight of one of
 // a widget's hosts, which the server keeps as one atomic list.
 func Reweigh(molds *dieunstructured.Molds, d *dieunstructured.Object, host string, weight int64) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): shape the widget, with your function above, set the host's
 	// weight, and release an apply patch.
 	return nil, nil
@@ -79,5 +79,5 @@ func Reweigh(molds *dieunstructured.Molds, d *dieunstructured.Object, host strin
 		m.Node().Field("spec").Field("hosts").Item("name", host).Field("weight").Set(weight)
 	})
 	return die.ReleaseApplyPatch(update)
-	/*tutor:end*/
+	/*mentor:end*/
 }

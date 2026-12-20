@@ -1,5 +1,7 @@
 # 12. Copying between dies
 
+Sometimes the work is to make one part match another. You learn to copy between dies so that only the differences are recorded, the shape of a controller's update.
+
 **What you'll learn**
 
 - copying a value from one die into another, as only the changes
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -71,7 +73,7 @@ A controller reconciles a Deployment again and again, and most times nothing has
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

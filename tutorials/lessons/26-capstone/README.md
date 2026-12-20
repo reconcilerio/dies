@@ -1,5 +1,7 @@
 # 26. A reconciler
 
+An apprenticeship ends with a masterpiece: a whole job, made with every skill you've learned. Yours is a controller's reconcile.
+
 **What you'll learn**
 
 - how what the course taught fits together as a controller's reconcile
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -80,12 +82,12 @@ A reconcile is the steps above, in order, each from your functions. A paused giz
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further
 
-You've finished the course. From here:
+That's your masterpiece, and the end of your apprenticeship. From here:
 
 - [`examples/clients/controller`](../../../examples/clients/controller) is a whole controller with the dies client: it informs of Deployments through a cache, retries conflicts, and records events.
 - [`examples/clients/crclient`](../../../examples/clients/crclient) adapts a controller-runtime client to the dies client, to use dies in a controller-runtime controller.

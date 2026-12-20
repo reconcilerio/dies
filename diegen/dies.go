@@ -931,8 +931,17 @@ func (pg *pkgGen) emitPackage(tables, annotations []string) {
 	f := pg.f
 	var paths []string
 	for _, tg := range pg.targets {
-		if p := tg.named.Obj().Pkg().Path(); !slices.Contains(paths, p) {
-			paths = append(paths, p)
+		pkg := tg.named.Obj().Pkg()
+		ps := []string{pkg.Path()}
+		if pkg.Name() == "main" {
+			// a command's types are of the package main as it runs, and of
+			// its import path as its tests do
+			ps = append(ps, "main")
+		}
+		for _, p := range ps {
+			if !slices.Contains(paths, p) {
+				paths = append(paths, p)
+			}
 		}
 	}
 	slices.Sort(paths)

@@ -1,5 +1,7 @@
 # 5. Nested dies, roots and unions
 
+Real work is rarely flat. You learn to reach deep into a part, to know where you are within it, and to shape just one piece of it.
+
 **What you'll learn**
 
 - reaching into a struct, and writing deep within an object
@@ -9,7 +11,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -87,7 +89,7 @@ A platform team secures each Deployment before it ships: its pods run as their o
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

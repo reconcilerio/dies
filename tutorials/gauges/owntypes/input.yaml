@@ -1,0 +1,12 @@
+apiVersion: kitchen.example.dev/v1
+kind: Recipe
+metadata:
+  name: pancakes
+  namespace: default
+spec:
+  servings: 4
+  ingredients:
+  - name: flour
+    amount: 200g
+  - name: egg
+    amount: "2"

@@ -23,9 +23,9 @@ limitations under the License.
 //	    want: 3
 //	    Hint: set them on the mutable die, inside DieStamp.
 //
-// tutor verify, which checks that every lesson's stub fails through these
+// mentor verify, which checks that every lesson's stub fails through these
 // assertions rather than with a panic or a typo, runs the tests with
-// TUTOR_VERIFY=1, which marks each failure for it to find.
+// MENTOR_VERIFY=1, which marks each failure for it to find.
 package check
 
 import (
@@ -40,7 +40,7 @@ import (
 	diecmp "reconciler.io/dies/v2/die/cmp"
 )
 
-// The markers tutor verify finds in a failure's output: a failure through
+// The markers mentor verify finds in a failure's output: a failure through
 // an assertion, and a panic of the learner's code, which a stub must never
 // have.
 const (
@@ -49,7 +49,7 @@ const (
 )
 
 func marked(marker string) string {
-	if os.Getenv("TUTOR_VERIFY") == "1" {
+	if os.Getenv("MENTOR_VERIFY") == "1" {
 		return marker + " "
 	}
 	return ""

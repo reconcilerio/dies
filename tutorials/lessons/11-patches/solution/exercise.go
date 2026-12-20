@@ -23,55 +23,55 @@ import (
 
 // MergePatch returns a JSON merge patch of a Deployment's changes.
 func MergePatch(d *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): release the die's intent as a merge patch.
 	return nil, nil
 	*/
 	return die.ReleaseMergePatch(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ApplyPatch returns a server-side apply request of a Deployment's changes.
 func ApplyPatch(d *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): release the die's intent as an apply patch.
 	return nil, nil
 	*/
 	return die.ReleaseApplyPatch(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // StatusApply returns a server-side apply request of only the changes to a
 // Deployment's status subresource.
 func StatusApply(d *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): release an apply patch, scoped to the status subresource.
 	return nil, nil
 	*/
 	return die.ReleaseApplyPatch(d, die.Subresource("status"))
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // MainApply returns a server-side apply request of the changes to a
 // Deployment, but not its status.
 func MainApply(d *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): release an apply patch, scoped to the main resource.
 	return nil, nil
 	*/
 	return die.ReleaseApplyPatch(d, die.MainResource())
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ScalePatch returns a merge patch of only the changes to a Deployment's
 // replicas.
 func ScalePatch(d *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): release a merge patch, scoped to only the replicas.
 	return nil, nil
 	*/
 	return die.ReleaseMergePatch(d, die.Only(d.Spec().Replicas()))
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Request is a request of an update: a patch, to the main resource, when
@@ -85,7 +85,7 @@ type Request struct {
 // main resource without the replicas, an apply of the status, and a merge
 // patch of the replicas to the scale subresource.
 func Requests(d *dieappsv1.DeploymentDie) ([]Request, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): release each patch, with your functions above for the status
 	// and the scale, and scopes passed together for the main resource.
 	return nil, nil
@@ -103,5 +103,5 @@ func Requests(d *dieappsv1.DeploymentDie) ([]Request, error) {
 		return nil, err
 	}
 	return []Request{{"", main}, {"status", status}, {"scale", scale}}, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }

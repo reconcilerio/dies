@@ -1,7 +1,7 @@
 {
   "name": "dies-tutorials",
   "displayName": "Dies Tutorials",
-  "description": "The dies tutorials, a page a lesson, with an editor of each task.",
+  "description": "The dies tutorials, an apprenticeship in the tool and die shop, in a view of their own: a page a lesson, with an editor of each task, and gauges to step through.",
   "publisher": "reconcilerio",
   "version": "0.1.0",
   "license": "Apache-2.0",
@@ -17,7 +17,8 @@
   ],
   "main": "./extension.js",
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onWebviewPanel:diesTutorials"
   ],
   "contributes": {
     "commands": [
@@ -29,6 +30,18 @@
       {
         "command": "diesTutorials.restart",
         "title": "Restart",
+        "category": "Dies Tutorials",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "diesTutorials.refresh",
+        "title": "Refresh",
+        "category": "Dies Tutorials",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "diesTutorials.openRoute",
+        "title": "Open a Lesson or Gauge",
         "category": "Dies Tutorials"
       }
     ],
@@ -38,9 +51,62 @@
         "diesTutorials.openOnStartup": {
           "type": "boolean",
           "default": true,
-          "description": "Open the tutorials when a window of the dies repository starts."
+          "description": "Show the tutorials, and open the lesson up next, when a window of the dies repository starts."
         }
       }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "diesTutorials",
+          "title": "Dies Tutorials",
+          "icon": "media/tutorials.svg"
+        }
+      ]
+    },
+    "views": {
+      "diesTutorials": [
+        {
+          "id": "diesTutorials.course",
+          "name": "Course",
+          "when": "diesTutorials.available"
+        },
+        {
+          "id": "diesTutorials.gauges",
+          "name": "Gauges",
+          "when": "diesTutorials.available"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "diesTutorials.course",
+        "contents": "The tutorials are starting\u2026"
+      },
+      {
+        "view": "diesTutorials.gauges",
+        "contents": "No gauges yet. A gauge steps through what your code does to its dies: make one with `go run ./mentor gauge new <name>` in the tutorials directory."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "diesTutorials.refresh",
+          "when": "view == diesTutorials.course || view == diesTutorials.gauges",
+          "group": "navigation"
+        },
+        {
+          "command": "diesTutorials.restart",
+          "when": "view == diesTutorials.course",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "diesTutorials.openRoute",
+          "when": "false"
+        }
+      ]
     }
   }
 }
