@@ -7,6 +7,9 @@ on:
       # client modules' tags, of the same version, accompany
       - 'v2\.[0-9]+\.[0-9]+'
 
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
