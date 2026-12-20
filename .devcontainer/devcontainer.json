@@ -11,6 +11,9 @@
 		"cpus": 4,
 		"memory": "8gb"
 	},
+	"containerEnv": {
+		"GOTOOLCHAIN": "auto"
+	},
 	// compiles what the lessons need: in updateContentCommand, which a
 	// Codespaces prebuild runs, unlike postCreateCommand
 	"updateContentCommand": "go -C tutorials run ./tutor warm",

@@ -22,7 +22,8 @@
 	],
 	"containerEnv": {
 		"GOMODCACHE": "/go/pkg/mod",
-		"GOCACHE": "/home/vscode/.cache/go-build"
+		"GOCACHE": "/home/vscode/.cache/go-build",
+		"GOTOOLCHAIN": "auto"
 	},
 	// Ensure the non-root user owns the mounted volume directories
 	"updateContentCommand": "sudo chown -R vscode:golang /go && sudo chown -R vscode:vscode /home/vscode/.cache",
