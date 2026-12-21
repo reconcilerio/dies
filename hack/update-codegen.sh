@@ -18,7 +18,7 @@ source hack/lib.sh
 # copied to its solution, which tests them, and its stub, generated from its
 # solution
 # shellcheck disable=SC2046
-(cd tutorials && go generate . && go run ./tutor sync $(tutor_stub_flags))
+(cd tutorials && go generate . && go run ./mentor sync $(mentor_stub_flags))
 # each module tidied on its own, of its own requirements: go work sync would
 # raise the released modules' to those of the unreleased ones, such as the
 # examples' controller-runtime's

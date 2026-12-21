@@ -415,6 +415,7 @@ knative.dev/hack v0.0.0-20261023132104-4a15c76c8f70/go.mod h1:L5RzHgbvam0u8QFHfz
 knative.dev/hack v0.0.0-20261120143359-198a0ce7d4fb/go.mod h1:L5RzHgbvam0u8QFHfzCX6MKxu/a/gIGEdaRBqNiVbl0=
 reconciler.io/dies v0.18.0 h1:XY0knxZSjfbgXMOcCL39lqaOSj2tBg3jPwP/FeIoxpg=
 reconciler.io/dies v0.18.0/go.mod h1:nH3PU3+dJEJ7GBFzslUFKOVbq/Gc0SIGL0Ltlp22/Ks=
+reconciler.io/dies v0.19.0 h1:noHocgVp+pDfaFxsOh1t/kuliy1S2qxXKnWDAFVJ5Fk=
 reconciler.io/dies v0.19.0/go.mod h1:OLtAkKimdu4baXyjWRmBDiKnh4Plg4H26PE1e3DJFrA=
 rsc.io/pdf v0.1.1/go.mod h1:n8OzWcQ6Sp37PL01nO98y4iUCRdTGarVfzxY20ICaU4=
 sigs.k8s.io/controller-tools v0.20.1/go.mod h1:b4qPmjGU3iZwqn34alUU5tILhNa9+VXK+J3QV0fT/uU=

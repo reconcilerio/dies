@@ -1,5 +1,7 @@
 # 25. Jigs
 
+A jig holds parts of different shapes the same way, so one tool works on each. You learn to build jigs, and to bind them to each kind they hold.
+
 **What you'll learn**
 
 - jigs: dies of one type that hold dies of others, so one function works on all of them
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -78,7 +80,7 @@ An injector goes through every object of a namespace, of whatever kind, and inje
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

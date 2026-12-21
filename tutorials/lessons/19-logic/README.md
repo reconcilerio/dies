@@ -1,5 +1,7 @@
 # 19. Validation and defaulting logic
 
+Some requirements can't be written as marks on a drawing. You learn to put validation and defaults in code, as methods of your dies.
+
 **What you'll learn**
 
 - validation and defaults that markers can't say, as methods of your dies
@@ -9,7 +11,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -78,7 +80,7 @@ A waiter's app changes an order on the kitchen's server as a table asks: more of
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

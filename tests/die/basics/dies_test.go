@@ -512,3 +512,55 @@ func TestDeepCopyIsIndependent(t *testing.T) {
 		t.Errorf("copy lost its write")
 	}
 }
+
+func TestBase(t *testing.T) {
+	server := serverDeployment()
+	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
+		dietesting.NoError(t, d.DieFeed(&server))
+		d.Spec().Replicas().Set(5)
+		d.Metadata().Labels().Remove("team")
+	})
+
+	// the base is the value as fed, without the intent over it
+	b := die.Base(d)
+	assertIntent(t, die.Intent(b))
+	if got := b.Spec().Replicas().Get(); got != 3 {
+		t.Errorf("base replicas %d, want 3", got)
+	}
+	if got := b.Metadata().Labels().At("team"); got != "a" {
+		t.Errorf("base team label %q, want a", got)
+	}
+	if got := d.Spec().Replicas().Get(); got != 5 {
+		t.Errorf("replicas %d, want 5: Base mustn't change the die", got)
+	}
+
+	// a mutable die's base is mutable, and unlinked from it
+	m := d.DieMutable()
+	mb := die.Base(m)
+	mb.Spec().Replicas().Set(7)
+	if got := m.Spec().Replicas().Get(); got != 5 {
+		t.Errorf("replicas %d, want 5: writing the base mustn't write the die", got)
+	}
+	if got := die.Base(m).Spec().Replicas().Get(); got != 3 {
+		t.Errorf("base replicas %d, want 3", got)
+	}
+
+	// of a die of any type
+	var any die.Die = d
+	if got := die.Base(any).(*DeploymentDie).Spec().Replicas().Get(); got != 3 {
+		t.Errorf("base replicas %d, want 3", got)
+	}
+
+	// taring makes the current value the base
+	if got := die.Base(die.Tare(d)).Spec().Replicas().Get(); got != 5 {
+		t.Errorf("tared base replicas %d, want 5", got)
+	}
+
+	// a die within another isn't a root
+	defer func() {
+		if recover() == nil {
+			t.Errorf("expected Base of a die within another to panic")
+		}
+	}()
+	die.Base(d.Spec())
+}

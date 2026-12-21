@@ -26,32 +26,32 @@ import (
 // WithArgs returns a copy of a Deployment whose app container runs with
 // args, in place of any it had.
 func WithArgs(d *dieappsv1.DeploymentDie, args ...string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): set the app container's args.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().Containers().At("app").Args().SetValue(args...)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Verbose returns a copy of a Deployment whose app container's args end
 // with --verbose.
 func Verbose(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): append --verbose to the app container's args.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().Containers().At("app").Args().AppendValue("--verbose")
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Resources returns the resources of each of a Role's rules, in order.
 func Resources(role *dierbacv1.RoleDie) []string {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): range over the rules, collecting their resources.
 	return nil
 	*/
@@ -60,49 +60,49 @@ func Resources(role *dierbacv1.RoleDie) []string {
 		resources = append(resources, rule.Resources().Get()...)
 	}
 	return resources
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // GrantWatch returns a copy of a Role whose rule at an index may also watch.
 func GrantWatch(role *dierbacv1.RoleDie, i int) *dierbacv1.RoleDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): append "watch" to the verbs of the rule at index i.
 	return nil
 	*/
 	return role.DieStamp(func(m *dierbacv1.RoleDieMut) {
 		m.Rules().At(i).Verbs().AppendValue("watch")
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // WithoutRule returns a copy of a Role without its rule at an index.
 func WithoutRule(role *dierbacv1.RoleDie, i int) *dierbacv1.RoleDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): remove the rule at index i.
 	return nil
 	*/
 	return role.DieStamp(func(m *dierbacv1.RoleDieMut) {
 		m.Rules().Remove(i)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // WithRules returns a copy of a Role with two rules, in place of any it had.
 func WithRules(role *dierbacv1.RoleDie, read, write *dierbacv1.PolicyRuleDie) *dierbacv1.RoleDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): set the rules to read, then write.
 	return nil
 	*/
 	return role.DieStamp(func(m *dierbacv1.RoleDieMut) {
 		m.Rules().Set(read, write)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Revoke returns a copy of a Role without access to a resource: rules that
 // grant only it are removed, and others no longer list it.
 func Revoke(role *dierbacv1.RoleDie, resource string) *dierbacv1.RoleDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(7): from the last rule to the first, remove each rule that grants
 	// only the resource, with your function above, and take the resource out
 	// of the others that grant it.
@@ -123,5 +123,5 @@ func Revoke(role *dierbacv1.RoleDie, resource string) *dierbacv1.RoleDie {
 		})
 	}
 	return role
-	/*tutor:end*/
+	/*mentor:end*/
 }

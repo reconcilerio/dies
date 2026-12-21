@@ -1,5 +1,7 @@
 # 1. Blanks and reading fields
 
+Every apprentice starts at the stock rack. Before you shape anything, you learn the blanks a die starts from, and how to read what's on one.
+
 **What you'll learn**
 
 - what a die is, and where the dies for Kubernetes' types come from
@@ -9,7 +11,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -94,7 +96,7 @@ A dashboard shows a line for each Deployment: what its app runs, and how many po
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

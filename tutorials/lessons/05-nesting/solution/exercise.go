@@ -24,30 +24,30 @@ import (
 // WithServiceAccount returns a copy of a Deployment whose pods run as a
 // service account.
 func WithServiceAccount(d *dieappsv1.DeploymentDie, name string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): set .spec.template.spec.serviceAccountName.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().ServiceAccountName().Set(name)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Owner returns the Deployment a pod spec is within.
 func Owner(spec *diecorev1.PodSpecDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): return the pod spec's root, as a *dieappsv1.DeploymentDie.
 	return nil
 	*/
 	d, _ := spec.DieRoot().(*dieappsv1.DeploymentDie)
 	return d
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Harden sets a Deployment's pods to run as a user who isn't root.
 func Harden(m *dieappsv1.DeploymentDieMut, user int64) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): stamp the pod's security context, setting runAsNonRoot to true
 	// and runAsUser to user.
 	*/
@@ -55,40 +55,40 @@ func Harden(m *dieappsv1.DeploymentDieMut, user int64) {
 		sc.RunAsNonRoot().Set(true)
 		sc.RunAsUser().Set(user)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // PodSpecOf returns a copy of a Deployment's pod spec, as a die of its own,
 // with its service account set.
 func PodSpecOf(d *dieappsv1.DeploymentDie, serviceAccount string) *diecorev1.PodSpecDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): stamp the Deployment's pod spec, setting serviceAccountName.
 	return nil
 	*/
 	return d.Spec().Template().Spec().DieStamp(func(m *diecorev1.PodSpecDieMut) {
 		m.ServiceAccountName().Set(serviceAccount)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // HTTPProbe returns a copy of a probe that checks an HTTP path, whatever it
 // checked before.
 func HTTPProbe(p *diecorev1.ProbeDie, path string) *diecorev1.ProbeDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): set the path of the probe's httpGet.
 	return nil
 	*/
 	return p.DieStamp(func(m *diecorev1.ProbeDieMut) {
 		m.HTTPGet().Path().Set(path)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Secure returns a copy of a Deployment whose pods run as a service account,
 // as a user who isn't root, and whose app container's liveness probe checks
 // /healthz over HTTP.
 func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): set the service account, then, in a stamp of what that
 	// returns, harden the pods and set the app container's liveness probe,
 	// with your functions above.
@@ -98,5 +98,5 @@ func Secure(d *dieappsv1.DeploymentDie, serviceAccount string, user int64) *diea
 		Harden(m, user)
 		m.Spec().Template().Spec().Containers().At("app").LivenessProbe().HTTPGet().Path().Set("/healthz")
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }

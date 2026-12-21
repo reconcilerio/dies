@@ -38,7 +38,7 @@ const Manager = "gizmo-controller"
 // name, with its diameter and its tags, comma separated, as data, and the
 // gizmo as its controller.
 func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMapDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): stamp a ConfigMap blank, then set the gizmo as its controller.
 	return nil, nil
 	*/
@@ -56,13 +56,13 @@ func Desired(c client.Retypeable, gizmo *gizmov2.GizmoDie) (*diecorev1.ConfigMap
 	return cm.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().OwnerReferences().Set(ref)
 	}), nil
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Apply applies a desired ConfigMap, as the reconciler's field manager,
 // taking its fields from any other, and returns it as the server has it.
 func Apply(ctx context.Context, c client.Retypeable, desired *diecorev1.ConfigMapDie) (*diecorev1.ConfigMapDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): apply it with a typed client of ConfigMaps.
 	return nil, nil
 	*/
@@ -71,7 +71,7 @@ func Apply(ctx context.Context, c client.Retypeable, desired *diecorev1.ConfigMa
 		return nil, err
 	}
 	return client.For[*diecorev1.ConfigMapDie](c).Apply(ctx, ac, client.FieldOwner(Manager), client.ForceOwnership)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Status returns a gizmo whose status reports a reconcile: of its
@@ -80,7 +80,7 @@ func Apply(ctx context.Context, c client.Retypeable, desired *diecorev1.ConfigMa
 // message. A condition's lastTransitionTime is now when it's added or its
 // status changes, and kept otherwise.
 func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time) *gizmov2.GizmoDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): stamp the gizmo, observing its conditions before writing them.
 	return gizmo
 	*/
@@ -102,7 +102,7 @@ func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time)
 		ready.Reason().Set(reason)
 		ready.Message().Set(message)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Reconcile reconciles the gizmo of a key: it applies the gizmo's desired
@@ -110,7 +110,7 @@ func Status(gizmo *gizmov2.GizmoDie, reconcileErr error, now func() metav1.Time)
 // doesn't exist is reconciled already. A ConfigMap of another controller is
 // left as it is, and reported, as is any error applying it.
 func Reconcile(ctx context.Context, c client.Retypeable, key client.ObjectKey, now func() metav1.Time) error {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): get the gizmo, apply its ConfigMap, then apply its status.
 	return nil
 	*/
@@ -149,5 +149,5 @@ func Reconcile(ctx context.Context, c client.Retypeable, key client.ObjectKey, n
 		return err
 	}
 	return reconcileErr
-	/*tutor:end*/
+	/*mentor:end*/
 }

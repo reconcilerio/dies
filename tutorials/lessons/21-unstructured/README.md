@@ -1,5 +1,7 @@
 # 21. Unstructured dies
 
+Now you take up the tools of an experienced hand. Sometimes work arrives with no drawing at all: kinds without Go types. You learn to shape it anyway, with unstructured dies.
+
 **What you'll learn**
 
 - dies of kinds without Go types, such as another project's custom resources
@@ -9,7 +11,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -90,7 +92,7 @@ A rollout tries a new image on a canary before the whole widget: a new widget be
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

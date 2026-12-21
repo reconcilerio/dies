@@ -27,17 +27,17 @@ import (
 // ConfigMaps returns a client of ConfigMaps, as dies, of a client of any
 // kind.
 func ConfigMaps(c client.Client) client.TypedClient[*diecorev1.ConfigMapDie] {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): make a typed client of *diecorev1.ConfigMapDie.
 	return nil
 	*/
 	return client.For[*diecorev1.ConfigMapDie](c)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Color returns the color in a ConfigMap's data.
 func Color(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name string) (string, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): get the ConfigMap, and return its data's "color".
 	return "", nil
 	*/
@@ -46,13 +46,13 @@ func Color(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie],
 		return "", err
 	}
 	return cm.Data().At("color"), nil
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ColorOr returns the color in a ConfigMap's data, or def if there's no
 // such ConfigMap.
 func ColorOr(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name, def string) (string, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): as Color, but return def when the ConfigMap isn't found.
 	return "", nil
 	*/
@@ -61,13 +61,13 @@ func ColorOr(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie
 		return def, nil
 	}
 	return color, err
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // CreatePalette creates a ConfigMap with a color, and returns it as the
 // server has it.
 func CreatePalette(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name, color string) (*diecorev1.ConfigMapDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): create a ConfigMap from the blank.
 	return nil, nil
 	*/
@@ -77,13 +77,13 @@ func CreatePalette(ctx context.Context, cms client.TypedClient[*diecorev1.Config
 		m.Data().Set("color", color)
 	})
 	return cms.Create(ctx, cm)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Recolor changes a ConfigMap's color, sending only that change, and
 // returns it as the server has it.
 func Recolor(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name, color string) (*diecorev1.ConfigMapDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): get it, stamp the change, and patch it with the stamp's intent.
 	return nil, nil
 	*/
@@ -95,13 +95,13 @@ func Recolor(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie
 		m.Data().Set("color", color)
 	})
 	return cms.Patch(ctx, client.KeyOf(update), client.Intent(update))
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // EnsureColor makes sure a ConfigMap has a color, creating it or recoloring
 // it as it must, and reports what it did: created, recolored or unchanged.
 func EnsureColor(ctx context.Context, c client.Client, namespace, name, color string) (string, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): read the color, then create the ConfigMap, recolor it, or
 	// leave it, with your functions above.
 	return "", nil
@@ -119,5 +119,5 @@ func EnsureColor(ctx context.Context, c client.Client, namespace, name, color st
 	}
 	_, err = Recolor(ctx, cms, namespace, name, color)
 	return "recolored", err
-	/*tutor:end*/
+	/*mentor:end*/
 }

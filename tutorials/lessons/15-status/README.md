@@ -1,5 +1,7 @@
 # 15. Status and lists
 
+A finished job comes with a report of its state. You learn to write status apart from the rest, to keep conditions, and to find objects by namespace and label.
+
 **What you'll learn**
 
 - the status subresource, and why a controller writes status apart
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -70,7 +72,7 @@ A health checker has found a tier of a namespace healthy, and marks each of its 
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

@@ -1,5 +1,7 @@
 # 9. Feeding and releasing
 
+Material comes into the shop, and parts go out. You learn to feed a die its material and to release what you've made.
+
 **What you'll learn**
 
 - feeding a die: from a Go value, JSON, YAML or a file
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -66,7 +68,7 @@ An autoscaler reads a Deployment's JSON from a newer server than it was built fo
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

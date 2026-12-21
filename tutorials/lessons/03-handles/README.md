@@ -1,5 +1,7 @@
 # 3. Field handles and presence
 
+An apprentice learns early that a missing part and a part machined down to nothing aren't the same. Here you learn to set, clear and check each field by its handle.
+
 **What you'll learn**
 
 - what a field's handle does: reading, setting and clearing
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -80,7 +82,7 @@ Suspending a Deployment stops its pods but keeps it, ready to resume: it's pause
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

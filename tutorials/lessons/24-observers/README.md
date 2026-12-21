@@ -1,5 +1,7 @@
 # 24. Observers
 
+A watchful mentor notices every change on the floor. You learn observers: functions a die calls after each change, which may make changes of their own in response.
+
 **What you'll learn**
 
 - observers: functions a die calls after each change, which may write in response
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -82,10 +84,11 @@ A gizmo's controller reconciles it a step at a time, and each step writes some o
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further
 
+- [Observers and what sets them off](../../gauges/observers), a gauge: step through writes to a die with two observers, and see what each observes, which statements call them, and how they cascade and settle.
 - [Observers](../../../README.md#observers) in the README.
 - [`examples/conditions`](../../../examples/conditions) has condition sets that cascade, and messages and reasons too.

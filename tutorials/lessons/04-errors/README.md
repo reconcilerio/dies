@@ -1,5 +1,7 @@
 # 4. Errors
 
+Work goes wrong in every shop. You learn which mistakes a die tells you about, and which stop the press.
+
 **What you'll learn**
 
 - where a die returns errors, and where it panics instead
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -77,7 +79,7 @@ A tool imports Deployments from one cluster into a namespace of another. One Dep
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

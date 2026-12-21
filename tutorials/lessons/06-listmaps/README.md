@@ -1,5 +1,7 @@
 # 6. List maps
 
+Much of what you handle comes in labeled bins: lists whose elements have keys, such as a pod's containers by name. You learn to find, add and remove them by key.
+
 **What you'll learn**
 
 - list maps: lists whose elements have keys, such as containers by name
@@ -9,7 +11,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -87,7 +89,7 @@ A release names the image of each container a Deployment should run. Deploying i
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

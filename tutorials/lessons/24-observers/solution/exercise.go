@@ -28,21 +28,21 @@ import (
 // PauseAtZero keeps a Deployment paused while its replicas are present and
 // 0, and unpaused otherwise.
 func PauseAtZero(m *dieappsv1.DeploymentDieMut) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): observe the spec, setting paused from its replicas.
 	*/
 	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		replicas := c.After.Replicas()
 		spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ReadyWhen keeps a gizmo's Ready condition the aggregate of its Configured
 // and Deployed conditions: True when both are True, False when either is
 // False, and Unknown otherwise, as a missing one is.
 func ReadyWhen(m *gizmov2.GizmoDieMut) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): observe the conditions, with die.ObserveAt.
 	*/
 	die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
@@ -64,13 +64,13 @@ func ReadyWhen(m *gizmov2.GizmoDieMut) {
 		}
 		conditions.At("Ready").Status().Set(status)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // TrackTransitions sets each of a gizmo's conditions' lastTransitionTime to
 // now when it's added, or its status changes.
 func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): observe each condition, with DieObserveEach.
 	*/
 	m.Status().Conditions().DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
@@ -83,26 +83,26 @@ func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) {
 		}
 		condition.LastTransitionTime().Set(now())
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Try runs a function's writes to a gizmo, and its observers' writes, as one
 // change: if the function fails, none of them are kept.
 func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): stamp atomically.
 	return nil
 	*/
 	_, err := m.DieStampAtomic(fn)
 	return err
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Reconcile returns a copy of a gizmo after a step, its Ready condition and
 // its conditions' lastTransitionTimes kept as the step writes, or the
 // step's error when it fails.
 func Reconcile(g *gizmov2.GizmoDie, now func() metav1.Time, step func(m *gizmov2.GizmoDieMut) error) (*gizmov2.GizmoDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): in a DieStampE of the gizmo, register your observers, and
 	// run the step, all or nothing, with your functions above.
 	return nil, nil
@@ -116,5 +116,5 @@ func Reconcile(g *gizmov2.GizmoDie, now func() metav1.Time, step func(m *gizmov2
 		return nil, err
 	}
 	return out, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }

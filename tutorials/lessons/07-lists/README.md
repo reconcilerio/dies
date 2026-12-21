@@ -1,5 +1,7 @@
 # 7. Atomic lists
 
+Not every list is sorted into bins. The server takes some back only as a whole, and you learn to work with them that way.
+
 **What you'll learn**
 
 - lists without keys, which the server replaces whole
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -77,7 +79,7 @@ Revoking a Role's access to a resource takes it out of every rule. A rule that g
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

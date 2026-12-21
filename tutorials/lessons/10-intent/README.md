@@ -1,5 +1,7 @@
 # 10. Intent
 
+A good apprentice can say what they changed, not just show the finished part. A die keeps that record, its intent, and you learn what keeps it and what wipes it clean.
+
 **What you'll learn**
 
 - intent: a die's record of what you changed
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -79,9 +81,10 @@ A controller scales a Deployment it read from the server. It sends its update wi
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further
 
+- [Intent and its base](../../gauges/intent), a gauge: step through writes, taring, rebasing and feeding, and see what each does to the intent and the base.
 - [Patch with intent](../../../README.md#patch-with-intent) in the README.

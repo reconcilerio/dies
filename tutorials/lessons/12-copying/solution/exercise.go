@@ -25,33 +25,33 @@ import (
 // SyncLabels returns a copy of the current Deployment with the desired one's
 // labels, changing only the labels that differ.
 func SyncLabels(current, desired *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): replace the current labels with the desired ones.
 	return nil
 	*/
 	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Metadata().Labels().Replace(desired.Metadata().Labels())
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // SyncSpec returns a copy of the current Deployment with the desired one's
 // spec.
 func SyncSpec(current, desired *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): replace the current spec with the desired one.
 	return nil
 	*/
 	return current.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		die.Replace(m.Spec(), desired.Spec())
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Reconcile returns a merge patch that makes the current Deployment's labels
 // and spec the desired ones.
 func Reconcile(current, desired *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): replace both, and release a merge patch.
 	return nil, nil
 	*/
@@ -60,13 +60,13 @@ func Reconcile(current, desired *dieappsv1.DeploymentDie) ([]byte, error) {
 		die.Replace(m.Spec(), desired.Spec())
 	})
 	return die.ReleaseMergePatch(update)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // WithFinalizer returns a copy of a Deployment with a finalizer, using Go
 // code written for an *appsv1.Deployment.
 func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): stamp the Go value, adding the finalizer with AddFinalizer.
 	return nil
 	*/
@@ -75,14 +75,14 @@ func WithFinalizer(d *dieappsv1.DeploymentDie, finalizer string) *dieappsv1.Depl
 			AddFinalizer(d, finalizer)
 		})
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Update returns a merge patch that makes the current Deployment's labels
 // and spec the desired ones, with a finalizer, or nil when the current
 // Deployment needs no change.
 func Update(current, desired *dieappsv1.DeploymentDie, finalizer string) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): sync the labels and the spec, add the finalizer, with your
 	// functions above, and release a merge patch, unless it's {}.
 	return nil, nil
@@ -93,5 +93,5 @@ func Update(current, desired *dieappsv1.DeploymentDie, finalizer string) ([]byte
 		return nil, err
 	}
 	return patch, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }

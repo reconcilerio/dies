@@ -1,5 +1,7 @@
 # 2. Stamping: immutable and mutable dies
 
+Your first work at the press is stamping. A die you can only read can still be shaped, by stamping a copy of it, and you learn why the shop keeps two kinds of die.
+
 **What you'll learn**
 
 - why a die comes in two kinds, immutable and mutable
@@ -9,7 +11,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -88,7 +90,7 @@ A rollout scales a new Deployment up one replica at a time, and a log keeps the 
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

@@ -1,5 +1,7 @@
 # 18. Validation from markers
 
+Every part goes through QA before it goes to a customer. You learn to validate a die against the markers on its type, as the API server would.
+
 **What you'll learn**
 
 - validating a die with `die.ValidateCreate`, as the API server would
@@ -8,14 +10,14 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
 Each section introduces an idea, then gives you a task to try it in the editor that follows. The last task puts them together. **Run** checks a task as you go.
 -->
 
-[`exercise.go`](exercise.go) has the types of a booking, already marked for dies, and the tasks add markers to them. <!-- cli -->`tutor test`<!-- /cli --><!-- gui **Run** --> generates the dies with your markers, then tests them.
+[`exercise.go`](exercise.go) has the types of a booking, already marked for dies, and the tasks add markers to them. <!-- cli -->`mentor test`<!-- /cli --><!-- gui **Run** --> generates the dies with your markers, then tests them.
 
 ## Validating before you send
 
@@ -76,7 +78,7 @@ A restaurant's booking form checks a booking before it's sent, with the server's
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

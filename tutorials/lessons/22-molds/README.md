@@ -1,5 +1,7 @@
 # 22. Molds
 
+When work comes without a drawing, a mold gives it its shape. You learn to make blanks in a mold, from the server's schema, and to cast dies into it.
+
 **What you'll learn**
 
 - why an unstructured die guesses how the server merges it
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -58,7 +60,7 @@ A controller balances a widget's traffic between its hosts, and reweighs one of 
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

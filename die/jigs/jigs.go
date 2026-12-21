@@ -395,11 +395,16 @@ func (v *Jig[V, VD, VDM]) checked(src core.SourceAt) (*core.Holder, error) {
 // holder returns the holder of the jig of a source.
 func (v *Jig[V, VD, VDM]) holder(src core.SourceAt) *core.Holder {
 	var base V
-	return &core.Holder{
+	h := &core.Holder{
 		Base:    reflect.ValueOf(base),
 		Mutable: src.Src.Mutable(),
 		View:    &core.Viewing{Src: src.Src, At: src.At, Binds: src.Binds, Vtype: reflect.TypeFor[V]()},
 	}
+	// a jig of one die is made from it; of several, from none of them
+	if ds, ok := src.Src.(core.DieSource); ok {
+		h.DerivedFrom(ds.H, src.At)
+	}
+	return h
 }
 
 func (v *Jig[V, VD, VDM]) forKind(gvk schema.GroupVersionKind) ([]Binding, bool) {

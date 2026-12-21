@@ -24,7 +24,7 @@ import (
 
 // FromYAML returns a die of a Deployment's YAML.
 func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): feed the YAML to the blank in a DieStampE, and return its
 	// error.
 	return nil, nil
@@ -32,44 +32,44 @@ func FromYAML(data []byte) (*dieappsv1.DeploymentDie, error) {
 	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
 		return die.FeedYAML(m, data)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // FromFile returns a die of a Deployment in a YAML file.
 func FromFile(name string) (*dieappsv1.DeploymentDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): feed the file to the blank.
 	return nil, nil
 	*/
 	return die.FeedYAMLFile(dieappsv1.DeploymentBlank, name)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Value returns a die's Deployment, as a Go value of its own.
 func Value(d *dieappsv1.DeploymentDie) *appsv1.Deployment {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): release the die's value.
 	return nil
 	*/
 	return d.DieRelease()
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ToJSON returns a Deployment's JSON.
 func ToJSON(d *dieappsv1.DeploymentDie) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): release the die as JSON.
 	return nil, nil
 	*/
 	return die.ReleaseJSON(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Rescale reads a Deployment's JSON, sets its replicas, and returns its JSON
 // again, keeping every field, even those this version of Kubernetes doesn't
 // know.
 func Rescale(data []byte, replicas int32) ([]byte, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): feed the JSON to the blank in a DieStampE, and set the
 	// replicas, then release its JSON with your function above.
 	return nil, nil
@@ -85,5 +85,5 @@ func Rescale(data []byte, replicas int32) ([]byte, error) {
 		return nil, err
 	}
 	return ToJSON(d)
-	/*tutor:end*/
+	/*mentor:end*/
 }

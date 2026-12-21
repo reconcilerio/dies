@@ -23,44 +23,44 @@ import (
 
 // Paused returns a copy of a Deployment that's paused.
 func Paused(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): set .spec.paused to true.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Paused().Set(true)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ScaledToZero returns a copy of a Deployment scaled to no replicas at all.
 func ScaledToZero(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): set the replicas to 0, so that they're present, and 0.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Replicas().Set(0)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // DefaultReplicas returns a copy of a Deployment without replicas, so that
 // the server sets its default.
 func DefaultReplicas(d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): remove the replicas.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Replicas().Clear()
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ReplicasOr returns a Deployment's replicas, or def when they aren't set.
 func ReplicasOr(d *dieappsv1.DeploymentDie, def int32) int32 {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): return the replicas if they're present, or else def.
 	return 0
 	*/
@@ -68,30 +68,30 @@ func ReplicasOr(d *dieappsv1.DeploymentDie, def int32) int32 {
 		return r.Get()
 	}
 	return def
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // HasPodSecurityContext reports whether a Deployment's pods have a security
 // context, set or empty.
 func HasPodSecurityContext(d *dieappsv1.DeploymentDie) bool {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): report whether .spec.template.spec.securityContext is present.
 	return false
 	*/
 	return die.Has(d.Spec().Template().Spec().SecurityContext())
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Suspend returns a copy of a Deployment that's suspended, paused and scaled
 // to 0, and the replicas it ran before: the server's default, 1, when they
 // weren't set.
 func Suspend(d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, int32) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): read the replicas it ran, then pause it and scale it to 0,
 	// with your functions above.
 	return nil, 0
 	*/
 	ran := ReplicasOr(d, 1)
 	return ScaledToZero(Paused(d)), ran
-	/*tutor:end*/
+	/*mentor:end*/
 }

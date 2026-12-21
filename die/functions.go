@@ -42,6 +42,18 @@ func Fields(d Die) []FieldInfo { return base.Fields(d) }
 // die; a mutable die is tared in place, and returned: see [base.Tare].
 func Tare[D Die](d D) D { return base.Tare(d) }
 
+// Base returns a new root die of the value a root die's intent is over,
+// without its intent: see [base.Base].
+func Base[D Die](d D) D { return base.Base(d) }
+
+// ObserverInfo describes an observer of a die: where it was registered, what
+// it observes, how many times it has been called, and whether it is running.
+type ObserverInfo = base.ObserverInfo
+
+// Observers returns the observers of the root a die is within, in the order
+// they were registered: see [base.Observers].
+func Observers(d Die) []ObserverInfo { return base.Observers(d) }
+
 // Clear records that a mutable die's value is absent: null in patches, or a
 // removed element. On a root it resets to the zero value.
 func Clear(m MutableDie) { base.Clear(m) }

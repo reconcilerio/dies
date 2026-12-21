@@ -1,5 +1,7 @@
 # 14. Server-side apply
 
+In a busy shop, several hands work on the same part. You learn server-side apply: saying what you want, and letting the server merge it with the work of others.
+
 **What you'll learn**
 
 - server-side apply: saying what you want, and letting the server merge it
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -67,7 +69,7 @@ A deploy tool rolls out an image, and scales the Deployment. It applies the Depl
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

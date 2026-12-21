@@ -28,29 +28,29 @@ import (
 // WithImage returns a copy of a Deployment whose container runs an image,
 // adding the container if the pod doesn't have it.
 func WithImage(d *dieappsv1.DeploymentDie, container, image string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(1): set the image of the container with the name.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().Containers().At(container).Image().Set(image)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // ContainerNames returns the names of a Deployment's containers, in order.
 func ContainerNames(d *dieappsv1.DeploymentDie) []string {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(2): return the containers' keys.
 	return nil
 	*/
 	return d.Spec().Template().Spec().Containers().Keys()
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Images returns each of a Deployment's containers' images, by name.
 func Images(d *dieappsv1.DeploymentDie) map[string]string {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(3): range over the containers.
 	return nil
 	*/
@@ -59,24 +59,24 @@ func Images(d *dieappsv1.DeploymentDie) map[string]string {
 		images[name] = c.Image().Get()
 	}
 	return images
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Without returns a copy of a Deployment without a container.
 func Without(d *dieappsv1.DeploymentDie, container string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(4): remove the container.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().Containers().Remove(container)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Exposed returns a copy of a Deployment whose container has a named port.
 func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(5): set the name of the container's TCP port.
 	return nil
 	*/
@@ -84,27 +84,27 @@ func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) *di
 		ports := m.Spec().Template().Spec().Containers().At(container).Ports()
 		ports.At(diecorev1.ContainerPortKey{ContainerPort: port}).Name().Set(name)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Replaced returns a copy of a Deployment with a container replaced whole,
 // or added.
 func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): set the container, whole.
 	return nil
 	*/
 	return d.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().Template().Spec().Containers().Set(c)
 	})
-	/*tutor:end*/
+	/*mentor:end*/
 }
 
 // Deploy returns a copy of a Deployment whose containers are a release's:
 // each runs its image, new containers are added in the order of their
 // names, and containers the release doesn't name are removed.
 func Deploy(d *dieappsv1.DeploymentDie, release map[string]string) *dieappsv1.DeploymentDie {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(7): remove the containers the release doesn't name, then set each
 	// image, with your functions above.
 	return nil
@@ -118,5 +118,5 @@ func Deploy(d *dieappsv1.DeploymentDie, release map[string]string) *dieappsv1.De
 		d = WithImage(d, name, release[name])
 	}
 	return d
-	/*tutor:end*/
+	/*mentor:end*/
 }

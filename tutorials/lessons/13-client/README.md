@@ -1,5 +1,7 @@
 # 13. A typed client
 
+So far your work has stayed on your bench. Now you deliver it: the dies client reads and writes objects on a server, and you try it against a fake one first.
+
 **What you'll learn**
 
 - the dies client: reading and writing objects on a server as dies
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -90,7 +92,7 @@ A tool makes sure a palette has a color, however it finds it: it creates the pal
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further

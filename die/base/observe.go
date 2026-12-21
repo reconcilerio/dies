@@ -68,6 +68,30 @@ type Change[D any] struct {
 	Before, After D
 }
 
+// ObserverInfo describes an observer of a die: the location of the die it
+// was registered on, and the location it observes, its target, each within
+// the die's root; how many times it has been called, and whether it is being
+// called now, as code it calls, a write it makes included, sees. A copy of a
+// die keeps its observers' calls; an observer of a copy of a die within
+// another has locations within the copy.
+type ObserverInfo struct {
+	At, Target Path
+	Calls      int
+	Running    bool
+}
+
+// Observers returns the observers of the root a die is within, in the order
+// they were registered: what a write to the die may call. A jig's are those
+// registered on the jig, not on its sources.
+func Observers(d Die) []ObserverInfo {
+	os := mustRef(d).H.Observed()
+	out := make([]ObserverInfo, len(os))
+	for i, o := range os {
+		out[i] = ObserverInfo{At: o.At, Target: o.Target, Calls: o.Calls, Running: o.Running}
+	}
+	return out
+}
+
 // DieObserve returns a copy of the die observed, as [DieMutBase.DieObserve]
 // observes a mutable die. An immutable die doesn't change, so its observers
 // are called within the dies derived from it that do, such as within

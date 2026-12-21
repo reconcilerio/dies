@@ -55,6 +55,8 @@ type Holder struct {
 	// pending the paths written while they do
 	holding int
 	pending []Path
+	// lineage is the holder's identity, and its source's: see ID
+	lineage lineage
 }
 
 // SetRoot records how to make the root die over the holder, unless it's

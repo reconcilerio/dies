@@ -62,6 +62,20 @@ func Tare[D Die](d D) D {
 	return dies.Wrap[D](core.Must(r.Tare()), nil)
 }
 
+// Base returns a new root die of the value a root die's intent is over, the
+// value it was fed, decoded, rebased onto or tared to, without its intent:
+// what a merge patch of the die is measured against. The new die is mutable
+// if d is, and is unlinked from d: neither sees the other's writes.
+func Base[D Die](d D) D {
+	h := mustRef(d).Root("Base")
+	// a die of d's own type, as D may be an interface, such as Die
+	out := reflect.New(reflect.TypeOf(d).Elem()).Interface()
+	held := &core.Holder{Base: h.Base, Wire: h.Wire, Mutable: h.Mutable, Schema: h.Schema}
+	held.DerivedFrom(h, nil)
+	core.SetState(out, held, nil)
+	return out.(D)
+}
+
 // Clear records that a mutable die's value is absent: null in patches, or a
 // removed element. On a root it resets to the zero value.
 func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }

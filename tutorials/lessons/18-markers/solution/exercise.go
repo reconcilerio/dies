@@ -33,7 +33,7 @@ type Booking struct {
 	Spec BookingSpec `json:"spec,omitempty"`
 }
 
-/*tutor:stub
+/*mentor:stub
 // +die
 
 // BookingSpec is what's booked.
@@ -78,12 +78,12 @@ type BookingSpec struct {
 	Requests []string `json:"requests,omitempty"`
 }
 
-/*tutor:end*/
+/*mentor:end*/
 
 // Book returns a die of a booking, or an error of every problem of it, as
 // the server would find them.
 func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
-	/*tutor:stub
+	/*mentor:stub
 	// TODO(6): feed the booking to a die, and validate it, CEL rules too.
 	return nil, nil
 	*/
@@ -101,5 +101,5 @@ func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
 		return nil, err
 	}
 	return d, nil
-	/*tutor:end*/
+	/*mentor:end*/
 }

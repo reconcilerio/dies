@@ -1,5 +1,7 @@
 # 23. JSONPath
 
+An experienced hand can point to any spot on a part. You learn to find locations in a die with JSONPath, and to write through what you find.
+
 **What you'll learn**
 
 - finding locations in a die with kubectl's JSONPath expressions
@@ -8,7 +10,7 @@
 
 <!-- cli -->
 
-Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `tutor test` checks your work as you go.
+Each section introduces an idea, then gives you a task to try it in [`exercise.go`](exercise.go). The last task puts them together. `mentor test` checks your work as you go.
 
 <!-- /cli -->
 <!-- gui
@@ -62,7 +64,7 @@ A cluster pulls the images a platform provides, every container's but `app`'s, w
 ## Check it
 
 ```sh
-tutor test
+mentor test
 ```
 
 ## Going further
