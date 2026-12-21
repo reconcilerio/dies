@@ -14,7 +14,7 @@ replace (
 )
 
 require (
-	carvel.dev/kapp-controller v0.60.10
+	carvel.dev/kapp-controller v0.61.2
 	carvel.dev/vendir v0.47.0
 	k8s.io/apimachinery v0.38.0
 	reconciler.io/dies/examples v0.0.0

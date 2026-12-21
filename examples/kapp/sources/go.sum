@@ -1,5 +1,5 @@
-carvel.dev/kapp-controller v0.60.10 h1:rpcsvo0w2FJbfSbT8DfUHDQU1ngYgbBPMwTXkRSryXI=
-carvel.dev/kapp-controller v0.60.10/go.mod h1:whRy9NPEycz1wPIkmNWuCkZqUze47+IlPAIck0iYYTY=
+carvel.dev/kapp-controller v0.61.2 h1:DXcSPnPYFWyDf1vzS/SV0x1LLOjZ4H79qcnYcAeWd5I=
+carvel.dev/kapp-controller v0.61.2/go.mod h1:91h+6YHSZemeLQi8f51IREISEZGa+Sts7SGPwMUOalc=
 carvel.dev/vendir v0.47.0 h1:Nga2MjPhX9b0ukaXWNX2+7E6SWwRgfC1ymOb0HmtRGE=
 carvel.dev/vendir v0.47.0/go.mod h1:7UqDJNtklnkpi0r4MEptS5sM6yUdJ1S85AfFlDX0NEw=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
