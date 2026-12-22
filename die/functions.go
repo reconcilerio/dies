@@ -50,6 +50,12 @@ func Root(d Die) Die { return base.Root(d) }
 // Deployment for a die within a Deployment. A handle's is its DieRootType.
 func RootType(d Die) reflect.Type { return base.RootType(d) }
 
+// DeepCopy returns an independent copy of a die, immutable or mutable as the
+// die is: neither sees the other's writes. The copy of a root keeps its
+// intent; that of a die within another, or presented by a jig, is a new root
+// holding its current value. It is cheap: see [base.DeepCopy].
+func DeepCopy[D Die](d D) D { return base.DeepCopy(d) }
+
 // Immutable returns an immutable copy of a mutable die: of a root, its value
 // and intent; of a die within another, or presented by a jig, a new root
 // holding its current value. Later writes to the die never reach the copy.

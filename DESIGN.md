@@ -15,7 +15,7 @@ This document records why dies v2 is built the way it is: the principles behind 
 
 ### An immutable base plus an intent overlay
 
-A die holds a base value, which is never changed, and a persistent overlay of the writes made since. A write costs about the depth of its path, whatever the object's size. On a Deployment with 50 containers of 50 env vars each, a write takes 277 ns, where v0's deep copy on every stamp took 86 µs. Reads walk the path and stay flat too (about 740 ns). `DeepCopy` is O(1), because neither the base nor the overlay is ever mutated.
+A die holds a base value, which is never changed, and a persistent overlay of the writes made since. A write costs about the depth of its path, whatever the object's size. On a Deployment with 50 containers of 50 env vars each, a write takes 277 ns, where v0's deep copy on every stamp took 86 µs. Reads walk the path and stay flat too (about 740 ns). `die.DeepCopy` is O(1), because neither the base nor the overlay is ever mutated.
 
 ### Patches are encoded from intent, not from the Go value
 

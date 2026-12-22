@@ -202,7 +202,7 @@ func TestJigCopyIsUnlinked(t *testing.T) {
 		DieMutable()
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
 
-	copied := ps.DeepCopy()
+	copied := die.DeepCopy(ps)
 	copied.Template().Spec().Containers().At("app").Image().Set("app:2")
 	if got := copied.Template().Spec().Containers().At("app").Image().Get(); got != "app:2" {
 		t.Errorf("copy image %q", got)

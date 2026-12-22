@@ -155,7 +155,7 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 	for name, m := range map[string]*dieappsv1.DeploymentDieMut{
 		"stamp": stamped.DieMutable(),
 		"tare":  die.Tare(stamped).DieMutable(),
-		"copy":  stamped.DeepCopy().DieMutable(),
+		"copy":  die.DeepCopy(stamped).DieMutable(),
 	} {
 		m.Spec().MinReadySeconds().Set(5)
 		if got := m.Metadata().Labels().At("size"); got != "5" {

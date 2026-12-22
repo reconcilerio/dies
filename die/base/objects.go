@@ -94,7 +94,7 @@ func (b *DieTypedBase[P, D, M]) GetObjectKind() schema.ObjectKind {
 
 // DeepCopyObject returns a copy of the die.
 func (b *DieTypedBase[P, D, M]) DeepCopyObject() runtime.Object {
-	return any(b.DeepCopy()).(runtime.Object)
+	return any(wrap[P, D, M](core.Must(ref[P](&b.state).CopyOf(false)), nil)).(runtime.Object)
 }
 
 // GetObjectKind returns the die's apiVersion and kind.
@@ -104,7 +104,7 @@ func (b *DieTypedMutBase[P, D, M]) GetObjectKind() schema.ObjectKind {
 
 // DeepCopyObject returns a copy of the die.
 func (b *DieTypedMutBase[P, D, M]) DeepCopyObject() runtime.Object {
-	return any(b.DeepCopy()).(runtime.Object)
+	return any(wrapMut[P, D, M](core.Must(ref[P](&b.state).CopyOf(true)), nil)).(runtime.Object)
 }
 
 // DieObjectBase is the base of an immutable die for an object with object

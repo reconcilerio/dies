@@ -61,7 +61,7 @@ func TestLineageWithinARoot(t *testing.T) {
 	if after := base.LineageOf(m); after.ID != root.ID {
 		t.Errorf("a mutable die keeps its identity as it's written: %d, then %d", root.ID, after.ID)
 	}
-	c := base.LineageOf(m.Spec().DeepCopy())
+	c := base.LineageOf(die.DeepCopy(m.Spec()))
 	if c.ID == root.ID || c.Source != root.ID || len(c.At) != 0 || c.SourceAt.String() != ".spec" {
 		t.Errorf("a copy of a child is a root made from its root, %d, at .spec: %+v", root.ID, c)
 	}

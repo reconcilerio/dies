@@ -98,9 +98,22 @@ func Base[D Die](d D) D {
 // removed element. On a root it resets to the zero value.
 func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }
 
+// DeepCopy returns an independent copy of a die, immutable or mutable as the
+// die is. The base and overlay are shared, as neither is ever mutated, so this
+// is cheap. A child die, or a die presented by another, such as a jig or a
+// list item, is copied as a new root holding its current value, without
+// intent: the copy is unlinked from its source.
+func DeepCopy[D Die](d D) D {
+	h := core.Must(mustRef(d).CopyOf(IsMutable(d)))
+	// a die of d's own type, as D may be an interface, such as Die
+	out := reflect.New(reflect.TypeOf(d).Elem()).Interface()
+	core.SetState(out, h, nil)
+	return out.(D)
+}
+
 // Immutable returns an immutable copy of a mutable die: of a root, its value
 // and intent; of a die within another, or presented by a jig, a new root
-// holding its current value, as [DieMutBase.DeepCopy] makes it. Later writes
+// holding its current value, as [DeepCopy] makes it. Later writes
 // to the die never reach the copy. [ImmutableOf] is for code that doesn't name
 // the die's types.
 func Immutable[P any, D dieP[P, D, M], M dieMutP[P, D, M]](m M) D {

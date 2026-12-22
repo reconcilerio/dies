@@ -35,7 +35,7 @@ import (
 const diesFile = "zz_generated.dies.go"
 
 // reserved method names that a field accessor cannot use.
-var reserved = []string{"DeepCopy", "Equal", "MarshalJSON", "UnmarshalJSON", "GetObjectKind", "DeepCopyObject"}
+var reserved = []string{"Equal", "MarshalJSON", "UnmarshalJSON", "GetObjectKind", "DeepCopyObject"}
 
 // pkgGen generates the dies of one package.
 type pkgGen struct {

@@ -59,7 +59,7 @@ func TestDieRoot(t *testing.T) {
 		t.Errorf("a root's root is %T", die.Root(d))
 	}
 	// a copy of a die within another is unlinked: its own root
-	copied := spec.DeepCopy()
+	copied := die.DeepCopy(spec)
 	if _, ok := copied.Containers().DieRoot().(*diecorev1.PodSpecDieMut); !ok {
 		t.Errorf("a copy's root is %T", copied.Containers().DieRoot())
 	}

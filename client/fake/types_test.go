@@ -103,17 +103,17 @@ var mutableDies = representation[*dieappsv1.DeploymentDieMut]{
 	replicas: func(d *dieappsv1.DeploymentDieMut) int32 { return d.Spec().Replicas().Get() },
 	observed: func(d *dieappsv1.DeploymentDieMut) int64 { return d.Status().ObservedGeneration().Get() },
 	scaled: func(t *testing.T, d *dieappsv1.DeploymentDieMut, n int32) *dieappsv1.DeploymentDieMut {
-		c := d.DeepCopy()
+		c := die.DeepCopy(d)
 		c.Spec().Replicas().Set(n)
 		return c
 	},
 	observe: func(t *testing.T, d *dieappsv1.DeploymentDieMut, g int64) *dieappsv1.DeploymentDieMut {
-		c := d.DeepCopy()
+		c := die.DeepCopy(d)
 		c.Status().ObservedGeneration().Set(g)
 		return c
 	},
 	patch: func(t *testing.T, d *dieappsv1.DeploymentDieMut, n int32) client.Patch {
-		c := d.DeepCopy()
+		c := die.DeepCopy(d)
 		c.Spec().Replicas().Set(n)
 		return client.Intent(c)
 	},

@@ -239,7 +239,7 @@ func TestUnstructuredDieLists(t *testing.T) {
 	// a copy of an item is unlinked from the list
 	list = list.DieStamp(func(d *dieunstructured.ObjectMut) {
 		_ = d.EachListItem(func(obj runtime.Object) error {
-			obj.(*dieunstructured.ObjectMut).DeepCopy().SetName("copy")
+			die.DeepCopy(obj.(*dieunstructured.ObjectMut)).SetName("copy")
 			return nil
 		})
 	})

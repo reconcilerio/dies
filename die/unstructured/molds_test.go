@@ -195,7 +195,7 @@ func TestMoldsAreKept(t *testing.T) {
 	}
 	clearsAsNull(t, serverThing(t, blank))
 	clearsAsNull(t, die.Immutable(serverThing(t, blank).DieMutable()))
-	clearsAsNull(t, serverThing(t, blank).DeepCopy())
+	clearsAsNull(t, die.DeepCopy(serverThing(t, blank)))
 
 	// a client zeroes the object it decodes into, holder and all
 	read := blank.DieStamp(func(d *dieunstructured.ObjectMut) {

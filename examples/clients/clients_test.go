@@ -175,7 +175,7 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	// objects, they would list as unstructured objects, which aren't dies
 	web := dieunstructured.Blank.DieMutable()
 	dietesting.NoError(t, die.FeedUnstructured(web, stored(t)))
-	api := web.DeepCopy()
+	api := die.DeepCopy(web)
 	api.SetName("api")
 	stamped := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Metadata().Namespace().Set("default")

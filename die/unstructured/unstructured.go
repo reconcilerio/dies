@@ -364,7 +364,7 @@ func (l *ObjectList) EachListItem(fn func(runtime.Object) error) error {
 // EachListItemWithAlloc calls fn with a copy of each item.
 func (l *ObjectList) EachListItemWithAlloc(fn func(runtime.Object) error) error {
 	for _, item := range l.Items {
-		if err := fn(item.DeepCopy()); err != nil {
+		if err := fn(item.DeepCopyObject()); err != nil {
 			return err
 		}
 	}

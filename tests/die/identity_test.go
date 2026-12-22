@@ -35,7 +35,7 @@ func TestMutableIdentity(t *testing.T) {
 	for name, m := range map[string]*diecorev1.PodDieMut{
 		"of an immutable die": diecorev1.PodBlank.DieMutable(),
 		"a zero value":        {},
-		"a copy":              diecorev1.PodBlank.DieMutable().DeepCopy(),
+		"a copy":              die.DeepCopy(diecorev1.PodBlank.DieMutable()),
 	} {
 		if got := m.DieStamp(stamp); got != m {
 			t.Errorf("%s: DieStamp returned another die", name)

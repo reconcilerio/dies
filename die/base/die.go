@@ -66,7 +66,6 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 
 	DieStamp(fn func(m M)) D
 	DieMutable() M
-	DeepCopy() D
 	Equal(o D) bool
 }
 
@@ -80,7 +79,6 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	DieFrom(DieMutBase[*T, D, M]) M
 
 	DieStamp(fn func(m M)) M
-	DeepCopy() M
 	Equal(o M) bool
 }
 
@@ -329,7 +327,7 @@ func RootOf(h *core.Holder) Die {
 //
 // The copy of a root has its intent; the copy of a die within another, or
 // presented by a jig, is a new root holding its current value, as
-// [DieBase.DeepCopy] makes it.
+// [DeepCopy] makes it.
 func (b *DieBase[P, D, M]) DieStamp(fn func(m M)) D {
 	h := core.Must(ref[P](&b.state).CopyOf(true))
 	m := wrapMut[P, D, M](h, nil)
@@ -350,18 +348,10 @@ func held(d any, was *core.Holder) *core.Holder {
 
 // DieMutable returns a mutable copy of the die: of a root, its value and
 // intent; of a die within another, or presented by a jig, a new root holding
-// its current value, as [DieBase.DeepCopy] makes it. Writes to the copy never
+// its current value, as [DeepCopy] makes it. Writes to the copy never
 // reach the die.
 func (b *DieBase[P, D, M]) DieMutable() M {
 	return wrapMut[P, D, M](core.Must(ref[P](&b.state).CopyOf(true)), nil)
-}
-
-// DeepCopy returns an independent copy. The base and overlay are shared, as
-// neither is ever mutated, so this is cheap. A child die, or a die presented
-// by another, such as a jig or a list item, is copied as a new root holding
-// its current value, without intent: the copy is unlinked from its source.
-func (b *DieBase[P, D, M]) DeepCopy() D {
-	return wrap[P, D, M](core.Must(ref[P](&b.state).CopyOf(false)), nil)
 }
 
 func describeIntent(n *core.Onode, p Path, lines *[]string) {
@@ -472,11 +462,6 @@ func (b *DieMutBase[P, D, M]) DieStamp(fn func(m M)) M {
 //	func (d *ConditionDieMut) IsTrue() bool { return d.DieReadOnly().IsTrue() }
 func (b *DieMutBase[P, D, M]) DieReadOnly() D {
 	return wrap[P, D, M](hold[P](&b.state), b.at)
-}
-
-// DeepCopy returns an independent, mutable copy: see [DieBase.DeepCopy].
-func (b *DieMutBase[P, D, M]) DeepCopy() M {
-	return wrapMut[P, D, M](core.Must(ref[P](&b.state).CopyOf(true)), nil)
 }
 
 // Equal reports whether two dies have the same [Content], as

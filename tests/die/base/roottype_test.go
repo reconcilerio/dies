@@ -40,7 +40,7 @@ func TestRootType(t *testing.T) {
 	}{
 		"a root":          {dieappsv1.DeploymentBlank, reflect.TypeFor[dieappsv1.Deployment]()},
 		"a die":           {d.Spec().Template().Spec(), reflect.TypeFor[dieappsv1.Deployment]()},
-		"a copy of a die": {d.Spec().Template().Spec().DeepCopy(), reflect.TypeFor[diecorev1.PodSpec]()},
+		"a copy of a die": {die.DeepCopy(d.Spec().Template().Spec()), reflect.TypeFor[diecorev1.PodSpec]()},
 		"a zero die":      {new(dieappsv1.DeploymentDie), reflect.TypeFor[dieappsv1.Deployment]()},
 		"a jig's die":     {ps.Template().Spec(), reflect.TypeFor[jigsv1.PodSpecable]()},
 	} {

@@ -529,7 +529,7 @@ func TestEqualComparesIntent(t *testing.T) {
 
 func TestDeepCopyIsIndependent(t *testing.T) {
 	m := DeploymentBlank.DieMutable()
-	c := m.DeepCopy()
+	c := die.DeepCopy(m)
 	c.Metadata().Name().Set("c")
 	c.Metadata().Labels().Set("k", "v")
 	if m.Metadata().Name().Get() != "" || m.Metadata().Labels().Len() != 0 {
