@@ -252,7 +252,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mine := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, d.DieFeedApplyConfiguration(owned)) })
+	mine := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedApplyConfiguration(d, owned)) })
 	got, err := die.ReleaseApplyPatch(mine)
 	if err != nil {
 		t.Fatal(err)

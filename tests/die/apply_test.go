@@ -76,7 +76,7 @@ func TestApplyConfigurations(t *testing.T) {
 	// the value is the base with it applied
 	stamped := live.DieStamp(func(d *dieappsv1.DeploymentDieMut) { d.Spec().Paused().Set(true) })
 	d := stamped.DieMutable()
-	dietesting.NoError(t, d.DieFeedApplyConfiguration(desired()))
+	dietesting.NoError(t, die.FeedApplyConfiguration(d, desired()))
 	assertSameJSON(t, die.MustReleaseApplyConfiguration(d), desired())
 	assertSameJSON(t, die.MustReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](d), desired())
 	if d.Spec().Replicas().Get() != 2 || d.Spec().Paused().Get() || d.Spec().Template().Spec().ServiceAccountName().Get() != "sa" || d.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:2" {
@@ -109,7 +109,7 @@ func TestApplyConfigurations(t *testing.T) {
 
 	// an element of a list map with no other fields is still there
 	keys := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeedApplyConfiguration(appsv1ac.Deployment("web", "default").
+		dietesting.NoError(t, die.FeedApplyConfiguration(d, appsv1ac.Deployment("web", "default").
 			WithSpec(appsv1ac.DeploymentSpec().WithTemplate(corev1ac.PodTemplateSpec().
 				WithSpec(corev1ac.PodSpec().WithContainers(corev1ac.Container().WithName("sidecar")))))))
 	})

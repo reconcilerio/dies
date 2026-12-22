@@ -403,13 +403,11 @@ A client strips the type metadata of a typed object as it decodes it. Dies don't
 
 ### Apply configurations
 
-Dies for types that client-go has apply configurations for have methods to convert between the two:
+Functions of the `die` package convert between a die's intent and an apply configuration:
 
-- `DieReleaseApplyConfiguration()` returns the intent as client-go's apply configuration, for clients and tools that take one, and the function `die.MustReleaseApplyConfiguration(d)` panics rather than returning an error.
-- `DieFeedApplyConfiguration(ac)` feeds one in as intent, such as what client-go's `Extract` functions find a manager owns.
-- `DieStampApplyConfiguration(fn)` changes the intent through one.
-
-Each die package aliases its apply configuration types and `Extract` functions, too. For any root die, with or without an apply configuration type of its own, `die.ReleaseApplyConfiguration(d, scopes...)` adapts its intent for controller-runtime's `client.Apply`, and `Result()` has what the server returned.
+- `die.ReleaseApplyConfiguration(d, scopes...)` returns the intent of any root die as an apply configuration, for controller-runtime's `client.Apply`, and `die.MustReleaseApplyConfiguration(d)` panics rather than returning an error. Once applied, its `Result()` has what the server returned.
+- `die.ReleaseApplyConfigurationAs[AC](d)` returns the intent as an apply configuration of a type of client-go's, for clients and tools that take one, such as typed clientsets.
+- `die.FeedApplyConfiguration(d, ac)` feeds one of any type in as intent, such as what client-go's `Extract` functions find a manager owns.
 
 As with other client operations, the client decodes the server's response into the apply configuration you pass, so keep a reference to it:
 
