@@ -145,7 +145,8 @@ func init() {
 	// frozen state an observer's change holds
 	core.ReadOnly = func(d any) any {
 		if m, ok := d.(MutableDie); ok {
-			return m.dieImmutableAny(true)
+			_, _, d := m.dieImmutableState(shared)
+			return d
 		}
 		return d
 	}
