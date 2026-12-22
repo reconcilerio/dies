@@ -281,7 +281,7 @@ func (d *AuthorizationConditionsResponseDieMut) Decision() *dieauthorizationv1.C
 // AuthorizationConditionsReviewDie is immutable: it reads.
 // [AuthorizationConditionsReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuthorizationConditionsReviewDie struct {
-	diebase.DieObjectBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDieMut]
+	diebase.DieBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -289,7 +289,7 @@ type AuthorizationConditionsReviewDie struct {
 
 // AuthorizationConditionsReviewDieMut is the mutable die of [AuthorizationConditionsReview]: see [AuthorizationConditionsReviewDie].
 type AuthorizationConditionsReviewDieMut struct {
-	diebase.DieObjectMutBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie]
+	diebase.DieMutBase[*AuthorizationConditionsReview, *AuthorizationConditionsReviewDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -322,9 +322,100 @@ func (d *AuthorizationConditionsReviewDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AuthorizationConditionsReviewDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *AuthorizationConditionsReviewDie) DeepCopyObject() runtime.Object {
 	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AuthorizationConditionsReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *AuthorizationConditionsReviewDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *AuthorizationConditionsReviewDie) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *AuthorizationConditionsReviewDie) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *AuthorizationConditionsReviewDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AuthorizationConditionsReviewDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *AuthorizationConditionsReviewDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *AuthorizationConditionsReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AuthorizationConditionsReviewDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *AuthorizationConditionsReviewDie) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *AuthorizationConditionsReviewDie) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AuthorizationConditionsReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AuthorizationConditionsReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AuthorizationConditionsReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AuthorizationConditionsReviewDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AuthorizationConditionsReviewDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AuthorizationConditionsReviewDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AuthorizationConditionsReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AuthorizationConditionsReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AuthorizationConditionsReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -360,9 +451,104 @@ func (d *AuthorizationConditionsReviewDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AuthorizationConditionsReviewDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *AuthorizationConditionsReviewDieMut) DeepCopyObject() runtime.Object {
 	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AuthorizationConditionsReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *AuthorizationConditionsReviewDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetName() string {
+	return diebase.MetadataOf(d).GetName()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *AuthorizationConditionsReviewDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetUID() types.UID {
+	return diebase.MetadataOf(d).GetUID()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *AuthorizationConditionsReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AuthorizationConditionsReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AuthorizationConditionsReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
 // DieValue marks the die as a location of its value. It does nothing.

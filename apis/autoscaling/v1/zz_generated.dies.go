@@ -25,6 +25,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -733,7 +734,7 @@ func (d *ExternalMetricStatusDieMut) CurrentAverageValue() diefields.OptionalMut
 // HorizontalPodAutoscalerDie is immutable: it reads.
 // [HorizontalPodAutoscalerDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerDie struct {
-	diebase.DieObjectBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDieMut]
+	diebase.DieBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -741,7 +742,7 @@ type HorizontalPodAutoscalerDie struct {
 
 // HorizontalPodAutoscalerDieMut is the mutable die of [HorizontalPodAutoscaler]: see [HorizontalPodAutoscalerDie].
 type HorizontalPodAutoscalerDieMut struct {
-	diebase.DieObjectMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie]
+	diebase.DieMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -774,8 +775,91 @@ func (d *HorizontalPodAutoscalerDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *HorizontalPodAutoscalerDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *HorizontalPodAutoscalerDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *HorizontalPodAutoscalerDie) GetObjectMeta() metav1.Object { return d }
+func (d *HorizontalPodAutoscalerDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *HorizontalPodAutoscalerDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *HorizontalPodAutoscalerDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *HorizontalPodAutoscalerDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *HorizontalPodAutoscalerDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *HorizontalPodAutoscalerDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *HorizontalPodAutoscalerDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *HorizontalPodAutoscalerDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *HorizontalPodAutoscalerDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *HorizontalPodAutoscalerDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *HorizontalPodAutoscalerDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *HorizontalPodAutoscalerDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *HorizontalPodAutoscalerDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *HorizontalPodAutoscalerDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *HorizontalPodAutoscalerDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *HorizontalPodAutoscalerDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *HorizontalPodAutoscalerDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *HorizontalPodAutoscalerDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *HorizontalPodAutoscalerDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *HorizontalPodAutoscalerDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *HorizontalPodAutoscalerDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *HorizontalPodAutoscalerDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*HorizontalPodAutoscalerDie) DieValue(*HorizontalPodAutoscaler) {}
@@ -808,8 +892,95 @@ func (d *HorizontalPodAutoscalerDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *HorizontalPodAutoscalerDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *HorizontalPodAutoscalerDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *HorizontalPodAutoscalerDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *HorizontalPodAutoscalerDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *HorizontalPodAutoscalerDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *HorizontalPodAutoscalerDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *HorizontalPodAutoscalerDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *HorizontalPodAutoscalerDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *HorizontalPodAutoscalerDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*HorizontalPodAutoscalerDieMut) DieValue(*HorizontalPodAutoscaler) {}
@@ -2535,7 +2706,7 @@ func (d *ResourceMetricStatusDieMut) CurrentAverageValue() diefields.ValueMut[re
 // ScaleDie is immutable: it reads.
 // [ScaleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ScaleDie struct {
-	diebase.DieObjectBase[*Scale, *ScaleDieMut]
+	diebase.DieBase[*Scale, *ScaleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2543,7 +2714,7 @@ type ScaleDie struct {
 
 // ScaleDieMut is the mutable die of [Scale]: see [ScaleDie].
 type ScaleDieMut struct {
-	diebase.DieObjectMutBase[*Scale, *ScaleDie]
+	diebase.DieMutBase[*Scale, *ScaleDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -2572,8 +2743,63 @@ func (d *ScaleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *ScaleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ScaleDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *ScaleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ScaleDie) GetObjectMeta() metav1.Object { return d }
+func (d *ScaleDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ScaleDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ScaleDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ScaleDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ScaleDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ScaleDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ScaleDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ScaleDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ScaleDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *ScaleDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ScaleDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ScaleDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ScaleDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ScaleDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ScaleDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ScaleDie) SetCreationTimestamp(v metav1.Time) { diebase.MetadataOf(d).SetCreationTimestamp(v) }
+func (d *ScaleDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ScaleDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ScaleDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ScaleDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ScaleDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *ScaleDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ScaleDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *ScaleDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *ScaleDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ScaleDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ScaleDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ScaleDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ScaleDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ScaleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ScaleDie) DieValue(*Scale) {}
@@ -2602,8 +2828,67 @@ func (d *ScaleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) 
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *ScaleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ScaleDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *ScaleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ScaleDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ScaleDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ScaleDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ScaleDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ScaleDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ScaleDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ScaleDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ScaleDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ScaleDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ScaleDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *ScaleDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ScaleDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ScaleDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ScaleDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ScaleDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ScaleDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ScaleDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ScaleDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ScaleDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ScaleDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ScaleDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ScaleDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ScaleDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ScaleDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ScaleDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *ScaleDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ScaleDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ScaleDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ScaleDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ScaleDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ScaleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ScaleDieMut) DieValue(*Scale) {}

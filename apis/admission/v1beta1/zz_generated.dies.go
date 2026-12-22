@@ -520,7 +520,7 @@ func (d *AdmissionResponseDieMut) Warnings() *diefields.ListMut[string, diefield
 // AdmissionReviewDie is immutable: it reads.
 // [AdmissionReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type AdmissionReviewDie struct {
-	diebase.DieTypedBase[*AdmissionReview, *AdmissionReviewDieMut]
+	diebase.DieBase[*AdmissionReview, *AdmissionReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -528,7 +528,7 @@ type AdmissionReviewDie struct {
 
 // AdmissionReviewDieMut is the mutable die of [AdmissionReview]: see [AdmissionReviewDie].
 type AdmissionReviewDieMut struct {
-	diebase.DieTypedMutBase[*AdmissionReview, *AdmissionReviewDie]
+	diebase.DieMutBase[*AdmissionReview, *AdmissionReviewDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -556,6 +556,9 @@ func (d *AdmissionReviewDie) MarshalJSON() ([]byte, error) { return diebase.Mars
 
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *AdmissionReviewDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AdmissionReviewDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
 
 // DeepCopyObject returns a copy of the die.
 func (d *AdmissionReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
@@ -586,6 +589,9 @@ func (d *AdmissionReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.M
 
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *AdmissionReviewDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AdmissionReviewDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
 
 // DeepCopyObject returns a copy of the die.
 func (d *AdmissionReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }

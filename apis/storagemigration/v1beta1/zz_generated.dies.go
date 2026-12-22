@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -42,7 +43,7 @@ import (
 // StorageVersionMigrationDie is immutable: it reads.
 // [StorageVersionMigrationDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationDie struct {
-	diebase.DieObjectBase[*StorageVersionMigration, *StorageVersionMigrationDieMut]
+	diebase.DieBase[*StorageVersionMigration, *StorageVersionMigrationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,7 +51,7 @@ type StorageVersionMigrationDie struct {
 
 // StorageVersionMigrationDieMut is the mutable die of [StorageVersionMigration]: see [StorageVersionMigrationDie].
 type StorageVersionMigrationDieMut struct {
-	diebase.DieObjectMutBase[*StorageVersionMigration, *StorageVersionMigrationDie]
+	diebase.DieMutBase[*StorageVersionMigration, *StorageVersionMigrationDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -83,8 +84,91 @@ func (d *StorageVersionMigrationDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *StorageVersionMigrationDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *StorageVersionMigrationDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *StorageVersionMigrationDie) GetObjectMeta() metav1.Object { return d }
+func (d *StorageVersionMigrationDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *StorageVersionMigrationDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *StorageVersionMigrationDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *StorageVersionMigrationDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *StorageVersionMigrationDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *StorageVersionMigrationDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *StorageVersionMigrationDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *StorageVersionMigrationDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *StorageVersionMigrationDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *StorageVersionMigrationDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *StorageVersionMigrationDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *StorageVersionMigrationDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *StorageVersionMigrationDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *StorageVersionMigrationDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *StorageVersionMigrationDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *StorageVersionMigrationDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *StorageVersionMigrationDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *StorageVersionMigrationDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *StorageVersionMigrationDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *StorageVersionMigrationDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *StorageVersionMigrationDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *StorageVersionMigrationDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *StorageVersionMigrationDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *StorageVersionMigrationDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *StorageVersionMigrationDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *StorageVersionMigrationDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *StorageVersionMigrationDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *StorageVersionMigrationDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *StorageVersionMigrationDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *StorageVersionMigrationDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*StorageVersionMigrationDie) DieValue(*StorageVersionMigration) {}
@@ -117,8 +201,95 @@ func (d *StorageVersionMigrationDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *StorageVersionMigrationDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *StorageVersionMigrationDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *StorageVersionMigrationDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *StorageVersionMigrationDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *StorageVersionMigrationDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *StorageVersionMigrationDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *StorageVersionMigrationDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *StorageVersionMigrationDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *StorageVersionMigrationDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *StorageVersionMigrationDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *StorageVersionMigrationDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *StorageVersionMigrationDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *StorageVersionMigrationDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *StorageVersionMigrationDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *StorageVersionMigrationDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *StorageVersionMigrationDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *StorageVersionMigrationDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *StorageVersionMigrationDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *StorageVersionMigrationDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *StorageVersionMigrationDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *StorageVersionMigrationDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *StorageVersionMigrationDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *StorageVersionMigrationDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *StorageVersionMigrationDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *StorageVersionMigrationDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *StorageVersionMigrationDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *StorageVersionMigrationDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *StorageVersionMigrationDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *StorageVersionMigrationDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *StorageVersionMigrationDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *StorageVersionMigrationDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *StorageVersionMigrationDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *StorageVersionMigrationDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*StorageVersionMigrationDieMut) DieValue(*StorageVersionMigration) {}

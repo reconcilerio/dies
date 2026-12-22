@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -40,7 +41,7 @@ import (
 // ImageReviewDie is immutable: it reads.
 // [ImageReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewDie struct {
-	diebase.DieObjectBase[*ImageReview, *ImageReviewDieMut]
+	diebase.DieBase[*ImageReview, *ImageReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,7 +49,7 @@ type ImageReviewDie struct {
 
 // ImageReviewDieMut is the mutable die of [ImageReview]: see [ImageReviewDie].
 type ImageReviewDieMut struct {
-	diebase.DieObjectMutBase[*ImageReview, *ImageReviewDie]
+	diebase.DieMutBase[*ImageReview, *ImageReviewDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -77,8 +78,69 @@ func (d *ImageReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *ImageReviewDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ImageReviewDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *ImageReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ImageReviewDie) GetObjectMeta() metav1.Object { return d }
+func (d *ImageReviewDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ImageReviewDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ImageReviewDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ImageReviewDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ImageReviewDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ImageReviewDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ImageReviewDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ImageReviewDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ImageReviewDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ImageReviewDie) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ImageReviewDie) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ImageReviewDie) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ImageReviewDie) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ImageReviewDie) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ImageReviewDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ImageReviewDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ImageReviewDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ImageReviewDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ImageReviewDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ImageReviewDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ImageReviewDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ImageReviewDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ImageReviewDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ImageReviewDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *ImageReviewDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ImageReviewDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ImageReviewDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ImageReviewDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ImageReviewDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ImageReviewDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReviewDie) DieValue(*ImageReview) {}
@@ -107,8 +169,71 @@ func (d *ImageReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marsh
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *ImageReviewDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ImageReviewDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *ImageReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ImageReviewDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ImageReviewDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *ImageReviewDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ImageReviewDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *ImageReviewDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *ImageReviewDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *ImageReviewDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *ImageReviewDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *ImageReviewDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *ImageReviewDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ImageReviewDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *ImageReviewDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *ImageReviewDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ImageReviewDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *ImageReviewDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ImageReviewDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ImageReviewDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ImageReviewDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ImageReviewDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ImageReviewDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ImageReviewDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ImageReviewDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *ImageReviewDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *ImageReviewDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ImageReviewDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ImageReviewDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *ImageReviewDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *ImageReviewDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ImageReviewDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ImageReviewDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ImageReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ImageReviewDieMut) DieValue(*ImageReview) {}

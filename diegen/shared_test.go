@@ -164,20 +164,22 @@ func TestDieMethodsYieldToHand(t *testing.T) {
 func (d *DuckDie) Equal(o *DuckDie) bool { return true }
 
 func (d *DuckDieMut) MarshalJSON() ([]byte, error) { return nil, nil }
+
+func (d *DuckDie) GetName() string { return "duck" }
 `)
 	if _, err := pg.sharedMethods(); err != nil {
 		t.Fatal(err)
 	}
-	pg.dieMethods("Duck", "DuckDie", "DuckDieMut", true)
+	pg.dieMethods("Duck", "DuckDie", "DuckDieMut", dieKind{typed: true, object: true})
 	got := pg.f.buf.String()
-	for _, m := range []string{"*DuckDie) Equal(", "*DuckDieMut) Equal(", "*DuckDieMut) MarshalJSON("} {
+	for _, m := range []string{"*DuckDie) Equal(", "*DuckDieMut) Equal(", "*DuckDieMut) MarshalJSON(", "*DuckDie) GetName("} {
 		if strings.Contains(got, m) {
 			t.Errorf("generated %s, which is declared by hand or shared", m)
 		}
 	}
 	for _, m := range []string{
 		"*DuckDie) DieStamp(", "*DuckDie) DieMutable(", "*DuckDie) MarshalJSON(", "*DuckDie) UnmarshalJSON(", "*DuckDie) DeepCopyObject(", "*DuckDie) DieValue(",
-		"*DuckDieMut) DieStamp(", "*DuckDieMut) DieReadOnly(", "*DuckDieMut) UnmarshalJSON(", "*DuckDieMut) DeepCopyObject(", "*DuckDieMut) DieValue(",
+		"*DuckDieMut) DieStamp(", "*DuckDieMut) DieReadOnly(", "*DuckDieMut) UnmarshalJSON(", "*DuckDieMut) DeepCopyObject(", "*DuckDieMut) GetName(", "*DuckDie) SetName(", "*DuckDie) GetObjectKind(", "*DuckDieMut) DieValue(",
 	} {
 		if strings.Count(got, m) != 1 {
 			t.Errorf("want %s once in:\n%s", m, got)

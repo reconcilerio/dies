@@ -46,7 +46,7 @@ var diePackages = map[string]string{}
 
 func init() {
 	for pkg, names := range map[string][]string{
-		"base":    {"DieBase", "DieObjectBase", "DieTypedBase", "DieMutBase", "DieObjectMutBase", "DieTypedMutBase", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "ShareTo", "Stamp", "StampMut", "Unmarshal", "DieOf", "DieMutOf"},
+		"base":    {"DieBase", "DieMutBase", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "Unmarshal", "DieOf", "DieMutOf"},
 		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "Value", "ValueOf", "ValueMut", "ValueMutOf", "Optional", "OptionalOf", "OptionalMut", "OptionalMutOf", "Child", "ChildMut", "ListMap", "ListMapOf", "ListMapMut", "ListMapMutOf", "Map", "MapOf", "MapMut", "MapMutOf", "ListOf", "ListMut", "ListMutOf", "ValueListOf", "ValueListMutOf", "Table"},
 		"lists":   {"List", "NewList", "DieListOf"},
 		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank"},

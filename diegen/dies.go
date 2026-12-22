@@ -542,7 +542,7 @@ func (pg *pkgGen) emit() error {
 			return err
 		}
 
-		ob := pg.objectBase(tg, name, dname)
+		kind := pg.objectKind(tg)
 		f.noDeepCopy()
 		if doc := docText(tg.doc); len(doc) > 0 {
 			f.doc(doc)
@@ -551,19 +551,19 @@ func (pg *pkgGen) emit() error {
 		f.p("// %s is immutable: it reads.", dname)
 		f.p("// [%s], its mutable die, also writes, as DieStamp passes it.", mname)
 		f.p("type %s struct {", dname)
-		f.p("\tdie.%s[*%s, *%s]", ob.base, name, mname)
+		f.p("\tdie.DieBase[*%s, *%s]", name, mname)
 		f.p("}")
 		f.p("")
 		f.noDeepCopy()
 		f.p("// %s is the mutable die of [%s]: see [%s].", mname, name, dname)
 		f.p("type %s struct {", mname)
-		f.p("\tdie.%s[*%s, *%s]", ob.mutBase, name, dname)
+		f.p("\tdie.DieMutBase[*%s, *%s]", name, dname)
 		f.p("}")
 		f.p("")
-		pg.dieMethods(name, dname, mname, ob.base != "DieBase")
+		pg.dieMethods(name, dname, mname, kind)
 		// the generated test checks the die is a DieOf and its mutable die a
 		// DieMutOf, which would compile method tables for each die here
-		pg.checks = append(pg.checks, dieCheck{name: name, check: ob.check, mutCheck: ob.mutCheck})
+		pg.checks = append(pg.checks, dieCheck{name: name, check: kind.check, mutCheck: kind.mutCheck})
 		blank := fmt.Sprintf("die.BlankOf(new(%s), nil)", dname)
 		if m, ok := findDieMarker(tg.doc, "die:object"); ok {
 			if typeMeta(tg.st) {
@@ -674,7 +674,7 @@ func (pg *pkgGen) emitRegister() error {
 		kinds = append(kinds, k)
 		// an object with object metadata is a resource, served in
 		// namespaces or of the cluster, with its subresources
-		if _, list := pg.listItem(tg); !list && pg.objectBase(tg, tg.name(), tg.name()+"Die").base == "DieObjectBase" {
+		if _, list := pg.listItem(tg); !list && pg.objectKind(tg).object {
 			resources = append(resources, resource{kind: k.kind, spec: tg.spec})
 		}
 	}
@@ -867,21 +867,20 @@ func typeMeta(st *types.Struct) bool {
 	return false
 }
 
-// dieBase is what a die and its mutable die embed, and the interfaces of
-// their kind they're checked against.
-type dieBase struct {
-	base, mutBase   string
+// dieKind is whether a die has type metadata, and object metadata, and the
+// interfaces of its kind it and its mutable die are checked against.
+type dieKind struct {
+	typed, object   bool
 	check, mutCheck string
 }
 
-// objectBase is the base a die embeds, and the interface of its kind it's
-// checked against: an object die implements runtime.Object, metav1.Object
-// by its metadata, and DieObjectOf; a typed die runtime.Object and
-// DieTypedOf; and any other die DieOf. The mutable die has the mutable
-// counterparts.
-func (pg *pkgGen) objectBase(tg *target, name, dname string) dieBase {
+// objectKind returns the kind of a die: an object die implements
+// runtime.Object, metav1.Object by its metadata, and DieObjectOf; a typed die
+// runtime.Object and DieTypedOf; and any other die DieOf. The mutable die has
+// the mutable counterparts.
+func (pg *pkgGen) objectKind(tg *target) dieKind {
 	if _, ok := findDieMarker(tg.doc, "die:object"); !ok {
-		return dieBase{"DieBase", "DieMutBase", "die.DieOf", "die.DieMutOf"}
+		return dieKind{false, false, "die.DieOf", "die.DieMutOf"}
 	}
 	for _, wf := range pg.g.directFields(tg.st) {
 		n, ok := types.Unalias(wf.v.Type()).(*types.Named)
@@ -889,17 +888,17 @@ func (pg *pkgGen) objectBase(tg *target, name, dname string) dieBase {
 			continue
 		}
 		if n.Obj().Name() == "ObjectMeta" {
-			return dieBase{"DieObjectBase", "DieObjectMutBase", "die.DieObjectOf", "die.DieObjectMutOf"}
+			return dieKind{true, true, "die.DieObjectOf", "die.DieObjectMutOf"}
 		}
 	}
-	return dieBase{"DieTypedBase", "DieTypedMutBase", "die.DieTypedOf", "die.DieTypedMutOf"}
+	return dieKind{true, false, "die.DieTypedOf", "die.DieTypedMutOf"}
 }
 
 // dieMethods writes the methods of a die and its mutable die that name their
 // types, over functions that take any die. The bases don't have them, as a
 // method of a generic base is compiled twice for each die. A method the
 // package declares by hand is the die's instead.
-func (pg *pkgGen) dieMethods(name, dname, mname string, object bool) {
+func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 	f := pg.f
 	method := func(on, sig, doc string, body ...string) {
 		if pg.byHand[on+"."+sig[:strings.Index(sig, "(")]] {
@@ -924,9 +923,14 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, object bool) {
 			"return die.Marshal(d)")
 		method(on, "UnmarshalJSON(data []byte) error", "UnmarshalJSON "+unmarshal,
 			"return die.Unmarshal(d, data)")
-		if object {
+		if kind.typed {
+			method(on, "GetObjectKind() "+f.use("k8s.io/apimachinery/pkg/runtime/schema")+".ObjectKind", "GetObjectKind returns the die's apiVersion and kind.",
+				"return die.ObjectKindOf(d)")
 			method(on, "DeepCopyObject() "+f.use("k8s.io/apimachinery/pkg/runtime")+".Object", "DeepCopyObject returns a copy of the die.",
 				"return die.DeepCopy(d)")
+		}
+		if kind.object {
+			pg.objectMethods(on)
 		}
 		f.p("// DieValue marks the die as a location of its value. It does nothing.")
 		f.p("func (*%s) DieValue(*%s) {}", on, name)
@@ -942,6 +946,47 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, object bool) {
 	method(mname, "DieReadOnly() *"+dname, "DieReadOnly returns an immutable die that shares this die's state.",
 		fmt.Sprintf("out := new(%s)", dname), "die.ShareTo(d, out)", "return out")
 	common(mname, "replaces the value, discarding the intent.")
+}
+
+// metadataFields are the fields of object metadata that metav1.Object has
+// methods to get and set, and their types.
+var metadataFields = []struct{ name, typ string }{
+	{"Namespace", "string"},
+	{"Name", "string"},
+	{"GenerateName", "string"},
+	{"UID", "types.UID"},
+	{"ResourceVersion", "string"},
+	{"Generation", "int64"},
+	{"SelfLink", "string"},
+	{"CreationTimestamp", "metav1.Time"},
+	{"DeletionTimestamp", "*metav1.Time"},
+	{"DeletionGracePeriodSeconds", "*int64"},
+	{"Labels", "map[string]string"},
+	{"Annotations", "map[string]string"},
+	{"Finalizers", "[]string"},
+	{"OwnerReferences", "[]metav1.OwnerReference"},
+	{"ManagedFields", "[]metav1.ManagedFieldsEntry"},
+}
+
+// objectMethods writes the methods of a die as a metav1.Object.
+func (pg *pkgGen) objectMethods(on string) {
+	f := pg.f
+	metav1 := f.use("k8s.io/apimachinery/pkg/apis/meta/v1")
+	qualify := strings.NewReplacer("metav1.", metav1+".", "types.", f.use("k8s.io/apimachinery/pkg/types")+".")
+	f.p("// The methods of [%s.Object], of the die's metadata.", metav1)
+	f.p("")
+	method := func(name, sig, body string) {
+		if !pg.byHand[on+"."+name] {
+			f.p("func (d *%s) %s%s { %s }", on, name, sig, body)
+		}
+	}
+	method("GetObjectMeta", "() "+metav1+".Object", "return d")
+	for _, m := range metadataFields {
+		typ := qualify.Replace(m.typ)
+		method("Get"+m.name, "() "+typ, "return die.MetadataOf(d).Get"+m.name+"()")
+		method("Set"+m.name, "(v "+typ+")", "die.MetadataOf(d).Set"+m.name+"(v)")
+	}
+	f.p("")
 }
 
 // emitPackage registers the package with the runtime: the packages declaring
@@ -1028,9 +1073,10 @@ func (pg *pkgGen) annotations() []string {
 	return lines
 }
 
-// objectMethods are the methods of metav1.Object and metav1.ListInterface,
+// reservedObject are the methods of metav1.Object and metav1.ListInterface,
 // which an object or list die's accessors cannot use.
-var objectMethods = []string{
+var reservedObject = []string{
+	"GetObjectMeta",
 	"GetNamespace", "SetNamespace", "GetName", "SetName", "GetGenerateName", "SetGenerateName",
 	"GetUID", "SetUID", "GetResourceVersion", "SetResourceVersion", "GetGeneration", "SetGeneration",
 	"GetSelfLink", "SetSelfLink", "GetCreationTimestamp", "SetCreationTimestamp",
@@ -1043,7 +1089,7 @@ var objectMethods = []string{
 // checkAccessors rejects accessor names that collide, saying how to rename
 // them.
 func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
-	base := pg.objectBase(tg, tg.name(), tg.name()+"Die").base
+	typed := pg.objectKind(tg).typed
 	rename := func(wf wfield, why string) error {
 		how := "on the type"
 		if tg.obj.IsAlias() {
@@ -1059,7 +1105,7 @@ func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
 			return rename(wf, fmt.Sprintf("is %q, which is not an exported Go name", a))
 		case strings.HasPrefix(a, "Die") || slices.Contains(reserved, a):
 			return rename(wf, fmt.Sprintf("is %s, which collides with a die method", a))
-		case base != "DieBase" && slices.Contains(objectMethods, a):
+		case typed && slices.Contains(reservedObject, a):
 			return rename(wf, fmt.Sprintf("is %s, which collides with a metav1 object method", a))
 		case seen[a]:
 			return rename(wf, fmt.Sprintf("is %s, which another field's accessor already is", a))

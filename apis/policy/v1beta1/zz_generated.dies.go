@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	intstr "k8s.io/apimachinery/pkg/util/intstr"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -44,7 +45,7 @@ import (
 // EvictionDie is immutable: it reads.
 // [EvictionDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionDie struct {
-	diebase.DieObjectBase[*Eviction, *EvictionDieMut]
+	diebase.DieBase[*Eviction, *EvictionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -52,7 +53,7 @@ type EvictionDie struct {
 
 // EvictionDieMut is the mutable die of [Eviction]: see [EvictionDie].
 type EvictionDieMut struct {
-	diebase.DieObjectMutBase[*Eviction, *EvictionDie]
+	diebase.DieMutBase[*Eviction, *EvictionDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -81,8 +82,67 @@ func (d *EvictionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) 
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *EvictionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EvictionDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *EvictionDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EvictionDie) GetObjectMeta() metav1.Object { return d }
+func (d *EvictionDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EvictionDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EvictionDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EvictionDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EvictionDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EvictionDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EvictionDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EvictionDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EvictionDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *EvictionDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EvictionDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EvictionDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EvictionDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EvictionDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EvictionDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EvictionDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EvictionDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EvictionDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EvictionDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EvictionDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EvictionDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EvictionDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EvictionDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EvictionDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *EvictionDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EvictionDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EvictionDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EvictionDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EvictionDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EvictionDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionDie) DieValue(*Eviction) {}
@@ -111,8 +171,69 @@ func (d *EvictionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *EvictionDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *EvictionDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *EvictionDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *EvictionDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *EvictionDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *EvictionDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *EvictionDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *EvictionDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *EvictionDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *EvictionDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *EvictionDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *EvictionDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *EvictionDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *EvictionDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *EvictionDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *EvictionDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *EvictionDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *EvictionDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *EvictionDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *EvictionDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *EvictionDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *EvictionDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *EvictionDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *EvictionDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *EvictionDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *EvictionDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *EvictionDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *EvictionDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *EvictionDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *EvictionDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *EvictionDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *EvictionDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *EvictionDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *EvictionDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*EvictionDieMut) DieValue(*Eviction) {}
@@ -188,7 +309,7 @@ func (d *EvictionDieMut) DeleteOptions() *diemetav1.DeleteOptionsDieMut {
 // PodDisruptionBudgetDie is immutable: it reads.
 // [PodDisruptionBudgetDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodDisruptionBudgetDie struct {
-	diebase.DieObjectBase[*PodDisruptionBudget, *PodDisruptionBudgetDieMut]
+	diebase.DieBase[*PodDisruptionBudget, *PodDisruptionBudgetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -196,7 +317,7 @@ type PodDisruptionBudgetDie struct {
 
 // PodDisruptionBudgetDieMut is the mutable die of [PodDisruptionBudget]: see [PodDisruptionBudgetDie].
 type PodDisruptionBudgetDieMut struct {
-	diebase.DieObjectMutBase[*PodDisruptionBudget, *PodDisruptionBudgetDie]
+	diebase.DieMutBase[*PodDisruptionBudget, *PodDisruptionBudgetDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -225,8 +346,79 @@ func (d *PodDisruptionBudgetDie) MarshalJSON() ([]byte, error) { return diebase.
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *PodDisruptionBudgetDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PodDisruptionBudgetDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *PodDisruptionBudgetDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PodDisruptionBudgetDie) GetObjectMeta() metav1.Object { return d }
+func (d *PodDisruptionBudgetDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *PodDisruptionBudgetDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PodDisruptionBudgetDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *PodDisruptionBudgetDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *PodDisruptionBudgetDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PodDisruptionBudgetDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *PodDisruptionBudgetDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *PodDisruptionBudgetDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *PodDisruptionBudgetDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PodDisruptionBudgetDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PodDisruptionBudgetDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *PodDisruptionBudgetDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PodDisruptionBudgetDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PodDisruptionBudgetDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PodDisruptionBudgetDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PodDisruptionBudgetDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PodDisruptionBudgetDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PodDisruptionBudgetDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PodDisruptionBudgetDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PodDisruptionBudgetDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PodDisruptionBudgetDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *PodDisruptionBudgetDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *PodDisruptionBudgetDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PodDisruptionBudgetDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PodDisruptionBudgetDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *PodDisruptionBudgetDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PodDisruptionBudgetDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PodDisruptionBudgetDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PodDisruptionBudgetDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PodDisruptionBudgetDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDisruptionBudgetDie) DieValue(*PodDisruptionBudget) {}
@@ -259,8 +451,87 @@ func (d *PodDisruptionBudgetDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PodDisruptionBudgetDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *PodDisruptionBudgetDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PodDisruptionBudgetDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *PodDisruptionBudgetDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *PodDisruptionBudgetDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PodDisruptionBudgetDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *PodDisruptionBudgetDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *PodDisruptionBudgetDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *PodDisruptionBudgetDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *PodDisruptionBudgetDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *PodDisruptionBudgetDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *PodDisruptionBudgetDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *PodDisruptionBudgetDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PodDisruptionBudgetDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PodDisruptionBudgetDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PodDisruptionBudgetDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PodDisruptionBudgetDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PodDisruptionBudgetDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PodDisruptionBudgetDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *PodDisruptionBudgetDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *PodDisruptionBudgetDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *PodDisruptionBudgetDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PodDisruptionBudgetDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PodDisruptionBudgetDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PodDisruptionBudgetDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PodDisruptionBudgetDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDisruptionBudgetDieMut) DieValue(*PodDisruptionBudget) {}

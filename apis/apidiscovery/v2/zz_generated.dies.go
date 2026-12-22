@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
@@ -43,7 +44,7 @@ import (
 // APIGroupDiscoveryDie is immutable: it reads.
 // [APIGroupDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIGroupDiscoveryDie struct {
-	diebase.DieObjectBase[*APIGroupDiscovery, *APIGroupDiscoveryDieMut]
+	diebase.DieBase[*APIGroupDiscovery, *APIGroupDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,7 +52,7 @@ type APIGroupDiscoveryDie struct {
 
 // APIGroupDiscoveryDieMut is the mutable die of [APIGroupDiscovery]: see [APIGroupDiscoveryDie].
 type APIGroupDiscoveryDieMut struct {
-	diebase.DieObjectMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie]
+	diebase.DieMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -80,8 +81,77 @@ func (d *APIGroupDiscoveryDie) MarshalJSON() ([]byte, error) { return diebase.Ma
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *APIGroupDiscoveryDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *APIGroupDiscoveryDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *APIGroupDiscoveryDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *APIGroupDiscoveryDie) GetObjectMeta() metav1.Object { return d }
+func (d *APIGroupDiscoveryDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *APIGroupDiscoveryDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *APIGroupDiscoveryDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *APIGroupDiscoveryDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *APIGroupDiscoveryDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *APIGroupDiscoveryDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *APIGroupDiscoveryDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *APIGroupDiscoveryDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *APIGroupDiscoveryDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *APIGroupDiscoveryDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *APIGroupDiscoveryDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *APIGroupDiscoveryDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *APIGroupDiscoveryDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *APIGroupDiscoveryDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *APIGroupDiscoveryDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *APIGroupDiscoveryDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *APIGroupDiscoveryDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *APIGroupDiscoveryDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *APIGroupDiscoveryDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *APIGroupDiscoveryDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *APIGroupDiscoveryDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *APIGroupDiscoveryDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *APIGroupDiscoveryDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *APIGroupDiscoveryDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *APIGroupDiscoveryDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *APIGroupDiscoveryDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *APIGroupDiscoveryDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *APIGroupDiscoveryDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *APIGroupDiscoveryDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *APIGroupDiscoveryDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*APIGroupDiscoveryDie) DieValue(*APIGroupDiscovery) {}
@@ -110,8 +180,79 @@ func (d *APIGroupDiscoveryDieMut) MarshalJSON() ([]byte, error) { return diebase
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *APIGroupDiscoveryDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *APIGroupDiscoveryDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *APIGroupDiscoveryDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *APIGroupDiscoveryDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *APIGroupDiscoveryDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *APIGroupDiscoveryDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *APIGroupDiscoveryDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *APIGroupDiscoveryDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *APIGroupDiscoveryDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *APIGroupDiscoveryDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *APIGroupDiscoveryDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *APIGroupDiscoveryDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *APIGroupDiscoveryDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *APIGroupDiscoveryDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *APIGroupDiscoveryDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *APIGroupDiscoveryDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *APIGroupDiscoveryDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *APIGroupDiscoveryDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *APIGroupDiscoveryDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *APIGroupDiscoveryDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *APIGroupDiscoveryDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *APIGroupDiscoveryDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *APIGroupDiscoveryDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *APIGroupDiscoveryDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *APIGroupDiscoveryDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *APIGroupDiscoveryDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *APIGroupDiscoveryDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *APIGroupDiscoveryDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *APIGroupDiscoveryDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *APIGroupDiscoveryDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *APIGroupDiscoveryDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *APIGroupDiscoveryDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *APIGroupDiscoveryDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *APIGroupDiscoveryDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*APIGroupDiscoveryDieMut) DieValue(*APIGroupDiscovery) {}

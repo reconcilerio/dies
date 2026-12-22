@@ -25,23 +25,15 @@ import (
 	"reconciler.io/dies/v2/die/internal/core"
 )
 
-// Dies for top-level objects embed one of these instead of DieBase or
-// DieMutBase, so that they can be used where Kubernetes libraries expect
-// objects:
-//
-//   - DieTypedBase and DieTypedMutBase implement runtime.Object, with the
-//     DeepCopyObject the die declares, as it returns a die of its own type
-//   - DieObjectBase and DieObjectMutBase also implement metav1.Object and
-//     metav1.ObjectMetaAccessor, through the object's metadata
+// Object dies are used where Kubernetes libraries expect objects: a die of a
+// type with type metadata is a runtime.Object, and one with object metadata
+// is also a metav1.Object and a metav1.ObjectMetaAccessor. As the rest of a
+// die's methods, theirs are declared by the die, over the functions here.
 //
 // Lists are not dies of their own, but lists of dies: see List.
-//
-// Their setters return nothing, so they change a die in place: a mutable
-// die's do, and an immutable die's panic with ErrImmutable rather than lose
-// the change.
 
 // DieTyped is a die of any type with type metadata, immutable or mutable: a
-// [Die] that is a [runtime.Object], as a typed die's base makes it.
+// [Die] that is a [runtime.Object], as a typed die's methods make it.
 // die.DieTypedOf and die.DieTypedMutOf have the rest, for generic code.
 type DieTyped interface {
 	Die
@@ -49,7 +41,7 @@ type DieTyped interface {
 }
 
 // DieObject is an object die of any type, immutable or mutable: a [DieTyped]
-// that is a [metav1.Object], as an object die's base makes it.
+// that is a [metav1.Object], as an object die's methods make it.
 // die.DieObjectOf and die.DieObjectMutOf have the rest, for generic code.
 type DieObject interface {
 	DieTyped
@@ -57,249 +49,104 @@ type DieObject interface {
 	metav1.ObjectMetaAccessor
 }
 
-func immutable(method string) error { return core.Errorf("die: %s: %w", method, core.ErrImmutable) }
-
 func metadata(field string) Path { return Path{core.FieldStep("metadata"), core.FieldStep(field)} }
 
-// DieTypedBase is the base of an immutable die for a type with type
-// metadata. As with [DieBase], P is the pointer type of the die's value, and X
-// of its other die: the mutable die of an immutable one's base, and the
-// immutable die of a mutable one's.
-type DieTypedBase[P, X any] struct {
-	DieBase[P, X]
+// ObjectKindOf returns the apiVersion and kind of a die with type metadata,
+// which can't be set on an immutable die.
+func ObjectKindOf(d any) schema.ObjectKind {
+	r := mustRef(d)
+	return &core.ObjectKind{H: r.H, At: r.At, ReadOnly: !IsMutable(d)}
 }
 
-// DieTypedMutBase is the base of a mutable die for a type with type
-// metadata.
-type DieTypedMutBase[P, X any] struct {
-	DieMutBase[P, X]
+// Metadata is the object metadata of a die, with the methods an object die
+// declares to be a metav1.Object. Its setters return nothing, so they change
+// the die in place: a mutable die's do, and an immutable die's panic with
+// ErrImmutable rather than lose the change.
+type Metadata struct{ d any }
+
+// MetadataOf returns the object metadata of a die that has it.
+func MetadataOf(d any) Metadata { return Metadata{d} }
+
+var _ metav1.Object = Metadata{}
+
+func getMeta[V any](m Metadata, field string) V {
+	r := mustRef(m.d)
+	return core.Must(core.GetAt[V](r.H, r.At, metadata(field)))
 }
 
-// GetObjectKind returns the die's apiVersion and kind, which can't be set.
-func (b *DieTypedBase[P, X]) GetObjectKind() schema.ObjectKind {
-	return &core.ObjectKind{H: hold[P](&b.state), At: b.at, ReadOnly: true}
+func setMeta[V any](m Metadata, method, field string, v V) {
+	if !IsMutable(m.d) {
+		panic(core.Errorf("die: %s: %w", method, core.ErrImmutable))
+	}
+	r := mustRef(m.d)
+	core.Check(core.SetAt(r.H, r.At, method, metadata(field), v))
 }
 
-// GetObjectKind returns the die's apiVersion and kind.
-func (b *DieTypedMutBase[P, X]) GetObjectKind() schema.ObjectKind {
-	return &core.ObjectKind{H: hold[P](&b.state), At: b.at}
+func (m Metadata) GetNamespace() string  { return getMeta[string](m, "namespace") }
+func (m Metadata) SetNamespace(v string) { setMeta(m, "SetNamespace", "namespace", v) }
+
+func (m Metadata) GetName() string  { return getMeta[string](m, "name") }
+func (m Metadata) SetName(v string) { setMeta(m, "SetName", "name", v) }
+
+func (m Metadata) GetGenerateName() string  { return getMeta[string](m, "generateName") }
+func (m Metadata) SetGenerateName(v string) { setMeta(m, "SetGenerateName", "generateName", v) }
+
+func (m Metadata) GetUID() types.UID  { return getMeta[types.UID](m, "uid") }
+func (m Metadata) SetUID(v types.UID) { setMeta(m, "SetUID", "uid", v) }
+
+func (m Metadata) GetResourceVersion() string { return getMeta[string](m, "resourceVersion") }
+func (m Metadata) SetResourceVersion(v string) {
+	setMeta(m, "SetResourceVersion", "resourceVersion", v)
 }
 
-// DieObjectBase is the base of an immutable die for an object with object
-// metadata.
-type DieObjectBase[P, X any] struct {
-	DieTypedBase[P, X]
+func (m Metadata) GetGeneration() int64  { return getMeta[int64](m, "generation") }
+func (m Metadata) SetGeneration(v int64) { setMeta(m, "SetGeneration", "generation", v) }
+
+func (m Metadata) GetSelfLink() string  { return getMeta[string](m, "selfLink") }
+func (m Metadata) SetSelfLink(v string) { setMeta(m, "SetSelfLink", "selfLink", v) }
+
+func (m Metadata) GetCreationTimestamp() metav1.Time {
+	return getMeta[metav1.Time](m, "creationTimestamp")
+}
+func (m Metadata) SetCreationTimestamp(v metav1.Time) {
+	setMeta(m, "SetCreationTimestamp", "creationTimestamp", v)
 }
 
-// DieObjectMutBase is the base of a mutable die for an object with object
-// metadata.
-type DieObjectMutBase[P, X any] struct {
-	DieTypedMutBase[P, X]
+func (m Metadata) GetDeletionTimestamp() *metav1.Time {
+	return getMeta[*metav1.Time](m, "deletionTimestamp")
+}
+func (m Metadata) SetDeletionTimestamp(v *metav1.Time) {
+	setMeta(m, "SetDeletionTimestamp", "deletionTimestamp", v)
 }
 
-var (
-	_ metav1.Object             = (*DieObjectBase[*struct{}, *struct{}])(nil)
-	_ metav1.ObjectMetaAccessor = (*DieObjectBase[*struct{}, *struct{}])(nil)
-	_ metav1.Object             = (*DieObjectMutBase[*struct{}, *struct{}])(nil)
-	_ metav1.ObjectMetaAccessor = (*DieObjectMutBase[*struct{}, *struct{}])(nil)
-)
-
-// The metav1.Object methods of immutable object dies, whose setters panic.
-
-func (b *DieObjectBase[P, X]) GetObjectMeta() metav1.Object { return b }
-
-func (b *DieObjectBase[P, X]) GetNamespace() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("namespace")))
+func (m Metadata) GetDeletionGracePeriodSeconds() *int64 {
+	return getMeta[*int64](m, "deletionGracePeriodSeconds")
 }
-func (b *DieObjectBase[P, X]) SetNamespace(string) { panic(immutable("SetNamespace")) }
-
-func (b *DieObjectBase[P, X]) GetName() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("name")))
-}
-func (b *DieObjectBase[P, X]) SetName(string) { panic(immutable("SetName")) }
-
-func (b *DieObjectBase[P, X]) GetGenerateName() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("generateName")))
-}
-func (b *DieObjectBase[P, X]) SetGenerateName(string) { panic(immutable("SetGenerateName")) }
-
-func (b *DieObjectBase[P, X]) GetUID() types.UID {
-	return core.Must(core.GetAt[types.UID](hold[P](&b.state), b.at, metadata("uid")))
-}
-func (b *DieObjectBase[P, X]) SetUID(types.UID) { panic(immutable("SetUID")) }
-
-func (b *DieObjectBase[P, X]) GetResourceVersion() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("resourceVersion")))
-}
-func (b *DieObjectBase[P, X]) SetResourceVersion(string) { panic(immutable("SetResourceVersion")) }
-
-func (b *DieObjectBase[P, X]) GetGeneration() int64 {
-	return core.Must(core.GetAt[int64](hold[P](&b.state), b.at, metadata("generation")))
-}
-func (b *DieObjectBase[P, X]) SetGeneration(int64) { panic(immutable("SetGeneration")) }
-
-func (b *DieObjectBase[P, X]) GetSelfLink() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("selfLink")))
-}
-func (b *DieObjectBase[P, X]) SetSelfLink(string) { panic(immutable("SetSelfLink")) }
-
-func (b *DieObjectBase[P, X]) GetCreationTimestamp() metav1.Time {
-	return core.Must(core.GetAt[metav1.Time](hold[P](&b.state), b.at, metadata("creationTimestamp")))
-}
-func (b *DieObjectBase[P, X]) SetCreationTimestamp(metav1.Time) {
-	panic(immutable("SetCreationTimestamp"))
+func (m Metadata) SetDeletionGracePeriodSeconds(v *int64) {
+	setMeta(m, "SetDeletionGracePeriodSeconds", "deletionGracePeriodSeconds", v)
 }
 
-func (b *DieObjectBase[P, X]) GetDeletionTimestamp() *metav1.Time {
-	return core.Must(core.GetAt[*metav1.Time](hold[P](&b.state), b.at, metadata("deletionTimestamp")))
+func (m Metadata) GetLabels() map[string]string  { return getMeta[map[string]string](m, "labels") }
+func (m Metadata) SetLabels(v map[string]string) { setMeta(m, "SetLabels", "labels", v) }
+
+func (m Metadata) GetAnnotations() map[string]string {
+	return getMeta[map[string]string](m, "annotations")
 }
-func (b *DieObjectBase[P, X]) SetDeletionTimestamp(*metav1.Time) {
-	panic(immutable("SetDeletionTimestamp"))
+func (m Metadata) SetAnnotations(v map[string]string) { setMeta(m, "SetAnnotations", "annotations", v) }
+
+func (m Metadata) GetFinalizers() []string  { return getMeta[[]string](m, "finalizers") }
+func (m Metadata) SetFinalizers(v []string) { setMeta(m, "SetFinalizers", "finalizers", v) }
+
+func (m Metadata) GetOwnerReferences() []metav1.OwnerReference {
+	return getMeta[[]metav1.OwnerReference](m, "ownerReferences")
+}
+func (m Metadata) SetOwnerReferences(v []metav1.OwnerReference) {
+	setMeta(m, "SetOwnerReferences", "ownerReferences", v)
 }
 
-func (b *DieObjectBase[P, X]) GetDeletionGracePeriodSeconds() *int64 {
-	return core.Must(core.GetAt[*int64](hold[P](&b.state), b.at, metadata("deletionGracePeriodSeconds")))
+func (m Metadata) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return getMeta[[]metav1.ManagedFieldsEntry](m, "managedFields")
 }
-func (b *DieObjectBase[P, X]) SetDeletionGracePeriodSeconds(*int64) {
-	panic(immutable("SetDeletionGracePeriodSeconds"))
-}
-
-func (b *DieObjectBase[P, X]) GetLabels() map[string]string {
-	return core.Must(core.GetAt[map[string]string](hold[P](&b.state), b.at, metadata("labels")))
-}
-func (b *DieObjectBase[P, X]) SetLabels(map[string]string) { panic(immutable("SetLabels")) }
-
-func (b *DieObjectBase[P, X]) GetAnnotations() map[string]string {
-	return core.Must(core.GetAt[map[string]string](hold[P](&b.state), b.at, metadata("annotations")))
-}
-func (b *DieObjectBase[P, X]) SetAnnotations(map[string]string) {
-	panic(immutable("SetAnnotations"))
-}
-
-func (b *DieObjectBase[P, X]) GetFinalizers() []string {
-	return core.Must(core.GetAt[[]string](hold[P](&b.state), b.at, metadata("finalizers")))
-}
-func (b *DieObjectBase[P, X]) SetFinalizers([]string) { panic(immutable("SetFinalizers")) }
-
-func (b *DieObjectBase[P, X]) GetOwnerReferences() []metav1.OwnerReference {
-	return core.Must(core.GetAt[[]metav1.OwnerReference](hold[P](&b.state), b.at, metadata("ownerReferences")))
-}
-func (b *DieObjectBase[P, X]) SetOwnerReferences([]metav1.OwnerReference) {
-	panic(immutable("SetOwnerReferences"))
-}
-
-func (b *DieObjectBase[P, X]) GetManagedFields() []metav1.ManagedFieldsEntry {
-	return core.Must(core.GetAt[[]metav1.ManagedFieldsEntry](hold[P](&b.state), b.at, metadata("managedFields")))
-}
-func (b *DieObjectBase[P, X]) SetManagedFields([]metav1.ManagedFieldsEntry) {
-	panic(immutable("SetManagedFields"))
-}
-
-// The metav1.Object methods of mutable object dies.
-
-func (b *DieObjectMutBase[P, X]) GetObjectMeta() metav1.Object { return b }
-
-func (b *DieObjectMutBase[P, X]) GetNamespace() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("namespace")))
-}
-func (b *DieObjectMutBase[P, X]) SetNamespace(namespace string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetNamespace", metadata("namespace"), namespace))
-}
-
-func (b *DieObjectMutBase[P, X]) GetName() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("name")))
-}
-func (b *DieObjectMutBase[P, X]) SetName(name string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetName", metadata("name"), name))
-}
-
-func (b *DieObjectMutBase[P, X]) GetGenerateName() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("generateName")))
-}
-func (b *DieObjectMutBase[P, X]) SetGenerateName(name string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetGenerateName", metadata("generateName"), name))
-}
-
-func (b *DieObjectMutBase[P, X]) GetUID() types.UID {
-	return core.Must(core.GetAt[types.UID](hold[P](&b.state), b.at, metadata("uid")))
-}
-func (b *DieObjectMutBase[P, X]) SetUID(uid types.UID) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetUID", metadata("uid"), uid))
-}
-
-func (b *DieObjectMutBase[P, X]) GetResourceVersion() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("resourceVersion")))
-}
-func (b *DieObjectMutBase[P, X]) SetResourceVersion(version string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetResourceVersion", metadata("resourceVersion"), version))
-}
-
-func (b *DieObjectMutBase[P, X]) GetGeneration() int64 {
-	return core.Must(core.GetAt[int64](hold[P](&b.state), b.at, metadata("generation")))
-}
-func (b *DieObjectMutBase[P, X]) SetGeneration(generation int64) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetGeneration", metadata("generation"), generation))
-}
-
-func (b *DieObjectMutBase[P, X]) GetSelfLink() string {
-	return core.Must(core.GetAt[string](hold[P](&b.state), b.at, metadata("selfLink")))
-}
-func (b *DieObjectMutBase[P, X]) SetSelfLink(selfLink string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetSelfLink", metadata("selfLink"), selfLink))
-}
-
-func (b *DieObjectMutBase[P, X]) GetCreationTimestamp() metav1.Time {
-	return core.Must(core.GetAt[metav1.Time](hold[P](&b.state), b.at, metadata("creationTimestamp")))
-}
-func (b *DieObjectMutBase[P, X]) SetCreationTimestamp(timestamp metav1.Time) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetCreationTimestamp", metadata("creationTimestamp"), timestamp))
-}
-
-func (b *DieObjectMutBase[P, X]) GetDeletionTimestamp() *metav1.Time {
-	return core.Must(core.GetAt[*metav1.Time](hold[P](&b.state), b.at, metadata("deletionTimestamp")))
-}
-func (b *DieObjectMutBase[P, X]) SetDeletionTimestamp(timestamp *metav1.Time) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetDeletionTimestamp", metadata("deletionTimestamp"), timestamp))
-}
-
-func (b *DieObjectMutBase[P, X]) GetDeletionGracePeriodSeconds() *int64 {
-	return core.Must(core.GetAt[*int64](hold[P](&b.state), b.at, metadata("deletionGracePeriodSeconds")))
-}
-func (b *DieObjectMutBase[P, X]) SetDeletionGracePeriodSeconds(seconds *int64) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetDeletionGracePeriodSeconds", metadata("deletionGracePeriodSeconds"), seconds))
-}
-
-func (b *DieObjectMutBase[P, X]) GetLabels() map[string]string {
-	return core.Must(core.GetAt[map[string]string](hold[P](&b.state), b.at, metadata("labels")))
-}
-func (b *DieObjectMutBase[P, X]) SetLabels(labels map[string]string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetLabels", metadata("labels"), labels))
-}
-
-func (b *DieObjectMutBase[P, X]) GetAnnotations() map[string]string {
-	return core.Must(core.GetAt[map[string]string](hold[P](&b.state), b.at, metadata("annotations")))
-}
-func (b *DieObjectMutBase[P, X]) SetAnnotations(annotations map[string]string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetAnnotations", metadata("annotations"), annotations))
-}
-
-func (b *DieObjectMutBase[P, X]) GetFinalizers() []string {
-	return core.Must(core.GetAt[[]string](hold[P](&b.state), b.at, metadata("finalizers")))
-}
-func (b *DieObjectMutBase[P, X]) SetFinalizers(finalizers []string) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetFinalizers", metadata("finalizers"), finalizers))
-}
-
-func (b *DieObjectMutBase[P, X]) GetOwnerReferences() []metav1.OwnerReference {
-	return core.Must(core.GetAt[[]metav1.OwnerReference](hold[P](&b.state), b.at, metadata("ownerReferences")))
-}
-func (b *DieObjectMutBase[P, X]) SetOwnerReferences(references []metav1.OwnerReference) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetOwnerReferences", metadata("ownerReferences"), references))
-}
-
-func (b *DieObjectMutBase[P, X]) GetManagedFields() []metav1.ManagedFieldsEntry {
-	return core.Must(core.GetAt[[]metav1.ManagedFieldsEntry](hold[P](&b.state), b.at, metadata("managedFields")))
-}
-func (b *DieObjectMutBase[P, X]) SetManagedFields(managedFields []metav1.ManagedFieldsEntry) {
-	core.Check(core.SetAt(hold[P](&b.state), b.at, "SetManagedFields", metadata("managedFields"), managedFields))
+func (m Metadata) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	setMeta(m, "SetManagedFields", "managedFields", v)
 }

@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	diebatchv1 "reconciler.io/dies/apis/v2/batch/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
@@ -284,7 +285,7 @@ func (d *AddressableDieMut) Audience() diefields.OptionalMut[string] {
 // AddressableTypeDie is immutable: it reads.
 // [AddressableTypeDieMut], its mutable die, also writes, as DieStamp passes it.
 type AddressableTypeDie struct {
-	diebase.DieObjectBase[*AddressableType, *AddressableTypeDieMut]
+	diebase.DieBase[*AddressableType, *AddressableTypeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -292,7 +293,7 @@ type AddressableTypeDie struct {
 
 // AddressableTypeDieMut is the mutable die of [AddressableType]: see [AddressableTypeDie].
 type AddressableTypeDieMut struct {
-	diebase.DieObjectMutBase[*AddressableType, *AddressableTypeDie]
+	diebase.DieMutBase[*AddressableType, *AddressableTypeDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -321,8 +322,73 @@ func (d *AddressableTypeDie) MarshalJSON() ([]byte, error) { return diebase.Mars
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *AddressableTypeDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AddressableTypeDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *AddressableTypeDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AddressableTypeDie) GetObjectMeta() metav1.Object { return d }
+func (d *AddressableTypeDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *AddressableTypeDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *AddressableTypeDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *AddressableTypeDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *AddressableTypeDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *AddressableTypeDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *AddressableTypeDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *AddressableTypeDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *AddressableTypeDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AddressableTypeDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AddressableTypeDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *AddressableTypeDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *AddressableTypeDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *AddressableTypeDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *AddressableTypeDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AddressableTypeDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AddressableTypeDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AddressableTypeDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AddressableTypeDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AddressableTypeDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AddressableTypeDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *AddressableTypeDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *AddressableTypeDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AddressableTypeDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AddressableTypeDie) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *AddressableTypeDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *AddressableTypeDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AddressableTypeDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AddressableTypeDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AddressableTypeDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AddressableTypeDie) DieValue(*AddressableType) {}
@@ -351,8 +417,79 @@ func (d *AddressableTypeDieMut) MarshalJSON() ([]byte, error) { return diebase.M
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *AddressableTypeDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AddressableTypeDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *AddressableTypeDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AddressableTypeDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *AddressableTypeDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *AddressableTypeDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *AddressableTypeDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *AddressableTypeDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *AddressableTypeDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AddressableTypeDieMut) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *AddressableTypeDieMut) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *AddressableTypeDieMut) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *AddressableTypeDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AddressableTypeDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AddressableTypeDieMut) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *AddressableTypeDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *AddressableTypeDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *AddressableTypeDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *AddressableTypeDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AddressableTypeDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AddressableTypeDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AddressableTypeDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AddressableTypeDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AddressableTypeDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AddressableTypeDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AddressableTypeDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *AddressableTypeDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AddressableTypeDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AddressableTypeDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AddressableTypeDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *AddressableTypeDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AddressableTypeDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AddressableTypeDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AddressableTypeDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AddressableTypeDieMut) DieValue(*AddressableType) {}
@@ -655,7 +792,7 @@ func (d *AuthenticatableStatusDieMut) Auth() *AuthStatusDieMut {
 // AuthenticatableTypeDie is immutable: it reads.
 // [AuthenticatableTypeDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuthenticatableTypeDie struct {
-	diebase.DieObjectBase[*AuthenticatableType, *AuthenticatableTypeDieMut]
+	diebase.DieBase[*AuthenticatableType, *AuthenticatableTypeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -663,7 +800,7 @@ type AuthenticatableTypeDie struct {
 
 // AuthenticatableTypeDieMut is the mutable die of [AuthenticatableType]: see [AuthenticatableTypeDie].
 type AuthenticatableTypeDieMut struct {
-	diebase.DieObjectMutBase[*AuthenticatableType, *AuthenticatableTypeDie]
+	diebase.DieMutBase[*AuthenticatableType, *AuthenticatableTypeDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -692,8 +829,79 @@ func (d *AuthenticatableTypeDie) MarshalJSON() ([]byte, error) { return diebase.
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *AuthenticatableTypeDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AuthenticatableTypeDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *AuthenticatableTypeDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AuthenticatableTypeDie) GetObjectMeta() metav1.Object { return d }
+func (d *AuthenticatableTypeDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *AuthenticatableTypeDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *AuthenticatableTypeDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *AuthenticatableTypeDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *AuthenticatableTypeDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AuthenticatableTypeDie) SetGenerateName(v string) { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *AuthenticatableTypeDie) GetUID() types.UID        { return diebase.MetadataOf(d).GetUID() }
+func (d *AuthenticatableTypeDie) SetUID(v types.UID)       { diebase.MetadataOf(d).SetUID(v) }
+func (d *AuthenticatableTypeDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AuthenticatableTypeDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AuthenticatableTypeDie) GetGeneration() int64  { return diebase.MetadataOf(d).GetGeneration() }
+func (d *AuthenticatableTypeDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *AuthenticatableTypeDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *AuthenticatableTypeDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *AuthenticatableTypeDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AuthenticatableTypeDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AuthenticatableTypeDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AuthenticatableTypeDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AuthenticatableTypeDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AuthenticatableTypeDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AuthenticatableTypeDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AuthenticatableTypeDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *AuthenticatableTypeDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AuthenticatableTypeDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AuthenticatableTypeDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AuthenticatableTypeDie) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *AuthenticatableTypeDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AuthenticatableTypeDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AuthenticatableTypeDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AuthenticatableTypeDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuthenticatableTypeDie) DieValue(*AuthenticatableType) {}
@@ -726,8 +934,87 @@ func (d *AuthenticatableTypeDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *AuthenticatableTypeDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *AuthenticatableTypeDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *AuthenticatableTypeDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *AuthenticatableTypeDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *AuthenticatableTypeDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *AuthenticatableTypeDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *AuthenticatableTypeDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *AuthenticatableTypeDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *AuthenticatableTypeDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *AuthenticatableTypeDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *AuthenticatableTypeDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *AuthenticatableTypeDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *AuthenticatableTypeDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *AuthenticatableTypeDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *AuthenticatableTypeDieMut) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *AuthenticatableTypeDieMut) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *AuthenticatableTypeDieMut) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *AuthenticatableTypeDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *AuthenticatableTypeDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *AuthenticatableTypeDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *AuthenticatableTypeDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *AuthenticatableTypeDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *AuthenticatableTypeDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *AuthenticatableTypeDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *AuthenticatableTypeDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *AuthenticatableTypeDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *AuthenticatableTypeDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *AuthenticatableTypeDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *AuthenticatableTypeDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *AuthenticatableTypeDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *AuthenticatableTypeDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *AuthenticatableTypeDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *AuthenticatableTypeDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuthenticatableTypeDieMut) DieValue(*AuthenticatableType) {}
@@ -822,7 +1109,7 @@ func NewAuthenticatableTypeListMut(items ...*AuthenticatableTypeDieMut) *Authent
 // BindingDie is immutable: it reads.
 // [BindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type BindingDie struct {
-	diebase.DieObjectBase[*Binding, *BindingDieMut]
+	diebase.DieBase[*Binding, *BindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -830,7 +1117,7 @@ type BindingDie struct {
 
 // BindingDieMut is the mutable die of [Binding]: see [BindingDie].
 type BindingDieMut struct {
-	diebase.DieObjectMutBase[*Binding, *BindingDie]
+	diebase.DieMutBase[*Binding, *BindingDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -859,8 +1146,67 @@ func (d *BindingDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *BindingDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *BindingDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *BindingDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *BindingDie) GetObjectMeta() metav1.Object { return d }
+func (d *BindingDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *BindingDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *BindingDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *BindingDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *BindingDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *BindingDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *BindingDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *BindingDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *BindingDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *BindingDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *BindingDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *BindingDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *BindingDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *BindingDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *BindingDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *BindingDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *BindingDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *BindingDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *BindingDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *BindingDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *BindingDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *BindingDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *BindingDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *BindingDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *BindingDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *BindingDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *BindingDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *BindingDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *BindingDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *BindingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BindingDie) DieValue(*Binding) {}
@@ -889,8 +1235,69 @@ func (d *BindingDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *BindingDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *BindingDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *BindingDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *BindingDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *BindingDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *BindingDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *BindingDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *BindingDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *BindingDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *BindingDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *BindingDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *BindingDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *BindingDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *BindingDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *BindingDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *BindingDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *BindingDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *BindingDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *BindingDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *BindingDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *BindingDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *BindingDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *BindingDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *BindingDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *BindingDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *BindingDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *BindingDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *BindingDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *BindingDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *BindingDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *BindingDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *BindingDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *BindingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *BindingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BindingDieMut) DieValue(*Binding) {}
@@ -1285,7 +1692,7 @@ func (d *CloudEventOverridesDieMut) Extensions() *diefields.MapMut[string, strin
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobDie struct {
-	diebase.DieObjectBase[*CronJob, *CronJobDieMut]
+	diebase.DieBase[*CronJob, *CronJobDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1293,7 +1700,7 @@ type CronJobDie struct {
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
 type CronJobDieMut struct {
-	diebase.DieObjectMutBase[*CronJob, *CronJobDie]
+	diebase.DieMutBase[*CronJob, *CronJobDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1322,8 +1729,67 @@ func (d *CronJobDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *CronJobDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CronJobDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *CronJobDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CronJobDie) GetObjectMeta() metav1.Object { return d }
+func (d *CronJobDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CronJobDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CronJobDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CronJobDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CronJobDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *CronJobDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CronJobDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *CronJobDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *CronJobDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *CronJobDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *CronJobDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CronJobDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CronJobDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CronJobDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CronJobDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CronJobDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CronJobDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CronJobDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CronJobDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CronJobDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CronJobDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *CronJobDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CronJobDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CronJobDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *CronJobDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *CronJobDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CronJobDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CronJobDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CronJobDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CronJobDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CronJobDie) DieValue(*CronJob) {}
@@ -1352,8 +1818,69 @@ func (d *CronJobDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *CronJobDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *CronJobDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *CronJobDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *CronJobDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *CronJobDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *CronJobDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *CronJobDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *CronJobDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *CronJobDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *CronJobDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *CronJobDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *CronJobDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *CronJobDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *CronJobDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *CronJobDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *CronJobDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *CronJobDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *CronJobDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *CronJobDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *CronJobDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *CronJobDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *CronJobDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *CronJobDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *CronJobDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *CronJobDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *CronJobDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *CronJobDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *CronJobDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *CronJobDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *CronJobDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *CronJobDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *CronJobDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *CronJobDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *CronJobDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CronJobDieMut) DieValue(*CronJob) {}
@@ -1745,7 +2272,7 @@ func (d *KReferenceDieMut) Address() diefields.OptionalMut[string] {
 // KResourceDie is immutable: it reads.
 // [KResourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type KResourceDie struct {
-	diebase.DieObjectBase[*KResource, *KResourceDieMut]
+	diebase.DieBase[*KResource, *KResourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1753,7 +2280,7 @@ type KResourceDie struct {
 
 // KResourceDieMut is the mutable die of [KResource]: see [KResourceDie].
 type KResourceDieMut struct {
-	diebase.DieObjectMutBase[*KResource, *KResourceDie]
+	diebase.DieMutBase[*KResource, *KResourceDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1782,8 +2309,67 @@ func (d *KResourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d)
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *KResourceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *KResourceDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *KResourceDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *KResourceDie) GetObjectMeta() metav1.Object { return d }
+func (d *KResourceDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *KResourceDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *KResourceDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *KResourceDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *KResourceDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *KResourceDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *KResourceDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *KResourceDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *KResourceDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *KResourceDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *KResourceDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *KResourceDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *KResourceDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *KResourceDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *KResourceDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *KResourceDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *KResourceDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *KResourceDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *KResourceDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *KResourceDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *KResourceDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *KResourceDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *KResourceDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *KResourceDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *KResourceDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *KResourceDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *KResourceDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *KResourceDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *KResourceDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *KResourceDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*KResourceDie) DieValue(*KResource) {}
@@ -1812,8 +2398,71 @@ func (d *KResourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *KResourceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *KResourceDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *KResourceDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *KResourceDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *KResourceDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *KResourceDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *KResourceDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *KResourceDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *KResourceDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *KResourceDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *KResourceDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *KResourceDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *KResourceDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *KResourceDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *KResourceDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *KResourceDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *KResourceDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *KResourceDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *KResourceDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *KResourceDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *KResourceDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *KResourceDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *KResourceDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *KResourceDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *KResourceDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *KResourceDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *KResourceDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *KResourceDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *KResourceDieMut) GetFinalizers() []string  { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *KResourceDieMut) SetFinalizers(v []string) { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *KResourceDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *KResourceDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *KResourceDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *KResourceDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*KResourceDieMut) DieValue(*KResource) {}
@@ -1908,7 +2557,7 @@ func NewKResourceListMut(items ...*KResourceDieMut) *KResourceListDieMut {
 // PodDie is immutable: it reads.
 // [PodDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodDie struct {
-	diebase.DieObjectBase[*Pod, *PodDieMut]
+	diebase.DieBase[*Pod, *PodDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1916,7 +2565,7 @@ type PodDie struct {
 
 // PodDieMut is the mutable die of [Pod]: see [PodDie].
 type PodDieMut struct {
-	diebase.DieObjectMutBase[*Pod, *PodDie]
+	diebase.DieMutBase[*Pod, *PodDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1945,8 +2594,61 @@ func (d *PodDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *PodDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PodDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *PodDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PodDie) GetObjectMeta() metav1.Object { return d }
+func (d *PodDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *PodDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PodDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *PodDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *PodDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *PodDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *PodDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *PodDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *PodDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *PodDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *PodDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *PodDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PodDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PodDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PodDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PodDie) SetCreationTimestamp(v metav1.Time) { diebase.MetadataOf(d).SetCreationTimestamp(v) }
+func (d *PodDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PodDie) SetDeletionTimestamp(v *metav1.Time) { diebase.MetadataOf(d).SetDeletionTimestamp(v) }
+func (d *PodDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PodDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PodDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *PodDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *PodDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *PodDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *PodDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *PodDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PodDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PodDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PodDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PodDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDie) DieValue(*Pod) {}
@@ -1975,8 +2677,65 @@ func (d *PodDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *PodDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *PodDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *PodDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *PodDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *PodDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *PodDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *PodDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *PodDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *PodDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *PodDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *PodDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *PodDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *PodDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *PodDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *PodDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *PodDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *PodDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *PodDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *PodDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *PodDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *PodDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *PodDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *PodDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *PodDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *PodDieMut) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *PodDieMut) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *PodDieMut) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *PodDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *PodDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *PodDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *PodDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *PodDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *PodDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *PodDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodDieMut) DieValue(*Pod) {}
@@ -2180,7 +2939,7 @@ func (d *PodSpecableDieMut) Spec() *diecorev1.PodSpecDieMut {
 // SourceDie is immutable: it reads.
 // [SourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type SourceDie struct {
-	diebase.DieObjectBase[*Source, *SourceDieMut]
+	diebase.DieBase[*Source, *SourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2188,7 +2947,7 @@ type SourceDie struct {
 
 // SourceDieMut is the mutable die of [Source]: see [SourceDie].
 type SourceDieMut struct {
-	diebase.DieObjectMutBase[*Source, *SourceDie]
+	diebase.DieMutBase[*Source, *SourceDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -2217,8 +2976,65 @@ func (d *SourceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *SourceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SourceDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *SourceDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SourceDie) GetObjectMeta() metav1.Object { return d }
+func (d *SourceDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SourceDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SourceDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SourceDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SourceDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *SourceDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SourceDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *SourceDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *SourceDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *SourceDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *SourceDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SourceDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SourceDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SourceDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SourceDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SourceDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SourceDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SourceDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SourceDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SourceDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SourceDie) GetLabels() map[string]string       { return diebase.MetadataOf(d).GetLabels() }
+func (d *SourceDie) SetLabels(v map[string]string)      { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SourceDie) GetAnnotations() map[string]string  { return diebase.MetadataOf(d).GetAnnotations() }
+func (d *SourceDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *SourceDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *SourceDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SourceDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SourceDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SourceDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SourceDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SourceDie) DieValue(*Source) {}
@@ -2247,8 +3063,67 @@ func (d *SourceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d)
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *SourceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *SourceDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *SourceDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *SourceDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *SourceDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *SourceDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *SourceDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *SourceDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *SourceDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *SourceDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *SourceDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *SourceDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *SourceDieMut) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *SourceDieMut) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *SourceDieMut) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *SourceDieMut) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *SourceDieMut) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *SourceDieMut) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *SourceDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *SourceDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *SourceDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *SourceDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *SourceDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *SourceDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *SourceDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *SourceDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *SourceDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *SourceDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *SourceDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *SourceDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *SourceDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *SourceDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *SourceDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *SourceDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*SourceDieMut) DieValue(*Source) {}
@@ -2783,7 +3658,7 @@ func (d *StatusDieMut) Annotations() *diefields.MapMut[string, string] {
 // WithPodDie is immutable: it reads.
 // [WithPodDieMut], its mutable die, also writes, as DieStamp passes it.
 type WithPodDie struct {
-	diebase.DieObjectBase[*WithPod, *WithPodDieMut]
+	diebase.DieBase[*WithPod, *WithPodDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2791,7 +3666,7 @@ type WithPodDie struct {
 
 // WithPodDieMut is the mutable die of [WithPod]: see [WithPodDie].
 type WithPodDieMut struct {
-	diebase.DieObjectMutBase[*WithPod, *WithPodDie]
+	diebase.DieMutBase[*WithPod, *WithPodDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -2820,8 +3695,67 @@ func (d *WithPodDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
 // UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
 func (d *WithPodDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *WithPodDie) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *WithPodDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *WithPodDie) GetObjectMeta() metav1.Object { return d }
+func (d *WithPodDie) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *WithPodDie) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *WithPodDie) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *WithPodDie) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *WithPodDie) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *WithPodDie) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *WithPodDie) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *WithPodDie) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *WithPodDie) GetResourceVersion() string   { return diebase.MetadataOf(d).GetResourceVersion() }
+func (d *WithPodDie) SetResourceVersion(v string)  { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *WithPodDie) GetGeneration() int64         { return diebase.MetadataOf(d).GetGeneration() }
+func (d *WithPodDie) SetGeneration(v int64)        { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *WithPodDie) GetSelfLink() string          { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *WithPodDie) SetSelfLink(v string)         { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *WithPodDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *WithPodDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *WithPodDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *WithPodDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *WithPodDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *WithPodDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *WithPodDie) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *WithPodDie) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *WithPodDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *WithPodDie) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *WithPodDie) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *WithPodDie) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *WithPodDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *WithPodDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *WithPodDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *WithPodDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WithPodDie) DieValue(*WithPod) {}
@@ -2850,8 +3784,69 @@ func (d *WithPodDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d
 // UnmarshalJSON replaces the value, discarding the intent.
 func (d *WithPodDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *WithPodDieMut) GetObjectKind() schema.ObjectKind { return diebase.ObjectKindOf(d) }
+
 // DeepCopyObject returns a copy of the die.
 func (d *WithPodDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *WithPodDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *WithPodDieMut) GetNamespace() string         { return diebase.MetadataOf(d).GetNamespace() }
+func (d *WithPodDieMut) SetNamespace(v string)        { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *WithPodDieMut) GetName() string              { return diebase.MetadataOf(d).GetName() }
+func (d *WithPodDieMut) SetName(v string)             { diebase.MetadataOf(d).SetName(v) }
+func (d *WithPodDieMut) GetGenerateName() string      { return diebase.MetadataOf(d).GetGenerateName() }
+func (d *WithPodDieMut) SetGenerateName(v string)     { diebase.MetadataOf(d).SetGenerateName(v) }
+func (d *WithPodDieMut) GetUID() types.UID            { return diebase.MetadataOf(d).GetUID() }
+func (d *WithPodDieMut) SetUID(v types.UID)           { diebase.MetadataOf(d).SetUID(v) }
+func (d *WithPodDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *WithPodDieMut) SetResourceVersion(v string) { diebase.MetadataOf(d).SetResourceVersion(v) }
+func (d *WithPodDieMut) GetGeneration() int64        { return diebase.MetadataOf(d).GetGeneration() }
+func (d *WithPodDieMut) SetGeneration(v int64)       { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *WithPodDieMut) GetSelfLink() string         { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *WithPodDieMut) SetSelfLink(v string)        { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *WithPodDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *WithPodDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *WithPodDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *WithPodDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *WithPodDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *WithPodDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *WithPodDieMut) GetLabels() map[string]string  { return diebase.MetadataOf(d).GetLabels() }
+func (d *WithPodDieMut) SetLabels(v map[string]string) { diebase.MetadataOf(d).SetLabels(v) }
+func (d *WithPodDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *WithPodDieMut) SetAnnotations(v map[string]string) { diebase.MetadataOf(d).SetAnnotations(v) }
+func (d *WithPodDieMut) GetFinalizers() []string            { return diebase.MetadataOf(d).GetFinalizers() }
+func (d *WithPodDieMut) SetFinalizers(v []string)           { diebase.MetadataOf(d).SetFinalizers(v) }
+func (d *WithPodDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *WithPodDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *WithPodDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *WithPodDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WithPodDieMut) DieValue(*WithPod) {}

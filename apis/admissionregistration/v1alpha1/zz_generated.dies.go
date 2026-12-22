@@ -24,6 +24,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
+	types "k8s.io/apimachinery/pkg/types"
 	dieadmissionregistrationv1 "reconciler.io/dies/apis/v2/admissionregistration/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -1125,7 +1126,7 @@ func (d *MatchResourcesDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyTy
 // MutatingAdmissionPolicyDie is immutable: it reads.
 // [MutatingAdmissionPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingAdmissionPolicyDie struct {
-	diebase.DieObjectBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDieMut]
+	diebase.DieBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1133,7 +1134,7 @@ type MutatingAdmissionPolicyDie struct {
 
 // MutatingAdmissionPolicyDieMut is the mutable die of [MutatingAdmissionPolicy]: see [MutatingAdmissionPolicyDie].
 type MutatingAdmissionPolicyDieMut struct {
-	diebase.DieObjectMutBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie]
+	diebase.DieMutBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1166,8 +1167,91 @@ func (d *MutatingAdmissionPolicyDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *MutatingAdmissionPolicyDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *MutatingAdmissionPolicyDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *MutatingAdmissionPolicyDie) GetObjectMeta() metav1.Object { return d }
+func (d *MutatingAdmissionPolicyDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *MutatingAdmissionPolicyDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *MutatingAdmissionPolicyDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *MutatingAdmissionPolicyDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *MutatingAdmissionPolicyDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *MutatingAdmissionPolicyDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *MutatingAdmissionPolicyDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *MutatingAdmissionPolicyDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *MutatingAdmissionPolicyDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *MutatingAdmissionPolicyDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *MutatingAdmissionPolicyDie) GetSelfLink() string   { return diebase.MetadataOf(d).GetSelfLink() }
+func (d *MutatingAdmissionPolicyDie) SetSelfLink(v string)  { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *MutatingAdmissionPolicyDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *MutatingAdmissionPolicyDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *MutatingAdmissionPolicyDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *MutatingAdmissionPolicyDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *MutatingAdmissionPolicyDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *MutatingAdmissionPolicyDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *MutatingAdmissionPolicyDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *MutatingAdmissionPolicyDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *MutatingAdmissionPolicyDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *MutatingAdmissionPolicyDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutatingAdmissionPolicyDie) DieValue(*MutatingAdmissionPolicy) {}
@@ -1200,8 +1284,95 @@ func (d *MutatingAdmissionPolicyDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *MutatingAdmissionPolicyDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *MutatingAdmissionPolicyDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *MutatingAdmissionPolicyDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *MutatingAdmissionPolicyDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *MutatingAdmissionPolicyDieMut) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *MutatingAdmissionPolicyDieMut) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *MutatingAdmissionPolicyDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *MutatingAdmissionPolicyDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *MutatingAdmissionPolicyDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *MutatingAdmissionPolicyDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *MutatingAdmissionPolicyDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *MutatingAdmissionPolicyDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*MutatingAdmissionPolicyDieMut) DieValue(*MutatingAdmissionPolicy) {}
@@ -1287,7 +1458,7 @@ func (d *MutatingAdmissionPolicyDieMut) Spec() *MutatingAdmissionPolicySpecDieMu
 // MutatingAdmissionPolicyBindingDie is immutable: it reads.
 // [MutatingAdmissionPolicyBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingAdmissionPolicyBindingDie struct {
-	diebase.DieObjectBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDieMut]
+	diebase.DieBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1295,7 +1466,7 @@ type MutatingAdmissionPolicyBindingDie struct {
 
 // MutatingAdmissionPolicyBindingDieMut is the mutable die of [MutatingAdmissionPolicyBinding]: see [MutatingAdmissionPolicyBindingDie].
 type MutatingAdmissionPolicyBindingDieMut struct {
-	diebase.DieObjectMutBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie]
+	diebase.DieMutBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1328,9 +1499,100 @@ func (d *MutatingAdmissionPolicyBindingDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *MutatingAdmissionPolicyBindingDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *MutatingAdmissionPolicyBindingDie) DeepCopyObject() runtime.Object {
 	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *MutatingAdmissionPolicyBindingDie) GetObjectMeta() metav1.Object { return d }
+func (d *MutatingAdmissionPolicyBindingDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *MutatingAdmissionPolicyBindingDie) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *MutatingAdmissionPolicyBindingDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *MutatingAdmissionPolicyBindingDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *MutatingAdmissionPolicyBindingDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *MutatingAdmissionPolicyBindingDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *MutatingAdmissionPolicyBindingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -1366,9 +1628,104 @@ func (d *MutatingAdmissionPolicyBindingDieMut) UnmarshalJSON(data []byte) error 
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *MutatingAdmissionPolicyBindingDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *MutatingAdmissionPolicyBindingDieMut) DeepCopyObject() runtime.Object {
 	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *MutatingAdmissionPolicyBindingDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *MutatingAdmissionPolicyBindingDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetName() string {
+	return diebase.MetadataOf(d).GetName()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *MutatingAdmissionPolicyBindingDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetUID() types.UID {
+	return diebase.MetadataOf(d).GetUID()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *MutatingAdmissionPolicyBindingDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *MutatingAdmissionPolicyBindingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -2642,7 +2999,7 @@ func (d *TypeCheckingDieMut) ExpressionWarnings() *diefields.ListMut[ExpressionW
 // ValidatingAdmissionPolicyDie is immutable: it reads.
 // [ValidatingAdmissionPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicyDie struct {
-	diebase.DieObjectBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDieMut]
+	diebase.DieBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2650,7 +3007,7 @@ type ValidatingAdmissionPolicyDie struct {
 
 // ValidatingAdmissionPolicyDieMut is the mutable die of [ValidatingAdmissionPolicy]: see [ValidatingAdmissionPolicyDie].
 type ValidatingAdmissionPolicyDieMut struct {
-	diebase.DieObjectMutBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie]
+	diebase.DieMutBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -2683,8 +3040,93 @@ func (d *ValidatingAdmissionPolicyDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ValidatingAdmissionPolicyDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *ValidatingAdmissionPolicyDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ValidatingAdmissionPolicyDie) GetObjectMeta() metav1.Object { return d }
+func (d *ValidatingAdmissionPolicyDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *ValidatingAdmissionPolicyDie) SetNamespace(v string) { diebase.MetadataOf(d).SetNamespace(v) }
+func (d *ValidatingAdmissionPolicyDie) GetName() string       { return diebase.MetadataOf(d).GetName() }
+func (d *ValidatingAdmissionPolicyDie) SetName(v string)      { diebase.MetadataOf(d).SetName(v) }
+func (d *ValidatingAdmissionPolicyDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ValidatingAdmissionPolicyDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *ValidatingAdmissionPolicyDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ValidatingAdmissionPolicyDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ValidatingAdmissionPolicyDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ValidatingAdmissionPolicyDie) SetGeneration(v int64) { diebase.MetadataOf(d).SetGeneration(v) }
+func (d *ValidatingAdmissionPolicyDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *ValidatingAdmissionPolicyDie) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ValidatingAdmissionPolicyDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ValidatingAdmissionPolicyDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ValidatingAdmissionPolicyDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ValidatingAdmissionPolicyDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ValidatingAdmissionPolicyDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ValidatingAdmissionPolicyDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ValidatingAdmissionPolicyDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ValidatingAdmissionPolicyDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ValidatingAdmissionPolicyDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ValidatingAdmissionPolicyDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicyDie) DieValue(*ValidatingAdmissionPolicy) {}
@@ -2717,8 +3159,97 @@ func (d *ValidatingAdmissionPolicyDieMut) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ValidatingAdmissionPolicyDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *ValidatingAdmissionPolicyDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ValidatingAdmissionPolicyDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ValidatingAdmissionPolicyDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetName() string  { return diebase.MetadataOf(d).GetName() }
+func (d *ValidatingAdmissionPolicyDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *ValidatingAdmissionPolicyDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetUID() types.UID  { return diebase.MetadataOf(d).GetUID() }
+func (d *ValidatingAdmissionPolicyDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ValidatingAdmissionPolicyDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetSelfLink(v string) { diebase.MetadataOf(d).SetSelfLink(v) }
+func (d *ValidatingAdmissionPolicyDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ValidatingAdmissionPolicyDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ValidatingAdmissionPolicyDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
+}
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ValidatingAdmissionPolicyDieMut) DieValue(*ValidatingAdmissionPolicy) {}
@@ -2821,7 +3352,7 @@ func (d *ValidatingAdmissionPolicyDieMut) Status() *ValidatingAdmissionPolicySta
 // ValidatingAdmissionPolicyBindingDie is immutable: it reads.
 // [ValidatingAdmissionPolicyBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicyBindingDie struct {
-	diebase.DieObjectBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDieMut]
+	diebase.DieBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2829,7 +3360,7 @@ type ValidatingAdmissionPolicyBindingDie struct {
 
 // ValidatingAdmissionPolicyBindingDieMut is the mutable die of [ValidatingAdmissionPolicyBinding]: see [ValidatingAdmissionPolicyBindingDie].
 type ValidatingAdmissionPolicyBindingDieMut struct {
-	diebase.DieObjectMutBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie]
+	diebase.DieMutBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie]
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -2864,9 +3395,104 @@ func (d *ValidatingAdmissionPolicyBindingDie) UnmarshalJSON(data []byte) error {
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ValidatingAdmissionPolicyBindingDie) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *ValidatingAdmissionPolicyBindingDie) DeepCopyObject() runtime.Object {
 	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ValidatingAdmissionPolicyBindingDie) GetObjectMeta() metav1.Object { return d }
+func (d *ValidatingAdmissionPolicyBindingDie) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetName() string {
+	return diebase.MetadataOf(d).GetName()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *ValidatingAdmissionPolicyBindingDie) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetUID() types.UID {
+	return diebase.MetadataOf(d).GetUID()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ValidatingAdmissionPolicyBindingDie) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDie) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ValidatingAdmissionPolicyBindingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -2902,9 +3528,104 @@ func (d *ValidatingAdmissionPolicyBindingDieMut) UnmarshalJSON(data []byte) erro
 	return diebase.Unmarshal(d, data)
 }
 
+// GetObjectKind returns the die's apiVersion and kind.
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetObjectKind() schema.ObjectKind {
+	return diebase.ObjectKindOf(d)
+}
+
 // DeepCopyObject returns a copy of the die.
 func (d *ValidatingAdmissionPolicyBindingDieMut) DeepCopyObject() runtime.Object {
 	return diebase.DeepCopy(d)
+}
+
+// The methods of [metav1.Object], of the die's metadata.
+
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetObjectMeta() metav1.Object { return d }
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetNamespace() string {
+	return diebase.MetadataOf(d).GetNamespace()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetNamespace(v string) {
+	diebase.MetadataOf(d).SetNamespace(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetName() string {
+	return diebase.MetadataOf(d).GetName()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetName(v string) { diebase.MetadataOf(d).SetName(v) }
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetGenerateName() string {
+	return diebase.MetadataOf(d).GetGenerateName()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetGenerateName(v string) {
+	diebase.MetadataOf(d).SetGenerateName(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetUID() types.UID {
+	return diebase.MetadataOf(d).GetUID()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetUID(v types.UID) { diebase.MetadataOf(d).SetUID(v) }
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetResourceVersion() string {
+	return diebase.MetadataOf(d).GetResourceVersion()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetResourceVersion(v string) {
+	diebase.MetadataOf(d).SetResourceVersion(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetGeneration() int64 {
+	return diebase.MetadataOf(d).GetGeneration()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetGeneration(v int64) {
+	diebase.MetadataOf(d).SetGeneration(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetSelfLink() string {
+	return diebase.MetadataOf(d).GetSelfLink()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetSelfLink(v string) {
+	diebase.MetadataOf(d).SetSelfLink(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetCreationTimestamp() metav1.Time {
+	return diebase.MetadataOf(d).GetCreationTimestamp()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetCreationTimestamp(v metav1.Time) {
+	diebase.MetadataOf(d).SetCreationTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetDeletionTimestamp() *metav1.Time {
+	return diebase.MetadataOf(d).GetDeletionTimestamp()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetDeletionTimestamp(v *metav1.Time) {
+	diebase.MetadataOf(d).SetDeletionTimestamp(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetDeletionGracePeriodSeconds() *int64 {
+	return diebase.MetadataOf(d).GetDeletionGracePeriodSeconds()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetDeletionGracePeriodSeconds(v *int64) {
+	diebase.MetadataOf(d).SetDeletionGracePeriodSeconds(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetLabels() map[string]string {
+	return diebase.MetadataOf(d).GetLabels()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetLabels(v map[string]string) {
+	diebase.MetadataOf(d).SetLabels(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetAnnotations() map[string]string {
+	return diebase.MetadataOf(d).GetAnnotations()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetAnnotations(v map[string]string) {
+	diebase.MetadataOf(d).SetAnnotations(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetFinalizers() []string {
+	return diebase.MetadataOf(d).GetFinalizers()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetFinalizers(v []string) {
+	diebase.MetadataOf(d).SetFinalizers(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetOwnerReferences() []metav1.OwnerReference {
+	return diebase.MetadataOf(d).GetOwnerReferences()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetOwnerReferences(v []metav1.OwnerReference) {
+	diebase.MetadataOf(d).SetOwnerReferences(v)
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
+	return diebase.MetadataOf(d).GetManagedFields()
+}
+func (d *ValidatingAdmissionPolicyBindingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
+	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
 // DieValue marks the die as a location of its value. It does nothing.

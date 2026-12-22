@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package base has the bases dies embed, which give every die its methods,
+// Package base has the bases dies embed, the functions behind their methods,
 // and blanks.
 //
 // A die is an immutable base value plus a persistent overlay of intent. Writes
@@ -128,8 +128,8 @@ type Die interface {
 }
 
 // ImmutableDie is an immutable die of any type, for functions that take only
-// immutable dies, such as jigs.Jig.Of. Only the dies of [DieBase], and the
-// typed and object bases that embed it, are ImmutableDies.
+// immutable dies, such as jigs.Jig.Of. Only the dies that embed
+// [DieBase] are ImmutableDies.
 type ImmutableDie interface {
 	Die
 	// dieMutableState marks the immutable dies. It returns the die's state, and
@@ -139,8 +139,8 @@ type ImmutableDie interface {
 }
 
 // MutableDie is a mutable die of any type, for functions that take only
-// mutable dies, such as jigs.Jig.HoldMut. Only the dies of [DieMutBase], and the
-// typed and object bases that embed it, are MutableDies.
+// mutable dies, such as jigs.Jig.HoldMut. Only the dies that
+// embed [DieMutBase] are MutableDies.
 type MutableDie interface {
 	Die
 	// dieImmutableState marks the mutable dies. It returns the die's state, and
@@ -302,9 +302,6 @@ func holdOf(s *state, t reflect.Type) *core.Holder {
 	}
 	return s.h
 }
-
-// hold returns the holder of a die of a value P points to: see [holdOf].
-func hold[P any](s *state) *core.Holder { return holdOf(s, elem[P]()) }
 
 // DiePath returns the location of this die within its root.
 func (b *state) DiePath() Path { return b.at }

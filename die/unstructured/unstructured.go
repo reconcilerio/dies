@@ -39,7 +39,7 @@ import (
 // accessors: their values are read, and an ObjectMut's written, through
 // nodes, from [Object.Node].
 type Object struct {
-	base.DieObjectBase[*map[string]any, *ObjectMut]
+	base.DieBase[*map[string]any, *ObjectMut]
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -76,7 +76,7 @@ func (d *Object) DeepCopyObject() runtime.Object { return base.DeepCopy(d) }
 
 // ObjectMut is the mutable die of an object with no Go type: see [Object].
 type ObjectMut struct {
-	base.DieObjectMutBase[*map[string]any, *Object]
+	base.DieMutBase[*map[string]any, *Object]
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
