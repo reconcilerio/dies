@@ -43,7 +43,7 @@ func Update(server *appsv1.Deployment, replicas int32) (*dieappsv1.DeploymentDie
 	// TODO(2): feed the server's Deployment, then set the replicas.
 	return nil, nil
 	*/
-	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
 		if err := die.Feed(m, server); err != nil {
 			return err
 		}
@@ -75,7 +75,7 @@ func Retry(update *dieappsv1.DeploymentDie, latest *appsv1.Deployment) (*dieapps
 	// TODO(4): rebase the update onto latest.
 	return nil, nil
 	*/
-	d, err := update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	d, err := die.StampE(update, func(m *dieappsv1.DeploymentDieMut) error {
 		return die.Rebase(m, latest)
 	})
 	if err != nil {

@@ -28,7 +28,7 @@ return replicas, ok && n.Has()
 
 ## Task 4: Not every node can be written
 
-Returning an error calls for a `DieStampE`, whose function returns one: in `d.DieStampE(func(m *dieunstructured.ObjectMut) error { … })`, take the node `m.Node().Field("spec").Field("replicas")`. Its `Writable()` says whether `Set` would succeed.
+Returning an error calls for a `die.StampE`, whose function returns one: in `die.StampE(d, func(m *dieunstructured.ObjectMut) error { … })`, take the node `m.Node().Field("spec").Field("replicas")`. Its `Writable()` says whether `Set` would succeed. Import `reconciler.io/dies/v2/die`.
 
 ## Task 4: Check, then set
 

@@ -19,6 +19,7 @@ package paths
 import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/jsonpath"
 )
 
@@ -68,11 +69,11 @@ func Sidecars(spec *diecorev1.PodSpecDie) ([]*diecorev1.ContainerDie, error) {
 // containers included, runs an image.
 func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, error) {
 	/*mentor:stub
-	// TODO(4): in a DieStampE of d, find the mutable values of every
+	// TODO(4): in a die.StampE of d, find the mutable values of every
 	// container's image, and set each.
 	return nil, nil
 	*/
-	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return die.StampE(d, func(m *dieappsv1.DeploymentDieMut) error {
 		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")
 		if err != nil {
 			return err
@@ -103,7 +104,7 @@ func Mirror(d *dieappsv1.DeploymentDie, mirrors map[string]string) (*dieappsv1.D
 	if !ok {
 		return d, nil
 	}
-	out, err := d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	out, err := die.StampE(d, func(m *dieappsv1.DeploymentDieMut) error {
 		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][?(@.name!='app')].image")
 		if err != nil {
 			return err

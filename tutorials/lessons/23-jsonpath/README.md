@@ -51,7 +51,7 @@ A match is a live location within the die, not a copy, so a write through it is 
 
 A field the type doesn't have is an error, rather than finding nothing, so a typo doesn't go unnoticed. A path with no wildcards or filters resolves even when nothing is there yet, so a write through it creates it.
 
-The expression is text the die checks when you find with it, so `FindValuesMut` returns an error: write through matches in a `DieStampE`, whose function returns it.
+The expression is text the die checks when you find with it, so `FindValuesMut` returns an error: write through matches in a `die.StampE`, whose function returns it.
 
 **Task 4.** `Pin` returns a copy of a Deployment whose every container and init container runs an image.
 

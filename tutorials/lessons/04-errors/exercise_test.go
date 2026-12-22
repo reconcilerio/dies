@@ -40,7 +40,7 @@ func TestErrors(t *testing.T) {
 		check.NoError(t, "Load of a Deployment with 3 replicas should succeed.", err)
 		check.Todo(t, 1, d != nil)
 		check.Equal(t, "The die Load returns should have the Deployment's 3 replicas.", d.Spec().Replicas().Get(), int32(3),
-			"die.Feed(m, deployment) replaces the mutable die's value with the Deployment's: feed it to the blank in a DieStampE, and return the die it returns.")
+			"die.Feed(m, deployment) replaces the mutable die's value with the Deployment's: feed it to the blank in a die.StampE, and return the die it returns.")
 
 		twice := &appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
 			Containers: []corev1.Container{{Name: "app"}, {Name: "app"}},

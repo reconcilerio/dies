@@ -74,7 +74,7 @@ func key() client.ObjectKey { return client.ObjectKey{Namespace: "default", Name
 // by the interface too.
 func TestClientReadsAnUnregisteredUnstructuredDie(t *testing.T) {
 	c := newClient(t, stored(t))
-	d, err := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStampE(func(d *dieunstructured.ObjectMut) error {
+	d, err := die.StampE(dieunstructured.BlankFor("acme.dev/v1", "Workload"), func(d *dieunstructured.ObjectMut) error {
 		return c.Get(context.Background(), key(), d)
 	})
 	if err != nil {
@@ -216,7 +216,7 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	if err := c.Update(ctx, item); err != nil {
 		t.Fatal(err)
 	}
-	reloaded, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	reloaded, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {

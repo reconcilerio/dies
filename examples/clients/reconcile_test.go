@@ -47,7 +47,7 @@ import (
 // status subresource.
 func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error {
 	// the client decodes into the die it's given
-	actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	actual, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key, d)
 	})
 	if err != nil {
@@ -68,7 +68,7 @@ func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error
 		return err
 	}
 	// and the server's response
-	applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	applied, err := die.StampE(status, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("litmus"), client.ForceOwnership)
 	})
 	if err != nil {
@@ -137,7 +137,7 @@ func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.
 		}
 	}
 
-	got, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	got, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {
@@ -241,7 +241,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	live, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	live, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Get(ctx, key(), d)
 	})
 	if err != nil {

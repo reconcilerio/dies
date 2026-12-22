@@ -112,7 +112,7 @@ func TestObjects(t *testing.T) {
 		d.Status().ObservedGeneration().Set(5)
 		d.Spec().Replicas().Set(9)
 	})
-	status, err := stamped.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+	status, err := die.StampE(stamped, func(d *dieappsv1.DeploymentDieMut) error {
 		return c.Status().Patch(ctx, d, crclient.Intent())
 	})
 	dietesting.NoError(t, err)

@@ -8,11 +8,11 @@ The `die` package has a function that describes a die's intent.
 
 ## Task 2: A feed resets intent
 
-In a `DieStampE` of the blank, feed the server's Deployment, then set the replicas. The order matters: a feed discards the intent before it.
+In a `die.StampE` of the blank, feed the server's Deployment, then set the replicas. The order matters: a feed discards the intent before it.
 
 ## Task 2: Feed first, then change
 
-In `dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`, return the error of `die.Feed(m, server)` if there is one, then `m.Spec().Replicas().Set(replicas)` and `return nil`. Check the stamp's error, and return its die.
+In `die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error { … })`, return the error of `die.Feed(m, server)` if there is one, then `m.Spec().Replicas().Set(replicas)` and `return nil`. Check the stamp's error, and return its die.
 
 ## Task 3: Fold intent, as a scale is tared
 
@@ -24,11 +24,11 @@ Folding intent into a die's value is taring it, as a scale is tared: the `die` p
 
 ## Task 4: Move intent onto a newer value
 
-Rebasing moves intent onto another value. It takes the value in, as a feed does, so it can fail: it goes in a `DieStampE` of the update.
+Rebasing moves intent onto another value. It takes the value in, as a feed does, so it can fail: it goes in a `die.StampE` of the update.
 
 ## Task 4: Rebase inside a stamp
 
-`update.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`: check its error, and return its die.
+`die.StampE(update, func(m *dieappsv1.DeploymentDieMut) error { return die.Rebase(m, latest) })`: check its error, and return its die.
 
 ## Task 5: Conflicts are retried
 

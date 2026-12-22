@@ -61,7 +61,7 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 	// your functions above, then release it.
 	return nil, nil
 	*/
-	d, err := OvenBlank.DieStampE(func(m *OvenDieMut) error {
+	d, err := die.StampE(OvenBlank, func(m *OvenDieMut) error {
 		return die.Feed(m, oven)
 	})
 	if err != nil {

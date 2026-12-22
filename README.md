@@ -170,10 +170,10 @@ scaled := base.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 // base is unchanged
 ```
 
-Writes can't fail, so neither can a stamp. Work into a die that can fail, such as a feed or a client reading into it, uses `DieStampE`, whose function returns an error, which it returns with the die:
+Writes can't fail, so neither can a stamp. Work into a die that can fail, such as a feed or a client reading into it, uses `die.StampE`, whose function returns an error, which it returns with the die, or `die.StampMutE` on a mutable die:
 
 ```go
-current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+current, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, key, d)
 })
 ```
@@ -191,10 +191,10 @@ Both kinds of object die implement `runtime.Object` and `metav1.Object`. Those i
 
 Dies convert to and from the forms Kubernetes code uses:
 
-Feeding takes content from elsewhere into a die, so the feeds take mutable dies, and return an error for content the die can't hold. Every die releases. Feed within `DieStampE` for an immutable die of the value:
+Feeding takes content from elsewhere into a die, so the feeds take mutable dies, and return an error for content the die can't hold. Every die releases. Feed within `die.StampE` for an immutable die of the value:
 
 ```go
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
 	return die.Feed(m, deployment)
 })
 ```
@@ -223,7 +223,7 @@ For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml"
 
 A die's reads can't fail. Content is checked where it enters a die: a feed or decode that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `die.Release` and the other reads always have an answer, and return no error.
 
-A die's writes can't fail either, so they return nothing: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `die.StampValue`, `die.Clear` and `die.Replace`, and so `DieStamp`'s function returns nothing too; `DieStampE`'s returns the error of work that can fail, such as a feed or a client's. A write the die can't hold is a mistake in the code, as an index past the end of a slice is, and panics with a `*die.Error`, as reflect's methods do:
+A die's writes can't fail either, so they return nothing: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `die.StampValue`, `die.Clear` and `die.Replace`, and so `DieStamp`'s function returns nothing too; `die.StampE`'s returns the error of work that can fail, such as a feed or a client's. A write the die can't hold is a mistake in the code, as an index past the end of a slice is, and panics with a `*die.Error`, as reflect's methods do:
 
 - an element past the end of a list, written or removed: `Len` says how long it is
 - a list-map key that another element has, such as from renaming a container to another's name
@@ -297,12 +297,12 @@ body, err := die.ReleaseApplyPatch(status, die.Subresource("status"))
 // ...
 // the object as the server has it after the apply, such as its new resource
 // version: decoding the response discards the apply's intent
-applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+applied, err := die.StampE(status, func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("my-controller"))
 })
 ```
 
-A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result: `DieStampE` passes the client a mutable copy of an immutable die, and returns the result as a new immutable die, with the client's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
+A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result: `die.StampE` passes the client a mutable copy of an immutable die, and returns the result as a new immutable die, with the client's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
 
 Decoding replaces the die's value and discards its intent, as a feed does, so the die a client returns is exactly what the server has. This matters after an apply, because the server doesn't always do what the apply asked: a field the apply left out, for example, stays as another manager set it. To make the same change again over what the server returned, as after a conflict, use `die.Rebase`, which replaces a root's value and keeps its intent on top.
 
@@ -314,7 +314,7 @@ An apply is all of a manager's intent. If a manager applies from server state wi
 
 ```go
 // the current state, read from the server
-current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+current, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, key, d)
 })
 if err != nil {
@@ -332,7 +332,7 @@ body, err := die.ReleaseMergePatch(update)
 // ...
 
 // the patched state, as the server has it after the patch
-patched, err := current.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+patched, err := die.StampE(current, func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Patch(ctx, d, client.RawPatch(types.MergePatchType, body))
 })
 ```
@@ -378,7 +378,7 @@ config := rest.CopyConfig(restConfig)
 config.ContentType = runtime.ContentTypeJSON
 c, err := client.New(config, client.Options{Scheme: scheme})
 
-d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+d, err := die.StampE(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut) error {
 	return c.Get(ctx, client.ObjectKey{Namespace: "default", Name: "web"}, m)
 })
 // ...
@@ -417,7 +417,7 @@ ac, err := die.ReleaseApplyConfiguration(deployment)
 err = c.Apply(ctx, ac, client.FieldOwner("my-controller"))
 // ...
 // the object as the server has it after the apply
-actual, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+actual, err := die.StampE(dieappsv1.DeploymentBlank, func(d *dieappsv1.DeploymentDieMut) error {
 	return die.FeedJSON(d, ac.Result())
 })
 ```
@@ -497,7 +497,7 @@ Caveats:
 - **Only apply patches use the mold.** Merge patches don't need it: RFC 7386 merges objects and maps alike, and replaces lists.
 - **Defaults aren't used,** so a list-map key left to its default, such as a port's protocol, doesn't match the element with the default set.
 - **Subresources aren't known,** so `die.Subresource` and `die.MainResource` have no effect.
-- **A client zeroes the object it decodes into, mold included.** `DieStampE` keeps the mold: `got, err := blank.DieStampE(func(d *dieunstructured.ObjectMut) error { return c.Get(ctx, key, d) })`. A die passed to a client directly loses it, as do the items of a list a client lists into; `For` gives them their mold back.
+- **A client zeroes the object it decodes into, mold included.** `die.StampE` keeps the mold: `got, err := die.StampE(blank, func(d *dieunstructured.ObjectMut) error { return c.Get(ctx, key, d) })`. A die passed to a client directly loses it, as do the items of a list a client lists into; `For` gives them their mold back.
 
 ## Jigs
 
@@ -762,7 +762,6 @@ Every die has these methods, but those that write, which only mutable dies have.
 | Method                                                          | Does                                                                                                                                 |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `DieStamp(fn)`                                                  | Passes a mutable die to a function: a copy of an immutable die, returning an immutable die of the result, or a mutable die itself  |
-| `DieStampE(fn)`                                                 | Stamps as `DieStamp` does, with a function that can fail, returning its error with the die                                         |
 | `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
 | `DieMutable()`, immutable only                                  | Return a mutable copy of an immutable die                                                                                            |
 | `DiePath()`                                                     | The die's location within its root                                                                                                   |
@@ -776,6 +775,8 @@ What dies do less often is functions of the `die` package rather than methods, a
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `die.Feed(m, *T)` / `die.Release(d)`        | Convert from and to Go values; the other `die.Feed…` and `die.Release…` functions convert from and to JSON, YAML, patches and the rest               |
 | `die.Has(d)` / `die.Clear(m)`               | Report and change whether the die's value is present                                                                                                 |
+| `die.StampE(d, fn)`                         | Stamp an immutable die as `DieStamp` does, with a function that can fail, returning its error with the new die                                       |
+| `die.StampMutE(m, fn)`                      | Stamp a mutable die as `DieStamp` does, with a function that can fail, returning its error with the die                                              |
 | `die.Immutable(m)`                          | Return an immutable copy of a mutable die                                                                                                            |
 | `die.Replace(m, src)`                       | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
 | `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |

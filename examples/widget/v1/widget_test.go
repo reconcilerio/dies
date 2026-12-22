@@ -180,7 +180,7 @@ func TestDefaultAndValidate(t *testing.T) {
 
 	// by kubebuilder's convention, a field without omitempty is required:
 	// the package has kubebuilder's markers of custom resources
-	d, err := widgetv1.WidgetBlank.DieStampE(func(m *widgetv1.WidgetDieMut) error {
+	d, err := die.StampE(widgetv1.WidgetBlank, func(m *widgetv1.WidgetDieMut) error {
 		return die.FeedYAML(m, []byte(`
 spec:
   ports:

@@ -37,7 +37,7 @@ With the racks a list map, of task 3, `At(level)` is the rack at a level, as a d
 
 ## Task 5: Same type, so it feeds
 
-Your package's `Oven` is the kitchen's, so a die feeds it as it is: `d, err := OvenBlank.DieStampE(func(m *OvenDieMut) error { return die.Feed(m, oven) })`, and check its error. Then `Preheat` the die, of task 2.
+Your package's `Oven` is the kitchen's, so a die feeds it as it is: `d, err := die.StampE(OvenBlank, func(m *OvenDieMut) error { return die.Feed(m, oven) })`, and check its error. Then `Preheat` the die, of task 2.
 
 ## Task 5: Bake in level order, then release
 

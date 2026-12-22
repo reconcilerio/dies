@@ -47,7 +47,7 @@ func refOf(d Die) (refs.Ref, error) {
 // to, or the zero value for nil: see [base.Feed]. It returns an error if the
 // die can't hold it, such as a list map with two elements of the same key.
 //
-//	d, err := DeploymentBlank.DieStampE(func(m *DeploymentDieMut) error {
+//	d, err := die.StampE(DeploymentBlank, func(m *DeploymentDieMut) error {
 //		return die.Feed(m, deployment)
 //	})
 func Feed[P any](m interface {

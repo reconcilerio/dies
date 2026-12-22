@@ -38,7 +38,7 @@ const doc = "testdata/example.dev-v1.json"
 
 // widget is a widget as the server has it, read without its mold.
 func widget(t *testing.T) *dieunstructured.Object {
-	d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+	d, err := die.StampE(dieunstructured.BlankFor("example.dev/v1", "Widget"), func(m *dieunstructured.ObjectMut) error {
 		return die.FeedJSON(m, []byte(`{
 		"apiVersion": "example.dev/v1", "kind": "Widget",
 		"metadata": {"namespace": "default", "name": "web"},

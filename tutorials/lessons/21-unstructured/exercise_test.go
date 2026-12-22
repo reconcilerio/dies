@@ -29,7 +29,7 @@ import (
 
 func TestUnstructured(t *testing.T) {
 	widget := func(t *testing.T) *dieunstructured.Object {
-		d, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+		d, err := die.StampE(dieunstructured.BlankFor("example.dev/v1", "Widget"), func(m *dieunstructured.ObjectMut) error {
 			return die.FeedJSON(m, []byte(`{
 			"apiVersion": "example.dev/v1", "kind": "Widget",
 			"metadata": {"namespace": "default", "name": "web"},
@@ -89,10 +89,10 @@ func TestUnstructured(t *testing.T) {
 		check.NoError(t, "Rescaled of a widget should succeed.", err)
 		check.Todo(t, 4, d != nil)
 		check.Equal(t, "The widget Rescaled returns should have 5 replicas.", node(d, "spec", "replicas").Get(), any(int64(5)),
-			"set the .spec.replicas node in a DieStampE of the widget, and return the die it returns.")
+			"set the .spec.replicas node in a die.StampE of the widget, and return the die it returns.")
 		check.Equal(t, "The widget given to Rescaled should still have 2 replicas.", node(web, "spec", "replicas").Get(), any(int64(2)))
 
-		two, err := dieunstructured.BlankFor("example.dev/v1", "Widget").DieStampE(func(m *dieunstructured.ObjectMut) error {
+		two, err := die.StampE(dieunstructured.BlankFor("example.dev/v1", "Widget"), func(m *dieunstructured.ObjectMut) error {
 			return die.FeedJSON(m, []byte(`{"apiVersion": "example.dev/v1", "kind": "Widget", "spec": "two"}`))
 		})
 		dietesting.NoError(t, err)

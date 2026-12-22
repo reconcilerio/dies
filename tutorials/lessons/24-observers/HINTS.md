@@ -37,7 +37,7 @@ A mutable die has a stamp that keeps its function's writes, and its observers', 
 
 ## Task 5: Register before you write
 
-Observers are registered on a mutable die: in `g.DieStampE(func(m *gizmov2.GizmoDieMut) error { … })`, register `ReadyWhen(m)`, of task 2, and `TrackTransitions(m, now)`, of task 3, before the step writes anything.
+Observers are registered on a mutable die: in `die.StampE(g, func(m *gizmov2.GizmoDieMut) error { … })`, register `ReadyWhen(m)`, of task 2, and `TrackTransitions(m, now)`, of task 3, before the step writes anything.
 
 ## Task 5: Try inside the stamp
 

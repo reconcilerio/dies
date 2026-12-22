@@ -88,7 +88,7 @@ A rejected design had writes return an error, which errcheck made every caller c
 
 **Two naming conventions:**
 - **`Must` forms** are for operations that usually take data from outside. The plain name returns the error, and the `Must` form panics, as `regexp.MustCompile` does: `ReleaseJSON` and `MustReleaseJSON`, `Find` and `MustFind`, `Hold` and `MustHold`.
-- **`E` forms** are for operations whose failure is usually a mistake in the code. The plain name panics, and the `E` form returns the error: `DieStamp` and `DieStampE` (work that can fail, such as a client read), `client.For` and `ForE`.
+- **`E` forms** are for operations whose failure is usually a mistake in the code. The plain name panics, and the `E` form returns the error: `DieStamp` and `die.StampE`, or `die.StampMutE` of a mutable die (work that can fail, such as a client read), `client.For` and `ForE`.
 
 **`DieStampAtomic`** groups writes as one change for observers, and rolls the whole stamp back if a function returns an error or panics.
 

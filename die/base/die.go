@@ -65,7 +65,6 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	DieFrom(DieBase[*T, D, M]) D
 
 	DieStamp(fn func(m M)) D
-	DieStampE(fn func(m M) error) (D, error)
 	DieStampAtomic(fns ...func(m M) error) (D, error)
 	DieMutable() M
 	DeepCopy() D
@@ -82,7 +81,6 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	DieFrom(DieMutBase[*T, D, M]) M
 
 	DieStamp(fn func(m M)) M
-	DieStampE(fn func(m M) error) (M, error)
 	DieStampAtomic(fns ...func(m M) error) (M, error)
 	DeepCopy() M
 	Equal(o M) bool
@@ -330,7 +328,7 @@ func RootOf(h *core.Holder) Die {
 //	})
 //
 // Writes don't fail, so neither does a stamp: one whose fn can, such as a
-// client reading into the die, is a [DieBase.DieStampE].
+// client reading into the die, is a [StampE].
 //
 // The copy of a root has its intent; the copy of a die within another, or
 // presented by a jig, is a new root holding its current value, as
@@ -340,28 +338,6 @@ func (b *DieBase[P, D, M]) DieStamp(fn func(m M)) D {
 	m := wrapMut[P, D, M](h, nil)
 	fn(m)
 	return wrap[P, D, M](core.Must(with(h, m)), nil)
-}
-
-// DieStampE is [DieBase.DieStamp] for a fn that can fail, such as a client
-// reading into the die: it returns an immutable die of the copy, as fn left
-// it, with fn's error.
-//
-//	current, err := DeploymentBlank.DieStampE(func(m *DeploymentDieMut) error {
-//		return c.Get(ctx, key, m)
-//	})
-func (b *DieBase[P, D, M]) DieStampE(fn func(m M) error) (D, error) {
-	h, err := ref[P](&b.state).CopyOf(true)
-	if err != nil {
-		var zero D
-		return zero, err
-	}
-	m := wrapMut[P, D, M](h, nil)
-	err = fn(m)
-	out, kerr := with(h, m)
-	if err == nil {
-		err = kerr
-	}
-	return wrap[P, D, M](out, nil), err
 }
 
 // DieStampAtomic is [DieBase.DieStamp] of several fns, with each fn as one
@@ -501,18 +477,6 @@ func (b *DieMutBase[P, D, M]) DieStamp(fn func(m M)) M {
 	fn(m)
 	core.Check(withIn(r, m))
 	return m
-}
-
-// DieStampE is [DieMutBase.DieStamp] for a fn that can fail, such as a client
-// reading into the die: it returns the die, as fn left it, with fn's error.
-func (b *DieMutBase[P, D, M]) DieStampE(fn func(m M) error) (M, error) {
-	r := ref[P](&b.state)
-	m := self(b)
-	err := fn(m)
-	if kerr := withIn(r, m); err == nil {
-		err = kerr
-	}
-	return m, err
 }
 
 // DieStampAtomic is [DieMutBase.DieStamp] of several fns, with each fn as one

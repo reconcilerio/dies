@@ -333,7 +333,7 @@ func TestStampEReturnsError(t *testing.T) {
 
 	// the copy is returned as fn left it, with fn's error, and the original
 	// is unchanged
-	got, err := corev1.ContainerBlank.DieStampE(func(d *corev1.ContainerDieMut) error {
+	got, err := die.StampE(corev1.ContainerBlank, func(d *corev1.ContainerDieMut) error {
 		d.Name().Set("app")
 		return boom
 	})
@@ -349,7 +349,7 @@ func TestStampEReturnsError(t *testing.T) {
 
 	// on a mutable die, fn writes the die itself
 	m := corev1.ContainerBlank.DieMutable()
-	out, err := m.DieStampE(func(d *corev1.ContainerDieMut) error {
+	out, err := die.StampMutE(m, func(d *corev1.ContainerDieMut) error {
 		return die.Feed(d, &corev1.Container{Name: "app", Image: "busybox:1"})
 	})
 	dietesting.NoError(t, err)
@@ -358,6 +358,33 @@ func TestStampEReturnsError(t *testing.T) {
 	}
 	if image := m.Image().Get(); image != "busybox:1" {
 		t.Errorf("expected image %q, got %q", "busybox:1", image)
+	}
+}
+
+// Stamping a mutable die that fails keeps what fn wrote, whether the die is a
+// root or within another, and a die a client zeroed as it decoded into it is
+// still the die it was.
+func TestStampMutE(t *testing.T) {
+	boom := errors.New("boom")
+	d := DeploymentBlank.DieMutable()
+	spec, err := die.StampMutE(d.Spec(), func(m *DeploymentSpecDieMut) error {
+		m.Replicas().Set(3)
+		return boom
+	})
+	if !errors.Is(err, boom) {
+		t.Errorf("expected %v, got %v", boom, err)
+	}
+	if spec.Replicas().Get() != 3 || d.Spec().Replicas().Get() != 3 {
+		t.Errorf("replicas %d, and %d within the root, want 3", spec.Replicas().Get(), d.Spec().Replicas().Get())
+	}
+
+	out, err := die.StampMutE(d, func(m *DeploymentDieMut) error {
+		*m = DeploymentDieMut{}
+		return json.Unmarshal([]byte(`{"spec":{"replicas":5}}`), m)
+	})
+	dietesting.NoError(t, err)
+	if out != d || d.Spec().Replicas().Get() != 5 {
+		t.Errorf("replicas %d, want 5, of the die itself: %t", d.Spec().Replicas().Get(), out == d)
 	}
 }
 

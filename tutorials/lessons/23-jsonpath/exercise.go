@@ -42,7 +42,7 @@ func Sidecars(spec *diecorev1.PodSpecDie) ([]*diecorev1.ContainerDie, error) {
 // Pin returns a copy of a Deployment whose every container, init
 // containers included, runs an image.
 func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, error) {
-	// TODO(4): in a DieStampE of d, find the mutable values of every
+	// TODO(4): in a die.StampE of d, find the mutable values of every
 	// container's image, and set each.
 	return nil, nil
 }

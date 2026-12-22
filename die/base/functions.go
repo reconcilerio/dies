@@ -107,6 +107,35 @@ func Immutable[P any, D dieP[P, D, M], M dieMutP[P, D, M]](m M) D {
 	return wrap[P, D, M](core.Must(mustRef(m).CopyOf(false)), nil)
 }
 
+// StampE is [DieBase.DieStamp] for a fn that can fail, such as a client
+// reading into the die: it returns an immutable die of the copy, as fn left
+// it, with fn's error.
+func StampE[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fn func(m M) error) (D, error) {
+	h, err := mustRef(d).CopyOf(true)
+	if err != nil {
+		var zero D
+		return zero, err
+	}
+	m := wrapMut[P, D, M](h, nil)
+	err = fn(m)
+	out, kerr := with(h, m)
+	if err == nil {
+		err = kerr
+	}
+	return wrap[P, D, M](out, nil), err
+}
+
+// StampMutE is [DieMutBase.DieStamp] for a fn that can fail, such as a client
+// reading into the die: it returns the die, as fn left it, with fn's error.
+func StampMutE[M MutableDie](m M, fn func(m M) error) (M, error) {
+	r := mustRef(m)
+	err := fn(m)
+	if kerr := withIn(r, m); err == nil {
+		err = kerr
+	}
+	return m, err
+}
+
 // Release returns a pointer to a copy of a die's current value, as its type
 // has it.
 func Release[P any](d interface {
