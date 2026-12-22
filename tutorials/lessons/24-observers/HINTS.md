@@ -29,11 +29,11 @@ Skip a removed condition, `!die.Has(c.After)`, and one whose status didn't chang
 
 ## Task 4: All or nothing
 
-A mutable die has a stamp that keeps its function's writes, and its observers', only if they all succeed: `DieStampAtomic`.
+The `die` package has a stamp of a mutable die that keeps its function's writes, and its observers', only if they all succeed: `die.StampMutAtomic`.
 
 ## Task 4: An atomic stamp
 
-`_, err := m.DieStampAtomic(fn)`, then `return err`.
+`_, err := die.StampMutAtomic(m, fn)`, then `return err`.
 
 ## Task 5: Register before you write
 

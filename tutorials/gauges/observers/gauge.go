@@ -81,7 +81,7 @@ func Gauge() {
 
 	// an atomic stamp's writes are one change, made as it returns: the
 	// spec's observer never sees the 2, only 0 to 4, and unpauses it
-	if _, err := m.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+	if _, err := die.StampMutAtomic(m, func(m *dieappsv1.DeploymentDieMut) error {
 		m.Spec().Replicas().Set(2)
 		m.Spec().Replicas().Set(4)
 		return nil

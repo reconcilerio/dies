@@ -93,7 +93,7 @@ func Try(m *gizmov2.GizmoDieMut, fn func(m *gizmov2.GizmoDieMut) error) error {
 	// TODO(4): stamp atomically.
 	return nil
 	*/
-	_, err := m.DieStampAtomic(fn)
+	_, err := die.StampMutAtomic(m, fn)
 	return err
 	/*mentor:end*/
 }

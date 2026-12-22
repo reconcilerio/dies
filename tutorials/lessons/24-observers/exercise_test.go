@@ -95,7 +95,7 @@ func TestObservers(t *testing.T) {
 		check.Todo(t, 4, err != nil)
 		check.True(t, "Try should return the function's error.", errors.Is(err, failed))
 		check.Equal(t, "After a failed Try, the gizmo should have no Deployed condition.", m.Status().Conditions().Has("Deployed"), false,
-			"m.DieStampAtomic(fn) rolls back every write of a function that fails.")
+			"die.StampMutAtomic(m, fn) rolls back every write of a function that fails.")
 		check.Equal(t, "After a failed Try, the gizmo's Ready should be Unknown, as it was.", status(m, "Ready"), metav1.ConditionUnknown,
 			"an atomic stamp rolls back what the observers wrote, too.")
 		err = observers.Try(m, func(m *gizmov2.GizmoDieMut) error {

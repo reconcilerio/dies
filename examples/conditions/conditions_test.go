@@ -248,7 +248,7 @@ func TestLastTransitionTime(t *testing.T) {
 // it transitions once, and the conditions that aggregate it update once.
 func TestConditionsOfAnAtomicStamp(t *testing.T) {
 	ready := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")), eachTransitions(clock()))
-	d, err := ready.DieStampAtomic(func(d *widgetv1.WidgetDieMut) error {
+	d, err := die.StampAtomic(ready, func(d *widgetv1.WidgetDieMut) error {
 		c := d.Status().Conditions().At("Configured")
 		c.Status().Set(metav1.ConditionFalse)
 		c.Reason().Set("Invalid")

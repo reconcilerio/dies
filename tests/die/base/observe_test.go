@@ -211,7 +211,7 @@ func changesOf(t *testing.T, d *dieappsv1.DeploymentDieMut, fail int32) *[]strin
 }
 
 // An atomic stamp notifies after each fn, of what it wrote.
-func TestDieStampAtomicNotifiesAfterEachFunc(t *testing.T) {
+func TestStampAtomicNotifiesAfterEachFunc(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	changes := changesOf(t, d, -1)
 	set := func(vs ...int32) func(m *dieappsv1.DeploymentDieMut) error {
@@ -226,7 +226,7 @@ func TestDieStampAtomicNotifiesAfterEachFunc(t *testing.T) {
 			return nil
 		}
 	}
-	_, err := d.DieStampAtomic(set(1, 3), set(4), set(5))
+	_, err := die.StampMutAtomic(d, set(1, 3), set(4), set(5))
 	dietesting.NoError(t, err)
 	if got := fmt.Sprint(*changes); got != "[{0 3 false true} {3 4 true true} {4 5 true true}]" || d.Metadata().Labels().At("min-ready") != "5" {
 		t.Errorf("changes %s, label %q", got, d.Metadata().Labels().At("min-ready"))
@@ -235,7 +235,7 @@ func TestDieStampAtomicNotifiesAfterEachFunc(t *testing.T) {
 
 // What observers write as an atomic stamp notifies them notifies as it is
 // written.
-func TestDieStampAtomicObserversWriteImmediately(t *testing.T) {
+func TestStampAtomicObserversWriteImmediately(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	die.ObserveAt(d, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
 		m := root(r)
@@ -248,7 +248,7 @@ func TestDieStampAtomicObserversWriteImmediately(t *testing.T) {
 	die.ObserveAt(d, labels, func(l *fields.MapMut[string, string], c die.Change[*fields.Map[string, string]]) {
 		root(l).Metadata().Annotations().Set("label", c.After.At("min-ready"))
 	})
-	_, err := d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+	_, err := die.StampMutAtomic(d, func(m *dieappsv1.DeploymentDieMut) error {
 		m.Spec().MinReadySeconds().Set(7)
 		return nil
 	})
@@ -270,7 +270,7 @@ func TestObserversThatPanic(t *testing.T) {
 	before, intent := die.Immutable(d), die.Intent(d)
 
 	panicsWith(t, "13 is refused", func() {
-		_, _ = d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+		_, _ = die.StampMutAtomic(d, func(m *dieappsv1.DeploymentDieMut) error {
 			m.Spec().MinReadySeconds().Set(13)
 			return nil
 		})
@@ -293,7 +293,7 @@ func TestObserversThatPanic(t *testing.T) {
 
 // An atomic stamp whose fn returns an error, or whose fn or observers
 // panic, leaves the die as it was.
-func TestDieStampAtomicRollsBack(t *testing.T) {
+func TestStampAtomicRollsBack(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	changes := changesOf(t, d, 13)
 	d.Spec().MinReadySeconds().Set(2)
@@ -325,7 +325,7 @@ func TestDieStampAtomicRollsBack(t *testing.T) {
 		var err error
 		r := func() (r any) {
 			defer func() { r = recover() }()
-			_, err = d.DieStampAtomic(fn)
+			_, err = die.StampMutAtomic(d, fn)
 			return nil
 		}()
 		if err == nil && r == nil {
@@ -347,12 +347,12 @@ func TestDieStampAtomicRollsBack(t *testing.T) {
 }
 
 // An atomic stamp within another that fails rolls back only its own changes.
-func TestDieStampAtomicNests(t *testing.T) {
+func TestStampAtomicNests(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	changes := changesOf(t, d, -1)
-	_, err := d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+	_, err := die.StampMutAtomic(d, func(m *dieappsv1.DeploymentDieMut) error {
 		m.Spec().MinReadySeconds().Set(1)
-		if _, err := m.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+		if _, err := die.StampMutAtomic(m, func(m *dieappsv1.DeploymentDieMut) error {
 			m.Spec().Paused().Set(true)
 			return fmt.Errorf("not paused")
 		}); err == nil {
@@ -371,7 +371,7 @@ func TestDieStampAtomicNests(t *testing.T) {
 }
 
 // An immutable die's atomic stamp returns the die itself when it fails.
-func TestDieStampAtomicOfAnImmutableDie(t *testing.T) {
+func TestStampAtomicOfAnImmutableDie(t *testing.T) {
 	calls := 0
 	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		die.ObserveAt(m, minReady, func(r fields.ValueMut[int32], c die.Change[fields.Value[int32]]) {
@@ -384,16 +384,31 @@ func TestDieStampAtomicOfAnImmutableDie(t *testing.T) {
 			return err
 		}
 	}
-	got, err := d.DieStampAtomic(set(1, nil), set(2, nil))
+	got, err := die.StampAtomic(d, set(1, nil), set(2, nil))
 	dietesting.NoError(t, err)
 	// notified after each fn
 	if got.Spec().MinReadySeconds().Get() != 2 || calls != 2 {
 		t.Errorf("minReadySeconds %d after %d calls", got.Spec().MinReadySeconds().Get(), calls)
 	}
-	failed, err := got.DieStampAtomic(set(3, fmt.Errorf("no")))
-	if err == nil || failed.Spec().MinReadySeconds().Get() != 2 {
+	failed, err := die.StampAtomic(got, set(3, fmt.Errorf("no")))
+	if err == nil || failed != got || failed.Spec().MinReadySeconds().Get() != 2 {
 		t.Errorf("error %v, minReadySeconds %d", err, failed.Spec().MinReadySeconds().Get())
 	}
+}
+
+// A jig's writes go to its source, so an atomic stamp of one, which couldn't
+// roll them back, panics before its functions are called.
+func TestStampAtomicOfAJig(t *testing.T) {
+	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(dieappsv1.DeploymentBlank.DieMutable())
+	if !ok {
+		t.Fatal("no jig")
+	}
+	panicsWith(t, "StampMutAtomic is not supported on a jig", func() {
+		_, _ = die.StampMutAtomic(ps, func(*jigsv1.PodSpecableDieMut) error {
+			t.Error("the function is called")
+			return nil
+		})
+	})
 }
 
 // A die observes itself: a die within another observes that part of its
@@ -523,7 +538,7 @@ func TestDieObserveEach(t *testing.T) {
 	// within an atomic stamp, each element is called once for all its fn
 	// wrote, and init again for the pull policy its observer set
 	calls = nil
-	_, err := d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+	_, err := die.StampMutAtomic(d, func(m *dieappsv1.DeploymentDieMut) error {
 		cs := m.Spec().Template().Spec().Containers()
 		cs.At("app").Image().Set("app:3")
 		cs.At("app").Image().Set("app:4")
@@ -563,7 +578,7 @@ func TestChangesAreOfTheirTime(t *testing.T) {
 	die.ObserveMut(d.Spec(), func(_ *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		changes = append(changes, c)
 	})
-	_, err := d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
+	_, err := die.StampMutAtomic(d, func(m *dieappsv1.DeploymentDieMut) error {
 		m.Metadata().Name().Set("b")
 		m.Spec().MinReadySeconds().Set(1)
 		return nil

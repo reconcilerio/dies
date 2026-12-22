@@ -42,14 +42,14 @@ import (
 //
 // Observers are notified as each write is made, so they see a change written
 // in parts, such as a condition's status and then its reason, part by part.
-// Within [DieMutBase.DieStampAtomic] they are notified as each of its
-// functions returns, of what it wrote.
+// Within [StampMutAtomic] they are notified as each of its functions returns,
+// of what it wrote.
 //
 // An observer can't fail, as a write can't: a write it makes that the die
 // can't hold panics, as any write does, through the write that called it.
 // What was written before is kept: nothing is rolled back implicitly. To
 // make writes and what they cause commit or roll back together, write them
-// within DieStampAtomic, whose fns draw the boundary: a fn that returns nil
+// within an atomic stamp, whose fns draw the boundary: a fn that returns nil
 // commits, and one that returns an error, or panics, rolls back the stamp.
 //
 // Observers are kept by the die and every die derived from it: its stamps,

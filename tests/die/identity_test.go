@@ -40,8 +40,8 @@ func TestMutableIdentity(t *testing.T) {
 		if got := m.DieStamp(stamp); got != m {
 			t.Errorf("%s: DieStamp returned another die", name)
 		}
-		if got, err := m.DieStampAtomic(func(m *diecorev1.PodDieMut) error { return nil }); err != nil || got != m {
-			t.Errorf("%s: DieStampAtomic returned another die, %v", name, err)
+		if got, err := die.StampMutAtomic(m, func(m *diecorev1.PodDieMut) error { return nil }); err != nil || got != m {
+			t.Errorf("%s: StampMutAtomic returned another die, %v", name, err)
 		}
 		if m.Metadata().Name().Get() != "web" {
 			t.Errorf("%s: name %q", name, m.Metadata().Name().Get())

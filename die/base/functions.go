@@ -136,6 +136,75 @@ func StampMutE[M MutableDie](m M, fn func(m M) error) (M, error) {
 	return m, err
 }
 
+// StampAtomic is [DieBase.DieStamp] of several fns, with each fn as one
+// mutation, and the stamp as one transaction, as [StampMutAtomic] stamps a
+// mutable die: the observers of the copy are notified after each fn returns.
+// If a fn returns an error, it returns d, unchanged, with the error; if a fn,
+// or an observer, panics, the panic is passed on.
+func StampAtomic[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fns ...func(m M) error) (D, error) {
+	m := wrapMut[P, D, M](core.Must(mustRef(d).CopyOf(true)), nil)
+	out, err := StampMutAtomic(m, fns...)
+	if err != nil {
+		return d, err
+	}
+	return Immutable[P, D, M](out), nil
+}
+
+// StampMutAtomic is [DieMutBase.DieStamp] of several fns, with each fn as one
+// mutation, and the stamp as one transaction. The die's observers are
+// notified after each fn returns, of what it wrote, rather than as it
+// writes, so they see a fn's changes together; within a fn, what observers
+// would write isn't there yet. What the observers write notifies as it is
+// written; an observer that would rather hold its own writes stamps
+// atomically too.
+//
+// If a fn returns an error, or a fn or an observer panics, the die is
+// rolled back to what it was before the stamp, whatever the fns and
+// observers wrote and the observers themselves included, and the error
+// returned, or the panic passed on; what they did outside the die isn't
+// undone. A fn whose work can fail, such as a client reading into the die,
+// returns its error to roll the stamp back. An atomic stamp within a fn of
+// another is held until that fn returns, and if it fails rolls back only its
+// own changes. A jig, whose writes go to its source, can't be rolled back:
+// stamp its source atomically instead.
+func StampMutAtomic[M MutableDie](m M, fns ...func(m M) error) (_ M, err error) {
+	r := mustRef(m)
+	if r.H.View != nil {
+		panic(core.Errorf("die: StampMutAtomic is not supported on a jig; use it on the jig's source"))
+	}
+	snap := r.H.Hold()
+	released := false
+	defer func() {
+		if released {
+			return
+		}
+		// a fn, or an observer, panicked, or exited the goroutine, as a
+		// test's t.FailNow does: roll back, and pass the panic on
+		p := recover()
+		_ = r.H.Release(snap, core.Errorf("die: StampMutAtomic didn't return"))
+		core.SetState(m, r.H, r.At)
+		if p != nil {
+			panic(p)
+		}
+	}()
+	for _, fn := range fns {
+		if err = fn(m); err != nil {
+			break
+		}
+		core.Check(withIn(r, m))
+		core.Check(r.H.Flush())
+	}
+	core.SetState(m, r.H, r.At)
+	// releasing flushes what's left; observers that fail it have rolled the
+	// stamp back
+	ferr := r.H.Release(snap, err)
+	released = true
+	if err == nil {
+		core.Check(ferr)
+	}
+	return m, err
+}
+
 // Release returns a pointer to a copy of a die's current value, as its type
 // has it.
 func Release[P any](d interface {

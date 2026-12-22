@@ -65,10 +65,10 @@ die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
 
 ## Atomic stamps
 
-Observers see each write as it's made, so writing a condition's status, then its reason, calls them twice, the first time half done. `DieStampAtomic` holds the notifications until its function returns, so its writes are one change. If the function returns an error, or panics, it rolls back everything: its writes, and what the observers wrote in response. Its function returns an error, unlike a stamp's, so that work that can fail, such as a client's call, can call the change off.
+Observers see each write as it's made, so writing a condition's status, then its reason, calls them twice, the first time half done. `die.StampMutAtomic` holds the notifications until its function returns, so its writes are one change. If the function returns an error, or panics, it rolls back everything: its writes, and what the observers wrote in response. Its function returns an error, unlike a stamp's, so that work that can fail, such as a client's call, can call the change off.
 
 ```go
-_, err := m.DieStampAtomic(func(m *gizmov2.GizmoDieMut) error {
+_, err := die.StampMutAtomic(m, func(m *gizmov2.GizmoDieMut) error {
 	return deploy(m) // all or nothing
 })
 ```

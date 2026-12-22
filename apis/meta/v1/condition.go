@@ -100,7 +100,7 @@ func (d *ConditionDieMut) MarkUnknown(reason string, messageFormat string, messa
 func (d *ConditionDieMut) mark(status ConditionStatus, reason string, messageFormat string, messageA ...any) *ConditionDieMut {
 	// as one mutation, so observers see the status, reason and message
 	// together; it doesn't fail, as its writes don't
-	out, _ := d.DieStampAtomic(func(m *ConditionDieMut) error {
+	out, _ := die.StampMutAtomic(d, func(m *ConditionDieMut) error {
 		m.Status().Set(status)
 		m.Reason().Set(reason)
 		m.Message().Set(fmt.Sprintf(messageFormat, messageA...))

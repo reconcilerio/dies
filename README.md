@@ -624,14 +624,14 @@ widget := blank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 - **A part of an immutable die is observed through its root.** `die.Observe` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) { die.ObserveMut(m.Status(), fn) })`. `die.ObserveAt` and `DieObserveEach` take only mutable dies, so they're registered on an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
 - **A jig's observers see writes through the jig,** not writes made to its source directly.
 
-Observers are notified as each write is made, so they see a change made in several writes part by part. Writing a condition's status and then its reason runs them twice. `die.StampValue` writes several fields as one change. `DieStampAtomic` holds notifications until each of its functions returns, so each function's writes are one change. Within a function, what the observers would write isn't there yet.
+Observers are notified as each write is made, so they see a change made in several writes part by part. Writing a condition's status and then its reason runs them twice. `die.StampValue` writes several fields as one change. An atomic stamp, `die.StampAtomic` of an immutable die or `die.StampMutAtomic` of a mutable one, holds notifications until each of its functions returns, so each function's writes are one change. Within a function, what the observers would write isn't there yet.
 
 An observer can't fail, as a write can't: an observer whose write the die can't hold panics, through the write that called it, and that write is kept, along with what the observers wrote before.
 
-`DieStampAtomic` is used for rollback. Nothing is undone implicitly, but within `DieStampAtomic`, a function that returns `nil` commits its writes. A function that returns an error, such as a client's, or that panics, or whose observers panic, rolls back the whole stamp: every function's writes, what the observers wrote and saw, and any observer registered within it. It returns the error, or passes the panic on. What an observer did outside the die isn't undone. A stamp nested in another's function is held until that function returns, and if it fails, it rolls back only its own changes. A jig can't be rolled back, because its writes go to its source: stamp the source instead.
+Atomic stamps are used for rollback. Nothing is undone implicitly, but within an atomic stamp, a function that returns `nil` commits its writes. A function that returns an error, such as a client's, or that panics, or whose observers panic, rolls back the whole stamp: every function's writes, what the observers wrote and saw, and any observer registered within it. It returns the error, or passes the panic on. What an observer did outside the die isn't undone. A stamp nested in another's function is held until that function returns, and if it fails, it rolls back only its own changes. A jig can't be rolled back, because its writes go to its source: stamp the source instead.
 
 ```go
-updated, err := current.DieStampAtomic(func(d *widgetv1.WidgetDieMut) error {
+updated, err := die.StampAtomic(current, func(d *widgetv1.WidgetDieMut) error {
 	c := d.Status().Conditions().At("Deployed")
 	c.Status().Set(metav1.ConditionFalse)
 	c.Reason().Set("ImagePullBackOff")
@@ -762,7 +762,6 @@ Every die has these methods, but those that write, which only mutable dies have.
 | Method                                                          | Does                                                                                                                                 |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `DieStamp(fn)`                                                  | Passes a mutable die to a function: a copy of an immutable die, returning an immutable die of the result, or a mutable die itself  |
-| `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
 | `DieMutable()`, immutable only                                  | Return a mutable copy of an immutable die                                                                                            |
 | `DiePath()`                                                     | The die's location within its root                                                                                                   |
 | `DeepCopy()` / `Equal(d)`                                       | Copy a die, or compare current values                                                                                                |
@@ -777,6 +776,8 @@ What dies do less often is functions of the `die` package rather than methods, a
 | `die.Has(d)` / `die.Clear(m)`               | Report and change whether the die's value is present                                                                                                 |
 | `die.StampE(d, fn)`                         | Stamp an immutable die as `DieStamp` does, with a function that can fail, returning its error with the new die                                       |
 | `die.StampMutE(m, fn)`                      | Stamp a mutable die as `DieStamp` does, with a function that can fail, returning its error with the die                                              |
+| `die.StampAtomic(d, fns...)`                | Stamp an immutable die, with each function's writes one change to observers, returning the die unchanged if one returns an error                     |
+| `die.StampMutAtomic(m, fns...)`             | Stamp a mutable die likewise, rolling back the whole stamp if a function returns an error or panics                                                  |
 | `die.Immutable(m)`                          | Return an immutable copy of a mutable die                                                                                                            |
 | `die.Replace(m, src)`                       | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
 | `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |

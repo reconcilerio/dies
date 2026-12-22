@@ -35,9 +35,32 @@ func StampE[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, fn func
 
 // StampMutE is a mutable die's DieStamp for a fn that can fail: it passes fn
 // the die itself, and returns it, as fn left it, with fn's error. What fn
-// wrote before it failed is kept; DieStampAtomic rolls it back.
+// wrote before it failed is kept; [StampMutAtomic] rolls it back.
 func StampMutE[M MutableDie](m M, fn func(m M) error) (M, error) {
 	return base.StampMutE(m, fn)
+}
+
+// StampAtomic is an immutable die's DieStamp of several fns, with each fn's
+// writes one change to the die's observers, and the stamp one transaction. If
+// a fn returns an error, it returns d, unchanged, with the error. See
+// [base.StampAtomic].
+func StampAtomic[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](d D, fns ...func(m M) error) (D, error) {
+	return base.StampAtomic(d, fns...)
+}
+
+// StampMutAtomic is a mutable die's DieStamp of several fns, with each fn's
+// writes one change to the die's observers, and the stamp one transaction: if
+// a fn returns an error, or a fn or an observer panics, the die is rolled back
+// to what it was before the stamp, and the error returned, or the panic passed
+// on. A jig can't be rolled back: stamp its source. It returns the die. See
+// [base.StampMutAtomic].
+//
+//	_, err := die.StampMutAtomic(m, func(m *DeploymentDieMut) error {
+//		m.Spec().Replicas().Set(3)
+//		return c.Update(ctx, m)
+//	})
+func StampMutAtomic[M MutableDie](m M, fns ...func(m M) error) (M, error) {
+	return base.StampMutAtomic(m, fns...)
 }
 
 // StampValue passes fn a pointer to a copy of a mutable die's Go value, and
