@@ -64,7 +64,7 @@ func DeepCopy[D Die](d D) D { return base.DeepCopy(d) }
 //	m.Spec().Replicas().Set(5)
 //	frozen := die.Immutable(m) // 5 replicas, whatever m does next
 func Immutable[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](m M) D {
-	return base.Immutable[*T, D](m)
+	return base.Immutable(m)
 }
 
 // Fields returns the fields a die manages, in order, as locations within it.

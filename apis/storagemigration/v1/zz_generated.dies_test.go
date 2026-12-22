@@ -21,6 +21,7 @@ package v1_test
 import (
 	storagemigrationv1 "k8s.io/api/storagemigration/v1"
 	diestoragemigrationv1 "reconciler.io/dies/apis/v2/storagemigration/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -42,10 +43,14 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[diestoragemigrationv1.StorageVersionMigration, *diestoragemigrationv1.StorageVersionMigrationDie, *diestoragemigrationv1.StorageVersionMigrationDieMut]    = (*diestoragemigrationv1.StorageVersionMigrationDie)(nil)
-	_ diefields.DieObjectMutOf[diestoragemigrationv1.StorageVersionMigration, *diestoragemigrationv1.StorageVersionMigrationDie, *diestoragemigrationv1.StorageVersionMigrationDieMut] = (*diestoragemigrationv1.StorageVersionMigrationDieMut)(nil)
-	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDie]                                                                                                            = (*diestoragemigrationv1.StorageVersionMigrationListDie)(nil)
-	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDieMut]                                                                                                         = (*diestoragemigrationv1.StorageVersionMigrationListDieMut)(nil)
+	_ diefields.DieObjectOf[diestoragemigrationv1.StorageVersionMigration, *diestoragemigrationv1.StorageVersionMigrationDie, *diestoragemigrationv1.StorageVersionMigrationDieMut]              = (*diestoragemigrationv1.StorageVersionMigrationDie)(nil)
+	_ diefields.DieObjectMutOf[diestoragemigrationv1.StorageVersionMigration, *diestoragemigrationv1.StorageVersionMigrationDie, *diestoragemigrationv1.StorageVersionMigrationDieMut]           = (*diestoragemigrationv1.StorageVersionMigrationDieMut)(nil)
+	_ diebase.DieOf[diestoragemigrationv1.StorageVersionMigrationSpec, *diestoragemigrationv1.StorageVersionMigrationSpecDie, *diestoragemigrationv1.StorageVersionMigrationSpecDieMut]          = (*diestoragemigrationv1.StorageVersionMigrationSpecDie)(nil)
+	_ diebase.DieMutOf[diestoragemigrationv1.StorageVersionMigrationSpec, *diestoragemigrationv1.StorageVersionMigrationSpecDie, *diestoragemigrationv1.StorageVersionMigrationSpecDieMut]       = (*diestoragemigrationv1.StorageVersionMigrationSpecDieMut)(nil)
+	_ diebase.DieOf[diestoragemigrationv1.StorageVersionMigrationStatus, *diestoragemigrationv1.StorageVersionMigrationStatusDie, *diestoragemigrationv1.StorageVersionMigrationStatusDieMut]    = (*diestoragemigrationv1.StorageVersionMigrationStatusDie)(nil)
+	_ diebase.DieMutOf[diestoragemigrationv1.StorageVersionMigrationStatus, *diestoragemigrationv1.StorageVersionMigrationStatusDie, *diestoragemigrationv1.StorageVersionMigrationStatusDieMut] = (*diestoragemigrationv1.StorageVersionMigrationStatusDieMut)(nil)
+	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDie]                                                                                                                      = (*diestoragemigrationv1.StorageVersionMigrationListDie)(nil)
+	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDieMut]                                                                                                                   = (*diestoragemigrationv1.StorageVersionMigrationListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

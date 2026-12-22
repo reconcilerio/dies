@@ -21,6 +21,7 @@ package v1_test
 import (
 	authenticationv1 "k8s.io/api/authentication/v1"
 	dieauthenticationv1 "reconciler.io/dies/apis/v2/authentication/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -47,12 +48,26 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieauthenticationv1.SelfSubjectReview, *dieauthenticationv1.SelfSubjectReviewDie, *dieauthenticationv1.SelfSubjectReviewDieMut]    = (*dieauthenticationv1.SelfSubjectReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthenticationv1.SelfSubjectReview, *dieauthenticationv1.SelfSubjectReviewDie, *dieauthenticationv1.SelfSubjectReviewDieMut] = (*dieauthenticationv1.SelfSubjectReviewDieMut)(nil)
-	_ diefields.DieObjectOf[dieauthenticationv1.TokenRequest, *dieauthenticationv1.TokenRequestDie, *dieauthenticationv1.TokenRequestDieMut]                   = (*dieauthenticationv1.TokenRequestDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthenticationv1.TokenRequest, *dieauthenticationv1.TokenRequestDie, *dieauthenticationv1.TokenRequestDieMut]                = (*dieauthenticationv1.TokenRequestDieMut)(nil)
-	_ diefields.DieObjectOf[dieauthenticationv1.TokenReview, *dieauthenticationv1.TokenReviewDie, *dieauthenticationv1.TokenReviewDieMut]                      = (*dieauthenticationv1.TokenReviewDie)(nil)
-	_ diefields.DieObjectMutOf[dieauthenticationv1.TokenReview, *dieauthenticationv1.TokenReviewDie, *dieauthenticationv1.TokenReviewDieMut]                   = (*dieauthenticationv1.TokenReviewDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.BoundObjectReference, *dieauthenticationv1.BoundObjectReferenceDie, *dieauthenticationv1.BoundObjectReferenceDieMut]             = (*dieauthenticationv1.BoundObjectReferenceDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.BoundObjectReference, *dieauthenticationv1.BoundObjectReferenceDie, *dieauthenticationv1.BoundObjectReferenceDieMut]          = (*dieauthenticationv1.BoundObjectReferenceDieMut)(nil)
+	_ diefields.DieObjectOf[dieauthenticationv1.SelfSubjectReview, *dieauthenticationv1.SelfSubjectReviewDie, *dieauthenticationv1.SelfSubjectReviewDieMut]              = (*dieauthenticationv1.SelfSubjectReviewDie)(nil)
+	_ diefields.DieObjectMutOf[dieauthenticationv1.SelfSubjectReview, *dieauthenticationv1.SelfSubjectReviewDie, *dieauthenticationv1.SelfSubjectReviewDieMut]           = (*dieauthenticationv1.SelfSubjectReviewDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.SelfSubjectReviewStatus, *dieauthenticationv1.SelfSubjectReviewStatusDie, *dieauthenticationv1.SelfSubjectReviewStatusDieMut]    = (*dieauthenticationv1.SelfSubjectReviewStatusDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.SelfSubjectReviewStatus, *dieauthenticationv1.SelfSubjectReviewStatusDie, *dieauthenticationv1.SelfSubjectReviewStatusDieMut] = (*dieauthenticationv1.SelfSubjectReviewStatusDieMut)(nil)
+	_ diefields.DieObjectOf[dieauthenticationv1.TokenRequest, *dieauthenticationv1.TokenRequestDie, *dieauthenticationv1.TokenRequestDieMut]                             = (*dieauthenticationv1.TokenRequestDie)(nil)
+	_ diefields.DieObjectMutOf[dieauthenticationv1.TokenRequest, *dieauthenticationv1.TokenRequestDie, *dieauthenticationv1.TokenRequestDieMut]                          = (*dieauthenticationv1.TokenRequestDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.TokenRequestSpec, *dieauthenticationv1.TokenRequestSpecDie, *dieauthenticationv1.TokenRequestSpecDieMut]                         = (*dieauthenticationv1.TokenRequestSpecDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.TokenRequestSpec, *dieauthenticationv1.TokenRequestSpecDie, *dieauthenticationv1.TokenRequestSpecDieMut]                      = (*dieauthenticationv1.TokenRequestSpecDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.TokenRequestStatus, *dieauthenticationv1.TokenRequestStatusDie, *dieauthenticationv1.TokenRequestStatusDieMut]                   = (*dieauthenticationv1.TokenRequestStatusDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.TokenRequestStatus, *dieauthenticationv1.TokenRequestStatusDie, *dieauthenticationv1.TokenRequestStatusDieMut]                = (*dieauthenticationv1.TokenRequestStatusDieMut)(nil)
+	_ diefields.DieObjectOf[dieauthenticationv1.TokenReview, *dieauthenticationv1.TokenReviewDie, *dieauthenticationv1.TokenReviewDieMut]                                = (*dieauthenticationv1.TokenReviewDie)(nil)
+	_ diefields.DieObjectMutOf[dieauthenticationv1.TokenReview, *dieauthenticationv1.TokenReviewDie, *dieauthenticationv1.TokenReviewDieMut]                             = (*dieauthenticationv1.TokenReviewDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.TokenReviewSpec, *dieauthenticationv1.TokenReviewSpecDie, *dieauthenticationv1.TokenReviewSpecDieMut]                            = (*dieauthenticationv1.TokenReviewSpecDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.TokenReviewSpec, *dieauthenticationv1.TokenReviewSpecDie, *dieauthenticationv1.TokenReviewSpecDieMut]                         = (*dieauthenticationv1.TokenReviewSpecDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.TokenReviewStatus, *dieauthenticationv1.TokenReviewStatusDie, *dieauthenticationv1.TokenReviewStatusDieMut]                      = (*dieauthenticationv1.TokenReviewStatusDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.TokenReviewStatus, *dieauthenticationv1.TokenReviewStatusDie, *dieauthenticationv1.TokenReviewStatusDieMut]                   = (*dieauthenticationv1.TokenReviewStatusDieMut)(nil)
+	_ diebase.DieOf[dieauthenticationv1.UserInfo, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]                                                 = (*dieauthenticationv1.UserInfoDie)(nil)
+	_ diebase.DieMutOf[dieauthenticationv1.UserInfo, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]                                              = (*dieauthenticationv1.UserInfoDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

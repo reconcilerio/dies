@@ -21,6 +21,7 @@ package v2_test
 import (
 	apidiscoveryv2 "k8s.io/api/apidiscovery/v2"
 	dieapidiscoveryv2 "reconciler.io/dies/apis/v2/apidiscovery/v2"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -43,10 +44,16 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieapidiscoveryv2.APIGroupDiscovery, *dieapidiscoveryv2.APIGroupDiscoveryDie, *dieapidiscoveryv2.APIGroupDiscoveryDieMut]    = (*dieapidiscoveryv2.APIGroupDiscoveryDie)(nil)
-	_ diefields.DieObjectMutOf[dieapidiscoveryv2.APIGroupDiscovery, *dieapidiscoveryv2.APIGroupDiscoveryDie, *dieapidiscoveryv2.APIGroupDiscoveryDieMut] = (*dieapidiscoveryv2.APIGroupDiscoveryDieMut)(nil)
-	_ dielists.DieListOf[*dieapidiscoveryv2.APIGroupDiscoveryDie]                                                                                        = (*dieapidiscoveryv2.APIGroupDiscoveryListDie)(nil)
-	_ dielists.DieListOf[*dieapidiscoveryv2.APIGroupDiscoveryDieMut]                                                                                     = (*dieapidiscoveryv2.APIGroupDiscoveryListDieMut)(nil)
+	_ diefields.DieObjectOf[dieapidiscoveryv2.APIGroupDiscovery, *dieapidiscoveryv2.APIGroupDiscoveryDie, *dieapidiscoveryv2.APIGroupDiscoveryDieMut]              = (*dieapidiscoveryv2.APIGroupDiscoveryDie)(nil)
+	_ diefields.DieObjectMutOf[dieapidiscoveryv2.APIGroupDiscovery, *dieapidiscoveryv2.APIGroupDiscoveryDie, *dieapidiscoveryv2.APIGroupDiscoveryDieMut]           = (*dieapidiscoveryv2.APIGroupDiscoveryDieMut)(nil)
+	_ diebase.DieOf[dieapidiscoveryv2.APIResourceDiscovery, *dieapidiscoveryv2.APIResourceDiscoveryDie, *dieapidiscoveryv2.APIResourceDiscoveryDieMut]             = (*dieapidiscoveryv2.APIResourceDiscoveryDie)(nil)
+	_ diebase.DieMutOf[dieapidiscoveryv2.APIResourceDiscovery, *dieapidiscoveryv2.APIResourceDiscoveryDie, *dieapidiscoveryv2.APIResourceDiscoveryDieMut]          = (*dieapidiscoveryv2.APIResourceDiscoveryDieMut)(nil)
+	_ diebase.DieOf[dieapidiscoveryv2.APISubresourceDiscovery, *dieapidiscoveryv2.APISubresourceDiscoveryDie, *dieapidiscoveryv2.APISubresourceDiscoveryDieMut]    = (*dieapidiscoveryv2.APISubresourceDiscoveryDie)(nil)
+	_ diebase.DieMutOf[dieapidiscoveryv2.APISubresourceDiscovery, *dieapidiscoveryv2.APISubresourceDiscoveryDie, *dieapidiscoveryv2.APISubresourceDiscoveryDieMut] = (*dieapidiscoveryv2.APISubresourceDiscoveryDieMut)(nil)
+	_ diebase.DieOf[dieapidiscoveryv2.APIVersionDiscovery, *dieapidiscoveryv2.APIVersionDiscoveryDie, *dieapidiscoveryv2.APIVersionDiscoveryDieMut]                = (*dieapidiscoveryv2.APIVersionDiscoveryDie)(nil)
+	_ diebase.DieMutOf[dieapidiscoveryv2.APIVersionDiscovery, *dieapidiscoveryv2.APIVersionDiscoveryDie, *dieapidiscoveryv2.APIVersionDiscoveryDieMut]             = (*dieapidiscoveryv2.APIVersionDiscoveryDieMut)(nil)
+	_ dielists.DieListOf[*dieapidiscoveryv2.APIGroupDiscoveryDie]                                                                                                  = (*dieapidiscoveryv2.APIGroupDiscoveryListDie)(nil)
+	_ dielists.DieListOf[*dieapidiscoveryv2.APIGroupDiscoveryDieMut]                                                                                               = (*dieapidiscoveryv2.APIGroupDiscoveryListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

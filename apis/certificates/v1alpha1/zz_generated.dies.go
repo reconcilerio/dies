@@ -55,7 +55,7 @@ import (
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleDie struct {
-	diebase.DieObjectBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieObjectBase[*ClusterTrustBundle, *ClusterTrustBundleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -63,18 +63,76 @@ type ClusterTrustBundleDie struct {
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
 type ClusterTrustBundleDieMut struct {
-	diebase.DieObjectMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieObjectMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie]
 }
 
-func (*ClusterTrustBundleDie) DieFrom(b diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDie {
-	return &ClusterTrustBundleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *ClusterTrustBundleDie {
+	m, out := new(ClusterTrustBundleDieMut), new(ClusterTrustBundleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDieMut {
-	return &ClusterTrustBundleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
+	m := new(ClusterTrustBundleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1alpha1", Kind: "ClusterTrustBundle"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleDie) Equal(o *ClusterTrustBundleDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterTrustBundleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterTrustBundleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleDie) DieValue(*ClusterTrustBundle) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *ClusterTrustBundleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
+	out := new(ClusterTrustBundleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleDieMut) Equal(o *ClusterTrustBundleDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterTrustBundleDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterTrustBundleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleDieMut) DieValue(*ClusterTrustBundle) {}
+
+var ClusterTrustBundleBlank = diebase.BlankOf(new(ClusterTrustBundleDie), ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1alpha1", Kind: "ClusterTrustBundle"}})
 
 var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -167,7 +225,7 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -175,18 +233,74 @@ type ClusterTrustBundleSpecDie struct {
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
 type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie]
 }
 
-func (*ClusterTrustBundleSpecDie) DieFrom(b diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDie {
-	return &ClusterTrustBundleSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDieMut)) *ClusterTrustBundleSpecDie {
+	m, out := new(ClusterTrustBundleSpecDieMut), new(ClusterTrustBundleSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDieMut {
-	return &ClusterTrustBundleSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
+	m := new(ClusterTrustBundleSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleSpecDie) Equal(o *ClusterTrustBundleSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterTrustBundleSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleSpecDie) DieValue(*ClusterTrustBundleSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpecDieMut)) *ClusterTrustBundleSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterTrustBundleSpecDieMut) DieReadOnly() *ClusterTrustBundleSpecDie {
+	out := new(ClusterTrustBundleSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleSpecDieMut) Equal(o *ClusterTrustBundleSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterTrustBundleSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleSpecDieMut) DieValue(*ClusterTrustBundleSpec) {}
+
+var ClusterTrustBundleSpecBlank = diebase.BlankOf(new(ClusterTrustBundleSpecDie), nil)
 
 var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "signerName", Type: (*string)(nil)},

@@ -157,3 +157,54 @@ func TestSharedMethodsMisplaced(t *testing.T) {
 		})
 	}
 }
+
+func TestDieMethodsYieldToHand(t *testing.T) {
+	pg := sharedGen(t, `
+// +die:shared
+func (d *DuckDie) Equal(o *DuckDie) bool { return true }
+
+func (d *DuckDieMut) MarshalJSON() ([]byte, error) { return nil, nil }
+`)
+	if _, err := pg.sharedMethods(); err != nil {
+		t.Fatal(err)
+	}
+	pg.dieMethods("Duck", "DuckDie", "DuckDieMut", true)
+	got := pg.f.buf.String()
+	for _, m := range []string{"*DuckDie) Equal(", "*DuckDieMut) Equal(", "*DuckDieMut) MarshalJSON("} {
+		if strings.Contains(got, m) {
+			t.Errorf("generated %s, which is declared by hand or shared", m)
+		}
+	}
+	for _, m := range []string{
+		"*DuckDie) DieStamp(", "*DuckDie) DieMutable(", "*DuckDie) MarshalJSON(", "*DuckDie) UnmarshalJSON(", "*DuckDie) DeepCopyObject(", "*DuckDie) DieValue(",
+		"*DuckDieMut) DieStamp(", "*DuckDieMut) DieReadOnly(", "*DuckDieMut) UnmarshalJSON(", "*DuckDieMut) DeepCopyObject(", "*DuckDieMut) DieValue(",
+	} {
+		if strings.Count(got, m) != 1 {
+			t.Errorf("want %s once in:\n%s", m, got)
+		}
+	}
+}
+
+func TestUsesDies(t *testing.T) {
+	parse := func(src string) *packages.Package {
+		f, err := parser.ParseFile(token.NewFileSet(), "a.go", src, parser.ParseComments)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return &packages.Package{Syntax: []*ast.File{f}, Imports: map[string]*packages.Package{}}
+	}
+	dies := parse("package v1\n\n// +die\ntype Duck struct{}\n")
+	direct := parse("package pond")
+	direct.Imports["v1"] = dies
+	through := parse("package farm")
+	through.Imports["pond"] = direct
+	other := parse("package other")
+	for name, tt := range map[string]struct {
+		p    *packages.Package
+		want bool
+	}{"direct": {direct, true}, "through another": {through, true}, "neither": {other, false}} {
+		if got := usesDies(tt.p); got != tt.want {
+			t.Errorf("%s: got %v, want %v", name, got, tt.want)
+		}
+	}
+}

@@ -61,7 +61,8 @@ func (g *generator) dies(patterns []string) error {
 // Generated dies may be stale or not generated yet, and hand-written code may
 // refer to dies that don't exist, so type errors in die packages are
 // tolerated, unless they are in the die metadata: a +die declaration or a
-// type _ metadata declaration. Parse errors in a die package, and any error
+// type _ metadata declaration. So are type errors in packages that use dies,
+// whose code may not suit stale ones. Parse errors in either, and any error
 // in another package, mean the metadata cannot be read, and fail.
 func (g *generator) load(patterns []string) ([]*packages.Package, error) {
 	pkgs, err := packages.Load(&packages.Config{
@@ -76,10 +77,11 @@ func (g *generator) load(patterns []string) ([]*packages.Package, error) {
 	})
 	packages.Visit(pkgs, nil, func(p *packages.Package) {
 		if !isDiePackage(p) {
+			uses := len(p.Errors) > 0 && usesDies(p)
 			for _, e := range p.Errors {
 				// a missing package imported by generated dies is reported
 				// against that package
-				if inGeneratedDies(e) {
+				if inGeneratedDies(e) || uses && e.Kind == packages.TypeError {
 					g.ignored++
 					continue
 				}
@@ -310,6 +312,17 @@ func (g *generator) checkErrors(m *pkgMeta) []error {
 		}
 	}
 	return errs
+}
+
+// usesDies reports whether a package imports a die package, itself or
+// through the packages it imports.
+func usesDies(p *packages.Package) bool {
+	uses := false
+	packages.Visit([]*packages.Package{p}, func(i *packages.Package) bool {
+		uses = uses || isDiePackage(i)
+		return !uses
+	}, nil)
+	return uses
 }
 
 func inGeneratedDies(e packages.Error) bool {

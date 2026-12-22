@@ -20,6 +20,7 @@ package v1alpha1_test
 
 import (
 	vendirv1alpha1 "reconciler.io/dies/examples/kapp/vendir/v1alpha1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	testing "testing"
 )
@@ -35,3 +36,13 @@ func TestDiesMatchTypes(t *testing.T) {
 		}
 	}
 }
+
+// typed, object and list dies have the methods of their interfaces
+var (
+	_ diebase.DieOf[vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]                                                       = (*vendirv1alpha1.VersionSelectionDie)(nil)
+	_ diebase.DieMutOf[vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]                                                    = (*vendirv1alpha1.VersionSelectionDieMut)(nil)
+	_ diebase.DieOf[vendirv1alpha1.VersionSelectionSemver, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]                                     = (*vendirv1alpha1.VersionSelectionSemverDie)(nil)
+	_ diebase.DieMutOf[vendirv1alpha1.VersionSelectionSemver, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]                                  = (*vendirv1alpha1.VersionSelectionSemverDieMut)(nil)
+	_ diebase.DieOf[vendirv1alpha1.VersionSelectionSemverPrereleases, *vendirv1alpha1.VersionSelectionSemverPrereleasesDie, *vendirv1alpha1.VersionSelectionSemverPrereleasesDieMut]    = (*vendirv1alpha1.VersionSelectionSemverPrereleasesDie)(nil)
+	_ diebase.DieMutOf[vendirv1alpha1.VersionSelectionSemverPrereleases, *vendirv1alpha1.VersionSelectionSemverPrereleasesDie, *vendirv1alpha1.VersionSelectionSemverPrereleasesDieMut] = (*vendirv1alpha1.VersionSelectionSemverPrereleasesDieMut)(nil)
+)

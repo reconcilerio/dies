@@ -42,7 +42,7 @@ import (
 // StorageVersionMigrationDie is immutable: it reads.
 // [StorageVersionMigrationDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationDie struct {
-	diebase.DieObjectBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]
+	diebase.DieObjectBase[*StorageVersionMigration, *StorageVersionMigrationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,18 +50,80 @@ type StorageVersionMigrationDie struct {
 
 // StorageVersionMigrationDieMut is the mutable die of [StorageVersionMigration]: see [StorageVersionMigrationDie].
 type StorageVersionMigrationDieMut struct {
-	diebase.DieObjectMutBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]
+	diebase.DieObjectMutBase[*StorageVersionMigration, *StorageVersionMigrationDie]
 }
 
-func (*StorageVersionMigrationDie) DieFrom(b diebase.DieBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]) *StorageVersionMigrationDie {
-	return &StorageVersionMigrationDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionMigrationDie) DieStamp(fn func(m *StorageVersionMigrationDieMut)) *StorageVersionMigrationDie {
+	m, out := new(StorageVersionMigrationDieMut), new(StorageVersionMigrationDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionMigrationDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]) *StorageVersionMigrationDieMut {
-	return &StorageVersionMigrationDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionMigrationDie) DieMutable() *StorageVersionMigrationDieMut {
+	m := new(StorageVersionMigrationDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionMigrationBlank = diebase.BlankOf[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut](StorageVersionMigration{TypeMeta: metav1.TypeMeta{APIVersion: "storagemigration.k8s.io/v1beta1", Kind: "StorageVersionMigration"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionMigrationDie) Equal(o *StorageVersionMigrationDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionMigrationDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionMigrationDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *StorageVersionMigrationDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionMigrationDie) DieValue(*StorageVersionMigration) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionMigrationDieMut) DieStamp(fn func(m *StorageVersionMigrationDieMut)) *StorageVersionMigrationDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionMigrationDieMut) DieReadOnly() *StorageVersionMigrationDie {
+	out := new(StorageVersionMigrationDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionMigrationDieMut) Equal(o *StorageVersionMigrationDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionMigrationDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionMigrationDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *StorageVersionMigrationDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionMigrationDieMut) DieValue(*StorageVersionMigration) {}
+
+var StorageVersionMigrationBlank = diebase.BlankOf(new(StorageVersionMigrationDie), StorageVersionMigration{TypeMeta: metav1.TypeMeta{APIVersion: "storagemigration.k8s.io/v1beta1", Kind: "StorageVersionMigration"}})
 
 var storageVersionMigrationFields = diefields.Table{Of: (*StorageVersionMigration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -167,7 +229,7 @@ func NewStorageVersionMigrationListMut(items ...*StorageVersionMigrationDieMut) 
 // StorageVersionMigrationSpecDie is immutable: it reads.
 // [StorageVersionMigrationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationSpecDie struct {
-	diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
+	diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -175,18 +237,74 @@ type StorageVersionMigrationSpecDie struct {
 
 // StorageVersionMigrationSpecDieMut is the mutable die of [StorageVersionMigrationSpec]: see [StorageVersionMigrationSpecDie].
 type StorageVersionMigrationSpecDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
+	diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie]
 }
 
-func (*StorageVersionMigrationSpecDie) DieFrom(b diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]) *StorageVersionMigrationSpecDie {
-	return &StorageVersionMigrationSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionMigrationSpecDie) DieStamp(fn func(m *StorageVersionMigrationSpecDieMut)) *StorageVersionMigrationSpecDie {
+	m, out := new(StorageVersionMigrationSpecDieMut), new(StorageVersionMigrationSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionMigrationSpecDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]) *StorageVersionMigrationSpecDieMut {
-	return &StorageVersionMigrationSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionMigrationSpecDie) DieMutable() *StorageVersionMigrationSpecDieMut {
+	m := new(StorageVersionMigrationSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionMigrationSpecBlank = diebase.Blank[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionMigrationSpecDie) Equal(o *StorageVersionMigrationSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionMigrationSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionMigrationSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionMigrationSpecDie) DieValue(*StorageVersionMigrationSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionMigrationSpecDieMut) DieStamp(fn func(m *StorageVersionMigrationSpecDieMut)) *StorageVersionMigrationSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionMigrationSpecDieMut) DieReadOnly() *StorageVersionMigrationSpecDie {
+	out := new(StorageVersionMigrationSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionMigrationSpecDieMut) Equal(o *StorageVersionMigrationSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionMigrationSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionMigrationSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionMigrationSpecDieMut) DieValue(*StorageVersionMigrationSpec) {}
+
+var StorageVersionMigrationSpecBlank = diebase.BlankOf(new(StorageVersionMigrationSpecDie), nil)
 
 var storageVersionMigrationSpecFields = diefields.Table{Of: (*StorageVersionMigrationSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "resource", Kind: diefields.Struct, Die: (*diemetav1.GroupResourceDie)(nil), DieMut: (*diemetav1.GroupResourceDieMut)(nil)},
@@ -214,7 +332,7 @@ func (d *StorageVersionMigrationSpecDieMut) Resource() *diemetav1.GroupResourceD
 // StorageVersionMigrationStatusDie is immutable: it reads.
 // [StorageVersionMigrationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationStatusDie struct {
-	diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
+	diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -222,18 +340,76 @@ type StorageVersionMigrationStatusDie struct {
 
 // StorageVersionMigrationStatusDieMut is the mutable die of [StorageVersionMigrationStatus]: see [StorageVersionMigrationStatusDie].
 type StorageVersionMigrationStatusDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
+	diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie]
 }
 
-func (*StorageVersionMigrationStatusDie) DieFrom(b diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]) *StorageVersionMigrationStatusDie {
-	return &StorageVersionMigrationStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *StorageVersionMigrationStatusDie) DieStamp(fn func(m *StorageVersionMigrationStatusDieMut)) *StorageVersionMigrationStatusDie {
+	m, out := new(StorageVersionMigrationStatusDieMut), new(StorageVersionMigrationStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*StorageVersionMigrationStatusDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]) *StorageVersionMigrationStatusDieMut {
-	return &StorageVersionMigrationStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *StorageVersionMigrationStatusDie) DieMutable() *StorageVersionMigrationStatusDieMut {
+	m := new(StorageVersionMigrationStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var StorageVersionMigrationStatusBlank = diebase.Blank[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionMigrationStatusDie) Equal(o *StorageVersionMigrationStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionMigrationStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *StorageVersionMigrationStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionMigrationStatusDie) DieValue(*StorageVersionMigrationStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *StorageVersionMigrationStatusDieMut) DieStamp(fn func(m *StorageVersionMigrationStatusDieMut)) *StorageVersionMigrationStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *StorageVersionMigrationStatusDieMut) DieReadOnly() *StorageVersionMigrationStatusDie {
+	out := new(StorageVersionMigrationStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *StorageVersionMigrationStatusDieMut) Equal(o *StorageVersionMigrationStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *StorageVersionMigrationStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *StorageVersionMigrationStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*StorageVersionMigrationStatusDieMut) DieValue(*StorageVersionMigrationStatus) {}
+
+var StorageVersionMigrationStatusBlank = diebase.BlankOf(new(StorageVersionMigrationStatusDie), nil)
 
 var storageVersionMigrationStatusFields = diefields.Table{Of: (*StorageVersionMigrationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},

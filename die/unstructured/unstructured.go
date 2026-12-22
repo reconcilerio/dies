@@ -39,21 +39,75 @@ import (
 // accessors: their values are read, and an ObjectMut's written, through
 // nodes, from [Object.Node].
 type Object struct {
-	base.DieObjectBase[*map[string]any, *Object, *ObjectMut]
+	base.DieObjectBase[*map[string]any, *ObjectMut]
 }
 
-func (*Object) DieFrom(b base.DieBase[*map[string]any, *Object, *ObjectMut]) *Object {
-	return &Object{base.AsObject(b)}
+// DieValue marks the die as a location of its value. It does nothing.
+func (*Object) DieValue(*map[string]any) {}
+
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *Object) DieStamp(fn func(m *ObjectMut)) *Object {
+	m, r := new(ObjectMut), new(Object)
+	s := base.Stamp(d, m)
+	fn(m)
+	s.To(r)
+	return r
 }
+
+// DieMutable returns a mutable copy of the die.
+func (d *Object) DieMutable() *ObjectMut {
+	m := new(ObjectMut)
+	base.CopyTo(d, m)
+	return m
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *Object) Equal(o *Object) bool { return base.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *Object) MarshalJSON() ([]byte, error) { return base.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable.
+func (d *Object) UnmarshalJSON(data []byte) error { return base.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *Object) DeepCopyObject() runtime.Object { return base.DeepCopy(d) }
 
 // ObjectMut is the mutable die of an object with no Go type: see [Object].
 type ObjectMut struct {
-	base.DieObjectMutBase[*map[string]any, *Object, *ObjectMut]
+	base.DieObjectMutBase[*map[string]any, *Object]
 }
 
-func (*ObjectMut) DieFrom(b base.DieMutBase[*map[string]any, *Object, *ObjectMut]) *ObjectMut {
-	return &ObjectMut{base.AsObjectMut(b)}
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ObjectMut) DieValue(*map[string]any) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ObjectMut) DieStamp(fn func(m *ObjectMut)) *ObjectMut {
+	s := base.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
 }
+
+// DieReadOnly returns an immutable die sharing this die's state.
+func (d *ObjectMut) DieReadOnly() *Object {
+	r := new(Object)
+	base.ShareTo(d, r)
+	return r
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ObjectMut) Equal(o *ObjectMut) bool { return base.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ObjectMut) MarshalJSON() ([]byte, error) { return base.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ObjectMut) UnmarshalJSON(data []byte) error { return base.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ObjectMut) DeepCopyObject() runtime.Object { return base.DeepCopy(d) }
 
 var (
 	_ base.DieOf[map[string]any, *Object, *ObjectMut]    = (*Object)(nil)

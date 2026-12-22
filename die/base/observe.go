@@ -20,6 +20,7 @@ import (
 	"reflect"
 
 	"reconciler.io/dies/v2/die/internal/core"
+	"reconciler.io/dies/v2/die/internal/dies"
 	"reconciler.io/dies/v2/die/internal/refs"
 )
 
@@ -95,12 +96,12 @@ func Observers(d Die) []ObserverInfo {
 // Observe returns a copy of an immutable root die, observed as [ObserveMut]
 // observes a mutable die. An immutable die doesn't change, so its observers
 // are called within the dies derived from it that do, such as within
-// [DieBase.DieStamp].
+// [DieOf.DieStamp].
 //
 // It panics on a die within another, or a jig, whose copy would be detached
 // from what it is within: observe a part of an immutable root within a stamp
 // of the root, root.DieStamp(func(m M) { ObserveMut(m.Status(), fn) }).
-func Observe[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fn func(m M, c Change[D])) D {
+func Observe[D stampable[M], M MutableDie](d D, fn func(m M, c Change[D])) D {
 	r := mustRef(d)
 	switch {
 	case len(r.At) > 0:
@@ -109,8 +110,8 @@ func Observe[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fn func(m M, c Cha
 		panic(core.Errorf("die: Observe on an immutable jig would observe a detached copy; observe the jig's source, or a mutable jig"))
 	}
 	h := core.Must(r.CopyOf(false))
-	observed := wrap[P, D, M](h, nil)
-	observe[P, D, M](h, nil, fn)
+	observed := dies.Wrap[D](h, nil)
+	observe[D, M](r.T, h, nil, fn)
 	return observed
 }
 
@@ -119,14 +120,13 @@ func Observe[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fn func(m M, c Cha
 // change, as immutable dies. It is called on this die and the dies derived
 // from it. A die within another, such as m.Status(), shares its root's state,
 // so it observes that part of the root.
-func ObserveMut[P any, D dieP[P, D, M], M dieMutP[P, D, M]](m M, fn func(m M, c Change[D])) {
+func ObserveMut[M readable[D], D ImmutableDie](m M, fn func(m M, c Change[D])) {
 	r := mustRef(m)
-	observe[P, D, M](r.H, r.At, fn)
+	observe[D, M](r.T, r.H, r.At, fn)
 }
 
 // observe registers an observer of the die at a location on its holder.
-func observe[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D])) {
-	t := elem[P]()
+func observe[D ImmutableDie, M MutableDie](t reflect.Type, h *core.Holder, at Path, fn func(m M, c Change[D])) {
 	core.Check(h.Observe(&core.Observer{
 		At:     at,
 		Target: at,
@@ -134,7 +134,7 @@ func observe[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path
 			return refs.Ref{H: h, At: at, T: t}.Value()
 		},
 		Fn: func(h *core.Holder, at Path, d core.Delta) error {
-			fn(wrapMut[P, D, M](h, at), Change[D]{Before: wrap[P, D, M](d.Was, at), After: wrap[P, D, M](d.Now, at)})
+			fn(dies.Wrap[M](h, at), Change[D]{Before: dies.Wrap[D](d.Was, at), After: dies.Wrap[D](d.Now, at)})
 			return nil
 		},
 	}))
@@ -145,8 +145,9 @@ func init() {
 	// frozen state an observer's change holds
 	core.ReadOnly = func(d any) any {
 		if m, ok := d.(MutableDie); ok {
-			_, _, d := m.dieImmutableState(shared)
-			return d
+			r := mustRef(m)
+			_, _, t := m.dieImmutableState()
+			return dies.New(t, r.H, r.At)
 		}
 		return d
 	}

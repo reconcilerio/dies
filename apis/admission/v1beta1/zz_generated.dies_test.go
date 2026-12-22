@@ -21,6 +21,7 @@ package v1beta1_test
 import (
 	admissionv1beta1 "k8s.io/api/admission/v1beta1"
 	dieadmissionv1beta1 "reconciler.io/dies/apis/v2/admission/v1beta1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -40,6 +41,10 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
+	_ diebase.DieOf[dieadmissionv1beta1.AdmissionRequest, *dieadmissionv1beta1.AdmissionRequestDie, *dieadmissionv1beta1.AdmissionRequestDieMut]        = (*dieadmissionv1beta1.AdmissionRequestDie)(nil)
+	_ diebase.DieMutOf[dieadmissionv1beta1.AdmissionRequest, *dieadmissionv1beta1.AdmissionRequestDie, *dieadmissionv1beta1.AdmissionRequestDieMut]     = (*dieadmissionv1beta1.AdmissionRequestDieMut)(nil)
+	_ diebase.DieOf[dieadmissionv1beta1.AdmissionResponse, *dieadmissionv1beta1.AdmissionResponseDie, *dieadmissionv1beta1.AdmissionResponseDieMut]     = (*dieadmissionv1beta1.AdmissionResponseDie)(nil)
+	_ diebase.DieMutOf[dieadmissionv1beta1.AdmissionResponse, *dieadmissionv1beta1.AdmissionResponseDie, *dieadmissionv1beta1.AdmissionResponseDieMut]  = (*dieadmissionv1beta1.AdmissionResponseDieMut)(nil)
 	_ diefields.DieTypedOf[dieadmissionv1beta1.AdmissionReview, *dieadmissionv1beta1.AdmissionReviewDie, *dieadmissionv1beta1.AdmissionReviewDieMut]    = (*dieadmissionv1beta1.AdmissionReviewDie)(nil)
 	_ diefields.DieTypedMutOf[dieadmissionv1beta1.AdmissionReview, *dieadmissionv1beta1.AdmissionReviewDie, *dieadmissionv1beta1.AdmissionReviewDieMut] = (*dieadmissionv1beta1.AdmissionReviewDieMut)(nil)
 )

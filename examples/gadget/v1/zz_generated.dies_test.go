@@ -20,6 +20,7 @@ package v1_test
 
 import (
 	gadgetv1 "reconciler.io/dies/examples/gadget/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	testing "testing"
 )
@@ -34,3 +35,11 @@ func TestDiesMatchTypes(t *testing.T) {
 		}
 	}
 }
+
+// typed, object and list dies have the methods of their interfaces
+var (
+	_ diebase.DieOf[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut]    = (*gadgetv1.GadgetPartDie)(nil)
+	_ diebase.DieMutOf[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut] = (*gadgetv1.GadgetPartDieMut)(nil)
+	_ diebase.DieOf[gadgetv1.GadgetSpec, *gadgetv1.GadgetSpecDie, *gadgetv1.GadgetSpecDieMut]    = (*gadgetv1.GadgetSpecDie)(nil)
+	_ diebase.DieMutOf[gadgetv1.GadgetSpec, *gadgetv1.GadgetSpecDie, *gadgetv1.GadgetSpecDieMut] = (*gadgetv1.GadgetSpecDieMut)(nil)
+)

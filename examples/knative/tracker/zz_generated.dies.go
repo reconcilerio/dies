@@ -39,7 +39,7 @@ import (
 // ReferenceDie is immutable: it reads.
 // [ReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ReferenceDie struct {
-	diebase.DieBase[*Reference, *ReferenceDie, *ReferenceDieMut]
+	diebase.DieBase[*Reference, *ReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -47,18 +47,66 @@ type ReferenceDie struct {
 
 // ReferenceDieMut is the mutable die of [Reference]: see [ReferenceDie].
 type ReferenceDieMut struct {
-	diebase.DieMutBase[*Reference, *ReferenceDie, *ReferenceDieMut]
+	diebase.DieMutBase[*Reference, *ReferenceDie]
 }
 
-func (*ReferenceDie) DieFrom(b diebase.DieBase[*Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDie {
-	return &ReferenceDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ReferenceDie) DieStamp(fn func(m *ReferenceDieMut)) *ReferenceDie {
+	m, out := new(ReferenceDieMut), new(ReferenceDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ReferenceDieMut) DieFrom(b diebase.DieMutBase[*Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDieMut {
-	return &ReferenceDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ReferenceDie) DieMutable() *ReferenceDieMut {
+	m := new(ReferenceDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ReferenceBlank = diebase.Blank[Reference, *ReferenceDie, *ReferenceDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ReferenceDie) Equal(o *ReferenceDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ReferenceDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ReferenceDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ReferenceDie) DieValue(*Reference) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ReferenceDieMut) DieStamp(fn func(m *ReferenceDieMut)) *ReferenceDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ReferenceDieMut) DieReadOnly() *ReferenceDie {
+	out := new(ReferenceDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ReferenceDieMut) Equal(o *ReferenceDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ReferenceDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ReferenceDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ReferenceDieMut) DieValue(*Reference) {}
+
+var ReferenceBlank = diebase.BlankOf(new(ReferenceDie), nil)
 
 var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "apiVersion", Type: (*string)(nil)},

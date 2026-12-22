@@ -73,7 +73,8 @@ The cost is spelling the mutable type in stamp functions (`func(m *DeploymentDie
 ### Compiled once, not once per die
 
 Go compiles a generic method once per shape of type argument. Every pointer type is one shape, while every struct is its own. So:
-- The bases are generic over the value's pointer type, `DieBase[*T, D, M]`. Their methods compile once for all dies.
+- The bases are generic over pointer types, `DieBase[*T, M]`, and hold a die's state. A method of a generic base is still compiled twice for each die, for the base and for the die, so they have few.
+- The methods that name a die's types, such as `DieStamp`, are generated on each die, over functions that take any die. They are compiled once per die.
 - Field tables aren't generic, and aren't code: each is constant data, its types named by nil pointers, and an accessor names its field by index.
 - Operations that don't need to be methods are functions in the `die` package (`die.FeedJSON`, `die.ReleaseApplyPatch`, `die.Intent`). A method of a generic base is compiled for every die whether it's called or not: about 1,400 functions per method in core/v1. A function is compiled once.
 

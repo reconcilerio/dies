@@ -41,7 +41,7 @@ import (
 // LeaseDie is immutable: it reads.
 // [LeaseDieMut], its mutable die, also writes, as DieStamp passes it.
 type LeaseDie struct {
-	diebase.DieObjectBase[*Lease, *LeaseDie, *LeaseDieMut]
+	diebase.DieObjectBase[*Lease, *LeaseDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,18 +49,72 @@ type LeaseDie struct {
 
 // LeaseDieMut is the mutable die of [Lease]: see [LeaseDie].
 type LeaseDieMut struct {
-	diebase.DieObjectMutBase[*Lease, *LeaseDie, *LeaseDieMut]
+	diebase.DieObjectMutBase[*Lease, *LeaseDie]
 }
 
-func (*LeaseDie) DieFrom(b diebase.DieBase[*Lease, *LeaseDie, *LeaseDieMut]) *LeaseDie {
-	return &LeaseDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LeaseDie) DieStamp(fn func(m *LeaseDieMut)) *LeaseDie {
+	m, out := new(LeaseDieMut), new(LeaseDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LeaseDieMut) DieFrom(b diebase.DieMutBase[*Lease, *LeaseDie, *LeaseDieMut]) *LeaseDieMut {
-	return &LeaseDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *LeaseDie) DieMutable() *LeaseDieMut {
+	m := new(LeaseDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LeaseBlank = diebase.BlankOf[Lease, *LeaseDie, *LeaseDieMut](Lease{TypeMeta: metav1.TypeMeta{APIVersion: "coordination.k8s.io/v1", Kind: "Lease"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *LeaseDie) Equal(o *LeaseDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LeaseDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LeaseDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *LeaseDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LeaseDie) DieValue(*Lease) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LeaseDieMut) DieStamp(fn func(m *LeaseDieMut)) *LeaseDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LeaseDieMut) DieReadOnly() *LeaseDie {
+	out := new(LeaseDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LeaseDieMut) Equal(o *LeaseDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LeaseDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LeaseDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *LeaseDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LeaseDieMut) DieValue(*Lease) {}
+
+var LeaseBlank = diebase.BlankOf(new(LeaseDie), Lease{TypeMeta: metav1.TypeMeta{APIVersion: "coordination.k8s.io/v1", Kind: "Lease"}})
 
 var leaseFields = diefields.Table{Of: (*Lease)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -155,7 +209,7 @@ func NewLeaseListMut(items ...*LeaseDieMut) *LeaseListDieMut {
 // LeaseSpecDie is immutable: it reads.
 // [LeaseSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type LeaseSpecDie struct {
-	diebase.DieBase[*LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]
+	diebase.DieBase[*LeaseSpec, *LeaseSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -163,18 +217,66 @@ type LeaseSpecDie struct {
 
 // LeaseSpecDieMut is the mutable die of [LeaseSpec]: see [LeaseSpecDie].
 type LeaseSpecDieMut struct {
-	diebase.DieMutBase[*LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]
+	diebase.DieMutBase[*LeaseSpec, *LeaseSpecDie]
 }
 
-func (*LeaseSpecDie) DieFrom(b diebase.DieBase[*LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]) *LeaseSpecDie {
-	return &LeaseSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LeaseSpecDie) DieStamp(fn func(m *LeaseSpecDieMut)) *LeaseSpecDie {
+	m, out := new(LeaseSpecDieMut), new(LeaseSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LeaseSpecDieMut) DieFrom(b diebase.DieMutBase[*LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]) *LeaseSpecDieMut {
-	return &LeaseSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *LeaseSpecDie) DieMutable() *LeaseSpecDieMut {
+	m := new(LeaseSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LeaseSpecBlank = diebase.Blank[LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *LeaseSpecDie) Equal(o *LeaseSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LeaseSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LeaseSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LeaseSpecDie) DieValue(*LeaseSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LeaseSpecDieMut) DieStamp(fn func(m *LeaseSpecDieMut)) *LeaseSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LeaseSpecDieMut) DieReadOnly() *LeaseSpecDie {
+	out := new(LeaseSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LeaseSpecDieMut) Equal(o *LeaseSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LeaseSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LeaseSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LeaseSpecDieMut) DieValue(*LeaseSpec) {}
+
+var LeaseSpecBlank = diebase.BlankOf(new(LeaseSpecDie), nil)
 
 var leaseSpecFields = diefields.Table{Of: (*LeaseSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "holderIdentity", Type: (**string)(nil)},

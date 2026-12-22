@@ -48,7 +48,7 @@ type ListMapMut[C, CD, CDM, K any] struct {
 }
 
 // DieReadOnly returns the immutable list map of the same location, sharing
-// this one's state, as [base.DieMutBase.DieReadOnly] does a die's: it reads
+// this one's state, as [base.DieMutOf.DieReadOnly] does a die's: it reads
 // what is written through this one.
 func (l *ListMapMut[C, CD, CDM, K]) DieReadOnly() *ListMap[C, CD, K] {
 	return &ListMap[C, CD, K]{h: l.h, at: l.at, keys: l.keys, key: l.key, keyOf: l.keyOf, wrap: l.readOnly}

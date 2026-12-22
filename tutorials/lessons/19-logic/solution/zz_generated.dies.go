@@ -40,7 +40,7 @@ import (
 // OrderDie is immutable: it reads.
 // [OrderDieMut], its mutable die, also writes, as DieStamp passes it.
 type OrderDie struct {
-	diebase.DieObjectBase[*Order, *OrderDie, *OrderDieMut]
+	diebase.DieObjectBase[*Order, *OrderDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,18 +48,72 @@ type OrderDie struct {
 
 // OrderDieMut is the mutable die of [Order]: see [OrderDie].
 type OrderDieMut struct {
-	diebase.DieObjectMutBase[*Order, *OrderDie, *OrderDieMut]
+	diebase.DieObjectMutBase[*Order, *OrderDie]
 }
 
-func (*OrderDie) DieFrom(b diebase.DieBase[*Order, *OrderDie, *OrderDieMut]) *OrderDie {
-	return &OrderDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OrderDie) DieStamp(fn func(m *OrderDieMut)) *OrderDie {
+	m, out := new(OrderDieMut), new(OrderDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OrderDieMut) DieFrom(b diebase.DieMutBase[*Order, *OrderDie, *OrderDieMut]) *OrderDieMut {
-	return &OrderDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *OrderDie) DieMutable() *OrderDieMut {
+	m := new(OrderDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OrderBlank = diebase.BlankOf[Order, *OrderDie, *OrderDieMut](Order{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Order"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *OrderDie) Equal(o *OrderDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OrderDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OrderDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *OrderDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OrderDie) DieValue(*Order) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OrderDieMut) DieStamp(fn func(m *OrderDieMut)) *OrderDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OrderDieMut) DieReadOnly() *OrderDie {
+	out := new(OrderDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OrderDieMut) Equal(o *OrderDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OrderDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OrderDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *OrderDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OrderDieMut) DieValue(*Order) {}
+
+var OrderBlank = diebase.BlankOf(new(OrderDie), Order{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Order"}})
 
 var orderFields = diefields.Table{Of: (*Order)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -122,7 +176,7 @@ func (d *OrderDieMut) Spec() *OrderSpecDieMut {
 // OrderItemDie is immutable: it reads.
 // [OrderItemDieMut], its mutable die, also writes, as DieStamp passes it.
 type OrderItemDie struct {
-	diebase.DieBase[*OrderItem, *OrderItemDie, *OrderItemDieMut]
+	diebase.DieBase[*OrderItem, *OrderItemDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -130,18 +184,66 @@ type OrderItemDie struct {
 
 // OrderItemDieMut is the mutable die of [OrderItem]: see [OrderItemDie].
 type OrderItemDieMut struct {
-	diebase.DieMutBase[*OrderItem, *OrderItemDie, *OrderItemDieMut]
+	diebase.DieMutBase[*OrderItem, *OrderItemDie]
 }
 
-func (*OrderItemDie) DieFrom(b diebase.DieBase[*OrderItem, *OrderItemDie, *OrderItemDieMut]) *OrderItemDie {
-	return &OrderItemDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OrderItemDie) DieStamp(fn func(m *OrderItemDieMut)) *OrderItemDie {
+	m, out := new(OrderItemDieMut), new(OrderItemDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OrderItemDieMut) DieFrom(b diebase.DieMutBase[*OrderItem, *OrderItemDie, *OrderItemDieMut]) *OrderItemDieMut {
-	return &OrderItemDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *OrderItemDie) DieMutable() *OrderItemDieMut {
+	m := new(OrderItemDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OrderItemBlank = diebase.Blank[OrderItem, *OrderItemDie, *OrderItemDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *OrderItemDie) Equal(o *OrderItemDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OrderItemDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OrderItemDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OrderItemDie) DieValue(*OrderItem) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OrderItemDieMut) DieStamp(fn func(m *OrderItemDieMut)) *OrderItemDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OrderItemDieMut) DieReadOnly() *OrderItemDie {
+	out := new(OrderItemDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OrderItemDieMut) Equal(o *OrderItemDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OrderItemDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OrderItemDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OrderItemDieMut) DieValue(*OrderItem) {}
+
+var OrderItemBlank = diebase.BlankOf(new(OrderItemDie), nil)
 
 var orderItemFields = diefields.Table{Of: (*OrderItem)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
@@ -170,7 +272,7 @@ func (d *OrderItemDieMut) Quantity() diefields.ValueMut[int32] {
 // OrderSpecDie is immutable: it reads.
 // [OrderSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type OrderSpecDie struct {
-	diebase.DieBase[*OrderSpec, *OrderSpecDie, *OrderSpecDieMut]
+	diebase.DieBase[*OrderSpec, *OrderSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -178,18 +280,66 @@ type OrderSpecDie struct {
 
 // OrderSpecDieMut is the mutable die of [OrderSpec]: see [OrderSpecDie].
 type OrderSpecDieMut struct {
-	diebase.DieMutBase[*OrderSpec, *OrderSpecDie, *OrderSpecDieMut]
+	diebase.DieMutBase[*OrderSpec, *OrderSpecDie]
 }
 
-func (*OrderSpecDie) DieFrom(b diebase.DieBase[*OrderSpec, *OrderSpecDie, *OrderSpecDieMut]) *OrderSpecDie {
-	return &OrderSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OrderSpecDie) DieStamp(fn func(m *OrderSpecDieMut)) *OrderSpecDie {
+	m, out := new(OrderSpecDieMut), new(OrderSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OrderSpecDieMut) DieFrom(b diebase.DieMutBase[*OrderSpec, *OrderSpecDie, *OrderSpecDieMut]) *OrderSpecDieMut {
-	return &OrderSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *OrderSpecDie) DieMutable() *OrderSpecDieMut {
+	m := new(OrderSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OrderSpecBlank = diebase.Blank[OrderSpec, *OrderSpecDie, *OrderSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *OrderSpecDie) Equal(o *OrderSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OrderSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OrderSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OrderSpecDie) DieValue(*OrderSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OrderSpecDieMut) DieStamp(fn func(m *OrderSpecDieMut)) *OrderSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OrderSpecDieMut) DieReadOnly() *OrderSpecDie {
+	out := new(OrderSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OrderSpecDieMut) Equal(o *OrderSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OrderSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OrderSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OrderSpecDieMut) DieValue(*OrderSpec) {}
+
+var OrderSpecBlank = diebase.BlankOf(new(OrderSpecDie), nil)
 
 var orderSpecFields = diefields.Table{Of: (*OrderSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "items", Kind: diefields.KeyedBy, Type: (*OrderItem)(nil), Die: (*OrderItemDie)(nil), DieMut: (*OrderItemDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e OrderItem) string { return e.Name }},

@@ -21,6 +21,7 @@ package v1alpha1_test
 import (
 	lifecyclev1alpha1 "k8s.io/api/lifecycle/v1alpha1"
 	dielifecyclev1alpha1 "reconciler.io/dies/apis/v2/lifecycle/v1alpha1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -53,14 +54,36 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dielifecyclev1alpha1.Eviction, *dielifecyclev1alpha1.EvictionDie, *dielifecyclev1alpha1.EvictionDieMut]                         = (*dielifecyclev1alpha1.EvictionDie)(nil)
-	_ diefields.DieObjectMutOf[dielifecyclev1alpha1.Eviction, *dielifecyclev1alpha1.EvictionDie, *dielifecyclev1alpha1.EvictionDieMut]                      = (*dielifecyclev1alpha1.EvictionDieMut)(nil)
-	_ diefields.DieObjectOf[dielifecyclev1alpha1.EvictionRequest, *dielifecyclev1alpha1.EvictionRequestDie, *dielifecyclev1alpha1.EvictionRequestDieMut]    = (*dielifecyclev1alpha1.EvictionRequestDie)(nil)
-	_ diefields.DieObjectMutOf[dielifecyclev1alpha1.EvictionRequest, *dielifecyclev1alpha1.EvictionRequestDie, *dielifecyclev1alpha1.EvictionRequestDieMut] = (*dielifecyclev1alpha1.EvictionRequestDieMut)(nil)
-	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDie]                                                                                                 = (*dielifecyclev1alpha1.EvictionListDie)(nil)
-	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDieMut]                                                                                              = (*dielifecyclev1alpha1.EvictionListDieMut)(nil)
-	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDie]                                                                                          = (*dielifecyclev1alpha1.EvictionRequestListDie)(nil)
-	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDieMut]                                                                                       = (*dielifecyclev1alpha1.EvictionRequestListDieMut)(nil)
+	_ diefields.DieObjectOf[dielifecyclev1alpha1.Eviction, *dielifecyclev1alpha1.EvictionDie, *dielifecyclev1alpha1.EvictionDieMut]                                                     = (*dielifecyclev1alpha1.EvictionDie)(nil)
+	_ diefields.DieObjectMutOf[dielifecyclev1alpha1.Eviction, *dielifecyclev1alpha1.EvictionDie, *dielifecyclev1alpha1.EvictionDieMut]                                                  = (*dielifecyclev1alpha1.EvictionDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionPodReference, *dielifecyclev1alpha1.EvictionPodReferenceDie, *dielifecyclev1alpha1.EvictionPodReferenceDieMut]                         = (*dielifecyclev1alpha1.EvictionPodReferenceDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionPodReference, *dielifecyclev1alpha1.EvictionPodReferenceDie, *dielifecyclev1alpha1.EvictionPodReferenceDieMut]                      = (*dielifecyclev1alpha1.EvictionPodReferenceDieMut)(nil)
+	_ diefields.DieObjectOf[dielifecyclev1alpha1.EvictionRequest, *dielifecyclev1alpha1.EvictionRequestDie, *dielifecyclev1alpha1.EvictionRequestDieMut]                                = (*dielifecyclev1alpha1.EvictionRequestDie)(nil)
+	_ diefields.DieObjectMutOf[dielifecyclev1alpha1.EvictionRequest, *dielifecyclev1alpha1.EvictionRequestDie, *dielifecyclev1alpha1.EvictionRequestDieMut]                             = (*dielifecyclev1alpha1.EvictionRequestDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionRequestPodReference, *dielifecyclev1alpha1.EvictionRequestPodReferenceDie, *dielifecyclev1alpha1.EvictionRequestPodReferenceDieMut]    = (*dielifecyclev1alpha1.EvictionRequestPodReferenceDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionRequestPodReference, *dielifecyclev1alpha1.EvictionRequestPodReferenceDie, *dielifecyclev1alpha1.EvictionRequestPodReferenceDieMut] = (*dielifecyclev1alpha1.EvictionRequestPodReferenceDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionRequestSpec, *dielifecyclev1alpha1.EvictionRequestSpecDie, *dielifecyclev1alpha1.EvictionRequestSpecDieMut]                            = (*dielifecyclev1alpha1.EvictionRequestSpecDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionRequestSpec, *dielifecyclev1alpha1.EvictionRequestSpecDie, *dielifecyclev1alpha1.EvictionRequestSpecDieMut]                         = (*dielifecyclev1alpha1.EvictionRequestSpecDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionRequestStatus, *dielifecyclev1alpha1.EvictionRequestStatusDie, *dielifecyclev1alpha1.EvictionRequestStatusDieMut]                      = (*dielifecyclev1alpha1.EvictionRequestStatusDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionRequestStatus, *dielifecyclev1alpha1.EvictionRequestStatusDie, *dielifecyclev1alpha1.EvictionRequestStatusDieMut]                   = (*dielifecyclev1alpha1.EvictionRequestStatusDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionRequestTarget, *dielifecyclev1alpha1.EvictionRequestTargetDie, *dielifecyclev1alpha1.EvictionRequestTargetDieMut]                      = (*dielifecyclev1alpha1.EvictionRequestTargetDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionRequestTarget, *dielifecyclev1alpha1.EvictionRequestTargetDie, *dielifecyclev1alpha1.EvictionRequestTargetDieMut]                   = (*dielifecyclev1alpha1.EvictionRequestTargetDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionSpec, *dielifecyclev1alpha1.EvictionSpecDie, *dielifecyclev1alpha1.EvictionSpecDieMut]                                                 = (*dielifecyclev1alpha1.EvictionSpecDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionSpec, *dielifecyclev1alpha1.EvictionSpecDie, *dielifecyclev1alpha1.EvictionSpecDieMut]                                              = (*dielifecyclev1alpha1.EvictionSpecDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionStatus, *dielifecyclev1alpha1.EvictionStatusDie, *dielifecyclev1alpha1.EvictionStatusDieMut]                                           = (*dielifecyclev1alpha1.EvictionStatusDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionStatus, *dielifecyclev1alpha1.EvictionStatusDie, *dielifecyclev1alpha1.EvictionStatusDieMut]                                        = (*dielifecyclev1alpha1.EvictionStatusDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.EvictionTarget, *dielifecyclev1alpha1.EvictionTargetDie, *dielifecyclev1alpha1.EvictionTargetDieMut]                                           = (*dielifecyclev1alpha1.EvictionTargetDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.EvictionTarget, *dielifecyclev1alpha1.EvictionTargetDie, *dielifecyclev1alpha1.EvictionTargetDieMut]                                        = (*dielifecyclev1alpha1.EvictionTargetDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.Requester, *dielifecyclev1alpha1.RequesterDie, *dielifecyclev1alpha1.RequesterDieMut]                                                          = (*dielifecyclev1alpha1.RequesterDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.Requester, *dielifecyclev1alpha1.RequesterDie, *dielifecyclev1alpha1.RequesterDieMut]                                                       = (*dielifecyclev1alpha1.RequesterDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.ResponderStatus, *dielifecyclev1alpha1.ResponderStatusDie, *dielifecyclev1alpha1.ResponderStatusDieMut]                                        = (*dielifecyclev1alpha1.ResponderStatusDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.ResponderStatus, *dielifecyclev1alpha1.ResponderStatusDie, *dielifecyclev1alpha1.ResponderStatusDieMut]                                     = (*dielifecyclev1alpha1.ResponderStatusDieMut)(nil)
+	_ diebase.DieOf[dielifecyclev1alpha1.TargetResponder, *dielifecyclev1alpha1.TargetResponderDie, *dielifecyclev1alpha1.TargetResponderDieMut]                                        = (*dielifecyclev1alpha1.TargetResponderDie)(nil)
+	_ diebase.DieMutOf[dielifecyclev1alpha1.TargetResponder, *dielifecyclev1alpha1.TargetResponderDie, *dielifecyclev1alpha1.TargetResponderDieMut]                                     = (*dielifecyclev1alpha1.TargetResponderDieMut)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDie]                                                                                                                             = (*dielifecyclev1alpha1.EvictionListDie)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDieMut]                                                                                                                          = (*dielifecyclev1alpha1.EvictionListDieMut)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDie]                                                                                                                      = (*dielifecyclev1alpha1.EvictionRequestListDie)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDieMut]                                                                                                                   = (*dielifecyclev1alpha1.EvictionRequestListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

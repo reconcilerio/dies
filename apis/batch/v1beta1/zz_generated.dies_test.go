@@ -21,6 +21,7 @@ package v1beta1_test
 import (
 	batchv1beta1 "k8s.io/api/batch/v1beta1"
 	diebatchv1beta1 "reconciler.io/dies/apis/v2/batch/v1beta1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -43,10 +44,16 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[diebatchv1beta1.CronJob, *diebatchv1beta1.CronJobDie, *diebatchv1beta1.CronJobDieMut]    = (*diebatchv1beta1.CronJobDie)(nil)
-	_ diefields.DieObjectMutOf[diebatchv1beta1.CronJob, *diebatchv1beta1.CronJobDie, *diebatchv1beta1.CronJobDieMut] = (*diebatchv1beta1.CronJobDieMut)(nil)
-	_ dielists.DieListOf[*diebatchv1beta1.CronJobDie]                                                                = (*diebatchv1beta1.CronJobListDie)(nil)
-	_ dielists.DieListOf[*diebatchv1beta1.CronJobDieMut]                                                             = (*diebatchv1beta1.CronJobListDieMut)(nil)
+	_ diefields.DieObjectOf[diebatchv1beta1.CronJob, *diebatchv1beta1.CronJobDie, *diebatchv1beta1.CronJobDieMut]                    = (*diebatchv1beta1.CronJobDie)(nil)
+	_ diefields.DieObjectMutOf[diebatchv1beta1.CronJob, *diebatchv1beta1.CronJobDie, *diebatchv1beta1.CronJobDieMut]                 = (*diebatchv1beta1.CronJobDieMut)(nil)
+	_ diebase.DieOf[diebatchv1beta1.CronJobSpec, *diebatchv1beta1.CronJobSpecDie, *diebatchv1beta1.CronJobSpecDieMut]                = (*diebatchv1beta1.CronJobSpecDie)(nil)
+	_ diebase.DieMutOf[diebatchv1beta1.CronJobSpec, *diebatchv1beta1.CronJobSpecDie, *diebatchv1beta1.CronJobSpecDieMut]             = (*diebatchv1beta1.CronJobSpecDieMut)(nil)
+	_ diebase.DieOf[diebatchv1beta1.CronJobStatus, *diebatchv1beta1.CronJobStatusDie, *diebatchv1beta1.CronJobStatusDieMut]          = (*diebatchv1beta1.CronJobStatusDie)(nil)
+	_ diebase.DieMutOf[diebatchv1beta1.CronJobStatus, *diebatchv1beta1.CronJobStatusDie, *diebatchv1beta1.CronJobStatusDieMut]       = (*diebatchv1beta1.CronJobStatusDieMut)(nil)
+	_ diebase.DieOf[diebatchv1beta1.JobTemplateSpec, *diebatchv1beta1.JobTemplateSpecDie, *diebatchv1beta1.JobTemplateSpecDieMut]    = (*diebatchv1beta1.JobTemplateSpecDie)(nil)
+	_ diebase.DieMutOf[diebatchv1beta1.JobTemplateSpec, *diebatchv1beta1.JobTemplateSpecDie, *diebatchv1beta1.JobTemplateSpecDieMut] = (*diebatchv1beta1.JobTemplateSpecDieMut)(nil)
+	_ dielists.DieListOf[*diebatchv1beta1.CronJobDie]                                                                                = (*diebatchv1beta1.CronJobListDie)(nil)
+	_ dielists.DieListOf[*diebatchv1beta1.CronJobDieMut]                                                                             = (*diebatchv1beta1.CronJobListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -43,7 +43,7 @@ import (
 // CertificateSigningRequestDie is immutable: it reads.
 // [CertificateSigningRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestDie struct {
-	diebase.DieObjectBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]
+	diebase.DieObjectBase[*CertificateSigningRequest, *CertificateSigningRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,18 +51,80 @@ type CertificateSigningRequestDie struct {
 
 // CertificateSigningRequestDieMut is the mutable die of [CertificateSigningRequest]: see [CertificateSigningRequestDie].
 type CertificateSigningRequestDieMut struct {
-	diebase.DieObjectMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]
+	diebase.DieObjectMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie]
 }
 
-func (*CertificateSigningRequestDie) DieFrom(b diebase.DieBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]) *CertificateSigningRequestDie {
-	return &CertificateSigningRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestDie) DieStamp(fn func(m *CertificateSigningRequestDieMut)) *CertificateSigningRequestDie {
+	m, out := new(CertificateSigningRequestDieMut), new(CertificateSigningRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut]) *CertificateSigningRequestDieMut {
-	return &CertificateSigningRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestDie) DieMutable() *CertificateSigningRequestDieMut {
+	m := new(CertificateSigningRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestBlank = diebase.BlankOf[CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut](CertificateSigningRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1beta1", Kind: "CertificateSigningRequest"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestDie) Equal(o *CertificateSigningRequestDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *CertificateSigningRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestDie) DieValue(*CertificateSigningRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestDieMut) DieStamp(fn func(m *CertificateSigningRequestDieMut)) *CertificateSigningRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestDieMut) DieReadOnly() *CertificateSigningRequestDie {
+	out := new(CertificateSigningRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestDieMut) Equal(o *CertificateSigningRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *CertificateSigningRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestDieMut) DieValue(*CertificateSigningRequest) {}
+
+var CertificateSigningRequestBlank = diebase.BlankOf(new(CertificateSigningRequestDie), CertificateSigningRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1beta1", Kind: "CertificateSigningRequest"}})
 
 var certificateSigningRequestFields = diefields.Table{Of: (*CertificateSigningRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -146,7 +208,7 @@ func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestSta
 // CertificateSigningRequestConditionDie is immutable: it reads.
 // [CertificateSigningRequestConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestConditionDie struct {
-	diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]
+	diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -154,18 +216,78 @@ type CertificateSigningRequestConditionDie struct {
 
 // CertificateSigningRequestConditionDieMut is the mutable die of [CertificateSigningRequestCondition]: see [CertificateSigningRequestConditionDie].
 type CertificateSigningRequestConditionDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]
+	diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie]
 }
 
-func (*CertificateSigningRequestConditionDie) DieFrom(b diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]) *CertificateSigningRequestConditionDie {
-	return &CertificateSigningRequestConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestConditionDie) DieStamp(fn func(m *CertificateSigningRequestConditionDieMut)) *CertificateSigningRequestConditionDie {
+	m, out := new(CertificateSigningRequestConditionDieMut), new(CertificateSigningRequestConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestConditionDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]) *CertificateSigningRequestConditionDieMut {
-	return &CertificateSigningRequestConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestConditionDie) DieMutable() *CertificateSigningRequestConditionDieMut {
+	m := new(CertificateSigningRequestConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestConditionBlank = diebase.Blank[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestConditionDie) Equal(o *CertificateSigningRequestConditionDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestConditionDie) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestConditionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionDie) DieValue(*CertificateSigningRequestCondition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestConditionDieMut) DieStamp(fn func(m *CertificateSigningRequestConditionDieMut)) *CertificateSigningRequestConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestConditionDieMut) DieReadOnly() *CertificateSigningRequestConditionDie {
+	out := new(CertificateSigningRequestConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestConditionDieMut) Equal(o *CertificateSigningRequestConditionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestConditionDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestConditionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionDieMut) DieValue(*CertificateSigningRequestCondition) {}
+
+var CertificateSigningRequestConditionBlank = diebase.BlankOf(new(CertificateSigningRequestConditionDie), nil)
 
 var certificateSigningRequestConditionFields = diefields.Table{Of: (*CertificateSigningRequestCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "type", Type: (*RequestConditionType)(nil)},
@@ -272,7 +394,7 @@ func NewCertificateSigningRequestListMut(items ...*CertificateSigningRequestDieM
 // CertificateSigningRequestSpecDie is immutable: it reads.
 // [CertificateSigningRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestSpecDie struct {
-	diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]
+	diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -280,18 +402,76 @@ type CertificateSigningRequestSpecDie struct {
 
 // CertificateSigningRequestSpecDieMut is the mutable die of [CertificateSigningRequestSpec]: see [CertificateSigningRequestSpecDie].
 type CertificateSigningRequestSpecDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]
+	diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie]
 }
 
-func (*CertificateSigningRequestSpecDie) DieFrom(b diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]) *CertificateSigningRequestSpecDie {
-	return &CertificateSigningRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestSpecDie) DieStamp(fn func(m *CertificateSigningRequestSpecDieMut)) *CertificateSigningRequestSpecDie {
+	m, out := new(CertificateSigningRequestSpecDieMut), new(CertificateSigningRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]) *CertificateSigningRequestSpecDieMut {
-	return &CertificateSigningRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestSpecDie) DieMutable() *CertificateSigningRequestSpecDieMut {
+	m := new(CertificateSigningRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestSpecBlank = diebase.Blank[CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestSpecDie) Equal(o *CertificateSigningRequestSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestSpecDie) DieValue(*CertificateSigningRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestSpecDieMut) DieStamp(fn func(m *CertificateSigningRequestSpecDieMut)) *CertificateSigningRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestSpecDieMut) DieReadOnly() *CertificateSigningRequestSpecDie {
+	out := new(CertificateSigningRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestSpecDieMut) Equal(o *CertificateSigningRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestSpecDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestSpecDieMut) DieValue(*CertificateSigningRequestSpec) {}
+
+var CertificateSigningRequestSpecBlank = diebase.BlankOf(new(CertificateSigningRequestSpecDie), nil)
 
 var certificateSigningRequestSpecFields = diefields.Table{Of: (*CertificateSigningRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "request", Type: (*[]byte)(nil)},
@@ -514,7 +694,7 @@ func (d *CertificateSigningRequestSpecDieMut) Extra() *diefields.MapMut[string, 
 // CertificateSigningRequestStatusDie is immutable: it reads.
 // [CertificateSigningRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestStatusDie struct {
-	diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]
+	diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -522,18 +702,76 @@ type CertificateSigningRequestStatusDie struct {
 
 // CertificateSigningRequestStatusDieMut is the mutable die of [CertificateSigningRequestStatus]: see [CertificateSigningRequestStatusDie].
 type CertificateSigningRequestStatusDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]
+	diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie]
 }
 
-func (*CertificateSigningRequestStatusDie) DieFrom(b diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]) *CertificateSigningRequestStatusDie {
-	return &CertificateSigningRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CertificateSigningRequestStatusDie) DieStamp(fn func(m *CertificateSigningRequestStatusDieMut)) *CertificateSigningRequestStatusDie {
+	m, out := new(CertificateSigningRequestStatusDieMut), new(CertificateSigningRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CertificateSigningRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]) *CertificateSigningRequestStatusDieMut {
-	return &CertificateSigningRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CertificateSigningRequestStatusDie) DieMutable() *CertificateSigningRequestStatusDieMut {
+	m := new(CertificateSigningRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CertificateSigningRequestStatusBlank = diebase.Blank[CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestStatusDie) Equal(o *CertificateSigningRequestStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CertificateSigningRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestStatusDie) DieValue(*CertificateSigningRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CertificateSigningRequestStatusDieMut) DieStamp(fn func(m *CertificateSigningRequestStatusDieMut)) *CertificateSigningRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CertificateSigningRequestStatusDieMut) DieReadOnly() *CertificateSigningRequestStatusDie {
+	out := new(CertificateSigningRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CertificateSigningRequestStatusDieMut) Equal(o *CertificateSigningRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CertificateSigningRequestStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CertificateSigningRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CertificateSigningRequestStatusDieMut) DieValue(*CertificateSigningRequestStatus) {}
+
+var CertificateSigningRequestStatusBlank = diebase.BlankOf(new(CertificateSigningRequestStatusDie), nil)
 
 var certificateSigningRequestStatusFields = diefields.Table{Of: (*CertificateSigningRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CertificateSigningRequestCondition)(nil), Die: (*CertificateSigningRequestConditionDie)(nil), DieMut: (*CertificateSigningRequestConditionDieMut)(nil), Key: func(k RequestConditionType) []any { return []any{k} }, KeyOf: func(e CertificateSigningRequestCondition) RequestConditionType { return e.Type }},
@@ -582,7 +820,7 @@ func (d *CertificateSigningRequestStatusDieMut) Certificate() diefields.ValueMut
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleDie struct {
-	diebase.DieObjectBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieObjectBase[*ClusterTrustBundle, *ClusterTrustBundleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -590,18 +828,76 @@ type ClusterTrustBundleDie struct {
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
 type ClusterTrustBundleDieMut struct {
-	diebase.DieObjectMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieObjectMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie]
 }
 
-func (*ClusterTrustBundleDie) DieFrom(b diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDie {
-	return &ClusterTrustBundleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *ClusterTrustBundleDie {
+	m, out := new(ClusterTrustBundleDieMut), new(ClusterTrustBundleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDieMut {
-	return &ClusterTrustBundleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
+	m := new(ClusterTrustBundleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1beta1", Kind: "ClusterTrustBundle"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleDie) Equal(o *ClusterTrustBundleDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterTrustBundleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterTrustBundleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleDie) DieValue(*ClusterTrustBundle) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *ClusterTrustBundleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
+	out := new(ClusterTrustBundleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleDieMut) Equal(o *ClusterTrustBundleDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterTrustBundleDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *ClusterTrustBundleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleDieMut) DieValue(*ClusterTrustBundle) {}
+
+var ClusterTrustBundleBlank = diebase.BlankOf(new(ClusterTrustBundleDie), ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1beta1", Kind: "ClusterTrustBundle"}})
 
 var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -694,7 +990,7 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -702,18 +998,74 @@ type ClusterTrustBundleSpecDie struct {
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
 type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie]
 }
 
-func (*ClusterTrustBundleSpecDie) DieFrom(b diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDie {
-	return &ClusterTrustBundleSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDieMut)) *ClusterTrustBundleSpecDie {
+	m, out := new(ClusterTrustBundleSpecDieMut), new(ClusterTrustBundleSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDieMut {
-	return &ClusterTrustBundleSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
+	m := new(ClusterTrustBundleSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleSpecDie) Equal(o *ClusterTrustBundleSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ClusterTrustBundleSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleSpecDie) DieValue(*ClusterTrustBundleSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpecDieMut)) *ClusterTrustBundleSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ClusterTrustBundleSpecDieMut) DieReadOnly() *ClusterTrustBundleSpecDie {
+	out := new(ClusterTrustBundleSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ClusterTrustBundleSpecDieMut) Equal(o *ClusterTrustBundleSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ClusterTrustBundleSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ClusterTrustBundleSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ClusterTrustBundleSpecDieMut) DieValue(*ClusterTrustBundleSpec) {}
+
+var ClusterTrustBundleSpecBlank = diebase.BlankOf(new(ClusterTrustBundleSpecDie), nil)
 
 var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "signerName", Type: (*string)(nil)},
@@ -805,7 +1157,7 @@ func (d *ClusterTrustBundleSpecDieMut) TrustBundle() diefields.ValueMut[string] 
 // PodCertificateRequestDie is immutable: it reads.
 // [PodCertificateRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestDie struct {
-	diebase.DieObjectBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]
+	diebase.DieObjectBase[*PodCertificateRequest, *PodCertificateRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -813,18 +1165,80 @@ type PodCertificateRequestDie struct {
 
 // PodCertificateRequestDieMut is the mutable die of [PodCertificateRequest]: see [PodCertificateRequestDie].
 type PodCertificateRequestDieMut struct {
-	diebase.DieObjectMutBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]
+	diebase.DieObjectMutBase[*PodCertificateRequest, *PodCertificateRequestDie]
 }
 
-func (*PodCertificateRequestDie) DieFrom(b diebase.DieBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]) *PodCertificateRequestDie {
-	return &PodCertificateRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodCertificateRequestDie) DieStamp(fn func(m *PodCertificateRequestDieMut)) *PodCertificateRequestDie {
+	m, out := new(PodCertificateRequestDieMut), new(PodCertificateRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodCertificateRequestDieMut) DieFrom(b diebase.DieMutBase[*PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut]) *PodCertificateRequestDieMut {
-	return &PodCertificateRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *PodCertificateRequestDie) DieMutable() *PodCertificateRequestDieMut {
+	m := new(PodCertificateRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodCertificateRequestBlank = diebase.BlankOf[PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut](PodCertificateRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1beta1", Kind: "PodCertificateRequest"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestDie) Equal(o *PodCertificateRequestDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodCertificateRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *PodCertificateRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestDie) DieValue(*PodCertificateRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodCertificateRequestDieMut) DieStamp(fn func(m *PodCertificateRequestDieMut)) *PodCertificateRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodCertificateRequestDieMut) DieReadOnly() *PodCertificateRequestDie {
+	out := new(PodCertificateRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestDieMut) Equal(o *PodCertificateRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodCertificateRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *PodCertificateRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestDieMut) DieValue(*PodCertificateRequest) {}
+
+var PodCertificateRequestBlank = diebase.BlankOf(new(PodCertificateRequestDie), PodCertificateRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1beta1", Kind: "PodCertificateRequest"}})
 
 var podCertificateRequestFields = diefields.Table{Of: (*PodCertificateRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -929,7 +1343,7 @@ func NewPodCertificateRequestListMut(items ...*PodCertificateRequestDieMut) *Pod
 // PodCertificateRequestSpecDie is immutable: it reads.
 // [PodCertificateRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestSpecDie struct {
-	diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]
+	diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -937,18 +1351,74 @@ type PodCertificateRequestSpecDie struct {
 
 // PodCertificateRequestSpecDieMut is the mutable die of [PodCertificateRequestSpec]: see [PodCertificateRequestSpecDie].
 type PodCertificateRequestSpecDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]
+	diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie]
 }
 
-func (*PodCertificateRequestSpecDie) DieFrom(b diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]) *PodCertificateRequestSpecDie {
-	return &PodCertificateRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodCertificateRequestSpecDie) DieStamp(fn func(m *PodCertificateRequestSpecDieMut)) *PodCertificateRequestSpecDie {
+	m, out := new(PodCertificateRequestSpecDieMut), new(PodCertificateRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodCertificateRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]) *PodCertificateRequestSpecDieMut {
-	return &PodCertificateRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PodCertificateRequestSpecDie) DieMutable() *PodCertificateRequestSpecDieMut {
+	m := new(PodCertificateRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodCertificateRequestSpecBlank = diebase.Blank[PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestSpecDie) Equal(o *PodCertificateRequestSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodCertificateRequestSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestSpecDie) DieValue(*PodCertificateRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodCertificateRequestSpecDieMut) DieStamp(fn func(m *PodCertificateRequestSpecDieMut)) *PodCertificateRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodCertificateRequestSpecDieMut) DieReadOnly() *PodCertificateRequestSpecDie {
+	out := new(PodCertificateRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestSpecDieMut) Equal(o *PodCertificateRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodCertificateRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestSpecDieMut) DieValue(*PodCertificateRequestSpec) {}
+
+var PodCertificateRequestSpecBlank = diebase.BlankOf(new(PodCertificateRequestSpecDie), nil)
 
 var podCertificateRequestSpecFields = diefields.Table{Of: (*PodCertificateRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "signerName", Type: (*string)(nil)},
@@ -1256,7 +1726,7 @@ func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields
 // PodCertificateRequestStatusDie is immutable: it reads.
 // [PodCertificateRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestStatusDie struct {
-	diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]
+	diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1264,18 +1734,74 @@ type PodCertificateRequestStatusDie struct {
 
 // PodCertificateRequestStatusDieMut is the mutable die of [PodCertificateRequestStatus]: see [PodCertificateRequestStatusDie].
 type PodCertificateRequestStatusDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]
+	diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie]
 }
 
-func (*PodCertificateRequestStatusDie) DieFrom(b diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]) *PodCertificateRequestStatusDie {
-	return &PodCertificateRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PodCertificateRequestStatusDie) DieStamp(fn func(m *PodCertificateRequestStatusDieMut)) *PodCertificateRequestStatusDie {
+	m, out := new(PodCertificateRequestStatusDieMut), new(PodCertificateRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PodCertificateRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]) *PodCertificateRequestStatusDieMut {
-	return &PodCertificateRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PodCertificateRequestStatusDie) DieMutable() *PodCertificateRequestStatusDieMut {
+	m := new(PodCertificateRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PodCertificateRequestStatusBlank = diebase.Blank[PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestStatusDie) Equal(o *PodCertificateRequestStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PodCertificateRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestStatusDie) DieValue(*PodCertificateRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PodCertificateRequestStatusDieMut) DieStamp(fn func(m *PodCertificateRequestStatusDieMut)) *PodCertificateRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PodCertificateRequestStatusDieMut) DieReadOnly() *PodCertificateRequestStatusDie {
+	out := new(PodCertificateRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PodCertificateRequestStatusDieMut) Equal(o *PodCertificateRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PodCertificateRequestStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PodCertificateRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PodCertificateRequestStatusDieMut) DieValue(*PodCertificateRequestStatus) {}
+
+var PodCertificateRequestStatusBlank = diebase.BlankOf(new(PodCertificateRequestStatusDie), nil)
 
 var podCertificateRequestStatusFields = diefields.Table{Of: (*PodCertificateRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},

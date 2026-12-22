@@ -47,7 +47,7 @@ import (
 // EventDie is immutable: it reads.
 // [EventDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventDie struct {
-	diebase.DieObjectBase[*Event, *EventDie, *EventDieMut]
+	diebase.DieObjectBase[*Event, *EventDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -55,18 +55,72 @@ type EventDie struct {
 
 // EventDieMut is the mutable die of [Event]: see [EventDie].
 type EventDieMut struct {
-	diebase.DieObjectMutBase[*Event, *EventDie, *EventDieMut]
+	diebase.DieObjectMutBase[*Event, *EventDie]
 }
 
-func (*EventDie) DieFrom(b diebase.DieBase[*Event, *EventDie, *EventDieMut]) *EventDie {
-	return &EventDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EventDie) DieStamp(fn func(m *EventDieMut)) *EventDie {
+	m, out := new(EventDieMut), new(EventDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EventDieMut) DieFrom(b diebase.DieMutBase[*Event, *EventDie, *EventDieMut]) *EventDieMut {
-	return &EventDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *EventDie) DieMutable() *EventDieMut {
+	m := new(EventDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EventBlank = diebase.BlankOf[Event, *EventDie, *EventDieMut](Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1", Kind: "Event"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *EventDie) Equal(o *EventDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EventDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EventDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventDie) DieValue(*Event) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EventDieMut) DieStamp(fn func(m *EventDieMut)) *EventDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EventDieMut) DieReadOnly() *EventDie {
+	out := new(EventDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EventDieMut) Equal(o *EventDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EventDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *EventDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventDieMut) DieValue(*Event) {}
+
+var EventBlank = diebase.BlankOf(new(EventDie), Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1", Kind: "Event"}})
 
 var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -329,7 +383,7 @@ func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
 // EventSeriesDie is immutable: it reads.
 // [EventSeriesDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventSeriesDie struct {
-	diebase.DieBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]
+	diebase.DieBase[*EventSeries, *EventSeriesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -337,18 +391,66 @@ type EventSeriesDie struct {
 
 // EventSeriesDieMut is the mutable die of [EventSeries]: see [EventSeriesDie].
 type EventSeriesDieMut struct {
-	diebase.DieMutBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]
+	diebase.DieMutBase[*EventSeries, *EventSeriesDie]
 }
 
-func (*EventSeriesDie) DieFrom(b diebase.DieBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDie {
-	return &EventSeriesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *EventSeriesDie) DieStamp(fn func(m *EventSeriesDieMut)) *EventSeriesDie {
+	m, out := new(EventSeriesDieMut), new(EventSeriesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*EventSeriesDieMut) DieFrom(b diebase.DieMutBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDieMut {
-	return &EventSeriesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *EventSeriesDie) DieMutable() *EventSeriesDieMut {
+	m := new(EventSeriesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var EventSeriesBlank = diebase.Blank[EventSeries, *EventSeriesDie, *EventSeriesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *EventSeriesDie) Equal(o *EventSeriesDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventSeriesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *EventSeriesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventSeriesDie) DieValue(*EventSeries) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *EventSeriesDieMut) DieStamp(fn func(m *EventSeriesDieMut)) *EventSeriesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *EventSeriesDieMut) DieReadOnly() *EventSeriesDie {
+	out := new(EventSeriesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *EventSeriesDieMut) Equal(o *EventSeriesDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *EventSeriesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *EventSeriesDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*EventSeriesDieMut) DieValue(*EventSeries) {}
+
+var EventSeriesBlank = diebase.BlankOf(new(EventSeriesDie), nil)
 
 var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "count", Type: (*int32)(nil)},

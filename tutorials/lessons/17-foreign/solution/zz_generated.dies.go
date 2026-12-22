@@ -40,7 +40,7 @@ import (
 // OvenDie is immutable: it reads.
 // [OvenDieMut], its mutable die, also writes, as DieStamp passes it.
 type OvenDie struct {
-	diebase.DieObjectBase[*Oven, *OvenDie, *OvenDieMut]
+	diebase.DieObjectBase[*Oven, *OvenDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,18 +48,72 @@ type OvenDie struct {
 
 // OvenDieMut is the mutable die of [Oven]: see [OvenDie].
 type OvenDieMut struct {
-	diebase.DieObjectMutBase[*Oven, *OvenDie, *OvenDieMut]
+	diebase.DieObjectMutBase[*Oven, *OvenDie]
 }
 
-func (*OvenDie) DieFrom(b diebase.DieBase[*Oven, *OvenDie, *OvenDieMut]) *OvenDie {
-	return &OvenDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OvenDie) DieStamp(fn func(m *OvenDieMut)) *OvenDie {
+	m, out := new(OvenDieMut), new(OvenDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OvenDieMut) DieFrom(b diebase.DieMutBase[*Oven, *OvenDie, *OvenDieMut]) *OvenDieMut {
-	return &OvenDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *OvenDie) DieMutable() *OvenDieMut {
+	m := new(OvenDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OvenBlank = diebase.BlankOf[Oven, *OvenDie, *OvenDieMut](Oven{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Oven"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenDie) Equal(o *OvenDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OvenDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *OvenDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenDie) DieValue(*Oven) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OvenDieMut) DieStamp(fn func(m *OvenDieMut)) *OvenDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OvenDieMut) DieReadOnly() *OvenDie {
+	out := new(OvenDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenDieMut) Equal(o *OvenDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OvenDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *OvenDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenDieMut) DieValue(*Oven) {}
+
+var OvenBlank = diebase.BlankOf(new(OvenDie), Oven{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Oven"}})
 
 var ovenFields = diefields.Table{Of: (*Oven)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -122,7 +176,7 @@ func (d *OvenDieMut) Spec() *OvenSpecDieMut {
 // OvenSpecDie is immutable: it reads.
 // [OvenSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type OvenSpecDie struct {
-	diebase.DieBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]
+	diebase.DieBase[*OvenSpec, *OvenSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -130,18 +184,66 @@ type OvenSpecDie struct {
 
 // OvenSpecDieMut is the mutable die of [OvenSpec]: see [OvenSpecDie].
 type OvenSpecDieMut struct {
-	diebase.DieMutBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]
+	diebase.DieMutBase[*OvenSpec, *OvenSpecDie]
 }
 
-func (*OvenSpecDie) DieFrom(b diebase.DieBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]) *OvenSpecDie {
-	return &OvenSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *OvenSpecDie) DieStamp(fn func(m *OvenSpecDieMut)) *OvenSpecDie {
+	m, out := new(OvenSpecDieMut), new(OvenSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*OvenSpecDieMut) DieFrom(b diebase.DieMutBase[*OvenSpec, *OvenSpecDie, *OvenSpecDieMut]) *OvenSpecDieMut {
-	return &OvenSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *OvenSpecDie) DieMutable() *OvenSpecDieMut {
+	m := new(OvenSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var OvenSpecBlank = diebase.Blank[OvenSpec, *OvenSpecDie, *OvenSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenSpecDie) Equal(o *OvenSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *OvenSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenSpecDie) DieValue(*OvenSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *OvenSpecDieMut) DieStamp(fn func(m *OvenSpecDieMut)) *OvenSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *OvenSpecDieMut) DieReadOnly() *OvenSpecDie {
+	out := new(OvenSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *OvenSpecDieMut) Equal(o *OvenSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *OvenSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *OvenSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*OvenSpecDieMut) DieValue(*OvenSpec) {}
+
+var OvenSpecBlank = diebase.BlankOf(new(OvenSpecDie), nil)
 
 var ovenSpecFields = diefields.Table{Of: (*OvenSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "temperature", Type: (*int32)(nil)},
@@ -178,7 +280,7 @@ func (d *OvenSpecDieMut) Racks() *RackListMapMut {
 // RackDie is immutable: it reads.
 // [RackDieMut], its mutable die, also writes, as DieStamp passes it.
 type RackDie struct {
-	diebase.DieBase[*Rack, *RackDie, *RackDieMut]
+	diebase.DieBase[*Rack, *RackDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -186,16 +288,66 @@ type RackDie struct {
 
 // RackDieMut is the mutable die of [Rack]: see [RackDie].
 type RackDieMut struct {
-	diebase.DieMutBase[*Rack, *RackDie, *RackDieMut]
+	diebase.DieMutBase[*Rack, *RackDie]
 }
 
-func (*RackDie) DieFrom(b diebase.DieBase[*Rack, *RackDie, *RackDieMut]) *RackDie { return &RackDie{b} }
-
-func (*RackDieMut) DieFrom(b diebase.DieMutBase[*Rack, *RackDie, *RackDieMut]) *RackDieMut {
-	return &RackDieMut{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RackDie) DieStamp(fn func(m *RackDieMut)) *RackDie {
+	m, out := new(RackDieMut), new(RackDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-var RackBlank = diebase.Blank[Rack, *RackDie, *RackDieMut]()
+// DieMutable returns a mutable copy of the die.
+func (d *RackDie) DieMutable() *RackDieMut {
+	m := new(RackDieMut)
+	diebase.CopyTo(d, m)
+	return m
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RackDie) Equal(o *RackDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RackDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RackDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RackDie) DieValue(*Rack) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RackDieMut) DieStamp(fn func(m *RackDieMut)) *RackDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RackDieMut) DieReadOnly() *RackDie {
+	out := new(RackDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RackDieMut) Equal(o *RackDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RackDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RackDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RackDieMut) DieValue(*Rack) {}
+
+var RackBlank = diebase.BlankOf(new(RackDie), nil)
 
 var rackFields = diefields.Table{Of: (*Rack)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "level", Type: (*int32)(nil)},

@@ -43,7 +43,7 @@ import (
 // APIGroupDiscoveryDie is immutable: it reads.
 // [APIGroupDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIGroupDiscoveryDie struct {
-	diebase.DieObjectBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]
+	diebase.DieObjectBase[*APIGroupDiscovery, *APIGroupDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,18 +51,72 @@ type APIGroupDiscoveryDie struct {
 
 // APIGroupDiscoveryDieMut is the mutable die of [APIGroupDiscovery]: see [APIGroupDiscoveryDie].
 type APIGroupDiscoveryDieMut struct {
-	diebase.DieObjectMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]
+	diebase.DieObjectMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie]
 }
 
-func (*APIGroupDiscoveryDie) DieFrom(b diebase.DieBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]) *APIGroupDiscoveryDie {
-	return &APIGroupDiscoveryDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIGroupDiscoveryDie) DieStamp(fn func(m *APIGroupDiscoveryDieMut)) *APIGroupDiscoveryDie {
+	m, out := new(APIGroupDiscoveryDieMut), new(APIGroupDiscoveryDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIGroupDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]) *APIGroupDiscoveryDieMut {
-	return &APIGroupDiscoveryDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *APIGroupDiscoveryDie) DieMutable() *APIGroupDiscoveryDieMut {
+	m := new(APIGroupDiscoveryDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIGroupDiscoveryBlank = diebase.BlankOf[APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut](APIGroupDiscovery{TypeMeta: metav1.TypeMeta{APIVersion: "apidiscovery.k8s.io/v2", Kind: "APIGroupDiscovery"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *APIGroupDiscoveryDie) Equal(o *APIGroupDiscoveryDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIGroupDiscoveryDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIGroupDiscoveryDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *APIGroupDiscoveryDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIGroupDiscoveryDie) DieValue(*APIGroupDiscovery) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIGroupDiscoveryDieMut) DieStamp(fn func(m *APIGroupDiscoveryDieMut)) *APIGroupDiscoveryDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIGroupDiscoveryDieMut) DieReadOnly() *APIGroupDiscoveryDie {
+	out := new(APIGroupDiscoveryDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIGroupDiscoveryDieMut) Equal(o *APIGroupDiscoveryDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIGroupDiscoveryDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIGroupDiscoveryDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *APIGroupDiscoveryDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIGroupDiscoveryDieMut) DieValue(*APIGroupDiscovery) {}
+
+var APIGroupDiscoveryBlank = diebase.BlankOf(new(APIGroupDiscoveryDie), APIGroupDiscovery{TypeMeta: metav1.TypeMeta{APIVersion: "apidiscovery.k8s.io/v2", Kind: "APIGroupDiscovery"}})
 
 var aPIGroupDiscoveryFields = diefields.Table{Of: (*APIGroupDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -171,7 +225,7 @@ func NewAPIGroupDiscoveryListMut(items ...*APIGroupDiscoveryDieMut) *APIGroupDis
 // APIResourceDiscoveryDie is immutable: it reads.
 // [APIResourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIResourceDiscoveryDie struct {
-	diebase.DieBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]
+	diebase.DieBase[*APIResourceDiscovery, *APIResourceDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -179,18 +233,70 @@ type APIResourceDiscoveryDie struct {
 
 // APIResourceDiscoveryDieMut is the mutable die of [APIResourceDiscovery]: see [APIResourceDiscoveryDie].
 type APIResourceDiscoveryDieMut struct {
-	diebase.DieMutBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]
+	diebase.DieMutBase[*APIResourceDiscovery, *APIResourceDiscoveryDie]
 }
 
-func (*APIResourceDiscoveryDie) DieFrom(b diebase.DieBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]) *APIResourceDiscoveryDie {
-	return &APIResourceDiscoveryDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIResourceDiscoveryDie) DieStamp(fn func(m *APIResourceDiscoveryDieMut)) *APIResourceDiscoveryDie {
+	m, out := new(APIResourceDiscoveryDieMut), new(APIResourceDiscoveryDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIResourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]) *APIResourceDiscoveryDieMut {
-	return &APIResourceDiscoveryDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *APIResourceDiscoveryDie) DieMutable() *APIResourceDiscoveryDieMut {
+	m := new(APIResourceDiscoveryDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIResourceDiscoveryBlank = diebase.Blank[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *APIResourceDiscoveryDie) Equal(o *APIResourceDiscoveryDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIResourceDiscoveryDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIResourceDiscoveryDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIResourceDiscoveryDie) DieValue(*APIResourceDiscovery) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIResourceDiscoveryDieMut) DieStamp(fn func(m *APIResourceDiscoveryDieMut)) *APIResourceDiscoveryDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIResourceDiscoveryDieMut) DieReadOnly() *APIResourceDiscoveryDie {
+	out := new(APIResourceDiscoveryDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIResourceDiscoveryDieMut) Equal(o *APIResourceDiscoveryDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIResourceDiscoveryDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIResourceDiscoveryDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIResourceDiscoveryDieMut) DieValue(*APIResourceDiscovery) {}
+
+var APIResourceDiscoveryBlank = diebase.BlankOf(new(APIResourceDiscoveryDie), nil)
 
 var aPIResourceDiscoveryFields = diefields.Table{Of: (*APIResourceDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "resource", Type: (*string)(nil)},
@@ -313,7 +419,7 @@ func (d *APIResourceDiscoveryDieMut) Subresources() *APISubresourceDiscoveryList
 // APISubresourceDiscoveryDie is immutable: it reads.
 // [APISubresourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APISubresourceDiscoveryDie struct {
-	diebase.DieBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]
+	diebase.DieBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -321,18 +427,74 @@ type APISubresourceDiscoveryDie struct {
 
 // APISubresourceDiscoveryDieMut is the mutable die of [APISubresourceDiscovery]: see [APISubresourceDiscoveryDie].
 type APISubresourceDiscoveryDieMut struct {
-	diebase.DieMutBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]
+	diebase.DieMutBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie]
 }
 
-func (*APISubresourceDiscoveryDie) DieFrom(b diebase.DieBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]) *APISubresourceDiscoveryDie {
-	return &APISubresourceDiscoveryDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APISubresourceDiscoveryDie) DieStamp(fn func(m *APISubresourceDiscoveryDieMut)) *APISubresourceDiscoveryDie {
+	m, out := new(APISubresourceDiscoveryDieMut), new(APISubresourceDiscoveryDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APISubresourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]) *APISubresourceDiscoveryDieMut {
-	return &APISubresourceDiscoveryDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *APISubresourceDiscoveryDie) DieMutable() *APISubresourceDiscoveryDieMut {
+	m := new(APISubresourceDiscoveryDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APISubresourceDiscoveryBlank = diebase.Blank[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *APISubresourceDiscoveryDie) Equal(o *APISubresourceDiscoveryDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APISubresourceDiscoveryDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APISubresourceDiscoveryDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APISubresourceDiscoveryDie) DieValue(*APISubresourceDiscovery) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APISubresourceDiscoveryDieMut) DieStamp(fn func(m *APISubresourceDiscoveryDieMut)) *APISubresourceDiscoveryDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APISubresourceDiscoveryDieMut) DieReadOnly() *APISubresourceDiscoveryDie {
+	out := new(APISubresourceDiscoveryDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APISubresourceDiscoveryDieMut) Equal(o *APISubresourceDiscoveryDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APISubresourceDiscoveryDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APISubresourceDiscoveryDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APISubresourceDiscoveryDieMut) DieValue(*APISubresourceDiscovery) {}
+
+var APISubresourceDiscoveryBlank = diebase.BlankOf(new(APISubresourceDiscoveryDie), nil)
 
 var aPISubresourceDiscoveryFields = diefields.Table{Of: (*APISubresourceDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "subresource", Type: (*string)(nil)},
@@ -411,7 +573,7 @@ func (d *APISubresourceDiscoveryDieMut) Verbs() *diefields.ListMut[string, diefi
 // APIVersionDiscoveryDie is immutable: it reads.
 // [APIVersionDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIVersionDiscoveryDie struct {
-	diebase.DieBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]
+	diebase.DieBase[*APIVersionDiscovery, *APIVersionDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -419,18 +581,70 @@ type APIVersionDiscoveryDie struct {
 
 // APIVersionDiscoveryDieMut is the mutable die of [APIVersionDiscovery]: see [APIVersionDiscoveryDie].
 type APIVersionDiscoveryDieMut struct {
-	diebase.DieMutBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]
+	diebase.DieMutBase[*APIVersionDiscovery, *APIVersionDiscoveryDie]
 }
 
-func (*APIVersionDiscoveryDie) DieFrom(b diebase.DieBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]) *APIVersionDiscoveryDie {
-	return &APIVersionDiscoveryDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *APIVersionDiscoveryDie) DieStamp(fn func(m *APIVersionDiscoveryDieMut)) *APIVersionDiscoveryDie {
+	m, out := new(APIVersionDiscoveryDieMut), new(APIVersionDiscoveryDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*APIVersionDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]) *APIVersionDiscoveryDieMut {
-	return &APIVersionDiscoveryDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *APIVersionDiscoveryDie) DieMutable() *APIVersionDiscoveryDieMut {
+	m := new(APIVersionDiscoveryDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var APIVersionDiscoveryBlank = diebase.Blank[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *APIVersionDiscoveryDie) Equal(o *APIVersionDiscoveryDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIVersionDiscoveryDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *APIVersionDiscoveryDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIVersionDiscoveryDie) DieValue(*APIVersionDiscovery) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *APIVersionDiscoveryDieMut) DieStamp(fn func(m *APIVersionDiscoveryDieMut)) *APIVersionDiscoveryDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *APIVersionDiscoveryDieMut) DieReadOnly() *APIVersionDiscoveryDie {
+	out := new(APIVersionDiscoveryDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *APIVersionDiscoveryDieMut) Equal(o *APIVersionDiscoveryDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *APIVersionDiscoveryDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *APIVersionDiscoveryDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*APIVersionDiscoveryDieMut) DieValue(*APIVersionDiscovery) {}
+
+var APIVersionDiscoveryBlank = diebase.BlankOf(new(APIVersionDiscoveryDie), nil)
 
 var aPIVersionDiscoveryFields = diefields.Table{Of: (*APIVersionDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "version", Type: (*string)(nil)},

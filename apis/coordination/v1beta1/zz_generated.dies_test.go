@@ -21,6 +21,7 @@ package v1beta1_test
 import (
 	coordinationv1beta1 "k8s.io/api/coordination/v1beta1"
 	diecoordinationv1beta1 "reconciler.io/dies/apis/v2/coordination/v1beta1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -44,14 +45,18 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[diecoordinationv1beta1.Lease, *diecoordinationv1beta1.LeaseDie, *diecoordinationv1beta1.LeaseDieMut]                               = (*diecoordinationv1beta1.LeaseDie)(nil)
-	_ diefields.DieObjectMutOf[diecoordinationv1beta1.Lease, *diecoordinationv1beta1.LeaseDie, *diecoordinationv1beta1.LeaseDieMut]                            = (*diecoordinationv1beta1.LeaseDieMut)(nil)
-	_ diefields.DieObjectOf[diecoordinationv1beta1.LeaseCandidate, *diecoordinationv1beta1.LeaseCandidateDie, *diecoordinationv1beta1.LeaseCandidateDieMut]    = (*diecoordinationv1beta1.LeaseCandidateDie)(nil)
-	_ diefields.DieObjectMutOf[diecoordinationv1beta1.LeaseCandidate, *diecoordinationv1beta1.LeaseCandidateDie, *diecoordinationv1beta1.LeaseCandidateDieMut] = (*diecoordinationv1beta1.LeaseCandidateDieMut)(nil)
-	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDie]                                                                                            = (*diecoordinationv1beta1.LeaseCandidateListDie)(nil)
-	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDieMut]                                                                                         = (*diecoordinationv1beta1.LeaseCandidateListDieMut)(nil)
-	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDie]                                                                                                     = (*diecoordinationv1beta1.LeaseListDie)(nil)
-	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDieMut]                                                                                                  = (*diecoordinationv1beta1.LeaseListDieMut)(nil)
+	_ diefields.DieObjectOf[diecoordinationv1beta1.Lease, *diecoordinationv1beta1.LeaseDie, *diecoordinationv1beta1.LeaseDieMut]                                   = (*diecoordinationv1beta1.LeaseDie)(nil)
+	_ diefields.DieObjectMutOf[diecoordinationv1beta1.Lease, *diecoordinationv1beta1.LeaseDie, *diecoordinationv1beta1.LeaseDieMut]                                = (*diecoordinationv1beta1.LeaseDieMut)(nil)
+	_ diefields.DieObjectOf[diecoordinationv1beta1.LeaseCandidate, *diecoordinationv1beta1.LeaseCandidateDie, *diecoordinationv1beta1.LeaseCandidateDieMut]        = (*diecoordinationv1beta1.LeaseCandidateDie)(nil)
+	_ diefields.DieObjectMutOf[diecoordinationv1beta1.LeaseCandidate, *diecoordinationv1beta1.LeaseCandidateDie, *diecoordinationv1beta1.LeaseCandidateDieMut]     = (*diecoordinationv1beta1.LeaseCandidateDieMut)(nil)
+	_ diebase.DieOf[diecoordinationv1beta1.LeaseCandidateSpec, *diecoordinationv1beta1.LeaseCandidateSpecDie, *diecoordinationv1beta1.LeaseCandidateSpecDieMut]    = (*diecoordinationv1beta1.LeaseCandidateSpecDie)(nil)
+	_ diebase.DieMutOf[diecoordinationv1beta1.LeaseCandidateSpec, *diecoordinationv1beta1.LeaseCandidateSpecDie, *diecoordinationv1beta1.LeaseCandidateSpecDieMut] = (*diecoordinationv1beta1.LeaseCandidateSpecDieMut)(nil)
+	_ diebase.DieOf[diecoordinationv1beta1.LeaseSpec, *diecoordinationv1beta1.LeaseSpecDie, *diecoordinationv1beta1.LeaseSpecDieMut]                               = (*diecoordinationv1beta1.LeaseSpecDie)(nil)
+	_ diebase.DieMutOf[diecoordinationv1beta1.LeaseSpec, *diecoordinationv1beta1.LeaseSpecDie, *diecoordinationv1beta1.LeaseSpecDieMut]                            = (*diecoordinationv1beta1.LeaseSpecDieMut)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDie]                                                                                                = (*diecoordinationv1beta1.LeaseCandidateListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDieMut]                                                                                             = (*diecoordinationv1beta1.LeaseCandidateListDieMut)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDie]                                                                                                         = (*diecoordinationv1beta1.LeaseListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDieMut]                                                                                                      = (*diecoordinationv1beta1.LeaseListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

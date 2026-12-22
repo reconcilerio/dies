@@ -42,7 +42,7 @@ import (
 // CELDeviceSelectorDie is immutable: it reads.
 // [CELDeviceSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type CELDeviceSelectorDie struct {
-	diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,18 +50,66 @@ type CELDeviceSelectorDie struct {
 
 // CELDeviceSelectorDieMut is the mutable die of [CELDeviceSelector]: see [CELDeviceSelectorDie].
 type CELDeviceSelectorDieMut struct {
-	diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie]
 }
 
-func (*CELDeviceSelectorDie) DieFrom(b diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDie {
-	return &CELDeviceSelectorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CELDeviceSelectorDie) DieStamp(fn func(m *CELDeviceSelectorDieMut)) *CELDeviceSelectorDie {
+	m, out := new(CELDeviceSelectorDieMut), new(CELDeviceSelectorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CELDeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDieMut {
-	return &CELDeviceSelectorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CELDeviceSelectorDie) DieMutable() *CELDeviceSelectorDieMut {
+	m := new(CELDeviceSelectorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CELDeviceSelectorBlank = diebase.Blank[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CELDeviceSelectorDie) Equal(o *CELDeviceSelectorDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CELDeviceSelectorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CELDeviceSelectorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CELDeviceSelectorDie) DieValue(*CELDeviceSelector) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CELDeviceSelectorDieMut) DieStamp(fn func(m *CELDeviceSelectorDieMut)) *CELDeviceSelectorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CELDeviceSelectorDieMut) DieReadOnly() *CELDeviceSelectorDie {
+	out := new(CELDeviceSelectorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CELDeviceSelectorDieMut) Equal(o *CELDeviceSelectorDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CELDeviceSelectorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CELDeviceSelectorDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CELDeviceSelectorDieMut) DieValue(*CELDeviceSelector) {}
+
+var CELDeviceSelectorBlank = diebase.BlankOf(new(CELDeviceSelectorDie), nil)
 
 var cELDeviceSelectorFields = diefields.Table{Of: (*CELDeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "expression", Type: (*string)(nil)},
@@ -201,7 +249,7 @@ func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
 // DeviceSelectorDie is immutable: it reads.
 // [DeviceSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceSelectorDie struct {
-	diebase.DieBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	diebase.DieBase[*DeviceSelector, *DeviceSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -209,18 +257,66 @@ type DeviceSelectorDie struct {
 
 // DeviceSelectorDieMut is the mutable die of [DeviceSelector]: see [DeviceSelectorDie].
 type DeviceSelectorDieMut struct {
-	diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie]
 }
 
-func (*DeviceSelectorDie) DieFrom(b diebase.DieBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDie {
-	return &DeviceSelectorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceSelectorDie) DieStamp(fn func(m *DeviceSelectorDieMut)) *DeviceSelectorDie {
+	m, out := new(DeviceSelectorDieMut), new(DeviceSelectorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDieMut {
-	return &DeviceSelectorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceSelectorDie) DieMutable() *DeviceSelectorDieMut {
+	m := new(DeviceSelectorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceSelectorBlank = diebase.Blank[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceSelectorDie) Equal(o *DeviceSelectorDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceSelectorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceSelectorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceSelectorDie) DieValue(*DeviceSelector) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceSelectorDieMut) DieStamp(fn func(m *DeviceSelectorDieMut)) *DeviceSelectorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceSelectorDieMut) DieReadOnly() *DeviceSelectorDie {
+	out := new(DeviceSelectorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceSelectorDieMut) Equal(o *DeviceSelectorDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceSelectorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceSelectorDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceSelectorDieMut) DieValue(*DeviceSelector) {}
+
+var DeviceSelectorBlank = diebase.BlankOf(new(DeviceSelectorDie), nil)
 
 var deviceSelectorFields = diefields.Table{Of: (*DeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "cel", Kind: diefields.Struct, Die: (*CELDeviceSelectorDie)(nil), DieMut: (*CELDeviceSelectorDieMut)(nil)},
@@ -246,7 +342,7 @@ func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
 // DeviceTaintDie is immutable: it reads.
 // [DeviceTaintDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintDie struct {
-	diebase.DieBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	diebase.DieBase[*DeviceTaint, *DeviceTaintDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -254,18 +350,66 @@ type DeviceTaintDie struct {
 
 // DeviceTaintDieMut is the mutable die of [DeviceTaint]: see [DeviceTaintDie].
 type DeviceTaintDieMut struct {
-	diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie]
 }
 
-func (*DeviceTaintDie) DieFrom(b diebase.DieBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDie {
-	return &DeviceTaintDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintDie) DieStamp(fn func(m *DeviceTaintDieMut)) *DeviceTaintDie {
+	m, out := new(DeviceTaintDieMut), new(DeviceTaintDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDieMut {
-	return &DeviceTaintDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintDie) DieMutable() *DeviceTaintDieMut {
+	m := new(DeviceTaintDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintBlank = diebase.Blank[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintDie) Equal(o *DeviceTaintDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintDie) DieValue(*DeviceTaint) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintDieMut) DieStamp(fn func(m *DeviceTaintDieMut)) *DeviceTaintDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintDieMut) DieReadOnly() *DeviceTaintDie {
+	out := new(DeviceTaintDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintDieMut) Equal(o *DeviceTaintDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintDieMut) DieValue(*DeviceTaint) {}
+
+var DeviceTaintBlank = diebase.BlankOf(new(DeviceTaintDie), nil)
 
 var deviceTaintFields = diefields.Table{Of: (*DeviceTaint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "key", Type: (*string)(nil)},
@@ -358,7 +502,7 @@ func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
 // DeviceTaintRuleDie is immutable: it reads.
 // [DeviceTaintRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleDie struct {
-	diebase.DieObjectBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
+	diebase.DieObjectBase[*DeviceTaintRule, *DeviceTaintRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -366,18 +510,72 @@ type DeviceTaintRuleDie struct {
 
 // DeviceTaintRuleDieMut is the mutable die of [DeviceTaintRule]: see [DeviceTaintRuleDie].
 type DeviceTaintRuleDieMut struct {
-	diebase.DieObjectMutBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
+	diebase.DieObjectMutBase[*DeviceTaintRule, *DeviceTaintRuleDie]
 }
 
-func (*DeviceTaintRuleDie) DieFrom(b diebase.DieBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDie {
-	return &DeviceTaintRuleDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintRuleDie) DieStamp(fn func(m *DeviceTaintRuleDieMut)) *DeviceTaintRuleDie {
+	m, out := new(DeviceTaintRuleDieMut), new(DeviceTaintRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintRuleDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDieMut {
-	return &DeviceTaintRuleDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintRuleDie) DieMutable() *DeviceTaintRuleDieMut {
+	m := new(DeviceTaintRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintRuleBlank = diebase.BlankOf[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut](DeviceTaintRule{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "DeviceTaintRule"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleDie) Equal(o *DeviceTaintRuleDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *DeviceTaintRuleDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleDie) DieValue(*DeviceTaintRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintRuleDieMut) DieStamp(fn func(m *DeviceTaintRuleDieMut)) *DeviceTaintRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintRuleDieMut) DieReadOnly() *DeviceTaintRuleDie {
+	out := new(DeviceTaintRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleDieMut) Equal(o *DeviceTaintRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *DeviceTaintRuleDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleDieMut) DieValue(*DeviceTaintRule) {}
+
+var DeviceTaintRuleBlank = diebase.BlankOf(new(DeviceTaintRuleDie), DeviceTaintRule{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "DeviceTaintRule"}})
 
 var deviceTaintRuleFields = diefields.Table{Of: (*DeviceTaintRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -485,7 +683,7 @@ func NewDeviceTaintRuleListMut(items ...*DeviceTaintRuleDieMut) *DeviceTaintRule
 // DeviceTaintRuleSpecDie is immutable: it reads.
 // [DeviceTaintRuleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleSpecDie struct {
-	diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -493,18 +691,70 @@ type DeviceTaintRuleSpecDie struct {
 
 // DeviceTaintRuleSpecDieMut is the mutable die of [DeviceTaintRuleSpec]: see [DeviceTaintRuleSpecDie].
 type DeviceTaintRuleSpecDieMut struct {
-	diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie]
 }
 
-func (*DeviceTaintRuleSpecDie) DieFrom(b diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDie {
-	return &DeviceTaintRuleSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintRuleSpecDie) DieStamp(fn func(m *DeviceTaintRuleSpecDieMut)) *DeviceTaintRuleSpecDie {
+	m, out := new(DeviceTaintRuleSpecDieMut), new(DeviceTaintRuleSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintRuleSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDieMut {
-	return &DeviceTaintRuleSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintRuleSpecDie) DieMutable() *DeviceTaintRuleSpecDieMut {
+	m := new(DeviceTaintRuleSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintRuleSpecBlank = diebase.Blank[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleSpecDie) Equal(o *DeviceTaintRuleSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintRuleSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleSpecDie) DieValue(*DeviceTaintRuleSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintRuleSpecDieMut) DieStamp(fn func(m *DeviceTaintRuleSpecDieMut)) *DeviceTaintRuleSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintRuleSpecDieMut) DieReadOnly() *DeviceTaintRuleSpecDie {
+	out := new(DeviceTaintRuleSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleSpecDieMut) Equal(o *DeviceTaintRuleSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintRuleSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleSpecDieMut) DieValue(*DeviceTaintRuleSpec) {}
+
+var DeviceTaintRuleSpecBlank = diebase.BlankOf(new(DeviceTaintRuleSpecDie), nil)
 
 var deviceTaintRuleSpecFields = diefields.Table{Of: (*DeviceTaintRuleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "deviceSelector", Kind: diefields.Struct, Die: (*DeviceTaintSelectorDie)(nil), DieMut: (*DeviceTaintSelectorDieMut)(nil)},
@@ -545,7 +795,7 @@ func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
 // DeviceTaintRuleStatusDie is immutable: it reads.
 // [DeviceTaintRuleStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleStatusDie struct {
-	diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -553,18 +803,74 @@ type DeviceTaintRuleStatusDie struct {
 
 // DeviceTaintRuleStatusDieMut is the mutable die of [DeviceTaintRuleStatus]: see [DeviceTaintRuleStatusDie].
 type DeviceTaintRuleStatusDieMut struct {
-	diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie]
 }
 
-func (*DeviceTaintRuleStatusDie) DieFrom(b diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDie {
-	return &DeviceTaintRuleStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintRuleStatusDie) DieStamp(fn func(m *DeviceTaintRuleStatusDieMut)) *DeviceTaintRuleStatusDie {
+	m, out := new(DeviceTaintRuleStatusDieMut), new(DeviceTaintRuleStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintRuleStatusDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDieMut {
-	return &DeviceTaintRuleStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintRuleStatusDie) DieMutable() *DeviceTaintRuleStatusDieMut {
+	m := new(DeviceTaintRuleStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintRuleStatusBlank = diebase.Blank[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleStatusDie) Equal(o *DeviceTaintRuleStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintRuleStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleStatusDie) DieValue(*DeviceTaintRuleStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintRuleStatusDieMut) DieStamp(fn func(m *DeviceTaintRuleStatusDieMut)) *DeviceTaintRuleStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintRuleStatusDieMut) DieReadOnly() *DeviceTaintRuleStatusDie {
+	out := new(DeviceTaintRuleStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintRuleStatusDieMut) Equal(o *DeviceTaintRuleStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintRuleStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintRuleStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintRuleStatusDieMut) DieValue(*DeviceTaintRuleStatus) {}
+
+var DeviceTaintRuleStatusBlank = diebase.BlankOf(new(DeviceTaintRuleStatusDie), nil)
 
 var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
@@ -628,7 +934,7 @@ func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMu
 // DeviceTaintSelectorDie is immutable: it reads.
 // [DeviceTaintSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintSelectorDie struct {
-	diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -636,18 +942,70 @@ type DeviceTaintSelectorDie struct {
 
 // DeviceTaintSelectorDieMut is the mutable die of [DeviceTaintSelector]: see [DeviceTaintSelectorDie].
 type DeviceTaintSelectorDieMut struct {
-	diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie]
 }
 
-func (*DeviceTaintSelectorDie) DieFrom(b diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDie {
-	return &DeviceTaintSelectorDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *DeviceTaintSelectorDie) DieStamp(fn func(m *DeviceTaintSelectorDieMut)) *DeviceTaintSelectorDie {
+	m, out := new(DeviceTaintSelectorDieMut), new(DeviceTaintSelectorDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*DeviceTaintSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDieMut {
-	return &DeviceTaintSelectorDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *DeviceTaintSelectorDie) DieMutable() *DeviceTaintSelectorDieMut {
+	m := new(DeviceTaintSelectorDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var DeviceTaintSelectorBlank = diebase.Blank[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintSelectorDie) Equal(o *DeviceTaintSelectorDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintSelectorDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *DeviceTaintSelectorDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintSelectorDie) DieValue(*DeviceTaintSelector) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *DeviceTaintSelectorDieMut) DieStamp(fn func(m *DeviceTaintSelectorDieMut)) *DeviceTaintSelectorDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *DeviceTaintSelectorDieMut) DieReadOnly() *DeviceTaintSelectorDie {
+	out := new(DeviceTaintSelectorDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *DeviceTaintSelectorDieMut) Equal(o *DeviceTaintSelectorDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *DeviceTaintSelectorDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *DeviceTaintSelectorDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*DeviceTaintSelectorDieMut) DieValue(*DeviceTaintSelector) {}
+
+var DeviceTaintSelectorBlank = diebase.BlankOf(new(DeviceTaintSelectorDie), nil)
 
 var deviceTaintSelectorFields = diefields.Table{Of: (*DeviceTaintSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "driver", Type: (**string)(nil)},
@@ -743,7 +1101,7 @@ func (d *DeviceTaintSelectorDieMut) All() diefields.OptionalMut[bool] {
 // PartitionTypeStatusDie is immutable: it reads.
 // [PartitionTypeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PartitionTypeStatusDie struct {
-	diebase.DieBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]
+	diebase.DieBase[*PartitionTypeStatus, *PartitionTypeStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -751,18 +1109,70 @@ type PartitionTypeStatusDie struct {
 
 // PartitionTypeStatusDieMut is the mutable die of [PartitionTypeStatus]: see [PartitionTypeStatusDie].
 type PartitionTypeStatusDieMut struct {
-	diebase.DieMutBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]
+	diebase.DieMutBase[*PartitionTypeStatus, *PartitionTypeStatusDie]
 }
 
-func (*PartitionTypeStatusDie) DieFrom(b diebase.DieBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]) *PartitionTypeStatusDie {
-	return &PartitionTypeStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PartitionTypeStatusDie) DieStamp(fn func(m *PartitionTypeStatusDieMut)) *PartitionTypeStatusDie {
+	m, out := new(PartitionTypeStatusDieMut), new(PartitionTypeStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PartitionTypeStatusDieMut) DieFrom(b diebase.DieMutBase[*PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]) *PartitionTypeStatusDieMut {
-	return &PartitionTypeStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PartitionTypeStatusDie) DieMutable() *PartitionTypeStatusDieMut {
+	m := new(PartitionTypeStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PartitionTypeStatusBlank = diebase.Blank[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PartitionTypeStatusDie) Equal(o *PartitionTypeStatusDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PartitionTypeStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PartitionTypeStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PartitionTypeStatusDie) DieValue(*PartitionTypeStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PartitionTypeStatusDieMut) DieStamp(fn func(m *PartitionTypeStatusDieMut)) *PartitionTypeStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PartitionTypeStatusDieMut) DieReadOnly() *PartitionTypeStatusDie {
+	out := new(PartitionTypeStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PartitionTypeStatusDieMut) Equal(o *PartitionTypeStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PartitionTypeStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PartitionTypeStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PartitionTypeStatusDieMut) DieValue(*PartitionTypeStatus) {}
+
+var PartitionTypeStatusBlank = diebase.BlankOf(new(PartitionTypeStatusDie), nil)
 
 var partitionTypeStatusFields = diefields.Table{Of: (*PartitionTypeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "attribute", Type: (*string)(nil)},
@@ -827,7 +1237,7 @@ func (d *PartitionTypeStatusDieMut) Allocatable() diefields.OptionalMut[int32] {
 // PoolStatusDie is immutable: it reads.
 // [PoolStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PoolStatusDie struct {
-	diebase.DieBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]
+	diebase.DieBase[*PoolStatus, *PoolStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -835,18 +1245,66 @@ type PoolStatusDie struct {
 
 // PoolStatusDieMut is the mutable die of [PoolStatus]: see [PoolStatusDie].
 type PoolStatusDieMut struct {
-	diebase.DieMutBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]
+	diebase.DieMutBase[*PoolStatus, *PoolStatusDie]
 }
 
-func (*PoolStatusDie) DieFrom(b diebase.DieBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]) *PoolStatusDie {
-	return &PoolStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PoolStatusDie) DieStamp(fn func(m *PoolStatusDieMut)) *PoolStatusDie {
+	m, out := new(PoolStatusDieMut), new(PoolStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PoolStatusDieMut) DieFrom(b diebase.DieMutBase[*PoolStatus, *PoolStatusDie, *PoolStatusDieMut]) *PoolStatusDieMut {
-	return &PoolStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PoolStatusDie) DieMutable() *PoolStatusDieMut {
+	m := new(PoolStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PoolStatusBlank = diebase.Blank[PoolStatus, *PoolStatusDie, *PoolStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PoolStatusDie) Equal(o *PoolStatusDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PoolStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PoolStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PoolStatusDie) DieValue(*PoolStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PoolStatusDieMut) DieStamp(fn func(m *PoolStatusDieMut)) *PoolStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PoolStatusDieMut) DieReadOnly() *PoolStatusDie {
+	out := new(PoolStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PoolStatusDieMut) Equal(o *PoolStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PoolStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PoolStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PoolStatusDieMut) DieValue(*PoolStatus) {}
+
+var PoolStatusBlank = diebase.BlankOf(new(PoolStatusDie), nil)
 
 var poolStatusFields = diefields.Table{Of: (*PoolStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "driver", Type: (*string)(nil)},
@@ -1051,7 +1509,7 @@ func (d *PoolStatusDieMut) ShareableSummary() *ShareableSummaryStatusDieMut {
 // ResourcePoolStatusRequestDie is immutable: it reads.
 // [ResourcePoolStatusRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolStatusRequestDie struct {
-	diebase.DieObjectBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]
+	diebase.DieObjectBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1059,18 +1517,80 @@ type ResourcePoolStatusRequestDie struct {
 
 // ResourcePoolStatusRequestDieMut is the mutable die of [ResourcePoolStatusRequest]: see [ResourcePoolStatusRequestDie].
 type ResourcePoolStatusRequestDieMut struct {
-	diebase.DieObjectMutBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]
+	diebase.DieObjectMutBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie]
 }
 
-func (*ResourcePoolStatusRequestDie) DieFrom(b diebase.DieBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]) *ResourcePoolStatusRequestDie {
-	return &ResourcePoolStatusRequestDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePoolStatusRequestDie) DieStamp(fn func(m *ResourcePoolStatusRequestDieMut)) *ResourcePoolStatusRequestDie {
+	m, out := new(ResourcePoolStatusRequestDieMut), new(ResourcePoolStatusRequestDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePoolStatusRequestDieMut) DieFrom(b diebase.DieMutBase[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut]) *ResourcePoolStatusRequestDieMut {
-	return &ResourcePoolStatusRequestDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePoolStatusRequestDie) DieMutable() *ResourcePoolStatusRequestDieMut {
+	m := new(ResourcePoolStatusRequestDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePoolStatusRequestBlank = diebase.BlankOf[ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut](ResourcePoolStatusRequest{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "ResourcePoolStatusRequest"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestDie) Equal(o *ResourcePoolStatusRequestDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePoolStatusRequestDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *ResourcePoolStatusRequestDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestDie) DieValue(*ResourcePoolStatusRequest) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePoolStatusRequestDieMut) DieStamp(fn func(m *ResourcePoolStatusRequestDieMut)) *ResourcePoolStatusRequestDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePoolStatusRequestDieMut) DieReadOnly() *ResourcePoolStatusRequestDie {
+	out := new(ResourcePoolStatusRequestDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestDieMut) Equal(o *ResourcePoolStatusRequestDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePoolStatusRequestDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *ResourcePoolStatusRequestDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestDieMut) DieValue(*ResourcePoolStatusRequest) {}
+
+var ResourcePoolStatusRequestBlank = diebase.BlankOf(new(ResourcePoolStatusRequestDie), ResourcePoolStatusRequest{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "ResourcePoolStatusRequest"}})
 
 var resourcePoolStatusRequestFields = diefields.Table{Of: (*ResourcePoolStatusRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -1182,7 +1702,7 @@ func NewResourcePoolStatusRequestListMut(items ...*ResourcePoolStatusRequestDieM
 // ResourcePoolStatusRequestSpecDie is immutable: it reads.
 // [ResourcePoolStatusRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolStatusRequestSpecDie struct {
-	diebase.DieBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]
+	diebase.DieBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1190,18 +1710,76 @@ type ResourcePoolStatusRequestSpecDie struct {
 
 // ResourcePoolStatusRequestSpecDieMut is the mutable die of [ResourcePoolStatusRequestSpec]: see [ResourcePoolStatusRequestSpecDie].
 type ResourcePoolStatusRequestSpecDieMut struct {
-	diebase.DieMutBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]
+	diebase.DieMutBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie]
 }
 
-func (*ResourcePoolStatusRequestSpecDie) DieFrom(b diebase.DieBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]) *ResourcePoolStatusRequestSpecDie {
-	return &ResourcePoolStatusRequestSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePoolStatusRequestSpecDie) DieStamp(fn func(m *ResourcePoolStatusRequestSpecDieMut)) *ResourcePoolStatusRequestSpecDie {
+	m, out := new(ResourcePoolStatusRequestSpecDieMut), new(ResourcePoolStatusRequestSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePoolStatusRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]) *ResourcePoolStatusRequestSpecDieMut {
-	return &ResourcePoolStatusRequestSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePoolStatusRequestSpecDie) DieMutable() *ResourcePoolStatusRequestSpecDieMut {
+	m := new(ResourcePoolStatusRequestSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePoolStatusRequestSpecBlank = diebase.Blank[ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestSpecDie) Equal(o *ResourcePoolStatusRequestSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePoolStatusRequestSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestSpecDie) DieValue(*ResourcePoolStatusRequestSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePoolStatusRequestSpecDieMut) DieStamp(fn func(m *ResourcePoolStatusRequestSpecDieMut)) *ResourcePoolStatusRequestSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePoolStatusRequestSpecDieMut) DieReadOnly() *ResourcePoolStatusRequestSpecDie {
+	out := new(ResourcePoolStatusRequestSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestSpecDieMut) Equal(o *ResourcePoolStatusRequestSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestSpecDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePoolStatusRequestSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestSpecDieMut) DieValue(*ResourcePoolStatusRequestSpec) {}
+
+var ResourcePoolStatusRequestSpecBlank = diebase.BlankOf(new(ResourcePoolStatusRequestSpecDie), nil)
 
 var resourcePoolStatusRequestSpecFields = diefields.Table{Of: (*ResourcePoolStatusRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "driver", Type: (*string)(nil)},
@@ -1302,7 +1880,7 @@ func (d *ResourcePoolStatusRequestSpecDieMut) DefaultPartitionTypeAttribute() di
 // ResourcePoolStatusRequestStatusDie is immutable: it reads.
 // [ResourcePoolStatusRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolStatusRequestStatusDie struct {
-	diebase.DieBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]
+	diebase.DieBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1310,18 +1888,76 @@ type ResourcePoolStatusRequestStatusDie struct {
 
 // ResourcePoolStatusRequestStatusDieMut is the mutable die of [ResourcePoolStatusRequestStatus]: see [ResourcePoolStatusRequestStatusDie].
 type ResourcePoolStatusRequestStatusDieMut struct {
-	diebase.DieMutBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]
+	diebase.DieMutBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie]
 }
 
-func (*ResourcePoolStatusRequestStatusDie) DieFrom(b diebase.DieBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]) *ResourcePoolStatusRequestStatusDie {
-	return &ResourcePoolStatusRequestStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourcePoolStatusRequestStatusDie) DieStamp(fn func(m *ResourcePoolStatusRequestStatusDieMut)) *ResourcePoolStatusRequestStatusDie {
+	m, out := new(ResourcePoolStatusRequestStatusDieMut), new(ResourcePoolStatusRequestStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourcePoolStatusRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]) *ResourcePoolStatusRequestStatusDieMut {
-	return &ResourcePoolStatusRequestStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourcePoolStatusRequestStatusDie) DieMutable() *ResourcePoolStatusRequestStatusDieMut {
+	m := new(ResourcePoolStatusRequestStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourcePoolStatusRequestStatusBlank = diebase.Blank[ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestStatusDie) Equal(o *ResourcePoolStatusRequestStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourcePoolStatusRequestStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestStatusDie) DieValue(*ResourcePoolStatusRequestStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourcePoolStatusRequestStatusDieMut) DieStamp(fn func(m *ResourcePoolStatusRequestStatusDieMut)) *ResourcePoolStatusRequestStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourcePoolStatusRequestStatusDieMut) DieReadOnly() *ResourcePoolStatusRequestStatusDie {
+	out := new(ResourcePoolStatusRequestStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourcePoolStatusRequestStatusDieMut) Equal(o *ResourcePoolStatusRequestStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourcePoolStatusRequestStatusDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourcePoolStatusRequestStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourcePoolStatusRequestStatusDieMut) DieValue(*ResourcePoolStatusRequestStatus) {}
+
+var ResourcePoolStatusRequestStatusBlank = diebase.BlankOf(new(ResourcePoolStatusRequestStatusDie), nil)
 
 var resourcePoolStatusRequestStatusFields = diefields.Table{Of: (*ResourcePoolStatusRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "poolCount", Type: (**int32)(nil)},
@@ -1394,7 +2030,7 @@ func (d *ResourcePoolStatusRequestStatusDieMut) Conditions() *diemetav1.Conditio
 // ShareableCapacityStatusDie is immutable: it reads.
 // [ShareableCapacityStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ShareableCapacityStatusDie struct {
-	diebase.DieBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]
+	diebase.DieBase[*ShareableCapacityStatus, *ShareableCapacityStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1402,18 +2038,74 @@ type ShareableCapacityStatusDie struct {
 
 // ShareableCapacityStatusDieMut is the mutable die of [ShareableCapacityStatus]: see [ShareableCapacityStatusDie].
 type ShareableCapacityStatusDieMut struct {
-	diebase.DieMutBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]
+	diebase.DieMutBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie]
 }
 
-func (*ShareableCapacityStatusDie) DieFrom(b diebase.DieBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]) *ShareableCapacityStatusDie {
-	return &ShareableCapacityStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ShareableCapacityStatusDie) DieStamp(fn func(m *ShareableCapacityStatusDieMut)) *ShareableCapacityStatusDie {
+	m, out := new(ShareableCapacityStatusDieMut), new(ShareableCapacityStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ShareableCapacityStatusDieMut) DieFrom(b diebase.DieMutBase[*ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]) *ShareableCapacityStatusDieMut {
-	return &ShareableCapacityStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ShareableCapacityStatusDie) DieMutable() *ShareableCapacityStatusDieMut {
+	m := new(ShareableCapacityStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ShareableCapacityStatusBlank = diebase.Blank[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableCapacityStatusDie) Equal(o *ShareableCapacityStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableCapacityStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ShareableCapacityStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableCapacityStatusDie) DieValue(*ShareableCapacityStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ShareableCapacityStatusDieMut) DieStamp(fn func(m *ShareableCapacityStatusDieMut)) *ShareableCapacityStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ShareableCapacityStatusDieMut) DieReadOnly() *ShareableCapacityStatusDie {
+	out := new(ShareableCapacityStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableCapacityStatusDieMut) Equal(o *ShareableCapacityStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableCapacityStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ShareableCapacityStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableCapacityStatusDieMut) DieValue(*ShareableCapacityStatus) {}
+
+var ShareableCapacityStatusBlank = diebase.BlankOf(new(ShareableCapacityStatusDie), nil)
 
 var shareableCapacityStatusFields = diefields.Table{Of: (*ShareableCapacityStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
@@ -1471,7 +2163,7 @@ func (d *ShareableCapacityStatusDieMut) Available() diefields.OptionalMut[resour
 // ShareableSummaryStatusDie is immutable: it reads.
 // [ShareableSummaryStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ShareableSummaryStatusDie struct {
-	diebase.DieBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]
+	diebase.DieBase[*ShareableSummaryStatus, *ShareableSummaryStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1479,18 +2171,74 @@ type ShareableSummaryStatusDie struct {
 
 // ShareableSummaryStatusDieMut is the mutable die of [ShareableSummaryStatus]: see [ShareableSummaryStatusDie].
 type ShareableSummaryStatusDieMut struct {
-	diebase.DieMutBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]
+	diebase.DieMutBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie]
 }
 
-func (*ShareableSummaryStatusDie) DieFrom(b diebase.DieBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]) *ShareableSummaryStatusDie {
-	return &ShareableSummaryStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ShareableSummaryStatusDie) DieStamp(fn func(m *ShareableSummaryStatusDieMut)) *ShareableSummaryStatusDie {
+	m, out := new(ShareableSummaryStatusDieMut), new(ShareableSummaryStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ShareableSummaryStatusDieMut) DieFrom(b diebase.DieMutBase[*ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]) *ShareableSummaryStatusDieMut {
-	return &ShareableSummaryStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ShareableSummaryStatusDie) DieMutable() *ShareableSummaryStatusDieMut {
+	m := new(ShareableSummaryStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ShareableSummaryStatusBlank = diebase.Blank[ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableSummaryStatusDie) Equal(o *ShareableSummaryStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableSummaryStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ShareableSummaryStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableSummaryStatusDie) DieValue(*ShareableSummaryStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ShareableSummaryStatusDieMut) DieStamp(fn func(m *ShareableSummaryStatusDieMut)) *ShareableSummaryStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ShareableSummaryStatusDieMut) DieReadOnly() *ShareableSummaryStatusDie {
+	out := new(ShareableSummaryStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ShareableSummaryStatusDieMut) Equal(o *ShareableSummaryStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ShareableSummaryStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ShareableSummaryStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ShareableSummaryStatusDieMut) DieValue(*ShareableSummaryStatus) {}
+
+var ShareableSummaryStatusBlank = diebase.BlankOf(new(ShareableSummaryStatusDie), nil)
 
 var shareableSummaryStatusFields = diefields.Table{Of: (*ShareableSummaryStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "fullyAvailableDevices", Type: (**int32)(nil)},

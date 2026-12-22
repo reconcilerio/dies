@@ -38,7 +38,7 @@ import (
 // IngredientDie is immutable: it reads.
 // [IngredientDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngredientDie struct {
-	diebase.DieBase[*Ingredient, *IngredientDie, *IngredientDieMut]
+	diebase.DieBase[*Ingredient, *IngredientDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -46,18 +46,66 @@ type IngredientDie struct {
 
 // IngredientDieMut is the mutable die of [Ingredient]: see [IngredientDie].
 type IngredientDieMut struct {
-	diebase.DieMutBase[*Ingredient, *IngredientDie, *IngredientDieMut]
+	diebase.DieMutBase[*Ingredient, *IngredientDie]
 }
 
-func (*IngredientDie) DieFrom(b diebase.DieBase[*Ingredient, *IngredientDie, *IngredientDieMut]) *IngredientDie {
-	return &IngredientDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *IngredientDie) DieStamp(fn func(m *IngredientDieMut)) *IngredientDie {
+	m, out := new(IngredientDieMut), new(IngredientDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*IngredientDieMut) DieFrom(b diebase.DieMutBase[*Ingredient, *IngredientDie, *IngredientDieMut]) *IngredientDieMut {
-	return &IngredientDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *IngredientDie) DieMutable() *IngredientDieMut {
+	m := new(IngredientDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var IngredientBlank = diebase.Blank[Ingredient, *IngredientDie, *IngredientDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *IngredientDie) Equal(o *IngredientDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngredientDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *IngredientDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngredientDie) DieValue(*Ingredient) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *IngredientDieMut) DieStamp(fn func(m *IngredientDieMut)) *IngredientDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *IngredientDieMut) DieReadOnly() *IngredientDie {
+	out := new(IngredientDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *IngredientDieMut) Equal(o *IngredientDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *IngredientDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *IngredientDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*IngredientDieMut) DieValue(*Ingredient) {}
+
+var IngredientBlank = diebase.BlankOf(new(IngredientDie), nil)
 
 var ingredientFields = diefields.Table{Of: (*Ingredient)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
@@ -88,7 +136,7 @@ func (d *IngredientDieMut) Amount() diefields.ValueMut[string] {
 // RecipeDie is immutable: it reads.
 // [RecipeDieMut], its mutable die, also writes, as DieStamp passes it.
 type RecipeDie struct {
-	diebase.DieObjectBase[*Recipe, *RecipeDie, *RecipeDieMut]
+	diebase.DieObjectBase[*Recipe, *RecipeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -96,18 +144,72 @@ type RecipeDie struct {
 
 // RecipeDieMut is the mutable die of [Recipe]: see [RecipeDie].
 type RecipeDieMut struct {
-	diebase.DieObjectMutBase[*Recipe, *RecipeDie, *RecipeDieMut]
+	diebase.DieObjectMutBase[*Recipe, *RecipeDie]
 }
 
-func (*RecipeDie) DieFrom(b diebase.DieBase[*Recipe, *RecipeDie, *RecipeDieMut]) *RecipeDie {
-	return &RecipeDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RecipeDie) DieStamp(fn func(m *RecipeDieMut)) *RecipeDie {
+	m, out := new(RecipeDieMut), new(RecipeDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RecipeDieMut) DieFrom(b diebase.DieMutBase[*Recipe, *RecipeDie, *RecipeDieMut]) *RecipeDieMut {
-	return &RecipeDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *RecipeDie) DieMutable() *RecipeDieMut {
+	m := new(RecipeDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RecipeBlank = diebase.BlankOf[Recipe, *RecipeDie, *RecipeDieMut](Recipe{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Recipe"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *RecipeDie) Equal(o *RecipeDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RecipeDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RecipeDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RecipeDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RecipeDie) DieValue(*Recipe) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RecipeDieMut) DieStamp(fn func(m *RecipeDieMut)) *RecipeDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RecipeDieMut) DieReadOnly() *RecipeDie {
+	out := new(RecipeDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RecipeDieMut) Equal(o *RecipeDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RecipeDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RecipeDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *RecipeDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RecipeDieMut) DieValue(*Recipe) {}
+
+var RecipeBlank = diebase.BlankOf(new(RecipeDie), Recipe{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Recipe"}})
 
 var recipeFields = diefields.Table{Of: (*Recipe)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -181,7 +283,7 @@ func (d *RecipeDieMut) Status() *RecipeStatusDieMut {
 // RecipeSpecDie is immutable: it reads.
 // [RecipeSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type RecipeSpecDie struct {
-	diebase.DieBase[*RecipeSpec, *RecipeSpecDie, *RecipeSpecDieMut]
+	diebase.DieBase[*RecipeSpec, *RecipeSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -189,18 +291,66 @@ type RecipeSpecDie struct {
 
 // RecipeSpecDieMut is the mutable die of [RecipeSpec]: see [RecipeSpecDie].
 type RecipeSpecDieMut struct {
-	diebase.DieMutBase[*RecipeSpec, *RecipeSpecDie, *RecipeSpecDieMut]
+	diebase.DieMutBase[*RecipeSpec, *RecipeSpecDie]
 }
 
-func (*RecipeSpecDie) DieFrom(b diebase.DieBase[*RecipeSpec, *RecipeSpecDie, *RecipeSpecDieMut]) *RecipeSpecDie {
-	return &RecipeSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RecipeSpecDie) DieStamp(fn func(m *RecipeSpecDieMut)) *RecipeSpecDie {
+	m, out := new(RecipeSpecDieMut), new(RecipeSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RecipeSpecDieMut) DieFrom(b diebase.DieMutBase[*RecipeSpec, *RecipeSpecDie, *RecipeSpecDieMut]) *RecipeSpecDieMut {
-	return &RecipeSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *RecipeSpecDie) DieMutable() *RecipeSpecDieMut {
+	m := new(RecipeSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RecipeSpecBlank = diebase.Blank[RecipeSpec, *RecipeSpecDie, *RecipeSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *RecipeSpecDie) Equal(o *RecipeSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RecipeSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RecipeSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RecipeSpecDie) DieValue(*RecipeSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RecipeSpecDieMut) DieStamp(fn func(m *RecipeSpecDieMut)) *RecipeSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RecipeSpecDieMut) DieReadOnly() *RecipeSpecDie {
+	out := new(RecipeSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RecipeSpecDieMut) Equal(o *RecipeSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RecipeSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RecipeSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RecipeSpecDieMut) DieValue(*RecipeSpec) {}
+
+var RecipeSpecBlank = diebase.BlankOf(new(RecipeSpecDie), nil)
 
 var recipeSpecFields = diefields.Table{Of: (*RecipeSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "servings", Type: (*int32)(nil)},
@@ -229,7 +379,7 @@ func (d *RecipeSpecDieMut) Ingredients() *IngredientListMapMut {
 // RecipeStatusDie is immutable: it reads.
 // [RecipeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type RecipeStatusDie struct {
-	diebase.DieBase[*RecipeStatus, *RecipeStatusDie, *RecipeStatusDieMut]
+	diebase.DieBase[*RecipeStatus, *RecipeStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -237,18 +387,66 @@ type RecipeStatusDie struct {
 
 // RecipeStatusDieMut is the mutable die of [RecipeStatus]: see [RecipeStatusDie].
 type RecipeStatusDieMut struct {
-	diebase.DieMutBase[*RecipeStatus, *RecipeStatusDie, *RecipeStatusDieMut]
+	diebase.DieMutBase[*RecipeStatus, *RecipeStatusDie]
 }
 
-func (*RecipeStatusDie) DieFrom(b diebase.DieBase[*RecipeStatus, *RecipeStatusDie, *RecipeStatusDieMut]) *RecipeStatusDie {
-	return &RecipeStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *RecipeStatusDie) DieStamp(fn func(m *RecipeStatusDieMut)) *RecipeStatusDie {
+	m, out := new(RecipeStatusDieMut), new(RecipeStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*RecipeStatusDieMut) DieFrom(b diebase.DieMutBase[*RecipeStatus, *RecipeStatusDie, *RecipeStatusDieMut]) *RecipeStatusDieMut {
-	return &RecipeStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *RecipeStatusDie) DieMutable() *RecipeStatusDieMut {
+	m := new(RecipeStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var RecipeStatusBlank = diebase.Blank[RecipeStatus, *RecipeStatusDie, *RecipeStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *RecipeStatusDie) Equal(o *RecipeStatusDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RecipeStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *RecipeStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RecipeStatusDie) DieValue(*RecipeStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *RecipeStatusDieMut) DieStamp(fn func(m *RecipeStatusDieMut)) *RecipeStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *RecipeStatusDieMut) DieReadOnly() *RecipeStatusDie {
+	out := new(RecipeStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *RecipeStatusDieMut) Equal(o *RecipeStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *RecipeStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *RecipeStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*RecipeStatusDieMut) DieValue(*RecipeStatus) {}
+
+var RecipeStatusBlank = diebase.BlankOf(new(RecipeStatusDie), nil)
 
 var recipeStatusFields = diefields.Table{Of: (*RecipeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "rating", Type: (*int32)(nil)},

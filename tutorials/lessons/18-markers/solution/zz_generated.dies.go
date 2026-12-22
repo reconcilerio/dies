@@ -40,7 +40,7 @@ import (
 // BookingDie is immutable: it reads.
 // [BookingDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingDie struct {
-	diebase.DieObjectBase[*Booking, *BookingDie, *BookingDieMut]
+	diebase.DieObjectBase[*Booking, *BookingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,18 +48,72 @@ type BookingDie struct {
 
 // BookingDieMut is the mutable die of [Booking]: see [BookingDie].
 type BookingDieMut struct {
-	diebase.DieObjectMutBase[*Booking, *BookingDie, *BookingDieMut]
+	diebase.DieObjectMutBase[*Booking, *BookingDie]
 }
 
-func (*BookingDie) DieFrom(b diebase.DieBase[*Booking, *BookingDie, *BookingDieMut]) *BookingDie {
-	return &BookingDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *BookingDie) DieStamp(fn func(m *BookingDieMut)) *BookingDie {
+	m, out := new(BookingDieMut), new(BookingDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*BookingDieMut) DieFrom(b diebase.DieMutBase[*Booking, *BookingDie, *BookingDieMut]) *BookingDieMut {
-	return &BookingDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *BookingDie) DieMutable() *BookingDieMut {
+	m := new(BookingDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var BookingBlank = diebase.BlankOf[Booking, *BookingDie, *BookingDieMut](Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingDie) Equal(o *BookingDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *BookingDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *BookingDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingDie) DieValue(*Booking) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *BookingDieMut) DieStamp(fn func(m *BookingDieMut)) *BookingDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *BookingDieMut) DieReadOnly() *BookingDie {
+	out := new(BookingDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingDieMut) Equal(o *BookingDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *BookingDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *BookingDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingDieMut) DieValue(*Booking) {}
+
+var BookingBlank = diebase.BlankOf(new(BookingDie), Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
 
 var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -126,7 +180,7 @@ func (d *BookingDieMut) Spec() *BookingSpecDieMut {
 // BookingSpecDie is immutable: it reads.
 // [BookingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingSpecDie struct {
-	diebase.DieBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]
+	diebase.DieBase[*BookingSpec, *BookingSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -134,18 +188,66 @@ type BookingSpecDie struct {
 
 // BookingSpecDieMut is the mutable die of [BookingSpec]: see [BookingSpecDie].
 type BookingSpecDieMut struct {
-	diebase.DieMutBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]
+	diebase.DieMutBase[*BookingSpec, *BookingSpecDie]
 }
 
-func (*BookingSpecDie) DieFrom(b diebase.DieBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]) *BookingSpecDie {
-	return &BookingSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *BookingSpecDie) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpecDie {
+	m, out := new(BookingSpecDieMut), new(BookingSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*BookingSpecDieMut) DieFrom(b diebase.DieMutBase[*BookingSpec, *BookingSpecDie, *BookingSpecDieMut]) *BookingSpecDieMut {
-	return &BookingSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *BookingSpecDie) DieMutable() *BookingSpecDieMut {
+	m := new(BookingSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var BookingSpecBlank = diebase.Blank[BookingSpec, *BookingSpecDie, *BookingSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingSpecDie) Equal(o *BookingSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *BookingSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingSpecDie) DieValue(*BookingSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *BookingSpecDieMut) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *BookingSpecDieMut) DieReadOnly() *BookingSpecDie {
+	out := new(BookingSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *BookingSpecDieMut) Equal(o *BookingSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *BookingSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *BookingSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*BookingSpecDieMut) DieValue(*BookingSpec) {}
+
+var BookingSpecBlank = diebase.BlankOf(new(BookingSpecDie), nil)
 
 var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "guests", Type: (*int32)(nil)},

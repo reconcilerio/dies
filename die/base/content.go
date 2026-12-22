@@ -27,7 +27,7 @@ import (
 )
 
 // Content is what a die holds, as plain values: its current value and its
-// intent. Two dies are [DieBase.Equal] when their contents are deeply equal,
+// intent. Two dies are [DieOf.Equal] when their contents are deeply equal,
 // so a diff of their contents, such as dietest.Transform makes with go-cmp,
 // is empty exactly when they are equal.
 type Content struct {

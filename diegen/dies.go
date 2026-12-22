@@ -46,9 +46,12 @@ type pkgGen struct {
 	specs map[*types.Named]*typeSpec
 	// dies is the other die packages the generated dies refer to
 	dies map[string]bool
-	// checks are the interfaces beyond DieOf and DieMutOf that typed and
-	// object dies are checked to satisfy, by the generated test
+	// checks are the interfaces the dies are checked to satisfy, by the
+	// generated test
 	checks []dieCheck
+	// byHand is the methods the package declares by hand, and those shared
+	// from them, as Type.Method: see sharedMethods
+	byHand map[string]bool
 	// aliases are the list maps the package names, by element die name
 	aliases map[string]*listMapAlias
 	err     error
@@ -540,11 +543,6 @@ func (pg *pkgGen) emit() error {
 		}
 
 		ob := pg.objectBase(tg, name, dname)
-		// the bases are of the pointer type of the value, so that their
-		// methods are compiled once for every die: see die/base's bases
-		params := fmt.Sprintf("*%s, *%s, *%s", name, dname, mname)
-		// the blanks, as DieOf and DieMutOf, are of the value type
-		blankParams := fmt.Sprintf("%s, *%s, *%s", name, dname, mname)
 		f.noDeepCopy()
 		if doc := docText(tg.doc); len(doc) > 0 {
 			f.doc(doc)
@@ -553,32 +551,26 @@ func (pg *pkgGen) emit() error {
 		f.p("// %s is immutable: it reads.", dname)
 		f.p("// [%s], its mutable die, also writes, as DieStamp passes it.", mname)
 		f.p("type %s struct {", dname)
-		f.p("\tdie.%s[%s]", ob.base, params)
+		f.p("\tdie.%s[*%s, *%s]", ob.base, name, mname)
 		f.p("}")
 		f.p("")
 		f.noDeepCopy()
 		f.p("// %s is the mutable die of [%s]: see [%s].", mname, name, dname)
 		f.p("type %s struct {", mname)
-		f.p("\tdie.%s[%s]", ob.mutBase, params)
+		f.p("\tdie.%s[*%s, *%s]", ob.mutBase, name, dname)
 		f.p("}")
 		f.p("")
-		f.p("func (*%s) DieFrom(b die.DieBase[%s]) *%s { return &%s{%s} }", dname, params, dname, dname, ob.wrap)
-		f.p("")
-		f.p("func (*%s) DieFrom(b die.DieMutBase[%s]) *%s { return &%s{%s} }", mname, params, mname, mname, ob.mutWrap)
-		f.p("")
-		// the blank's type arguments check the die is a DieOf and its
-		// mutable die a DieMutOf. Checks of more, which would compile method
-		// wrappers for each die here, are made by the generated test.
-		if ob.check != "die.DieOf" {
-			pg.checks = append(pg.checks, dieCheck{name: name, check: ob.check, mutCheck: ob.mutCheck})
-		}
-		blank := fmt.Sprintf("die.Blank[%s]()", blankParams)
+		pg.dieMethods(name, dname, mname, ob.base != "DieBase")
+		// the generated test checks the die is a DieOf and its mutable die a
+		// DieMutOf, which would compile method tables for each die here
+		pg.checks = append(pg.checks, dieCheck{name: name, check: ob.check, mutCheck: ob.mutCheck})
+		blank := fmt.Sprintf("die.BlankOf(new(%s), nil)", dname)
 		if m, ok := findDieMarker(tg.doc, "die:object"); ok {
 			if typeMeta(tg.st) {
 				// a literal, so that a blank costs no field table at init
-				blank = fmt.Sprintf("die.BlankOf[%s](%s{TypeMeta: %s.TypeMeta{APIVersion: %q, Kind: %q}})", blankParams, name, f.use("k8s.io/apimachinery/pkg/apis/meta/v1"), m.arg("apiVersion"), m.arg("kind"))
+				blank = fmt.Sprintf("die.BlankOf(new(%s), %s{TypeMeta: %s.TypeMeta{APIVersion: %q, Kind: %q}})", dname, name, f.use("k8s.io/apimachinery/pkg/apis/meta/v1"), m.arg("apiVersion"), m.arg("kind"))
 			} else {
-				blank = fmt.Sprintf("die.TypedBlank[%s](%q, %q)", blankParams, m.arg("apiVersion"), m.arg("kind"))
+				blank = fmt.Sprintf("die.TypedBlank(new(%s), %q, %q)", dname, m.arg("apiVersion"), m.arg("kind"))
 			}
 		}
 		f.p("var %sBlank = %s", name, blank)
@@ -875,11 +867,10 @@ func typeMeta(st *types.Struct) bool {
 	return false
 }
 
-// dieBase is what a die and its mutable die embed, how DieFrom wraps their
-// state in it, and the interfaces of their kind they're checked against.
+// dieBase is what a die and its mutable die embed, and the interfaces of
+// their kind they're checked against.
 type dieBase struct {
 	base, mutBase   string
-	wrap, mutWrap   string
 	check, mutCheck string
 }
 
@@ -890,7 +881,7 @@ type dieBase struct {
 // counterparts.
 func (pg *pkgGen) objectBase(tg *target, name, dname string) dieBase {
 	if _, ok := findDieMarker(tg.doc, "die:object"); !ok {
-		return dieBase{"DieBase", "DieMutBase", "b", "b", "die.DieOf", "die.DieMutOf"}
+		return dieBase{"DieBase", "DieMutBase", "die.DieOf", "die.DieMutOf"}
 	}
 	for _, wf := range pg.g.directFields(tg.st) {
 		n, ok := types.Unalias(wf.v.Type()).(*types.Named)
@@ -898,10 +889,59 @@ func (pg *pkgGen) objectBase(tg *target, name, dname string) dieBase {
 			continue
 		}
 		if n.Obj().Name() == "ObjectMeta" {
-			return dieBase{"DieObjectBase", "DieObjectMutBase", "die.AsObject(b)", "die.AsObjectMut(b)", "die.DieObjectOf", "die.DieObjectMutOf"}
+			return dieBase{"DieObjectBase", "DieObjectMutBase", "die.DieObjectOf", "die.DieObjectMutOf"}
 		}
 	}
-	return dieBase{"DieTypedBase", "DieTypedMutBase", "die.AsTyped(b)", "die.AsTypedMut(b)", "die.DieTypedOf", "die.DieTypedMutOf"}
+	return dieBase{"DieTypedBase", "DieTypedMutBase", "die.DieTypedOf", "die.DieTypedMutOf"}
+}
+
+// dieMethods writes the methods of a die and its mutable die that name their
+// types, over functions that take any die. The bases don't have them, as a
+// method of a generic base is compiled twice for each die. A method the
+// package declares by hand is the die's instead.
+func (pg *pkgGen) dieMethods(name, dname, mname string, object bool) {
+	f := pg.f
+	method := func(on, sig, doc string, body ...string) {
+		if pg.byHand[on+"."+sig[:strings.Index(sig, "(")]] {
+			return
+		}
+		f.p("// %s", doc)
+		if len(body) == 1 {
+			f.p("func (d *%s) %s { %s }", on, sig, body[0])
+		} else {
+			f.p("func (d *%s) %s {", on, sig)
+			for _, l := range body {
+				f.p("\t%s", l)
+			}
+			f.p("}")
+		}
+		f.p("")
+	}
+	common := func(on, unmarshal string) {
+		method(on, "Equal(o *"+on+") bool", "Equal reports whether two dies have the same value and intent.",
+			"return die.Equal(d, o)")
+		method(on, "MarshalJSON() ([]byte, error)", "MarshalJSON encodes the current value as its presence says.",
+			"return die.Marshal(d)")
+		method(on, "UnmarshalJSON(data []byte) error", "UnmarshalJSON "+unmarshal,
+			"return die.Unmarshal(d, data)")
+		if object {
+			method(on, "DeepCopyObject() "+f.use("k8s.io/apimachinery/pkg/runtime")+".Object", "DeepCopyObject returns a copy of the die.",
+				"return die.DeepCopy(d)")
+		}
+		f.p("// DieValue marks the die as a location of its value. It does nothing.")
+		f.p("func (*%s) DieValue(*%s) {}", on, name)
+		f.p("")
+	}
+	method(dname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, dname), "DieStamp passes a mutable copy of the die to fn, and returns an immutable\n// die of the copy, as fn left it.",
+		fmt.Sprintf("m, out := new(%s), new(%s)", mname, dname), "s := die.Stamp(d, m)", "fn(m)", "s.To(out)", "return out")
+	method(dname, "DieMutable() *"+mname, "DieMutable returns a mutable copy of the die.",
+		fmt.Sprintf("m := new(%s)", mname), "die.CopyTo(d, m)", "return m")
+	common(dname, "fails with ErrImmutable: decode into the mutable die.")
+	method(mname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, mname), "DieStamp passes the die itself to fn, and returns it, as fn left it.",
+		"s := die.StampMut(d)", "fn(d)", "s.Done()", "return d")
+	method(mname, "DieReadOnly() *"+dname, "DieReadOnly returns an immutable die that shares this die's state.",
+		fmt.Sprintf("out := new(%s)", dname), "die.ShareTo(d, out)", "return out")
+	common(mname, "replaces the value, discarding the intent.")
 }
 
 // emitPackage registers the package with the runtime: the packages declaring

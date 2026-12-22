@@ -21,6 +21,7 @@ package v1_test
 import (
 	eventsv1 "k8s.io/api/events/v1"
 	dieeventsv1 "reconciler.io/dies/apis/v2/events/v1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -41,10 +42,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieeventsv1.Event, *dieeventsv1.EventDie, *dieeventsv1.EventDieMut]    = (*dieeventsv1.EventDie)(nil)
-	_ diefields.DieObjectMutOf[dieeventsv1.Event, *dieeventsv1.EventDie, *dieeventsv1.EventDieMut] = (*dieeventsv1.EventDieMut)(nil)
-	_ dielists.DieListOf[*dieeventsv1.EventDie]                                                    = (*dieeventsv1.EventListDie)(nil)
-	_ dielists.DieListOf[*dieeventsv1.EventDieMut]                                                 = (*dieeventsv1.EventListDieMut)(nil)
+	_ diefields.DieObjectOf[dieeventsv1.Event, *dieeventsv1.EventDie, *dieeventsv1.EventDieMut]              = (*dieeventsv1.EventDie)(nil)
+	_ diefields.DieObjectMutOf[dieeventsv1.Event, *dieeventsv1.EventDie, *dieeventsv1.EventDieMut]           = (*dieeventsv1.EventDieMut)(nil)
+	_ diebase.DieOf[dieeventsv1.EventSeries, *dieeventsv1.EventSeriesDie, *dieeventsv1.EventSeriesDieMut]    = (*dieeventsv1.EventSeriesDie)(nil)
+	_ diebase.DieMutOf[dieeventsv1.EventSeries, *dieeventsv1.EventSeriesDie, *dieeventsv1.EventSeriesDieMut] = (*dieeventsv1.EventSeriesDieMut)(nil)
+	_ dielists.DieListOf[*dieeventsv1.EventDie]                                                              = (*dieeventsv1.EventListDie)(nil)
+	_ dielists.DieListOf[*dieeventsv1.EventDieMut]                                                           = (*dieeventsv1.EventListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -40,7 +40,7 @@ import (
 // GizmoDie is immutable: it reads.
 // [GizmoDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoDie struct {
-	diebase.DieObjectBase[*Gizmo, *GizmoDie, *GizmoDieMut]
+	diebase.DieObjectBase[*Gizmo, *GizmoDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,18 +48,72 @@ type GizmoDie struct {
 
 // GizmoDieMut is the mutable die of [Gizmo]: see [GizmoDie].
 type GizmoDieMut struct {
-	diebase.DieObjectMutBase[*Gizmo, *GizmoDie, *GizmoDieMut]
+	diebase.DieObjectMutBase[*Gizmo, *GizmoDie]
 }
 
-func (*GizmoDie) DieFrom(b diebase.DieBase[*Gizmo, *GizmoDie, *GizmoDieMut]) *GizmoDie {
-	return &GizmoDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GizmoDie) DieStamp(fn func(m *GizmoDieMut)) *GizmoDie {
+	m, out := new(GizmoDieMut), new(GizmoDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GizmoDieMut) DieFrom(b diebase.DieMutBase[*Gizmo, *GizmoDie, *GizmoDieMut]) *GizmoDieMut {
-	return &GizmoDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *GizmoDie) DieMutable() *GizmoDieMut {
+	m := new(GizmoDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GizmoBlank = diebase.BlankOf[Gizmo, *GizmoDie, *GizmoDieMut](Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoDie) Equal(o *GizmoDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GizmoDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *GizmoDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoDie) DieValue(*Gizmo) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GizmoDieMut) DieStamp(fn func(m *GizmoDieMut)) *GizmoDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GizmoDieMut) DieReadOnly() *GizmoDie {
+	out := new(GizmoDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoDieMut) Equal(o *GizmoDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GizmoDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *GizmoDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoDieMut) DieValue(*Gizmo) {}
+
+var GizmoBlank = diebase.BlankOf(new(GizmoDie), Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
 
 var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -131,7 +185,7 @@ func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
 // GizmoSpecDie is immutable: it reads.
 // [GizmoSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoSpecDie struct {
-	diebase.DieBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]
+	diebase.DieBase[*GizmoSpec, *GizmoSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -139,18 +193,66 @@ type GizmoSpecDie struct {
 
 // GizmoSpecDieMut is the mutable die of [GizmoSpec]: see [GizmoSpecDie].
 type GizmoSpecDieMut struct {
-	diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]
+	diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie]
 }
 
-func (*GizmoSpecDie) DieFrom(b diebase.DieBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]) *GizmoSpecDie {
-	return &GizmoSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GizmoSpecDie) DieStamp(fn func(m *GizmoSpecDieMut)) *GizmoSpecDie {
+	m, out := new(GizmoSpecDieMut), new(GizmoSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GizmoSpecDieMut) DieFrom(b diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]) *GizmoSpecDieMut {
-	return &GizmoSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GizmoSpecDie) DieMutable() *GizmoSpecDieMut {
+	m := new(GizmoSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GizmoSpecBlank = diebase.Blank[GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoSpecDie) Equal(o *GizmoSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GizmoSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoSpecDie) DieValue(*GizmoSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GizmoSpecDieMut) DieStamp(fn func(m *GizmoSpecDieMut)) *GizmoSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GizmoSpecDieMut) DieReadOnly() *GizmoSpecDie {
+	out := new(GizmoSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoSpecDieMut) Equal(o *GizmoSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GizmoSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoSpecDieMut) DieValue(*GizmoSpec) {}
+
+var GizmoSpecBlank = diebase.BlankOf(new(GizmoSpecDie), nil)
 
 var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "size", Type: (*int32)(nil)},
@@ -194,7 +296,7 @@ func (d *GizmoSpecDieMut) Mode() diefields.ValueMut[string] {
 // GizmoStatusDie is immutable: it reads.
 // [GizmoStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoStatusDie struct {
-	diebase.DieBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]
+	diebase.DieBase[*GizmoStatus, *GizmoStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -202,18 +304,66 @@ type GizmoStatusDie struct {
 
 // GizmoStatusDieMut is the mutable die of [GizmoStatus]: see [GizmoStatusDie].
 type GizmoStatusDieMut struct {
-	diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]
+	diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie]
 }
 
-func (*GizmoStatusDie) DieFrom(b diebase.DieBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]) *GizmoStatusDie {
-	return &GizmoStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *GizmoStatusDie) DieStamp(fn func(m *GizmoStatusDieMut)) *GizmoStatusDie {
+	m, out := new(GizmoStatusDieMut), new(GizmoStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*GizmoStatusDieMut) DieFrom(b diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]) *GizmoStatusDieMut {
-	return &GizmoStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *GizmoStatusDie) DieMutable() *GizmoStatusDieMut {
+	m := new(GizmoStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var GizmoStatusBlank = diebase.Blank[GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoStatusDie) Equal(o *GizmoStatusDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *GizmoStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoStatusDie) DieValue(*GizmoStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *GizmoStatusDieMut) DieStamp(fn func(m *GizmoStatusDieMut)) *GizmoStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *GizmoStatusDieMut) DieReadOnly() *GizmoStatusDie {
+	out := new(GizmoStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *GizmoStatusDieMut) Equal(o *GizmoStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *GizmoStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *GizmoStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*GizmoStatusDieMut) DieValue(*GizmoStatus) {}
+
+var GizmoStatusBlank = diebase.BlankOf(new(GizmoStatusDie), nil)
 
 var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},

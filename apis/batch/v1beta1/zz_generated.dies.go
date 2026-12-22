@@ -43,7 +43,7 @@ import (
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobDie struct {
-	diebase.DieObjectBase[*CronJob, *CronJobDie, *CronJobDieMut]
+	diebase.DieObjectBase[*CronJob, *CronJobDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,18 +51,72 @@ type CronJobDie struct {
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
 type CronJobDieMut struct {
-	diebase.DieObjectMutBase[*CronJob, *CronJobDie, *CronJobDieMut]
+	diebase.DieObjectMutBase[*CronJob, *CronJobDie]
 }
 
-func (*CronJobDie) DieFrom(b diebase.DieBase[*CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDie {
-	return &CronJobDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CronJobDie) DieStamp(fn func(m *CronJobDieMut)) *CronJobDie {
+	m, out := new(CronJobDieMut), new(CronJobDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[*CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDieMut {
-	return &CronJobDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *CronJobDie) DieMutable() *CronJobDieMut {
+	m := new(CronJobDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CronJobBlank = diebase.BlankOf[CronJob, *CronJobDie, *CronJobDieMut](CronJob{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1beta1", Kind: "CronJob"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *CronJobDie) Equal(o *CronJobDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CronJobDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CronJobDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CronJobDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CronJobDie) DieValue(*CronJob) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CronJobDieMut) DieStamp(fn func(m *CronJobDieMut)) *CronJobDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CronJobDieMut) DieReadOnly() *CronJobDie {
+	out := new(CronJobDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CronJobDieMut) Equal(o *CronJobDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CronJobDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CronJobDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *CronJobDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CronJobDieMut) DieValue(*CronJob) {}
+
+var CronJobBlank = diebase.BlankOf(new(CronJobDie), CronJob{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1beta1", Kind: "CronJob"}})
 
 var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -172,7 +226,7 @@ func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
 // CronJobSpecDie is immutable: it reads.
 // [CronJobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobSpecDie struct {
-	diebase.DieBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
+	diebase.DieBase[*CronJobSpec, *CronJobSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -180,18 +234,66 @@ type CronJobSpecDie struct {
 
 // CronJobSpecDieMut is the mutable die of [CronJobSpec]: see [CronJobSpecDie].
 type CronJobSpecDieMut struct {
-	diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
+	diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie]
 }
 
-func (*CronJobSpecDie) DieFrom(b diebase.DieBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDie {
-	return &CronJobSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CronJobSpecDie) DieStamp(fn func(m *CronJobSpecDieMut)) *CronJobSpecDie {
+	m, out := new(CronJobSpecDieMut), new(CronJobSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDieMut {
-	return &CronJobSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CronJobSpecDie) DieMutable() *CronJobSpecDieMut {
+	m := new(CronJobSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CronJobSpecBlank = diebase.Blank[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CronJobSpecDie) Equal(o *CronJobSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CronJobSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CronJobSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CronJobSpecDie) DieValue(*CronJobSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CronJobSpecDieMut) DieStamp(fn func(m *CronJobSpecDieMut)) *CronJobSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CronJobSpecDieMut) DieReadOnly() *CronJobSpecDie {
+	out := new(CronJobSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CronJobSpecDieMut) Equal(o *CronJobSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CronJobSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CronJobSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CronJobSpecDieMut) DieValue(*CronJobSpec) {}
+
+var CronJobSpecBlank = diebase.BlankOf(new(CronJobSpecDie), nil)
 
 var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "schedule", Type: (*string)(nil)},
@@ -330,7 +432,7 @@ func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32
 // CronJobStatusDie is immutable: it reads.
 // [CronJobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobStatusDie struct {
-	diebase.DieBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	diebase.DieBase[*CronJobStatus, *CronJobStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -338,18 +440,66 @@ type CronJobStatusDie struct {
 
 // CronJobStatusDieMut is the mutable die of [CronJobStatus]: see [CronJobStatusDie].
 type CronJobStatusDieMut struct {
-	diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie]
 }
 
-func (*CronJobStatusDie) DieFrom(b diebase.DieBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDie {
-	return &CronJobStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *CronJobStatusDie) DieStamp(fn func(m *CronJobStatusDieMut)) *CronJobStatusDie {
+	m, out := new(CronJobStatusDieMut), new(CronJobStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDieMut {
-	return &CronJobStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *CronJobStatusDie) DieMutable() *CronJobStatusDieMut {
+	m := new(CronJobStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var CronJobStatusBlank = diebase.Blank[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *CronJobStatusDie) Equal(o *CronJobStatusDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CronJobStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *CronJobStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CronJobStatusDie) DieValue(*CronJobStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *CronJobStatusDieMut) DieStamp(fn func(m *CronJobStatusDieMut)) *CronJobStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *CronJobStatusDieMut) DieReadOnly() *CronJobStatusDie {
+	out := new(CronJobStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *CronJobStatusDieMut) Equal(o *CronJobStatusDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *CronJobStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *CronJobStatusDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*CronJobStatusDieMut) DieValue(*CronJobStatus) {}
+
+var CronJobStatusBlank = diebase.BlankOf(new(CronJobStatusDie), nil)
 
 var cronJobStatusFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "active", Kind: diefields.Items, Type: (*diecorev1.ObjectReference)(nil), Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
@@ -395,7 +545,7 @@ func (d *CronJobStatusDieMut) LastSuccessfulTime() diefields.OptionalMut[diemeta
 // JobTemplateSpecDie is immutable: it reads.
 // [JobTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobTemplateSpecDie struct {
-	diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -403,18 +553,66 @@ type JobTemplateSpecDie struct {
 
 // JobTemplateSpecDieMut is the mutable die of [JobTemplateSpec]: see [JobTemplateSpecDie].
 type JobTemplateSpecDieMut struct {
-	diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie]
 }
 
-func (*JobTemplateSpecDie) DieFrom(b diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDie {
-	return &JobTemplateSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *JobTemplateSpecDie) DieStamp(fn func(m *JobTemplateSpecDieMut)) *JobTemplateSpecDie {
+	m, out := new(JobTemplateSpecDieMut), new(JobTemplateSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDieMut {
-	return &JobTemplateSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *JobTemplateSpecDie) DieMutable() *JobTemplateSpecDieMut {
+	m := new(JobTemplateSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var JobTemplateSpecBlank = diebase.Blank[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *JobTemplateSpecDie) Equal(o *JobTemplateSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *JobTemplateSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *JobTemplateSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*JobTemplateSpecDie) DieValue(*JobTemplateSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *JobTemplateSpecDieMut) DieStamp(fn func(m *JobTemplateSpecDieMut)) *JobTemplateSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *JobTemplateSpecDieMut) DieReadOnly() *JobTemplateSpecDie {
+	out := new(JobTemplateSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *JobTemplateSpecDieMut) Equal(o *JobTemplateSpecDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *JobTemplateSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *JobTemplateSpecDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*JobTemplateSpecDieMut) DieValue(*JobTemplateSpec) {}
+
+var JobTemplateSpecBlank = diebase.BlankOf(new(JobTemplateSpecDie), nil)
 
 var jobTemplateSpecFields = diefields.Table{Of: (*JobTemplateSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},

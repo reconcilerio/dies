@@ -40,7 +40,7 @@ import (
 // AuthorizationOptionsDie is immutable: it reads.
 // [AuthorizationOptionsDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuthorizationOptionsDie struct {
-	diebase.DieBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
+	diebase.DieBase[*AuthorizationOptions, *AuthorizationOptionsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,18 +48,70 @@ type AuthorizationOptionsDie struct {
 
 // AuthorizationOptionsDieMut is the mutable die of [AuthorizationOptions]: see [AuthorizationOptionsDie].
 type AuthorizationOptionsDieMut struct {
-	diebase.DieMutBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
+	diebase.DieMutBase[*AuthorizationOptions, *AuthorizationOptionsDie]
 }
 
-func (*AuthorizationOptionsDie) DieFrom(b diebase.DieBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]) *AuthorizationOptionsDie {
-	return &AuthorizationOptionsDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *AuthorizationOptionsDie) DieStamp(fn func(m *AuthorizationOptionsDieMut)) *AuthorizationOptionsDie {
+	m, out := new(AuthorizationOptionsDieMut), new(AuthorizationOptionsDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*AuthorizationOptionsDieMut) DieFrom(b diebase.DieMutBase[*AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]) *AuthorizationOptionsDieMut {
-	return &AuthorizationOptionsDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *AuthorizationOptionsDie) DieMutable() *AuthorizationOptionsDieMut {
+	m := new(AuthorizationOptionsDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var AuthorizationOptionsBlank = diebase.Blank[AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationOptionsDie) Equal(o *AuthorizationOptionsDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationOptionsDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *AuthorizationOptionsDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationOptionsDie) DieValue(*AuthorizationOptions) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *AuthorizationOptionsDieMut) DieStamp(fn func(m *AuthorizationOptionsDieMut)) *AuthorizationOptionsDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *AuthorizationOptionsDieMut) DieReadOnly() *AuthorizationOptionsDie {
+	out := new(AuthorizationOptionsDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *AuthorizationOptionsDieMut) Equal(o *AuthorizationOptionsDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *AuthorizationOptionsDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *AuthorizationOptionsDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*AuthorizationOptionsDieMut) DieValue(*AuthorizationOptions) {}
+
+var AuthorizationOptionsBlank = diebase.BlankOf(new(AuthorizationOptionsDie), nil)
 
 var authorizationOptionsFields = diefields.Table{Of: (*AuthorizationOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "handledDecisionTypes", Kind: diefields.Items, Type: (*ConditionsAwareDecisionType)(nil)},
@@ -106,7 +158,7 @@ func (d *AuthorizationOptionsDieMut) HandledDecisionTypes() *diefields.ListMut[C
 // ConditionDie is immutable: it reads.
 // [ConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionDie struct {
-	diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]
+	diebase.DieBase[*Condition, *ConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -114,18 +166,66 @@ type ConditionDie struct {
 
 // ConditionDieMut is the mutable die of [Condition]: see [ConditionDie].
 type ConditionDieMut struct {
-	diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]
+	diebase.DieMutBase[*Condition, *ConditionDie]
 }
 
-func (*ConditionDie) DieFrom(b diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDie {
-	return &ConditionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ConditionDie) DieStamp(fn func(m *ConditionDieMut)) *ConditionDie {
+	m, out := new(ConditionDieMut), new(ConditionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDieMut {
-	return &ConditionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ConditionDie) DieMutable() *ConditionDieMut {
+	m := new(ConditionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ConditionDie) Equal(o *ConditionDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ConditionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ConditionDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ConditionDie) DieValue(*Condition) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ConditionDieMut) DieStamp(fn func(m *ConditionDieMut)) *ConditionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ConditionDieMut) DieReadOnly() *ConditionDie {
+	out := new(ConditionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ConditionDieMut) Equal(o *ConditionDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ConditionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ConditionDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ConditionDieMut) DieValue(*Condition) {}
+
+var ConditionBlank = diebase.BlankOf(new(ConditionDie), nil)
 
 var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "id", Type: (*string)(nil)},
@@ -203,7 +303,7 @@ func (d *ConditionDieMut) Description() diefields.ValueMut[string] {
 // ConditionsAwareDecisionDie is immutable: it reads.
 // [ConditionsAwareDecisionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionsAwareDecisionDie struct {
-	diebase.DieBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
+	diebase.DieBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -211,18 +311,74 @@ type ConditionsAwareDecisionDie struct {
 
 // ConditionsAwareDecisionDieMut is the mutable die of [ConditionsAwareDecision]: see [ConditionsAwareDecisionDie].
 type ConditionsAwareDecisionDieMut struct {
-	diebase.DieMutBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
+	diebase.DieMutBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie]
 }
 
-func (*ConditionsAwareDecisionDie) DieFrom(b diebase.DieBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]) *ConditionsAwareDecisionDie {
-	return &ConditionsAwareDecisionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ConditionsAwareDecisionDie) DieStamp(fn func(m *ConditionsAwareDecisionDieMut)) *ConditionsAwareDecisionDie {
+	m, out := new(ConditionsAwareDecisionDieMut), new(ConditionsAwareDecisionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ConditionsAwareDecisionDieMut) DieFrom(b diebase.DieMutBase[*ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]) *ConditionsAwareDecisionDieMut {
-	return &ConditionsAwareDecisionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ConditionsAwareDecisionDie) DieMutable() *ConditionsAwareDecisionDieMut {
+	m := new(ConditionsAwareDecisionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ConditionsAwareDecisionBlank = diebase.Blank[ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ConditionsAwareDecisionDie) Equal(o *ConditionsAwareDecisionDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ConditionsAwareDecisionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ConditionsAwareDecisionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ConditionsAwareDecisionDie) DieValue(*ConditionsAwareDecision) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ConditionsAwareDecisionDieMut) DieStamp(fn func(m *ConditionsAwareDecisionDieMut)) *ConditionsAwareDecisionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ConditionsAwareDecisionDieMut) DieReadOnly() *ConditionsAwareDecisionDie {
+	out := new(ConditionsAwareDecisionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ConditionsAwareDecisionDieMut) Equal(o *ConditionsAwareDecisionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ConditionsAwareDecisionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ConditionsAwareDecisionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ConditionsAwareDecisionDieMut) DieValue(*ConditionsAwareDecision) {}
+
+var ConditionsAwareDecisionBlank = diebase.BlankOf(new(ConditionsAwareDecisionDie), nil)
 
 var conditionsAwareDecisionFields = diefields.Table{Of: (*ConditionsAwareDecision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "type", Type: (*ConditionsAwareDecisionType)(nil)},
@@ -330,7 +486,7 @@ func (d *ConditionsAwareDecisionDieMut) Union() *NamedConditionsAwareDecisionLis
 // ConditionsMapDie is immutable: it reads.
 // [ConditionsMapDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionsMapDie struct {
-	diebase.DieBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]
+	diebase.DieBase[*ConditionsMap, *ConditionsMapDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -338,18 +494,66 @@ type ConditionsMapDie struct {
 
 // ConditionsMapDieMut is the mutable die of [ConditionsMap]: see [ConditionsMapDie].
 type ConditionsMapDieMut struct {
-	diebase.DieMutBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]
+	diebase.DieMutBase[*ConditionsMap, *ConditionsMapDie]
 }
 
-func (*ConditionsMapDie) DieFrom(b diebase.DieBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]) *ConditionsMapDie {
-	return &ConditionsMapDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ConditionsMapDie) DieStamp(fn func(m *ConditionsMapDieMut)) *ConditionsMapDie {
+	m, out := new(ConditionsMapDieMut), new(ConditionsMapDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ConditionsMapDieMut) DieFrom(b diebase.DieMutBase[*ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]) *ConditionsMapDieMut {
-	return &ConditionsMapDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ConditionsMapDie) DieMutable() *ConditionsMapDieMut {
+	m := new(ConditionsMapDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ConditionsMapBlank = diebase.Blank[ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ConditionsMapDie) Equal(o *ConditionsMapDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ConditionsMapDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ConditionsMapDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ConditionsMapDie) DieValue(*ConditionsMap) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ConditionsMapDieMut) DieStamp(fn func(m *ConditionsMapDieMut)) *ConditionsMapDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ConditionsMapDieMut) DieReadOnly() *ConditionsMapDie {
+	out := new(ConditionsMapDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ConditionsMapDieMut) Equal(o *ConditionsMapDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ConditionsMapDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ConditionsMapDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ConditionsMapDieMut) DieValue(*ConditionsMap) {}
+
+var ConditionsMapBlank = diebase.BlankOf(new(ConditionsMapDie), nil)
 
 var conditionsMapFields = diefields.Table{Of: (*ConditionsMap)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "denyConditions", Kind: diefields.KeyedBy, Type: (*Condition)(nil), Die: (*ConditionDie)(nil), DieMut: (*ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Condition) string { return e.ID }},
@@ -410,7 +614,7 @@ func (d *ConditionsMapDieMut) AllowConditions() *ConditionListMapMut {
 // FieldSelectorAttributesDie is immutable: it reads.
 // [FieldSelectorAttributesDieMut], its mutable die, also writes, as DieStamp passes it.
 type FieldSelectorAttributesDie struct {
-	diebase.DieBase[*FieldSelectorAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]
+	diebase.DieBase[*FieldSelectorAttributes, *FieldSelectorAttributesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -418,18 +622,74 @@ type FieldSelectorAttributesDie struct {
 
 // FieldSelectorAttributesDieMut is the mutable die of [FieldSelectorAttributes]: see [FieldSelectorAttributesDie].
 type FieldSelectorAttributesDieMut struct {
-	diebase.DieMutBase[*FieldSelectorAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]
+	diebase.DieMutBase[*FieldSelectorAttributes, *FieldSelectorAttributesDie]
 }
 
-func (*FieldSelectorAttributesDie) DieFrom(b diebase.DieBase[*FieldSelectorAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]) *FieldSelectorAttributesDie {
-	return &FieldSelectorAttributesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *FieldSelectorAttributesDie) DieStamp(fn func(m *FieldSelectorAttributesDieMut)) *FieldSelectorAttributesDie {
+	m, out := new(FieldSelectorAttributesDieMut), new(FieldSelectorAttributesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*FieldSelectorAttributesDieMut) DieFrom(b diebase.DieMutBase[*FieldSelectorAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]) *FieldSelectorAttributesDieMut {
-	return &FieldSelectorAttributesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *FieldSelectorAttributesDie) DieMutable() *FieldSelectorAttributesDieMut {
+	m := new(FieldSelectorAttributesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var FieldSelectorAttributesBlank = diebase.Blank[FieldSelectorAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *FieldSelectorAttributesDie) Equal(o *FieldSelectorAttributesDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FieldSelectorAttributesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *FieldSelectorAttributesDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FieldSelectorAttributesDie) DieValue(*FieldSelectorAttributes) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *FieldSelectorAttributesDieMut) DieStamp(fn func(m *FieldSelectorAttributesDieMut)) *FieldSelectorAttributesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *FieldSelectorAttributesDieMut) DieReadOnly() *FieldSelectorAttributesDie {
+	out := new(FieldSelectorAttributesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *FieldSelectorAttributesDieMut) Equal(o *FieldSelectorAttributesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *FieldSelectorAttributesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *FieldSelectorAttributesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*FieldSelectorAttributesDieMut) DieValue(*FieldSelectorAttributes) {}
+
+var FieldSelectorAttributesBlank = diebase.BlankOf(new(FieldSelectorAttributesDie), nil)
 
 var fieldSelectorAttributesFields = diefields.Table{Of: (*FieldSelectorAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "rawSelector", Type: (*string)(nil)},
@@ -485,7 +745,7 @@ func (d *FieldSelectorAttributesDieMut) Requirements() *diefields.ListMut[diemet
 // LabelSelectorAttributesDie is immutable: it reads.
 // [LabelSelectorAttributesDieMut], its mutable die, also writes, as DieStamp passes it.
 type LabelSelectorAttributesDie struct {
-	diebase.DieBase[*LabelSelectorAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]
+	diebase.DieBase[*LabelSelectorAttributes, *LabelSelectorAttributesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -493,18 +753,74 @@ type LabelSelectorAttributesDie struct {
 
 // LabelSelectorAttributesDieMut is the mutable die of [LabelSelectorAttributes]: see [LabelSelectorAttributesDie].
 type LabelSelectorAttributesDieMut struct {
-	diebase.DieMutBase[*LabelSelectorAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]
+	diebase.DieMutBase[*LabelSelectorAttributes, *LabelSelectorAttributesDie]
 }
 
-func (*LabelSelectorAttributesDie) DieFrom(b diebase.DieBase[*LabelSelectorAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]) *LabelSelectorAttributesDie {
-	return &LabelSelectorAttributesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LabelSelectorAttributesDie) DieStamp(fn func(m *LabelSelectorAttributesDieMut)) *LabelSelectorAttributesDie {
+	m, out := new(LabelSelectorAttributesDieMut), new(LabelSelectorAttributesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LabelSelectorAttributesDieMut) DieFrom(b diebase.DieMutBase[*LabelSelectorAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]) *LabelSelectorAttributesDieMut {
-	return &LabelSelectorAttributesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *LabelSelectorAttributesDie) DieMutable() *LabelSelectorAttributesDieMut {
+	m := new(LabelSelectorAttributesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LabelSelectorAttributesBlank = diebase.Blank[LabelSelectorAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *LabelSelectorAttributesDie) Equal(o *LabelSelectorAttributesDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LabelSelectorAttributesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LabelSelectorAttributesDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LabelSelectorAttributesDie) DieValue(*LabelSelectorAttributes) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LabelSelectorAttributesDieMut) DieStamp(fn func(m *LabelSelectorAttributesDieMut)) *LabelSelectorAttributesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LabelSelectorAttributesDieMut) DieReadOnly() *LabelSelectorAttributesDie {
+	out := new(LabelSelectorAttributesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LabelSelectorAttributesDieMut) Equal(o *LabelSelectorAttributesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LabelSelectorAttributesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LabelSelectorAttributesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LabelSelectorAttributesDieMut) DieValue(*LabelSelectorAttributes) {}
+
+var LabelSelectorAttributesBlank = diebase.BlankOf(new(LabelSelectorAttributesDie), nil)
 
 var labelSelectorAttributesFields = diefields.Table{Of: (*LabelSelectorAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "rawSelector", Type: (*string)(nil)},
@@ -553,7 +869,7 @@ func (d *LabelSelectorAttributesDieMut) Requirements() *diefields.ListMut[diemet
 // LocalSubjectAccessReviewDie is immutable: it reads.
 // [LocalSubjectAccessReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type LocalSubjectAccessReviewDie struct {
-	diebase.DieObjectBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]
+	diebase.DieObjectBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -561,18 +877,80 @@ type LocalSubjectAccessReviewDie struct {
 
 // LocalSubjectAccessReviewDieMut is the mutable die of [LocalSubjectAccessReview]: see [LocalSubjectAccessReviewDie].
 type LocalSubjectAccessReviewDieMut struct {
-	diebase.DieObjectMutBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]
+	diebase.DieObjectMutBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie]
 }
 
-func (*LocalSubjectAccessReviewDie) DieFrom(b diebase.DieBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]) *LocalSubjectAccessReviewDie {
-	return &LocalSubjectAccessReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *LocalSubjectAccessReviewDie) DieStamp(fn func(m *LocalSubjectAccessReviewDieMut)) *LocalSubjectAccessReviewDie {
+	m, out := new(LocalSubjectAccessReviewDieMut), new(LocalSubjectAccessReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*LocalSubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut]) *LocalSubjectAccessReviewDieMut {
-	return &LocalSubjectAccessReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *LocalSubjectAccessReviewDie) DieMutable() *LocalSubjectAccessReviewDieMut {
+	m := new(LocalSubjectAccessReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var LocalSubjectAccessReviewBlank = diebase.BlankOf[LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut](LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "LocalSubjectAccessReview"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *LocalSubjectAccessReviewDie) Equal(o *LocalSubjectAccessReviewDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LocalSubjectAccessReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *LocalSubjectAccessReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *LocalSubjectAccessReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LocalSubjectAccessReviewDie) DieValue(*LocalSubjectAccessReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *LocalSubjectAccessReviewDieMut) DieStamp(fn func(m *LocalSubjectAccessReviewDieMut)) *LocalSubjectAccessReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *LocalSubjectAccessReviewDieMut) DieReadOnly() *LocalSubjectAccessReviewDie {
+	out := new(LocalSubjectAccessReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *LocalSubjectAccessReviewDieMut) Equal(o *LocalSubjectAccessReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *LocalSubjectAccessReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *LocalSubjectAccessReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *LocalSubjectAccessReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*LocalSubjectAccessReviewDieMut) DieValue(*LocalSubjectAccessReview) {}
+
+var LocalSubjectAccessReviewBlank = diebase.BlankOf(new(LocalSubjectAccessReviewDie), LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "LocalSubjectAccessReview"}})
 
 var localSubjectAccessReviewFields = diefields.Table{Of: (*LocalSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -658,7 +1036,7 @@ func (d *LocalSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieM
 // NamedConditionsAwareDecisionDie is immutable: it reads.
 // [NamedConditionsAwareDecisionDieMut], its mutable die, also writes, as DieStamp passes it.
 type NamedConditionsAwareDecisionDie struct {
-	diebase.DieBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]
+	diebase.DieBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -666,18 +1044,74 @@ type NamedConditionsAwareDecisionDie struct {
 
 // NamedConditionsAwareDecisionDieMut is the mutable die of [NamedConditionsAwareDecision]: see [NamedConditionsAwareDecisionDie].
 type NamedConditionsAwareDecisionDieMut struct {
-	diebase.DieMutBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]
+	diebase.DieMutBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie]
 }
 
-func (*NamedConditionsAwareDecisionDie) DieFrom(b diebase.DieBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]) *NamedConditionsAwareDecisionDie {
-	return &NamedConditionsAwareDecisionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *NamedConditionsAwareDecisionDie) DieStamp(fn func(m *NamedConditionsAwareDecisionDieMut)) *NamedConditionsAwareDecisionDie {
+	m, out := new(NamedConditionsAwareDecisionDieMut), new(NamedConditionsAwareDecisionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*NamedConditionsAwareDecisionDieMut) DieFrom(b diebase.DieMutBase[*NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]) *NamedConditionsAwareDecisionDieMut {
-	return &NamedConditionsAwareDecisionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *NamedConditionsAwareDecisionDie) DieMutable() *NamedConditionsAwareDecisionDieMut {
+	m := new(NamedConditionsAwareDecisionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var NamedConditionsAwareDecisionBlank = diebase.Blank[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *NamedConditionsAwareDecisionDie) Equal(o *NamedConditionsAwareDecisionDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NamedConditionsAwareDecisionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *NamedConditionsAwareDecisionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NamedConditionsAwareDecisionDie) DieValue(*NamedConditionsAwareDecision) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *NamedConditionsAwareDecisionDieMut) DieStamp(fn func(m *NamedConditionsAwareDecisionDieMut)) *NamedConditionsAwareDecisionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *NamedConditionsAwareDecisionDieMut) DieReadOnly() *NamedConditionsAwareDecisionDie {
+	out := new(NamedConditionsAwareDecisionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *NamedConditionsAwareDecisionDieMut) Equal(o *NamedConditionsAwareDecisionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NamedConditionsAwareDecisionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *NamedConditionsAwareDecisionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NamedConditionsAwareDecisionDieMut) DieValue(*NamedConditionsAwareDecision) {}
+
+var NamedConditionsAwareDecisionBlank = diebase.BlankOf(new(NamedConditionsAwareDecisionDie), nil)
 
 var namedConditionsAwareDecisionFields = diefields.Table{Of: (*NamedConditionsAwareDecision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "authorizerName", Type: (*string)(nil)},
@@ -718,7 +1152,7 @@ func (d *NamedConditionsAwareDecisionDieMut) Decision() *ConditionsAwareDecision
 // NonResourceAttributesDie is immutable: it reads.
 // [NonResourceAttributesDieMut], its mutable die, also writes, as DieStamp passes it.
 type NonResourceAttributesDie struct {
-	diebase.DieBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
+	diebase.DieBase[*NonResourceAttributes, *NonResourceAttributesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -726,18 +1160,74 @@ type NonResourceAttributesDie struct {
 
 // NonResourceAttributesDieMut is the mutable die of [NonResourceAttributes]: see [NonResourceAttributesDie].
 type NonResourceAttributesDieMut struct {
-	diebase.DieMutBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
+	diebase.DieMutBase[*NonResourceAttributes, *NonResourceAttributesDie]
 }
 
-func (*NonResourceAttributesDie) DieFrom(b diebase.DieBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]) *NonResourceAttributesDie {
-	return &NonResourceAttributesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *NonResourceAttributesDie) DieStamp(fn func(m *NonResourceAttributesDieMut)) *NonResourceAttributesDie {
+	m, out := new(NonResourceAttributesDieMut), new(NonResourceAttributesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*NonResourceAttributesDieMut) DieFrom(b diebase.DieMutBase[*NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]) *NonResourceAttributesDieMut {
-	return &NonResourceAttributesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *NonResourceAttributesDie) DieMutable() *NonResourceAttributesDieMut {
+	m := new(NonResourceAttributesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var NonResourceAttributesBlank = diebase.Blank[NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceAttributesDie) Equal(o *NonResourceAttributesDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceAttributesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *NonResourceAttributesDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceAttributesDie) DieValue(*NonResourceAttributes) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *NonResourceAttributesDieMut) DieStamp(fn func(m *NonResourceAttributesDieMut)) *NonResourceAttributesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *NonResourceAttributesDieMut) DieReadOnly() *NonResourceAttributesDie {
+	out := new(NonResourceAttributesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceAttributesDieMut) Equal(o *NonResourceAttributesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceAttributesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *NonResourceAttributesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceAttributesDieMut) DieValue(*NonResourceAttributes) {}
+
+var NonResourceAttributesBlank = diebase.BlankOf(new(NonResourceAttributesDie), nil)
 
 var nonResourceAttributesFields = diefields.Table{Of: (*NonResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "path", Type: (*string)(nil)},
@@ -772,7 +1262,7 @@ func (d *NonResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
 // NonResourceRuleDie is immutable: it reads.
 // [NonResourceRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type NonResourceRuleDie struct {
-	diebase.DieBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]
+	diebase.DieBase[*NonResourceRule, *NonResourceRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -780,18 +1270,66 @@ type NonResourceRuleDie struct {
 
 // NonResourceRuleDieMut is the mutable die of [NonResourceRule]: see [NonResourceRuleDie].
 type NonResourceRuleDieMut struct {
-	diebase.DieMutBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]
+	diebase.DieMutBase[*NonResourceRule, *NonResourceRuleDie]
 }
 
-func (*NonResourceRuleDie) DieFrom(b diebase.DieBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]) *NonResourceRuleDie {
-	return &NonResourceRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *NonResourceRuleDie) DieStamp(fn func(m *NonResourceRuleDieMut)) *NonResourceRuleDie {
+	m, out := new(NonResourceRuleDieMut), new(NonResourceRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*NonResourceRuleDieMut) DieFrom(b diebase.DieMutBase[*NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]) *NonResourceRuleDieMut {
-	return &NonResourceRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *NonResourceRuleDie) DieMutable() *NonResourceRuleDieMut {
+	m := new(NonResourceRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var NonResourceRuleBlank = diebase.Blank[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceRuleDie) Equal(o *NonResourceRuleDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *NonResourceRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceRuleDie) DieValue(*NonResourceRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *NonResourceRuleDieMut) DieStamp(fn func(m *NonResourceRuleDieMut)) *NonResourceRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *NonResourceRuleDieMut) DieReadOnly() *NonResourceRuleDie {
+	out := new(NonResourceRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *NonResourceRuleDieMut) Equal(o *NonResourceRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *NonResourceRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *NonResourceRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*NonResourceRuleDieMut) DieValue(*NonResourceRule) {}
+
+var NonResourceRuleBlank = diebase.BlankOf(new(NonResourceRuleDie), nil)
 
 var nonResourceRuleFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
@@ -828,7 +1366,7 @@ func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.ListMut[string, die
 // ResourceAttributesDie is immutable: it reads.
 // [ResourceAttributesDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceAttributesDie struct {
-	diebase.DieBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]
+	diebase.DieBase[*ResourceAttributes, *ResourceAttributesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -836,18 +1374,70 @@ type ResourceAttributesDie struct {
 
 // ResourceAttributesDieMut is the mutable die of [ResourceAttributes]: see [ResourceAttributesDie].
 type ResourceAttributesDieMut struct {
-	diebase.DieMutBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]
+	diebase.DieMutBase[*ResourceAttributes, *ResourceAttributesDie]
 }
 
-func (*ResourceAttributesDie) DieFrom(b diebase.DieBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]) *ResourceAttributesDie {
-	return &ResourceAttributesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourceAttributesDie) DieStamp(fn func(m *ResourceAttributesDieMut)) *ResourceAttributesDie {
+	m, out := new(ResourceAttributesDieMut), new(ResourceAttributesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourceAttributesDieMut) DieFrom(b diebase.DieMutBase[*ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]) *ResourceAttributesDieMut {
-	return &ResourceAttributesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourceAttributesDie) DieMutable() *ResourceAttributesDieMut {
+	m := new(ResourceAttributesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourceAttributesBlank = diebase.Blank[ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceAttributesDie) Equal(o *ResourceAttributesDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceAttributesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourceAttributesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceAttributesDie) DieValue(*ResourceAttributes) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourceAttributesDieMut) DieStamp(fn func(m *ResourceAttributesDieMut)) *ResourceAttributesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourceAttributesDieMut) DieReadOnly() *ResourceAttributesDie {
+	out := new(ResourceAttributesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceAttributesDieMut) Equal(o *ResourceAttributesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceAttributesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourceAttributesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceAttributesDieMut) DieValue(*ResourceAttributes) {}
+
+var ResourceAttributesBlank = diebase.BlankOf(new(ResourceAttributesDie), nil)
 
 var resourceAttributesFields = diefields.Table{Of: (*ResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "namespace", Type: (*string)(nil)},
@@ -966,7 +1556,7 @@ func (d *ResourceAttributesDieMut) LabelSelector() *LabelSelectorAttributesDieMu
 // ResourceRuleDie is immutable: it reads.
 // [ResourceRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceRuleDie struct {
-	diebase.DieBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]
+	diebase.DieBase[*ResourceRule, *ResourceRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -974,18 +1564,66 @@ type ResourceRuleDie struct {
 
 // ResourceRuleDieMut is the mutable die of [ResourceRule]: see [ResourceRuleDie].
 type ResourceRuleDieMut struct {
-	diebase.DieMutBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]
+	diebase.DieMutBase[*ResourceRule, *ResourceRuleDie]
 }
 
-func (*ResourceRuleDie) DieFrom(b diebase.DieBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]) *ResourceRuleDie {
-	return &ResourceRuleDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *ResourceRuleDie) DieStamp(fn func(m *ResourceRuleDieMut)) *ResourceRuleDie {
+	m, out := new(ResourceRuleDieMut), new(ResourceRuleDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*ResourceRuleDieMut) DieFrom(b diebase.DieMutBase[*ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]) *ResourceRuleDieMut {
-	return &ResourceRuleDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *ResourceRuleDie) DieMutable() *ResourceRuleDieMut {
+	m := new(ResourceRuleDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var ResourceRuleBlank = diebase.Blank[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceRuleDie) Equal(o *ResourceRuleDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceRuleDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *ResourceRuleDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceRuleDie) DieValue(*ResourceRule) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *ResourceRuleDieMut) DieStamp(fn func(m *ResourceRuleDieMut)) *ResourceRuleDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *ResourceRuleDieMut) DieReadOnly() *ResourceRuleDie {
+	out := new(ResourceRuleDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *ResourceRuleDieMut) Equal(o *ResourceRuleDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *ResourceRuleDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *ResourceRuleDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*ResourceRuleDieMut) DieValue(*ResourceRule) {}
+
+var ResourceRuleBlank = diebase.BlankOf(new(ResourceRuleDie), nil)
 
 var resourceRuleFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
@@ -1050,7 +1688,7 @@ func (d *ResourceRuleDieMut) ResourceNames() *diefields.ListMut[string, diefield
 // SelfSubjectAccessReviewDie is immutable: it reads.
 // [SelfSubjectAccessReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectAccessReviewDie struct {
-	diebase.DieObjectBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]
+	diebase.DieObjectBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1058,18 +1696,80 @@ type SelfSubjectAccessReviewDie struct {
 
 // SelfSubjectAccessReviewDieMut is the mutable die of [SelfSubjectAccessReview]: see [SelfSubjectAccessReviewDie].
 type SelfSubjectAccessReviewDieMut struct {
-	diebase.DieObjectMutBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]
+	diebase.DieObjectMutBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie]
 }
 
-func (*SelfSubjectAccessReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]) *SelfSubjectAccessReviewDie {
-	return &SelfSubjectAccessReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectAccessReviewDie) DieStamp(fn func(m *SelfSubjectAccessReviewDieMut)) *SelfSubjectAccessReviewDie {
+	m, out := new(SelfSubjectAccessReviewDieMut), new(SelfSubjectAccessReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut]) *SelfSubjectAccessReviewDieMut {
-	return &SelfSubjectAccessReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectAccessReviewDie) DieMutable() *SelfSubjectAccessReviewDieMut {
+	m := new(SelfSubjectAccessReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectAccessReviewBlank = diebase.BlankOf[SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut](SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SelfSubjectAccessReview"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewDie) Equal(o *SelfSubjectAccessReviewDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectAccessReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectAccessReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewDie) DieValue(*SelfSubjectAccessReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectAccessReviewDieMut) DieStamp(fn func(m *SelfSubjectAccessReviewDieMut)) *SelfSubjectAccessReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectAccessReviewDieMut) DieReadOnly() *SelfSubjectAccessReviewDie {
+	out := new(SelfSubjectAccessReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewDieMut) Equal(o *SelfSubjectAccessReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectAccessReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectAccessReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewDieMut) DieValue(*SelfSubjectAccessReview) {}
+
+var SelfSubjectAccessReviewBlank = diebase.BlankOf(new(SelfSubjectAccessReviewDie), SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SelfSubjectAccessReview"}})
 
 var selfSubjectAccessReviewFields = diefields.Table{Of: (*SelfSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -1154,7 +1854,7 @@ func (d *SelfSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMu
 // SelfSubjectAccessReviewSpecDie is immutable: it reads.
 // [SelfSubjectAccessReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectAccessReviewSpecDie struct {
-	diebase.DieBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]
+	diebase.DieBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1162,18 +1862,74 @@ type SelfSubjectAccessReviewSpecDie struct {
 
 // SelfSubjectAccessReviewSpecDieMut is the mutable die of [SelfSubjectAccessReviewSpec]: see [SelfSubjectAccessReviewSpecDie].
 type SelfSubjectAccessReviewSpecDieMut struct {
-	diebase.DieMutBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]
+	diebase.DieMutBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie]
 }
 
-func (*SelfSubjectAccessReviewSpecDie) DieFrom(b diebase.DieBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]) *SelfSubjectAccessReviewSpecDie {
-	return &SelfSubjectAccessReviewSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectAccessReviewSpecDie) DieStamp(fn func(m *SelfSubjectAccessReviewSpecDieMut)) *SelfSubjectAccessReviewSpecDie {
+	m, out := new(SelfSubjectAccessReviewSpecDieMut), new(SelfSubjectAccessReviewSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectAccessReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]) *SelfSubjectAccessReviewSpecDieMut {
-	return &SelfSubjectAccessReviewSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectAccessReviewSpecDie) DieMutable() *SelfSubjectAccessReviewSpecDieMut {
+	m := new(SelfSubjectAccessReviewSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectAccessReviewSpecBlank = diebase.Blank[SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewSpecDie) Equal(o *SelfSubjectAccessReviewSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectAccessReviewSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewSpecDie) DieValue(*SelfSubjectAccessReviewSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectAccessReviewSpecDieMut) DieStamp(fn func(m *SelfSubjectAccessReviewSpecDieMut)) *SelfSubjectAccessReviewSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectAccessReviewSpecDieMut) DieReadOnly() *SelfSubjectAccessReviewSpecDie {
+	out := new(SelfSubjectAccessReviewSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectAccessReviewSpecDieMut) Equal(o *SelfSubjectAccessReviewSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectAccessReviewSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectAccessReviewSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectAccessReviewSpecDieMut) DieValue(*SelfSubjectAccessReviewSpec) {}
+
+var SelfSubjectAccessReviewSpecBlank = diebase.BlankOf(new(SelfSubjectAccessReviewSpecDie), nil)
 
 var selfSubjectAccessReviewSpecFields = diefields.Table{Of: (*SelfSubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
@@ -1228,7 +1984,7 @@ func (d *SelfSubjectAccessReviewSpecDieMut) AuthorizationOptions() *Authorizatio
 // SelfSubjectRulesReviewDie is immutable: it reads.
 // [SelfSubjectRulesReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectRulesReviewDie struct {
-	diebase.DieObjectBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]
+	diebase.DieObjectBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1236,18 +1992,80 @@ type SelfSubjectRulesReviewDie struct {
 
 // SelfSubjectRulesReviewDieMut is the mutable die of [SelfSubjectRulesReview]: see [SelfSubjectRulesReviewDie].
 type SelfSubjectRulesReviewDieMut struct {
-	diebase.DieObjectMutBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]
+	diebase.DieObjectMutBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie]
 }
 
-func (*SelfSubjectRulesReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]) *SelfSubjectRulesReviewDie {
-	return &SelfSubjectRulesReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectRulesReviewDie) DieStamp(fn func(m *SelfSubjectRulesReviewDieMut)) *SelfSubjectRulesReviewDie {
+	m, out := new(SelfSubjectRulesReviewDieMut), new(SelfSubjectRulesReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectRulesReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut]) *SelfSubjectRulesReviewDieMut {
-	return &SelfSubjectRulesReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectRulesReviewDie) DieMutable() *SelfSubjectRulesReviewDieMut {
+	m := new(SelfSubjectRulesReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectRulesReviewBlank = diebase.BlankOf[SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut](SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SelfSubjectRulesReview"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewDie) Equal(o *SelfSubjectRulesReviewDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectRulesReviewDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectRulesReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewDie) DieValue(*SelfSubjectRulesReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectRulesReviewDieMut) DieStamp(fn func(m *SelfSubjectRulesReviewDieMut)) *SelfSubjectRulesReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectRulesReviewDieMut) DieReadOnly() *SelfSubjectRulesReviewDie {
+	out := new(SelfSubjectRulesReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewDieMut) Equal(o *SelfSubjectRulesReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectRulesReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SelfSubjectRulesReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewDieMut) DieValue(*SelfSubjectRulesReview) {}
+
+var SelfSubjectRulesReviewBlank = diebase.BlankOf(new(SelfSubjectRulesReviewDie), SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SelfSubjectRulesReview"}})
 
 var selfSubjectRulesReviewFields = diefields.Table{Of: (*SelfSubjectRulesReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -1331,7 +2149,7 @@ func (d *SelfSubjectRulesReviewDieMut) Status() *SubjectRulesReviewStatusDieMut 
 // SelfSubjectRulesReviewSpecDie is immutable: it reads.
 // [SelfSubjectRulesReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectRulesReviewSpecDie struct {
-	diebase.DieBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]
+	diebase.DieBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1339,18 +2157,74 @@ type SelfSubjectRulesReviewSpecDie struct {
 
 // SelfSubjectRulesReviewSpecDieMut is the mutable die of [SelfSubjectRulesReviewSpec]: see [SelfSubjectRulesReviewSpecDie].
 type SelfSubjectRulesReviewSpecDieMut struct {
-	diebase.DieMutBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]
+	diebase.DieMutBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie]
 }
 
-func (*SelfSubjectRulesReviewSpecDie) DieFrom(b diebase.DieBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]) *SelfSubjectRulesReviewSpecDie {
-	return &SelfSubjectRulesReviewSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SelfSubjectRulesReviewSpecDie) DieStamp(fn func(m *SelfSubjectRulesReviewSpecDieMut)) *SelfSubjectRulesReviewSpecDie {
+	m, out := new(SelfSubjectRulesReviewSpecDieMut), new(SelfSubjectRulesReviewSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SelfSubjectRulesReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]) *SelfSubjectRulesReviewSpecDieMut {
-	return &SelfSubjectRulesReviewSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SelfSubjectRulesReviewSpecDie) DieMutable() *SelfSubjectRulesReviewSpecDieMut {
+	m := new(SelfSubjectRulesReviewSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SelfSubjectRulesReviewSpecBlank = diebase.Blank[SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewSpecDie) Equal(o *SelfSubjectRulesReviewSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SelfSubjectRulesReviewSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewSpecDie) DieValue(*SelfSubjectRulesReviewSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SelfSubjectRulesReviewSpecDieMut) DieStamp(fn func(m *SelfSubjectRulesReviewSpecDieMut)) *SelfSubjectRulesReviewSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SelfSubjectRulesReviewSpecDieMut) DieReadOnly() *SelfSubjectRulesReviewSpecDie {
+	out := new(SelfSubjectRulesReviewSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SelfSubjectRulesReviewSpecDieMut) Equal(o *SelfSubjectRulesReviewSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SelfSubjectRulesReviewSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SelfSubjectRulesReviewSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SelfSubjectRulesReviewSpecDieMut) DieValue(*SelfSubjectRulesReviewSpec) {}
+
+var SelfSubjectRulesReviewSpecBlank = diebase.BlankOf(new(SelfSubjectRulesReviewSpecDie), nil)
 
 var selfSubjectRulesReviewSpecFields = diefields.Table{Of: (*SelfSubjectRulesReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "namespace", Type: (*string)(nil)},
@@ -1374,7 +2248,7 @@ func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() diefields.ValueMut[string
 // SubjectAccessReviewDie is immutable: it reads.
 // [SubjectAccessReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectAccessReviewDie struct {
-	diebase.DieObjectBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]
+	diebase.DieObjectBase[*SubjectAccessReview, *SubjectAccessReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1382,18 +2256,76 @@ type SubjectAccessReviewDie struct {
 
 // SubjectAccessReviewDieMut is the mutable die of [SubjectAccessReview]: see [SubjectAccessReviewDie].
 type SubjectAccessReviewDieMut struct {
-	diebase.DieObjectMutBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]
+	diebase.DieObjectMutBase[*SubjectAccessReview, *SubjectAccessReviewDie]
 }
 
-func (*SubjectAccessReviewDie) DieFrom(b diebase.DieBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]) *SubjectAccessReviewDie {
-	return &SubjectAccessReviewDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectAccessReviewDie) DieStamp(fn func(m *SubjectAccessReviewDieMut)) *SubjectAccessReviewDie {
+	m, out := new(SubjectAccessReviewDieMut), new(SubjectAccessReviewDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut]) *SubjectAccessReviewDieMut {
-	return &SubjectAccessReviewDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectAccessReviewDie) DieMutable() *SubjectAccessReviewDieMut {
+	m := new(SubjectAccessReviewDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectAccessReviewBlank = diebase.BlankOf[SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut](SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SubjectAccessReview"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewDie) Equal(o *SubjectAccessReviewDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectAccessReviewDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *SubjectAccessReviewDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewDie) DieValue(*SubjectAccessReview) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectAccessReviewDieMut) DieStamp(fn func(m *SubjectAccessReviewDieMut)) *SubjectAccessReviewDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectAccessReviewDieMut) DieReadOnly() *SubjectAccessReviewDie {
+	out := new(SubjectAccessReviewDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewDieMut) Equal(o *SubjectAccessReviewDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectAccessReviewDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DeepCopyObject returns a copy of the die.
+func (d *SubjectAccessReviewDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewDieMut) DieValue(*SubjectAccessReview) {}
+
+var SubjectAccessReviewBlank = diebase.BlankOf(new(SubjectAccessReviewDie), SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SubjectAccessReview"}})
 
 var subjectAccessReviewFields = diefields.Table{Of: (*SubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -1478,7 +2410,7 @@ func (d *SubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
 // SubjectAccessReviewSpecDie is immutable: it reads.
 // [SubjectAccessReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectAccessReviewSpecDie struct {
-	diebase.DieBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
+	diebase.DieBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1486,18 +2418,74 @@ type SubjectAccessReviewSpecDie struct {
 
 // SubjectAccessReviewSpecDieMut is the mutable die of [SubjectAccessReviewSpec]: see [SubjectAccessReviewSpecDie].
 type SubjectAccessReviewSpecDieMut struct {
-	diebase.DieMutBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
+	diebase.DieMutBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie]
 }
 
-func (*SubjectAccessReviewSpecDie) DieFrom(b diebase.DieBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]) *SubjectAccessReviewSpecDie {
-	return &SubjectAccessReviewSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectAccessReviewSpecDie) DieStamp(fn func(m *SubjectAccessReviewSpecDieMut)) *SubjectAccessReviewSpecDie {
+	m, out := new(SubjectAccessReviewSpecDieMut), new(SubjectAccessReviewSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectAccessReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]) *SubjectAccessReviewSpecDieMut {
-	return &SubjectAccessReviewSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectAccessReviewSpecDie) DieMutable() *SubjectAccessReviewSpecDieMut {
+	m := new(SubjectAccessReviewSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectAccessReviewSpecBlank = diebase.Blank[SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewSpecDie) Equal(o *SubjectAccessReviewSpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectAccessReviewSpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewSpecDie) DieValue(*SubjectAccessReviewSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectAccessReviewSpecDieMut) DieStamp(fn func(m *SubjectAccessReviewSpecDieMut)) *SubjectAccessReviewSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectAccessReviewSpecDieMut) DieReadOnly() *SubjectAccessReviewSpecDie {
+	out := new(SubjectAccessReviewSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewSpecDieMut) Equal(o *SubjectAccessReviewSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectAccessReviewSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewSpecDieMut) DieValue(*SubjectAccessReviewSpec) {}
+
+var SubjectAccessReviewSpecBlank = diebase.BlankOf(new(SubjectAccessReviewSpecDie), nil)
 
 var subjectAccessReviewSpecFields = diefields.Table{Of: (*SubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
@@ -1595,7 +2583,7 @@ func (d *SubjectAccessReviewSpecDieMut) AuthorizationOptions() *AuthorizationOpt
 // SubjectAccessReviewStatusDie is immutable: it reads.
 // [SubjectAccessReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectAccessReviewStatusDie struct {
-	diebase.DieBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+	diebase.DieBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1603,18 +2591,74 @@ type SubjectAccessReviewStatusDie struct {
 
 // SubjectAccessReviewStatusDieMut is the mutable die of [SubjectAccessReviewStatus]: see [SubjectAccessReviewStatusDie].
 type SubjectAccessReviewStatusDieMut struct {
-	diebase.DieMutBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
+	diebase.DieMutBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie]
 }
 
-func (*SubjectAccessReviewStatusDie) DieFrom(b diebase.DieBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]) *SubjectAccessReviewStatusDie {
-	return &SubjectAccessReviewStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectAccessReviewStatusDie) DieStamp(fn func(m *SubjectAccessReviewStatusDieMut)) *SubjectAccessReviewStatusDie {
+	m, out := new(SubjectAccessReviewStatusDieMut), new(SubjectAccessReviewStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectAccessReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]) *SubjectAccessReviewStatusDieMut {
-	return &SubjectAccessReviewStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectAccessReviewStatusDie) DieMutable() *SubjectAccessReviewStatusDieMut {
+	m := new(SubjectAccessReviewStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectAccessReviewStatusBlank = diebase.Blank[SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewStatusDie) Equal(o *SubjectAccessReviewStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectAccessReviewStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewStatusDie) DieValue(*SubjectAccessReviewStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectAccessReviewStatusDieMut) DieStamp(fn func(m *SubjectAccessReviewStatusDieMut)) *SubjectAccessReviewStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectAccessReviewStatusDieMut) DieReadOnly() *SubjectAccessReviewStatusDie {
+	out := new(SubjectAccessReviewStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectAccessReviewStatusDieMut) Equal(o *SubjectAccessReviewStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectAccessReviewStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectAccessReviewStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectAccessReviewStatusDieMut) DieValue(*SubjectAccessReviewStatus) {}
+
+var SubjectAccessReviewStatusBlank = diebase.BlankOf(new(SubjectAccessReviewStatusDie), nil)
 
 var subjectAccessReviewStatusFields = diefields.Table{Of: (*SubjectAccessReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "allowed", Type: (*bool)(nil)},
@@ -1709,7 +2753,7 @@ func (d *SubjectAccessReviewStatusDieMut) ConditionalDecision() *ConditionsAware
 // SubjectRulesReviewStatusDie is immutable: it reads.
 // [SubjectRulesReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectRulesReviewStatusDie struct {
-	diebase.DieBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]
+	diebase.DieBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1717,18 +2761,74 @@ type SubjectRulesReviewStatusDie struct {
 
 // SubjectRulesReviewStatusDieMut is the mutable die of [SubjectRulesReviewStatus]: see [SubjectRulesReviewStatusDie].
 type SubjectRulesReviewStatusDieMut struct {
-	diebase.DieMutBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]
+	diebase.DieMutBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie]
 }
 
-func (*SubjectRulesReviewStatusDie) DieFrom(b diebase.DieBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]) *SubjectRulesReviewStatusDie {
-	return &SubjectRulesReviewStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *SubjectRulesReviewStatusDie) DieStamp(fn func(m *SubjectRulesReviewStatusDieMut)) *SubjectRulesReviewStatusDie {
+	m, out := new(SubjectRulesReviewStatusDieMut), new(SubjectRulesReviewStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*SubjectRulesReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]) *SubjectRulesReviewStatusDieMut {
-	return &SubjectRulesReviewStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *SubjectRulesReviewStatusDie) DieMutable() *SubjectRulesReviewStatusDieMut {
+	m := new(SubjectRulesReviewStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var SubjectRulesReviewStatusBlank = diebase.Blank[SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectRulesReviewStatusDie) Equal(o *SubjectRulesReviewStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectRulesReviewStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *SubjectRulesReviewStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectRulesReviewStatusDie) DieValue(*SubjectRulesReviewStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *SubjectRulesReviewStatusDieMut) DieStamp(fn func(m *SubjectRulesReviewStatusDieMut)) *SubjectRulesReviewStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *SubjectRulesReviewStatusDieMut) DieReadOnly() *SubjectRulesReviewStatusDie {
+	out := new(SubjectRulesReviewStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *SubjectRulesReviewStatusDieMut) Equal(o *SubjectRulesReviewStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *SubjectRulesReviewStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *SubjectRulesReviewStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*SubjectRulesReviewStatusDieMut) DieValue(*SubjectRulesReviewStatus) {}
+
+var SubjectRulesReviewStatusBlank = diebase.BlankOf(new(SubjectRulesReviewStatusDie), nil)
 
 var subjectRulesReviewStatusFields = diefields.Table{Of: (*SubjectRulesReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "resourceRules", Kind: diefields.Items, Type: (*ResourceRule)(nil), Die: (*ResourceRuleDie)(nil), DieMut: (*ResourceRuleDieMut)(nil)},
@@ -1795,7 +2895,7 @@ func (d *SubjectRulesReviewStatusDieMut) EvaluationError() diefields.ValueMut[st
 // UnconditionalDecisionDie is immutable: it reads.
 // [UnconditionalDecisionDieMut], its mutable die, also writes, as DieStamp passes it.
 type UnconditionalDecisionDie struct {
-	diebase.DieBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+	diebase.DieBase[*UnconditionalDecision, *UnconditionalDecisionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1803,18 +2903,74 @@ type UnconditionalDecisionDie struct {
 
 // UnconditionalDecisionDieMut is the mutable die of [UnconditionalDecision]: see [UnconditionalDecisionDie].
 type UnconditionalDecisionDieMut struct {
-	diebase.DieMutBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
+	diebase.DieMutBase[*UnconditionalDecision, *UnconditionalDecisionDie]
 }
 
-func (*UnconditionalDecisionDie) DieFrom(b diebase.DieBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]) *UnconditionalDecisionDie {
-	return &UnconditionalDecisionDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *UnconditionalDecisionDie) DieStamp(fn func(m *UnconditionalDecisionDieMut)) *UnconditionalDecisionDie {
+	m, out := new(UnconditionalDecisionDieMut), new(UnconditionalDecisionDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*UnconditionalDecisionDieMut) DieFrom(b diebase.DieMutBase[*UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]) *UnconditionalDecisionDieMut {
-	return &UnconditionalDecisionDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *UnconditionalDecisionDie) DieMutable() *UnconditionalDecisionDieMut {
+	m := new(UnconditionalDecisionDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var UnconditionalDecisionBlank = diebase.Blank[UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *UnconditionalDecisionDie) Equal(o *UnconditionalDecisionDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *UnconditionalDecisionDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *UnconditionalDecisionDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*UnconditionalDecisionDie) DieValue(*UnconditionalDecision) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *UnconditionalDecisionDieMut) DieStamp(fn func(m *UnconditionalDecisionDieMut)) *UnconditionalDecisionDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *UnconditionalDecisionDieMut) DieReadOnly() *UnconditionalDecisionDie {
+	out := new(UnconditionalDecisionDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *UnconditionalDecisionDieMut) Equal(o *UnconditionalDecisionDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *UnconditionalDecisionDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *UnconditionalDecisionDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*UnconditionalDecisionDieMut) DieValue(*UnconditionalDecision) {}
+
+var UnconditionalDecisionBlank = diebase.BlankOf(new(UnconditionalDecisionDie), nil)
 
 var unconditionalDecisionFields = diefields.Table{Of: (*UnconditionalDecision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "reason", Type: (*string)(nil)},

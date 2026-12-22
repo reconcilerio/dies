@@ -20,6 +20,7 @@ package recipes_test
 
 import (
 	solution "reconciler.io/dies/tutorials/lessons/16-owntypes/solution"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
@@ -40,6 +41,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[solution.Recipe, *solution.RecipeDie, *solution.RecipeDieMut]    = (*solution.RecipeDie)(nil)
-	_ diefields.DieObjectMutOf[solution.Recipe, *solution.RecipeDie, *solution.RecipeDieMut] = (*solution.RecipeDieMut)(nil)
+	_ diebase.DieOf[solution.Ingredient, *solution.IngredientDie, *solution.IngredientDieMut]          = (*solution.IngredientDie)(nil)
+	_ diebase.DieMutOf[solution.Ingredient, *solution.IngredientDie, *solution.IngredientDieMut]       = (*solution.IngredientDieMut)(nil)
+	_ diefields.DieObjectOf[solution.Recipe, *solution.RecipeDie, *solution.RecipeDieMut]              = (*solution.RecipeDie)(nil)
+	_ diefields.DieObjectMutOf[solution.Recipe, *solution.RecipeDie, *solution.RecipeDieMut]           = (*solution.RecipeDieMut)(nil)
+	_ diebase.DieOf[solution.RecipeSpec, *solution.RecipeSpecDie, *solution.RecipeSpecDieMut]          = (*solution.RecipeSpecDie)(nil)
+	_ diebase.DieMutOf[solution.RecipeSpec, *solution.RecipeSpecDie, *solution.RecipeSpecDieMut]       = (*solution.RecipeSpecDieMut)(nil)
+	_ diebase.DieOf[solution.RecipeStatus, *solution.RecipeStatusDie, *solution.RecipeStatusDieMut]    = (*solution.RecipeStatusDie)(nil)
+	_ diebase.DieMutOf[solution.RecipeStatus, *solution.RecipeStatusDie, *solution.RecipeStatusDieMut] = (*solution.RecipeStatusDieMut)(nil)
 )

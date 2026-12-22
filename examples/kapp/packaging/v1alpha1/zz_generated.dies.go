@@ -45,7 +45,7 @@ import (
 // PackageInstallDie is immutable: it reads.
 // [PackageInstallDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallDie struct {
-	diebase.DieObjectBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]
+	diebase.DieObjectBase[*PackageInstall, *PackageInstallDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -53,18 +53,72 @@ type PackageInstallDie struct {
 
 // PackageInstallDieMut is the mutable die of [PackageInstall]: see [PackageInstallDie].
 type PackageInstallDieMut struct {
-	diebase.DieObjectMutBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]
+	diebase.DieObjectMutBase[*PackageInstall, *PackageInstallDie]
 }
 
-func (*PackageInstallDie) DieFrom(b diebase.DieBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]) *PackageInstallDie {
-	return &PackageInstallDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageInstallDie) DieStamp(fn func(m *PackageInstallDieMut)) *PackageInstallDie {
+	m, out := new(PackageInstallDieMut), new(PackageInstallDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageInstallDieMut) DieFrom(b diebase.DieMutBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]) *PackageInstallDieMut {
-	return &PackageInstallDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageInstallDie) DieMutable() *PackageInstallDieMut {
+	m := new(PackageInstallDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageInstallBlank = diebase.BlankOf[PackageInstall, *PackageInstallDie, *PackageInstallDieMut](PackageInstall{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageInstall"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallDie) Equal(o *PackageInstallDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageInstallDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PackageInstallDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallDie) DieValue(*PackageInstall) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageInstallDieMut) DieStamp(fn func(m *PackageInstallDieMut)) *PackageInstallDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageInstallDieMut) DieReadOnly() *PackageInstallDie {
+	out := new(PackageInstallDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallDieMut) Equal(o *PackageInstallDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageInstallDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PackageInstallDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallDieMut) DieValue(*PackageInstall) {}
+
+var PackageInstallBlank = diebase.BlankOf(new(PackageInstallDie), PackageInstall{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageInstall"}})
 
 var packageInstallFields = diefields.Table{Of: (*PackageInstall)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -158,7 +212,7 @@ func NewPackageInstallListMut(items ...*PackageInstallDieMut) *PackageInstallLis
 // PackageInstallSpecDie is immutable: it reads.
 // [PackageInstallSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallSpecDie struct {
-	diebase.DieBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
+	diebase.DieBase[*PackageInstallSpec, *PackageInstallSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -166,18 +220,70 @@ type PackageInstallSpecDie struct {
 
 // PackageInstallSpecDieMut is the mutable die of [PackageInstallSpec]: see [PackageInstallSpecDie].
 type PackageInstallSpecDieMut struct {
-	diebase.DieMutBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
+	diebase.DieMutBase[*PackageInstallSpec, *PackageInstallSpecDie]
 }
 
-func (*PackageInstallSpecDie) DieFrom(b diebase.DieBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]) *PackageInstallSpecDie {
-	return &PackageInstallSpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageInstallSpecDie) DieStamp(fn func(m *PackageInstallSpecDieMut)) *PackageInstallSpecDie {
+	m, out := new(PackageInstallSpecDieMut), new(PackageInstallSpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageInstallSpecDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]) *PackageInstallSpecDieMut {
-	return &PackageInstallSpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageInstallSpecDie) DieMutable() *PackageInstallSpecDieMut {
+	m := new(PackageInstallSpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageInstallSpecBlank = diebase.Blank[PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallSpecDie) Equal(o *PackageInstallSpecDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallSpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageInstallSpecDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallSpecDie) DieValue(*PackageInstallSpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageInstallSpecDieMut) DieStamp(fn func(m *PackageInstallSpecDieMut)) *PackageInstallSpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageInstallSpecDieMut) DieReadOnly() *PackageInstallSpecDie {
+	out := new(PackageInstallSpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallSpecDieMut) Equal(o *PackageInstallSpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallSpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageInstallSpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallSpecDieMut) DieValue(*PackageInstallSpec) {}
+
+var PackageInstallSpecBlank = diebase.BlankOf(new(PackageInstallSpecDie), nil)
 
 var packageInstallSpecFields = diefields.Table{Of: (*PackageInstallSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "serviceAccountName", Type: (*string)(nil)},
@@ -303,7 +409,7 @@ func (d *PackageInstallSpecDieMut) DefaultNamespace() diefields.ValueMut[string]
 // PackageInstallStatusDie is immutable: it reads.
 // [PackageInstallStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallStatusDie struct {
-	diebase.DieBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
+	diebase.DieBase[*PackageInstallStatus, *PackageInstallStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -311,18 +417,70 @@ type PackageInstallStatusDie struct {
 
 // PackageInstallStatusDieMut is the mutable die of [PackageInstallStatus]: see [PackageInstallStatusDie].
 type PackageInstallStatusDieMut struct {
-	diebase.DieMutBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
+	diebase.DieMutBase[*PackageInstallStatus, *PackageInstallStatusDie]
 }
 
-func (*PackageInstallStatusDie) DieFrom(b diebase.DieBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]) *PackageInstallStatusDie {
-	return &PackageInstallStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageInstallStatusDie) DieStamp(fn func(m *PackageInstallStatusDieMut)) *PackageInstallStatusDie {
+	m, out := new(PackageInstallStatusDieMut), new(PackageInstallStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageInstallStatusDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]) *PackageInstallStatusDieMut {
-	return &PackageInstallStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageInstallStatusDie) DieMutable() *PackageInstallStatusDieMut {
+	m := new(PackageInstallStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageInstallStatusBlank = diebase.Blank[PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallStatusDie) Equal(o *PackageInstallStatusDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageInstallStatusDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallStatusDie) DieValue(*PackageInstallStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageInstallStatusDieMut) DieStamp(fn func(m *PackageInstallStatusDieMut)) *PackageInstallStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageInstallStatusDieMut) DieReadOnly() *PackageInstallStatusDie {
+	out := new(PackageInstallStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallStatusDieMut) Equal(o *PackageInstallStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageInstallStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallStatusDieMut) DieValue(*PackageInstallStatus) {}
+
+var PackageInstallStatusBlank = diebase.BlankOf(new(PackageInstallStatusDie), nil)
 
 var packageInstallStatusFields = diefields.Table{Of: (*PackageInstallStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
@@ -410,7 +568,7 @@ func (d *PackageInstallStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericSt
 // PackageInstallValuesDie is immutable: it reads.
 // [PackageInstallValuesDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallValuesDie struct {
-	diebase.DieBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
+	diebase.DieBase[*PackageInstallValues, *PackageInstallValuesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -418,18 +576,70 @@ type PackageInstallValuesDie struct {
 
 // PackageInstallValuesDieMut is the mutable die of [PackageInstallValues]: see [PackageInstallValuesDie].
 type PackageInstallValuesDieMut struct {
-	diebase.DieMutBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
+	diebase.DieMutBase[*PackageInstallValues, *PackageInstallValuesDie]
 }
 
-func (*PackageInstallValuesDie) DieFrom(b diebase.DieBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]) *PackageInstallValuesDie {
-	return &PackageInstallValuesDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageInstallValuesDie) DieStamp(fn func(m *PackageInstallValuesDieMut)) *PackageInstallValuesDie {
+	m, out := new(PackageInstallValuesDieMut), new(PackageInstallValuesDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageInstallValuesDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]) *PackageInstallValuesDieMut {
-	return &PackageInstallValuesDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageInstallValuesDie) DieMutable() *PackageInstallValuesDieMut {
+	m := new(PackageInstallValuesDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageInstallValuesBlank = diebase.Blank[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallValuesDie) Equal(o *PackageInstallValuesDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallValuesDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageInstallValuesDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallValuesDie) DieValue(*PackageInstallValues) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageInstallValuesDieMut) DieStamp(fn func(m *PackageInstallValuesDieMut)) *PackageInstallValuesDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageInstallValuesDieMut) DieReadOnly() *PackageInstallValuesDie {
+	out := new(PackageInstallValuesDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallValuesDieMut) Equal(o *PackageInstallValuesDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallValuesDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageInstallValuesDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallValuesDieMut) DieValue(*PackageInstallValues) {}
+
+var PackageInstallValuesBlank = diebase.BlankOf(new(PackageInstallValuesDie), nil)
 
 var packageInstallValuesFields = diefields.Table{Of: (*PackageInstallValues)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "secretRef", Kind: diefields.Struct, Die: (*PackageInstallValuesSecretRefDie)(nil), DieMut: (*PackageInstallValuesSecretRefDieMut)(nil)},
@@ -449,7 +659,7 @@ func (d *PackageInstallValuesDieMut) SecretRef() *PackageInstallValuesSecretRefD
 // PackageInstallValuesSecretRefDie is immutable: it reads.
 // [PackageInstallValuesSecretRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallValuesSecretRefDie struct {
-	diebase.DieBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
+	diebase.DieBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -457,18 +667,76 @@ type PackageInstallValuesSecretRefDie struct {
 
 // PackageInstallValuesSecretRefDieMut is the mutable die of [PackageInstallValuesSecretRef]: see [PackageInstallValuesSecretRefDie].
 type PackageInstallValuesSecretRefDieMut struct {
-	diebase.DieMutBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
+	diebase.DieMutBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie]
 }
 
-func (*PackageInstallValuesSecretRefDie) DieFrom(b diebase.DieBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]) *PackageInstallValuesSecretRefDie {
-	return &PackageInstallValuesSecretRefDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageInstallValuesSecretRefDie) DieStamp(fn func(m *PackageInstallValuesSecretRefDieMut)) *PackageInstallValuesSecretRefDie {
+	m, out := new(PackageInstallValuesSecretRefDieMut), new(PackageInstallValuesSecretRefDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageInstallValuesSecretRefDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]) *PackageInstallValuesSecretRefDieMut {
-	return &PackageInstallValuesSecretRefDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageInstallValuesSecretRefDie) DieMutable() *PackageInstallValuesSecretRefDieMut {
+	m := new(PackageInstallValuesSecretRefDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageInstallValuesSecretRefBlank = diebase.Blank[PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallValuesSecretRefDie) Equal(o *PackageInstallValuesSecretRefDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallValuesSecretRefDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageInstallValuesSecretRefDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallValuesSecretRefDie) DieValue(*PackageInstallValuesSecretRef) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageInstallValuesSecretRefDieMut) DieStamp(fn func(m *PackageInstallValuesSecretRefDieMut)) *PackageInstallValuesSecretRefDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageInstallValuesSecretRefDieMut) DieReadOnly() *PackageInstallValuesSecretRefDie {
+	out := new(PackageInstallValuesSecretRefDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageInstallValuesSecretRefDieMut) Equal(o *PackageInstallValuesSecretRefDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageInstallValuesSecretRefDieMut) MarshalJSON() ([]byte, error) {
+	return diebase.Marshal(d)
+}
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageInstallValuesSecretRefDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageInstallValuesSecretRefDieMut) DieValue(*PackageInstallValuesSecretRef) {}
+
+var PackageInstallValuesSecretRefBlank = diebase.BlankOf(new(PackageInstallValuesSecretRefDie), nil)
 
 var packageInstallValuesSecretRefFields = diefields.Table{Of: (*PackageInstallValuesSecretRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
@@ -497,7 +765,7 @@ func (d *PackageInstallValuesSecretRefDieMut) Key() diefields.ValueMut[string] {
 // PackageRefDie is immutable: it reads.
 // [PackageRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRefDie struct {
-	diebase.DieBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]
+	diebase.DieBase[*PackageRef, *PackageRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -505,18 +773,66 @@ type PackageRefDie struct {
 
 // PackageRefDieMut is the mutable die of [PackageRef]: see [PackageRefDie].
 type PackageRefDieMut struct {
-	diebase.DieMutBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]
+	diebase.DieMutBase[*PackageRef, *PackageRefDie]
 }
 
-func (*PackageRefDie) DieFrom(b diebase.DieBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]) *PackageRefDie {
-	return &PackageRefDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageRefDie) DieStamp(fn func(m *PackageRefDieMut)) *PackageRefDie {
+	m, out := new(PackageRefDieMut), new(PackageRefDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageRefDieMut) DieFrom(b diebase.DieMutBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]) *PackageRefDieMut {
-	return &PackageRefDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageRefDie) DieMutable() *PackageRefDieMut {
+	m := new(PackageRefDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageRefBlank = diebase.Blank[PackageRef, *PackageRefDie, *PackageRefDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRefDie) Equal(o *PackageRefDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRefDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageRefDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRefDie) DieValue(*PackageRef) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageRefDieMut) DieStamp(fn func(m *PackageRefDieMut)) *PackageRefDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageRefDieMut) DieReadOnly() *PackageRefDie {
+	out := new(PackageRefDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRefDieMut) Equal(o *PackageRefDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRefDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageRefDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRefDieMut) DieValue(*PackageRef) {}
+
+var PackageRefBlank = diebase.BlankOf(new(PackageRefDie), nil)
 
 var packageRefFields = diefields.Table{Of: (*PackageRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "refName", Type: (*string)(nil)},
@@ -548,7 +864,7 @@ func (d *PackageRefDieMut) VersionSelection() *vendirv1alpha1.VersionSelectionSe
 // PackageRepositoryDie is immutable: it reads.
 // [PackageRepositoryDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositoryDie struct {
-	diebase.DieObjectBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]
+	diebase.DieObjectBase[*PackageRepository, *PackageRepositoryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -556,18 +872,72 @@ type PackageRepositoryDie struct {
 
 // PackageRepositoryDieMut is the mutable die of [PackageRepository]: see [PackageRepositoryDie].
 type PackageRepositoryDieMut struct {
-	diebase.DieObjectMutBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]
+	diebase.DieObjectMutBase[*PackageRepository, *PackageRepositoryDie]
 }
 
-func (*PackageRepositoryDie) DieFrom(b diebase.DieBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]) *PackageRepositoryDie {
-	return &PackageRepositoryDie{diebase.AsObject(b)}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageRepositoryDie) DieStamp(fn func(m *PackageRepositoryDieMut)) *PackageRepositoryDie {
+	m, out := new(PackageRepositoryDieMut), new(PackageRepositoryDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageRepositoryDieMut) DieFrom(b diebase.DieMutBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]) *PackageRepositoryDieMut {
-	return &PackageRepositoryDieMut{diebase.AsObjectMut(b)}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageRepositoryDie) DieMutable() *PackageRepositoryDieMut {
+	m := new(PackageRepositoryDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageRepositoryBlank = diebase.BlankOf[PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut](PackageRepository{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageRepository"}})
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositoryDie) Equal(o *PackageRepositoryDie) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositoryDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageRepositoryDie) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PackageRepositoryDie) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositoryDie) DieValue(*PackageRepository) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageRepositoryDieMut) DieStamp(fn func(m *PackageRepositoryDieMut)) *PackageRepositoryDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageRepositoryDieMut) DieReadOnly() *PackageRepositoryDie {
+	out := new(PackageRepositoryDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositoryDieMut) Equal(o *PackageRepositoryDieMut) bool { return diebase.Equal(d, o) }
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositoryDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageRepositoryDieMut) UnmarshalJSON(data []byte) error { return diebase.Unmarshal(d, data) }
+
+// DeepCopyObject returns a copy of the die.
+func (d *PackageRepositoryDieMut) DeepCopyObject() runtime.Object { return diebase.DeepCopy(d) }
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositoryDieMut) DieValue(*PackageRepository) {}
+
+var PackageRepositoryBlank = diebase.BlankOf(new(PackageRepositoryDie), PackageRepository{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageRepository"}})
 
 var packageRepositoryFields = diefields.Table{Of: (*PackageRepository)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "kind", Type: (*string)(nil)},
@@ -643,7 +1013,7 @@ func (d *PackageRepositoryDieMut) Status() *PackageRepositoryStatusDieMut {
 // PackageRepositoryFetchDie is immutable: it reads.
 // [PackageRepositoryFetchDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositoryFetchDie struct {
-	diebase.DieBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
+	diebase.DieBase[*PackageRepositoryFetch, *PackageRepositoryFetchDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -651,18 +1021,74 @@ type PackageRepositoryFetchDie struct {
 
 // PackageRepositoryFetchDieMut is the mutable die of [PackageRepositoryFetch]: see [PackageRepositoryFetchDie].
 type PackageRepositoryFetchDieMut struct {
-	diebase.DieMutBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
+	diebase.DieMutBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie]
 }
 
-func (*PackageRepositoryFetchDie) DieFrom(b diebase.DieBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]) *PackageRepositoryFetchDie {
-	return &PackageRepositoryFetchDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageRepositoryFetchDie) DieStamp(fn func(m *PackageRepositoryFetchDieMut)) *PackageRepositoryFetchDie {
+	m, out := new(PackageRepositoryFetchDieMut), new(PackageRepositoryFetchDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageRepositoryFetchDieMut) DieFrom(b diebase.DieMutBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]) *PackageRepositoryFetchDieMut {
-	return &PackageRepositoryFetchDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageRepositoryFetchDie) DieMutable() *PackageRepositoryFetchDieMut {
+	m := new(PackageRepositoryFetchDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageRepositoryFetchBlank = diebase.Blank[PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositoryFetchDie) Equal(o *PackageRepositoryFetchDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositoryFetchDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageRepositoryFetchDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositoryFetchDie) DieValue(*PackageRepositoryFetch) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageRepositoryFetchDieMut) DieStamp(fn func(m *PackageRepositoryFetchDieMut)) *PackageRepositoryFetchDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageRepositoryFetchDieMut) DieReadOnly() *PackageRepositoryFetchDie {
+	out := new(PackageRepositoryFetchDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositoryFetchDieMut) Equal(o *PackageRepositoryFetchDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositoryFetchDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageRepositoryFetchDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositoryFetchDieMut) DieValue(*PackageRepositoryFetch) {}
+
+var PackageRepositoryFetchBlank = diebase.BlankOf(new(PackageRepositoryFetchDie), nil)
 
 var packageRepositoryFetchFields = diefields.Table{Of: (*PackageRepositoryFetch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "image", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchImageDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchImageDieMut)(nil)},
@@ -748,7 +1174,7 @@ func NewPackageRepositoryListMut(items ...*PackageRepositoryDieMut) *PackageRepo
 // PackageRepositorySpecDie is immutable: it reads.
 // [PackageRepositorySpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositorySpecDie struct {
-	diebase.DieBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
+	diebase.DieBase[*PackageRepositorySpec, *PackageRepositorySpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -756,18 +1182,74 @@ type PackageRepositorySpecDie struct {
 
 // PackageRepositorySpecDieMut is the mutable die of [PackageRepositorySpec]: see [PackageRepositorySpecDie].
 type PackageRepositorySpecDieMut struct {
-	diebase.DieMutBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
+	diebase.DieMutBase[*PackageRepositorySpec, *PackageRepositorySpecDie]
 }
 
-func (*PackageRepositorySpecDie) DieFrom(b diebase.DieBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]) *PackageRepositorySpecDie {
-	return &PackageRepositorySpecDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageRepositorySpecDie) DieStamp(fn func(m *PackageRepositorySpecDieMut)) *PackageRepositorySpecDie {
+	m, out := new(PackageRepositorySpecDieMut), new(PackageRepositorySpecDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageRepositorySpecDieMut) DieFrom(b diebase.DieMutBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]) *PackageRepositorySpecDieMut {
-	return &PackageRepositorySpecDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageRepositorySpecDie) DieMutable() *PackageRepositorySpecDieMut {
+	m := new(PackageRepositorySpecDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageRepositorySpecBlank = diebase.Blank[PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositorySpecDie) Equal(o *PackageRepositorySpecDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositorySpecDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageRepositorySpecDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositorySpecDie) DieValue(*PackageRepositorySpec) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageRepositorySpecDieMut) DieStamp(fn func(m *PackageRepositorySpecDieMut)) *PackageRepositorySpecDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageRepositorySpecDieMut) DieReadOnly() *PackageRepositorySpecDie {
+	out := new(PackageRepositorySpecDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositorySpecDieMut) Equal(o *PackageRepositorySpecDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositorySpecDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageRepositorySpecDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositorySpecDieMut) DieValue(*PackageRepositorySpec) {}
+
+var PackageRepositorySpecBlank = diebase.BlankOf(new(PackageRepositorySpecDie), nil)
 
 var packageRepositorySpecFields = diefields.Table{Of: (*PackageRepositorySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "paused", Type: (*bool)(nil)},
@@ -811,7 +1293,7 @@ func (d *PackageRepositorySpecDieMut) Fetch() *PackageRepositoryFetchDieMut {
 // PackageRepositoryStatusDie is immutable: it reads.
 // [PackageRepositoryStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositoryStatusDie struct {
-	diebase.DieBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
+	diebase.DieBase[*PackageRepositoryStatus, *PackageRepositoryStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -819,18 +1301,74 @@ type PackageRepositoryStatusDie struct {
 
 // PackageRepositoryStatusDieMut is the mutable die of [PackageRepositoryStatus]: see [PackageRepositoryStatusDie].
 type PackageRepositoryStatusDieMut struct {
-	diebase.DieMutBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
+	diebase.DieMutBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie]
 }
 
-func (*PackageRepositoryStatusDie) DieFrom(b diebase.DieBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]) *PackageRepositoryStatusDie {
-	return &PackageRepositoryStatusDie{b}
+// DieStamp passes a mutable copy of the die to fn, and returns an immutable
+// die of the copy, as fn left it.
+func (d *PackageRepositoryStatusDie) DieStamp(fn func(m *PackageRepositoryStatusDieMut)) *PackageRepositoryStatusDie {
+	m, out := new(PackageRepositoryStatusDieMut), new(PackageRepositoryStatusDie)
+	s := diebase.Stamp(d, m)
+	fn(m)
+	s.To(out)
+	return out
 }
 
-func (*PackageRepositoryStatusDieMut) DieFrom(b diebase.DieMutBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]) *PackageRepositoryStatusDieMut {
-	return &PackageRepositoryStatusDieMut{b}
+// DieMutable returns a mutable copy of the die.
+func (d *PackageRepositoryStatusDie) DieMutable() *PackageRepositoryStatusDieMut {
+	m := new(PackageRepositoryStatusDieMut)
+	diebase.CopyTo(d, m)
+	return m
 }
 
-var PackageRepositoryStatusBlank = diebase.Blank[PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]()
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositoryStatusDie) Equal(o *PackageRepositoryStatusDie) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositoryStatusDie) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON fails with ErrImmutable: decode into the mutable die.
+func (d *PackageRepositoryStatusDie) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositoryStatusDie) DieValue(*PackageRepositoryStatus) {}
+
+// DieStamp passes the die itself to fn, and returns it, as fn left it.
+func (d *PackageRepositoryStatusDieMut) DieStamp(fn func(m *PackageRepositoryStatusDieMut)) *PackageRepositoryStatusDieMut {
+	s := diebase.StampMut(d)
+	fn(d)
+	s.Done()
+	return d
+}
+
+// DieReadOnly returns an immutable die that shares this die's state.
+func (d *PackageRepositoryStatusDieMut) DieReadOnly() *PackageRepositoryStatusDie {
+	out := new(PackageRepositoryStatusDie)
+	diebase.ShareTo(d, out)
+	return out
+}
+
+// Equal reports whether two dies have the same value and intent.
+func (d *PackageRepositoryStatusDieMut) Equal(o *PackageRepositoryStatusDieMut) bool {
+	return diebase.Equal(d, o)
+}
+
+// MarshalJSON encodes the current value as its presence says.
+func (d *PackageRepositoryStatusDieMut) MarshalJSON() ([]byte, error) { return diebase.Marshal(d) }
+
+// UnmarshalJSON replaces the value, discarding the intent.
+func (d *PackageRepositoryStatusDieMut) UnmarshalJSON(data []byte) error {
+	return diebase.Unmarshal(d, data)
+}
+
+// DieValue marks the die as a location of its value. It does nothing.
+func (*PackageRepositoryStatusDieMut) DieValue(*PackageRepositoryStatus) {}
+
+var PackageRepositoryStatusBlank = diebase.BlankOf(new(PackageRepositoryStatusDie), nil)
 
 var packageRepositoryStatusFields = diefields.Table{Of: (*PackageRepositoryStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "fetch", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusFetchDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusFetchDieMut)(nil)},

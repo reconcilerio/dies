@@ -29,6 +29,19 @@ import (
 // compiled once, or, of a generic function, for each shape it is called
 // with. These are what dies do less often, or what only some code needs.
 
+// stampable is an immutable die whose mutable die is an M, and readable a
+// mutable die whose immutable die is a D: what infers one from the other.
+type (
+	stampable[M any] interface {
+		ImmutableDie
+		DieMutable() M
+	}
+	readable[D any] interface {
+		MutableDie
+		DieReadOnly() D
+	}
+)
+
 // mustRef returns the state of a die, panicking for a value that isn't one.
 func mustRef(d any) refs.Ref { return core.Must(refOf(d)) }
 
@@ -116,29 +129,29 @@ func DeepCopy[D Die](d D) D {
 // holding its current value, as [DeepCopy] makes it. Later writes
 // to the die never reach the copy. [ImmutableOf] is for code that doesn't name
 // the die's types.
-func Immutable[P any, D dieP[P, D, M], M dieMutP[P, D, M]](m M) D {
-	return wrap[P, D, M](core.Must(mustRef(m).CopyOf(false)), nil)
+func Immutable[M readable[D], D ImmutableDie](m M) D {
+	return dies.Wrap[D](core.Must(mustRef(m).CopyOf(false)), nil)
 }
 
-// StampE is [DieBase.DieStamp] for a fn that can fail, such as a client
+// StampE is [DieOf.DieStamp] for a fn that can fail, such as a client
 // reading into the die: it returns an immutable die of the copy, as fn left
 // it, with fn's error.
-func StampE[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fn func(m M) error) (D, error) {
+func StampE[D stampable[M], M MutableDie](d D, fn func(m M) error) (D, error) {
 	h, err := mustRef(d).CopyOf(true)
 	if err != nil {
 		var zero D
 		return zero, err
 	}
-	m := wrapMut[P, D, M](h, nil)
+	m := dies.Wrap[M](h, nil)
 	err = fn(m)
 	out, kerr := with(h, m)
 	if err == nil {
 		err = kerr
 	}
-	return wrap[P, D, M](out, nil), err
+	return dies.Wrap[D](out, nil), err
 }
 
-// StampMutE is [DieMutBase.DieStamp] for a fn that can fail, such as a client
+// StampMutE is [DieMutOf.DieStamp] for a fn that can fail, such as a client
 // reading into the die: it returns the die, as fn left it, with fn's error.
 func StampMutE[M MutableDie](m M, fn func(m M) error) (M, error) {
 	r := mustRef(m)
@@ -149,21 +162,21 @@ func StampMutE[M MutableDie](m M, fn func(m M) error) (M, error) {
 	return m, err
 }
 
-// StampAtomic is [DieBase.DieStamp] of several fns, with each fn as one
+// StampAtomic is [DieOf.DieStamp] of several fns, with each fn as one
 // mutation, and the stamp as one transaction, as [StampMutAtomic] stamps a
 // mutable die: the observers of the copy are notified after each fn returns.
 // If a fn returns an error, it returns d, unchanged, with the error; if a fn,
 // or an observer, panics, the panic is passed on.
-func StampAtomic[P any, D dieP[P, D, M], M dieMutP[P, D, M]](d D, fns ...func(m M) error) (D, error) {
-	m := wrapMut[P, D, M](core.Must(mustRef(d).CopyOf(true)), nil)
+func StampAtomic[D stampable[M], M MutableDie](d D, fns ...func(m M) error) (D, error) {
+	m := dies.Wrap[M](core.Must(mustRef(d).CopyOf(true)), nil)
 	out, err := StampMutAtomic(m, fns...)
 	if err != nil {
 		return d, err
 	}
-	return Immutable[P, D, M](out), nil
+	return dies.Wrap[D](core.Must(mustRef(out).CopyOf(false)), nil), nil
 }
 
-// StampMutAtomic is [DieMutBase.DieStamp] of several fns, with each fn as one
+// StampMutAtomic is [DieMutOf.DieStamp] of several fns, with each fn as one
 // mutation, and the stamp as one transaction. The die's observers are
 // notified after each fn returns, of what it wrote, rather than as it
 // writes, so they see a fn's changes together; within a fn, what observers

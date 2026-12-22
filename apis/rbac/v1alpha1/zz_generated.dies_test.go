@@ -21,6 +21,7 @@ package v1alpha1_test
 import (
 	rbacv1alpha1 "k8s.io/api/rbac/v1alpha1"
 	dierbacv1alpha1 "reconciler.io/dies/apis/v2/rbac/v1alpha1"
+	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
@@ -50,14 +51,22 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
+	_ diebase.DieOf[dierbacv1alpha1.AggregationRule, *dierbacv1alpha1.AggregationRuleDie, *dierbacv1alpha1.AggregationRuleDieMut]                     = (*dierbacv1alpha1.AggregationRuleDie)(nil)
+	_ diebase.DieMutOf[dierbacv1alpha1.AggregationRule, *dierbacv1alpha1.AggregationRuleDie, *dierbacv1alpha1.AggregationRuleDieMut]                  = (*dierbacv1alpha1.AggregationRuleDieMut)(nil)
 	_ diefields.DieObjectOf[dierbacv1alpha1.ClusterRole, *dierbacv1alpha1.ClusterRoleDie, *dierbacv1alpha1.ClusterRoleDieMut]                         = (*dierbacv1alpha1.ClusterRoleDie)(nil)
 	_ diefields.DieObjectMutOf[dierbacv1alpha1.ClusterRole, *dierbacv1alpha1.ClusterRoleDie, *dierbacv1alpha1.ClusterRoleDieMut]                      = (*dierbacv1alpha1.ClusterRoleDieMut)(nil)
 	_ diefields.DieObjectOf[dierbacv1alpha1.ClusterRoleBinding, *dierbacv1alpha1.ClusterRoleBindingDie, *dierbacv1alpha1.ClusterRoleBindingDieMut]    = (*dierbacv1alpha1.ClusterRoleBindingDie)(nil)
 	_ diefields.DieObjectMutOf[dierbacv1alpha1.ClusterRoleBinding, *dierbacv1alpha1.ClusterRoleBindingDie, *dierbacv1alpha1.ClusterRoleBindingDieMut] = (*dierbacv1alpha1.ClusterRoleBindingDieMut)(nil)
+	_ diebase.DieOf[dierbacv1alpha1.PolicyRule, *dierbacv1alpha1.PolicyRuleDie, *dierbacv1alpha1.PolicyRuleDieMut]                                    = (*dierbacv1alpha1.PolicyRuleDie)(nil)
+	_ diebase.DieMutOf[dierbacv1alpha1.PolicyRule, *dierbacv1alpha1.PolicyRuleDie, *dierbacv1alpha1.PolicyRuleDieMut]                                 = (*dierbacv1alpha1.PolicyRuleDieMut)(nil)
 	_ diefields.DieObjectOf[dierbacv1alpha1.Role, *dierbacv1alpha1.RoleDie, *dierbacv1alpha1.RoleDieMut]                                              = (*dierbacv1alpha1.RoleDie)(nil)
 	_ diefields.DieObjectMutOf[dierbacv1alpha1.Role, *dierbacv1alpha1.RoleDie, *dierbacv1alpha1.RoleDieMut]                                           = (*dierbacv1alpha1.RoleDieMut)(nil)
 	_ diefields.DieObjectOf[dierbacv1alpha1.RoleBinding, *dierbacv1alpha1.RoleBindingDie, *dierbacv1alpha1.RoleBindingDieMut]                         = (*dierbacv1alpha1.RoleBindingDie)(nil)
 	_ diefields.DieObjectMutOf[dierbacv1alpha1.RoleBinding, *dierbacv1alpha1.RoleBindingDie, *dierbacv1alpha1.RoleBindingDieMut]                      = (*dierbacv1alpha1.RoleBindingDieMut)(nil)
+	_ diebase.DieOf[dierbacv1alpha1.RoleRef, *dierbacv1alpha1.RoleRefDie, *dierbacv1alpha1.RoleRefDieMut]                                             = (*dierbacv1alpha1.RoleRefDie)(nil)
+	_ diebase.DieMutOf[dierbacv1alpha1.RoleRef, *dierbacv1alpha1.RoleRefDie, *dierbacv1alpha1.RoleRefDieMut]                                          = (*dierbacv1alpha1.RoleRefDieMut)(nil)
+	_ diebase.DieOf[dierbacv1alpha1.Subject, *dierbacv1alpha1.SubjectDie, *dierbacv1alpha1.SubjectDieMut]                                             = (*dierbacv1alpha1.SubjectDie)(nil)
+	_ diebase.DieMutOf[dierbacv1alpha1.Subject, *dierbacv1alpha1.SubjectDie, *dierbacv1alpha1.SubjectDieMut]                                          = (*dierbacv1alpha1.SubjectDieMut)(nil)
 	_ dielists.DieListOf[*dierbacv1alpha1.ClusterRoleBindingDie]                                                                                      = (*dierbacv1alpha1.ClusterRoleBindingListDie)(nil)
 	_ dielists.DieListOf[*dierbacv1alpha1.ClusterRoleBindingDieMut]                                                                                   = (*dierbacv1alpha1.ClusterRoleBindingListDieMut)(nil)
 	_ dielists.DieListOf[*dierbacv1alpha1.ClusterRoleDie]                                                                                             = (*dierbacv1alpha1.ClusterRoleListDie)(nil)
