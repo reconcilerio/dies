@@ -44,7 +44,7 @@ func Update(server *appsv1.Deployment, replicas int32) (*dieappsv1.DeploymentDie
 	return nil, nil
 	*/
 	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-		if err := m.DieFeed(server); err != nil {
+		if err := die.Feed(m, server); err != nil {
 			return err
 		}
 		m.Spec().Replicas().Set(replicas)

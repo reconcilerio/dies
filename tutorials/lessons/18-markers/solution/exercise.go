@@ -21,6 +21,7 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"reconciler.io/dies/client/v2/validation/cel"
+	"reconciler.io/dies/v2/die"
 )
 
 // +die:object:apiVersion=kitchen.example.dev/v1,kind=Booking
@@ -88,7 +89,7 @@ func Book(ctx context.Context, booking *Booking) (*BookingDie, error) {
 	return nil, nil
 	*/
 	d, err := BookingBlank.DieStampE(func(m *BookingDieMut) error {
-		return m.DieFeed(booking)
+		return die.Feed(m, booking)
 	})
 	if err != nil {
 		return nil, err

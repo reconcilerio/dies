@@ -59,5 +59,5 @@ func (m *ObjectMetaDieMut) ControlledBy(obj runtime.Object, scheme schemes.Schem
 		BlockOwnerDeletion: ptr.To(true),
 		Controller:         ptr.To(true),
 	}
-	return m.OwnerReferences().At(ref.UID).DieFeed(ref)
+	return base.Feed(m.OwnerReferences().At(ref.UID), ref)
 }

@@ -21,11 +21,11 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 Dies exchange values with the code around them: a Go value from a library, JSON from a server, YAML from a file. Putting a value into a die is **feeding** it, and taking one out is **releasing** it.
 
-Feeding replaces a die's value: the feeds take a mutable die, and return an error when the die can't hold what they're given, as content from outside may be anything, so they go in a `DieStampE`, as in lesson 4. You met `DieFeed` there, a method that feeds a Go value. The other forms are functions of the `die` package:
+Feeding replaces a die's value: the feeds take a mutable die, and return an error when the die can't hold what they're given, as content from outside may be anything, so they go in a `DieStampE`, as in lesson 4. You met `die.Feed` there, which feeds a Go value. The `die` package has a function for each other form:
 
 ```go
 d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-	return die.FeedYAML(m, data) // or die.FeedJSON(m, data), m.DieFeed(&deployment)
+	return die.FeedYAML(m, data) // or die.FeedJSON(m, data), die.Feed(m, &deployment)
 })
 ```
 

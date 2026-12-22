@@ -64,7 +64,7 @@ func TestInlinedStruct(t *testing.T) {
 
 	// a feed of it whole replaces its fields, not the volume's own
 	fed := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.VolumeSource().DieFeed(&corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}}))
+		dietesting.NoError(t, die.Feed(m.VolumeSource(), &corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}}))
 	})
 	if r := fed.DieRelease(); r.Name != "data" || r.Secret != nil || r.EmptyDir == nil {
 		t.Errorf("fed %+v", r)

@@ -12,7 +12,7 @@ In a `DieStampE` of the blank, feed the server's Deployment, then set the replic
 
 ## Task 2: Feed first, then change
 
-In `dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`, return the error of `m.DieFeed(server)` if there is one, then `m.Spec().Replicas().Set(replicas)` and `return nil`. Check the stamp's error, and return its die.
+In `dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error { … })`, return the error of `die.Feed(m, server)` if there is one, then `m.Spec().Replicas().Set(replicas)` and `return nil`. Check the stamp's error, and return its die.
 
 ## Task 3: Fold intent, as a scale is tared
 

@@ -173,7 +173,7 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	// apply is all of a manager's intent, so app applying only this would
 	// drop the rest of what it owns
 	changed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeed(actual.DieRelease()))
+		dietesting.NoError(t, die.Feed(d, actual.DieRelease()))
 		d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 	})
 	got := apply(t, changed, "localizer")

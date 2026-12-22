@@ -39,7 +39,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	served.Name = "web"
 	served.Spec.Containers = []corev1.Container{{Name: "app", Image: "app:1"}, {Name: "sidecar", Image: "sidecar:1"}, {Name: "debug", Image: "debug:1"}}
 	read := diecorev1.PodBlank.DieMutable()
-	dietesting.NoError(t, read.DieFeed(served))
+	dietesting.NoError(t, die.Feed(read, served))
 
 	changed := read.DieImmutable().DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Spec().Containers().At("app").Image().Set("app:2")

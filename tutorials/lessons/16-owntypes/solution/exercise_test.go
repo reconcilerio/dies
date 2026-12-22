@@ -40,7 +40,7 @@ func TestOwnTypes(t *testing.T) {
 
 	t.Run("task 2: a list map", func(t *testing.T) {
 		twice := &recipes.Recipe{Spec: recipes.RecipeSpec{Ingredients: []recipes.Ingredient{{Name: "egg"}, {Name: "egg"}}}}
-		err := check.Do(t, func() error { return recipes.RecipeBlank.DieMutable().DieFeed(twice) })
+		err := check.Do(t, func() error { return die.Feed(recipes.RecipeBlank.DieMutable(), twice) })
 		check.True(t, "A recipe with two ingredients named egg should be refused.", err != nil,
 			"mark the ingredients +listType=map and +listMapKey=name: then a name is a key, and a die refuses two of the same.")
 	})

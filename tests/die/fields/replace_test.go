@@ -53,7 +53,7 @@ func sameJSON(t *testing.T, got []byte, want string) {
 // and a container.
 func current(t *testing.T) *dieappsv1.DeploymentDieMut {
 	d := dieappsv1.DeploymentBlank.DieMutable()
-	dietesting.NoError(t, d.DieFeed(&appsv1.Deployment{}))
+	dietesting.NoError(t, die.Feed(d, &appsv1.Deployment{}))
 	dietesting.NoError(t, json.Unmarshal([]byte(`{
 		"metadata": {"name": "web", "labels": {"app": "web", "stale": "yes"}},
 		"spec": {"replicas": 3, "template": {"spec": {"containers": [{"name": "app", "image": "app:1", "ports": [{"containerPort": 80}]}]}}}

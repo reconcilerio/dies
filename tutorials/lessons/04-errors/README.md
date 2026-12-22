@@ -31,13 +31,13 @@ Those return an error, and your code handles it, as any Go code does.
 
 ## Feeding a value
 
-`DieFeed` replaces a mutable die's value with a Go value, and returns an error when the die can't hold it.
+`die.Feed` replaces a mutable die's value with a Go value, and returns an error when the die can't hold it.
 
 `DieStamp`'s function returns nothing, so work that can fail goes in a `DieStampE`, whose function returns an error. It stamps as `DieStamp` does, and returns the die with the function's error:
 
 ```go
 d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.DieFeed(deployment) // a *appsv1.Deployment
+	return die.Feed(m, deployment) // a *appsv1.Deployment
 })
 if err != nil {
 	return nil, err

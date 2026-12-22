@@ -87,7 +87,7 @@ func TestNesting(t *testing.T) {
 
 	t.Run("task 6: securing a Deployment", func(t *testing.T) {
 		d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.DieFeed(&appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
+			dietesting.NoError(t, die.Feed(m, &appsv1.Deployment{Spec: appsv1.DeploymentSpec{Template: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
 				Containers: []corev1.Container{{Name: "app", LivenessProbe: &corev1.Probe{ProbeHandler: corev1.ProbeHandler{
 					Exec: &corev1.ExecAction{Command: []string{"check"}},
 				}}}},

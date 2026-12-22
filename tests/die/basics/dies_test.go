@@ -170,7 +170,7 @@ func TestApplyPatchFromBlank(t *testing.T) {
 }
 
 func TestPatchesFromServerState(t *testing.T) {
-	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) })
+	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, new(serverDeployment()))) })
 	d := stamped.DieStamp(func(d *DeploymentDieMut) {
 		d.Spec().Template().Spec().Containers().At("app").Env().At("FOO").Value().Set("bar")
 		d.Metadata().Labels().Remove("team")
@@ -203,7 +203,7 @@ func TestPatchesFromServerState(t *testing.T) {
 }
 
 func TestUnionOverInlinedStruct(t *testing.T) {
-	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) })
+	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, new(serverDeployment()))) })
 	d := stamped.DieStamp(func(d *DeploymentDieMut) {
 		v := d.Spec().Template().Spec().Volumes().At("creds")
 		if !die.Has(v.Secret()) {
@@ -252,7 +252,7 @@ func TestMultiKeyListMap(t *testing.T) {
 func TestDefaultedListMapKey(t *testing.T) {
 	// as created by a client, before the server defaults the protocol
 	c := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Container{
+		dietesting.NoError(t, die.Feed(d, &corev1.Container{
 			Name:  "app",
 			Ports: []corev1.ContainerPort{{ContainerPort: 80}},
 		}))
@@ -311,7 +311,7 @@ func TestDefaultedListMapKey(t *testing.T) {
 
 func TestStampRecordsIntent(t *testing.T) {
 	stamped := corev1.ContainerBlank.DieStamp(func(d *corev1.ContainerDieMut) {
-		dietesting.NoError(t, d.DieFeed(&corev1.Container{
+		dietesting.NoError(t, die.Feed(d, &corev1.Container{
 			Name:  "app",
 			Image: "busybox:1",
 			Env:   []corev1.EnvVar{{Name: "A", Value: "1"}, {Name: "B", Value: "2"}},
@@ -350,7 +350,7 @@ func TestStampEReturnsError(t *testing.T) {
 	// on a mutable die, fn writes the die itself
 	m := corev1.ContainerBlank.DieMutable()
 	out, err := m.DieStampE(func(d *corev1.ContainerDieMut) error {
-		return d.DieFeed(&corev1.Container{Name: "app", Image: "busybox:1"})
+		return die.Feed(d, &corev1.Container{Name: "app", Image: "busybox:1"})
 	})
 	dietesting.NoError(t, err)
 	if out != m {
@@ -363,7 +363,7 @@ func TestStampEReturnsError(t *testing.T) {
 
 func TestRebaseKeepsIntent(t *testing.T) {
 	d := DeploymentBlank.DieMutable()
-	dietesting.NoError(t, d.DieFeed(new(serverDeployment())))
+	dietesting.NoError(t, die.Feed(d, new(serverDeployment())))
 	d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:2")
 
 	// someone else scaled the deployment; rebasing the die onto the latest
@@ -482,7 +482,7 @@ func TestPresenceOfOptionalScalars(t *testing.T) {
 // no diff.
 func TestEqualComparesIntent(t *testing.T) {
 	fed := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeed(&Deployment{
+		dietesting.NoError(t, die.Feed(d, &Deployment{
 			APIVersion: "apps/v1",
 			Kind:       "Deployment",
 			Name:       "x",
@@ -516,7 +516,7 @@ func TestDeepCopyIsIndependent(t *testing.T) {
 func TestBase(t *testing.T) {
 	server := serverDeployment()
 	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
-		dietesting.NoError(t, d.DieFeed(&server))
+		dietesting.NoError(t, die.Feed(d, &server))
 		d.Spec().Replicas().Set(5)
 		d.Metadata().Labels().Remove("team")
 	})

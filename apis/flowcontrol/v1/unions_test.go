@@ -74,7 +74,7 @@ func TestDiscriminatedUnionValidation(t *testing.T) {
 		{"reject with queuing", flowcontrolv1.LimitResponse{Type: flowcontrolv1.LimitResponseTypeReject, Queuing: &flowcontrolv1.QueuingConfiguration{}}, 1},
 	} {
 		d := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
-			dietesting.NoError(t, d.DieFeed(&c.v))
+			dietesting.NoError(t, die.Feed(d, &c.v))
 		})
 		errs, err := die.ValidateCreate(ctx, d)
 		dietesting.NoError(t, err)

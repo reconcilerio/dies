@@ -278,7 +278,7 @@ func TestValidateGatedMarkers(t *testing.T) {
 
 	// +k8s:ifDisabled(InPlacePodVerticalScalingSchedulerPreemption)=+k8s:forbidden
 	n := diecorev1.NodeSpecBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) {
-		dietesting.NoError(t, d.DieFeed(&diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}}))
+		dietesting.NoError(t, die.Feed(d, &diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}}))
 	})
 	gate := "InPlacePodVerticalScalingSchedulerPreemption"
 	for _, c := range []struct {

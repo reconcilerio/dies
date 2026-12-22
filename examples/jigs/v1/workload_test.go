@@ -167,7 +167,7 @@ func TestAggregateElementsAreContainerDies(t *testing.T) {
 
 func TestAggregateOfAnAtomicList(t *testing.T) {
 	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
+		dietesting.NoError(t, die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "extract", Image: "extract:1"}, {Name: "load", Image: "load:1"}},
 			Init:       &corev1.Container{Name: "prepare"},
 		}))
@@ -211,7 +211,7 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 func TestAggregateKeysMustBeUnique(t *testing.T) {
 	// an atomic list may repeat a key, which the jig can't tell apart
 	stamped := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
+		dietesting.NoError(t, die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}, {Name: "work"}},
 		}))
 	})
@@ -221,7 +221,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 	}
 
 	stamped2 := jigsv1.BatchBlank.DieStamp(func(d *jigsv1.BatchDieMut) {
-		dietesting.NoError(t, d.DieFeed(&jigsv1.Batch{
+		dietesting.NoError(t, die.Feed(d, &jigsv1.Batch{
 			Containers: []corev1.Container{{Name: "work"}},
 			Init:       &corev1.Container{Name: "work"},
 		}))
@@ -236,7 +236,7 @@ func TestAggregateKeysMustBeUnique(t *testing.T) {
 	batch = jigsv1.BatchBlank.DieMutable()
 	batch.Init().Name().Set("work")
 	w, _ := jigsv1.WorkloadJig.MustHoldMut(batch)
-	dietesting.NoError(t, batch.DieFeed(&jigsv1.Batch{Containers: []corev1.Container{{Name: "work"}}, Init: &corev1.Container{Name: "work"}}))
+	dietesting.NoError(t, die.Feed(batch, &jigsv1.Batch{Containers: []corev1.Container{{Name: "work"}}, Init: &corev1.Container{Name: "work"}}))
 	assertPanicsWith(t, "it is in .containers and .init", func() {
 		w.Containers().At("work").Image().Get()
 	})

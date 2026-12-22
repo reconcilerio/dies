@@ -98,10 +98,26 @@ func Base[D Die](d D) D {
 // removed element. On a root it resets to the zero value.
 func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }
 
+// Feed replaces a mutable die's value with a copy of what r points to, or the
+// zero value for nil. On a root die the value becomes the new base and the
+// intent is discarded. On a die within another the value is set as intent. It
+// returns an error if the value can't be held, such as a list with duplicate
+// keys.
+func Feed[P any](m interface {
+	MutableDie
+	DieValue(P)
+}, r P) error {
+	v := reflect.ValueOf(r)
+	if v.IsNil() {
+		return mustRef(m).Feed(reflect.Zero(elem[P]()))
+	}
+	return mustRef(m).Feed(v.Elem())
+}
+
 // Rebase replaces a mutable root die's value with a copy of what r points
 // to, keeping its intent, which is then over the new value: as after a
 // conflict, rebasing what the die would write onto the object as the server
-// now has it, to write again. Unlike decoding, or DieFeed, it doesn't
+// now has it, to write again. Unlike decoding, or [Feed], it doesn't
 // discard the intent. As a feed does, it returns an error if the value can't
 // be held, such as a list with duplicate keys. It panics on a die within
 // another.

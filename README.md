@@ -15,7 +15,7 @@ A die records what you change, not just the resulting value. It knows whether yo
 In a workshop, a die is the tool in a press that gives material its shape. A blank is fed in, stamped, and released as a formed part. The names here follow that:
 
 - **Blank:** every die starts from one, such as `DeploymentBlank`.
-- **Feed:** `DieFeed` and the `die.Feed…` functions give a die its material, such as an object, JSON, YAML, or what the server has.
+- **Feed:** `die.Feed` and the `die.Feed…` functions give a die its material, such as an object, JSON, YAML, or what the server has.
 - **Stamp:** `DieStamp`, the field accessors and `die.StampValue` shape a die, and it records each change as intent.
 - **Release:** `DieRelease` and the `die.Release…` functions give you the part. `die.ReleaseApplyPatch` and `die.ReleaseMergePatch` release only what was stamped, as a patch.
 - **Jig:** a jig holds dies of different shapes the same way, so the same tools work on each.
@@ -195,15 +195,15 @@ Feeding takes content from elsewhere into a die, so the feeds take mutable dies,
 
 ```go
 d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-	return m.DieFeed(deployment)
+	return die.Feed(m, deployment)
 })
 ```
 
-A die's own methods feed and release its Go value, by pointer: `DieFeed(*T)`, where nil feeds the zero value, and `DieRelease() *T`, a copy. The other forms are functions in the `die` package, which take the die. They're functions rather than methods so that their code is compiled once, rather than for each type of die:
+`die.Feed` takes a Go value, by pointer, where nil feeds the zero value, and a die's own method releases one, `DieRelease() *T`, a copy. The other forms are functions in the `die` package too, which take the die. They're functions rather than methods so that their code is compiled once, rather than for each type of die:
 
 | Feed                                                                | Release                                                                        |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `d.DieFeed(*T)`                                                     | `d.DieRelease() *T`                                                            |
+| `die.Feed(d, *T)`                                                   | `d.DieRelease() *T`                                                            |
 | `die.FeedJSON(d, []byte)`                                           | `die.ReleaseJSON(d) ([]byte, error)`                                           |
 | `die.FeedYAML(d, []byte)`                                           | `die.ReleaseYAML(d) ([]byte, error)`                                           |
 | `die.FeedRawExtension(d, runtime.RawExtension)`                     | `die.ReleaseRawExtension(d) (runtime.RawExtension, error)`                     |
@@ -246,7 +246,7 @@ current.Metadata().Labels().Replace(desired.Metadata().Labels())
 die.Replace(current.AggregationRule(), desired.AggregationRule())
 ```
 
-Errors are where dies meet the world outside them. Feeds, `DieFeed` and the `die.Feed…` functions, return one for content that doesn't decode as the die's type, or that the die can't hold, such as a duplicate list-map key, and so does `die.Rebase`, which takes in a server's value. In a test, `dietesting.NoError(t, errs...)` fails the test with the first error: `dietesting.NoError(t, die.FeedYAML(d, data))`.
+Errors are where dies meet the world outside them. Feeds, `die.Feed` and the `die.Feed…` functions, return one for content that doesn't decode as the die's type, or that the die can't hold, such as a duplicate list-map key, and so does `die.Rebase`, which takes in a server's value. In a test, `dietesting.NoError(t, errs...)` fails the test with the first error: `dietesting.NoError(t, die.FeedYAML(d, data))`.
 
 Functions that can fail for other reasons return an error too: the release functions, such as `die.ReleaseJSON`, for a value JSON can't encode, and functions that take an expression or content from elsewhere, such as `jsonpath.Find`, `dieunstructured.GetAs`, molds' `Blank` and `Cast`, and a jig's `Clamp`, `Hold`, `HoldMut` and `HoldUnstructured`. Each has a `Must` form that panics with the error instead, for content you know, as Go's `regexp.MustCompile` does: `die.MustReleaseJSON`, `jsonpath.MustFind`, `jig.MustHold`. Defining a jig, usually in a package variable, uses `MustClamp`, as a mistake in a definition is a mistake in the code. Defining a [conversion](#conversion) has only forms that panic, for the same reason.
 
@@ -765,7 +765,7 @@ Every die has these methods, but those that write, which only mutable dies have.
 | `DieStampE(fn)`                                                 | Stamps as `DieStamp` does, with a function that can fail, returning its error with the die                                         |
 | `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
 | `DieMutable()`, immutable only / `DieImmutable()`, mutable only | Return a mutable copy of an immutable die, or an immutable copy of a mutable one                                                     |
-| `DieFeed(*T)`, mutable only / `DieRelease()`                    | Convert to and from Go values; the `die.Feed…` and `die.Release…` functions convert to and from JSON, YAML, patches and the rest     |
+| `DieRelease()`                                                  | Convert to a Go value; `die.Feed` converts from one, and the `die.Feed…` and `die.Release…` functions to and from the rest           |
 | `DiePath()`                                                     | The die's location within its root                                                                                                   |
 | `DeepCopy()` / `Equal(d)`                                       | Copy a die, or compare current values                                                                                                |
 

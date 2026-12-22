@@ -144,7 +144,7 @@ func assertJSON(t *testing.T, got []byte, err error, want string) {
 // libraries without conversion, and the aliases make one import enough.
 func TestUpstreamTypesInAndOut(t *testing.T) {
 	var in *upstreamappsv1.Deployment = upstreamDeployment() //nolint:staticcheck // the types are the point
-	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(in)) })
+	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, in)) })
 
 	var out upstreamappsv1.Deployment = *d.DieRelease() //nolint:staticcheck // the types are the point
 	if !reflect.DeepEqual(*in, out) {

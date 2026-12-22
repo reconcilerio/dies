@@ -42,7 +42,7 @@ A rule of the whole spec goes on the type, `BookingSpec`, as kubebuilder's `XVal
 
 ## Task 6: Feed, then validate
 
-Feed the booking in a stamp, `d, err := BookingBlank.DieStampE(func(m *BookingDieMut) error { return m.DieFeed(booking) })`, checking its error, then validate the die with `cel.ValidateCreate(ctx, d)`, which checks your markers and the CEL rule. Import `reconciler.io/dies/client/v2/validation/cel`.
+Feed the booking in a stamp, `d, err := BookingBlank.DieStampE(func(m *BookingDieMut) error { return die.Feed(m, booking) })`, checking its error, then validate the die with `cel.ValidateCreate(ctx, d)`, which checks your markers and the CEL rule. Import `reconciler.io/dies/client/v2/validation/cel`.
 
 ## Task 6: Errors of the run before problems
 

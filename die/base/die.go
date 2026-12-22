@@ -83,7 +83,6 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	// DieFrom wraps state in a new die. It is called on a nil receiver.
 	DieFrom(DieMutBase[*T, D, M]) M
 
-	DieFeed(r *T) error
 	DieStamp(fn func(m M)) M
 	DieStampE(fn func(m M) error) (M, error)
 	DieStampAtomic(fns ...func(m M) error) (M, error)
@@ -510,17 +509,6 @@ func baseFirst[P any, D dieP[P, D, M], M dieMutP[P, D, M]]() bool {
 	}
 	baseFirsts.Store(t, ok)
 	return ok
-}
-
-// DieFeed replaces the value, with a copy of what r points to, or the zero
-// value for nil. On a root die the value becomes the new base and the intent
-// is discarded. On a child die the value is set as intent.
-func (b *DieMutBase[P, D, M]) DieFeed(r P) error {
-	v := reflect.ValueOf(r)
-	if v.IsNil() {
-		return ref[P](&b.state).Feed(reflect.Zero(elem[P]()))
-	}
-	return ref[P](&b.state).Feed(v.Elem())
 }
 
 // DieStamp passes the die itself to fn, so its writes change it, and returns

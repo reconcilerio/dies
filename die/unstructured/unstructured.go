@@ -214,7 +214,7 @@ func eachListItem(h *core.Holder, at base.Path, alloc bool, fn func(runtime.Obje
 		switch {
 		case alloc:
 			o := Blank.DieMutable()
-			if err := o.DieFeed(&m); err != nil {
+			if err := base.Feed(o, &m); err != nil {
 				return err
 			}
 			obj = o
@@ -338,7 +338,7 @@ func (l *ObjectList) setContent(content map[string]any) error {
 	for _, item := range raw {
 		if m, ok := item.(map[string]any); ok {
 			obj := Blank.DieMutable()
-			if err := obj.DieFeed(new(runtime.DeepCopyJSON(m))); err != nil {
+			if err := base.Feed(obj, new(runtime.DeepCopyJSON(m))); err != nil {
 				return err
 			}
 			l.Items = append(l.Items, obj)

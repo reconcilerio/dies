@@ -34,7 +34,7 @@ func Load(deployment *appsv1.Deployment) (*dieappsv1.DeploymentDie, error) {
 	return nil, nil
 	*/
 	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-		return m.DieFeed(deployment)
+		return die.Feed(m, deployment)
 	})
 	if err != nil {
 		return nil, err

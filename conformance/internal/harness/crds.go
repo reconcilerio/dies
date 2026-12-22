@@ -88,8 +88,8 @@ properties:
 	version.Served().Set(true)
 	version.Storage().Set(true)
 	if err := errors.Join(
-		version.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
-		version.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
+		die.Feed(version.Schema().OpenAPIV3Schema(), schema.DieRelease()),
+		die.Feed(version.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{}),
 	); err != nil {
 		return nil, err
 	}
@@ -133,8 +133,8 @@ properties:
 		d.Served().Set(true)
 		d.Storage().Set(storage)
 		if err := errors.Join(
-			d.Schema().OpenAPIV3Schema().DieFeed(schema.DieRelease()),
-			d.Subresources().Status().DieFeed(&apiextensionsv1.CustomResourceSubresourceStatus{}),
+			die.Feed(d.Schema().OpenAPIV3Schema(), schema.DieRelease()),
+			die.Feed(d.Subresources().Status(), &apiextensionsv1.CustomResourceSubresourceStatus{}),
 		); err != nil {
 			return nil, err
 		}

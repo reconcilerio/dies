@@ -38,7 +38,7 @@ Feeding a die (lesson 9) replaces its value and discards its intent: what's fed 
 
 ```go
 update, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
-	if err := m.DieFeed(fromServer); err != nil { // the value
+	if err := die.Feed(m, fromServer); err != nil { // the value
 		return err
 	}
 	m.Spec().Replicas().Set(3) // the intent

@@ -82,7 +82,7 @@ func TestIntent(t *testing.T) {
 
 	t.Run("task 4: rebasing", func(t *testing.T) {
 		update := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-			dietesting.NoError(t, m.DieFeed(server))
+			dietesting.NoError(t, die.Feed(m, server))
 			m.Spec().Replicas().Set(3)
 		})
 		latest := server.DeepCopy()

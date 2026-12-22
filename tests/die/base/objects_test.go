@@ -98,7 +98,7 @@ func TestDieFeedUnstructured(t *testing.T) {
 		t.Errorf("status %v, which was never present", u.Object["status"])
 	}
 
-	// as with DieFeed, a mutable root discards its intent
+	// as with die.Feed, a mutable root discards its intent
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	m.Spec().Replicas().Set(9)
 	dietesting.NoError(t, die.FeedUnstructured(m, unstructuredDeployment()))

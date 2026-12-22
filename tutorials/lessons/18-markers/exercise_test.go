@@ -121,7 +121,7 @@ func TestMarkers(t *testing.T) {
 		check.NoError(t, "Book of a valid booking should succeed.", err)
 		check.Todo(t, 6, d != nil)
 		check.Equal(t, "The booking Book returns should be at patio-1.", d.Spec().Table().Get(), "patio-1",
-			"feed the booking to a die: BookingBlank.DieStamp(…), with m.DieFeed(booking).")
+			"feed the booking to a die: BookingBlank.DieStamp(…), with die.Feed(m, booking).")
 
 		_, err = check.Call2(t, func() (*bookings.BookingDie, error) {
 			return bookings.Book(ctx, &bookings.Booking{Spec: bookings.BookingSpec{Guests: 8, Table: "Patio 1", Seating: "outdoor", Requests: []string{"vegan", "vegan"}}})
