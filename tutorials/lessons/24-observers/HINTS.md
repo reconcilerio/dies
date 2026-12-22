@@ -1,11 +1,11 @@
 ## Task 1: Observers see every change
 
-A die's `DieObserve` runs a function after each change to it, with the die to write to, and the change: `c.Before` and `c.After`. Observe the spec, which holds both the replicas and `paused`.
+`die.ObserveMut` runs a function after each change to a mutable die, with the die to write to, and the change: `c.Before` and `c.After`. Observe the spec, which holds both the replicas and `paused`.
 
 ## Task 1: Before and after
 
 ```go
-m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
 	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })

@@ -31,7 +31,7 @@ func PauseAtZero(m *dieappsv1.DeploymentDieMut) {
 	/*mentor:stub
 	// TODO(1): observe the spec, setting paused from its replicas.
 	*/
-	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		replicas := c.After.Replicas()
 		spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 	})

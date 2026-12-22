@@ -26,6 +26,7 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	jigsv1 "reconciler.io/dies/examples/jigs/v1"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/fields"
 	dietesting "reconciler.io/dies/v2/die/testing"
@@ -397,10 +398,10 @@ func TestDieStampAtomicOfAnImmutableDie(t *testing.T) {
 
 // A die observes itself: a die within another observes that part of its
 // root, and is given itself, as the mutation left it.
-func TestDieObserve(t *testing.T) {
+func TestObserveMut(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	var changes []string
-	d.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	die.ObserveMut(d.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		before, after := c.Before.MinReadySeconds().Get(), c.After.MinReadySeconds().Get()
 		changes = append(changes, fmt.Sprintf("%d->%d", before, after))
 		if spec.MinReadySeconds().Get() != after {
@@ -422,8 +423,8 @@ func TestDieObserve(t *testing.T) {
 }
 
 // An immutable root observes itself within the dies derived from it.
-func TestDieObserveOfAnImmutableDie(t *testing.T) {
-	observed := dieappsv1.DeploymentBlank.DieObserve(func(m *dieappsv1.DeploymentDieMut, c die.Change[*dieappsv1.DeploymentDie]) {
+func TestObserveOfAnImmutableDie(t *testing.T) {
+	observed := die.Observe(dieappsv1.DeploymentBlank, func(m *dieappsv1.DeploymentDieMut, c die.Change[*dieappsv1.DeploymentDie]) {
 		m.Metadata().Labels().Set("min-ready", fmt.Sprint(c.After.Spec().MinReadySeconds().Get()))
 	})
 	d := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
@@ -447,16 +448,16 @@ func panicsWith(t *testing.T, want string, fn func()) {
 
 // An immutable die within another can't be observed, as its copy would be
 // detached from its root; it is observed within a stamp of its root.
-func TestDieObserveOfAnImmutableChild(t *testing.T) {
+func TestObserveOfAnImmutableChild(t *testing.T) {
 	spec := func(s *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		s.Paused().Set(c.After.MinReadySeconds().Get() > 5)
 	}
-	panicsWith(t, "DieObserve on an immutable die at .spec would observe a detached copy", func() {
-		dieappsv1.DeploymentBlank.Spec().DieObserve(spec)
+	panicsWith(t, "Observe on an immutable die at .spec would observe a detached copy", func() {
+		die.Observe(dieappsv1.DeploymentBlank.Spec(), spec)
 	})
 
 	observed := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		m.Spec().DieObserve(spec)
+		die.ObserveMut(m.Spec(), spec)
 	})
 	d := observed.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		m.Spec().MinReadySeconds().Set(9)
@@ -464,6 +465,17 @@ func TestDieObserveOfAnImmutableChild(t *testing.T) {
 	if !d.Spec().Paused().Get() {
 		t.Error("the spec, observed within a stamp of its root, isn't observed")
 	}
+}
+
+// A copy of an immutable jig would be detached from its source.
+func TestObserveOfAJig(t *testing.T) {
+	panicsWith(t, "Observe on an immutable jig would observe a detached copy", func() {
+		ps, ok := jigsv1.PodSpecableJig.MustHold(dieappsv1.DeploymentBlank)
+		if !ok {
+			t.Fatal("no jig")
+		}
+		die.Observe(ps, func(*jigsv1.PodSpecableDieMut, die.Change[*jigsv1.PodSpecableDie]) {})
+	})
 }
 
 // Each element of a list map is observed, matched by key: only the elements
@@ -548,7 +560,7 @@ func TestChangesAreOfTheirTime(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	d.Metadata().Name().Set("a")
 	var changes []die.Change[*dieappsv1.DeploymentSpecDie]
-	d.Spec().DieObserve(func(_ *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	die.ObserveMut(d.Spec(), func(_ *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		changes = append(changes, c)
 	})
 	_, err := d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
@@ -588,7 +600,7 @@ func TestObservers(t *testing.T) {
 			running = append(running, o.Running)
 		}
 	})
-	d.Spec().DieObserve(func(m *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {})
+	die.ObserveMut(d.Spec(), func(m *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {})
 
 	show := func(d die.Die) string {
 		var s []string

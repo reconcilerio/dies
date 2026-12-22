@@ -575,10 +575,10 @@ Register it in the CRD with the `Webhook` conversion strategy, `conversionReview
 
 ## Observers
 
-An observer is a function a die calls after each change to it. `DieObserve` observes the die itself. The function gets the die, mutable, as the change left it, so it can write in response, and a `die.Change` holding immutable dies of it before and after. They make it explicit that a change is only read. They read as dies do, so they tell an unset field from one set to zero, and each is within its root as it was then.
+An observer is a function a die calls after each change to it. `die.ObserveMut` observes a mutable die itself, and `die.Observe` returns an observed copy of an immutable one. The function gets the die, mutable, as the change left it, so it can write in response, and a `die.Change` holding immutable dies of it before and after. They make it explicit that a change is only read. They read as dies do, so they tell an unset field from one set to zero, and each is within its root as it was then.
 
 ```go
-deployment.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+die.ObserveMut(deployment.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
 	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
@@ -621,7 +621,7 @@ widget := blank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 - **Observers cascade.** An observer's writes notify the die's other observers in turn. With condition sets where A and B make C, and C and D make E, marking B updates C and then E. Observers run in the order they're registered, and the result shouldn't depend on that order.
 - **Observers settle.** An observer isn't called again for its own writes while it runs. Once it returns, it's called again if its location changed since it was called, until the location stops changing. An observer that changes its location every time, or observers that undo each other, make the write panic.
 - **Derived dies keep observers.** A die's observers are copied to its stamps, its mutable and immutable copies, deep copies and tares. Observing an immutable die returns a new die, and its observers run within the dies derived from it, as in `DieStamp` above. A copy of a die within another keeps the observers registered at or below it.
-- **A part of an immutable die is observed through its root.** `DieObserve` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) { m.Status().DieObserve(fn) })`. `die.ObserveAt` and `DieObserveEach` take only mutable dies, so they're registered on an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
+- **A part of an immutable die is observed through its root.** `die.Observe` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) { die.ObserveMut(m.Status(), fn) })`. `die.ObserveAt` and `DieObserveEach` take only mutable dies, so they're registered on an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
 - **A jig's observers see writes through the jig,** not writes made to its source directly.
 
 Observers are notified as each write is made, so they see a change made in several writes part by part. Writing a condition's status and then its reason runs them twice. `die.StampValue` writes several fields as one change. `DieStampAtomic` holds notifications until each of its functions returns, so each function's writes are one change. Within a function, what the observers would write isn't there yet.
@@ -782,6 +782,8 @@ What dies do less often is functions of the `die` package rather than methods, a
 | `die.Intent(d)`                             | Describe the intent                                                                                                                                  |
 | `die.Root(d)` / `die.RootType(d)`           | The root die the die is within, as a `die.Die`, sharing its state, such as `die.Root(d).(metav1.Object)` for an object's identity, and the type of its value |
 | `die.Fields(d)`                             | List the fields the die manages                                                                                                                      |
+| `die.ObserveMut(m, fn)`                     | Call a function after each change to a mutable die; see [Observers](#observers)                                                                      |
+| `die.Observe(d, fn)`                        | Return a copy of an immutable root die, observed as the dies derived from it change                                                                  |
 | `die.Observers(d)`                          | List the observers of the die's root: where each was registered, what it observes, how many times it was called                                      |
 
 Object dies implement `runtime.Object` and `metav1.Object`, and have `APIVersion()`, `Kind()` and `Metadata()` accessors.

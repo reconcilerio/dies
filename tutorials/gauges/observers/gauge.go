@@ -45,7 +45,7 @@ func Gauge() {
 	}
 
 	// pause while scaled to zero: an observer of the whole spec
-	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		zero := spec.Replicas().Has() && spec.Replicas().Get() == 0
 		if spec.Paused().Get() != zero {
 			spec.Paused().Set(zero)

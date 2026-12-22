@@ -104,8 +104,7 @@ type Located = base.Located
 type LocatedAs[X any] = base.LocatedAs[X]
 
 // Change is a change an observer observes, as immutable forms of its target,
-// a die or a handle, before and after. See [base.DieMutBase.DieObserve] and
-// [ObserveAt].
+// a die or a handle, before and after. See [ObserveMut] and [ObserveAt].
 type Change[D any] = base.Change[D]
 
 // Value is a handle to a leaf field of type V of an immutable die.
