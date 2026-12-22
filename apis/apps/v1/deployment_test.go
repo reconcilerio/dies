@@ -146,7 +146,7 @@ func TestUpstreamTypesInAndOut(t *testing.T) {
 	var in *upstreamappsv1.Deployment = upstreamDeployment() //nolint:staticcheck // the types are the point
 	d := appsv1.DeploymentBlank.DieStamp(func(d *appsv1.DeploymentDieMut) { dietesting.NoError(t, die.Feed(d, in)) })
 
-	var out upstreamappsv1.Deployment = *d.DieRelease() //nolint:staticcheck // the types are the point
+	var out upstreamappsv1.Deployment = *die.Release(d) //nolint:staticcheck // the types are the point
 	if !reflect.DeepEqual(*in, out) {
 		t.Errorf("released value differs from fed value")
 	}
@@ -155,7 +155,7 @@ func TestUpstreamTypesInAndOut(t *testing.T) {
 	var _ appsv1.Deployment = out                          //nolint:staticcheck // the types are the point
 	var _ upstreamcorev1.ResourceName = corev1.ResourceCPU //nolint:staticcheck // the types are the point
 	// upstream methods come with the type
-	if got := d.Spec().Template().Spec().Containers().At("app").Resources().DieRelease().Limits; got.Cpu().String() != "500m" {
+	if got := die.Release(d.Spec().Template().Spec().Containers().At("app").Resources()).Limits; got.Cpu().String() != "500m" {
 		t.Errorf("cpu %s", got.Cpu())
 	}
 }
@@ -231,7 +231,7 @@ func TestApplyFromServerState(t *testing.T) {
 			"resources": {"limits": {"memory": "64Mi"}}
 		}]}}}
 	}`)
-	if ports := d.DieRelease().Spec.Template.Spec.Containers[0].Ports; len(ports) != 1 {
+	if ports := die.Release(d).Spec.Template.Spec.Containers[0].Ports; len(ports) != 1 {
 		t.Errorf("expected the defaulted port to be updated in place, got %+v", ports)
 	}
 }

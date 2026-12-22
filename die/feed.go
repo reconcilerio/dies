@@ -29,8 +29,7 @@ import (
 
 // Feeding and releasing convert dies to and from the forms Kubernetes code
 // uses. They are functions of a die, rather than its methods, so that they
-// are compiled once rather than for each type of die, but for DieRelease,
-// a die's own method, which releases its Go value.
+// are compiled once rather than for each type of die.
 //
 // Feeding takes content from elsewhere into a mutable die, and returns an
 // error: it decodes, and checks what it takes in, such as a list map's keys.
@@ -160,6 +159,18 @@ func FeedMergePatch(d MutableDie, patch []byte) error {
 		return err
 	}
 	return r.FeedPatch("FeedMergePatch", core.MergePatch, patch)
+}
+
+// Release returns a die's current value as its Go type, a pointer to a copy:
+// changing it doesn't change the die. Fields the type doesn't have aren't in
+// it, though the die keeps them; [ReleaseJSON] has them.
+//
+//	deployment := die.Release(d) // a *appsv1.Deployment
+func Release[P any](d interface {
+	Die
+	DieValue(P)
+}) P {
+	return base.Release(d)
 }
 
 // ReleaseJSON returns a die's current value as JSON, as its MarshalJSON

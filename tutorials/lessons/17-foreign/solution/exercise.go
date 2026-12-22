@@ -71,6 +71,6 @@ func Dinner(oven *Oven, temperature int32, dishes map[int32]string) (*Oven, erro
 	for _, level := range slices.Sorted(maps.Keys(dishes)) {
 		o = Bake(o, level, dishes[level])
 	}
-	return o.DieRelease(), nil
+	return die.Release(o), nil
 	/*mentor:end*/
 }

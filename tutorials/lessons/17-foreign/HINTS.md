@@ -41,4 +41,4 @@ Your package's `Oven` is the kitchen's, so a die feeds it as it is: `d, err := O
 
 ## Task 5: Bake in level order, then release
 
-`Bake` each dish, of task 4, in the order of the levels: `for _, level := range slices.Sorted(maps.Keys(dishes)) { o = Bake(o, level, dishes[level]) }`. Then `return o.DieRelease(), nil`, the kitchen's `Oven` again. Import `maps` and `slices`.
+`Bake` each dish, of task 4, in the order of the levels: `for _, level := range slices.Sorted(maps.Keys(dishes)) { o = Bake(o, level, dishes[level]) }`. Then `return die.Release(o), nil`, the kitchen's `Oven` again. Import `maps` and `slices`.

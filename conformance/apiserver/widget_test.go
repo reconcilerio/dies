@@ -109,7 +109,7 @@ func TestWidgetStatusConditions(t *testing.T) {
 	}
 	conditions := got.Status().Conditions()
 	if conditions.Len() != 2 || conditions.At("Ready").Reason().Get() != "Checked" || conditions.At("Healthy").Status().Get() != diemetav1.ConditionTrue {
-		t.Errorf("conditions %+v", got.Status().DieRelease().Conditions)
+		t.Errorf("conditions %+v", die.Release(got.Status()).Conditions)
 	}
 }
 

@@ -62,7 +62,7 @@ func Gauge() {
 
 	// the server's Deployment changed meanwhile, from the value m was
 	// tared to: rebasing moves the intent onto it
-	latest := die.Base(m).DieRelease()
+	latest := die.Release(die.Base(m))
 	latest.Spec.Replicas = ptr.To[int32](8)
 	if err := die.Rebase(m, latest); err != nil {
 		panic(err)

@@ -152,7 +152,7 @@ func TestApplyDefaultedListMapKeys(t *testing.T) {
 		t.Fatalf("ports %v, want TCP and UDP", ports.Keys())
 	}
 	if ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Get() != "http" {
-		t.Errorf("the TCP port is %+v", *ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080}).DieRelease())
+		t.Errorf("the TCP port is %+v", *die.Release(ports.At(diecorev1.ContainerPortKey{ContainerPort: 8080})))
 	}
 }
 
@@ -173,14 +173,14 @@ func TestApplySendsAtomicStructsWhole(t *testing.T) {
 	// apply is all of a manager's intent, so app applying only this would
 	// drop the rest of what it owns
 	changed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
-		dietesting.NoError(t, die.Feed(d, actual.DieRelease()))
+		dietesting.NoError(t, die.Feed(d, die.Release(actual)))
 		d.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef().Key().Set("colour")
 	})
 	got := apply(t, changed, "localizer")
 	assertOwns(t, got, "localizer", "", `.spec.template.spec.containers[name="app"].env[name="COLOR"].valueFrom.configMapKeyRef`)
 	ref := got.Spec().Template().Spec().Containers().At("app").Env().At("COLOR").ValueFrom().ConfigMapKeyRef()
 	if ref.Name().Get() != "settings" || ref.Key().Get() != "colour" || !ref.Optional().Get() {
-		t.Errorf("configMapKeyRef %+v, want settings/colour, optional", *ref.DieRelease())
+		t.Errorf("configMapKeyRef %+v, want settings/colour, optional", *die.Release(ref))
 	}
 }
 
@@ -259,10 +259,10 @@ func TestApplyStatusSubresource(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got.Status().Conditions().At(dieappsv1.DeploymentAvailable).Reason().Get() != "Reconciled" {
-		t.Errorf("status %+v", *got.Status().DieRelease())
+		t.Errorf("status %+v", *die.Release(got.Status()))
 	}
 	if got.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
-		t.Errorf("spec %+v", *got.Spec().DieRelease())
+		t.Errorf("spec %+v", *die.Release(got.Spec()))
 	}
 	assertOwned(t, got, "controller", "status",
 		".status.observedGeneration",

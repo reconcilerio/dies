@@ -37,9 +37,9 @@ func TestInlinedStruct(t *testing.T) {
 	})
 	src := vol.VolumeSource()
 	if !die.Has(src) || src.Secret().SecretName().Get() != "creds" {
-		t.Errorf("source %v", src.DieRelease())
+		t.Errorf("source %v", die.Release(src))
 	}
-	if got := src.DieRelease(); got.Secret == nil || got.Secret.SecretName != "creds" || got.EmptyDir != nil {
+	if got := die.Release(src); got.Secret == nil || got.Secret.SecretName != "creds" || got.EmptyDir != nil {
 		t.Errorf("released %+v", got)
 	}
 	if path := src.DiePath().String(); path != vol.DiePath().String() {
@@ -66,14 +66,14 @@ func TestInlinedStruct(t *testing.T) {
 	fed := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
 		dietesting.NoError(t, die.Feed(m.VolumeSource(), &corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}}))
 	})
-	if r := fed.DieRelease(); r.Name != "data" || r.Secret != nil || r.EmptyDir == nil {
+	if r := die.Release(fed); r.Name != "data" || r.Secret != nil || r.EmptyDir == nil {
 		t.Errorf("fed %+v", r)
 	}
 	// a clear clears them
 	cleared := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
 		die.Clear(m.VolumeSource())
 	})
-	if r := cleared.DieRelease(); r.Name != "data" || r.Secret != nil {
+	if r := die.Release(cleared); r.Name != "data" || r.Secret != nil {
 		t.Errorf("cleared %+v", r)
 	}
 	// a replace from another volume's source records what differs
@@ -84,7 +84,7 @@ func TestInlinedStruct(t *testing.T) {
 	replaced := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
 		die.Replace(m.VolumeSource(), other.VolumeSource())
 	})
-	if r := replaced.DieRelease(); r.Name != "data" || r.Secret != nil || r.ConfigMap == nil || r.ConfigMap.Name != "settings" {
+	if r := die.Release(replaced); r.Name != "data" || r.Secret != nil || r.ConfigMap == nil || r.ConfigMap.Name != "settings" {
 		t.Errorf("replaced %+v", r)
 	}
 	// and a stamp of it, of the source's value
@@ -93,7 +93,7 @@ func TestInlinedStruct(t *testing.T) {
 			s.Secret.SecretName = "rotated"
 		})
 	})
-	if r := stamped.DieRelease(); r.Name != "data" || r.Secret.SecretName != "rotated" {
+	if r := die.Release(stamped); r.Name != "data" || r.Secret.SecretName != "rotated" {
 		t.Errorf("stamped %+v", r)
 	}
 	// the probe's handler, as another inlined struct
@@ -102,6 +102,6 @@ func TestInlinedStruct(t *testing.T) {
 		m.ProbeHandler().HTTPGet().Path().Set("/healthz")
 	})
 	if probe.HTTPGet().Path().Get() != "/healthz" || probe.PeriodSeconds().Get() != 10 {
-		t.Errorf("probe %+v", probe.DieRelease())
+		t.Errorf("probe %+v", die.Release(probe))
 	}
 }

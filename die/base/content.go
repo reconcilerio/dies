@@ -114,7 +114,7 @@ func equal(a refs.Ref, b Die) (bool, error) {
 }
 
 // ReleaseOf returns the current value of a die as its type has it, as
-// [DieBase.DieRelease] does, but boxed as a value; or nil for a nil die.
+// [Release] does, but boxed as a value; or nil for a nil die.
 // Unlike [Content], it holds neither intent nor fields the type doesn't have.
 func ReleaseOf(d Die) any {
 	if d == nil {

@@ -97,11 +97,11 @@ func TestGetChainCreatesOnWrite(t *testing.T) {
 	})
 
 	want := []corev1.Container{{Name: "app", Image: "busybox"}}
-	if got := d.DieRelease().Spec.Template.Spec.Containers; !reflect.DeepEqual(got, want) {
+	if got := die.Release(d).Spec.Template.Spec.Containers; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	assertIntent(t, die.Intent(d), `set .spec.template.spec.containers[name=app].image = "busybox"`)
-	if got := *d.Spec().Template().Spec().DieRelease(); !reflect.DeepEqual(got.Containers, want) {
+	if got := *die.Release(d.Spec().Template().Spec()); !reflect.DeepEqual(got.Containers, want) {
 		t.Errorf("child release got %+v", got)
 	}
 }
@@ -121,7 +121,7 @@ func TestImmutability(t *testing.T) {
 	c.Name().Set("app")
 	c.Image().Set("busybox")
 	if corev1.ContainerBlank.Name().Get() != "" || c.Name().Get() != "app" || c.Image().Get() != "busybox" {
-		t.Errorf("unexpected container %+v", *c.DieRelease())
+		t.Errorf("unexpected container %+v", *die.Release(c))
 	}
 	// nor does an immutable copy of it see its later writes
 	frozen := c.DieImmutable()
@@ -221,7 +221,7 @@ func TestUnionOverInlinedStruct(t *testing.T) {
 		`set .spec.template.spec.volumes[name=creds].emptyDir.medium = "Memory"`,
 	)
 	want := []corev1.Volume{{Name: "creds", VolumeSource: corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{Medium: "Memory"}}}}
-	if got := d.DieRelease().Spec.Template.Spec.Volumes; !reflect.DeepEqual(got, want) {
+	if got := die.Release(d).Spec.Template.Spec.Volumes; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	got, err := die.ReleaseApplyPatch(d)
@@ -240,7 +240,7 @@ func TestMultiKeyListMap(t *testing.T) {
 		c.Ports().At(corev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
 	})
 	want := []corev1.ContainerPort{{Name: "http", ContainerPort: 80, Protocol: "TCP"}}
-	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
+	if got := die.Release(c).Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	assertIntent(t, die.Intent(c), `set .ports[containerPort=80,protocol=TCP].name = "http"`)
@@ -281,7 +281,7 @@ func TestDefaultedListMapKey(t *testing.T) {
 		{Name: "http", ContainerPort: 80},
 		{Name: "alt", ContainerPort: 8080, Protocol: "TCP"},
 	}
-	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
+	if got := die.Release(c).Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	assertIntent(t, die.Intent(c),
@@ -492,7 +492,7 @@ func TestEqualComparesIntent(t *testing.T) {
 	if fed.Equal(stamped) {
 		t.Errorf("equal values with different intent should not be equal")
 	}
-	if !reflect.DeepEqual(*fed.DieRelease(), *stamped.DieRelease()) {
+	if !reflect.DeepEqual(*die.Release(fed), *die.Release(stamped)) {
 		t.Errorf("expected equal values")
 	}
 	if die.Intent(fed) == die.Intent(stamped) {

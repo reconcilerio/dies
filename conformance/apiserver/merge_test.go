@@ -111,7 +111,7 @@ func TestMergePatchSendsListsWhole(t *testing.T) {
 	got := mergePatch(t, stamped2)
 	containers := got.Spec().Template().Spec().Containers()
 	if containers.At("app").Image().Get() != "app:2" || containers.At("sidecar").Image().Get() != "sidecar:1" {
-		t.Errorf("containers %+v", got.Spec().Template().Spec().DieRelease().Containers)
+		t.Errorf("containers %+v", die.Release(got.Spec().Template().Spec()).Containers)
 	}
 	// defaults the server set on the container are sent back as they were
 	if containers.At("app").TerminationMessagePath().Get() != "/dev/termination-log" {

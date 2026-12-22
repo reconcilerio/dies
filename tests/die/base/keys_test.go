@@ -65,7 +65,7 @@ func TestDuplicateKeysAreRefusedWhereTheyEnter(t *testing.T) {
 		})
 	})
 	if pod.Containers().Len() != 0 {
-		t.Errorf("a refused feed changed the die: %+v", pod.DieRelease())
+		t.Errorf("a refused feed changed the die: %+v", die.Release(pod))
 	}
 
 	d := dieappsv1.DeploymentBlank.DieMutable()

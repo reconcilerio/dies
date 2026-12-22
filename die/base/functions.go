@@ -98,6 +98,18 @@ func Base[D Die](d D) D {
 // removed element. On a root it resets to the zero value.
 func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }
 
+// Release returns a pointer to a copy of a die's current value, as its type
+// has it.
+func Release[P any](d interface {
+	Die
+	DieValue(P)
+}) P {
+	v := core.Must(mustRef(d).Value())
+	p := reflect.New(elem[P]())
+	p.Elem().Set(v)
+	return p.Interface().(P)
+}
+
 // Feed replaces a mutable die's value with a copy of what r points to, or the
 // zero value for nil. On a root die the value becomes the new base and the
 // intent is discarded. On a die within another the value is set as intent. It
@@ -123,7 +135,7 @@ func Feed[P any](m interface {
 // another.
 //
 //	latest, err := deployments.Get(ctx, client.KeyOf(d)) // of another client, say
-//	err = die.Rebase(d, latest.DieRelease())
+//	err = die.Rebase(d, die.Release(latest))
 func Rebase[P any](m interface {
 	MutableDie
 	DieValue(P)

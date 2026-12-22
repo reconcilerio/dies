@@ -73,7 +73,7 @@ func TestDecodingResetsIntent(t *testing.T) {
 		t.Errorf("intent after decoding: %s", intent)
 	}
 	if m.Metadata().Labels().Has("stamped") || m.Metadata().Name().Get() != "web" {
-		t.Errorf("decoded %s", m.DieRelease().ObjectMeta.String())
+		t.Errorf("decoded %s", die.Release(m).ObjectMeta.String())
 	}
 
 	u := dieunstructured.BlankFor("v1", "Pod").DieMutable().DieStamp(func(m *dieunstructured.ObjectMut) {

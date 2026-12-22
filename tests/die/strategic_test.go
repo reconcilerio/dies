@@ -56,7 +56,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	dietesting.NoError(t, err)
 	var got corev1.Pod
 	dietesting.NoError(t, json.Unmarshal(merged, &got))
-	if want := changed.DieRelease(); !reflect.DeepEqual(got.Spec.Containers, want.Spec.Containers) || got.Status.Phase != corev1.PodRunning {
+	if want := die.Release(changed); !reflect.DeepEqual(got.Spec.Containers, want.Spec.Containers) || got.Status.Phase != corev1.PodRunning {
 		t.Errorf("merged %+v, want %+v", got.Spec.Containers, want.Spec.Containers)
 	}
 

@@ -106,7 +106,7 @@ var _ = register("Dies", func(t *testing.T, s *suite) {
 	patched, err := cms.Patch(ctx, client.KeyOf(changed), client.Intent(changed))
 	s.noError(err)
 	if patched.Data().At("a") != "1" || patched.Data().At("b") != "2" {
-		t.Errorf("patched %v", patched.DieRelease().Data)
+		t.Errorf("patched %v", die.Release(patched).Data)
 	}
 	stamped := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 		m.Metadata().Namespace().Set(s.namespace())
@@ -116,7 +116,7 @@ var _ = register("Dies", func(t *testing.T, s *suite) {
 	applied, err := cms.Apply(ctx, die.MustReleaseApplyConfiguration(stamped), client.FieldOwner("suite"))
 	s.noError(err)
 	if applied.Data().At("c") != "3" || applied.Data().At("a") != "1" {
-		t.Errorf("applied %v", applied.DieRelease().Data)
+		t.Errorf("applied %v", die.Release(applied).Data)
 	}
 })
 

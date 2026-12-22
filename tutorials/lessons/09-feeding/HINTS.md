@@ -20,7 +20,7 @@ Taking a value out of a die is releasing it, and a die has a method that does.
 
 ## Task 3: One method out
 
-`return d.DieRelease()`.
+`return die.Release(d)`.
 
 ## Task 4: Formats release too
 

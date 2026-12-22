@@ -32,6 +32,7 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	dierbacv1 "reconciler.io/dies/apis/v2/rbac/v1"
 	widgetv1 "reconciler.io/dies/examples/widget/v1"
+	"reconciler.io/dies/v2/die"
 )
 
 // Objects created from dies, as the server has them after defaulting, read
@@ -163,7 +164,7 @@ func TestUpdateFromADieKeepsWhatTheServerSet(t *testing.T) {
 	if err := dies.Create(ctx, svc); err != nil {
 		t.Fatal(err)
 	}
-	before := *svc.Spec().DieRelease()
+	before := *die.Release(svc.Spec())
 	if before.ClusterIP == "" {
 		t.Fatal("the server allocated no cluster IP")
 	}
@@ -176,7 +177,7 @@ func TestUpdateFromADieKeepsWhatTheServerSet(t *testing.T) {
 	if err := dies.Update(ctx, read); err != nil {
 		t.Fatal(err)
 	}
-	if after := *read.Spec().DieRelease(); !reflect.DeepEqual(after, before) {
+	if after := *die.Release(read.Spec()); !reflect.DeepEqual(after, before) {
 		t.Errorf("spec changed:\n%+v\nwas:\n%+v", after, before)
 	}
 	if read.GetLabels()["tier"] != "web" {

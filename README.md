@@ -17,7 +17,7 @@ In a workshop, a die is the tool in a press that gives material its shape. A bla
 - **Blank:** every die starts from one, such as `DeploymentBlank`.
 - **Feed:** `die.Feed` and the `die.Feed…` functions give a die its material, such as an object, JSON, YAML, or what the server has.
 - **Stamp:** `DieStamp`, the field accessors and `die.StampValue` shape a die, and it records each change as intent.
-- **Release:** `DieRelease` and the `die.Release…` functions give you the part. `die.ReleaseApplyPatch` and `die.ReleaseMergePatch` release only what was stamped, as a patch.
+- **Release:** `die.Release` and the `die.Release…` functions give you the part. `die.ReleaseApplyPatch` and `die.ReleaseMergePatch` release only what was stamped, as a patch.
 - **Jig:** a jig holds dies of different shapes the same way, so the same tools work on each.
 
 v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented at [pkg.go.dev/reconciler.io/dies](https://pkg.go.dev/reconciler.io/dies). We skipped v1 so that both versions can be used in a project during the transition.
@@ -101,7 +101,7 @@ deployment := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDie
 	app.Ports().At(diecorev1.ContainerPortKey{ContainerPort: 8080}).Name().Set("http")
 })
 
-obj := deployment.DieRelease() // a *appsv1.Deployment
+obj := die.Release(deployment) // a *appsv1.Deployment
 ```
 
 ## Using dies
@@ -199,11 +199,11 @@ d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut
 })
 ```
 
-`die.Feed` takes a Go value, by pointer, where nil feeds the zero value, and a die's own method releases one, `DieRelease() *T`, a copy. The other forms are functions in the `die` package too, which take the die. They're functions rather than methods so that their code is compiled once, rather than for each type of die:
+`die.Feed` takes a Go value, by pointer, where nil feeds the zero value, and `die.Release` returns one, a copy. Each other form has its own pair of functions. They're functions rather than methods so that their code is compiled once, rather than for each type of die:
 
 | Feed                                                                | Release                                                                        |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `die.Feed(d, *T)`                                                   | `d.DieRelease() *T`                                                            |
+| `die.Feed(d, *T)`                                                   | `die.Release(d) *T`                                                            |
 | `die.FeedJSON(d, []byte)`                                           | `die.ReleaseJSON(d) ([]byte, error)`                                           |
 | `die.FeedYAML(d, []byte)`                                           | `die.ReleaseYAML(d) ([]byte, error)`                                           |
 | `die.FeedRawExtension(d, runtime.RawExtension)`                     | `die.ReleaseRawExtension(d) (runtime.RawExtension, error)`                     |
@@ -221,7 +221,7 @@ For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml"
 
 ### Errors
 
-A die's reads can't fail. Content is checked where it enters a die: a feed or decode that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `DieRelease` and the other reads always have an answer, and return no error.
+A die's reads can't fail. Content is checked where it enters a die: a feed or decode that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `die.Release` and the other reads always have an answer, and return no error.
 
 A die's writes can't fail either, so they return nothing: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `die.StampValue`, `die.Clear` and `die.Replace`, and so `DieStamp`'s function returns nothing too; `DieStampE`'s returns the error of work that can fail, such as a feed or a client's. A write the die can't hold is a mistake in the code, as an index past the end of a slice is, and panics with a `*die.Error`, as reflect's methods do:
 
@@ -765,7 +765,6 @@ Every die has these methods, but those that write, which only mutable dies have.
 | `DieStampE(fn)`                                                 | Stamps as `DieStamp` does, with a function that can fail, returning its error with the die                                         |
 | `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
 | `DieMutable()`, immutable only / `DieImmutable()`, mutable only | Return a mutable copy of an immutable die, or an immutable copy of a mutable one                                                     |
-| `DieRelease()`                                                  | Convert to a Go value; `die.Feed` converts from one, and the `die.Feed…` and `die.Release…` functions to and from the rest           |
 | `DiePath()`                                                     | The die's location within its root                                                                                                   |
 | `DeepCopy()` / `Equal(d)`                                       | Copy a die, or compare current values                                                                                                |
 
@@ -775,6 +774,7 @@ What dies do less often is functions of the `die` package rather than methods, a
 
 | Function                                    | Does                                                                                                                                                 |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `die.Feed(m, *T)` / `die.Release(d)`        | Convert from and to Go values; the other `die.Feed…` and `die.Release…` functions convert from and to JSON, YAML, patches and the rest               |
 | `die.Has(d)` / `die.Clear(m)`               | Report and change whether the die's value is present                                                                                                 |
 | `die.Replace(m, src)`                       | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
 | `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |

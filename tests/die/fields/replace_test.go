@@ -96,7 +96,7 @@ func TestDieReplace(t *testing.T) {
 	})
 	c := dierbacv1.ClusterRoleBlank.DieMutable()
 	die.Replace(c.AggregationRule(), desired.AggregationRule())
-	if got := c.DieRelease().AggregationRule; !reflect.DeepEqual(got, &rbacv1.AggregationRule{ClusterRoleSelectors: []diemetav1.LabelSelector{selector}}) {
+	if got := die.Release(c).AggregationRule; !reflect.DeepEqual(got, &rbacv1.AggregationRule{ClusterRoleSelectors: []diemetav1.LabelSelector{selector}}) {
 		t.Errorf("aggregation rule %v", got)
 	}
 	// the source is copied, not shared
@@ -106,7 +106,7 @@ func TestDieReplace(t *testing.T) {
 	}
 
 	die.Replace(c.AggregationRule(), dierbacv1.ClusterRoleBlank.AggregationRule())
-	if got := c.DieRelease().AggregationRule; got != nil {
+	if got := die.Release(c).AggregationRule; got != nil {
 		t.Errorf("aggregation rule %v, want none", got)
 	}
 }
@@ -178,8 +178,8 @@ func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 	patch, err := die.ReleaseMergePatch(c)
 	dietesting.NoError(t, err)
 	sameJSON(t, patch, `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"labels": {"stale": null, "tier": "frontend"}}, "spec": {"template": {"spec": {"containers": null}}}}`)
-	if got := c.DieRelease(); !reflect.DeepEqual(got, desired.DieRelease()) {
-		t.Errorf("got %v, want %v", got, desired.DieRelease())
+	if got := die.Release(c); !reflect.DeepEqual(got, die.Release(desired)) {
+		t.Errorf("got %v, want %v", got, die.Release(desired))
 	}
 }
 
@@ -228,7 +228,7 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	dst := dierbacv1.ClusterRoleBlank.DieMutable()
 	dst.Metadata().Labels().Replace(src.Metadata().Labels())
 	die.Replace(dst.AggregationRule(), src.AggregationRule())
-	want := dst.DieRelease()
+	want := die.Release(dst)
 
 	// writes to the source, through its dies and in place in what it holds
 	src.Metadata().Labels().Set("app", "changed")
@@ -237,17 +237,17 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 		r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "changed"
 		r.ClusterRoleSelectors = append(r.ClusterRoleSelectors, metav1.LabelSelector{})
 	})
-	if got := dst.DieRelease(); !reflect.DeepEqual(got, want) {
+	if got := die.Release(dst); !reflect.DeepEqual(got, want) {
 		t.Errorf("a write to the source is seen by the destination: got %v, want %v", got, want)
 	}
 
 	// and to the destination
-	before := src.DieRelease()
+	before := die.Release(src)
 	dst.Metadata().Labels().Set("app", "dst")
 	die.StampValue(dst.AggregationRule(), func(r *rbacv1.AggregationRule) {
 		r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "dst"
 	})
-	if got := src.DieRelease(); !reflect.DeepEqual(got, before) {
+	if got := die.Release(src); !reflect.DeepEqual(got, before) {
 		t.Errorf("a write to the destination is seen by the source: got %v, want %v", got, before)
 	}
 

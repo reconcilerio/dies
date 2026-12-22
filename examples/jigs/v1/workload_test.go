@@ -123,7 +123,7 @@ func TestAggregateOfAListASingleValueAndAJig(t *testing.T) {
 	// through that jig back to the builder
 	w.Containers().At("compile").Env().At("GOFLAGS").Value().Set("-mod=mod")
 	w.Containers().At("compile").Image().Set("golang:1.27")
-	if got := *pipeline.Builder().DieRelease(); got.Image != "golang:1.27" || got.Env[0].Name != "GOFLAGS" {
+	if got := *die.Release(pipeline.Builder()); got.Image != "golang:1.27" || got.Env[0].Name != "GOFLAGS" {
 		t.Errorf("builder %+v", got)
 	}
 	// the sidecar is a single value
@@ -193,7 +193,7 @@ func TestAggregateOfAnAtomicList(t *testing.T) {
 	// the atomic list is the only list, so a new container is appended
 	w.Containers().At("report").Image().Set("report:1")
 	w.Containers().Remove("extract")
-	if got := batch.DieRelease().Containers; len(got) != 2 || got[0].Name != "load" || got[1].Name != "report" || got[1].Image != "report:1" {
+	if got := die.Release(batch).Containers; len(got) != 2 || got[0].Name != "load" || got[1].Name != "report" || got[1].Image != "report:1" {
 		t.Errorf("containers %+v", got)
 	}
 

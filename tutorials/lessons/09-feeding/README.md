@@ -43,7 +43,7 @@ Every die releases, mutable or immutable:
 
 | Release                    | Returns                                |
 | -------------------------- | -------------------------------------- |
-| `d.DieRelease()`           | a copy of its Go value, such as `*appsv1.Deployment` |
+| `die.Release(d)`           | a copy of its Go value, such as `*appsv1.Deployment` |
 | `die.ReleaseJSON(d)`       | its JSON, and an error                 |
 | `die.ReleaseYAML(d)`       | its YAML, and an error                 |
 
@@ -57,7 +57,7 @@ A release is a copy: changing the Go value you get back doesn't change the die.
 
 Kubernetes adds fields to its types with each release. A program built against an older `k8s.io/api` reads an object from a newer server, changes one field, and writes it back. Through a Go struct, the new fields are dropped on the way in, and lost on the way out.
 
-A die keeps them. When it decodes JSON or YAML, it keeps the fields its Go type doesn't have, and encodes them again: what comes out of `die.ReleaseJSON` is what went into `die.FeedJSON`, plus your changes. `DieRelease` returns a Go value, so it can't keep them.
+A die keeps them. When it decodes JSON or YAML, it keeps the fields its Go type doesn't have, and encodes them again: what comes out of `die.ReleaseJSON` is what went into `die.FeedJSON`, plus your changes. `die.Release` returns a Go value, so it can't keep them.
 
 ## Put it together
 

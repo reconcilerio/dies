@@ -51,7 +51,7 @@ func Value(d *dieappsv1.DeploymentDie) *appsv1.Deployment {
 	// TODO(3): release the die's value.
 	return nil
 	*/
-	return d.DieRelease()
+	return die.Release(d)
 	/*mentor:end*/
 }
 

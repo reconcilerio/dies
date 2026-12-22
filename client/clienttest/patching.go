@@ -26,6 +26,7 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/v2/die"
 )
 
 var _ = register("PatchesOfDifferences", func(t *testing.T, s *suite) {
@@ -92,7 +93,7 @@ var _ = register("StrategicMergeFrom", func(t *testing.T, s *suite) {
 	patched, err := deployments.Patch(ctx, s.key("web"), client.StrategicMergeFrom(read, changed))
 	s.noError(err)
 	if patched.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:2" || patched.Spec().Template().Spec().Containers().At("sidecar").Image().Get() != "sidecar:1" {
-		t.Errorf("containers %v", patched.DieRelease().Spec.Template.Spec.Containers)
+		t.Errorf("containers %v", die.Release(patched).Spec.Template.Spec.Containers)
 	}
 })
 
@@ -134,6 +135,6 @@ var _ = register("StrategicIntent", func(t *testing.T, s *suite) {
 	s.noError(err)
 	cs := patched.Spec().Template().Spec().Containers()
 	if cs.At("app").Image().Get() != "app:2" || cs.At("sidecar").Image().Get() != "sidecar:1" {
-		t.Errorf("containers %v", patched.DieRelease().Spec.Template.Spec.Containers)
+		t.Errorf("containers %v", die.Release(patched).Spec.Template.Spec.Containers)
 	}
 })

@@ -46,7 +46,7 @@ import (
 var Transform = cmp.Transformer("die.Content", base.MustExtractContentOf)
 
 // TransformRelease is a go-cmp option that compares dies by their current
-// values as their Go types have them, as DieRelease returns them, so that
+// values as their Go types have them, as die.Release returns them, so that
 // options for those types, such as cmpopts.IgnoreFields on a Kubernetes type,
 // apply as they do to the types themselves. Intent, and fields the types
 // don't have, are not compared, so dies whose diff is empty may not be

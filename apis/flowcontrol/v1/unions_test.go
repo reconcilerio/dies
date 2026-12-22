@@ -31,13 +31,13 @@ func TestDiscriminatedUnionWrites(t *testing.T) {
 	s := flowcontrolv1.SubjectBlank.DieStamp(func(d *flowcontrolv1.SubjectDieMut) {
 		d.User().Name().Set("alice")
 	})
-	if got := s.DieRelease(); got.Kind != flowcontrolv1.SubjectKindUser || got.User == nil {
+	if got := die.Release(s); got.Kind != flowcontrolv1.SubjectKindUser || got.User == nil {
 		t.Errorf("setting user: %+v", got)
 	}
 	s = s.DieStamp(func(d *flowcontrolv1.SubjectDieMut) {
 		d.Group().Name().Set("admins")
 	})
-	if got := s.DieRelease(); got.Kind != flowcontrolv1.SubjectKindGroup || got.User != nil || got.Group == nil {
+	if got := die.Release(s); got.Kind != flowcontrolv1.SubjectKindGroup || got.User != nil || got.Group == nil {
 		t.Errorf("setting group: %+v", got)
 	}
 	if want := "set .kind = \"Group\"\nclear .user\nset .group.name = \"admins\""; die.Intent(s) != want {
@@ -48,14 +48,14 @@ func TestDiscriminatedUnionWrites(t *testing.T) {
 	l := flowcontrolv1.LimitResponseBlank.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
 		d.Queuing().Queues().Set(64)
 	})
-	if got := l.DieRelease(); got.Type != flowcontrolv1.LimitResponseTypeQueue {
+	if got := die.Release(l); got.Type != flowcontrolv1.LimitResponseTypeQueue {
 		t.Errorf("setting queuing: %+v", got)
 	}
 	// setting the discriminator clears the members of other values
 	l = l.DieStamp(func(d *flowcontrolv1.LimitResponseDieMut) {
 		d.Type().Set(flowcontrolv1.LimitResponseTypeReject)
 	})
-	if got := l.DieRelease(); got.Type != flowcontrolv1.LimitResponseTypeReject || got.Queuing != nil {
+	if got := die.Release(l); got.Type != flowcontrolv1.LimitResponseTypeReject || got.Queuing != nil {
 		t.Errorf("setting reject: %+v", got)
 	}
 }

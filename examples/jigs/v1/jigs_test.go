@@ -121,7 +121,7 @@ func TestJigReads(t *testing.T) {
 		t.Errorf("names %q %q", ps.Metadata().Name().Get(), ps.Template().Metadata().Name().Get())
 	}
 	// the whole jig is assembled from the bindings
-	got := *ps.DieRelease()
+	got := *die.Release(ps)
 	if got.Name != "debug" || got.Template.Name != "debug" || got.Template.Spec.Containers[0].Image != "app:1" {
 		t.Errorf("released jig %+v", got)
 	}
@@ -185,7 +185,7 @@ func TestOverlappingBindingsShareTheSource(t *testing.T) {
 	}
 
 	// a value already read is a copy, and does not change
-	snapshot := *ps.Metadata().DieRelease()
+	snapshot := *die.Release(ps.Metadata())
 	ps.Metadata().Labels().Set("app", "api")
 	if snapshot.Labels["app"] != "web" || ps.Template().Metadata().Labels().At("app") != "api" {
 		t.Errorf("snapshot %v, live %v", snapshot.Labels, ps.Template().Metadata().Labels().Keys())

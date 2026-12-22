@@ -23,6 +23,7 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/jigs"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
@@ -237,7 +238,7 @@ func TestAllInATypedSource(t *testing.T) {
 	w.Containers().Remove("app")
 	ps := d.Spec().Template().Spec()
 	if ps.InitContainers().At("migrate").Image().Get() != "migrate:2" || len(ps.Containers().Get()) != 0 {
-		t.Errorf("pod spec %+v", ps.DieRelease())
+		t.Errorf("pod spec %+v", die.Release(ps))
 	}
 }
 

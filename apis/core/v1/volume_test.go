@@ -37,7 +37,7 @@ func TestVolumeSourceUnionOverride(t *testing.T) {
 		d.EmptyDir().Medium().Set(corev1.StorageMediumMemory)
 	})
 
-	got := *v.DieRelease()
+	got := *die.Release(v)
 	if got.Secret != nil {
 		t.Errorf("setting emptyDir should clear secret, got %+v", got.Secret)
 	}

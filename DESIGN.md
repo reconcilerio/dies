@@ -48,7 +48,7 @@ Every field accessor returns a handle: a `Value` or `Optional` for a leaf, a col
 
 Writes return nothing. A handle costs one allocation and about 15 ns.
 
-The die's own methods keep a `Die` prefix (`DieRelease`, `DieStamp`), because every other method on a die is a field accessor. Generation fails when an accessor would collide with one, and `+die:field:…,accessor=` renames it.
+The die's own methods keep a `Die` prefix (`DieStamp`, `DieMutable`), because every other method on a die is a field accessor. Generation fails when an accessor would collide with one, and `+die:field:…,accessor=` renames it.
 
 ### Handles and child dies are locations
 

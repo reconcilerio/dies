@@ -80,7 +80,7 @@ func TestForeign(t *testing.T) {
 			[]kitchen.Rack{{Level: 1, Dish: "roast"}, {Level: 2, Dish: "bread"}, {Level: 3, Dish: "pie"}, {Level: 4, Dish: "potatoes"}},
 			"Bake, of task 4, each dish, in the order of the levels, slices.Sorted(maps.Keys(dishes)): it adds a rack that isn't there to the end.")
 		check.Equal(t, "The oven given to Dinner should still be at 20.", given.Spec.Temperature, int32(20),
-			"a die feeds a copy of the oven, and DieRelease returns another.")
+			"a die feeds a copy of the oven, and die.Release returns another.")
 
 		twice := &kitchen.Oven{Spec: kitchen.OvenSpec{Racks: []kitchen.Rack{{Level: 1}, {Level: 1}}}}
 		_, err = check.Call2(t, func() (*kitchen.Oven, error) { return ovens.Dinner(twice, 200, map[int32]string{1: "roast"}) })

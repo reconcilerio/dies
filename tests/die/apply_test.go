@@ -80,7 +80,7 @@ func TestApplyConfigurations(t *testing.T) {
 	assertSameJSON(t, die.MustReleaseApplyConfiguration(d), desired())
 	assertSameJSON(t, die.MustReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](d), desired())
 	if d.Spec().Replicas().Get() != 2 || d.Spec().Paused().Get() || d.Spec().Template().Spec().ServiceAccountName().Get() != "sa" || d.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:2" {
-		t.Errorf("value %+v", d.DieRelease().Spec)
+		t.Errorf("value %+v", die.Release(d).Spec)
 	}
 	if live.Spec().Replicas().Get() != 3 {
 		t.Error("the fed die changed")

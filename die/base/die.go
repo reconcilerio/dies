@@ -51,8 +51,6 @@ import (
 type dieOf[T any] interface {
 	Die
 	LocatedAs[T]
-
-	DieRelease() *T
 }
 
 // DieOf carries an immutable die's types for generic code: T is the die's
@@ -323,20 +321,6 @@ func (b *state) DiePath() Path { return b.at }
 func RootOf(h *core.Holder) Die {
 	root, _ := h.Root().(Die)
 	return root
-}
-
-// DieRelease returns a pointer to a copy of the current value.
-func (b *DieBase[P, D, M]) DieRelease() P { return release[P](ref[P](&b.state)) }
-
-// DieRelease is [DieBase.DieRelease], of a mutable die.
-func (b *DieMutBase[P, D, M]) DieRelease() P { return release[P](ref[P](&b.state)) }
-
-// release returns a pointer to a copy of a die's current value.
-func release[P any](r refs.Ref) P {
-	v := core.Must(r.Value())
-	p := reflect.New(elem[P]())
-	p.Elem().Set(v)
-	return p.Interface().(P)
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable

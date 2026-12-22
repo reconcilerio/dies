@@ -193,12 +193,12 @@ func TestConditionSetObservesTheOldestGeneration(t *testing.T) {
 	})
 	happy := d.Status().Conditions().At("Ready")
 	if !happy.IsTrue() || happy.ObservedGeneration().Get() != 2 || !happy.IsStale() {
-		t.Errorf("Ready %+v, want True of generation 2, stale", *happy.DieRelease())
+		t.Errorf("Ready %+v, want True of generation 2, stale", *die.Release(happy))
 	}
 	// a missing dependent makes it Unknown
 	d = stamp(t, ready, mark("Configured", "True", "Done"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsUnknown() || happy.Reason().Get() != "Initializing" {
-		t.Errorf("Ready %+v, want Unknown for Deployed", *happy.DieRelease())
+		t.Errorf("Ready %+v, want Unknown for Deployed", *die.Release(happy))
 	}
 }
 
@@ -207,7 +207,7 @@ func TestConditionSetKeepsTheHappyCondition(t *testing.T) {
 	d := stamp(t, widgetv1.WidgetBlank, observes(conditions.NewConditionSet("Ready", "Configured")))
 	d = stamp(t, d, mark("Configured", "False", "Invalid"), mark("Ready", "True", "Forced"))
 	if happy := d.Status().Conditions().At("Ready"); !happy.IsFalse() || happy.Reason().Get() != "Invalid" {
-		t.Errorf("Ready %+v, want False for Configured", *happy.DieRelease())
+		t.Errorf("Ready %+v, want False for Configured", *die.Release(happy))
 	}
 }
 

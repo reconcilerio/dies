@@ -100,12 +100,12 @@ func newEmptyInstance(d runtime.Object) *ObjectMut {
 
 // UnstructuredContent returns a copy of the object's content. Unlike an
 // unstructured.Unstructured's, changing it does not change the die.
-func (d *Object) UnstructuredContent() map[string]any { return *d.DieRelease() }
+func (d *Object) UnstructuredContent() map[string]any { return *base.Release(d) }
 
 // UnstructuredContent returns a copy of the object's content. Unlike an
 // unstructured.Unstructured's, changing it does not change the die; write
 // through the die instead.
-func (d *ObjectMut) UnstructuredContent() map[string]any { return *d.DieRelease() }
+func (d *ObjectMut) UnstructuredContent() map[string]any { return *base.Release(d) }
 
 // SetUnstructuredContent panics with ErrImmutable: the die is immutable.
 func (d *Object) SetUnstructuredContent(map[string]any) {
@@ -154,13 +154,14 @@ func (d *ObjectMut) ToList() (*ObjectList, bool) { return toList(d) }
 
 func toList(d interface {
 	Location
-	DieRelease() *map[string]any
+	base.Die
+	DieValue(*map[string]any)
 }) (*ObjectList, bool) {
 	if !isList(d) {
 		return nil, false
 	}
 	l := &ObjectList{}
-	l.SetUnstructuredContent(*d.DieRelease())
+	l.SetUnstructuredContent(*base.Release(d))
 	return l, true
 }
 
