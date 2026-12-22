@@ -42,6 +42,24 @@ func Has(d Die) bool { return core.Must(mustRef(d).Has()) }
 // transform or an aggregate.
 func Intent(d Die) string { return intent(mustRef(d)) }
 
+// Root returns the root die a die is within, sharing its state. A root
+// returns itself. Its type is the root's die type, such as *DeploymentDie
+// for a die within an immutable Deployment, or *DeploymentDieMut within a
+// mutable one, whose writes are writes to the die's tree. Assert it as a
+// type, or as metav1.Object for an object's identity whatever its type:
+// Root(d).(metav1.Object).GetNamespace(). A handle's root is its DieRoot.
+func Root(d Die) Die {
+	r := mustRef(d)
+	if len(r.At) == 0 {
+		return d
+	}
+	return RootOf(r.H)
+}
+
+// RootType returns the type of the root value a die is within, such as
+// Deployment for a die within a Deployment. A handle's is its DieRootType.
+func RootType(d Die) reflect.Type { return mustRef(d).H.Base.Type() }
+
 // Fields returns the fields a die manages, in order, as locations within it.
 func Fields(d Die) []FieldInfo {
 	r := mustRef(d)

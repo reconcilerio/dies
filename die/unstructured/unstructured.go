@@ -499,7 +499,7 @@ func (n *node) find(expr string) ([]node, error) {
 
 func (n *node) DiePath() base.Path { return n.at }
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
+// DieRoot returns the root die this is within: see [base.Root].
 func (n *node) DieRoot() base.Die { return base.RootOf(n.h) }
 
 // DieRootType returns the type of the root value this is within.

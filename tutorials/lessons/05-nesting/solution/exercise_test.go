@@ -53,7 +53,7 @@ func TestNesting(t *testing.T) {
 		got := check.Call(t, func() *dieappsv1.DeploymentDie { return nesting.Owner(web.Spec().Template().Spec()) })
 		check.Todo(t, 2, got != nil)
 		check.Equal(t, "Owner of a Deployment's pod spec should return the Deployment, named \"web\".", got.Metadata().Name().Get(), "web",
-			"DieRoot() returns the die at the top, the Deployment, as a die.Die: assert its type with .(*dieappsv1.DeploymentDie).")
+			"die.Root(spec) returns the die at the top, the Deployment, as a die.Die: assert its type with .(*dieappsv1.DeploymentDie).")
 	})
 
 	t.Run("task 3: stamping a child", func(t *testing.T) {

@@ -121,7 +121,7 @@ func (p intentPatch) forSubresource(subresource string) Patch {
 // intent, and the server keeps what the endpoint serves, as it does of a Go
 // type's or an unstructured object's whole value.
 func intentScopes(d die.Die, subresource string) []die.Scope {
-	if d.DieRootType().Kind() != reflect.Struct {
+	if die.RootType(d).Kind() != reflect.Struct {
 		return nil
 	}
 	if subresource == "" {

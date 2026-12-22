@@ -40,7 +40,7 @@ Nothing is copied: a child is a view of its root, and writing to a mutable child
 
 Every die knows where it is:
 
-- `DieRoot()` returns the root, as a `die.Die`, an interface of any die. A type assertion gets its type back: `spec.DieRoot().(*dieappsv1.DeploymentDie)`.
+- `die.Root(d)` returns the root, as a `die.Die`, an interface of any die. A type assertion gets its type back: `die.Root(spec).(*dieappsv1.DeploymentDie)`.
 - `DiePath()` returns the path from the root, such as `.spec.template.spec`, as in lesson 1. A root's path is `.`.
 
 **Task 2.** `Owner` returns the Deployment a pod spec is within.

@@ -128,7 +128,7 @@ func (l *List[E, ED]) handleState() (*core.Holder, base.Path) { return l.h, l.at
 // does nothing.
 func (*List[E, ED]) DieValue(*[]E) {}
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
+// DieRoot returns the root die this is within: see [base.Root].
 func (l *List[E, ED]) DieRoot() base.Die { return base.RootOf(l.h) }
 
 // DieRootType returns the type of the root value this is within.

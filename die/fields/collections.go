@@ -62,7 +62,7 @@ func (l *ListMap[C, CD, K]) handleState() (*core.Holder, base.Path) { return l.h
 // does nothing.
 func (*ListMap[C, CD, K]) DieValue(*[]C) {}
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
+// DieRoot returns the root die this is within: see [base.Root].
 func (l *ListMap[C, CD, K]) DieRoot() base.Die { return base.RootOf(l.h) }
 
 // DieRootType returns the type of the root value this is within.
@@ -281,7 +281,7 @@ func (m *Map[K, V]) handleState() (*core.Holder, base.Path) { return m.h, m.at }
 // does nothing.
 func (*Map[K, V]) DieValue(*map[K]V) {}
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
+// DieRoot returns the root die this is within: see [base.Root].
 func (m *Map[K, V]) DieRoot() base.Die { return base.RootOf(m.h) }
 
 // DieRootType returns the type of the root value this is within.

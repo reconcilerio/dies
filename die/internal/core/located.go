@@ -30,9 +30,22 @@ type Located interface {
 	DiePath() Path
 }
 
-// rooted locations know the type of their root, so a location taken from a
-// different type is rejected rather than silently matching nothing. Only dies
-// and handles implement it; a bare [Path] is unchecked.
+// Rooted locations know the type of their root, so a location taken from a
+// different type is rejected rather than silently matching nothing. Handles
+// implement it; a die's is of its state, so ask [RootTypeOf], which knows
+// both. A bare [Path] is unchecked.
 type Rooted interface {
 	DieRootType() reflect.Type
+}
+
+// RootTypeOf returns the type of the root value a die or a handle is within,
+// or false for a location that has no root, such as a bare [Path].
+func RootTypeOf(l any) (reflect.Type, bool) {
+	if h, _, ok := StateOf(l); ok {
+		return h.Base.Type(), true
+	}
+	if r, ok := l.(Rooted); ok {
+		return r.DieRootType(), true
+	}
+	return nil, false
 }

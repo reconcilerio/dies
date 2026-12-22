@@ -19,6 +19,7 @@ package nesting
 import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/v2/die"
 )
 
 // WithServiceAccount returns a copy of a Deployment whose pods run as a
@@ -40,7 +41,7 @@ func Owner(spec *diecorev1.PodSpecDie) *dieappsv1.DeploymentDie {
 	// TODO(2): return the pod spec's root, as a *dieappsv1.DeploymentDie.
 	return nil
 	*/
-	d, _ := spec.DieRoot().(*dieappsv1.DeploymentDie)
+	d, _ := die.Root(spec).(*dieappsv1.DeploymentDie)
 	return d
 	/*mentor:end*/
 }

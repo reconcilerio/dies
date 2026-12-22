@@ -27,6 +27,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/lists"
 	"reconciler.io/dies/v2/die/schemes"
 )
@@ -89,8 +90,8 @@ func IsMetadataOnly(obj any) bool {
 	if v := reflect.ValueOf(obj); v.Kind() == reflect.Pointer && v.IsNil() {
 		obj = reflect.New(v.Type().Elem()).Interface()
 	}
-	d, ok := obj.(interface{ DieRootType() reflect.Type })
-	return ok && d.DieRootType() == partialObjectMetadata
+	d, ok := obj.(die.Die)
+	return ok && die.RootType(d) == partialObjectMetadata
 }
 
 var partialObjectMetadata = reflect.TypeFor[metav1.PartialObjectMetadata]()

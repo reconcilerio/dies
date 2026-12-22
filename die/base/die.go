@@ -103,8 +103,6 @@ type Die interface {
 	json.Marshaler
 
 	DiePath() Path
-	DieRootType() reflect.Type
-	DieRoot() Die
 }
 
 // ImmutableDie is an immutable die of any type, for functions that take only
@@ -322,38 +320,11 @@ func ref[P any](s *state) refs.Ref {
 // DiePath returns the location of this die within its root.
 func (b *state) DiePath() Path { return b.at }
 
-// DieRoot returns the root die this die is within, sharing its state. A root
-// returns itself. Its type is the root's die type, such as *DeploymentDie
-// for a die within an immutable Deployment, or *DeploymentDieMut within a
-// mutable one, whose writes are writes to this die's tree. Assert it as a
-// type, or as metav1.Object for an object's identity whatever its type:
-// d.DieRoot().(metav1.Object).GetNamespace().
-func (b *DieBase[P, D, M]) DieRoot() Die {
-	if len(b.at) == 0 {
-		return wrap[P, D, M](hold[P](&b.state), nil)
-	}
-	return RootOf(hold[P](&b.state))
-}
-
-// DieRoot returns the root die this die is within: see [DieBase.DieRoot].
-func (b *DieMutBase[P, D, M]) DieRoot() Die {
-	if len(b.at) == 0 {
-		return wrapMut[P, D, M](hold[P](&b.state), nil)
-	}
-	return RootOf(hold[P](&b.state))
-}
-
 // RootOf returns the root die over a holder, or nil if none was made.
 func RootOf(h *core.Holder) Die {
 	root, _ := h.Root().(Die)
 	return root
 }
-
-// DieRootType returns the type of the root value this die is within.
-func (b *DieBase[P, D, M]) DieRootType() reflect.Type { return hold[P](&b.state).Base.Type() }
-
-// DieRootType is [DieBase.DieRootType], of a mutable die.
-func (b *DieMutBase[P, D, M]) DieRootType() reflect.Type { return hold[P](&b.state).Base.Type() }
 
 // DieRelease returns a pointer to a copy of the current value.
 func (b *DieBase[P, D, M]) DieRelease() P { return release[P](ref[P](&b.state)) }
@@ -641,7 +612,7 @@ func (b *DieMutBase[P, D, M]) DieImmutable() D {
 // DieReadOnly returns an immutable die of the same location, sharing this
 // die's state rather than copying it, as [DieMutBase.DieImmutable] does: it
 // reads what is written through this die, later writes too, and is within the
-// same root, so [DieBase.DieRoot] is this die's root. It lets a method written
+// same root, so its [Root] is this die's root. It lets a method written
 // for the immutable die serve the mutable die too:
 //
 //	func (d *ConditionDieMut) IsTrue() bool { return d.DieReadOnly().IsTrue() }

@@ -407,7 +407,7 @@ func TestDieObserve(t *testing.T) {
 			t.Errorf("the die reads %d, the change is to %d", spec.MinReadySeconds().Get(), after)
 		}
 		// the change's dies are within their roots as they were
-		if name := c.After.DieRoot().(*dieappsv1.DeploymentDie).Metadata().Name().Get(); name != "web" {
+		if name := die.Root(c.After).(*dieappsv1.DeploymentDie).Metadata().Name().Get(); name != "web" {
 			t.Errorf("the change's root is named %q", name)
 		}
 		spec.Paused().Set(after > 5)
@@ -563,7 +563,7 @@ func TestChangesAreOfTheirTime(t *testing.T) {
 		t.Fatalf("%d changes", len(changes))
 	}
 	name := func(spec *dieappsv1.DeploymentSpecDie) string {
-		return spec.DieRoot().(*dieappsv1.DeploymentDie).Metadata().Name().Get()
+		return die.Root(spec).(*dieappsv1.DeploymentDie).Metadata().Name().Get()
 	}
 	first := changes[0]
 	if name(first.Before) != "a" || name(first.After) != "b" {

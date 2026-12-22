@@ -24,6 +24,8 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
+	"reconciler.io/dies/v2/die"
+	"reconciler.io/dies/v2/die/jigs"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
@@ -36,9 +38,9 @@ func TestDieRoot(t *testing.T) {
 	d := stamped.DieMutable()
 	spec := d.Spec().Template().Spec()
 
-	root, ok := spec.DieRoot().(*dieappsv1.DeploymentDieMut)
+	root, ok := die.Root(spec).(*dieappsv1.DeploymentDieMut)
 	if !ok || root.GetName() != "web" {
-		t.Fatalf("root %T", spec.DieRoot())
+		t.Fatalf("root %T", die.Root(spec))
 	}
 	// it shares the tree's state
 	root.Spec().Replicas().Set(3)
@@ -46,23 +48,23 @@ func TestDieRoot(t *testing.T) {
 		t.Errorf("a write through the root didn't reach the die")
 	}
 	// an object root is a metav1.Object, whatever its type
-	if namespace := spec.DieRoot().(metav1.Object).GetNamespace(); namespace != "default" {
+	if namespace := die.Root(spec).(metav1.Object).GetNamespace(); namespace != "default" {
 		t.Errorf("namespace %q", namespace)
 	}
 	// handles, and a root itself
 	if _, ok := spec.Containers().At("app").Image().DieRoot().(*dieappsv1.DeploymentDieMut); !ok {
 		t.Errorf("a handle's root is %T", spec.Containers().At("app").Image().DieRoot())
 	}
-	if _, ok := d.DieRoot().(*dieappsv1.DeploymentDieMut); !ok {
-		t.Errorf("a root's root is %T", d.DieRoot())
+	if _, ok := die.Root(d).(*dieappsv1.DeploymentDieMut); !ok {
+		t.Errorf("a root's root is %T", die.Root(d))
 	}
 	// a copy of a die within another is unlinked: its own root
 	copied := spec.DeepCopy()
 	if _, ok := copied.Containers().DieRoot().(*diecorev1.PodSpecDieMut); !ok {
 		t.Errorf("a copy's root is %T", copied.Containers().DieRoot())
 	}
-	if _, ok := spec.DieRoot().(*diecorev1.PodSpecDieMut); ok {
-		t.Errorf("the root is a %T", spec.DieRoot())
+	if _, ok := die.Root(spec).(*diecorev1.PodSpecDieMut); ok {
+		t.Errorf("the root is a %T", die.Root(spec))
 	}
 }
 
@@ -79,7 +81,32 @@ func TestDieRootOfNodesAndJigs(t *testing.T) {
 	if !ok {
 		t.Fatal("no jig")
 	}
-	if _, ok := ps.Template().Spec().DieRoot().(*jigsv1.PodSpecableDieMut); !ok {
-		t.Errorf("a jig's die's root is %T", ps.Template().Spec().DieRoot())
+	if _, ok := die.Root(ps.Template().Spec()).(*jigsv1.PodSpecableDieMut); !ok {
+		t.Errorf("a jig's die's root is %T", die.Root(ps.Template().Spec()))
+	}
+}
+
+// A location is bound if it is of a die that isn't a jig, or a jig binds it;
+// a bare path is of no die.
+func TestIsBound(t *testing.T) {
+	d := dieappsv1.DeploymentBlank.DieMutable()
+	ps, ok := jigsv1.PodSpecableJig.MustHoldMut(d)
+	if !ok {
+		t.Fatal("no jig")
+	}
+	for name, l := range map[string]die.Located{
+		"a root":             d,
+		"a die":              d.Spec().Template(),
+		"a handle":           d.Spec().Replicas(),
+		"a jig's die":        ps.Template().Spec(),
+		"a jig's handle":     ps.Template().Spec().ServiceAccountName(),
+		"a jig's list's die": ps.Template().Spec().Containers().At("app"),
+	} {
+		if !jigs.IsBound(l) {
+			t.Errorf("%s isn't bound", name)
+		}
+	}
+	if jigs.IsBound(d.Spec().DiePath()) {
+		t.Errorf("a bare path is bound")
 	}
 }

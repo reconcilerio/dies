@@ -101,7 +101,7 @@ func (c *dieTypes) goType(gvk schema.GroupVersionKind) (reflect.Type, bool) {
 	}
 	if t, ok := c.scheme.TypeOf(gvk, schemes.Dies); ok {
 		if d, ok := reflect.New(t).Interface().(base.Die); ok {
-			if vt := d.DieRootType(); vt.Kind() == reflect.Struct {
+			if vt := base.RootType(d); vt.Kind() == reflect.Struct {
 				return vt, true
 			}
 		}

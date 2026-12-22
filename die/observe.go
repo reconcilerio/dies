@@ -49,8 +49,8 @@ func ObserveAt[M MutableDie, L interface {
 	h, at := dies.MustStateOf(m)
 	on := func(h *core.Holder, at core.Path) L { return target(dies.Wrap[M](h, at)) }
 	probe := on(h, at)
-	if r, ok := any(probe).(core.Rooted); ok && r.DieRootType() != h.Base.Type() {
-		panic(core.Errorf("die: the target of an observer is within %s, not %s", r.DieRootType(), h.Base.Type()))
+	if t, ok := core.RootTypeOf(probe); ok && t != h.Base.Type() {
+		panic(core.Errorf("die: the target of an observer is within %s, not %s", t, h.Base.Type()))
 	}
 	core.Check(h.Observe(&core.Observer{
 		At:     at,

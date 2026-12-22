@@ -158,7 +158,7 @@ func (v Value[V]) DiePath() base.Path { return v.l.path() }
 
 func (v Value[V]) handleState() (*core.Holder, base.Path) { return v.l.h, v.l.path() }
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
+// DieRoot returns the root die this is within: see [base.Root].
 func (v Value[V]) DieRoot() base.Die { return base.RootOf(v.l.h) }
 
 // DieRootType returns the type of the root value this is within.
@@ -246,7 +246,7 @@ func (o Optional[V]) DiePath() base.Path { return o.l.path() }
 
 func (o Optional[V]) handleState() (*core.Holder, base.Path) { return o.l.h, o.l.path() }
 
-// DieRoot returns the root die this is within: see [base.DieBase.DieRoot].
+// DieRoot returns the root die this is within: see [base.Root].
 func (o Optional[V]) DieRoot() base.Die { return base.RootOf(o.l.h) }
 
 // DieRootType returns the type of the root value this is within.

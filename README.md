@@ -584,7 +584,7 @@ deployment.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Ch
 })
 ```
 
-`die.ObserveAt` observes a location within a mutable die, which can be a field or a collection as well as a die. Its second argument returns that location from the die, and the observer is called with a mutable handle to it. The handle's `DieRoot` is the changed die, so the observer can write anywhere in it. The change holds the location's immutable form before and after, as its `DieReadOnly` returns it: an immutable die, or a handle such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present. The callback's types follow from the location's, so an editor can complete them. A function that takes the handle and the change can observe dies of any type:
+`die.ObserveAt` observes a location within a mutable die, which can be a field or a collection as well as a die. Its second argument returns that location from the die, and the observer is called with a mutable handle to it. The handle's `DieRoot`, or `die.Root` of a die, is the changed die, so the observer can write anywhere in it. The change holds the location's immutable form before and after, as its `DieReadOnly` returns it: an immutable die, or a handle such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present. The callback's types follow from the location's, so an editor can complete them. A function that takes the handle and the change can observe dies of any type:
 
 ```go
 die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) die.ValueMut[int32] {
@@ -766,8 +766,7 @@ Every die has these methods, but those that write, which only mutable dies have.
 | `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
 | `DieMutable()`, immutable only / `DieImmutable()`, mutable only | Return a mutable copy of an immutable die, or an immutable copy of a mutable one                                                     |
 | `DieFeed(*T)`, mutable only / `DieRelease()`                    | Convert to and from Go values; the `die.Feed…` and `die.Release…` functions convert to and from JSON, YAML, patches and the rest     |
-| `DiePath()` / `DieRootType()`                                   | The die's location within its root, and the type of the root's value                                                                 |
-| `DieRoot()`                                                     | The root die the die is within, as a `die.Die`, sharing its state, such as `d.DieRoot().(metav1.Object)` for an object's identity    |
+| `DiePath()`                                                     | The die's location within its root                                                                                                   |
 | `DeepCopy()` / `Equal(d)`                                       | Copy a die, or compare current values                                                                                                |
 
 On an immutable die, the methods that return a die, such as `DieStamp`, return a new one. On a mutable die, they change it in place.
@@ -781,6 +780,7 @@ What dies do less often is functions of the `die` package rather than methods, a
 | `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |
 | `die.Tare(d)`                               | Fold the intent into the value: a new die of an immutable die, or a mutable die in place                                                            |
 | `die.Intent(d)`                             | Describe the intent                                                                                                                                  |
+| `die.Root(d)` / `die.RootType(d)`           | The root die the die is within, as a `die.Die`, sharing its state, such as `die.Root(d).(metav1.Object)` for an object's identity, and the type of its value |
 | `die.Fields(d)`                             | List the fields the die manages                                                                                                                      |
 | `die.Observers(d)`                          | List the observers of the die's root: where each was registered, what it observes, how many times it was called                                      |
 
