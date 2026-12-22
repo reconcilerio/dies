@@ -50,6 +50,17 @@ func Root(d Die) Die { return base.Root(d) }
 // Deployment for a die within a Deployment. A handle's is its DieRootType.
 func RootType(d Die) reflect.Type { return base.RootType(d) }
 
+// Immutable returns an immutable copy of a mutable die: of a root, its value
+// and intent; of a die within another, or presented by a jig, a new root
+// holding its current value. Later writes to the die never reach the copy.
+//
+//	m := web.DieMutable()
+//	m.Spec().Replicas().Set(5)
+//	frozen := die.Immutable(m) // 5 replicas, whatever m does next
+func Immutable[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](m M) D {
+	return base.Immutable[*T, D](m)
+}
+
 // Fields returns the fields a die manages, in order, as locations within it.
 func Fields(d Die) []FieldInfo { return base.Fields(d) }
 

@@ -227,7 +227,7 @@ var buildHints = []struct {
 	{regexp.MustCompile(`"[^"]+" imported and not used`), "Go refuses imports that aren't used: remove it, or use it."},
 	{regexp.MustCompile(`missing return`), "the function has to return on every path: finish it with a return."},
 	{regexp.MustCompile(`has no field or method (Die\w+)`), "dies' own methods start with Die; some, such as Intent and Tare, are functions of the die package instead: die.Intent(d)."},
-	{regexp.MustCompile(`cannot use .* as .*Die(Mut)? value`), "an immutable die (XDie) and a mutable die (XDieMut) are different types: DieMutable() and DieImmutable() copy one into the other."},
+	{regexp.MustCompile(`cannot use .* as .*Die(Mut)? value`), "an immutable die (XDie) and a mutable die (XDieMut) are different types: DieMutable() and die.Immutable() copy one into the other."},
 }
 
 func explainBuild(output []string) []string {

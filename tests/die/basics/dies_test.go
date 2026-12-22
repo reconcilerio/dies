@@ -124,7 +124,7 @@ func TestImmutability(t *testing.T) {
 		t.Errorf("unexpected container %+v", *die.Release(c))
 	}
 	// nor does an immutable copy of it see its later writes
-	frozen := c.DieImmutable()
+	frozen := die.Immutable(c)
 	c.Image().Set("nginx")
 	if frozen.Image().Get() != "busybox" {
 		t.Errorf("an immutable copy saw a later write: %q", frozen.Image().Get())

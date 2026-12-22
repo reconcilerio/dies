@@ -134,7 +134,7 @@ func TestUnstructuredWidget(t *testing.T) {
 	if err := dies.Get(ctx, keyOf(ns, "web"), read); err != nil {
 		t.Fatal(err)
 	}
-	more := read.DieImmutable().DieStamp(func(d *dieunstructured.ObjectMut) {
+	more := die.Immutable(read).DieStamp(func(d *dieunstructured.ObjectMut) {
 		d.Node().Field("spec").Field("ports").Item("name", "metrics").Field("port").Set(int64(9090))
 	})
 	body, err = die.ReleaseApplyPatch(more)

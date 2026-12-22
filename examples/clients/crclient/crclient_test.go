@@ -108,7 +108,7 @@ func TestObjects(t *testing.T) {
 	}
 
 	// a patch of a die's intent, of the status subresource
-	stamped := mut.DieImmutable().DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	stamped := die.Immutable(mut).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Status().ObservedGeneration().Set(5)
 		d.Spec().Replicas().Set(9)
 	})

@@ -72,7 +72,7 @@ func TestStamping(t *testing.T) {
 		check.Equal(t, "The snapshot should have the 2 replicas m had when it was taken.", d.Spec().Replicas().Get(), int32(2))
 		m.Spec().Replicas().Set(7)
 		check.Equal(t, "The snapshot should keep its 2 replicas after m is scaled to 7.", d.Spec().Replicas().Get(), int32(2),
-			"DieImmutable copies a mutable die: the copy never sees later writes. DieReadOnly, which shares m's state, would.")
+			"die.Immutable copies a mutable die: the copy never sees later writes. DieReadOnly, which shares m's state, would.")
 	})
 
 	t.Run("task 5: a rollout", func(t *testing.T) {

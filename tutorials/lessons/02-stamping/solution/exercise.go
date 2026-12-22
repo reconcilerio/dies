@@ -18,6 +18,7 @@ package stamping
 
 import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	"reconciler.io/dies/v2/die"
 )
 
 // Named returns a new Deployment, with only a name.
@@ -61,7 +62,7 @@ func Snapshot(m *dieappsv1.DeploymentDieMut) *dieappsv1.DeploymentDie {
 	// TODO(4): copy m into an immutable die.
 	return nil
 	*/
-	return m.DieImmutable()
+	return die.Immutable(m)
 	/*mentor:end*/
 }
 

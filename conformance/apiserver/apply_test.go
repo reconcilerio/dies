@@ -65,7 +65,7 @@ func apply(t *testing.T, d *dieappsv1.DeploymentDie, manager string) *dieappsv1.
 	if err := dies.Patch(context.Background(), got, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner(manager), client.ForceOwnership); err != nil {
 		t.Fatalf("apply %s: %v", body, err)
 	}
-	return got.DieImmutable()
+	return die.Immutable(got)
 }
 
 func TestApplyOwnsOnlyWhatWasSet(t *testing.T) {

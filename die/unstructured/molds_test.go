@@ -117,7 +117,7 @@ func serverThing(t *testing.T, d *dieunstructured.Object) *dieunstructured.Objec
 			"template": {"spec": {"replicas": 1}}
 		}
 	}`)))
-	return m.DieImmutable()
+	return die.Immutable(m)
 }
 
 // With the server's schema, an unstructured die's apply follows the schema as
@@ -194,7 +194,7 @@ func TestMoldsAreKept(t *testing.T) {
 		}
 	}
 	clearsAsNull(t, serverThing(t, blank))
-	clearsAsNull(t, serverThing(t, blank).DieMutable().DieImmutable())
+	clearsAsNull(t, die.Immutable(serverThing(t, blank).DieMutable()))
 	clearsAsNull(t, serverThing(t, blank).DeepCopy())
 
 	// a client zeroes the object it decodes into, holder and all

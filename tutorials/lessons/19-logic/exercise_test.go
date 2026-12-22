@@ -56,7 +56,7 @@ func TestLogic(t *testing.T) {
 		m := order(t, "soup", 0, "bread", 2).DieMutable()
 		err := check.Do(t, func() error { return die.Default(ctx, m) })
 		check.NoError(t, "Defaulting an order should succeed.", err)
-		got := quantities(m.DieImmutable())
+		got := quantities(die.Immutable(m))
 		check.Todo(t, 1, got["soup"] != 0)
 		check.DeepEqual(t, "Defaulting should order 1 soup, and keep 2 bread.", got, map[string]int32{"soup": 1, "bread": 2},
 			"set the quantity to 1 only when it's 0: die.Default calls each item's DieDefault, wherever it is.")

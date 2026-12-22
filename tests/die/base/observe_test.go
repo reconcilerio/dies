@@ -181,7 +181,7 @@ func TestObserversOfACopyOfAChild(t *testing.T) {
 		t.Error("the deployment's observer is called within a copy of its spec")
 	})
 
-	spec := d.Spec().DieImmutable().DieMutable()
+	spec := die.Immutable(d.Spec()).DieMutable()
 	spec.Paused().Set(true)
 	if paused != 1 {
 		t.Errorf("called %d times within the copy, want 1", paused)
@@ -267,7 +267,7 @@ func TestObserversThatPanic(t *testing.T) {
 		}
 	})
 	d.Spec().MinReadySeconds().Set(2)
-	before, intent := d.DieImmutable(), die.Intent(d)
+	before, intent := die.Immutable(d), die.Intent(d)
 
 	panicsWith(t, "13 is refused", func() {
 		_, _ = d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error {
@@ -275,7 +275,7 @@ func TestObserversThatPanic(t *testing.T) {
 			return nil
 		})
 	})
-	if !d.DieImmutable().Equal(before) || die.Intent(d) != intent {
+	if !die.Immutable(d).Equal(before) || die.Intent(d) != intent {
 		t.Errorf("the atomic stamp isn't rolled back:\n%s", die.Intent(d))
 	}
 
@@ -297,7 +297,7 @@ func TestDieStampAtomicRollsBack(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	changes := changesOf(t, d, 13)
 	d.Spec().MinReadySeconds().Set(2)
-	before, intent := d.DieImmutable(), die.Intent(d)
+	before, intent := die.Immutable(d), die.Intent(d)
 
 	for name, fn := range map[string]func(m *dieappsv1.DeploymentDieMut) error{
 		"a fn fails": func(m *dieappsv1.DeploymentDieMut) error {
@@ -331,7 +331,7 @@ func TestDieStampAtomicRollsBack(t *testing.T) {
 		if err == nil && r == nil {
 			t.Errorf("%s: no error or panic", name)
 		}
-		if !d.DieImmutable().Equal(before) || die.Intent(d) != intent {
+		if !die.Immutable(d).Equal(before) || die.Intent(d) != intent {
 			t.Errorf("%s: not rolled back:\n%s", name, die.Intent(d))
 		}
 	}
@@ -633,11 +633,11 @@ func TestObservers(t *testing.T) {
 	if got, want := show(d.Spec()), show(d); got != want {
 		t.Errorf("observers of the spec %q, want the root's %q", got, want)
 	}
-	if got, want := show(d.DieImmutable()), show(d); got != want {
+	if got, want := show(die.Immutable(d)), show(d); got != want {
 		t.Errorf("observers of a copy %q, want %q", got, want)
 	}
 	// a copy of the spec keeps only its observer, within the copy
-	if got, want := show(d.Spec().DieImmutable()), ".@.:2"; got != want {
+	if got, want := show(die.Immutable(d.Spec())), ".@.:2"; got != want {
 		t.Errorf("observers of a copy of the spec %q, want %q", got, want)
 	}
 }

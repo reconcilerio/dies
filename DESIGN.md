@@ -65,7 +65,7 @@ Every die is a pair: `DeploymentDie`, which only reads, and `DeploymentDieMut`, 
 An alternative design where a single type has mutable/immutable modes, like Dies v0, was rejected. One type that could be either compiled writes to an immutable die, and those writes failed at run time. A write through a child had nowhere to go and panicked, while one on a root returned a new root, so the same call meant two things. Now an immutable die has no writing methods at all:
 - Blanks are immutable.
 - `DieStamp` passes a mutable copy and returns an immutable die.
-- `DieMutable()` and `DieImmutable()` always copy.
+- `DieMutable()` and `die.Immutable(m)` always copy.
 - Methods Go requires on both, such as `metav1.Object`'s setters, panic on the immutable die.
 
 The cost is spelling the mutable type in stamp functions (`func(m *DeploymentDieMut)`), and a duplicate type hierarchy.

@@ -79,7 +79,7 @@ func TestMapReplace(t *testing.T) {
 
 	// from an absent map, the map is removed
 	c.Metadata().Labels().Replace(dieappsv1.DeploymentBlank.Metadata().Labels())
-	if c.Metadata().Labels().Has("app") || c.DieImmutable().Metadata().Labels().Len() != 0 {
+	if c.Metadata().Labels().Has("app") || die.Immutable(c).Metadata().Labels().Len() != 0 {
 		t.Errorf("labels %v, want none", c.Metadata().Labels().DieReadOnly().Keys())
 	}
 	patch, err = die.ReleaseMergePatch(c)
@@ -252,7 +252,7 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	}
 
 	// an immutable source's value is no more shared than a mutable one's
-	frozen := src.DieImmutable()
+	frozen := die.Immutable(src)
 	dst2 := dierbacv1.ClusterRoleBlank.DieMutable()
 	die.Replace(dst2.AggregationRule(), frozen.AggregationRule())
 	die.StampValue(dst2.AggregationRule(), func(r *rbacv1.AggregationRule) {

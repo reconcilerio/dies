@@ -138,7 +138,7 @@ properties:
 		); err != nil {
 			return nil, err
 		}
-		return d.DieImmutable(), nil
+		return die.Immutable(d), nil
 	}
 	v1, err := version("v1", false, `
       size: {type: integer, format: int32}

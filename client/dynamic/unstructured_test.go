@@ -181,7 +181,7 @@ func TestUnstructuredDies(t *testing.T) {
 	// a mutable unstructured die, of its prototype's mold
 	mut, err := client.ForKind(things, thingGVK, client.WithPrototype(ref.DieMutable())).Get(ctx, client.KeyOf(ref))
 	dietesting.NoError(t, err)
-	clearsAsNull(t, mut.DieImmutable())
+	clearsAsNull(t, die.Immutable(mut))
 
 	// a list's items are of the prototype's mold
 	list, err := things.List(ctx)

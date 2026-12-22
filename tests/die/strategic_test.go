@@ -41,7 +41,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 	read := diecorev1.PodBlank.DieMutable()
 	dietesting.NoError(t, die.Feed(read, served))
 
-	changed := read.DieImmutable().DieStamp(func(m *diecorev1.PodDieMut) {
+	changed := die.Immutable(read).DieStamp(func(m *diecorev1.PodDieMut) {
 		m.Spec().Containers().At("app").Image().Set("app:2")
 		m.Spec().Containers().Remove("debug")
 		m.Status().Phase().Set(corev1.PodRunning)
@@ -66,7 +66,7 @@ func TestReleaseStrategicMergePatch(t *testing.T) {
 		t.Errorf("status %s", status)
 	}
 	// without intent, a patch is empty
-	if p := die.MustReleaseStrategicMergePatch(read.DieImmutable()); string(p) != "{}" {
+	if p := die.MustReleaseStrategicMergePatch(die.Immutable(read)); string(p) != "{}" {
 		t.Errorf("no intent: %s", p)
 	}
 	// an unstructured die has no strategies

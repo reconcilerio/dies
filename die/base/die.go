@@ -27,8 +27,8 @@ limitations under the License.
 // only reads, and a mutable die, such as DeploymentDieMut, which also writes,
 // in place. Blanks are immutable; [DieBase.DieStamp] passes a mutable copy to
 // functions and returns an immutable die of the result. [DieBase.DieMutable]
-// and [DieMutBase.DieImmutable] convert, always by copying, so an immutable
-// die never sees a write.
+// and [Immutable] convert, always by copying, so an immutable die never sees
+// a write.
 //
 // A child die returned by an accessor is attached to its root: it addresses
 // into the root by path, reads never create anything, and the first write
@@ -84,7 +84,6 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	DieStamp(fn func(m M)) M
 	DieStampE(fn func(m M) error) (M, error)
 	DieStampAtomic(fns ...func(m M) error) (M, error)
-	DieImmutable() D
 	DeepCopy() M
 	Equal(o M) bool
 }
@@ -117,9 +116,9 @@ type ImmutableDie interface {
 // typed and object bases that embed it, are MutableDies.
 type MutableDie interface {
 	Die
-	// dieImmutableAny is [DieMutBase.DieImmutable], or with share
-	// [DieMutBase.DieReadOnly], without the die's types: it marks the mutable
-	// dies, and is [ImmutableOf] and the engine's read-only hook.
+	// dieImmutableAny is [Immutable], or with share [DieMutBase.DieReadOnly],
+	// without the die's types: it marks the mutable dies, and is
+	// [ImmutableOf] and the engine's read-only hook.
 	dieImmutableAny(share bool) ImmutableDie
 }
 
@@ -132,7 +131,7 @@ func IsMutable(d any) bool {
 // state is the state of a die, immutable or mutable, with the methods both
 // have that don't need the die's value type. [DieBase] and [DieMutBase] embed
 // it, rather than one the other, so that each has only its own methods:
-// [DieBase.DieMutable] only on an immutable die, and [DieMutBase.DieImmutable]
+// [DieBase.DieMutable] only on an immutable die, and [DieMutBase.DieReadOnly]
 // only on a mutable one.
 //
 // It isn't generic, and has only the one method [Located] needs: every method
@@ -161,7 +160,6 @@ type (
 		MutableDie
 		json.Unmarshaler
 		DieFrom(DieMutBase[P, D, M]) M
-		DieImmutable() D
 		DieStampAtomic(fns ...func(m M) error) (M, error)
 	}
 )
@@ -239,10 +237,10 @@ func (b *DieMutBase[P, D, M]) dieImmutableAny(share bool) ImmutableDie {
 	if share {
 		return b.DieReadOnly()
 	}
-	return b.DieImmutable()
+	return wrap[P, D, M](core.Must(ref[P](&b.state).CopyOf(false)), nil)
 }
 
-// ImmutableOf returns an immutable copy of a mutable die, as its DieImmutable
+// ImmutableOf returns an immutable copy of a mutable die, as [Immutable]
 // does, for code that doesn't name the die's types, such as a client that
 // decodes into a mutable die and returns the immutable die it was given.
 func ImmutableOf(m MutableDie) ImmutableDie { return m.dieImmutableAny(false) }
@@ -376,7 +374,7 @@ func (b *DieBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (D, error) {
 	if err != nil {
 		return wrap[P, D, M](hold[P](&b.state), b.at), err
 	}
-	return out.DieImmutable(), nil
+	return Immutable[P, D, M](out), nil
 }
 
 // held returns the holder of a die passed to functions, restoring the schema
@@ -573,19 +571,11 @@ func (b *DieMutBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (_ M, err e
 	return m, err
 }
 
-// DieImmutable returns an immutable copy of the die: of a root, its value and
-// intent; of a die within another, or presented by a jig, a new root holding
-// its current value, as [DieMutBase.DeepCopy] makes it. Later writes to the
-// die never reach the copy.
-func (b *DieMutBase[P, D, M]) DieImmutable() D {
-	return wrap[P, D, M](core.Must(ref[P](&b.state).CopyOf(false)), nil)
-}
-
 // DieReadOnly returns an immutable die of the same location, sharing this
-// die's state rather than copying it, as [DieMutBase.DieImmutable] does: it
-// reads what is written through this die, later writes too, and is within the
-// same root, so its [Root] is this die's root. It lets a method written
-// for the immutable die serve the mutable die too:
+// die's state rather than copying it, as [Immutable] does: it reads what is
+// written through this die, later writes too, and is within the same root, so
+// its [Root] is this die's root. It lets a method written for the immutable
+// die serve the mutable die too:
 //
 //	func (d *ConditionDieMut) IsTrue() bool { return d.DieReadOnly().IsTrue() }
 func (b *DieMutBase[P, D, M]) DieReadOnly() D {

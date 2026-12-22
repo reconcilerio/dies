@@ -49,7 +49,7 @@ func Gauge() {
 
 	// an immutable copy keeps the intent, and is what's sent: watch it as
 	// m changes, and it doesn't
-	sent := m.DieImmutable()
+	sent := die.Immutable(m)
 	patch, err := die.ReleaseMergePatch(sent)
 	if err != nil {
 		panic(err)

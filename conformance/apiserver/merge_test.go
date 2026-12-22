@@ -37,7 +37,7 @@ func get(t *testing.T, ns string) *dieappsv1.DeploymentDie {
 	if err := dies.Get(context.Background(), keyOf(ns, "web"), d); err != nil {
 		t.Fatal(err)
 	}
-	return d.DieImmutable()
+	return die.Immutable(d)
 }
 
 func mergePatch(t *testing.T, d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentDie {
@@ -50,7 +50,7 @@ func mergePatch(t *testing.T, d *dieappsv1.DeploymentDie) *dieappsv1.DeploymentD
 	if err := dies.Patch(context.Background(), got, client.RawPatch(types.MergePatchType, body)); err != nil {
 		t.Fatalf("merge patch %s: %v", body, err)
 	}
-	return got.DieImmutable()
+	return die.Immutable(got)
 }
 
 func TestMergePatchCarriesOnlyIntent(t *testing.T) {

@@ -120,7 +120,7 @@ func fedDie(t *testing.T) *appsv1.DeploymentDie {
 	if err := json.Unmarshal(b, d); err != nil {
 		t.Fatal(err)
 	}
-	return d.DieImmutable()
+	return die.Immutable(d)
 }
 
 func assertJSON(t *testing.T, got []byte, err error, want string) {

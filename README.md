@@ -180,7 +180,7 @@ current, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.Deployment
 
 The children of an immutable die are immutable, and those of a mutable die are mutable. On a mutable die, `DieStamp` passes the die itself, which groups writes to part of it, as the condition in [Server-side apply](#server-side-apply) does. `DieStamp` on a die within an immutable one makes the copy a new root, holding the die's current value.
 
-- `DieMutable()` returns a mutable copy of an immutable die, and `DieImmutable()` an immutable copy of a mutable one. Only an immutable die has `DieMutable`, and only a mutable die `DieImmutable`. Both always copy: an immutable die never sees writes to a mutable die it was copied from, or to one copied from it.
+- `DieMutable()` returns a mutable copy of an immutable die, and `die.Immutable(m)` an immutable copy of a mutable one. Only an immutable die has `DieMutable`, and `die.Immutable` takes only a mutable die. Both always copy: an immutable die never sees writes to a mutable die it was copied from, or to one copied from it.
 - `die.ImmutableDie` and `die.MutableDie` are an immutable and a mutable die of any type, for functions that take only one kind, such as a jig's `Hold` and `HoldMut`. Passing the other kind doesn't compile.
 - `DeepCopy` copies a die, as the same kind of die.
 - `die.StampValue(d, func(r *T))` passes a copy of a mutable die's Go value to a function, for code written for the Go type. The die works out what the function changed, and records it as intent, as writes through its accessors would.
@@ -764,7 +764,7 @@ Every die has these methods, but those that write, which only mutable dies have.
 | `DieStamp(fn)`                                                  | Passes a mutable die to a function: a copy of an immutable die, returning an immutable die of the result, or a mutable die itself  |
 | `DieStampE(fn)`                                                 | Stamps as `DieStamp` does, with a function that can fail, returning its error with the die                                         |
 | `DieStampAtomic(fns...)`                                        | Stamps as `DieStamp` does, with each function's writes one change to observers, rolling back the whole stamp if one returns an error or panics |
-| `DieMutable()`, immutable only / `DieImmutable()`, mutable only | Return a mutable copy of an immutable die, or an immutable copy of a mutable one                                                     |
+| `DieMutable()`, immutable only                                  | Return a mutable copy of an immutable die                                                                                            |
 | `DiePath()`                                                     | The die's location within its root                                                                                                   |
 | `DeepCopy()` / `Equal(d)`                                       | Copy a die, or compare current values                                                                                                |
 
@@ -776,6 +776,7 @@ What dies do less often is functions of the `die` package rather than methods, a
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `die.Feed(m, *T)` / `die.Release(d)`        | Convert from and to Go values; the other `die.Feed…` and `die.Release…` functions convert from and to JSON, YAML, patches and the rest               |
 | `die.Has(d)` / `die.Clear(m)`               | Report and change whether the die's value is present                                                                                                 |
+| `die.Immutable(m)`                          | Return an immutable copy of a mutable die                                                                                                            |
 | `die.Replace(m, src)`                       | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
 | `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |
 | `die.Tare(d)`                               | Fold the intent into the value: a new die of an immutable die, or a mutable die in place                                                            |

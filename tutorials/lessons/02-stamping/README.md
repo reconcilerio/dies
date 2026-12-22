@@ -67,14 +67,14 @@ A typed die checks its content when it takes it in, so a write to it can only go
 ## Converting between the two
 
 - `DieMutable()` returns a mutable copy of an immutable die.
-- `DieImmutable()` returns an immutable copy of a mutable die.
+- `die.Immutable(m)` returns an immutable copy of a mutable die. It's a function of the `die` package, `reconciler.io/dies/v2/die`.
 
 Both always copy, so neither copy sees the other's later writes. A mutable die's writes change it directly:
 
 ```go
 m := web.DieMutable()
 m.Spec().Replicas().Set(5) // m has 5 replicas; web is unchanged
-frozen := m.DieImmutable() // 5 replicas, whatever m does next
+frozen := die.Immutable(m) // 5 replicas, whatever m does next
 ```
 
 **Task 3.** `ScaleInPlace` sets the replicas of a mutable Deployment.

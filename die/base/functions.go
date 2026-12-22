@@ -98,6 +98,15 @@ func Base[D Die](d D) D {
 // removed element. On a root it resets to the zero value.
 func Clear(m MutableDie) { core.Check(mustRef(m).Clear()) }
 
+// Immutable returns an immutable copy of a mutable die: of a root, its value
+// and intent; of a die within another, or presented by a jig, a new root
+// holding its current value, as [DieMutBase.DeepCopy] makes it. Later writes
+// to the die never reach the copy. [ImmutableOf] is for code that doesn't name
+// the die's types.
+func Immutable[P any, D dieP[P, D, M], M dieMutP[P, D, M]](m M) D {
+	return wrap[P, D, M](core.Must(mustRef(m).CopyOf(false)), nil)
+}
+
 // Release returns a pointer to a copy of a die's current value, as its type
 // has it.
 func Release[P any](d interface {

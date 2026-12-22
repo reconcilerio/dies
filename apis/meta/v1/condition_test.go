@@ -224,8 +224,8 @@ func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 			}
 			m := c.DieMutable()
 			mout := tt.markM(m)
-			check(t, m.DieImmutable(), tt.status)
-			check(t, mout.DieImmutable(), tt.status)
+			check(t, die.Immutable(m), tt.status)
+			check(t, die.Immutable(mout), tt.status)
 		})
 	}
 }

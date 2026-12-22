@@ -49,7 +49,7 @@ func TestJigIntentIsTheSources(t *testing.T) {
 	assertIntent(t, "jig's template", die.Intent(ps.Template()), `set .template.spec.containers[name=app].image = "app:1"`)
 
 	// as for a jig of an immutable die, whose intent was written to it
-	ro, _ := jigsv1.PodSpecableJig.MustHold(deploy.DieImmutable())
+	ro, _ := jigsv1.PodSpecableJig.MustHold(die.Immutable(deploy))
 	assertIntent(t, "immutable jig", die.Intent(ro), `set .template.spec.containers[name=app].image = "app:1"`)
 }
 
