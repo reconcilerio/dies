@@ -47,6 +47,7 @@ import (
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/conformance/internal/harness"
 	"reconciler.io/dies/examples/clients/crclient"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
 )
 
@@ -116,19 +117,19 @@ func TestDiesBesideControllerRuntime(t *testing.T) {
 		if err := mgr.GetClient().Get(ctx, req.NamespacedName, d); err != nil {
 			return reconcile.Result{}, crc.IgnoreNotFound(err)
 		}
-		die, err := client.For[*dieappsv1.DeploymentDie](dies).Get(ctx, req.NamespacedName)
+		got, err := client.For[*dieappsv1.DeploymentDie](dies).Get(ctx, req.NamespacedName)
 		if err != nil {
 			return reconcile.Result{}, err
 		}
-		if die.Spec().Replicas().Get() != *d.Spec.Replicas || die.Metadata().ResourceVersion().Get() != d.ResourceVersion {
-			return reconcile.Result{}, fmt.Errorf("the clients read differently: %v and %v", die.Spec().Replicas().Get(), *d.Spec.Replicas)
+		if got.Spec().Replicas().Get() != *d.Spec.Replicas || got.Metadata().ResourceVersion().Get() != d.ResourceVersion {
+			return reconcile.Result{}, fmt.Errorf("the clients read differently: %v and %v", got.Spec().Replicas().Get(), *d.Spec.Replicas)
 		}
 		cm := diecorev1.ConfigMapBlank.DieStamp(func(m *diecorev1.ConfigMapDieMut) {
 			m.Metadata().Namespace().Set(req.Namespace)
 			m.Metadata().Name().Set(req.Name + "-replicas")
 			m.Data().Set("replicas", fmt.Sprint(*d.Spec.Replicas))
 		})
-		if _, err := client.For[*diecorev1.ConfigMapDie](dies).Apply(ctx, cm.DieMustReleaseApplyConfiguration(), client.FieldOwner("crmanager")); err != nil {
+		if _, err := client.For[*diecorev1.ConfigMapDie](dies).Apply(ctx, die.MustReleaseApplyConfiguration(cm), client.FieldOwner("crmanager")); err != nil {
 			return reconcile.Result{}, err
 		}
 		reconciled.Add(1)

@@ -26,7 +26,7 @@ import (
 // object bases, base.DieObjectBase and base.DieObjectMutBase, which it
 // embeds, so that the generator emits none:
 //
-//	ac := d.DieMustReleaseApplyConfiguration()
+//	ac := die.MustReleaseApplyConfiguration(d)
 //	err := c.Apply(ctx, ac, client.FieldOwner("me"))
 //	d = ac.MustApplied()
 //

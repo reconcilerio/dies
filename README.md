@@ -248,7 +248,7 @@ die.Replace(current.AggregationRule(), desired.AggregationRule())
 
 Errors are where dies meet the world outside them. Feeds, `DieFeed` and the `die.Feed…` functions, return one for content that doesn't decode as the die's type, or that the die can't hold, such as a duplicate list-map key, and so does `die.Rebase`, which takes in a server's value. In a test, `dietesting.NoError(t, errs...)` fails the test with the first error: `dietesting.NoError(t, die.FeedYAML(d, data))`.
 
-Functions that can fail for other reasons return an error too: the release functions, such as `die.ReleaseJSON`, for a value JSON can't encode, and functions that take an expression or content from elsewhere, such as `jsonpath.Find`, `dieunstructured.GetAs`, molds' `Blank` and `Cast`, and a jig's `Clamp`, `Hold`, `HoldMut` and `HoldUnstructured`. Each has a `Must` form that panics with the error instead, for content you know, as Go's `regexp.MustCompile` does: `die.MustReleaseJSON`, `jsonpath.MustFind`, `jig.MustHold`. A die's method is `DieMust…`, such as `DieMustReleaseApplyConfiguration`. Defining a jig, usually in a package variable, uses `MustClamp`, as a mistake in a definition is a mistake in the code. Defining a [conversion](#conversion) has only forms that panic, for the same reason.
+Functions that can fail for other reasons return an error too: the release functions, such as `die.ReleaseJSON`, for a value JSON can't encode, and functions that take an expression or content from elsewhere, such as `jsonpath.Find`, `dieunstructured.GetAs`, molds' `Blank` and `Cast`, and a jig's `Clamp`, `Hold`, `HoldMut` and `HoldUnstructured`. Each has a `Must` form that panics with the error instead, for content you know, as Go's `regexp.MustCompile` does: `die.MustReleaseJSON`, `jsonpath.MustFind`, `jig.MustHold`. Defining a jig, usually in a package variable, uses `MustClamp`, as a mistake in a definition is a mistake in the code. Defining a [conversion](#conversion) has only forms that panic, for the same reason.
 
 Mistakes in the code panic, as Go's own APIs do. They don't depend on the data, so a test catches them the first time it runs:
 - **A root's operation on a die within another, or on a jig,** such as releasing or feeding a patch.
@@ -405,7 +405,7 @@ A client strips the type metadata of a typed object as it decodes it. Dies don't
 
 Dies for types that client-go has apply configurations for have methods to convert between the two:
 
-- `DieReleaseApplyConfiguration()` returns the intent as client-go's apply configuration, for clients and tools that take one, and `DieMustReleaseApplyConfiguration()` panics rather than returning an error.
+- `DieReleaseApplyConfiguration()` returns the intent as client-go's apply configuration, for clients and tools that take one, and the function `die.MustReleaseApplyConfiguration(d)` panics rather than returning an error.
 - `DieFeedApplyConfiguration(ac)` feeds one in as intent, such as what client-go's `Extract` functions find a manager owns.
 - `DieStampApplyConfiguration(fn)` changes the intent through one.
 

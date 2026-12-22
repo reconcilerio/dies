@@ -161,7 +161,7 @@ func TestUnstructuredDies(t *testing.T) {
 	stamped := thing.DieStamp(func(m *dieunstructured.ObjectMut) {
 		m.Node().Field("spec").Field("minReady").Set(int64(7))
 	})
-	cfg := stamped.DieMustReleaseApplyConfiguration()
+	cfg := die.MustReleaseApplyConfiguration(stamped)
 	thing, err = things.Apply(ctx, cfg, client.FieldOwner("test"))
 	dietesting.NoError(t, err)
 	// the apply configuration keeps the result, of the die's mold too

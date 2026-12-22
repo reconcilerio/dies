@@ -217,7 +217,7 @@ func TestApply(t *testing.T) {
 	ctx := context.Background()
 	c := newClient(t)
 
-	ac := deployment(t).DieMustReleaseApplyConfiguration()
+	ac := die.MustReleaseApplyConfiguration(deployment(t))
 	dietesting.NoError(t, c.Apply(ctx, ac, client.FieldOwner("a")))
 	applied := ac.MustApplied()
 	_ = (*dieappsv1.DeploymentDie)(applied) // of the type it is
@@ -233,9 +233,9 @@ func TestApply(t *testing.T) {
 	}
 
 	// and of the status subresource, with a scoped die
-	st := deployment(t, func(d *dieappsv1.DeploymentDieMut) {
+	st := die.MustReleaseApplyConfiguration(deployment(t, func(d *dieappsv1.DeploymentDieMut) {
 		d.Status().ObservedGeneration().Set(4)
-	}).DieMustReleaseApplyConfiguration(die.Subresource("status"))
+	}), die.Subresource("status"))
 	dietesting.NoError(t, c.Status().Apply(ctx, st, client.FieldOwner("c")))
 	if got := st.MustApplied().Status().ObservedGeneration().Get(); got != 4 {
 		t.Errorf("observedGeneration %d", got)

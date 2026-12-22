@@ -38,6 +38,7 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/fake"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
@@ -91,7 +92,7 @@ var immutableDies = representation[*dieappsv1.DeploymentDie]{
 		return client.Intent(stamped4)
 	},
 	apply: func(t *testing.T, name string, n int32) runtime.ApplyConfiguration {
-		return immutableDie(t, name, n).DieMustReleaseApplyConfiguration()
+		return die.MustReleaseApplyConfiguration(immutableDie(t, name, n))
 	},
 }
 
@@ -117,7 +118,7 @@ var mutableDies = representation[*dieappsv1.DeploymentDieMut]{
 		return client.Intent(c)
 	},
 	apply: func(t *testing.T, name string, n int32) runtime.ApplyConfiguration {
-		return immutableDie(t, name, n).DieMutable().DieMustReleaseApplyConfiguration()
+		return die.MustReleaseApplyConfiguration(immutableDie(t, name, n).DieMutable())
 	},
 }
 

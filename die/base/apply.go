@@ -55,7 +55,7 @@ var _ runtime.ApplyConfiguration = (*ApplyConfiguration)(nil)
 // [ApplyConfiguration], whose result, once a client has decoded it, is a D,
 // from [ApplyConfigurationOf.Applied]:
 //
-//	ac := d.DieMustReleaseApplyConfiguration()
+//	ac := die.MustReleaseApplyConfiguration(d)
 //	if err := c.Apply(ctx, ac, client.FieldOwner("me")); err != nil { ... }
 //	d = ac.MustApplied()
 //
@@ -243,25 +243,11 @@ func (b *DieObjectBase[T, D, M]) DieReleaseApplyConfiguration(scopes ...Scope) (
 	return ReleaseApplyConfiguration(wrap[T, D, M](hold[T](&b.state), b.at), scopes...)
 }
 
-// DieMustReleaseApplyConfiguration is
-// [DieObjectBase.DieReleaseApplyConfiguration], panicking rather than
-// returning an error.
-func (b *DieObjectBase[T, D, M]) DieMustReleaseApplyConfiguration(scopes ...Scope) *ApplyConfigurationOf[D] {
-	return core.Must(b.DieReleaseApplyConfiguration(scopes...))
-}
-
 // DieReleaseApplyConfiguration returns the die's intent as an apply
 // configuration, as [DieObjectBase.DieReleaseApplyConfiguration] does, whose
 // Applied is a mutable die of this die's type.
 func (b *DieObjectMutBase[T, D, M]) DieReleaseApplyConfiguration(scopes ...Scope) (*ApplyConfigurationOf[M], error) {
 	return ReleaseApplyConfiguration(self(&b.DieMutBase), scopes...)
-}
-
-// DieMustReleaseApplyConfiguration is
-// [DieObjectMutBase.DieReleaseApplyConfiguration], panicking rather than
-// returning an error.
-func (b *DieObjectMutBase[T, D, M]) DieMustReleaseApplyConfiguration(scopes ...Scope) *ApplyConfigurationOf[M] {
-	return core.Must(b.DieReleaseApplyConfiguration(scopes...))
 }
 
 // DieFeedApplyConfiguration replaces the die's intent with an apply

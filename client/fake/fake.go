@@ -25,7 +25,7 @@ limitations under the License.
 //
 //	c := fake.New(schemes.Default(), fake.WithObjects(existing))
 //	pods := client.For[*diecorev1.PodDie](c)
-//	pod, err := pods.Apply(ctx, pod.DieMustReleaseApplyConfiguration(), client.FieldOwner("test"))
+//	pod, err := pods.Apply(ctx, die.MustReleaseApplyConfiguration(pod), client.FieldOwner("test"))
 //
 // A kind's names, scope and subresources are its resource's, as its die
 // package registers them with the composite scheme (see [schemes.Resource]),

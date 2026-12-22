@@ -25,6 +25,7 @@ import (
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/v2/die"
 )
 
 var _ = register("Finalizers", func(t *testing.T, s *suite) {
@@ -90,7 +91,7 @@ var _ = register("OwnerReferences", func(t *testing.T, s *suite) {
 	})
 	ref, err := client.ControllerReferenceOf(s.Client, owner, owned)
 	s.noError(err)
-	applied, err := secrets.Apply(ctx, client.WithOwnerReference(owned, ref).DieMustReleaseApplyConfiguration(), client.FieldOwner("suite"))
+	applied, err := secrets.Apply(ctx, die.MustReleaseApplyConfiguration(client.WithOwnerReference(owned, ref)), client.FieldOwner("suite"))
 	s.noError(err)
 	if !client.IsControlledBy(applied, owner) {
 		t.Errorf("owner references %v", applied.GetOwnerReferences())

@@ -286,7 +286,7 @@ func TestApplyConfigurations(t *testing.T) {
 	stamped := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		d.Spec().Replicas().Set(3)
 	})
-	ac := stamped.DieMustReleaseApplyConfiguration()
+	ac := die.MustReleaseApplyConfiguration(stamped)
 	if err := dies.Apply(ctx, ac, client.FieldOwner("adapted"), client.ForceOwnership); err != nil {
 		t.Fatal(err)
 	}

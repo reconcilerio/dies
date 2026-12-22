@@ -27,6 +27,7 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/v2/die"
 )
 
 var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
@@ -41,17 +42,17 @@ var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 		return stamped
 
 	}
-	a, err := cms.Apply(ctx, cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("a", "1") }).DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
+	a, err := cms.Apply(ctx, die.MustReleaseApplyConfiguration(cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("a", "1") })), client.FieldOwner("a"))
 	s.noError(err)
 	if a.Data().At("a") != "1" {
 		t.Errorf("applied %v", a.DieRelease().Data)
 	}
-	b, err := cms.Apply(ctx, cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("b", "1") }).DieMustReleaseApplyConfiguration(), client.FieldOwner("b"))
+	b, err := cms.Apply(ctx, die.MustReleaseApplyConfiguration(cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("b", "1") })), client.FieldOwner("b"))
 	s.noError(err)
 	if b.Data().At("a") != "1" || b.Data().At("b") != "1" {
 		t.Errorf("both applied %v", b.DieRelease().Data)
 	}
-	takeOver := cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("a", "2") }).DieMustReleaseApplyConfiguration()
+	takeOver := die.MustReleaseApplyConfiguration(cm(func(m *diecorev1.ConfigMapDieMut) { m.Data().Set("a", "2") }))
 	if _, err := cms.Apply(ctx, takeOver, client.FieldOwner("b")); !apierrors.IsConflict(err) {
 		t.Errorf("b setting a's field: %v", err)
 	}
@@ -61,7 +62,7 @@ var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 	if forced.Data().At("a") != "2" || forced.Data().Has("b") {
 		t.Errorf("forced %v", forced.DieRelease().Data)
 	}
-	if _, err := cms.Apply(ctx, cm(func(*diecorev1.ConfigMapDieMut) {}).DieMustReleaseApplyConfiguration()); err == nil {
+	if _, err := cms.Apply(ctx, die.MustReleaseApplyConfiguration(cm(func(*diecorev1.ConfigMapDieMut) {}))); err == nil {
 		t.Error("applied without a field owner")
 	}
 })
@@ -77,7 +78,7 @@ var _ = register("ListMapOrderAndOwnership", func(t *testing.T, s *suite) {
 		m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 		m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
 	})
-	applied, err := deployments.Apply(ctx, stamped2.DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
+	applied, err := deployments.Apply(ctx, die.MustReleaseApplyConfiguration(stamped2), client.FieldOwner("a"))
 	s.noError(err)
 	// another manager reorders the containers, changing nothing else
 	reordered := applied.DieRelease()

@@ -233,7 +233,7 @@ func TestApplyConfigurationRoundTrip(t *testing.T) {
 		d.Spec().Replicas().Set(2)
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	if err := c.Apply(ctx, applied.DieMustReleaseApplyConfiguration(), client.FieldOwner("litmus")); err != nil {
+	if err := c.Apply(ctx, die.MustReleaseApplyConfiguration(applied), client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
 	// another manager changes something else
@@ -297,7 +297,7 @@ func TestApplyingAnyDie(t *testing.T) {
 		d.Metadata().Name().Set("web")
 		d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
 	})
-	ac := deploy.DieMustReleaseApplyConfiguration()
+	ac := die.MustReleaseApplyConfiguration(deploy)
 	if err := c.Apply(ctx, ac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
@@ -309,7 +309,7 @@ func TestApplyingAnyDie(t *testing.T) {
 		t.Errorf("result %s, intent %s", ac.Result(), die.Intent(applied))
 	}
 	// and of a mutable die, a mutable die
-	mac := deploy.DieMutable().DieMustReleaseApplyConfiguration()
+	mac := die.MustReleaseApplyConfiguration(deploy.DieMutable())
 	if err := c.Apply(ctx, mac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
@@ -324,7 +324,7 @@ func TestApplyingAnyDie(t *testing.T) {
 		d.SetName("web")
 		d.Node().Field("spec").Field("replicas").Set(2)
 	})
-	wac := workload.DieMustReleaseApplyConfiguration()
+	wac := die.MustReleaseApplyConfiguration(workload)
 	if err := c.Apply(ctx, wac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}

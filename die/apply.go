@@ -38,7 +38,7 @@ type ApplyConfiguration = base.ApplyConfiguration
 // ApplyConfigurationOf is the apply configuration of a die of type D, whose
 // result, once a client has decoded it, is a D, from its Applied:
 //
-//	ac := d.DieMustReleaseApplyConfiguration()
+//	ac := die.MustReleaseApplyConfiguration(d)
 //	if err := c.Apply(ctx, ac, client.FieldOwner("me")); err != nil { ... }
 //	d = ac.MustApplied()
 //

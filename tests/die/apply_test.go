@@ -77,7 +77,7 @@ func TestApplyConfigurations(t *testing.T) {
 	stamped := live.DieStamp(func(d *dieappsv1.DeploymentDieMut) { d.Spec().Paused().Set(true) })
 	d := stamped.DieMutable()
 	dietesting.NoError(t, d.DieFeedApplyConfiguration(desired()))
-	assertSameJSON(t, d.DieMustReleaseApplyConfiguration(), desired())
+	assertSameJSON(t, die.MustReleaseApplyConfiguration(d), desired())
 	assertSameJSON(t, die.MustReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](d), desired())
 	if d.Spec().Replicas().Get() != 2 || d.Spec().Paused().Get() || d.Spec().Template().Spec().ServiceAccountName().Get() != "sa" || d.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:2" {
 		t.Errorf("value %+v", d.DieRelease().Spec)
@@ -126,10 +126,10 @@ func TestApplyConfigurationScopes(t *testing.T) {
 		m.Status().ObservedGeneration().Set(2)
 	})
 	status := appsv1ac.Deployment("web", "default").WithStatus(appsv1ac.DeploymentStatus().WithObservedGeneration(2))
-	assertSameJSON(t, d.DieMustReleaseApplyConfiguration(die.Subresource("status")), status)
+	assertSameJSON(t, die.MustReleaseApplyConfiguration(d, die.Subresource("status")), status)
 	assertSameJSON(t, die.MustReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](d, die.Subresource("status")), status)
-	assertSameJSON(t, d.DieMutable().DieMustReleaseApplyConfiguration(die.MainResource()), appsv1ac.Deployment("web", "default").WithSpec(appsv1ac.DeploymentSpec().WithReplicas(3)))
-	assertSameJSON(t, d.DieMustReleaseApplyConfiguration(), status.WithSpec(appsv1ac.DeploymentSpec().WithReplicas(3)))
+	assertSameJSON(t, die.MustReleaseApplyConfiguration(d.DieMutable(), die.MainResource()), appsv1ac.Deployment("web", "default").WithSpec(appsv1ac.DeploymentSpec().WithReplicas(3)))
+	assertSameJSON(t, die.MustReleaseApplyConfiguration(d), status.WithSpec(appsv1ac.DeploymentSpec().WithReplicas(3)))
 }
 
 // server is a deployment as an API server returns it from an apply.
@@ -142,7 +142,7 @@ func TestApplied(t *testing.T) {
 		m.Spec().Replicas().Set(3)
 	})
 
-	ac := d.DieMustReleaseApplyConfiguration()
+	ac := die.MustReleaseApplyConfiguration(d)
 	if _, err := ac.Applied(); err == nil || !strings.Contains(err.Error(), "hasn't been applied") {
 		t.Errorf("before an apply: %v", err)
 	}
@@ -159,7 +159,7 @@ func TestApplied(t *testing.T) {
 	}
 
 	// of a mutable die, a mutable die
-	mac := d.DieMutable().DieMustReleaseApplyConfiguration()
+	mac := die.MustReleaseApplyConfiguration(d.DieMutable())
 	dietesting.NoError(t, json.Unmarshal([]byte(server), mac))
 	m := mac.MustApplied()
 	_ = (*dieappsv1.DeploymentDieMut)(m) // of the type it is
@@ -171,7 +171,7 @@ func TestApplied(t *testing.T) {
 	// as controller-runtime's fake does, leaves its type
 	for _, zeroed := range []func() (string, error){
 		func() (string, error) {
-			ac := d.DieMustReleaseApplyConfiguration()
+			ac := die.MustReleaseApplyConfiguration(d)
 			*ac = die.ApplyConfigurationOf[*dieappsv1.DeploymentDie]{}
 			if err := json.Unmarshal([]byte(server), ac); err != nil {
 				return "", err
@@ -180,7 +180,7 @@ func TestApplied(t *testing.T) {
 			return got.GetResourceVersion(), err
 		},
 		func() (string, error) {
-			ac := d.DieMutable().DieMustReleaseApplyConfiguration()
+			ac := die.MustReleaseApplyConfiguration(d.DieMutable())
 			*ac = die.ApplyConfigurationOf[*dieappsv1.DeploymentDieMut]{}
 			if err := json.Unmarshal([]byte(server), ac); err != nil {
 				return "", err
