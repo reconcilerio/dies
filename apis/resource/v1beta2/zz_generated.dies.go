@@ -69,30 +69,14 @@ func (*AllocatedDeviceStatusDieMut) DieFrom(b diebase.DieMutBase[*AllocatedDevic
 
 var AllocatedDeviceStatusBlank = diebase.Blank[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type allocatedDeviceStatusFieldsTable struct {
-	Driver      diefields.Field[*AllocatedDeviceStatus, string]
-	Pool        diefields.Field[*AllocatedDeviceStatus, string]
-	Device      diefields.Field[*AllocatedDeviceStatus, string]
-	ShareID     diefields.Field[*AllocatedDeviceStatus, *string]
-	Conditions  diefields.ListMapField[*AllocatedDeviceStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	Data        diefields.Field[*AllocatedDeviceStatus, *runtime.RawExtension]
-	NetworkData diefields.Struct[*AllocatedDeviceStatus, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
-}
-
-var allocatedDeviceStatusFields = &diefields.Table[*allocatedDeviceStatusFieldsTable]{Build: func() (f *allocatedDeviceStatusFieldsTable) {
-	f = new(allocatedDeviceStatusFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*AllocatedDeviceStatus, string]("driver")
-	f.Pool = diefields.NewField[*AllocatedDeviceStatus, string]("pool")
-	f.Device = diefields.NewField[*AllocatedDeviceStatus, string]("device")
-	f.ShareID = diefields.NewField[*AllocatedDeviceStatus, *string]("shareID")
-	f.Conditions = diefields.NewListMap[*AllocatedDeviceStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.Data = diefields.NewField[*AllocatedDeviceStatus, *runtime.RawExtension]("data")
-	f.NetworkData = diefields.NewStruct[*AllocatedDeviceStatus, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]("networkData")
-	return
+var allocatedDeviceStatusFields = diefields.Table{Of: (*AllocatedDeviceStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "pool", Type: (*string)(nil)},
+	{Wire: "device", Type: (*string)(nil)},
+	{Wire: "shareID", Type: (**string)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "data", Type: (**runtime.RawExtension)(nil)},
+	{Wire: "networkData", Kind: diefields.Struct, Die: (*NetworkDeviceDataDie)(nil), DieMut: (*NetworkDeviceDataDieMut)(nil)},
 }}
 
 // Driver specifies the name of the DRA driver whose kubelet
@@ -102,7 +86,7 @@ var allocatedDeviceStatusFields = &diefields.Table[*allocatedDeviceStatusFieldsT
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 func (d *AllocatedDeviceStatusDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, allocatedDeviceStatusFields.Get().Driver)
+	return diefields.ValueOf[string](d, &allocatedDeviceStatusFields, 0)
 }
 
 // This name together with the driver name and the device name field
@@ -111,18 +95,18 @@ func (d *AllocatedDeviceStatusDie) Driver() diefields.Value[string] {
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
 func (d *AllocatedDeviceStatusDie) Pool() diefields.Value[string] {
-	return diefields.ValueOf(d, allocatedDeviceStatusFields.Get().Pool)
+	return diefields.ValueOf[string](d, &allocatedDeviceStatusFields, 1)
 }
 
 // Device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
 func (d *AllocatedDeviceStatusDie) Device() diefields.Value[string] {
-	return diefields.ValueOf(d, allocatedDeviceStatusFields.Get().Device)
+	return diefields.ValueOf[string](d, &allocatedDeviceStatusFields, 2)
 }
 
 // ShareID uniquely identifies an individual allocation share of the device.
 func (d *AllocatedDeviceStatusDie) ShareID() diefields.Optional[string] {
-	return diefields.OptionalOf(d, allocatedDeviceStatusFields.Get().ShareID)
+	return diefields.OptionalOf[string](d, &allocatedDeviceStatusFields, 3)
 }
 
 // Conditions contains the latest observation of the device's state.
@@ -131,19 +115,19 @@ func (d *AllocatedDeviceStatusDie) ShareID() diefields.Optional[string] {
 //
 // Must not contain more than 8 entries.
 func (d *AllocatedDeviceStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, allocatedDeviceStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &allocatedDeviceStatusFields, 4)
 }
 
 // Data contains arbitrary driver-specific data.
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
 func (d *AllocatedDeviceStatusDie) Data() diefields.Optional[runtime.RawExtension] {
-	return diefields.OptionalOf(d, allocatedDeviceStatusFields.Get().Data)
+	return diefields.OptionalOf[runtime.RawExtension](d, &allocatedDeviceStatusFields, 5)
 }
 
 // NetworkData contains network-related information specific to the device.
 func (d *AllocatedDeviceStatusDie) NetworkData() *NetworkDeviceDataDie {
-	return diefields.Child(d, allocatedDeviceStatusFields.Get().NetworkData)
+	return diefields.Child(d, &allocatedDeviceStatusFields, 6).(*NetworkDeviceDataDie)
 }
 
 // Driver specifies the name of the DRA driver whose kubelet
@@ -153,7 +137,7 @@ func (d *AllocatedDeviceStatusDie) NetworkData() *NetworkDeviceDataDie {
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 func (d *AllocatedDeviceStatusDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, allocatedDeviceStatusFields.Get().Driver)
+	return diefields.ValueMutOf[string](d, &allocatedDeviceStatusFields, 0)
 }
 
 // This name together with the driver name and the device name field
@@ -162,18 +146,18 @@ func (d *AllocatedDeviceStatusDieMut) Driver() diefields.ValueMut[string] {
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
 func (d *AllocatedDeviceStatusDieMut) Pool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, allocatedDeviceStatusFields.Get().Pool)
+	return diefields.ValueMutOf[string](d, &allocatedDeviceStatusFields, 1)
 }
 
 // Device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
 func (d *AllocatedDeviceStatusDieMut) Device() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, allocatedDeviceStatusFields.Get().Device)
+	return diefields.ValueMutOf[string](d, &allocatedDeviceStatusFields, 2)
 }
 
 // ShareID uniquely identifies an individual allocation share of the device.
 func (d *AllocatedDeviceStatusDieMut) ShareID() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, allocatedDeviceStatusFields.Get().ShareID)
+	return diefields.OptionalMutOf[string](d, &allocatedDeviceStatusFields, 3)
 }
 
 // Conditions contains the latest observation of the device's state.
@@ -182,19 +166,19 @@ func (d *AllocatedDeviceStatusDieMut) ShareID() diefields.OptionalMut[string] {
 //
 // Must not contain more than 8 entries.
 func (d *AllocatedDeviceStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, allocatedDeviceStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &allocatedDeviceStatusFields, 4)
 }
 
 // Data contains arbitrary driver-specific data.
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
 func (d *AllocatedDeviceStatusDieMut) Data() diefields.OptionalMut[runtime.RawExtension] {
-	return diefields.OptionalMutOf(d, allocatedDeviceStatusFields.Get().Data)
+	return diefields.OptionalMutOf[runtime.RawExtension](d, &allocatedDeviceStatusFields, 5)
 }
 
 // NetworkData contains network-related information specific to the device.
 func (d *AllocatedDeviceStatusDieMut) NetworkData() *NetworkDeviceDataDieMut {
-	return diefields.ChildMut(d, allocatedDeviceStatusFields.Get().NetworkData)
+	return diefields.ChildMut(d, &allocatedDeviceStatusFields, 6).(*NetworkDeviceDataDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -226,56 +210,44 @@ func (*AllocationResultDieMut) DieFrom(b diebase.DieMutBase[*AllocationResult, *
 
 var AllocationResultBlank = diebase.Blank[AllocationResult, *AllocationResultDie, *AllocationResultDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type allocationResultFieldsTable struct {
-	Devices             diefields.Struct[*AllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
-	NodeSelector        diefields.Struct[*AllocationResult, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
-	AllocationTimestamp diefields.Field[*AllocationResult, *diemetav1.Time]
-}
-
-var allocationResultFields = &diefields.Table[*allocationResultFieldsTable]{Build: func() (f *allocationResultFieldsTable) {
-	f = new(allocationResultFieldsTable)
-	_ = annotated
-	f.Devices = diefields.NewStruct[*AllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]("devices")
-	f.NodeSelector = diefields.NewStruct[*AllocationResult, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
-	f.AllocationTimestamp = diefields.NewField[*AllocationResult, *diemetav1.Time]("allocationTimestamp")
-	return
+var allocationResultFields = diefields.Table{Of: (*AllocationResult)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "devices", Kind: diefields.Struct, Die: (*DeviceAllocationResultDie)(nil), DieMut: (*DeviceAllocationResultDieMut)(nil)},
+	{Wire: "nodeSelector", Kind: diefields.Struct, Die: (*diecorev1.NodeSelectorDie)(nil), DieMut: (*diecorev1.NodeSelectorDieMut)(nil)},
+	{Wire: "allocationTimestamp", Type: (**diemetav1.Time)(nil)},
 }}
 
 // devices is the result of allocating devices.
 func (d *AllocationResultDie) Devices() *DeviceAllocationResultDie {
-	return diefields.Child(d, allocationResultFields.Get().Devices)
+	return diefields.Child(d, &allocationResultFields, 0).(*DeviceAllocationResultDie)
 }
 
 // nodeSelector defines where the allocated resources are available. If
 // unset, they are available everywhere.
 func (d *AllocationResultDie) NodeSelector() *diecorev1.NodeSelectorDie {
-	return diefields.Child(d, allocationResultFields.Get().NodeSelector)
+	return diefields.Child(d, &allocationResultFields, 1).(*diecorev1.NodeSelectorDie)
 }
 
 // allocationTimestamp stores the time when the resources were allocated.
 // This field is not guaranteed to be set, in which case that time is unknown.
 func (d *AllocationResultDie) AllocationTimestamp() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, allocationResultFields.Get().AllocationTimestamp)
+	return diefields.OptionalOf[diemetav1.Time](d, &allocationResultFields, 2)
 }
 
 // devices is the result of allocating devices.
 func (d *AllocationResultDieMut) Devices() *DeviceAllocationResultDieMut {
-	return diefields.ChildMut(d, allocationResultFields.Get().Devices)
+	return diefields.ChildMut(d, &allocationResultFields, 0).(*DeviceAllocationResultDieMut)
 }
 
 // nodeSelector defines where the allocated resources are available. If
 // unset, they are available everywhere.
 func (d *AllocationResultDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
-	return diefields.ChildMut(d, allocationResultFields.Get().NodeSelector)
+	return diefields.ChildMut(d, &allocationResultFields, 1).(*diecorev1.NodeSelectorDieMut)
 }
 
 // allocationTimestamp stores the time when the resources were allocated.
 // This field is not guaranteed to be set, in which case that time is unknown.
 func (d *AllocationResultDieMut) AllocationTimestamp() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, allocationResultFields.Get().AllocationTimestamp)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &allocationResultFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -307,18 +279,8 @@ func (*CELDeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*CELDeviceSelector,
 
 var CELDeviceSelectorBlank = diebase.Blank[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cELDeviceSelectorFieldsTable struct {
-	Expression diefields.Field[*CELDeviceSelector, string]
-}
-
-var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Build: func() (f *cELDeviceSelectorFieldsTable) {
-	f = new(cELDeviceSelectorFieldsTable)
-	_ = annotated
-	f.Expression = diefields.NewField[*CELDeviceSelector, string]("expression")
-	return
+var cELDeviceSelectorFields = diefields.Table{Of: (*CELDeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // expression is a CEL expression which evaluates a single device. It
@@ -391,7 +353,7 @@ var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Bu
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
 func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, cELDeviceSelectorFields.Get().Expression)
+	return diefields.ValueOf[string](d, &cELDeviceSelectorFields, 0)
 }
 
 // expression is a CEL expression which evaluates a single device. It
@@ -464,7 +426,7 @@ func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
 func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cELDeviceSelectorFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &cELDeviceSelectorFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -506,28 +468,16 @@ func (*CapacityRequestPolicyDieMut) DieFrom(b diebase.DieMutBase[*CapacityReques
 
 var CapacityRequestPolicyBlank = diebase.Blank[CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type capacityRequestPolicyFieldsTable struct {
-	Default     diefields.Field[*CapacityRequestPolicy, *resource.Quantity]
-	ValidValues diefields.ListField[*CapacityRequestPolicy, resource.Quantity, diefields.Value[resource.Quantity], diefields.ValueMut[resource.Quantity]]
-	ValidRange  diefields.Struct[*CapacityRequestPolicy, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
-}
-
-var capacityRequestPolicyFields = &diefields.Table[*capacityRequestPolicyFieldsTable]{Build: func() (f *capacityRequestPolicyFieldsTable) {
-	f = new(capacityRequestPolicyFieldsTable)
-	_ = annotated
-	f.Default = diefields.NewField[*CapacityRequestPolicy, *resource.Quantity]("default")
-	f.ValidValues = diefields.NewValueList[*CapacityRequestPolicy, resource.Quantity]("validValues")
-	f.ValidRange = diefields.NewStruct[*CapacityRequestPolicy, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]("validRange")
-	return
+var capacityRequestPolicyFields = diefields.Table{Of: (*CapacityRequestPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "default", Type: (**resource.Quantity)(nil)},
+	{Wire: "validValues", Kind: diefields.Items, Type: (*resource.Quantity)(nil)},
+	{Wire: "validRange", Kind: diefields.Struct, Die: (*CapacityRequestPolicyRangeDie)(nil), DieMut: (*CapacityRequestPolicyRangeDieMut)(nil)},
 }}
 
 // default specifies how much of this capacity is consumed by a request
 // that does not contain an entry for it in DeviceRequest's Capacity.
 func (d *CapacityRequestPolicyDie) Default() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, capacityRequestPolicyFields.Get().Default)
+	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyFields, 0)
 }
 
 // validValues defines a set of acceptable quantity values in consuming requests.
@@ -545,7 +495,7 @@ func (d *CapacityRequestPolicyDie) Default() diefields.Optional[resource.Quantit
 // If the requested amount exceeds all valid values, the request violates the policy,
 // and this device cannot be allocated.
 func (d *CapacityRequestPolicyDie) ValidValues() *diefields.List[resource.Quantity, diefields.Value[resource.Quantity]] {
-	return diefields.ListOf(d, capacityRequestPolicyFields.Get().ValidValues)
+	return diefields.ValueListOf[resource.Quantity](d, &capacityRequestPolicyFields, 1)
 }
 
 // validRange defines an acceptable quantity value range in consuming requests.
@@ -558,13 +508,13 @@ func (d *CapacityRequestPolicyDie) ValidValues() *diefields.List[resource.Quanti
 //
 // If the request doesn't contain this capacity entry, Default value is used.
 func (d *CapacityRequestPolicyDie) ValidRange() *CapacityRequestPolicyRangeDie {
-	return diefields.Child(d, capacityRequestPolicyFields.Get().ValidRange)
+	return diefields.Child(d, &capacityRequestPolicyFields, 2).(*CapacityRequestPolicyRangeDie)
 }
 
 // default specifies how much of this capacity is consumed by a request
 // that does not contain an entry for it in DeviceRequest's Capacity.
 func (d *CapacityRequestPolicyDieMut) Default() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, capacityRequestPolicyFields.Get().Default)
+	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyFields, 0)
 }
 
 // validValues defines a set of acceptable quantity values in consuming requests.
@@ -582,7 +532,7 @@ func (d *CapacityRequestPolicyDieMut) Default() diefields.OptionalMut[resource.Q
 // If the requested amount exceeds all valid values, the request violates the policy,
 // and this device cannot be allocated.
 func (d *CapacityRequestPolicyDieMut) ValidValues() *diefields.ListMut[resource.Quantity, diefields.Value[resource.Quantity], diefields.ValueMut[resource.Quantity]] {
-	return diefields.ListMutOf(d, capacityRequestPolicyFields.Get().ValidValues)
+	return diefields.ValueListMutOf[resource.Quantity](d, &capacityRequestPolicyFields, 1)
 }
 
 // validRange defines an acceptable quantity value range in consuming requests.
@@ -595,7 +545,7 @@ func (d *CapacityRequestPolicyDieMut) ValidValues() *diefields.ListMut[resource.
 //
 // If the request doesn't contain this capacity entry, Default value is used.
 func (d *CapacityRequestPolicyDieMut) ValidRange() *CapacityRequestPolicyRangeDieMut {
-	return diefields.ChildMut(d, capacityRequestPolicyFields.Get().ValidRange)
+	return diefields.ChildMut(d, &capacityRequestPolicyFields, 2).(*CapacityRequestPolicyRangeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -641,22 +591,10 @@ func (*CapacityRequestPolicyRangeDieMut) DieFrom(b diebase.DieMutBase[*CapacityR
 
 var CapacityRequestPolicyRangeBlank = diebase.Blank[CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type capacityRequestPolicyRangeFieldsTable struct {
-	Min  diefields.Field[*CapacityRequestPolicyRange, *resource.Quantity]
-	Max  diefields.Field[*CapacityRequestPolicyRange, *resource.Quantity]
-	Step diefields.Field[*CapacityRequestPolicyRange, *resource.Quantity]
-}
-
-var capacityRequestPolicyRangeFields = &diefields.Table[*capacityRequestPolicyRangeFieldsTable]{Build: func() (f *capacityRequestPolicyRangeFieldsTable) {
-	f = new(capacityRequestPolicyRangeFieldsTable)
-	_ = annotated
-	f.Min = diefields.NewField[*CapacityRequestPolicyRange, *resource.Quantity]("min")
-	f.Max = diefields.NewField[*CapacityRequestPolicyRange, *resource.Quantity]("max")
-	f.Step = diefields.NewField[*CapacityRequestPolicyRange, *resource.Quantity]("step")
-	return
+var capacityRequestPolicyRangeFields = diefields.Table{Of: (*CapacityRequestPolicyRange)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "min", Type: (**resource.Quantity)(nil)},
+	{Wire: "max", Type: (**resource.Quantity)(nil)},
+	{Wire: "step", Type: (**resource.Quantity)(nil)},
 }}
 
 // min specifies the minimum capacity allowed for a consumption request.
@@ -665,7 +603,7 @@ var capacityRequestPolicyRangeFields = &diefields.Table[*capacityRequestPolicyRa
 // and less than or equal to the capacity value.
 // requestPolicy.default must be more than or equal to the minimum.
 func (d *CapacityRequestPolicyRangeDie) Min() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, capacityRequestPolicyRangeFields.Get().Min)
+	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 0)
 }
 
 // max defines the upper limit for capacity that can be requested.
@@ -673,7 +611,7 @@ func (d *CapacityRequestPolicyRangeDie) Min() diefields.Optional[resource.Quanti
 // Max must be less than or equal to the capacity value.
 // Min and requestPolicy.default must be less than or equal to the maximum.
 func (d *CapacityRequestPolicyRangeDie) Max() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, capacityRequestPolicyRangeFields.Get().Max)
+	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 1)
 }
 
 // step defines the step size between valid capacity amounts within the range.
@@ -681,7 +619,7 @@ func (d *CapacityRequestPolicyRangeDie) Max() diefields.Optional[resource.Quanti
 // Max (if set) and requestPolicy.default must be a multiple of Step.
 // Min + Step must be less than or equal to the capacity value.
 func (d *CapacityRequestPolicyRangeDie) Step() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, capacityRequestPolicyRangeFields.Get().Step)
+	return diefields.OptionalOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 2)
 }
 
 // min specifies the minimum capacity allowed for a consumption request.
@@ -690,7 +628,7 @@ func (d *CapacityRequestPolicyRangeDie) Step() diefields.Optional[resource.Quant
 // and less than or equal to the capacity value.
 // requestPolicy.default must be more than or equal to the minimum.
 func (d *CapacityRequestPolicyRangeDieMut) Min() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, capacityRequestPolicyRangeFields.Get().Min)
+	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 0)
 }
 
 // max defines the upper limit for capacity that can be requested.
@@ -698,7 +636,7 @@ func (d *CapacityRequestPolicyRangeDieMut) Min() diefields.OptionalMut[resource.
 // Max must be less than or equal to the capacity value.
 // Min and requestPolicy.default must be less than or equal to the maximum.
 func (d *CapacityRequestPolicyRangeDieMut) Max() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, capacityRequestPolicyRangeFields.Get().Max)
+	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 1)
 }
 
 // step defines the step size between valid capacity amounts within the range.
@@ -706,7 +644,7 @@ func (d *CapacityRequestPolicyRangeDieMut) Max() diefields.OptionalMut[resource.
 // Max (if set) and requestPolicy.default must be a multiple of Step.
 // Min + Step must be less than or equal to the capacity value.
 func (d *CapacityRequestPolicyRangeDieMut) Step() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, capacityRequestPolicyRangeFields.Get().Step)
+	return diefields.OptionalMutOf[resource.Quantity](d, &capacityRequestPolicyRangeFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -738,18 +676,8 @@ func (*CapacityRequirementsDieMut) DieFrom(b diebase.DieMutBase[*CapacityRequire
 
 var CapacityRequirementsBlank = diebase.Blank[CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type capacityRequirementsFieldsTable struct {
-	Requests diefields.MapField[*CapacityRequirements, QualifiedName, resource.Quantity]
-}
-
-var capacityRequirementsFields = &diefields.Table[*capacityRequirementsFieldsTable]{Build: func() (f *capacityRequirementsFieldsTable) {
-	f = new(capacityRequirementsFieldsTable)
-	_ = annotated
-	f.Requests = diefields.NewMap[*CapacityRequirements, QualifiedName, resource.Quantity]("requests")
-	return
+var capacityRequirementsFields = diefields.Table{Of: (*CapacityRequirements)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "requests", Kind: diefields.Entries, Type: (*map[QualifiedName]resource.Quantity)(nil)},
 }}
 
 // requests represent individual device capacity requests for distinct resources.
@@ -794,7 +722,7 @@ var capacityRequirementsFields = &diefields.Table[*capacityRequirementsFieldsTab
 //
 // Requests may have at most 32 entries. The values must not be negative.
 func (d *CapacityRequirementsDie) Requests() *diefields.Map[QualifiedName, resource.Quantity] {
-	return diefields.MapOf(d, capacityRequirementsFields.Get().Requests)
+	return diefields.MapOf[QualifiedName, resource.Quantity](d, &capacityRequirementsFields, 0)
 }
 
 // requests represent individual device capacity requests for distinct resources.
@@ -839,7 +767,7 @@ func (d *CapacityRequirementsDie) Requests() *diefields.Map[QualifiedName, resou
 //
 // Requests may have at most 32 entries. The values must not be negative.
 func (d *CapacityRequirementsDieMut) Requests() *diefields.MapMut[QualifiedName, resource.Quantity] {
-	return diefields.MapMutOf(d, capacityRequirementsFields.Get().Requests)
+	return diefields.MapMutOf[QualifiedName, resource.Quantity](d, &capacityRequirementsFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -871,25 +799,14 @@ func (*CounterDieMut) DieFrom(b diebase.DieMutBase[*Counter, *CounterDie, *Count
 
 var CounterBlank = diebase.Blank[Counter, *CounterDie, *CounterDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type counterFieldsTable struct {
-	Value             diefields.Field[*Counter, resource.Quantity]
-	ConsumptionPolicy diefields.Struct[*Counter, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
-}
-
-var counterFields = &diefields.Table[*counterFieldsTable]{Build: func() (f *counterFieldsTable) {
-	f = new(counterFieldsTable)
-	_ = annotated
-	f.Value = diefields.NewField[*Counter, resource.Quantity]("value")
-	f.ConsumptionPolicy = diefields.NewStruct[*Counter, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]("consumptionPolicy")
-	return
+var counterFields = diefields.Table{Of: (*Counter)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "value", Type: (*resource.Quantity)(nil)},
+	{Wire: "consumptionPolicy", Kind: diefields.Struct, Die: (*CapacityRequestPolicyDie)(nil), DieMut: (*CapacityRequestPolicyDieMut)(nil)},
 }}
 
 // value defines how much of a certain device counter is available.
 func (d *CounterDie) Value() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, counterFields.Get().Value)
+	return diefields.ValueOf[resource.Quantity](d, &counterFields, 0)
 }
 
 // consumptionPolicy defines how devices consume this counter. The consumed
@@ -902,12 +819,12 @@ func (d *CounterDie) Value() diefields.Value[resource.Quantity] {
 // Fixed consumption of already allocated devices is resolved using the
 // current policy and counted even if it violates the policy's limits.
 func (d *CounterDie) ConsumptionPolicy() *CapacityRequestPolicyDie {
-	return diefields.Child(d, counterFields.Get().ConsumptionPolicy)
+	return diefields.Child(d, &counterFields, 1).(*CapacityRequestPolicyDie)
 }
 
 // value defines how much of a certain device counter is available.
 func (d *CounterDieMut) Value() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, counterFields.Get().Value)
+	return diefields.ValueMutOf[resource.Quantity](d, &counterFields, 0)
 }
 
 // consumptionPolicy defines how devices consume this counter. The consumed
@@ -920,7 +837,7 @@ func (d *CounterDieMut) Value() diefields.ValueMut[resource.Quantity] {
 // Fixed consumption of already allocated devices is resolved using the
 // current policy and counted even if it violates the policy's limits.
 func (d *CounterDieMut) ConsumptionPolicy() *CapacityRequestPolicyDieMut {
-	return diefields.ChildMut(d, counterFields.Get().ConsumptionPolicy)
+	return diefields.ChildMut(d, &counterFields, 1).(*CapacityRequestPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -952,27 +869,16 @@ func (*CounterRequirementDieMut) DieFrom(b diebase.DieMutBase[*CounterRequiremen
 
 var CounterRequirementBlank = diebase.Blank[CounterRequirement, *CounterRequirementDie, *CounterRequirementDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type counterRequirementFieldsTable struct {
-	Value     diefields.Field[*CounterRequirement, *resource.Quantity]
-	ValueFrom diefields.Struct[*CounterRequirement, *CounterValueFromDie, *CounterValueFromDieMut]
-}
-
-var counterRequirementFields = &diefields.Table[*counterRequirementFieldsTable]{Build: func() (f *counterRequirementFieldsTable) {
-	f = new(counterRequirementFieldsTable)
-	_ = annotated
-	f.Value = diefields.NewField[*CounterRequirement, *resource.Quantity]("value")
-	f.ValueFrom = diefields.NewStruct[*CounterRequirement, *CounterValueFromDie, *CounterValueFromDieMut]("valueFrom")
-	return
+var counterRequirementFields = diefields.Table{Of: (*CounterRequirement)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "value", Type: (**resource.Quantity)(nil)},
+	{Wire: "valueFrom", Kind: diefields.Struct, Die: (*CounterValueFromDie)(nil), DieMut: (*CounterValueFromDieMut)(nil)},
 }}
 
 // value defines the statically consumed amount.
 //
 // Exactly one of value or valueFrom must be specified.
 func (d *CounterRequirementDie) Value() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, counterRequirementFields.Get().Value)
+	return diefields.OptionalOf[resource.Quantity](d, &counterRequirementFields, 0)
 }
 
 // valueFrom looks up the requested capacity value in a ResourceClaim via
@@ -981,14 +887,14 @@ func (d *CounterRequirementDie) Value() diefields.Optional[resource.Quantity] {
 //
 // Exactly one of value or valueFrom must be specified.
 func (d *CounterRequirementDie) ValueFrom() *CounterValueFromDie {
-	return diefields.Child(d, counterRequirementFields.Get().ValueFrom)
+	return diefields.Child(d, &counterRequirementFields, 1).(*CounterValueFromDie)
 }
 
 // value defines the statically consumed amount.
 //
 // Exactly one of value or valueFrom must be specified.
 func (d *CounterRequirementDieMut) Value() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, counterRequirementFields.Get().Value)
+	return diefields.OptionalMutOf[resource.Quantity](d, &counterRequirementFields, 0)
 }
 
 // valueFrom looks up the requested capacity value in a ResourceClaim via
@@ -997,7 +903,7 @@ func (d *CounterRequirementDieMut) Value() diefields.OptionalMut[resource.Quanti
 //
 // Exactly one of value or valueFrom must be specified.
 func (d *CounterRequirementDieMut) ValueFrom() *CounterValueFromDieMut {
-	return diefields.ChildMut(d, counterRequirementFields.Get().ValueFrom)
+	return diefields.ChildMut(d, &counterRequirementFields, 1).(*CounterValueFromDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1036,26 +942,15 @@ func (*CounterSetDieMut) DieFrom(b diebase.DieMutBase[*CounterSet, *CounterSetDi
 
 var CounterSetBlank = diebase.Blank[CounterSet, *CounterSetDie, *CounterSetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type counterSetFieldsTable struct {
-	Name     diefields.Field[*CounterSet, string]
-	Counters diefields.Field[*CounterSet, map[string]Counter]
-}
-
-var counterSetFields = &diefields.Table[*counterSetFieldsTable]{Build: func() (f *counterSetFieldsTable) {
-	f = new(counterSetFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*CounterSet, string]("name")
-	f.Counters = diefields.NewField[*CounterSet, map[string]Counter]("counters")
-	return
+var counterSetFields = diefields.Table{Of: (*CounterSet)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "counters", Type: (*map[string]Counter)(nil)},
 }}
 
 // name defines the name of the counter set.
 // It must be a DNS label.
 func (d *CounterSetDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, counterSetFields.Get().Name)
+	return diefields.ValueOf[string](d, &counterSetFields, 0)
 }
 
 // counters defines the set of counters for this CounterSet
@@ -1063,13 +958,13 @@ func (d *CounterSetDie) Name() diefields.Value[string] {
 //
 // The maximum number of counters is 32.
 func (d *CounterSetDie) Counters() diefields.Value[map[string]Counter] {
-	return diefields.ValueOf(d, counterSetFields.Get().Counters)
+	return diefields.ValueOf[map[string]Counter](d, &counterSetFields, 1)
 }
 
 // name defines the name of the counter set.
 // It must be a DNS label.
 func (d *CounterSetDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, counterSetFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &counterSetFields, 0)
 }
 
 // counters defines the set of counters for this CounterSet
@@ -1077,7 +972,7 @@ func (d *CounterSetDieMut) Name() diefields.ValueMut[string] {
 //
 // The maximum number of counters is 32.
 func (d *CounterSetDieMut) Counters() diefields.ValueMut[map[string]Counter] {
-	return diefields.ValueMutOf(d, counterSetFields.Get().Counters)
+	return diefields.ValueMutOf[map[string]Counter](d, &counterSetFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1118,44 +1013,33 @@ func (*CounterSetConsumptionDieMut) DieFrom(b diebase.DieMutBase[*CounterSetCons
 
 var CounterSetConsumptionBlank = diebase.Blank[CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type counterSetConsumptionFieldsTable struct {
-	CounterSet diefields.Field[*CounterSetConsumption, string]
-	Counters   diefields.MapField[*CounterSetConsumption, string, resource.Quantity]
-}
-
-var counterSetConsumptionFields = &diefields.Table[*counterSetConsumptionFieldsTable]{Build: func() (f *counterSetConsumptionFieldsTable) {
-	f = new(counterSetConsumptionFieldsTable)
-	_ = annotated
-	f.CounterSet = diefields.NewField[*CounterSetConsumption, string]("counterSet")
-	f.Counters = diefields.NewMap[*CounterSetConsumption, string, resource.Quantity]("counters")
-	return
+var counterSetConsumptionFields = diefields.Table{Of: (*CounterSetConsumption)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "counterSet", Type: (*string)(nil)},
+	{Wire: "counters", Kind: diefields.Entries, Type: (*map[string]resource.Quantity)(nil)},
 }}
 
 // counterSet identifies a counter set in the pool named by the containing
 // allocation result.
 func (d *CounterSetConsumptionDie) CounterSet() diefields.Value[string] {
-	return diefields.ValueOf(d, counterSetConsumptionFields.Get().CounterSet)
+	return diefields.ValueOf[string](d, &counterSetConsumptionFields, 0)
 }
 
 // counters records this allocation's resolved quantity for each counter in the set.
 // The map contains at most 32 counters; each quantity must be non-negative.
 func (d *CounterSetConsumptionDie) Counters() *diefields.Map[string, resource.Quantity] {
-	return diefields.MapOf(d, counterSetConsumptionFields.Get().Counters)
+	return diefields.MapOf[string, resource.Quantity](d, &counterSetConsumptionFields, 1)
 }
 
 // counterSet identifies a counter set in the pool named by the containing
 // allocation result.
 func (d *CounterSetConsumptionDieMut) CounterSet() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, counterSetConsumptionFields.Get().CounterSet)
+	return diefields.ValueMutOf[string](d, &counterSetConsumptionFields, 0)
 }
 
 // counters records this allocation's resolved quantity for each counter in the set.
 // The map contains at most 32 counters; each quantity must be non-negative.
 func (d *CounterSetConsumptionDieMut) Counters() *diefields.MapMut[string, resource.Quantity] {
-	return diefields.MapMutOf(d, counterSetConsumptionFields.Get().Counters)
+	return diefields.MapMutOf[string, resource.Quantity](d, &counterSetConsumptionFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1188,18 +1072,8 @@ func (*CounterValueFromDieMut) DieFrom(b diebase.DieMutBase[*CounterValueFrom, *
 
 var CounterValueFromBlank = diebase.Blank[CounterValueFrom, *CounterValueFromDie, *CounterValueFromDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type counterValueFromFieldsTable struct {
-	CapacityName diefields.Field[*CounterValueFrom, QualifiedName]
-}
-
-var counterValueFromFields = &diefields.Table[*counterValueFromFieldsTable]{Build: func() (f *counterValueFromFieldsTable) {
-	f = new(counterValueFromFieldsTable)
-	_ = annotated
-	f.CapacityName = diefields.NewField[*CounterValueFrom, QualifiedName]("capacityName")
-	return
+var counterValueFromFields = diefields.Table{Of: (*CounterValueFrom)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "capacityName", Type: (*QualifiedName)(nil)},
 }}
 
 // capacityName is the name of a capacity that can be requested in a ResourceClaim.
@@ -1213,7 +1087,7 @@ var counterValueFromFields = &diefields.Table[*counterValueFromFieldsTable]{Buil
 // name from the ResourceSlice is used as the domain when matching against
 // capacity requests.
 func (d *CounterValueFromDie) CapacityName() diefields.Value[QualifiedName] {
-	return diefields.ValueOf(d, counterValueFromFields.Get().CapacityName)
+	return diefields.ValueOf[QualifiedName](d, &counterValueFromFields, 0)
 }
 
 // capacityName is the name of a capacity that can be requested in a ResourceClaim.
@@ -1227,7 +1101,7 @@ func (d *CounterValueFromDie) CapacityName() diefields.Value[QualifiedName] {
 // name from the ResourceSlice is used as the domain when matching against
 // capacity requests.
 func (d *CounterValueFromDieMut) CapacityName() diefields.ValueMut[QualifiedName] {
-	return diefields.ValueMutOf(d, counterValueFromFields.Get().CapacityName)
+	return diefields.ValueMutOf[QualifiedName](d, &counterValueFromFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1260,48 +1134,26 @@ func (*DeviceDieMut) DieFrom(b diebase.DieMutBase[*Device, *DeviceDie, *DeviceDi
 
 var DeviceBlank = diebase.Blank[Device, *DeviceDie, *DeviceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceFieldsTable struct {
-	Name                     diefields.Field[*Device, string]
-	Attributes               diefields.Field[*Device, map[QualifiedName]DeviceAttribute]
-	Capacity                 diefields.Field[*Device, map[QualifiedName]DeviceCapacity]
-	ConsumesCounters         diefields.ListField[*Device, DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
-	NodeName                 diefields.Field[*Device, *string]
-	NodeSelector             diefields.Struct[*Device, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
-	AllNodes                 diefields.Field[*Device, *bool]
-	Taints                   diefields.ListField[*Device, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
-	BindsToNode              diefields.Field[*Device, *bool]
-	BindingConditions        diefields.ListField[*Device, string, diefields.Value[string], diefields.ValueMut[string]]
-	BindingFailureConditions diefields.ListField[*Device, string, diefields.Value[string], diefields.ValueMut[string]]
-	AllowMultipleAllocations diefields.Field[*Device, *bool]
-	NodeAllocatableResources diefields.Field[*Device, map[diecorev1.ResourceName]NodeAllocatableResource]
-}
-
-var deviceFields = &diefields.Table[*deviceFieldsTable]{Build: func() (f *deviceFieldsTable) {
-	f = new(deviceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Device, string]("name")
-	f.Attributes = diefields.NewField[*Device, map[QualifiedName]DeviceAttribute]("attributes")
-	f.Capacity = diefields.NewField[*Device, map[QualifiedName]DeviceCapacity]("capacity")
-	f.ConsumesCounters = diefields.NewList[*Device, DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]("consumesCounters")
-	f.NodeName = diefields.NewField[*Device, *string]("nodeName")
-	f.NodeSelector = diefields.NewStruct[*Device, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
-	f.AllNodes = diefields.NewField[*Device, *bool]("allNodes")
-	f.Taints = diefields.NewList[*Device, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]("taints")
-	f.BindsToNode = diefields.NewField[*Device, *bool]("bindsToNode")
-	f.BindingConditions = diefields.NewValueList[*Device, string]("bindingConditions")
-	f.BindingFailureConditions = diefields.NewValueList[*Device, string]("bindingFailureConditions")
-	f.AllowMultipleAllocations = diefields.NewField[*Device, *bool]("allowMultipleAllocations")
-	f.NodeAllocatableResources = diefields.NewField[*Device, map[diecorev1.ResourceName]NodeAllocatableResource]("nodeAllocatableResources")
-	return
+var deviceFields = diefields.Table{Of: (*Device)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "attributes", Type: (*map[QualifiedName]DeviceAttribute)(nil)},
+	{Wire: "capacity", Type: (*map[QualifiedName]DeviceCapacity)(nil)},
+	{Wire: "consumesCounters", Kind: diefields.Items, Type: (*DeviceCounterConsumption)(nil), Die: (*DeviceCounterConsumptionDie)(nil), DieMut: (*DeviceCounterConsumptionDieMut)(nil)},
+	{Wire: "nodeName", Type: (**string)(nil)},
+	{Wire: "nodeSelector", Kind: diefields.Struct, Die: (*diecorev1.NodeSelectorDie)(nil), DieMut: (*diecorev1.NodeSelectorDieMut)(nil)},
+	{Wire: "allNodes", Type: (**bool)(nil)},
+	{Wire: "taints", Kind: diefields.Items, Type: (*DeviceTaint)(nil), Die: (*DeviceTaintDie)(nil), DieMut: (*DeviceTaintDieMut)(nil)},
+	{Wire: "bindsToNode", Type: (**bool)(nil)},
+	{Wire: "bindingConditions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "bindingFailureConditions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "allowMultipleAllocations", Type: (**bool)(nil)},
+	{Wire: "nodeAllocatableResources", Type: (*map[diecorev1.ResourceName]NodeAllocatableResource)(nil)},
 }}
 
 // name is unique identifier among all devices managed by
 // the driver in the pool. It must be a DNS label.
 func (d *DeviceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceFields.Get().Name)
+	return diefields.ValueOf[string](d, &deviceFields, 0)
 }
 
 // attributes defines the set of attributes for this device.
@@ -1309,7 +1161,7 @@ func (d *DeviceDie) Name() diefields.Value[string] {
 //
 // The maximum number of attributes and capacities combined is 32.
 func (d *DeviceDie) Attributes() diefields.Value[map[QualifiedName]DeviceAttribute] {
-	return diefields.ValueOf(d, deviceFields.Get().Attributes)
+	return diefields.ValueOf[map[QualifiedName]DeviceAttribute](d, &deviceFields, 1)
 }
 
 // capacity defines the set of capacities for this device.
@@ -1317,7 +1169,7 @@ func (d *DeviceDie) Attributes() diefields.Value[map[QualifiedName]DeviceAttribu
 //
 // The maximum number of attributes and capacities combined is 32.
 func (d *DeviceDie) Capacity() diefields.Value[map[QualifiedName]DeviceCapacity] {
-	return diefields.ValueOf(d, deviceFields.Get().Capacity)
+	return diefields.ValueOf[map[QualifiedName]DeviceCapacity](d, &deviceFields, 2)
 }
 
 // consumesCounters defines a list of references to sharedCounters
@@ -1329,7 +1181,7 @@ func (d *DeviceDie) Capacity() diefields.Value[map[QualifiedName]DeviceCapacity]
 // The maximum number of device counter consumptions per
 // device is 2.
 func (d *DeviceDie) ConsumesCounters() *diefields.List[DeviceCounterConsumption, *DeviceCounterConsumptionDie] {
-	return diefields.ListOf(d, deviceFields.Get().ConsumesCounters)
+	return diefields.ListOf[DeviceCounterConsumption, *DeviceCounterConsumptionDie](d, &deviceFields, 3)
 }
 
 // nodeName identifies the node where the device is available.
@@ -1337,7 +1189,7 @@ func (d *DeviceDie) ConsumesCounters() *diefields.List[DeviceCounterConsumption,
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
 func (d *DeviceDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceFields.Get().NodeName)
+	return diefields.OptionalOf[string](d, &deviceFields, 4)
 }
 
 // nodeSelector defines the nodes where the device is available.
@@ -1347,7 +1199,7 @@ func (d *DeviceDie) NodeName() diefields.Optional[string] {
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
 func (d *DeviceDie) NodeSelector() *diecorev1.NodeSelectorDie {
-	return diefields.Child(d, deviceFields.Get().NodeSelector)
+	return diefields.Child(d, &deviceFields, 5).(*diecorev1.NodeSelectorDie)
 }
 
 // allNodes indicates that all nodes have access to the device.
@@ -1355,7 +1207,7 @@ func (d *DeviceDie) NodeSelector() *diecorev1.NodeSelectorDie {
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
 func (d *DeviceDie) AllNodes() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceFields.Get().AllNodes)
+	return diefields.OptionalOf[bool](d, &deviceFields, 6)
 }
 
 // taints if specified, these are the driver-defined taints.
@@ -1367,7 +1219,7 @@ func (d *DeviceDie) AllNodes() diefields.Optional[bool] {
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *DeviceDie) Taints() *diefields.List[DeviceTaint, *DeviceTaintDie] {
-	return diefields.ListOf(d, deviceFields.Get().Taints)
+	return diefields.ListOf[DeviceTaint, *DeviceTaintDie](d, &deviceFields, 7)
 }
 
 // bindsToNode indicates if the usage of an allocation involving this device
@@ -1375,7 +1227,7 @@ func (d *DeviceDie) Taints() *diefields.List[DeviceTaint, *DeviceTaintDie] {
 // If set to true, the scheduler will set the ResourceClaim.Status.Allocation.NodeSelector
 // to match the node where the allocation was made.
 func (d *DeviceDie) BindsToNode() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceFields.Get().BindsToNode)
+	return diefields.OptionalOf[bool](d, &deviceFields, 8)
 }
 
 // bindingConditions defines the conditions for proceeding with binding.
@@ -1387,7 +1239,7 @@ func (d *DeviceDie) BindsToNode() diefields.Optional[bool] {
 //
 // The conditions must be a valid condition type string.
 func (d *DeviceDie) BindingConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceFields.Get().BindingConditions)
+	return diefields.ValueListOf[string](d, &deviceFields, 9)
 }
 
 // bindingFailureConditions defines the conditions for binding failure.
@@ -1398,7 +1250,7 @@ func (d *DeviceDie) BindingConditions() *diefields.List[string, diefields.Value[
 //
 // The conditions must be a valid condition type string.
 func (d *DeviceDie) BindingFailureConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceFields.Get().BindingFailureConditions)
+	return diefields.ValueListOf[string](d, &deviceFields, 10)
 }
 
 // allowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
@@ -1406,7 +1258,7 @@ func (d *DeviceDie) BindingFailureConditions() *diefields.List[string, diefields
 // If AllowMultipleAllocations is set to true, the device can be allocated more than once,
 // and all of its capacity is consumable, regardless of whether the requestPolicy is defined or not.
 func (d *DeviceDie) AllowMultipleAllocations() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceFields.Get().AllowMultipleAllocations)
+	return diefields.OptionalOf[bool](d, &deviceFields, 11)
 }
 
 // nodeAllocatableResources defines the mapping of node resources
@@ -1423,13 +1275,13 @@ func (d *DeviceDie) AllowMultipleAllocations() diefields.Optional[bool] {
 // The keys of this map are the node-allocatable resource names (e.g., "cpu", "memory").
 // Extended resource names are not permitted as keys.
 func (d *DeviceDie) NodeAllocatableResources() diefields.Value[map[diecorev1.ResourceName]NodeAllocatableResource] {
-	return diefields.ValueOf(d, deviceFields.Get().NodeAllocatableResources)
+	return diefields.ValueOf[map[diecorev1.ResourceName]NodeAllocatableResource](d, &deviceFields, 12)
 }
 
 // name is unique identifier among all devices managed by
 // the driver in the pool. It must be a DNS label.
 func (d *DeviceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &deviceFields, 0)
 }
 
 // attributes defines the set of attributes for this device.
@@ -1437,7 +1289,7 @@ func (d *DeviceDieMut) Name() diefields.ValueMut[string] {
 //
 // The maximum number of attributes and capacities combined is 32.
 func (d *DeviceDieMut) Attributes() diefields.ValueMut[map[QualifiedName]DeviceAttribute] {
-	return diefields.ValueMutOf(d, deviceFields.Get().Attributes)
+	return diefields.ValueMutOf[map[QualifiedName]DeviceAttribute](d, &deviceFields, 1)
 }
 
 // capacity defines the set of capacities for this device.
@@ -1445,7 +1297,7 @@ func (d *DeviceDieMut) Attributes() diefields.ValueMut[map[QualifiedName]DeviceA
 //
 // The maximum number of attributes and capacities combined is 32.
 func (d *DeviceDieMut) Capacity() diefields.ValueMut[map[QualifiedName]DeviceCapacity] {
-	return diefields.ValueMutOf(d, deviceFields.Get().Capacity)
+	return diefields.ValueMutOf[map[QualifiedName]DeviceCapacity](d, &deviceFields, 2)
 }
 
 // consumesCounters defines a list of references to sharedCounters
@@ -1457,7 +1309,7 @@ func (d *DeviceDieMut) Capacity() diefields.ValueMut[map[QualifiedName]DeviceCap
 // The maximum number of device counter consumptions per
 // device is 2.
 func (d *DeviceDieMut) ConsumesCounters() *diefields.ListMut[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut] {
-	return diefields.ListMutOf(d, deviceFields.Get().ConsumesCounters)
+	return diefields.ListMutOf[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut](d, &deviceFields, 3)
 }
 
 // nodeName identifies the node where the device is available.
@@ -1465,7 +1317,7 @@ func (d *DeviceDieMut) ConsumesCounters() *diefields.ListMut[DeviceCounterConsum
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
 func (d *DeviceDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceFields.Get().NodeName)
+	return diefields.OptionalMutOf[string](d, &deviceFields, 4)
 }
 
 // nodeSelector defines the nodes where the device is available.
@@ -1475,7 +1327,7 @@ func (d *DeviceDieMut) NodeName() diefields.OptionalMut[string] {
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
 func (d *DeviceDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
-	return diefields.ChildMut(d, deviceFields.Get().NodeSelector)
+	return diefields.ChildMut(d, &deviceFields, 5).(*diecorev1.NodeSelectorDieMut)
 }
 
 // allNodes indicates that all nodes have access to the device.
@@ -1483,7 +1335,7 @@ func (d *DeviceDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
 // Must only be set if Spec.PerDeviceNodeSelection is set to true.
 // At most one of NodeName, NodeSelector and AllNodes can be set.
 func (d *DeviceDieMut) AllNodes() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceFields.Get().AllNodes)
+	return diefields.OptionalMutOf[bool](d, &deviceFields, 6)
 }
 
 // taints if specified, these are the driver-defined taints.
@@ -1495,7 +1347,7 @@ func (d *DeviceDieMut) AllNodes() diefields.OptionalMut[bool] {
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *DeviceDieMut) Taints() *diefields.ListMut[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut] {
-	return diefields.ListMutOf(d, deviceFields.Get().Taints)
+	return diefields.ListMutOf[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut](d, &deviceFields, 7)
 }
 
 // bindsToNode indicates if the usage of an allocation involving this device
@@ -1503,7 +1355,7 @@ func (d *DeviceDieMut) Taints() *diefields.ListMut[DeviceTaint, *DeviceTaintDie,
 // If set to true, the scheduler will set the ResourceClaim.Status.Allocation.NodeSelector
 // to match the node where the allocation was made.
 func (d *DeviceDieMut) BindsToNode() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceFields.Get().BindsToNode)
+	return diefields.OptionalMutOf[bool](d, &deviceFields, 8)
 }
 
 // bindingConditions defines the conditions for proceeding with binding.
@@ -1515,7 +1367,7 @@ func (d *DeviceDieMut) BindsToNode() diefields.OptionalMut[bool] {
 //
 // The conditions must be a valid condition type string.
 func (d *DeviceDieMut) BindingConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceFields.Get().BindingConditions)
+	return diefields.ValueListMutOf[string](d, &deviceFields, 9)
 }
 
 // bindingFailureConditions defines the conditions for binding failure.
@@ -1526,7 +1378,7 @@ func (d *DeviceDieMut) BindingConditions() *diefields.ListMut[string, diefields.
 //
 // The conditions must be a valid condition type string.
 func (d *DeviceDieMut) BindingFailureConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceFields.Get().BindingFailureConditions)
+	return diefields.ValueListMutOf[string](d, &deviceFields, 10)
 }
 
 // allowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
@@ -1534,7 +1386,7 @@ func (d *DeviceDieMut) BindingFailureConditions() *diefields.ListMut[string, die
 // If AllowMultipleAllocations is set to true, the device can be allocated more than once,
 // and all of its capacity is consumable, regardless of whether the requestPolicy is defined or not.
 func (d *DeviceDieMut) AllowMultipleAllocations() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceFields.Get().AllowMultipleAllocations)
+	return diefields.OptionalMutOf[bool](d, &deviceFields, 11)
 }
 
 // nodeAllocatableResources defines the mapping of node resources
@@ -1551,7 +1403,7 @@ func (d *DeviceDieMut) AllowMultipleAllocations() diefields.OptionalMut[bool] {
 // The keys of this map are the node-allocatable resource names (e.g., "cpu", "memory").
 // Extended resource names are not permitted as keys.
 func (d *DeviceDieMut) NodeAllocatableResources() diefields.ValueMut[map[diecorev1.ResourceName]NodeAllocatableResource] {
-	return diefields.ValueMutOf(d, deviceFields.Get().NodeAllocatableResources)
+	return diefields.ValueMutOf[map[diecorev1.ResourceName]NodeAllocatableResource](d, &deviceFields, 12)
 }
 
 // +kubebuilder:object:generate=false
@@ -1583,31 +1435,18 @@ func (*DeviceAllocationConfigurationDieMut) DieFrom(b diebase.DieMutBase[*Device
 
 var DeviceAllocationConfigurationBlank = diebase.Blank[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceAllocationConfigurationFieldsTable struct {
-	Source              diefields.Field[*DeviceAllocationConfiguration, AllocationConfigSource]
-	Requests            diefields.ListField[*DeviceAllocationConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
-	Opaque              diefields.Struct[*DeviceAllocationConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-	DeviceConfiguration diefields.Struct[*DeviceAllocationConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
-}
-
-var deviceAllocationConfigurationFields = &diefields.Table[*deviceAllocationConfigurationFieldsTable]{Build: func() (f *deviceAllocationConfigurationFieldsTable) {
-	f = new(deviceAllocationConfigurationFieldsTable)
-	_ = annotated
-	f.Source = diefields.NewField[*DeviceAllocationConfiguration, AllocationConfigSource]("source")
-	f.Requests = diefields.NewValueList[*DeviceAllocationConfiguration, string]("requests")
-	f.Opaque = diefields.NewStruct[*DeviceAllocationConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	f.DeviceConfiguration = diefields.NewInlineStruct[*DeviceAllocationConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
-	return
+var deviceAllocationConfigurationFields = diefields.Table{Of: (*DeviceAllocationConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "source", Type: (*AllocationConfigSource)(nil)},
+	{Wire: "requests", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "opaque", Kind: diefields.Struct, Die: (*OpaqueDeviceConfigurationDie)(nil), DieMut: (*OpaqueDeviceConfigurationDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*DeviceConfigurationDie)(nil), DieMut: (*DeviceConfigurationDieMut)(nil)},
 }}
 
 // source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
 func (d *DeviceAllocationConfigurationDie) Source() diefields.Value[AllocationConfigSource] {
-	return diefields.ValueOf(d, deviceAllocationConfigurationFields.Get().Source)
+	return diefields.ValueOf[AllocationConfigSource](d, &deviceAllocationConfigurationFields, 0)
 }
 
 // requests lists the names of requests where the configuration applies.
@@ -1617,24 +1456,24 @@ func (d *DeviceAllocationConfigurationDie) Source() diefields.Value[AllocationCo
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
 func (d *DeviceAllocationConfigurationDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceAllocationConfigurationFields.Get().Requests)
+	return diefields.ValueListOf[string](d, &deviceAllocationConfigurationFields, 1)
 }
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceAllocationConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
-	return diefields.Child(d, deviceAllocationConfigurationFields.Get().Opaque)
+	return diefields.Child(d, &deviceAllocationConfigurationFields, 2).(*OpaqueDeviceConfigurationDie)
 }
 
 // DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
 func (d *DeviceAllocationConfigurationDie) DeviceConfiguration() *DeviceConfigurationDie {
-	return diefields.Child(d, deviceAllocationConfigurationFields.Get().DeviceConfiguration)
+	return diefields.Child(d, &deviceAllocationConfigurationFields, 3).(*DeviceConfigurationDie)
 }
 
 // source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
 func (d *DeviceAllocationConfigurationDieMut) Source() diefields.ValueMut[AllocationConfigSource] {
-	return diefields.ValueMutOf(d, deviceAllocationConfigurationFields.Get().Source)
+	return diefields.ValueMutOf[AllocationConfigSource](d, &deviceAllocationConfigurationFields, 0)
 }
 
 // requests lists the names of requests where the configuration applies.
@@ -1644,17 +1483,17 @@ func (d *DeviceAllocationConfigurationDieMut) Source() diefields.ValueMut[Alloca
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
 func (d *DeviceAllocationConfigurationDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceAllocationConfigurationFields.Get().Requests)
+	return diefields.ValueListMutOf[string](d, &deviceAllocationConfigurationFields, 1)
 }
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceAllocationConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceAllocationConfigurationFields.Get().Opaque)
+	return diefields.ChildMut(d, &deviceAllocationConfigurationFields, 2).(*OpaqueDeviceConfigurationDieMut)
 }
 
 // DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
 func (d *DeviceAllocationConfigurationDieMut) DeviceConfiguration() *DeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceAllocationConfigurationFields.Get().DeviceConfiguration)
+	return diefields.ChildMut(d, &deviceAllocationConfigurationFields, 3).(*DeviceConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1686,25 +1525,14 @@ func (*DeviceAllocationResultDieMut) DieFrom(b diebase.DieMutBase[*DeviceAllocat
 
 var DeviceAllocationResultBlank = diebase.Blank[DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceAllocationResultFieldsTable struct {
-	Results diefields.ListField[*DeviceAllocationResult, DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
-	Config  diefields.ListField[*DeviceAllocationResult, DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
-}
-
-var deviceAllocationResultFields = &diefields.Table[*deviceAllocationResultFieldsTable]{Build: func() (f *deviceAllocationResultFieldsTable) {
-	f = new(deviceAllocationResultFieldsTable)
-	_ = annotated
-	f.Results = diefields.NewList[*DeviceAllocationResult, DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]("results")
-	f.Config = diefields.NewList[*DeviceAllocationResult, DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]("config")
-	return
+var deviceAllocationResultFields = diefields.Table{Of: (*DeviceAllocationResult)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "results", Kind: diefields.Items, Type: (*DeviceRequestAllocationResult)(nil), Die: (*DeviceRequestAllocationResultDie)(nil), DieMut: (*DeviceRequestAllocationResultDieMut)(nil)},
+	{Wire: "config", Kind: diefields.Items, Type: (*DeviceAllocationConfiguration)(nil), Die: (*DeviceAllocationConfigurationDie)(nil), DieMut: (*DeviceAllocationConfigurationDieMut)(nil)},
 }}
 
 // results lists all allocated devices.
 func (d *DeviceAllocationResultDie) Results() *diefields.List[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie] {
-	return diefields.ListOf(d, deviceAllocationResultFields.Get().Results)
+	return diefields.ListOf[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie](d, &deviceAllocationResultFields, 0)
 }
 
 // config is a combination of all the claim and class configuration parameters.
@@ -1715,12 +1543,12 @@ func (d *DeviceAllocationResultDie) Results() *diefields.List[DeviceRequestAlloc
 // parameters they support. They can silently ignore unknown configuration
 // parameters.
 func (d *DeviceAllocationResultDie) Config() *diefields.List[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie] {
-	return diefields.ListOf(d, deviceAllocationResultFields.Get().Config)
+	return diefields.ListOf[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie](d, &deviceAllocationResultFields, 1)
 }
 
 // results lists all allocated devices.
 func (d *DeviceAllocationResultDieMut) Results() *diefields.ListMut[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut] {
-	return diefields.ListMutOf(d, deviceAllocationResultFields.Get().Results)
+	return diefields.ListMutOf[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut](d, &deviceAllocationResultFields, 0)
 }
 
 // config is a combination of all the claim and class configuration parameters.
@@ -1731,7 +1559,7 @@ func (d *DeviceAllocationResultDieMut) Results() *diefields.ListMut[DeviceReques
 // parameters they support. They can silently ignore unknown configuration
 // parameters.
 func (d *DeviceAllocationResultDieMut) Config() *diefields.ListMut[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut] {
-	return diefields.ListMutOf(d, deviceAllocationResultFields.Get().Config)
+	return diefields.ListMutOf[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut](d, &deviceAllocationResultFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1763,67 +1591,50 @@ func (*DeviceAttributeDieMut) DieFrom(b diebase.DieMutBase[*DeviceAttribute, *De
 
 var DeviceAttributeBlank = diebase.Blank[DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceAttributeFieldsTable struct {
-	IntValue      diefields.Field[*DeviceAttribute, *int64]
-	BoolValue     diefields.Field[*DeviceAttribute, *bool]
-	StringValue   diefields.Field[*DeviceAttribute, *string]
-	VersionValue  diefields.Field[*DeviceAttribute, *string]
-	IntValues     diefields.ListField[*DeviceAttribute, int64, diefields.Value[int64], diefields.ValueMut[int64]]
-	BoolValues    diefields.ListField[*DeviceAttribute, bool, diefields.Value[bool], diefields.ValueMut[bool]]
-	StringValues  diefields.ListField[*DeviceAttribute, string, diefields.Value[string], diefields.ValueMut[string]]
-	VersionValues diefields.ListField[*DeviceAttribute, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var deviceAttributeFields = &diefields.Table[*deviceAttributeFieldsTable]{Build: func() (f *deviceAttributeFieldsTable) {
-	f = new(deviceAttributeFieldsTable)
-	_ = annotated
-	f.IntValue = diefields.NewField[*DeviceAttribute, *int64]("int")
-	f.BoolValue = diefields.NewField[*DeviceAttribute, *bool]("bool")
-	f.StringValue = diefields.NewField[*DeviceAttribute, *string]("string")
-	f.VersionValue = diefields.NewField[*DeviceAttribute, *string]("version")
-	f.IntValues = diefields.NewValueList[*DeviceAttribute, int64]("ints")
-	f.BoolValues = diefields.NewValueList[*DeviceAttribute, bool]("bools")
-	f.StringValues = diefields.NewValueList[*DeviceAttribute, string]("strings")
-	f.VersionValues = diefields.NewValueList[*DeviceAttribute, string]("versions")
-	return
+var deviceAttributeFields = diefields.Table{Of: (*DeviceAttribute)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "int", Type: (**int64)(nil)},
+	{Wire: "bool", Type: (**bool)(nil)},
+	{Wire: "string", Type: (**string)(nil)},
+	{Wire: "version", Type: (**string)(nil)},
+	{Wire: "ints", Kind: diefields.Items, Type: (*int64)(nil)},
+	{Wire: "bools", Kind: diefields.Items, Type: (*bool)(nil)},
+	{Wire: "strings", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "versions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // int is a number.
 func (d *DeviceAttributeDie) IntValue() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, deviceAttributeFields.Get().IntValue)
+	return diefields.OptionalOf[int64](d, &deviceAttributeFields, 0)
 }
 
 // bool is a true/false value.
 func (d *DeviceAttributeDie) BoolValue() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceAttributeFields.Get().BoolValue)
+	return diefields.OptionalOf[bool](d, &deviceAttributeFields, 1)
 }
 
 // string is a string. Must not be longer than 64 characters.
 func (d *DeviceAttributeDie) StringValue() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceAttributeFields.Get().StringValue)
+	return diefields.OptionalOf[string](d, &deviceAttributeFields, 2)
 }
 
 // version is a semantic version according to semver.org spec 2.0.0.
 // Must not be longer than 64 characters.
 func (d *DeviceAttributeDie) VersionValue() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceAttributeFields.Get().VersionValue)
+	return diefields.OptionalOf[string](d, &deviceAttributeFields, 3)
 }
 
 // ints is a non-empty list of numbers.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) IntValues() *diefields.List[int64, diefields.Value[int64]] {
-	return diefields.ListOf(d, deviceAttributeFields.Get().IntValues)
+	return diefields.ValueListOf[int64](d, &deviceAttributeFields, 4)
 }
 
 // bools is a non-empty list of true/false values.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) BoolValues() *diefields.List[bool, diefields.Value[bool]] {
-	return diefields.ListOf(d, deviceAttributeFields.Get().BoolValues)
+	return diefields.ValueListOf[bool](d, &deviceAttributeFields, 5)
 }
 
 // strings is a non-empty list of strings.
@@ -1831,7 +1642,7 @@ func (d *DeviceAttributeDie) BoolValues() *diefields.List[bool, diefields.Value[
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) StringValues() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceAttributeFields.Get().StringValues)
+	return diefields.ValueListOf[string](d, &deviceAttributeFields, 6)
 }
 
 // versions is a non-empty list of semantic versions according to semver.org spec 2.0.0.
@@ -1839,42 +1650,42 @@ func (d *DeviceAttributeDie) StringValues() *diefields.List[string, diefields.Va
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDie) VersionValues() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceAttributeFields.Get().VersionValues)
+	return diefields.ValueListOf[string](d, &deviceAttributeFields, 7)
 }
 
 // int is a number.
 func (d *DeviceAttributeDieMut) IntValue() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().IntValue)
+	return diefields.OptionalMutOf[int64](d, &deviceAttributeFields, 0)
 }
 
 // bool is a true/false value.
 func (d *DeviceAttributeDieMut) BoolValue() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().BoolValue)
+	return diefields.OptionalMutOf[bool](d, &deviceAttributeFields, 1)
 }
 
 // string is a string. Must not be longer than 64 characters.
 func (d *DeviceAttributeDieMut) StringValue() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().StringValue)
+	return diefields.OptionalMutOf[string](d, &deviceAttributeFields, 2)
 }
 
 // version is a semantic version according to semver.org spec 2.0.0.
 // Must not be longer than 64 characters.
 func (d *DeviceAttributeDieMut) VersionValue() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceAttributeFields.Get().VersionValue)
+	return diefields.OptionalMutOf[string](d, &deviceAttributeFields, 3)
 }
 
 // ints is a non-empty list of numbers.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) IntValues() *diefields.ListMut[int64, diefields.Value[int64], diefields.ValueMut[int64]] {
-	return diefields.ListMutOf(d, deviceAttributeFields.Get().IntValues)
+	return diefields.ValueListMutOf[int64](d, &deviceAttributeFields, 4)
 }
 
 // bools is a non-empty list of true/false values.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) BoolValues() *diefields.ListMut[bool, diefields.Value[bool], diefields.ValueMut[bool]] {
-	return diefields.ListMutOf(d, deviceAttributeFields.Get().BoolValues)
+	return diefields.ValueListMutOf[bool](d, &deviceAttributeFields, 5)
 }
 
 // strings is a non-empty list of strings.
@@ -1882,7 +1693,7 @@ func (d *DeviceAttributeDieMut) BoolValues() *diefields.ListMut[bool, diefields.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) StringValues() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceAttributeFields.Get().StringValues)
+	return diefields.ValueListMutOf[string](d, &deviceAttributeFields, 6)
 }
 
 // versions is a non-empty list of semantic versions according to semver.org spec 2.0.0.
@@ -1890,7 +1701,7 @@ func (d *DeviceAttributeDieMut) StringValues() *diefields.ListMut[string, diefie
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
 func (d *DeviceAttributeDieMut) VersionValues() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceAttributeFields.Get().VersionValues)
+	return diefields.ValueListMutOf[string](d, &deviceAttributeFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -1922,20 +1733,9 @@ func (*DeviceCapacityDieMut) DieFrom(b diebase.DieMutBase[*DeviceCapacity, *Devi
 
 var DeviceCapacityBlank = diebase.Blank[DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceCapacityFieldsTable struct {
-	Value         diefields.Field[*DeviceCapacity, resource.Quantity]
-	RequestPolicy diefields.Struct[*DeviceCapacity, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
-}
-
-var deviceCapacityFields = &diefields.Table[*deviceCapacityFieldsTable]{Build: func() (f *deviceCapacityFieldsTable) {
-	f = new(deviceCapacityFieldsTable)
-	_ = annotated
-	f.Value = diefields.NewField[*DeviceCapacity, resource.Quantity]("value")
-	f.RequestPolicy = diefields.NewStruct[*DeviceCapacity, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]("requestPolicy")
-	return
+var deviceCapacityFields = diefields.Table{Of: (*DeviceCapacity)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "value", Type: (*resource.Quantity)(nil)},
+	{Wire: "requestPolicy", Kind: diefields.Struct, Die: (*CapacityRequestPolicyDie)(nil), DieMut: (*CapacityRequestPolicyDieMut)(nil)},
 }}
 
 // value defines how much of a certain capacity that device has.
@@ -1944,7 +1744,7 @@ var deviceCapacityFields = &diefields.Table[*deviceCapacityFieldsTable]{Build: f
 // The consumed amount is tracked separately by scheduler
 // and does not affect this value.
 func (d *DeviceCapacityDie) Value() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, deviceCapacityFields.Get().Value)
+	return diefields.ValueOf[resource.Quantity](d, &deviceCapacityFields, 0)
 }
 
 // requestPolicy defines how this DeviceCapacity must be consumed
@@ -1957,7 +1757,7 @@ func (d *DeviceCapacityDie) Value() diefields.Value[resource.Quantity] {
 // across all allocations does not exceed the device's defined capacity.
 // If request is also unset, default is the full capacity value.
 func (d *DeviceCapacityDie) RequestPolicy() *CapacityRequestPolicyDie {
-	return diefields.Child(d, deviceCapacityFields.Get().RequestPolicy)
+	return diefields.Child(d, &deviceCapacityFields, 1).(*CapacityRequestPolicyDie)
 }
 
 // value defines how much of a certain capacity that device has.
@@ -1966,7 +1766,7 @@ func (d *DeviceCapacityDie) RequestPolicy() *CapacityRequestPolicyDie {
 // The consumed amount is tracked separately by scheduler
 // and does not affect this value.
 func (d *DeviceCapacityDieMut) Value() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, deviceCapacityFields.Get().Value)
+	return diefields.ValueMutOf[resource.Quantity](d, &deviceCapacityFields, 0)
 }
 
 // requestPolicy defines how this DeviceCapacity must be consumed
@@ -1979,7 +1779,7 @@ func (d *DeviceCapacityDieMut) Value() diefields.ValueMut[resource.Quantity] {
 // across all allocations does not exceed the device's defined capacity.
 // If request is also unset, default is the full capacity value.
 func (d *DeviceCapacityDieMut) RequestPolicy() *CapacityRequestPolicyDieMut {
-	return diefields.ChildMut(d, deviceCapacityFields.Get().RequestPolicy)
+	return diefields.ChildMut(d, &deviceCapacityFields, 1).(*CapacityRequestPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2011,60 +1811,48 @@ func (*DeviceClaimDieMut) DieFrom(b diebase.DieMutBase[*DeviceClaim, *DeviceClai
 
 var DeviceClaimBlank = diebase.Blank[DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceClaimFieldsTable struct {
-	Requests    diefields.ListField[*DeviceClaim, DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
-	Constraints diefields.ListField[*DeviceClaim, DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
-	Config      diefields.ListField[*DeviceClaim, DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
-}
-
-var deviceClaimFields = &diefields.Table[*deviceClaimFieldsTable]{Build: func() (f *deviceClaimFieldsTable) {
-	f = new(deviceClaimFieldsTable)
-	_ = annotated
-	f.Requests = diefields.NewList[*DeviceClaim, DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]("requests")
-	f.Constraints = diefields.NewList[*DeviceClaim, DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]("constraints")
-	f.Config = diefields.NewList[*DeviceClaim, DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]("config")
-	return
+var deviceClaimFields = diefields.Table{Of: (*DeviceClaim)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "requests", Kind: diefields.Items, Type: (*DeviceRequest)(nil), Die: (*DeviceRequestDie)(nil), DieMut: (*DeviceRequestDieMut)(nil)},
+	{Wire: "constraints", Kind: diefields.Items, Type: (*DeviceConstraint)(nil), Die: (*DeviceConstraintDie)(nil), DieMut: (*DeviceConstraintDieMut)(nil)},
+	{Wire: "config", Kind: diefields.Items, Type: (*DeviceClaimConfiguration)(nil), Die: (*DeviceClaimConfigurationDie)(nil), DieMut: (*DeviceClaimConfigurationDieMut)(nil)},
 }}
 
 // requests represent individual requests for distinct devices which
 // must all be satisfied. If empty, nothing needs to be allocated.
 func (d *DeviceClaimDie) Requests() *diefields.List[DeviceRequest, *DeviceRequestDie] {
-	return diefields.ListOf(d, deviceClaimFields.Get().Requests)
+	return diefields.ListOf[DeviceRequest, *DeviceRequestDie](d, &deviceClaimFields, 0)
 }
 
 // constraints must be satisfied by the set of devices that get
 // allocated for the claim.
 func (d *DeviceClaimDie) Constraints() *diefields.List[DeviceConstraint, *DeviceConstraintDie] {
-	return diefields.ListOf(d, deviceClaimFields.Get().Constraints)
+	return diefields.ListOf[DeviceConstraint, *DeviceConstraintDie](d, &deviceClaimFields, 1)
 }
 
 // config holds configuration for multiple potential drivers which
 // could satisfy requests in this claim. It is ignored while allocating
 // the claim.
 func (d *DeviceClaimDie) Config() *diefields.List[DeviceClaimConfiguration, *DeviceClaimConfigurationDie] {
-	return diefields.ListOf(d, deviceClaimFields.Get().Config)
+	return diefields.ListOf[DeviceClaimConfiguration, *DeviceClaimConfigurationDie](d, &deviceClaimFields, 2)
 }
 
 // requests represent individual requests for distinct devices which
 // must all be satisfied. If empty, nothing needs to be allocated.
 func (d *DeviceClaimDieMut) Requests() *diefields.ListMut[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut] {
-	return diefields.ListMutOf(d, deviceClaimFields.Get().Requests)
+	return diefields.ListMutOf[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut](d, &deviceClaimFields, 0)
 }
 
 // constraints must be satisfied by the set of devices that get
 // allocated for the claim.
 func (d *DeviceClaimDieMut) Constraints() *diefields.ListMut[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut] {
-	return diefields.ListMutOf(d, deviceClaimFields.Get().Constraints)
+	return diefields.ListMutOf[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut](d, &deviceClaimFields, 1)
 }
 
 // config holds configuration for multiple potential drivers which
 // could satisfy requests in this claim. It is ignored while allocating
 // the claim.
 func (d *DeviceClaimDieMut) Config() *diefields.ListMut[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut] {
-	return diefields.ListMutOf(d, deviceClaimFields.Get().Config)
+	return diefields.ListMutOf[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut](d, &deviceClaimFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2096,22 +1884,10 @@ func (*DeviceClaimConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceClaim
 
 var DeviceClaimConfigurationBlank = diebase.Blank[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceClaimConfigurationFieldsTable struct {
-	Requests            diefields.ListField[*DeviceClaimConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
-	Opaque              diefields.Struct[*DeviceClaimConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-	DeviceConfiguration diefields.Struct[*DeviceClaimConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
-}
-
-var deviceClaimConfigurationFields = &diefields.Table[*deviceClaimConfigurationFieldsTable]{Build: func() (f *deviceClaimConfigurationFieldsTable) {
-	f = new(deviceClaimConfigurationFieldsTable)
-	_ = annotated
-	f.Requests = diefields.NewValueList[*DeviceClaimConfiguration, string]("requests")
-	f.Opaque = diefields.NewStruct[*DeviceClaimConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	f.DeviceConfiguration = diefields.NewInlineStruct[*DeviceClaimConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
-	return
+var deviceClaimConfigurationFields = diefields.Table{Of: (*DeviceClaimConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "requests", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "opaque", Kind: diefields.Struct, Die: (*OpaqueDeviceConfigurationDie)(nil), DieMut: (*OpaqueDeviceConfigurationDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*DeviceConfigurationDie)(nil), DieMut: (*DeviceConfigurationDieMut)(nil)},
 }}
 
 // requests lists the names of requests where the configuration applies.
@@ -2121,17 +1897,17 @@ var deviceClaimConfigurationFields = &diefields.Table[*deviceClaimConfigurationF
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
 func (d *DeviceClaimConfigurationDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceClaimConfigurationFields.Get().Requests)
+	return diefields.ValueListOf[string](d, &deviceClaimConfigurationFields, 0)
 }
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceClaimConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
-	return diefields.Child(d, deviceClaimConfigurationFields.Get().Opaque)
+	return diefields.Child(d, &deviceClaimConfigurationFields, 1).(*OpaqueDeviceConfigurationDie)
 }
 
 // DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
 func (d *DeviceClaimConfigurationDie) DeviceConfiguration() *DeviceConfigurationDie {
-	return diefields.Child(d, deviceClaimConfigurationFields.Get().DeviceConfiguration)
+	return diefields.Child(d, &deviceClaimConfigurationFields, 2).(*DeviceConfigurationDie)
 }
 
 // requests lists the names of requests where the configuration applies.
@@ -2141,17 +1917,17 @@ func (d *DeviceClaimConfigurationDie) DeviceConfiguration() *DeviceConfiguration
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
 func (d *DeviceClaimConfigurationDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceClaimConfigurationFields.Get().Requests)
+	return diefields.ValueListMutOf[string](d, &deviceClaimConfigurationFields, 0)
 }
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceClaimConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceClaimConfigurationFields.Get().Opaque)
+	return diefields.ChildMut(d, &deviceClaimConfigurationFields, 1).(*OpaqueDeviceConfigurationDieMut)
 }
 
 // DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
 func (d *DeviceClaimConfigurationDieMut) DeviceConfiguration() *DeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceClaimConfigurationFields.Get().DeviceConfiguration)
+	return diefields.ChildMut(d, &deviceClaimConfigurationFields, 2).(*DeviceConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2186,24 +1962,11 @@ func (*DeviceClassDieMut) DieFrom(b diebase.DieMutBase[*DeviceClass, *DeviceClas
 
 var DeviceClassBlank = diebase.BlankOf[DeviceClass, *DeviceClassDie, *DeviceClassDieMut](DeviceClass{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1beta2", Kind: "DeviceClass"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceClassFieldsTable struct {
-	Kind       diefields.Field[*DeviceClass, string]
-	APIVersion diefields.Field[*DeviceClass, string]
-	Metadata   diefields.Struct[*DeviceClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*DeviceClass, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
-}
-
-var deviceClassFields = &diefields.Table[*deviceClassFieldsTable]{Build: func() (f *deviceClassFieldsTable) {
-	f = new(deviceClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*DeviceClass, string]("kind")
-	f.APIVersion = diefields.NewField[*DeviceClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*DeviceClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*DeviceClass, *DeviceClassSpecDie, *DeviceClassSpecDieMut]("spec")
-	return
+var deviceClassFields = diefields.Table{Of: (*DeviceClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*DeviceClassSpecDie)(nil), DieMut: (*DeviceClassSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2212,7 +1975,7 @@ var deviceClassFields = &diefields.Table[*deviceClassFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeviceClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceClassFields.Get().Kind)
+	return diefields.ValueOf[string](d, &deviceClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2220,12 +1983,12 @@ func (d *DeviceClassDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeviceClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceClassFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &deviceClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, deviceClassFields.Get().Metadata)
+	return diefields.Child(d, &deviceClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines what can be allocated and how to configure it.
@@ -2237,7 +2000,7 @@ func (d *DeviceClassDie) Metadata() *diemetav1.ObjectMetaDie {
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceClassDie) Spec() *DeviceClassSpecDie {
-	return diefields.Child(d, deviceClassFields.Get().Spec)
+	return diefields.Child(d, &deviceClassFields, 3).(*DeviceClassSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2246,7 +2009,7 @@ func (d *DeviceClassDie) Spec() *DeviceClassSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeviceClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceClassFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &deviceClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2254,12 +2017,12 @@ func (d *DeviceClassDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeviceClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceClassFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &deviceClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, deviceClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &deviceClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines what can be allocated and how to configure it.
@@ -2271,7 +2034,7 @@ func (d *DeviceClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceClassDieMut) Spec() *DeviceClassSpecDieMut {
-	return diefields.ChildMut(d, deviceClassFields.Get().Spec)
+	return diefields.ChildMut(d, &deviceClassFields, 3).(*DeviceClassSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2303,40 +2066,29 @@ func (*DeviceClassConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceClass
 
 var DeviceClassConfigurationBlank = diebase.Blank[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceClassConfigurationFieldsTable struct {
-	Opaque              diefields.Struct[*DeviceClassConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-	DeviceConfiguration diefields.Struct[*DeviceClassConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
-}
-
-var deviceClassConfigurationFields = &diefields.Table[*deviceClassConfigurationFieldsTable]{Build: func() (f *deviceClassConfigurationFieldsTable) {
-	f = new(deviceClassConfigurationFieldsTable)
-	_ = annotated
-	f.Opaque = diefields.NewStruct[*DeviceClassConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	f.DeviceConfiguration = diefields.NewInlineStruct[*DeviceClassConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
-	return
+var deviceClassConfigurationFields = diefields.Table{Of: (*DeviceClassConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "opaque", Kind: diefields.Struct, Die: (*OpaqueDeviceConfigurationDie)(nil), DieMut: (*OpaqueDeviceConfigurationDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*DeviceConfigurationDie)(nil), DieMut: (*DeviceConfigurationDieMut)(nil)},
 }}
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceClassConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
-	return diefields.Child(d, deviceClassConfigurationFields.Get().Opaque)
+	return diefields.Child(d, &deviceClassConfigurationFields, 0).(*OpaqueDeviceConfigurationDie)
 }
 
 // DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
 func (d *DeviceClassConfigurationDie) DeviceConfiguration() *DeviceConfigurationDie {
-	return diefields.Child(d, deviceClassConfigurationFields.Get().DeviceConfiguration)
+	return diefields.Child(d, &deviceClassConfigurationFields, 1).(*DeviceConfigurationDie)
 }
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceClassConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceClassConfigurationFields.Get().Opaque)
+	return diefields.ChildMut(d, &deviceClassConfigurationFields, 0).(*OpaqueDeviceConfigurationDieMut)
 }
 
 // DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
 func (d *DeviceClassConfigurationDieMut) DeviceConfiguration() *DeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceClassConfigurationFields.Get().DeviceConfiguration)
+	return diefields.ChildMut(d, &deviceClassConfigurationFields, 1).(*DeviceConfigurationDieMut)
 }
 
 // DeviceClassList is a collection of classes.
@@ -2391,29 +2143,16 @@ func (*DeviceClassSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceClassSpec, *De
 
 var DeviceClassSpecBlank = diebase.Blank[DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceClassSpecFieldsTable struct {
-	Selectors               diefields.ListField[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	Config                  diefields.ListField[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
-	ExtendedResourceName    diefields.Field[*DeviceClassSpec, *string]
-	ExtendedResourceRequest diefields.Struct[*DeviceClassSpec, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]
-}
-
-var deviceClassSpecFields = &diefields.Table[*deviceClassSpecFieldsTable]{Build: func() (f *deviceClassSpecFieldsTable) {
-	f = new(deviceClassSpecFieldsTable)
-	_ = annotated
-	f.Selectors = diefields.NewList[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
-	f.Config = diefields.NewList[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]("config")
-	f.ExtendedResourceName = diefields.NewField[*DeviceClassSpec, *string]("extendedResourceName")
-	f.ExtendedResourceRequest = diefields.NewStruct[*DeviceClassSpec, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]("extendedResourceRequest")
-	return
+var deviceClassSpecFields = diefields.Table{Of: (*DeviceClassSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "selectors", Kind: diefields.Items, Type: (*DeviceSelector)(nil), Die: (*DeviceSelectorDie)(nil), DieMut: (*DeviceSelectorDieMut)(nil)},
+	{Wire: "config", Kind: diefields.Items, Type: (*DeviceClassConfiguration)(nil), Die: (*DeviceClassConfigurationDie)(nil), DieMut: (*DeviceClassConfigurationDieMut)(nil)},
+	{Wire: "extendedResourceName", Type: (**string)(nil)},
+	{Wire: "extendedResourceRequest", Kind: diefields.Struct, Die: (*ExtendedResourceRequestDie)(nil), DieMut: (*ExtendedResourceRequestDieMut)(nil)},
 }}
 
 // selectors must be satisfied by a device which is claimed via this class.
 func (d *DeviceClassSpecDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
-	return diefields.ListOf(d, deviceClassSpecFields.Get().Selectors)
+	return diefields.ListOf[DeviceSelector, *DeviceSelectorDie](d, &deviceClassSpecFields, 0)
 }
 
 // config defines configuration parameters that apply to each device that is claimed via this class.
@@ -2422,7 +2161,7 @@ func (d *DeviceClassSpecDie) Selectors() *diefields.List[DeviceSelector, *Device
 //
 // They are passed to the driver, but are not considered while allocating the claim.
 func (d *DeviceClassSpecDie) Config() *diefields.List[DeviceClassConfiguration, *DeviceClassConfigurationDie] {
-	return diefields.ListOf(d, deviceClassSpecFields.Get().Config)
+	return diefields.ListOf[DeviceClassConfiguration, *DeviceClassConfigurationDie](d, &deviceClassSpecFields, 1)
 }
 
 // extendedResourceName is the extended resource name for the devices of this class.
@@ -2434,7 +2173,7 @@ func (d *DeviceClassSpecDie) Config() *diefields.List[DeviceClassConfiguration, 
 // If two classes are created at the same time, then the name of the class
 // lexicographically sorted first is picked.
 func (d *DeviceClassSpecDie) ExtendedResourceName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceClassSpecFields.Get().ExtendedResourceName)
+	return diefields.OptionalOf[string](d, &deviceClassSpecFields, 2)
 }
 
 // extendedResourceRequest defines how the scheduler populates the
@@ -2445,12 +2184,12 @@ func (d *DeviceClassSpecDie) ExtendedResourceName() diefields.Optional[string] {
 // DRAExtendedResourceCapacity feature gate, which depends on
 // DRAConsumableCapacity.
 func (d *DeviceClassSpecDie) ExtendedResourceRequest() *ExtendedResourceRequestDie {
-	return diefields.Child(d, deviceClassSpecFields.Get().ExtendedResourceRequest)
+	return diefields.Child(d, &deviceClassSpecFields, 3).(*ExtendedResourceRequestDie)
 }
 
 // selectors must be satisfied by a device which is claimed via this class.
 func (d *DeviceClassSpecDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
-	return diefields.ListMutOf(d, deviceClassSpecFields.Get().Selectors)
+	return diefields.ListMutOf[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut](d, &deviceClassSpecFields, 0)
 }
 
 // config defines configuration parameters that apply to each device that is claimed via this class.
@@ -2459,7 +2198,7 @@ func (d *DeviceClassSpecDieMut) Selectors() *diefields.ListMut[DeviceSelector, *
 //
 // They are passed to the driver, but are not considered while allocating the claim.
 func (d *DeviceClassSpecDieMut) Config() *diefields.ListMut[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut] {
-	return diefields.ListMutOf(d, deviceClassSpecFields.Get().Config)
+	return diefields.ListMutOf[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut](d, &deviceClassSpecFields, 1)
 }
 
 // extendedResourceName is the extended resource name for the devices of this class.
@@ -2471,7 +2210,7 @@ func (d *DeviceClassSpecDieMut) Config() *diefields.ListMut[DeviceClassConfigura
 // If two classes are created at the same time, then the name of the class
 // lexicographically sorted first is picked.
 func (d *DeviceClassSpecDieMut) ExtendedResourceName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceClassSpecFields.Get().ExtendedResourceName)
+	return diefields.OptionalMutOf[string](d, &deviceClassSpecFields, 2)
 }
 
 // extendedResourceRequest defines how the scheduler populates the
@@ -2482,7 +2221,7 @@ func (d *DeviceClassSpecDieMut) ExtendedResourceName() diefields.OptionalMut[str
 // DRAExtendedResourceCapacity feature gate, which depends on
 // DRAConsumableCapacity.
 func (d *DeviceClassSpecDieMut) ExtendedResourceRequest() *ExtendedResourceRequestDieMut {
-	return diefields.ChildMut(d, deviceClassSpecFields.Get().ExtendedResourceRequest)
+	return diefields.ChildMut(d, &deviceClassSpecFields, 3).(*ExtendedResourceRequestDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2516,28 +2255,18 @@ func (*DeviceConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceConfigurat
 
 var DeviceConfigurationBlank = diebase.Blank[DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceConfigurationFieldsTable struct {
-	Opaque diefields.Struct[*DeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-}
-
-var deviceConfigurationFields = &diefields.Table[*deviceConfigurationFieldsTable]{Build: func() (f *deviceConfigurationFieldsTable) {
-	f = new(deviceConfigurationFieldsTable)
-	_ = annotated
-	f.Opaque = diefields.NewStruct[*DeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	return
+var deviceConfigurationFields = diefields.Table{Of: (*DeviceConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "opaque", Kind: diefields.Struct, Die: (*OpaqueDeviceConfigurationDie)(nil), DieMut: (*OpaqueDeviceConfigurationDieMut)(nil)},
 }}
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
-	return diefields.Child(d, deviceConfigurationFields.Get().Opaque)
+	return diefields.Child(d, &deviceConfigurationFields, 0).(*OpaqueDeviceConfigurationDie)
 }
 
 // opaque provides driver-specific configuration parameters.
 func (d *DeviceConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
-	return diefields.ChildMut(d, deviceConfigurationFields.Get().Opaque)
+	return diefields.ChildMut(d, &deviceConfigurationFields, 0).(*OpaqueDeviceConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2569,22 +2298,10 @@ func (*DeviceConstraintDieMut) DieFrom(b diebase.DieMutBase[*DeviceConstraint, *
 
 var DeviceConstraintBlank = diebase.Blank[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceConstraintFieldsTable struct {
-	Requests          diefields.ListField[*DeviceConstraint, string, diefields.Value[string], diefields.ValueMut[string]]
-	MatchAttribute    diefields.Field[*DeviceConstraint, *FullyQualifiedName]
-	DistinctAttribute diefields.Field[*DeviceConstraint, *FullyQualifiedName]
-}
-
-var deviceConstraintFields = &diefields.Table[*deviceConstraintFieldsTable]{Build: func() (f *deviceConstraintFieldsTable) {
-	f = new(deviceConstraintFieldsTable)
-	_ = annotated
-	f.Requests = diefields.NewValueList[*DeviceConstraint, string]("requests")
-	f.MatchAttribute = diefields.NewField[*DeviceConstraint, *FullyQualifiedName]("matchAttribute")
-	f.DistinctAttribute = diefields.NewField[*DeviceConstraint, *FullyQualifiedName]("distinctAttribute")
-	return
+var deviceConstraintFields = diefields.Table{Of: (*DeviceConstraint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "requests", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "matchAttribute", Type: (**FullyQualifiedName)(nil)},
+	{Wire: "distinctAttribute", Type: (**FullyQualifiedName)(nil)},
 }}
 
 // requests is a list of the one or more requests in this claim which
@@ -2597,7 +2314,7 @@ var deviceConstraintFields = &diefields.Table[*deviceConstraintFieldsTable]{Buil
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the constraint applies to all subrequests.
 func (d *DeviceConstraintDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceConstraintFields.Get().Requests)
+	return diefields.ValueListOf[string](d, &deviceConstraintFields, 0)
 }
 
 // matchAttribute requires that all devices in question have this
@@ -2618,7 +2335,7 @@ func (d *DeviceConstraintDie) Requests() *diefields.List[string, diefields.Value
 //
 // Must include the domain qualifier.
 func (d *DeviceConstraintDie) MatchAttribute() diefields.Optional[FullyQualifiedName] {
-	return diefields.OptionalOf(d, deviceConstraintFields.Get().MatchAttribute)
+	return diefields.OptionalOf[FullyQualifiedName](d, &deviceConstraintFields, 1)
 }
 
 // distinctAttribute requires that all devices in question have this
@@ -2637,7 +2354,7 @@ func (d *DeviceConstraintDie) MatchAttribute() diefields.Optional[FullyQualified
 // This is useful for scenarios where resource requests must be fulfilled by separate physical devices.
 // For example, a container requests two network interfaces that must be allocated from two different physical NICs.
 func (d *DeviceConstraintDie) DistinctAttribute() diefields.Optional[FullyQualifiedName] {
-	return diefields.OptionalOf(d, deviceConstraintFields.Get().DistinctAttribute)
+	return diefields.OptionalOf[FullyQualifiedName](d, &deviceConstraintFields, 2)
 }
 
 // requests is a list of the one or more requests in this claim which
@@ -2650,7 +2367,7 @@ func (d *DeviceConstraintDie) DistinctAttribute() diefields.Optional[FullyQualif
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the constraint applies to all subrequests.
 func (d *DeviceConstraintDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceConstraintFields.Get().Requests)
+	return diefields.ValueListMutOf[string](d, &deviceConstraintFields, 0)
 }
 
 // matchAttribute requires that all devices in question have this
@@ -2671,7 +2388,7 @@ func (d *DeviceConstraintDieMut) Requests() *diefields.ListMut[string, diefields
 //
 // Must include the domain qualifier.
 func (d *DeviceConstraintDieMut) MatchAttribute() diefields.OptionalMut[FullyQualifiedName] {
-	return diefields.OptionalMutOf(d, deviceConstraintFields.Get().MatchAttribute)
+	return diefields.OptionalMutOf[FullyQualifiedName](d, &deviceConstraintFields, 1)
 }
 
 // distinctAttribute requires that all devices in question have this
@@ -2690,7 +2407,7 @@ func (d *DeviceConstraintDieMut) MatchAttribute() diefields.OptionalMut[FullyQua
 // This is useful for scenarios where resource requests must be fulfilled by separate physical devices.
 // For example, a container requests two network interfaces that must be allocated from two different physical NICs.
 func (d *DeviceConstraintDieMut) DistinctAttribute() diefields.OptionalMut[FullyQualifiedName] {
-	return diefields.OptionalMutOf(d, deviceConstraintFields.Get().DistinctAttribute)
+	return diefields.OptionalMutOf[FullyQualifiedName](d, &deviceConstraintFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2723,35 +2440,23 @@ func (*DeviceCounterConsumptionDieMut) DieFrom(b diebase.DieMutBase[*DeviceCount
 
 var DeviceCounterConsumptionBlank = diebase.Blank[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceCounterConsumptionFieldsTable struct {
-	CounterSet          diefields.Field[*DeviceCounterConsumption, string]
-	Counters            diefields.Field[*DeviceCounterConsumption, map[string]CounterRequirement]
-	CompatibilityGroups diefields.ListField[*DeviceCounterConsumption, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var deviceCounterConsumptionFields = &diefields.Table[*deviceCounterConsumptionFieldsTable]{Build: func() (f *deviceCounterConsumptionFieldsTable) {
-	f = new(deviceCounterConsumptionFieldsTable)
-	_ = annotated
-	f.CounterSet = diefields.NewField[*DeviceCounterConsumption, string]("counterSet")
-	f.Counters = diefields.NewField[*DeviceCounterConsumption, map[string]CounterRequirement]("counters")
-	f.CompatibilityGroups = diefields.NewValueList[*DeviceCounterConsumption, string]("compatibilityGroups")
-	return
+var deviceCounterConsumptionFields = diefields.Table{Of: (*DeviceCounterConsumption)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "counterSet", Type: (*string)(nil)},
+	{Wire: "counters", Type: (*map[string]CounterRequirement)(nil)},
+	{Wire: "compatibilityGroups", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // counterSet is the name of the set from which the
 // counters defined will be consumed.
 func (d *DeviceCounterConsumptionDie) CounterSet() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceCounterConsumptionFields.Get().CounterSet)
+	return diefields.ValueOf[string](d, &deviceCounterConsumptionFields, 0)
 }
 
 // counters defines the counters that will be consumed by the device.
 //
 // The maximum number of counters is 32.
 func (d *DeviceCounterConsumptionDie) Counters() diefields.Value[map[string]CounterRequirement] {
-	return diefields.ValueOf(d, deviceCounterConsumptionFields.Get().Counters)
+	return diefields.ValueOf[map[string]CounterRequirement](d, &deviceCounterConsumptionFields, 1)
 }
 
 // compatibilityGroups is a list of opaque group names for
@@ -2774,20 +2479,20 @@ func (d *DeviceCounterConsumptionDie) Counters() diefields.Value[map[string]Coun
 //
 // The maximum number of groups is 2, and the names must be unique.
 func (d *DeviceCounterConsumptionDie) CompatibilityGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceCounterConsumptionFields.Get().CompatibilityGroups)
+	return diefields.ValueListOf[string](d, &deviceCounterConsumptionFields, 2)
 }
 
 // counterSet is the name of the set from which the
 // counters defined will be consumed.
 func (d *DeviceCounterConsumptionDieMut) CounterSet() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceCounterConsumptionFields.Get().CounterSet)
+	return diefields.ValueMutOf[string](d, &deviceCounterConsumptionFields, 0)
 }
 
 // counters defines the counters that will be consumed by the device.
 //
 // The maximum number of counters is 32.
 func (d *DeviceCounterConsumptionDieMut) Counters() diefields.ValueMut[map[string]CounterRequirement] {
-	return diefields.ValueMutOf(d, deviceCounterConsumptionFields.Get().Counters)
+	return diefields.ValueMutOf[map[string]CounterRequirement](d, &deviceCounterConsumptionFields, 1)
 }
 
 // compatibilityGroups is a list of opaque group names for
@@ -2810,7 +2515,7 @@ func (d *DeviceCounterConsumptionDieMut) Counters() diefields.ValueMut[map[strin
 //
 // The maximum number of groups is 2, and the names must be unique.
 func (d *DeviceCounterConsumptionDieMut) CompatibilityGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceCounterConsumptionFields.Get().CompatibilityGroups)
+	return diefields.ValueListMutOf[string](d, &deviceCounterConsumptionFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2842,20 +2547,9 @@ func (*DeviceDerivedAttributeDieMut) DieFrom(b diebase.DieMutBase[*DeviceDerived
 
 var DeviceDerivedAttributeBlank = diebase.Blank[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceDerivedAttributeFieldsTable struct {
-	Name       diefields.Field[*DeviceDerivedAttribute, FullyQualifiedName]
-	Expression diefields.Field[*DeviceDerivedAttribute, string]
-}
-
-var deviceDerivedAttributeFields = &diefields.Table[*deviceDerivedAttributeFieldsTable]{Build: func() (f *deviceDerivedAttributeFieldsTable) {
-	f = new(deviceDerivedAttributeFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*DeviceDerivedAttribute, FullyQualifiedName]("name")
-	f.Expression = diefields.NewField[*DeviceDerivedAttribute, string]("expression")
-	return
+var deviceDerivedAttributeFields = diefields.Table{Of: (*DeviceDerivedAttribute)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*FullyQualifiedName)(nil)},
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // name is the identifier for this derived attribute, used in constraints.
@@ -2873,7 +2567,7 @@ var deviceDerivedAttributeFields = &diefields.Table[*deviceDerivedAttributeField
 // It is not valid to define a derived attribute that isn't used in at least
 // one constraint.
 func (d *DeviceDerivedAttributeDie) Name() diefields.Value[FullyQualifiedName] {
-	return diefields.ValueOf(d, deviceDerivedAttributeFields.Get().Name)
+	return diefields.ValueOf[FullyQualifiedName](d, &deviceDerivedAttributeFields, 0)
 }
 
 // expression is a CEL expression evaluated against each candidate device.
@@ -2904,7 +2598,7 @@ func (d *DeviceDerivedAttributeDie) Name() diefields.Value[FullyQualifiedName] {
 // of logical steps; the combined cost of all derived attributes in a
 // claim is capped by a shared CEL cost budget.
 func (d *DeviceDerivedAttributeDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceDerivedAttributeFields.Get().Expression)
+	return diefields.ValueOf[string](d, &deviceDerivedAttributeFields, 1)
 }
 
 // name is the identifier for this derived attribute, used in constraints.
@@ -2922,7 +2616,7 @@ func (d *DeviceDerivedAttributeDie) Expression() diefields.Value[string] {
 // It is not valid to define a derived attribute that isn't used in at least
 // one constraint.
 func (d *DeviceDerivedAttributeDieMut) Name() diefields.ValueMut[FullyQualifiedName] {
-	return diefields.ValueMutOf(d, deviceDerivedAttributeFields.Get().Name)
+	return diefields.ValueMutOf[FullyQualifiedName](d, &deviceDerivedAttributeFields, 0)
 }
 
 // expression is a CEL expression evaluated against each candidate device.
@@ -2953,7 +2647,7 @@ func (d *DeviceDerivedAttributeDieMut) Name() diefields.ValueMut[FullyQualifiedN
 // of logical steps; the combined cost of all derived attributes in a
 // claim is capped by a shared CEL cost budget.
 func (d *DeviceDerivedAttributeDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceDerivedAttributeFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &deviceDerivedAttributeFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2988,22 +2682,10 @@ func (*DeviceRequestDieMut) DieFrom(b diebase.DieMutBase[*DeviceRequest, *Device
 
 var DeviceRequestBlank = diebase.Blank[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceRequestFieldsTable struct {
-	Name           diefields.Field[*DeviceRequest, string]
-	Exactly        diefields.Struct[*DeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
-	FirstAvailable diefields.ListField[*DeviceRequest, DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
-}
-
-var deviceRequestFields = &diefields.Table[*deviceRequestFieldsTable]{Build: func() (f *deviceRequestFieldsTable) {
-	f = new(deviceRequestFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*DeviceRequest, string]("name")
-	f.Exactly = diefields.NewStruct[*DeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]("exactly")
-	f.FirstAvailable = diefields.NewList[*DeviceRequest, DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]("firstAvailable")
-	return
+var deviceRequestFields = diefields.Table{Of: (*DeviceRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "exactly", Kind: diefields.Struct, Die: (*ExactDeviceRequestDie)(nil), DieMut: (*ExactDeviceRequestDieMut)(nil)},
+	{Wire: "firstAvailable", Kind: diefields.Items, Type: (*DeviceSubRequest)(nil), Die: (*DeviceSubRequestDie)(nil), DieMut: (*DeviceSubRequestDieMut)(nil)},
 }}
 
 // name can be used to reference this request in a pod.spec.containers[].resources.claims
@@ -3017,7 +2699,7 @@ var deviceRequestFields = &diefields.Table[*deviceRequestFieldsTable]{Build: fun
 //
 // Must be a DNS label.
 func (d *DeviceRequestDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceRequestFields.Get().Name)
+	return diefields.ValueOf[string](d, &deviceRequestFields, 0)
 }
 
 // exactly specifies the details for a single request that must
@@ -3025,7 +2707,7 @@ func (d *DeviceRequestDie) Name() diefields.Value[string] {
 //
 // One of Exactly or FirstAvailable must be set.
 func (d *DeviceRequestDie) Exactly() *ExactDeviceRequestDie {
-	return diefields.Child(d, deviceRequestFields.Get().Exactly)
+	return diefields.Child(d, &deviceRequestFields, 1).(*ExactDeviceRequestDie)
 }
 
 // firstAvailable contains subrequests, of which exactly one will be
@@ -3042,7 +2724,7 @@ func (d *DeviceRequestDie) Exactly() *ExactDeviceRequestDie {
 // devices allocated to a claim might not be the optimal set
 // available to the cluster. Scoring will be implemented later.
 func (d *DeviceRequestDie) FirstAvailable() *diefields.List[DeviceSubRequest, *DeviceSubRequestDie] {
-	return diefields.ListOf(d, deviceRequestFields.Get().FirstAvailable)
+	return diefields.ListOf[DeviceSubRequest, *DeviceSubRequestDie](d, &deviceRequestFields, 2)
 }
 
 // name can be used to reference this request in a pod.spec.containers[].resources.claims
@@ -3056,7 +2738,7 @@ func (d *DeviceRequestDie) FirstAvailable() *diefields.List[DeviceSubRequest, *D
 //
 // Must be a DNS label.
 func (d *DeviceRequestDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceRequestFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &deviceRequestFields, 0)
 }
 
 // exactly specifies the details for a single request that must
@@ -3064,7 +2746,7 @@ func (d *DeviceRequestDieMut) Name() diefields.ValueMut[string] {
 //
 // One of Exactly or FirstAvailable must be set.
 func (d *DeviceRequestDieMut) Exactly() *ExactDeviceRequestDieMut {
-	return diefields.ChildMut(d, deviceRequestFields.Get().Exactly)
+	return diefields.ChildMut(d, &deviceRequestFields, 1).(*ExactDeviceRequestDieMut)
 }
 
 // firstAvailable contains subrequests, of which exactly one will be
@@ -3081,7 +2763,7 @@ func (d *DeviceRequestDieMut) Exactly() *ExactDeviceRequestDieMut {
 // devices allocated to a claim might not be the optimal set
 // available to the cluster. Scoring will be implemented later.
 func (d *DeviceRequestDieMut) FirstAvailable() *diefields.ListMut[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut] {
-	return diefields.ListMutOf(d, deviceRequestFields.Get().FirstAvailable)
+	return diefields.ListMutOf[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut](d, &deviceRequestFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -3113,40 +2795,19 @@ func (*DeviceRequestAllocationResultDieMut) DieFrom(b diebase.DieMutBase[*Device
 
 var DeviceRequestAllocationResultBlank = diebase.Blank[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceRequestAllocationResultFieldsTable struct {
-	Request                  diefields.Field[*DeviceRequestAllocationResult, string]
-	Driver                   diefields.Field[*DeviceRequestAllocationResult, string]
-	Pool                     diefields.Field[*DeviceRequestAllocationResult, string]
-	Device                   diefields.Field[*DeviceRequestAllocationResult, string]
-	AdminAccess              diefields.Field[*DeviceRequestAllocationResult, *bool]
-	Tolerations              diefields.ListField[*DeviceRequestAllocationResult, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
-	BindingConditions        diefields.ListField[*DeviceRequestAllocationResult, string, diefields.Value[string], diefields.ValueMut[string]]
-	BindingFailureConditions diefields.ListField[*DeviceRequestAllocationResult, string, diefields.Value[string], diefields.ValueMut[string]]
-	ShareID                  diefields.Field[*DeviceRequestAllocationResult, *types.UID]
-	ConsumedCapacity         diefields.MapField[*DeviceRequestAllocationResult, QualifiedName, resource.Quantity]
-	SkipNodeOperations       diefields.ListField[*DeviceRequestAllocationResult, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
-	ConsumedCounters         diefields.ListMapField[*DeviceRequestAllocationResult, CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut, string]
-}
-
-var deviceRequestAllocationResultFields = &diefields.Table[*deviceRequestAllocationResultFieldsTable]{Build: func() (f *deviceRequestAllocationResultFieldsTable) {
-	f = new(deviceRequestAllocationResultFieldsTable)
-	_ = annotated
-	f.Request = diefields.NewField[*DeviceRequestAllocationResult, string]("request")
-	f.Driver = diefields.NewField[*DeviceRequestAllocationResult, string]("driver")
-	f.Pool = diefields.NewField[*DeviceRequestAllocationResult, string]("pool")
-	f.Device = diefields.NewField[*DeviceRequestAllocationResult, string]("device")
-	f.AdminAccess = diefields.NewField[*DeviceRequestAllocationResult, *bool]("adminAccess")
-	f.Tolerations = diefields.NewList[*DeviceRequestAllocationResult, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
-	f.BindingConditions = diefields.NewValueList[*DeviceRequestAllocationResult, string]("bindingConditions")
-	f.BindingFailureConditions = diefields.NewValueList[*DeviceRequestAllocationResult, string]("bindingFailureConditions")
-	f.ShareID = diefields.NewField[*DeviceRequestAllocationResult, *types.UID]("shareID")
-	f.ConsumedCapacity = diefields.NewMap[*DeviceRequestAllocationResult, QualifiedName, resource.Quantity]("consumedCapacity")
-	f.SkipNodeOperations = diefields.NewValueList[*DeviceRequestAllocationResult, SkipNodeOperation]("skipNodeOperations")
-	f.ConsumedCounters = diefields.NewListMap[*DeviceRequestAllocationResult, CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut]("consumedCounters", func(k string) []any { return []any{k} }, func(e CounterSetConsumption) string { return e.CounterSet })
-	return
+var deviceRequestAllocationResultFields = diefields.Table{Of: (*DeviceRequestAllocationResult)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "request", Type: (*string)(nil)},
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "pool", Type: (*string)(nil)},
+	{Wire: "device", Type: (*string)(nil)},
+	{Wire: "adminAccess", Type: (**bool)(nil)},
+	{Wire: "tolerations", Kind: diefields.Items, Type: (*DeviceToleration)(nil), Die: (*DeviceTolerationDie)(nil), DieMut: (*DeviceTolerationDieMut)(nil)},
+	{Wire: "bindingConditions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "bindingFailureConditions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "shareID", Type: (**types.UID)(nil)},
+	{Wire: "consumedCapacity", Kind: diefields.Entries, Type: (*map[QualifiedName]resource.Quantity)(nil)},
+	{Wire: "skipNodeOperations", Kind: diefields.Items, Type: (*SkipNodeOperation)(nil)},
+	{Wire: "consumedCounters", Kind: diefields.KeyedBy, Type: (*CounterSetConsumption)(nil), Die: (*CounterSetConsumptionDie)(nil), DieMut: (*CounterSetConsumptionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e CounterSetConsumption) string { return e.CounterSet }},
 }}
 
 // request is the name of the request in the claim which caused this
@@ -3157,7 +2818,7 @@ var deviceRequestAllocationResultFields = &diefields.Table[*deviceRequestAllocat
 //
 // Multiple devices may have been allocated per request.
 func (d *DeviceRequestAllocationResultDie) Request() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Request)
+	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 0)
 }
 
 // driver specifies the name of the DRA driver whose kubelet
@@ -3167,7 +2828,7 @@ func (d *DeviceRequestAllocationResultDie) Request() diefields.Value[string] {
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 func (d *DeviceRequestAllocationResultDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Driver)
+	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 1)
 }
 
 // pool together with the driver name and the device name field
@@ -3176,13 +2837,13 @@ func (d *DeviceRequestAllocationResultDie) Driver() diefields.Value[string] {
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
 func (d *DeviceRequestAllocationResultDie) Pool() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Pool)
+	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 2)
 }
 
 // device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
 func (d *DeviceRequestAllocationResultDie) Device() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceRequestAllocationResultFields.Get().Device)
+	return diefields.ValueOf[string](d, &deviceRequestAllocationResultFields, 3)
 }
 
 // adminAccess indicates that this device was allocated for
@@ -3193,7 +2854,7 @@ func (d *DeviceRequestAllocationResultDie) Device() diefields.Value[string] {
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
 func (d *DeviceRequestAllocationResultDie) AdminAccess() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceRequestAllocationResultFields.Get().AdminAccess)
+	return diefields.OptionalOf[bool](d, &deviceRequestAllocationResultFields, 4)
 }
 
 // tolerations is a copy of all tolerations specified in the request at the time
@@ -3204,19 +2865,19 @@ func (d *DeviceRequestAllocationResultDie) AdminAccess() diefields.Optional[bool
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *DeviceRequestAllocationResultDie) Tolerations() *diefields.List[DeviceToleration, *DeviceTolerationDie] {
-	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().Tolerations)
+	return diefields.ListOf[DeviceToleration, *DeviceTolerationDie](d, &deviceRequestAllocationResultFields, 5)
 }
 
 // bindingConditions contains a copy of the BindingConditions
 // from the corresponding ResourceSlice at the time of allocation.
 func (d *DeviceRequestAllocationResultDie) BindingConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().BindingConditions)
+	return diefields.ValueListOf[string](d, &deviceRequestAllocationResultFields, 6)
 }
 
 // bindingFailureConditions contains a copy of the BindingFailureConditions
 // from the corresponding ResourceSlice at the time of allocation.
 func (d *DeviceRequestAllocationResultDie) BindingFailureConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().BindingFailureConditions)
+	return diefields.ValueListOf[string](d, &deviceRequestAllocationResultFields, 7)
 }
 
 // shareID uniquely identifies an individual allocation share of the device,
@@ -3224,7 +2885,7 @@ func (d *DeviceRequestAllocationResultDie) BindingFailureConditions() *diefields
 // It serves as an additional map key to differentiate concurrent shares
 // of the same device.
 func (d *DeviceRequestAllocationResultDie) ShareID() diefields.Optional[types.UID] {
-	return diefields.OptionalOf(d, deviceRequestAllocationResultFields.Get().ShareID)
+	return diefields.OptionalOf[types.UID](d, &deviceRequestAllocationResultFields, 8)
 }
 
 // consumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
@@ -3240,7 +2901,7 @@ func (d *DeviceRequestAllocationResultDie) ShareID() diefields.Optional[types.UI
 //
 // ConsumedCapacity may have at most 32 entries. The values must not be negative.
 func (d *DeviceRequestAllocationResultDie) ConsumedCapacity() *diefields.Map[QualifiedName, resource.Quantity] {
-	return diefields.MapOf(d, deviceRequestAllocationResultFields.Get().ConsumedCapacity)
+	return diefields.MapOf[QualifiedName, resource.Quantity](d, &deviceRequestAllocationResultFields, 9)
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -3249,7 +2910,7 @@ func (d *DeviceRequestAllocationResultDie) ConsumedCapacity() *diefields.Map[Qua
 // a claim skip an operation, that gRPC call will be skipped. It is a copy of
 // the ResourceSlice.spec.skipNodeOperations value at the time when the device was allocated.
 func (d *DeviceRequestAllocationResultDie) SkipNodeOperations() *diefields.List[SkipNodeOperation, diefields.Value[SkipNodeOperation]] {
-	return diefields.ListOf(d, deviceRequestAllocationResultFields.Get().SkipNodeOperations)
+	return diefields.ValueListOf[SkipNodeOperation](d, &deviceRequestAllocationResultFields, 10)
 }
 
 // consumedCounters records resolved valueFrom consumption for the single device
@@ -3303,7 +2964,7 @@ func (d *DeviceRequestAllocationResultDie) SkipNodeOperations() *diefields.List[
 // in a ResourceSlice), keyed by counter set name. Its order has no correspondence
 // to the order of counter sets or devices in ResourceSlices.
 func (d *DeviceRequestAllocationResultDie) ConsumedCounters() *CounterSetConsumptionListMap {
-	return diefields.ListMapOf(d, deviceRequestAllocationResultFields.Get().ConsumedCounters)
+	return diefields.ListMapOf[CounterSetConsumption, *CounterSetConsumptionDie, string](d, &deviceRequestAllocationResultFields, 11)
 }
 
 // request is the name of the request in the claim which caused this
@@ -3314,7 +2975,7 @@ func (d *DeviceRequestAllocationResultDie) ConsumedCounters() *CounterSetConsump
 //
 // Multiple devices may have been allocated per request.
 func (d *DeviceRequestAllocationResultDieMut) Request() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Request)
+	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 0)
 }
 
 // driver specifies the name of the DRA driver whose kubelet
@@ -3324,7 +2985,7 @@ func (d *DeviceRequestAllocationResultDieMut) Request() diefields.ValueMut[strin
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 func (d *DeviceRequestAllocationResultDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Driver)
+	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 1)
 }
 
 // pool together with the driver name and the device name field
@@ -3333,13 +2994,13 @@ func (d *DeviceRequestAllocationResultDieMut) Driver() diefields.ValueMut[string
 // Must not be longer than 253 characters and may contain one or more
 // DNS sub-domains separated by slashes.
 func (d *DeviceRequestAllocationResultDieMut) Pool() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Pool)
+	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 2)
 }
 
 // device references one device instance via its name in the driver's
 // resource pool. It must be a DNS label.
 func (d *DeviceRequestAllocationResultDieMut) Device() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceRequestAllocationResultFields.Get().Device)
+	return diefields.ValueMutOf[string](d, &deviceRequestAllocationResultFields, 3)
 }
 
 // adminAccess indicates that this device was allocated for
@@ -3350,7 +3011,7 @@ func (d *DeviceRequestAllocationResultDieMut) Device() diefields.ValueMut[string
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
 func (d *DeviceRequestAllocationResultDieMut) AdminAccess() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceRequestAllocationResultFields.Get().AdminAccess)
+	return diefields.OptionalMutOf[bool](d, &deviceRequestAllocationResultFields, 4)
 }
 
 // tolerations is a copy of all tolerations specified in the request at the time
@@ -3361,19 +3022,19 @@ func (d *DeviceRequestAllocationResultDieMut) AdminAccess() diefields.OptionalMu
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *DeviceRequestAllocationResultDieMut) Tolerations() *diefields.ListMut[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut] {
-	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().Tolerations)
+	return diefields.ListMutOf[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut](d, &deviceRequestAllocationResultFields, 5)
 }
 
 // bindingConditions contains a copy of the BindingConditions
 // from the corresponding ResourceSlice at the time of allocation.
 func (d *DeviceRequestAllocationResultDieMut) BindingConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().BindingConditions)
+	return diefields.ValueListMutOf[string](d, &deviceRequestAllocationResultFields, 6)
 }
 
 // bindingFailureConditions contains a copy of the BindingFailureConditions
 // from the corresponding ResourceSlice at the time of allocation.
 func (d *DeviceRequestAllocationResultDieMut) BindingFailureConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().BindingFailureConditions)
+	return diefields.ValueListMutOf[string](d, &deviceRequestAllocationResultFields, 7)
 }
 
 // shareID uniquely identifies an individual allocation share of the device,
@@ -3381,7 +3042,7 @@ func (d *DeviceRequestAllocationResultDieMut) BindingFailureConditions() *diefie
 // It serves as an additional map key to differentiate concurrent shares
 // of the same device.
 func (d *DeviceRequestAllocationResultDieMut) ShareID() diefields.OptionalMut[types.UID] {
-	return diefields.OptionalMutOf(d, deviceRequestAllocationResultFields.Get().ShareID)
+	return diefields.OptionalMutOf[types.UID](d, &deviceRequestAllocationResultFields, 8)
 }
 
 // consumedCapacity tracks the amount of capacity consumed per device as part of the claim request.
@@ -3397,7 +3058,7 @@ func (d *DeviceRequestAllocationResultDieMut) ShareID() diefields.OptionalMut[ty
 //
 // ConsumedCapacity may have at most 32 entries. The values must not be negative.
 func (d *DeviceRequestAllocationResultDieMut) ConsumedCapacity() *diefields.MapMut[QualifiedName, resource.Quantity] {
-	return diefields.MapMutOf(d, deviceRequestAllocationResultFields.Get().ConsumedCapacity)
+	return diefields.MapMutOf[QualifiedName, resource.Quantity](d, &deviceRequestAllocationResultFields, 9)
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -3406,7 +3067,7 @@ func (d *DeviceRequestAllocationResultDieMut) ConsumedCapacity() *diefields.MapM
 // a claim skip an operation, that gRPC call will be skipped. It is a copy of
 // the ResourceSlice.spec.skipNodeOperations value at the time when the device was allocated.
 func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *diefields.ListMut[SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]] {
-	return diefields.ListMutOf(d, deviceRequestAllocationResultFields.Get().SkipNodeOperations)
+	return diefields.ValueListMutOf[SkipNodeOperation](d, &deviceRequestAllocationResultFields, 10)
 }
 
 // consumedCounters records resolved valueFrom consumption for the single device
@@ -3460,7 +3121,7 @@ func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *diefields.Li
 // in a ResourceSlice), keyed by counter set name. Its order has no correspondence
 // to the order of counter sets or devices in ResourceSlices.
 func (d *DeviceRequestAllocationResultDieMut) ConsumedCounters() *CounterSetConsumptionListMapMut {
-	return diefields.ListMapMutOf(d, deviceRequestAllocationResultFields.Get().ConsumedCounters)
+	return diefields.ListMapMutOf[CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut, string](d, &deviceRequestAllocationResultFields, 11)
 }
 
 // +kubebuilder:object:generate=false
@@ -3492,28 +3153,18 @@ func (*DeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceSelector, *Devi
 
 var DeviceSelectorBlank = diebase.Blank[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceSelectorFieldsTable struct {
-	CEL diefields.Struct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
-}
-
-var deviceSelectorFields = &diefields.Table[*deviceSelectorFieldsTable]{Build: func() (f *deviceSelectorFieldsTable) {
-	f = new(deviceSelectorFieldsTable)
-	_ = annotated
-	f.CEL = diefields.NewStruct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]("cel")
-	return
+var deviceSelectorFields = diefields.Table{Of: (*DeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "cel", Kind: diefields.Struct, Die: (*CELDeviceSelectorDie)(nil), DieMut: (*CELDeviceSelectorDieMut)(nil)},
 }}
 
 // cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDie) CEL() *CELDeviceSelectorDie {
-	return diefields.Child(d, deviceSelectorFields.Get().CEL)
+	return diefields.Child(d, &deviceSelectorFields, 0).(*CELDeviceSelectorDie)
 }
 
 // cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
-	return diefields.ChildMut(d, deviceSelectorFields.Get().CEL)
+	return diefields.ChildMut(d, &deviceSelectorFields, 0).(*CELDeviceSelectorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3552,32 +3203,15 @@ func (*DeviceSubRequestDieMut) DieFrom(b diebase.DieMutBase[*DeviceSubRequest, *
 
 var DeviceSubRequestBlank = diebase.Blank[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceSubRequestFieldsTable struct {
-	Name              diefields.Field[*DeviceSubRequest, string]
-	DeviceClassName   diefields.Field[*DeviceSubRequest, string]
-	Selectors         diefields.ListField[*DeviceSubRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	AllocationMode    diefields.Field[*DeviceSubRequest, DeviceAllocationMode]
-	Count             diefields.Field[*DeviceSubRequest, int64]
-	Tolerations       diefields.ListField[*DeviceSubRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
-	Capacity          diefields.Struct[*DeviceSubRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
-	DerivedAttributes diefields.ListField[*DeviceSubRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
-}
-
-var deviceSubRequestFields = &diefields.Table[*deviceSubRequestFieldsTable]{Build: func() (f *deviceSubRequestFieldsTable) {
-	f = new(deviceSubRequestFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*DeviceSubRequest, string]("name")
-	f.DeviceClassName = diefields.NewField[*DeviceSubRequest, string]("deviceClassName")
-	f.Selectors = diefields.NewList[*DeviceSubRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
-	f.AllocationMode = diefields.NewField[*DeviceSubRequest, DeviceAllocationMode]("allocationMode")
-	f.Count = diefields.NewField[*DeviceSubRequest, int64]("count")
-	f.Tolerations = diefields.NewList[*DeviceSubRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
-	f.Capacity = diefields.NewStruct[*DeviceSubRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
-	f.DerivedAttributes = diefields.NewList[*DeviceSubRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]("derivedAttributes")
-	return
+var deviceSubRequestFields = diefields.Table{Of: (*DeviceSubRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "deviceClassName", Type: (*string)(nil)},
+	{Wire: "selectors", Kind: diefields.Items, Type: (*DeviceSelector)(nil), Die: (*DeviceSelectorDie)(nil), DieMut: (*DeviceSelectorDieMut)(nil)},
+	{Wire: "allocationMode", Type: (*DeviceAllocationMode)(nil)},
+	{Wire: "count", Type: (*int64)(nil)},
+	{Wire: "tolerations", Kind: diefields.Items, Type: (*DeviceToleration)(nil), Die: (*DeviceTolerationDie)(nil), DieMut: (*DeviceTolerationDieMut)(nil)},
+	{Wire: "capacity", Kind: diefields.Struct, Die: (*CapacityRequirementsDie)(nil), DieMut: (*CapacityRequirementsDieMut)(nil)},
+	{Wire: "derivedAttributes", Kind: diefields.Items, Type: (*DeviceDerivedAttribute)(nil), Die: (*DeviceDerivedAttributeDie)(nil), DieMut: (*DeviceDerivedAttributeDieMut)(nil)},
 }}
 
 // name can be used to reference this subrequest in the list of constraints
@@ -3586,7 +3220,7 @@ var deviceSubRequestFields = &diefields.Table[*deviceSubRequestFieldsTable]{Buil
 //
 // Must be a DNS label.
 func (d *DeviceSubRequestDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceSubRequestFields.Get().Name)
+	return diefields.ValueOf[string](d, &deviceSubRequestFields, 0)
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -3601,7 +3235,7 @@ func (d *DeviceSubRequestDie) Name() diefields.Value[string] {
 // then administrators can create an empty DeviceClass for users
 // to reference.
 func (d *DeviceSubRequestDie) DeviceClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceSubRequestFields.Get().DeviceClassName)
+	return diefields.ValueOf[string](d, &deviceSubRequestFields, 1)
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -3609,7 +3243,7 @@ func (d *DeviceSubRequestDie) DeviceClassName() diefields.Value[string] {
 // subrequest. All selectors must be satisfied for a device to be
 // considered.
 func (d *DeviceSubRequestDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
-	return diefields.ListOf(d, deviceSubRequestFields.Get().Selectors)
+	return diefields.ListOf[DeviceSelector, *DeviceSelectorDie](d, &deviceSubRequestFields, 2)
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -3630,13 +3264,13 @@ func (d *DeviceSubRequestDie) Selectors() *diefields.List[DeviceSelector, *Devic
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
 func (d *DeviceSubRequestDie) AllocationMode() diefields.Value[DeviceAllocationMode] {
-	return diefields.ValueOf(d, deviceSubRequestFields.Get().AllocationMode)
+	return diefields.ValueOf[DeviceAllocationMode](d, &deviceSubRequestFields, 3)
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *DeviceSubRequestDie) Count() diefields.Value[int64] {
-	return diefields.ValueOf(d, deviceSubRequestFields.Get().Count)
+	return diefields.ValueOf[int64](d, &deviceSubRequestFields, 4)
 }
 
 // tolerations if specified, the request's tolerations.
@@ -3657,7 +3291,7 @@ func (d *DeviceSubRequestDie) Count() diefields.Value[int64] {
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *DeviceSubRequestDie) Tolerations() *diefields.List[DeviceToleration, *DeviceTolerationDie] {
-	return diefields.ListOf(d, deviceSubRequestFields.Get().Tolerations)
+	return diefields.ListOf[DeviceToleration, *DeviceTolerationDie](d, &deviceSubRequestFields, 5)
 }
 
 // capacity define resource requirements against each capacity.
@@ -3673,7 +3307,7 @@ func (d *DeviceSubRequestDie) Tolerations() *diefields.List[DeviceToleration, *D
 // the request fails if there are devices that otherwise match the request,
 // and have this capacity, with a value >= the requested amount, but which cannot be allocated to this request.
 func (d *DeviceSubRequestDie) Capacity() *CapacityRequirementsDie {
-	return diefields.Child(d, deviceSubRequestFields.Get().Capacity)
+	return diefields.Child(d, &deviceSubRequestFields, 6).(*CapacityRequirementsDie)
 }
 
 // derivedAttributes defines a set of virtual attributes computed via CEL expressions
@@ -3697,7 +3331,7 @@ func (d *DeviceSubRequestDie) Capacity() *CapacityRequirementsDie {
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
 func (d *DeviceSubRequestDie) DerivedAttributes() *diefields.List[DeviceDerivedAttribute, *DeviceDerivedAttributeDie] {
-	return diefields.ListOf(d, deviceSubRequestFields.Get().DerivedAttributes)
+	return diefields.ListOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie](d, &deviceSubRequestFields, 7)
 }
 
 // name can be used to reference this subrequest in the list of constraints
@@ -3706,7 +3340,7 @@ func (d *DeviceSubRequestDie) DerivedAttributes() *diefields.List[DeviceDerivedA
 //
 // Must be a DNS label.
 func (d *DeviceSubRequestDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &deviceSubRequestFields, 0)
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -3721,7 +3355,7 @@ func (d *DeviceSubRequestDieMut) Name() diefields.ValueMut[string] {
 // then administrators can create an empty DeviceClass for users
 // to reference.
 func (d *DeviceSubRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().DeviceClassName)
+	return diefields.ValueMutOf[string](d, &deviceSubRequestFields, 1)
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -3729,7 +3363,7 @@ func (d *DeviceSubRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
 // subrequest. All selectors must be satisfied for a device to be
 // considered.
 func (d *DeviceSubRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
-	return diefields.ListMutOf(d, deviceSubRequestFields.Get().Selectors)
+	return diefields.ListMutOf[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut](d, &deviceSubRequestFields, 2)
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -3750,13 +3384,13 @@ func (d *DeviceSubRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector, 
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
 func (d *DeviceSubRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAllocationMode] {
-	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().AllocationMode)
+	return diefields.ValueMutOf[DeviceAllocationMode](d, &deviceSubRequestFields, 3)
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *DeviceSubRequestDieMut) Count() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, deviceSubRequestFields.Get().Count)
+	return diefields.ValueMutOf[int64](d, &deviceSubRequestFields, 4)
 }
 
 // tolerations if specified, the request's tolerations.
@@ -3777,7 +3411,7 @@ func (d *DeviceSubRequestDieMut) Count() diefields.ValueMut[int64] {
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *DeviceSubRequestDieMut) Tolerations() *diefields.ListMut[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut] {
-	return diefields.ListMutOf(d, deviceSubRequestFields.Get().Tolerations)
+	return diefields.ListMutOf[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut](d, &deviceSubRequestFields, 5)
 }
 
 // capacity define resource requirements against each capacity.
@@ -3793,7 +3427,7 @@ func (d *DeviceSubRequestDieMut) Tolerations() *diefields.ListMut[DeviceTolerati
 // the request fails if there are devices that otherwise match the request,
 // and have this capacity, with a value >= the requested amount, but which cannot be allocated to this request.
 func (d *DeviceSubRequestDieMut) Capacity() *CapacityRequirementsDieMut {
-	return diefields.ChildMut(d, deviceSubRequestFields.Get().Capacity)
+	return diefields.ChildMut(d, &deviceSubRequestFields, 6).(*CapacityRequirementsDieMut)
 }
 
 // derivedAttributes defines a set of virtual attributes computed via CEL expressions
@@ -3817,7 +3451,7 @@ func (d *DeviceSubRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
 func (d *DeviceSubRequestDieMut) DerivedAttributes() *diefields.ListMut[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut] {
-	return diefields.ListMutOf(d, deviceSubRequestFields.Get().DerivedAttributes)
+	return diefields.ListMutOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut](d, &deviceSubRequestFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -3851,36 +3485,23 @@ func (*DeviceTaintDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaint, *DeviceTain
 
 var DeviceTaintBlank = diebase.Blank[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintFieldsTable struct {
-	Key       diefields.Field[*DeviceTaint, string]
-	Value     diefields.Field[*DeviceTaint, string]
-	Effect    diefields.Field[*DeviceTaint, DeviceTaintEffect]
-	TimeAdded diefields.Field[*DeviceTaint, *diemetav1.Time]
-}
-
-var deviceTaintFields = &diefields.Table[*deviceTaintFieldsTable]{Build: func() (f *deviceTaintFieldsTable) {
-	f = new(deviceTaintFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*DeviceTaint, string]("key")
-	f.Value = diefields.NewField[*DeviceTaint, string]("value")
-	f.Effect = diefields.NewField[*DeviceTaint, DeviceTaintEffect]("effect")
-	f.TimeAdded = diefields.NewField[*DeviceTaint, *diemetav1.Time]("timeAdded")
-	return
+var deviceTaintFields = diefields.Table{Of: (*DeviceTaint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "value", Type: (*string)(nil)},
+	{Wire: "effect", Type: (*DeviceTaintEffect)(nil)},
+	{Wire: "timeAdded", Type: (**diemetav1.Time)(nil)},
 }}
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
 func (d *DeviceTaintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Key)
+	return diefields.ValueOf[string](d, &deviceTaintFields, 0)
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
 func (d *DeviceTaintDie) Value() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Value)
+	return diefields.ValueOf[string](d, &deviceTaintFields, 1)
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -3890,7 +3511,7 @@ func (d *DeviceTaintDie) Value() diefields.Value[string] {
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
 func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Effect)
+	return diefields.ValueOf[DeviceTaintEffect](d, &deviceTaintFields, 2)
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -3905,19 +3526,19 @@ func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
 func (d *DeviceTaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, deviceTaintFields.Get().TimeAdded)
+	return diefields.OptionalOf[diemetav1.Time](d, &deviceTaintFields, 3)
 }
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
 func (d *DeviceTaintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &deviceTaintFields, 0)
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
 func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Value)
+	return diefields.ValueMutOf[string](d, &deviceTaintFields, 1)
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -3927,7 +3548,7 @@ func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
 func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Effect)
+	return diefields.ValueMutOf[DeviceTaintEffect](d, &deviceTaintFields, 2)
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -3942,7 +3563,7 @@ func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
 func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, deviceTaintFields.Get().TimeAdded)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &deviceTaintFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -3976,26 +3597,12 @@ func (*DeviceTaintRuleDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRule, *De
 
 var DeviceTaintRuleBlank = diebase.BlankOf[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut](DeviceTaintRule{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1beta2", Kind: "DeviceTaintRule"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleFieldsTable struct {
-	Kind       diefields.Field[*DeviceTaintRule, string]
-	APIVersion diefields.Field[*DeviceTaintRule, string]
-	Metadata   diefields.Struct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
-	Status     diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
-}
-
-var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build: func() (f *deviceTaintRuleFieldsTable) {
-	f = new(deviceTaintRuleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*DeviceTaintRule, string]("kind")
-	f.APIVersion = diefields.NewField[*DeviceTaintRule, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]("status")
-	return
+var deviceTaintRuleFields = diefields.Table{Of: (*DeviceTaintRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*DeviceTaintRuleSpecDie)(nil), DieMut: (*DeviceTaintRuleSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*DeviceTaintRuleStatusDie)(nil), DieMut: (*DeviceTaintRuleStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4004,7 +3611,7 @@ var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build:
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeviceTaintRuleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintRuleFields.Get().Kind)
+	return diefields.ValueOf[string](d, &deviceTaintRuleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4012,24 +3619,24 @@ func (d *DeviceTaintRuleDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeviceTaintRuleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintRuleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &deviceTaintRuleFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceTaintRuleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Metadata)
+	return diefields.Child(d, &deviceTaintRuleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDie) Spec() *DeviceTaintRuleSpecDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Spec)
+	return diefields.Child(d, &deviceTaintRuleFields, 3).(*DeviceTaintRuleSpecDie)
 }
 
 // status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Status)
+	return diefields.Child(d, &deviceTaintRuleFields, 4).(*DeviceTaintRuleStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4038,7 +3645,7 @@ func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeviceTaintRuleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &deviceTaintRuleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4046,24 +3653,24 @@ func (d *DeviceTaintRuleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeviceTaintRuleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &deviceTaintRuleFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceTaintRuleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Metadata)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDieMut) Spec() *DeviceTaintRuleSpecDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Spec)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 3).(*DeviceTaintRuleSpecDieMut)
 }
 
 // status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDieMut) Status() *DeviceTaintRuleStatusDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Status)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 4).(*DeviceTaintRuleStatusDieMut)
 }
 
 // DeviceTaintRuleList is a collection of DeviceTaintRules.
@@ -4117,20 +3724,9 @@ func (*DeviceTaintRuleSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleS
 
 var DeviceTaintRuleSpecBlank = diebase.Blank[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleSpecFieldsTable struct {
-	DeviceSelector diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
-	Taint          diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]
-}
-
-var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable]{Build: func() (f *deviceTaintRuleSpecFieldsTable) {
-	f = new(deviceTaintRuleSpecFieldsTable)
-	_ = annotated
-	f.DeviceSelector = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]("deviceSelector")
-	f.Taint = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]("taint")
-	return
+var deviceTaintRuleSpecFields = diefields.Table{Of: (*DeviceTaintRuleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "deviceSelector", Kind: diefields.Struct, Die: (*DeviceTaintSelectorDie)(nil), DieMut: (*DeviceTaintSelectorDieMut)(nil)},
+	{Wire: "taint", Kind: diefields.Struct, Die: (*DeviceTaintDie)(nil), DieMut: (*DeviceTaintDieMut)(nil)},
 }}
 
 // deviceSelector defines which device(s) the taint is applied to.
@@ -4138,12 +3734,12 @@ var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
 func (d *DeviceTaintRuleSpecDie) DeviceSelector() *DeviceTaintSelectorDie {
-	return diefields.Child(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
+	return diefields.Child(d, &deviceTaintRuleSpecFields, 0).(*DeviceTaintSelectorDie)
 }
 
 // taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
-	return diefields.Child(d, deviceTaintRuleSpecFields.Get().Taint)
+	return diefields.Child(d, &deviceTaintRuleSpecFields, 1).(*DeviceTaintDie)
 }
 
 // deviceSelector defines which device(s) the taint is applied to.
@@ -4151,12 +3747,12 @@ func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
 func (d *DeviceTaintRuleSpecDieMut) DeviceSelector() *DeviceTaintSelectorDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
+	return diefields.ChildMut(d, &deviceTaintRuleSpecFields, 0).(*DeviceTaintSelectorDieMut)
 }
 
 // taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().Taint)
+	return diefields.ChildMut(d, &deviceTaintRuleSpecFields, 1).(*DeviceTaintDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -4188,18 +3784,8 @@ func (*DeviceTaintRuleStatusDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRul
 
 var DeviceTaintRuleStatusBlank = diebase.Blank[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsTable]{Build: func() (f *deviceTaintRuleStatusFieldsTable) {
-	f = new(deviceTaintRuleStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -4223,7 +3809,7 @@ var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsT
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, deviceTaintRuleStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &deviceTaintRuleStatusFields, 0)
 }
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -4247,7 +3833,7 @@ func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, deviceTaintRuleStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &deviceTaintRuleStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -4281,30 +3867,17 @@ func (*DeviceTaintSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintSelec
 
 var DeviceTaintSelectorBlank = diebase.Blank[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintSelectorFieldsTable struct {
-	Driver diefields.Field[*DeviceTaintSelector, *string]
-	Pool   diefields.Field[*DeviceTaintSelector, *string]
-	Device diefields.Field[*DeviceTaintSelector, *string]
-	All    diefields.Field[*DeviceTaintSelector, *bool]
-}
-
-var deviceTaintSelectorFields = &diefields.Table[*deviceTaintSelectorFieldsTable]{Build: func() (f *deviceTaintSelectorFieldsTable) {
-	f = new(deviceTaintSelectorFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*DeviceTaintSelector, *string]("driver")
-	f.Pool = diefields.NewField[*DeviceTaintSelector, *string]("pool")
-	f.Device = diefields.NewField[*DeviceTaintSelector, *string]("device")
-	f.All = diefields.NewField[*DeviceTaintSelector, *bool]("all")
-	return
+var deviceTaintSelectorFields = diefields.Table{Of: (*DeviceTaintSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (**string)(nil)},
+	{Wire: "pool", Type: (**string)(nil)},
+	{Wire: "device", Type: (**string)(nil)},
+	{Wire: "all", Type: (**bool)(nil)},
 }}
 
 // driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
 func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Driver)
+	return diefields.OptionalOf[string](d, &deviceTaintSelectorFields, 0)
 }
 
 // pool is the pool name. If pool is set, only devices in that pool are selected.
@@ -4316,7 +3889,7 @@ func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
 // drivers with node-local devices use the node name as
 // their pool name.
 func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Pool)
+	return diefields.OptionalOf[string](d, &deviceTaintSelectorFields, 1)
 }
 
 // device is the device name. If device is set, only devices with that name are selected.
@@ -4325,7 +3898,7 @@ func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
 func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Device)
+	return diefields.OptionalOf[string](d, &deviceTaintSelectorFields, 2)
 }
 
 // all explicitly selects every device from every driver in the
@@ -4337,13 +3910,13 @@ func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
 // is deprecated and may be rejected in a future release. Set all
 // explicitly instead.
 func (d *DeviceTaintSelectorDie) All() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().All)
+	return diefields.OptionalOf[bool](d, &deviceTaintSelectorFields, 3)
 }
 
 // driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
 func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Driver)
+	return diefields.OptionalMutOf[string](d, &deviceTaintSelectorFields, 0)
 }
 
 // pool is the pool name. If pool is set, only devices in that pool are selected.
@@ -4355,7 +3928,7 @@ func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
 // drivers with node-local devices use the node name as
 // their pool name.
 func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Pool)
+	return diefields.OptionalMutOf[string](d, &deviceTaintSelectorFields, 1)
 }
 
 // device is the device name. If device is set, only devices with that name are selected.
@@ -4364,7 +3937,7 @@ func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
 func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Device)
+	return diefields.OptionalMutOf[string](d, &deviceTaintSelectorFields, 2)
 }
 
 // all explicitly selects every device from every driver in the
@@ -4376,7 +3949,7 @@ func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
 // is deprecated and may be rejected in a future release. Set all
 // explicitly instead.
 func (d *DeviceTaintSelectorDieMut) All() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().All)
+	return diefields.OptionalMutOf[bool](d, &deviceTaintSelectorFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -4409,33 +3982,19 @@ func (*DeviceTolerationDieMut) DieFrom(b diebase.DieMutBase[*DeviceToleration, *
 
 var DeviceTolerationBlank = diebase.Blank[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTolerationFieldsTable struct {
-	Key               diefields.Field[*DeviceToleration, string]
-	Operator          diefields.Field[*DeviceToleration, DeviceTolerationOperator]
-	Value             diefields.Field[*DeviceToleration, string]
-	Effect            diefields.Field[*DeviceToleration, DeviceTaintEffect]
-	TolerationSeconds diefields.Field[*DeviceToleration, *int64]
-}
-
-var deviceTolerationFields = &diefields.Table[*deviceTolerationFieldsTable]{Build: func() (f *deviceTolerationFieldsTable) {
-	f = new(deviceTolerationFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*DeviceToleration, string]("key")
-	f.Operator = diefields.NewField[*DeviceToleration, DeviceTolerationOperator]("operator")
-	f.Value = diefields.NewField[*DeviceToleration, string]("value")
-	f.Effect = diefields.NewField[*DeviceToleration, DeviceTaintEffect]("effect")
-	f.TolerationSeconds = diefields.NewField[*DeviceToleration, *int64]("tolerationSeconds")
-	return
+var deviceTolerationFields = diefields.Table{Of: (*DeviceToleration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "operator", Type: (*DeviceTolerationOperator)(nil)},
+	{Wire: "value", Type: (*string)(nil)},
+	{Wire: "effect", Type: (*DeviceTaintEffect)(nil)},
+	{Wire: "tolerationSeconds", Type: (**int64)(nil)},
 }}
 
 // key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 // Must be a label name.
 func (d *DeviceTolerationDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTolerationFields.Get().Key)
+	return diefields.ValueOf[string](d, &deviceTolerationFields, 0)
 }
 
 // operator represents a key's relationship to the value.
@@ -4443,20 +4002,20 @@ func (d *DeviceTolerationDie) Key() diefields.Value[string] {
 // Exists is equivalent to wildcard for value, so that a ResourceClaim can
 // tolerate all taints of a particular category.
 func (d *DeviceTolerationDie) Operator() diefields.Value[DeviceTolerationOperator] {
-	return diefields.ValueOf(d, deviceTolerationFields.Get().Operator)
+	return diefields.ValueOf[DeviceTolerationOperator](d, &deviceTolerationFields, 1)
 }
 
 // value is the taint value the toleration matches to.
 // If the operator is Exists, the value must be empty, otherwise just a regular string.
 // Must be a label value.
 func (d *DeviceTolerationDie) Value() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTolerationFields.Get().Value)
+	return diefields.ValueOf[string](d, &deviceTolerationFields, 2)
 }
 
 // effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule and NoExecute.
 func (d *DeviceTolerationDie) Effect() diefields.Value[DeviceTaintEffect] {
-	return diefields.ValueOf(d, deviceTolerationFields.Get().Effect)
+	return diefields.ValueOf[DeviceTaintEffect](d, &deviceTolerationFields, 3)
 }
 
 // tolerationSeconds represents the period of time the toleration (which must be
@@ -4466,14 +4025,14 @@ func (d *DeviceTolerationDie) Effect() diefields.Value[DeviceTaintEffect] {
 // If larger than zero, the time when the pod needs to be evicted is calculated as <time when
 // taint was adedd> + <toleration seconds>.
 func (d *DeviceTolerationDie) TolerationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, deviceTolerationFields.Get().TolerationSeconds)
+	return diefields.OptionalOf[int64](d, &deviceTolerationFields, 4)
 }
 
 // key is the taint key that the toleration applies to. Empty means match all taint keys.
 // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
 // Must be a label name.
 func (d *DeviceTolerationDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &deviceTolerationFields, 0)
 }
 
 // operator represents a key's relationship to the value.
@@ -4481,20 +4040,20 @@ func (d *DeviceTolerationDieMut) Key() diefields.ValueMut[string] {
 // Exists is equivalent to wildcard for value, so that a ResourceClaim can
 // tolerate all taints of a particular category.
 func (d *DeviceTolerationDieMut) Operator() diefields.ValueMut[DeviceTolerationOperator] {
-	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Operator)
+	return diefields.ValueMutOf[DeviceTolerationOperator](d, &deviceTolerationFields, 1)
 }
 
 // value is the taint value the toleration matches to.
 // If the operator is Exists, the value must be empty, otherwise just a regular string.
 // Must be a label value.
 func (d *DeviceTolerationDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Value)
+	return diefields.ValueMutOf[string](d, &deviceTolerationFields, 2)
 }
 
 // effect indicates the taint effect to match. Empty means match all taint effects.
 // When specified, allowed values are NoSchedule and NoExecute.
 func (d *DeviceTolerationDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
-	return diefields.ValueMutOf(d, deviceTolerationFields.Get().Effect)
+	return diefields.ValueMutOf[DeviceTaintEffect](d, &deviceTolerationFields, 3)
 }
 
 // tolerationSeconds represents the period of time the toleration (which must be
@@ -4504,7 +4063,7 @@ func (d *DeviceTolerationDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] 
 // If larger than zero, the time when the pod needs to be evicted is calculated as <time when
 // taint was adedd> + <toleration seconds>.
 func (d *DeviceTolerationDieMut) TolerationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, deviceTolerationFields.Get().TolerationSeconds)
+	return diefields.OptionalMutOf[int64](d, &deviceTolerationFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -4536,32 +4095,15 @@ func (*ExactDeviceRequestDieMut) DieFrom(b diebase.DieMutBase[*ExactDeviceReques
 
 var ExactDeviceRequestBlank = diebase.Blank[ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type exactDeviceRequestFieldsTable struct {
-	DeviceClassName   diefields.Field[*ExactDeviceRequest, string]
-	Selectors         diefields.ListField[*ExactDeviceRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	AllocationMode    diefields.Field[*ExactDeviceRequest, DeviceAllocationMode]
-	Count             diefields.Field[*ExactDeviceRequest, int64]
-	AdminAccess       diefields.Field[*ExactDeviceRequest, *bool]
-	Tolerations       diefields.ListField[*ExactDeviceRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
-	Capacity          diefields.Struct[*ExactDeviceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
-	DerivedAttributes diefields.ListField[*ExactDeviceRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
-}
-
-var exactDeviceRequestFields = &diefields.Table[*exactDeviceRequestFieldsTable]{Build: func() (f *exactDeviceRequestFieldsTable) {
-	f = new(exactDeviceRequestFieldsTable)
-	_ = annotated
-	f.DeviceClassName = diefields.NewField[*ExactDeviceRequest, string]("deviceClassName")
-	f.Selectors = diefields.NewList[*ExactDeviceRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
-	f.AllocationMode = diefields.NewField[*ExactDeviceRequest, DeviceAllocationMode]("allocationMode")
-	f.Count = diefields.NewField[*ExactDeviceRequest, int64]("count")
-	f.AdminAccess = diefields.NewField[*ExactDeviceRequest, *bool]("adminAccess")
-	f.Tolerations = diefields.NewList[*ExactDeviceRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
-	f.Capacity = diefields.NewStruct[*ExactDeviceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
-	f.DerivedAttributes = diefields.NewList[*ExactDeviceRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]("derivedAttributes")
-	return
+var exactDeviceRequestFields = diefields.Table{Of: (*ExactDeviceRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "deviceClassName", Type: (*string)(nil)},
+	{Wire: "selectors", Kind: diefields.Items, Type: (*DeviceSelector)(nil), Die: (*DeviceSelectorDie)(nil), DieMut: (*DeviceSelectorDieMut)(nil)},
+	{Wire: "allocationMode", Type: (*DeviceAllocationMode)(nil)},
+	{Wire: "count", Type: (*int64)(nil)},
+	{Wire: "adminAccess", Type: (**bool)(nil)},
+	{Wire: "tolerations", Kind: diefields.Items, Type: (*DeviceToleration)(nil), Die: (*DeviceTolerationDie)(nil), DieMut: (*DeviceTolerationDieMut)(nil)},
+	{Wire: "capacity", Kind: diefields.Struct, Die: (*CapacityRequirementsDie)(nil), DieMut: (*CapacityRequirementsDieMut)(nil)},
+	{Wire: "derivedAttributes", Kind: diefields.Items, Type: (*DeviceDerivedAttribute)(nil), Die: (*DeviceDerivedAttributeDie)(nil), DieMut: (*DeviceDerivedAttributeDieMut)(nil)},
 }}
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -4576,7 +4118,7 @@ var exactDeviceRequestFields = &diefields.Table[*exactDeviceRequestFieldsTable]{
 // then administrators can create an empty DeviceClass for users
 // to reference.
 func (d *ExactDeviceRequestDie) DeviceClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, exactDeviceRequestFields.Get().DeviceClassName)
+	return diefields.ValueOf[string](d, &exactDeviceRequestFields, 0)
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -4584,7 +4126,7 @@ func (d *ExactDeviceRequestDie) DeviceClassName() diefields.Value[string] {
 // request. All selectors must be satisfied for a device to be
 // considered.
 func (d *ExactDeviceRequestDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
-	return diefields.ListOf(d, exactDeviceRequestFields.Get().Selectors)
+	return diefields.ListOf[DeviceSelector, *DeviceSelectorDie](d, &exactDeviceRequestFields, 1)
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -4606,13 +4148,13 @@ func (d *ExactDeviceRequestDie) Selectors() *diefields.List[DeviceSelector, *Dev
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
 func (d *ExactDeviceRequestDie) AllocationMode() diefields.Value[DeviceAllocationMode] {
-	return diefields.ValueOf(d, exactDeviceRequestFields.Get().AllocationMode)
+	return diefields.ValueOf[DeviceAllocationMode](d, &exactDeviceRequestFields, 2)
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *ExactDeviceRequestDie) Count() diefields.Value[int64] {
-	return diefields.ValueOf(d, exactDeviceRequestFields.Get().Count)
+	return diefields.ValueOf[int64](d, &exactDeviceRequestFields, 3)
 }
 
 // adminAccess indicates that this is a claim for administrative access
@@ -4625,7 +4167,7 @@ func (d *ExactDeviceRequestDie) Count() diefields.Value[int64] {
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
 func (d *ExactDeviceRequestDie) AdminAccess() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, exactDeviceRequestFields.Get().AdminAccess)
+	return diefields.OptionalOf[bool](d, &exactDeviceRequestFields, 4)
 }
 
 // tolerations if specified, the request's tolerations.
@@ -4646,7 +4188,7 @@ func (d *ExactDeviceRequestDie) AdminAccess() diefields.Optional[bool] {
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *ExactDeviceRequestDie) Tolerations() *diefields.List[DeviceToleration, *DeviceTolerationDie] {
-	return diefields.ListOf(d, exactDeviceRequestFields.Get().Tolerations)
+	return diefields.ListOf[DeviceToleration, *DeviceTolerationDie](d, &exactDeviceRequestFields, 5)
 }
 
 // capacity define resource requirements against each capacity.
@@ -4662,7 +4204,7 @@ func (d *ExactDeviceRequestDie) Tolerations() *diefields.List[DeviceToleration, 
 // the request fails if there are devices that otherwise match the request,
 // and have this capacity, with a value >= the requested amount, but which cannot be allocated to this request.
 func (d *ExactDeviceRequestDie) Capacity() *CapacityRequirementsDie {
-	return diefields.Child(d, exactDeviceRequestFields.Get().Capacity)
+	return diefields.Child(d, &exactDeviceRequestFields, 6).(*CapacityRequirementsDie)
 }
 
 // derivedAttributes defines a set of virtual attributes computed via CEL expressions
@@ -4686,7 +4228,7 @@ func (d *ExactDeviceRequestDie) Capacity() *CapacityRequirementsDie {
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
 func (d *ExactDeviceRequestDie) DerivedAttributes() *diefields.List[DeviceDerivedAttribute, *DeviceDerivedAttributeDie] {
-	return diefields.ListOf(d, exactDeviceRequestFields.Get().DerivedAttributes)
+	return diefields.ListOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie](d, &exactDeviceRequestFields, 7)
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -4701,7 +4243,7 @@ func (d *ExactDeviceRequestDie) DerivedAttributes() *diefields.List[DeviceDerive
 // then administrators can create an empty DeviceClass for users
 // to reference.
 func (d *ExactDeviceRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, exactDeviceRequestFields.Get().DeviceClassName)
+	return diefields.ValueMutOf[string](d, &exactDeviceRequestFields, 0)
 }
 
 // selectors define criteria which must be satisfied by a specific
@@ -4709,7 +4251,7 @@ func (d *ExactDeviceRequestDieMut) DeviceClassName() diefields.ValueMut[string] 
 // request. All selectors must be satisfied for a device to be
 // considered.
 func (d *ExactDeviceRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
-	return diefields.ListMutOf(d, exactDeviceRequestFields.Get().Selectors)
+	return diefields.ListMutOf[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut](d, &exactDeviceRequestFields, 1)
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -4731,13 +4273,13 @@ func (d *ExactDeviceRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector
 // More modes may get added in the future. Clients must refuse to handle
 // requests with unknown modes.
 func (d *ExactDeviceRequestDieMut) AllocationMode() diefields.ValueMut[DeviceAllocationMode] {
-	return diefields.ValueMutOf(d, exactDeviceRequestFields.Get().AllocationMode)
+	return diefields.ValueMutOf[DeviceAllocationMode](d, &exactDeviceRequestFields, 2)
 }
 
 // count is used only when the count mode is "ExactCount". Must be greater than zero.
 // If AllocationMode is ExactCount and this field is not specified, the default is one.
 func (d *ExactDeviceRequestDieMut) Count() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, exactDeviceRequestFields.Get().Count)
+	return diefields.ValueMutOf[int64](d, &exactDeviceRequestFields, 3)
 }
 
 // adminAccess indicates that this is a claim for administrative access
@@ -4750,7 +4292,7 @@ func (d *ExactDeviceRequestDieMut) Count() diefields.ValueMut[int64] {
 // feature gate. Admin access is disabled if this field is unset or
 // set to false, otherwise it is enabled.
 func (d *ExactDeviceRequestDieMut) AdminAccess() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, exactDeviceRequestFields.Get().AdminAccess)
+	return diefields.OptionalMutOf[bool](d, &exactDeviceRequestFields, 4)
 }
 
 // tolerations if specified, the request's tolerations.
@@ -4771,7 +4313,7 @@ func (d *ExactDeviceRequestDieMut) AdminAccess() diefields.OptionalMut[bool] {
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
 func (d *ExactDeviceRequestDieMut) Tolerations() *diefields.ListMut[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut] {
-	return diefields.ListMutOf(d, exactDeviceRequestFields.Get().Tolerations)
+	return diefields.ListMutOf[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut](d, &exactDeviceRequestFields, 5)
 }
 
 // capacity define resource requirements against each capacity.
@@ -4787,7 +4329,7 @@ func (d *ExactDeviceRequestDieMut) Tolerations() *diefields.ListMut[DeviceTolera
 // the request fails if there are devices that otherwise match the request,
 // and have this capacity, with a value >= the requested amount, but which cannot be allocated to this request.
 func (d *ExactDeviceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
-	return diefields.ChildMut(d, exactDeviceRequestFields.Get().Capacity)
+	return diefields.ChildMut(d, &exactDeviceRequestFields, 6).(*CapacityRequirementsDieMut)
 }
 
 // derivedAttributes defines a set of virtual attributes computed via CEL expressions
@@ -4811,7 +4353,7 @@ func (d *ExactDeviceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
 func (d *ExactDeviceRequestDieMut) DerivedAttributes() *diefields.ListMut[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut] {
-	return diefields.ListMutOf(d, exactDeviceRequestFields.Get().DerivedAttributes)
+	return diefields.ListMutOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut](d, &exactDeviceRequestFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -4844,18 +4386,8 @@ func (*ExtendedResourceRequestDieMut) DieFrom(b diebase.DieMutBase[*ExtendedReso
 
 var ExtendedResourceRequestBlank = diebase.Blank[ExtendedResourceRequest, *ExtendedResourceRequestDie, *ExtendedResourceRequestDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type extendedResourceRequestFieldsTable struct {
-	Capacity diefields.Struct[*ExtendedResourceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
-}
-
-var extendedResourceRequestFields = &diefields.Table[*extendedResourceRequestFieldsTable]{Build: func() (f *extendedResourceRequestFieldsTable) {
-	f = new(extendedResourceRequestFieldsTable)
-	_ = annotated
-	f.Capacity = diefields.NewStruct[*ExtendedResourceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
-	return
+var extendedResourceRequestFields = diefields.Table{Of: (*ExtendedResourceRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "capacity", Kind: diefields.Struct, Die: (*CapacityRequirementsDie)(nil), DieMut: (*CapacityRequirementsDieMut)(nil)},
 }}
 
 // capacity defines the fixed capacity amounts that the scheduler
@@ -4873,7 +4405,7 @@ var extendedResourceRequestFields = &diefields.Table[*extendedResourceRequestFie
 // capacities. Otherwise the extended resource requests cannot be
 // satisfied, the same way as with a selector that matches no devices.
 func (d *ExtendedResourceRequestDie) Capacity() *CapacityRequirementsDie {
-	return diefields.Child(d, extendedResourceRequestFields.Get().Capacity)
+	return diefields.Child(d, &extendedResourceRequestFields, 0).(*CapacityRequirementsDie)
 }
 
 // capacity defines the fixed capacity amounts that the scheduler
@@ -4891,7 +4423,7 @@ func (d *ExtendedResourceRequestDie) Capacity() *CapacityRequirementsDie {
 // capacities. Otherwise the extended resource requests cannot be
 // satisfied, the same way as with a selector that matches no devices.
 func (d *ExtendedResourceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
-	return diefields.ChildMut(d, extendedResourceRequestFields.Get().Capacity)
+	return diefields.ChildMut(d, &extendedResourceRequestFields, 0).(*CapacityRequirementsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -4925,22 +4457,10 @@ func (*NetworkDeviceDataDieMut) DieFrom(b diebase.DieMutBase[*NetworkDeviceData,
 
 var NetworkDeviceDataBlank = diebase.Blank[NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type networkDeviceDataFieldsTable struct {
-	InterfaceName   diefields.Field[*NetworkDeviceData, string]
-	IPs             diefields.ListField[*NetworkDeviceData, string, diefields.Value[string], diefields.ValueMut[string]]
-	HardwareAddress diefields.Field[*NetworkDeviceData, string]
-}
-
-var networkDeviceDataFields = &diefields.Table[*networkDeviceDataFieldsTable]{Build: func() (f *networkDeviceDataFieldsTable) {
-	f = new(networkDeviceDataFieldsTable)
-	_ = annotated
-	f.InterfaceName = diefields.NewField[*NetworkDeviceData, string]("interfaceName")
-	f.IPs = diefields.NewValueList[*NetworkDeviceData, string]("ips")
-	f.HardwareAddress = diefields.NewField[*NetworkDeviceData, string]("hardwareAddress")
-	return
+var networkDeviceDataFields = diefields.Table{Of: (*NetworkDeviceData)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "interfaceName", Type: (*string)(nil)},
+	{Wire: "ips", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "hardwareAddress", Type: (*string)(nil)},
 }}
 
 // interfaceName specifies the name of the network interface associated with
@@ -4949,7 +4469,7 @@ var networkDeviceDataFields = &diefields.Table[*networkDeviceDataFieldsTable]{Bu
 //
 // Must not be longer than 256 bytes.
 func (d *NetworkDeviceDataDie) InterfaceName() diefields.Value[string] {
-	return diefields.ValueOf(d, networkDeviceDataFields.Get().InterfaceName)
+	return diefields.ValueOf[string](d, &networkDeviceDataFields, 0)
 }
 
 // ips lists the network addresses assigned to the device's network interface.
@@ -4958,14 +4478,14 @@ func (d *NetworkDeviceDataDie) InterfaceName() diefields.Value[string] {
 // associated subnet mask.
 // e.g.: "192.0.2.5/24" for IPv4 and "2001:db8::5/64" for IPv6.
 func (d *NetworkDeviceDataDie) IPs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, networkDeviceDataFields.Get().IPs)
+	return diefields.ValueListOf[string](d, &networkDeviceDataFields, 1)
 }
 
 // hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
 //
 // Must not be longer than 128 bytes.
 func (d *NetworkDeviceDataDie) HardwareAddress() diefields.Value[string] {
-	return diefields.ValueOf(d, networkDeviceDataFields.Get().HardwareAddress)
+	return diefields.ValueOf[string](d, &networkDeviceDataFields, 2)
 }
 
 // interfaceName specifies the name of the network interface associated with
@@ -4974,7 +4494,7 @@ func (d *NetworkDeviceDataDie) HardwareAddress() diefields.Value[string] {
 //
 // Must not be longer than 256 bytes.
 func (d *NetworkDeviceDataDieMut) InterfaceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, networkDeviceDataFields.Get().InterfaceName)
+	return diefields.ValueMutOf[string](d, &networkDeviceDataFields, 0)
 }
 
 // ips lists the network addresses assigned to the device's network interface.
@@ -4983,14 +4503,14 @@ func (d *NetworkDeviceDataDieMut) InterfaceName() diefields.ValueMut[string] {
 // associated subnet mask.
 // e.g.: "192.0.2.5/24" for IPv4 and "2001:db8::5/64" for IPv6.
 func (d *NetworkDeviceDataDieMut) IPs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, networkDeviceDataFields.Get().IPs)
+	return diefields.ValueListMutOf[string](d, &networkDeviceDataFields, 1)
 }
 
 // hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
 //
 // Must not be longer than 128 bytes.
 func (d *NetworkDeviceDataDieMut) HardwareAddress() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, networkDeviceDataFields.Get().HardwareAddress)
+	return diefields.ValueMutOf[string](d, &networkDeviceDataFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -5027,22 +4547,10 @@ func (*NodeAllocatableMappingDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatab
 
 var NodeAllocatableMappingBlank = diebase.Blank[NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nodeAllocatableMappingFieldsTable struct {
-	CapacityKey        diefields.Field[*NodeAllocatableMapping, *QualifiedName]
-	CapacityMultiplier diefields.Field[*NodeAllocatableMapping, *resource.Quantity]
-	DeviceMultiplier   diefields.Field[*NodeAllocatableMapping, *resource.Quantity]
-}
-
-var nodeAllocatableMappingFields = &diefields.Table[*nodeAllocatableMappingFieldsTable]{Build: func() (f *nodeAllocatableMappingFieldsTable) {
-	f = new(nodeAllocatableMappingFieldsTable)
-	_ = annotated
-	f.CapacityKey = diefields.NewField[*NodeAllocatableMapping, *QualifiedName]("capacityKey")
-	f.CapacityMultiplier = diefields.NewField[*NodeAllocatableMapping, *resource.Quantity]("capacityMultiplier")
-	f.DeviceMultiplier = diefields.NewField[*NodeAllocatableMapping, *resource.Quantity]("deviceMultiplier")
-	return
+var nodeAllocatableMappingFields = diefields.Table{Of: (*NodeAllocatableMapping)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "capacityKey", Type: (**QualifiedName)(nil)},
+	{Wire: "capacityMultiplier", Type: (**resource.Quantity)(nil)},
+	{Wire: "deviceMultiplier", Type: (**resource.Quantity)(nil)},
 }}
 
 // capacityKey references a capacity name defined as a key in the
@@ -5063,7 +4571,7 @@ var nodeAllocatableMappingFields = &diefields.Table[*nodeAllocatableMappingField
 // As defined for consumedCapacity, the capacity consumption may be recorded
 // there with or without the driver name.
 func (d *NodeAllocatableMappingDie) CapacityKey() diefields.Optional[QualifiedName] {
-	return diefields.OptionalOf(d, nodeAllocatableMappingFields.Get().CapacityKey)
+	return diefields.OptionalOf[QualifiedName](d, &nodeAllocatableMappingFields, 0)
 }
 
 // capacityMultiplier is used as a multiplier for the allocated capacity consumed.
@@ -5074,7 +4582,7 @@ func (d *NodeAllocatableMappingDie) CapacityKey() diefields.Optional[QualifiedNa
 // {ResourceName: "cpu", capacityKey: "dra.example.com/cores", capacityMultiplier: "2"}.
 // If a claim consumes 8 "dra.example.com/cores", the CPU footprint is 8 * 2 = 16.
 func (d *NodeAllocatableMappingDie) CapacityMultiplier() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableMappingFields.Get().CapacityMultiplier)
+	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableMappingFields, 1)
 }
 
 // deviceMultiplier is used as a multiplier for the allocated device count in the claim.
@@ -5084,7 +4592,7 @@ func (d *NodeAllocatableMappingDie) CapacityMultiplier() diefields.Optional[reso
 // If 2 devices (CCX) are allocated to the claim, 2 * 8 = 16 CPUs would be considered as allocated.
 // It is only valid when `capacityKey` and `capacityMultiplier` are not set.
 func (d *NodeAllocatableMappingDie) DeviceMultiplier() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableMappingFields.Get().DeviceMultiplier)
+	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableMappingFields, 2)
 }
 
 // capacityKey references a capacity name defined as a key in the
@@ -5105,7 +4613,7 @@ func (d *NodeAllocatableMappingDie) DeviceMultiplier() diefields.Optional[resour
 // As defined for consumedCapacity, the capacity consumption may be recorded
 // there with or without the driver name.
 func (d *NodeAllocatableMappingDieMut) CapacityKey() diefields.OptionalMut[QualifiedName] {
-	return diefields.OptionalMutOf(d, nodeAllocatableMappingFields.Get().CapacityKey)
+	return diefields.OptionalMutOf[QualifiedName](d, &nodeAllocatableMappingFields, 0)
 }
 
 // capacityMultiplier is used as a multiplier for the allocated capacity consumed.
@@ -5116,7 +4624,7 @@ func (d *NodeAllocatableMappingDieMut) CapacityKey() diefields.OptionalMut[Quali
 // {ResourceName: "cpu", capacityKey: "dra.example.com/cores", capacityMultiplier: "2"}.
 // If a claim consumes 8 "dra.example.com/cores", the CPU footprint is 8 * 2 = 16.
 func (d *NodeAllocatableMappingDieMut) CapacityMultiplier() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableMappingFields.Get().CapacityMultiplier)
+	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableMappingFields, 1)
 }
 
 // deviceMultiplier is used as a multiplier for the allocated device count in the claim.
@@ -5126,7 +4634,7 @@ func (d *NodeAllocatableMappingDieMut) CapacityMultiplier() diefields.OptionalMu
 // If 2 devices (CCX) are allocated to the claim, 2 * 8 = 16 CPUs would be considered as allocated.
 // It is only valid when `capacityKey` and `capacityMultiplier` are not set.
 func (d *NodeAllocatableMappingDieMut) DeviceMultiplier() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableMappingFields.Get().DeviceMultiplier)
+	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableMappingFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -5160,26 +4668,15 @@ func (*NodeAllocatableOverheadDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocata
 
 var NodeAllocatableOverheadBlank = diebase.Blank[NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nodeAllocatableOverheadFieldsTable struct {
-	PerPod       diefields.Field[*NodeAllocatableOverhead, *resource.Quantity]
-	PerContainer diefields.Field[*NodeAllocatableOverhead, *resource.Quantity]
-}
-
-var nodeAllocatableOverheadFields = &diefields.Table[*nodeAllocatableOverheadFieldsTable]{Build: func() (f *nodeAllocatableOverheadFieldsTable) {
-	f = new(nodeAllocatableOverheadFieldsTable)
-	_ = annotated
-	f.PerPod = diefields.NewField[*NodeAllocatableOverhead, *resource.Quantity]("perPod")
-	f.PerContainer = diefields.NewField[*NodeAllocatableOverhead, *resource.Quantity]("perContainer")
-	return
+var nodeAllocatableOverheadFields = diefields.Table{Of: (*NodeAllocatableOverhead)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "perPod", Type: (**resource.Quantity)(nil)},
+	{Wire: "perContainer", Type: (**resource.Quantity)(nil)},
 }}
 
 // perPod is overhead applied once per pod referencing the claim on this node.
 // This is a flat overhead incurred for every pod referencing the claim.
 func (d *NodeAllocatableOverheadDie) PerPod() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableOverheadFields.Get().PerPod)
+	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 0)
 }
 
 // perContainer is applied per container reference to the claim.
@@ -5197,13 +4694,13 @@ func (d *NodeAllocatableOverheadDie) PerPod() diefields.Optional[resource.Quanti
 // This allows any single container to use the pod level overhead, while the pod level entry caps
 // the total usage to account for PerPod exactly once.
 func (d *NodeAllocatableOverheadDie) PerContainer() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, nodeAllocatableOverheadFields.Get().PerContainer)
+	return diefields.OptionalOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 1)
 }
 
 // perPod is overhead applied once per pod referencing the claim on this node.
 // This is a flat overhead incurred for every pod referencing the claim.
 func (d *NodeAllocatableOverheadDieMut) PerPod() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableOverheadFields.Get().PerPod)
+	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 0)
 }
 
 // perContainer is applied per container reference to the claim.
@@ -5221,7 +4718,7 @@ func (d *NodeAllocatableOverheadDieMut) PerPod() diefields.OptionalMut[resource.
 // This allows any single container to use the pod level overhead, while the pod level entry caps
 // the total usage to account for PerPod exactly once.
 func (d *NodeAllocatableOverheadDieMut) PerContainer() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, nodeAllocatableOverheadFields.Get().PerContainer)
+	return diefields.OptionalMutOf[resource.Quantity](d, &nodeAllocatableOverheadFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -5255,20 +4752,9 @@ func (*NodeAllocatableResourceDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocata
 
 var NodeAllocatableResourceBlank = diebase.Blank[NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nodeAllocatableResourceFieldsTable struct {
-	Mapping  diefields.Struct[*NodeAllocatableResource, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
-	Overhead diefields.Struct[*NodeAllocatableResource, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
-}
-
-var nodeAllocatableResourceFields = &diefields.Table[*nodeAllocatableResourceFieldsTable]{Build: func() (f *nodeAllocatableResourceFieldsTable) {
-	f = new(nodeAllocatableResourceFieldsTable)
-	_ = annotated
-	f.Mapping = diefields.NewStruct[*NodeAllocatableResource, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]("mapping")
-	f.Overhead = diefields.NewStruct[*NodeAllocatableResource, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]("overhead")
-	return
+var nodeAllocatableResourceFields = diefields.Table{Of: (*NodeAllocatableResource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "mapping", Kind: diefields.Struct, Die: (*NodeAllocatableMappingDie)(nil), DieMut: (*NodeAllocatableMappingDieMut)(nil)},
+	{Wire: "overhead", Kind: diefields.Struct, Die: (*NodeAllocatableOverheadDie)(nil), DieMut: (*NodeAllocatableOverheadDieMut)(nil)},
 }}
 
 // mapping is used when the device directly models a node allocatable resource like standard CPU or memory
@@ -5276,7 +4762,7 @@ var nodeAllocatableResourceFields = &diefields.Table[*nodeAllocatableResourceFie
 // on the node. To prevent node cgroup isolation friction, the scheduler explicitly
 // blocks sharing mapped device claims across multiple pods.
 func (d *NodeAllocatableResourceDie) Mapping() *NodeAllocatableMappingDie {
-	return diefields.Child(d, nodeAllocatableResourceFields.Get().Mapping)
+	return diefields.Child(d, &nodeAllocatableResourceFields, 0).(*NodeAllocatableMappingDie)
 }
 
 // overhead contains fields for modeling auxiliary overhead incurred on node allocatable resources
@@ -5289,7 +4775,7 @@ func (d *NodeAllocatableResourceDie) Mapping() *NodeAllocatableMappingDie {
 // any overhead specified for the same resource will be subtracted from the node's general allocatable capacity
 // and not from the per-socket capacity pool in Mapping.
 func (d *NodeAllocatableResourceDie) Overhead() *NodeAllocatableOverheadDie {
-	return diefields.Child(d, nodeAllocatableResourceFields.Get().Overhead)
+	return diefields.Child(d, &nodeAllocatableResourceFields, 1).(*NodeAllocatableOverheadDie)
 }
 
 // mapping is used when the device directly models a node allocatable resource like standard CPU or memory
@@ -5297,7 +4783,7 @@ func (d *NodeAllocatableResourceDie) Overhead() *NodeAllocatableOverheadDie {
 // on the node. To prevent node cgroup isolation friction, the scheduler explicitly
 // blocks sharing mapped device claims across multiple pods.
 func (d *NodeAllocatableResourceDieMut) Mapping() *NodeAllocatableMappingDieMut {
-	return diefields.ChildMut(d, nodeAllocatableResourceFields.Get().Mapping)
+	return diefields.ChildMut(d, &nodeAllocatableResourceFields, 0).(*NodeAllocatableMappingDieMut)
 }
 
 // overhead contains fields for modeling auxiliary overhead incurred on node allocatable resources
@@ -5310,7 +4796,7 @@ func (d *NodeAllocatableResourceDieMut) Mapping() *NodeAllocatableMappingDieMut 
 // any overhead specified for the same resource will be subtracted from the node's general allocatable capacity
 // and not from the per-socket capacity pool in Mapping.
 func (d *NodeAllocatableResourceDieMut) Overhead() *NodeAllocatableOverheadDieMut {
-	return diefields.ChildMut(d, nodeAllocatableResourceFields.Get().Overhead)
+	return diefields.ChildMut(d, &nodeAllocatableResourceFields, 1).(*NodeAllocatableOverheadDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -5343,20 +4829,9 @@ func (*OpaqueDeviceConfigurationDieMut) DieFrom(b diebase.DieMutBase[*OpaqueDevi
 
 var OpaqueDeviceConfigurationBlank = diebase.Blank[OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type opaqueDeviceConfigurationFieldsTable struct {
-	Driver     diefields.Field[*OpaqueDeviceConfiguration, string]
-	Parameters diefields.Field[*OpaqueDeviceConfiguration, runtime.RawExtension]
-}
-
-var opaqueDeviceConfigurationFields = &diefields.Table[*opaqueDeviceConfigurationFieldsTable]{Build: func() (f *opaqueDeviceConfigurationFieldsTable) {
-	f = new(opaqueDeviceConfigurationFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*OpaqueDeviceConfiguration, string]("driver")
-	f.Parameters = diefields.NewField[*OpaqueDeviceConfiguration, runtime.RawExtension]("parameters")
-	return
+var opaqueDeviceConfigurationFields = diefields.Table{Of: (*OpaqueDeviceConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "parameters", Type: (*runtime.RawExtension)(nil)},
 }}
 
 // driver is used to determine which kubelet plugin needs
@@ -5368,7 +4843,7 @@ var opaqueDeviceConfigurationFields = &diefields.Table[*opaqueDeviceConfiguratio
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 func (d *OpaqueDeviceConfigurationDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, opaqueDeviceConfigurationFields.Get().Driver)
+	return diefields.ValueOf[string](d, &opaqueDeviceConfigurationFields, 0)
 }
 
 // parameters can contain arbitrary data. It is the responsibility of
@@ -5378,7 +4853,7 @@ func (d *OpaqueDeviceConfigurationDie) Driver() diefields.Value[string] {
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
 func (d *OpaqueDeviceConfigurationDie) Parameters() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf(d, opaqueDeviceConfigurationFields.Get().Parameters)
+	return diefields.ValueOf[runtime.RawExtension](d, &opaqueDeviceConfigurationFields, 1)
 }
 
 // driver is used to determine which kubelet plugin needs
@@ -5390,7 +4865,7 @@ func (d *OpaqueDeviceConfigurationDie) Parameters() diefields.Value[runtime.RawE
 // Must be a DNS subdomain and should end with a DNS domain owned by the
 // vendor of the driver. It should use only lower case characters.
 func (d *OpaqueDeviceConfigurationDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, opaqueDeviceConfigurationFields.Get().Driver)
+	return diefields.ValueMutOf[string](d, &opaqueDeviceConfigurationFields, 0)
 }
 
 // parameters can contain arbitrary data. It is the responsibility of
@@ -5400,7 +4875,7 @@ func (d *OpaqueDeviceConfigurationDieMut) Driver() diefields.ValueMut[string] {
 //
 // The length of the raw data must be smaller or equal to 10 Ki.
 func (d *OpaqueDeviceConfigurationDieMut) Parameters() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf(d, opaqueDeviceConfigurationFields.Get().Parameters)
+	return diefields.ValueMutOf[runtime.RawExtension](d, &opaqueDeviceConfigurationFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -5436,26 +4911,12 @@ func (*ResourceClaimDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaim, *Resour
 
 var ResourceClaimBlank = diebase.BlankOf[ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut](ResourceClaim{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1beta2", Kind: "ResourceClaim"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceClaimFieldsTable struct {
-	Kind       diefields.Field[*ResourceClaim, string]
-	APIVersion diefields.Field[*ResourceClaim, string]
-	Metadata   diefields.Struct[*ResourceClaim, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ResourceClaim, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
-	Status     diefields.Struct[*ResourceClaim, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
-}
-
-var resourceClaimFields = &diefields.Table[*resourceClaimFieldsTable]{Build: func() (f *resourceClaimFieldsTable) {
-	f = new(resourceClaimFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ResourceClaim, string]("kind")
-	f.APIVersion = diefields.NewField[*ResourceClaim, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ResourceClaim, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ResourceClaim, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ResourceClaim, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]("status")
-	return
+var resourceClaimFields = diefields.Table{Of: (*ResourceClaim)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ResourceClaimSpecDie)(nil), DieMut: (*ResourceClaimSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ResourceClaimStatusDie)(nil), DieMut: (*ResourceClaimStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5464,7 +4925,7 @@ var resourceClaimFields = &diefields.Table[*resourceClaimFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourceClaimDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimFields.Get().Kind)
+	return diefields.ValueOf[string](d, &resourceClaimFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5472,23 +4933,23 @@ func (d *ResourceClaimDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourceClaimDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &resourceClaimFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourceClaimDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, resourceClaimFields.Get().Metadata)
+	return diefields.Child(d, &resourceClaimFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec describes what is being requested and how to configure it.
 // The spec is immutable.
 func (d *ResourceClaimDie) Spec() *ResourceClaimSpecDie {
-	return diefields.Child(d, resourceClaimFields.Get().Spec)
+	return diefields.Child(d, &resourceClaimFields, 3).(*ResourceClaimSpecDie)
 }
 
 // status describes whether the claim is ready to use and what has been allocated.
 func (d *ResourceClaimDie) Status() *ResourceClaimStatusDie {
-	return diefields.Child(d, resourceClaimFields.Get().Status)
+	return diefields.Child(d, &resourceClaimFields, 4).(*ResourceClaimStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5497,7 +4958,7 @@ func (d *ResourceClaimDie) Status() *ResourceClaimStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourceClaimDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &resourceClaimFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5505,23 +4966,23 @@ func (d *ResourceClaimDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourceClaimDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &resourceClaimFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourceClaimDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, resourceClaimFields.Get().Metadata)
+	return diefields.ChildMut(d, &resourceClaimFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec describes what is being requested and how to configure it.
 // The spec is immutable.
 func (d *ResourceClaimDieMut) Spec() *ResourceClaimSpecDieMut {
-	return diefields.ChildMut(d, resourceClaimFields.Get().Spec)
+	return diefields.ChildMut(d, &resourceClaimFields, 3).(*ResourceClaimSpecDieMut)
 }
 
 // status describes whether the claim is ready to use and what has been allocated.
 func (d *ResourceClaimDieMut) Status() *ResourceClaimStatusDieMut {
-	return diefields.ChildMut(d, resourceClaimFields.Get().Status)
+	return diefields.ChildMut(d, &resourceClaimFields, 4).(*ResourceClaimStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -5555,68 +5016,55 @@ func (*ResourceClaimConsumerReferenceDieMut) DieFrom(b diebase.DieMutBase[*Resou
 
 var ResourceClaimConsumerReferenceBlank = diebase.Blank[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceClaimConsumerReferenceFieldsTable struct {
-	APIGroup diefields.Field[*ResourceClaimConsumerReference, string]
-	Resource diefields.Field[*ResourceClaimConsumerReference, string]
-	Name     diefields.Field[*ResourceClaimConsumerReference, string]
-	UID      diefields.Field[*ResourceClaimConsumerReference, types.UID]
-}
-
-var resourceClaimConsumerReferenceFields = &diefields.Table[*resourceClaimConsumerReferenceFieldsTable]{Build: func() (f *resourceClaimConsumerReferenceFieldsTable) {
-	f = new(resourceClaimConsumerReferenceFieldsTable)
-	_ = annotated
-	f.APIGroup = diefields.NewField[*ResourceClaimConsumerReference, string]("apiGroup")
-	f.Resource = diefields.NewField[*ResourceClaimConsumerReference, string]("resource")
-	f.Name = diefields.NewField[*ResourceClaimConsumerReference, string]("name")
-	f.UID = diefields.NewField[*ResourceClaimConsumerReference, types.UID]("uid")
-	return
+var resourceClaimConsumerReferenceFields = diefields.Table{Of: (*ResourceClaimConsumerReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroup", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
 
 // apiGroup is the group for the resource being referenced. It is
 // empty for the core API. This matches the group in the APIVersion
 // that is used when creating the resources.
 func (d *ResourceClaimConsumerReferenceDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().APIGroup)
+	return diefields.ValueOf[string](d, &resourceClaimConsumerReferenceFields, 0)
 }
 
 // resource is the type of resource being referenced, for example "pods".
 func (d *ResourceClaimConsumerReferenceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().Resource)
+	return diefields.ValueOf[string](d, &resourceClaimConsumerReferenceFields, 1)
 }
 
 // name is the name of resource being referenced.
 func (d *ResourceClaimConsumerReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &resourceClaimConsumerReferenceFields, 2)
 }
 
 // uid identifies exactly one incarnation of the resource.
 func (d *ResourceClaimConsumerReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, resourceClaimConsumerReferenceFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &resourceClaimConsumerReferenceFields, 3)
 }
 
 // apiGroup is the group for the resource being referenced. It is
 // empty for the core API. This matches the group in the APIVersion
 // that is used when creating the resources.
 func (d *ResourceClaimConsumerReferenceDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().APIGroup)
+	return diefields.ValueMutOf[string](d, &resourceClaimConsumerReferenceFields, 0)
 }
 
 // resource is the type of resource being referenced, for example "pods".
 func (d *ResourceClaimConsumerReferenceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().Resource)
+	return diefields.ValueMutOf[string](d, &resourceClaimConsumerReferenceFields, 1)
 }
 
 // name is the name of resource being referenced.
 func (d *ResourceClaimConsumerReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &resourceClaimConsumerReferenceFields, 2)
 }
 
 // uid identifies exactly one incarnation of the resource.
 func (d *ResourceClaimConsumerReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, resourceClaimConsumerReferenceFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &resourceClaimConsumerReferenceFields, 3)
 }
 
 // ResourceClaimList is a collection of claims.
@@ -5670,28 +5118,18 @@ func (*ResourceClaimSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimSpec,
 
 var ResourceClaimSpecBlank = diebase.Blank[ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceClaimSpecFieldsTable struct {
-	Devices diefields.Struct[*ResourceClaimSpec, *DeviceClaimDie, *DeviceClaimDieMut]
-}
-
-var resourceClaimSpecFields = &diefields.Table[*resourceClaimSpecFieldsTable]{Build: func() (f *resourceClaimSpecFieldsTable) {
-	f = new(resourceClaimSpecFieldsTable)
-	_ = annotated
-	f.Devices = diefields.NewStruct[*ResourceClaimSpec, *DeviceClaimDie, *DeviceClaimDieMut]("devices")
-	return
+var resourceClaimSpecFields = diefields.Table{Of: (*ResourceClaimSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "devices", Kind: diefields.Struct, Die: (*DeviceClaimDie)(nil), DieMut: (*DeviceClaimDieMut)(nil)},
 }}
 
 // devices defines how to request devices.
 func (d *ResourceClaimSpecDie) Devices() *DeviceClaimDie {
-	return diefields.Child(d, resourceClaimSpecFields.Get().Devices)
+	return diefields.Child(d, &resourceClaimSpecFields, 0).(*DeviceClaimDie)
 }
 
 // devices defines how to request devices.
 func (d *ResourceClaimSpecDieMut) Devices() *DeviceClaimDieMut {
-	return diefields.ChildMut(d, resourceClaimSpecFields.Get().Devices)
+	return diefields.ChildMut(d, &resourceClaimSpecFields, 0).(*DeviceClaimDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -5724,29 +5162,17 @@ func (*ResourceClaimStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimSta
 
 var ResourceClaimStatusBlank = diebase.Blank[ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceClaimStatusFieldsTable struct {
-	Allocation  diefields.Struct[*ResourceClaimStatus, *AllocationResultDie, *AllocationResultDieMut]
-	ReservedFor diefields.ListMapField[*ResourceClaimStatus, ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut, types.UID]
-	Devices     diefields.ListMapField[*ResourceClaimStatus, AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey]
-}
-
-var resourceClaimStatusFields = &diefields.Table[*resourceClaimStatusFieldsTable]{Build: func() (f *resourceClaimStatusFieldsTable) {
-	f = new(resourceClaimStatusFieldsTable)
-	_ = annotated
-	f.Allocation = diefields.NewStruct[*ResourceClaimStatus, *AllocationResultDie, *AllocationResultDieMut]("allocation")
-	f.ReservedFor = diefields.NewListMap[*ResourceClaimStatus, ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]("reservedFor", func(k types.UID) []any { return []any{k} }, func(e ResourceClaimConsumerReference) types.UID { return e.UID })
-	f.Devices = diefields.NewListMap[*ResourceClaimStatus, AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]("devices", func(k AllocatedDeviceStatusKey) []any { return []any{k.Driver, k.Device, k.Pool, k.ShareID} }, func(e AllocatedDeviceStatus) AllocatedDeviceStatusKey {
+var resourceClaimStatusFields = diefields.Table{Of: (*ResourceClaimStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "allocation", Kind: diefields.Struct, Die: (*AllocationResultDie)(nil), DieMut: (*AllocationResultDieMut)(nil)},
+	{Wire: "reservedFor", Kind: diefields.KeyedBy, Type: (*ResourceClaimConsumerReference)(nil), Die: (*ResourceClaimConsumerReferenceDie)(nil), DieMut: (*ResourceClaimConsumerReferenceDieMut)(nil), Key: func(k types.UID) []any { return []any{k} }, KeyOf: func(e ResourceClaimConsumerReference) types.UID { return e.UID }},
+	{Wire: "devices", Kind: diefields.KeyedBy, Type: (*AllocatedDeviceStatus)(nil), Die: (*AllocatedDeviceStatusDie)(nil), DieMut: (*AllocatedDeviceStatusDieMut)(nil), Key: func(k AllocatedDeviceStatusKey) []any { return []any{k.Driver, k.Device, k.Pool, k.ShareID} }, KeyOf: func(e AllocatedDeviceStatus) AllocatedDeviceStatusKey {
 		return AllocatedDeviceStatusKey{Driver: e.Driver, Device: e.Device, Pool: e.Pool, ShareID: e.ShareID}
-	})
-	return
+	}},
 }}
 
 // allocation is set once the claim has been allocated successfully.
 func (d *ResourceClaimStatusDie) Allocation() *AllocationResultDie {
-	return diefields.Child(d, resourceClaimStatusFields.Get().Allocation)
+	return diefields.Child(d, &resourceClaimStatusFields, 0).(*AllocationResultDie)
 }
 
 // reservedFor indicates which entities are currently allowed to use
@@ -5769,19 +5195,19 @@ func (d *ResourceClaimStatusDie) Allocation() *AllocationResultDie {
 // There can be at most 256 such reservations. This may get increased in
 // the future, but not reduced.
 func (d *ResourceClaimStatusDie) ReservedFor() *ResourceClaimConsumerReferenceListMap {
-	return diefields.ListMapOf(d, resourceClaimStatusFields.Get().ReservedFor)
+	return diefields.ListMapOf[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, types.UID](d, &resourceClaimStatusFields, 1)
 }
 
 // devices contains the status of each device allocated for this
 // claim, as reported by the driver. This can include driver-specific
 // information. Entries are owned by their respective drivers.
 func (d *ResourceClaimStatusDie) Devices() *AllocatedDeviceStatusListMap {
-	return diefields.ListMapOf(d, resourceClaimStatusFields.Get().Devices)
+	return diefields.ListMapOf[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, AllocatedDeviceStatusKey](d, &resourceClaimStatusFields, 2)
 }
 
 // allocation is set once the claim has been allocated successfully.
 func (d *ResourceClaimStatusDieMut) Allocation() *AllocationResultDieMut {
-	return diefields.ChildMut(d, resourceClaimStatusFields.Get().Allocation)
+	return diefields.ChildMut(d, &resourceClaimStatusFields, 0).(*AllocationResultDieMut)
 }
 
 // reservedFor indicates which entities are currently allowed to use
@@ -5804,14 +5230,14 @@ func (d *ResourceClaimStatusDieMut) Allocation() *AllocationResultDieMut {
 // There can be at most 256 such reservations. This may get increased in
 // the future, but not reduced.
 func (d *ResourceClaimStatusDieMut) ReservedFor() *ResourceClaimConsumerReferenceListMapMut {
-	return diefields.ListMapMutOf(d, resourceClaimStatusFields.Get().ReservedFor)
+	return diefields.ListMapMutOf[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut, types.UID](d, &resourceClaimStatusFields, 1)
 }
 
 // devices contains the status of each device allocated for this
 // claim, as reported by the driver. This can include driver-specific
 // information. Entries are owned by their respective drivers.
 func (d *ResourceClaimStatusDieMut) Devices() *AllocatedDeviceStatusListMapMut {
-	return diefields.ListMapMutOf(d, resourceClaimStatusFields.Get().Devices)
+	return diefields.ListMapMutOf[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey](d, &resourceClaimStatusFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -5843,24 +5269,11 @@ func (*ResourceClaimTemplateDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimT
 
 var ResourceClaimTemplateBlank = diebase.BlankOf[ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut](ResourceClaimTemplate{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1beta2", Kind: "ResourceClaimTemplate"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceClaimTemplateFieldsTable struct {
-	Kind       diefields.Field[*ResourceClaimTemplate, string]
-	APIVersion diefields.Field[*ResourceClaimTemplate, string]
-	Metadata   diefields.Struct[*ResourceClaimTemplate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ResourceClaimTemplate, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
-}
-
-var resourceClaimTemplateFields = &diefields.Table[*resourceClaimTemplateFieldsTable]{Build: func() (f *resourceClaimTemplateFieldsTable) {
-	f = new(resourceClaimTemplateFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ResourceClaimTemplate, string]("kind")
-	f.APIVersion = diefields.NewField[*ResourceClaimTemplate, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ResourceClaimTemplate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ResourceClaimTemplate, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]("spec")
-	return
+var resourceClaimTemplateFields = diefields.Table{Of: (*ResourceClaimTemplate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ResourceClaimTemplateSpecDie)(nil), DieMut: (*ResourceClaimTemplateSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5869,7 +5282,7 @@ var resourceClaimTemplateFields = &diefields.Table[*resourceClaimTemplateFieldsT
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourceClaimTemplateDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimTemplateFields.Get().Kind)
+	return diefields.ValueOf[string](d, &resourceClaimTemplateFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5877,12 +5290,12 @@ func (d *ResourceClaimTemplateDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourceClaimTemplateDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceClaimTemplateFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &resourceClaimTemplateFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourceClaimTemplateDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, resourceClaimTemplateFields.Get().Metadata)
+	return diefields.Child(d, &resourceClaimTemplateFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec describes the ResourceClaim that is to be generated.
@@ -5891,7 +5304,7 @@ func (d *ResourceClaimTemplateDie) Metadata() *diemetav1.ObjectMetaDie {
 // control plane for a Pod when needed and then not get updated
 // anymore.
 func (d *ResourceClaimTemplateDie) Spec() *ResourceClaimTemplateSpecDie {
-	return diefields.Child(d, resourceClaimTemplateFields.Get().Spec)
+	return diefields.Child(d, &resourceClaimTemplateFields, 3).(*ResourceClaimTemplateSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5900,7 +5313,7 @@ func (d *ResourceClaimTemplateDie) Spec() *ResourceClaimTemplateSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourceClaimTemplateDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimTemplateFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &resourceClaimTemplateFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5908,12 +5321,12 @@ func (d *ResourceClaimTemplateDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourceClaimTemplateDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceClaimTemplateFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &resourceClaimTemplateFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourceClaimTemplateDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, resourceClaimTemplateFields.Get().Metadata)
+	return diefields.ChildMut(d, &resourceClaimTemplateFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec describes the ResourceClaim that is to be generated.
@@ -5922,7 +5335,7 @@ func (d *ResourceClaimTemplateDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // control plane for a Pod when needed and then not get updated
 // anymore.
 func (d *ResourceClaimTemplateDieMut) Spec() *ResourceClaimTemplateSpecDieMut {
-	return diefields.ChildMut(d, resourceClaimTemplateFields.Get().Spec)
+	return diefields.ChildMut(d, &resourceClaimTemplateFields, 3).(*ResourceClaimTemplateSpecDieMut)
 }
 
 // ResourceClaimTemplateList is a collection of claim templates.
@@ -5976,48 +5389,37 @@ func (*ResourceClaimTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourceCl
 
 var ResourceClaimTemplateSpecBlank = diebase.Blank[ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceClaimTemplateSpecFieldsTable struct {
-	Metadata diefields.Struct[*ResourceClaimTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec     diefields.Struct[*ResourceClaimTemplateSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
-}
-
-var resourceClaimTemplateSpecFields = &diefields.Table[*resourceClaimTemplateSpecFieldsTable]{Build: func() (f *resourceClaimTemplateSpecFieldsTable) {
-	f = new(resourceClaimTemplateSpecFieldsTable)
-	_ = annotated
-	f.Metadata = diefields.NewStruct[*ResourceClaimTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ResourceClaimTemplateSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]("spec")
-	return
+var resourceClaimTemplateSpecFields = diefields.Table{Of: (*ResourceClaimTemplateSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ResourceClaimSpecDie)(nil), DieMut: (*ResourceClaimSpecDieMut)(nil)},
 }}
 
 // metadata may contain labels and annotations that will be copied into the ResourceClaim
 // when creating it. No other fields are allowed and will be rejected during
 // validation.
 func (d *ResourceClaimTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, resourceClaimTemplateSpecFields.Get().Metadata)
+	return diefields.Child(d, &resourceClaimTemplateSpecFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 // spec for the ResourceClaim. The entire content is copied unchanged
 // into the ResourceClaim that gets created from this template. The
 // same fields as in a ResourceClaim are also valid here.
 func (d *ResourceClaimTemplateSpecDie) Spec() *ResourceClaimSpecDie {
-	return diefields.Child(d, resourceClaimTemplateSpecFields.Get().Spec)
+	return diefields.Child(d, &resourceClaimTemplateSpecFields, 1).(*ResourceClaimSpecDie)
 }
 
 // metadata may contain labels and annotations that will be copied into the ResourceClaim
 // when creating it. No other fields are allowed and will be rejected during
 // validation.
 func (d *ResourceClaimTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, resourceClaimTemplateSpecFields.Get().Metadata)
+	return diefields.ChildMut(d, &resourceClaimTemplateSpecFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec for the ResourceClaim. The entire content is copied unchanged
 // into the ResourceClaim that gets created from this template. The
 // same fields as in a ResourceClaim are also valid here.
 func (d *ResourceClaimTemplateSpecDieMut) Spec() *ResourceClaimSpecDieMut {
-	return diefields.ChildMut(d, resourceClaimTemplateSpecFields.Get().Spec)
+	return diefields.ChildMut(d, &resourceClaimTemplateSpecFields, 1).(*ResourceClaimSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -6049,22 +5451,10 @@ func (*ResourcePoolDieMut) DieFrom(b diebase.DieMutBase[*ResourcePool, *Resource
 
 var ResourcePoolBlank = diebase.Blank[ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolFieldsTable struct {
-	Name               diefields.Field[*ResourcePool, string]
-	Generation         diefields.Field[*ResourcePool, int64]
-	ResourceSliceCount diefields.Field[*ResourcePool, int64]
-}
-
-var resourcePoolFields = &diefields.Table[*resourcePoolFieldsTable]{Build: func() (f *resourcePoolFieldsTable) {
-	f = new(resourcePoolFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResourcePool, string]("name")
-	f.Generation = diefields.NewField[*ResourcePool, int64]("generation")
-	f.ResourceSliceCount = diefields.NewField[*ResourcePool, int64]("resourceSliceCount")
-	return
+var resourcePoolFields = diefields.Table{Of: (*ResourcePool)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "generation", Type: (*int64)(nil)},
+	{Wire: "resourceSliceCount", Type: (*int64)(nil)},
 }}
 
 // name is used to identify the pool. For node-local devices, this
@@ -6075,7 +5465,7 @@ var resourcePoolFields = &diefields.Table[*resourcePoolFieldsTable]{Build: func(
 // It must not be longer than 253 characters and must consist of one or more DNS sub-domains
 // separated by slashes. This field is immutable.
 func (d *ResourcePoolDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolFields.Get().Name)
+	return diefields.ValueOf[string](d, &resourcePoolFields, 0)
 }
 
 // generation tracks the change in a pool over time. Whenever a driver
@@ -6091,7 +5481,7 @@ func (d *ResourcePoolDie) Name() diefields.Value[string] {
 // detect pools which are comprised of multiple ResourceSlices and are
 // in an incomplete state.
 func (d *ResourcePoolDie) Generation() diefields.Value[int64] {
-	return diefields.ValueOf(d, resourcePoolFields.Get().Generation)
+	return diefields.ValueOf[int64](d, &resourcePoolFields, 1)
 }
 
 // resourceSliceCount is the total number of ResourceSlices in the pool at this
@@ -6100,7 +5490,7 @@ func (d *ResourcePoolDie) Generation() diefields.Value[int64] {
 // Consumers can use this to check whether they have seen all ResourceSlices
 // belonging to the same pool.
 func (d *ResourcePoolDie) ResourceSliceCount() diefields.Value[int64] {
-	return diefields.ValueOf(d, resourcePoolFields.Get().ResourceSliceCount)
+	return diefields.ValueOf[int64](d, &resourcePoolFields, 2)
 }
 
 // name is used to identify the pool. For node-local devices, this
@@ -6111,7 +5501,7 @@ func (d *ResourcePoolDie) ResourceSliceCount() diefields.Value[int64] {
 // It must not be longer than 253 characters and must consist of one or more DNS sub-domains
 // separated by slashes. This field is immutable.
 func (d *ResourcePoolDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &resourcePoolFields, 0)
 }
 
 // generation tracks the change in a pool over time. Whenever a driver
@@ -6127,7 +5517,7 @@ func (d *ResourcePoolDieMut) Name() diefields.ValueMut[string] {
 // detect pools which are comprised of multiple ResourceSlices and are
 // in an incomplete state.
 func (d *ResourcePoolDieMut) Generation() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, resourcePoolFields.Get().Generation)
+	return diefields.ValueMutOf[int64](d, &resourcePoolFields, 1)
 }
 
 // resourceSliceCount is the total number of ResourceSlices in the pool at this
@@ -6136,7 +5526,7 @@ func (d *ResourcePoolDieMut) Generation() diefields.ValueMut[int64] {
 // Consumers can use this to check whether they have seen all ResourceSlices
 // belonging to the same pool.
 func (d *ResourcePoolDieMut) ResourceSliceCount() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, resourcePoolFields.Get().ResourceSliceCount)
+	return diefields.ValueMutOf[int64](d, &resourcePoolFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -6188,24 +5578,11 @@ func (*ResourceSliceDieMut) DieFrom(b diebase.DieMutBase[*ResourceSlice, *Resour
 
 var ResourceSliceBlank = diebase.BlankOf[ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut](ResourceSlice{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1beta2", Kind: "ResourceSlice"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceSliceFieldsTable struct {
-	Kind       diefields.Field[*ResourceSlice, string]
-	APIVersion diefields.Field[*ResourceSlice, string]
-	Metadata   diefields.Struct[*ResourceSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ResourceSlice, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
-}
-
-var resourceSliceFields = &diefields.Table[*resourceSliceFieldsTable]{Build: func() (f *resourceSliceFieldsTable) {
-	f = new(resourceSliceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ResourceSlice, string]("kind")
-	f.APIVersion = diefields.NewField[*ResourceSlice, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ResourceSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ResourceSlice, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]("spec")
-	return
+var resourceSliceFields = diefields.Table{Of: (*ResourceSlice)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ResourceSliceSpecDie)(nil), DieMut: (*ResourceSliceSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -6214,7 +5591,7 @@ var resourceSliceFields = &diefields.Table[*resourceSliceFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourceSliceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceSliceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &resourceSliceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -6222,19 +5599,19 @@ func (d *ResourceSliceDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourceSliceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceSliceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &resourceSliceFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourceSliceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, resourceSliceFields.Get().Metadata)
+	return diefields.Child(d, &resourceSliceFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the information published by the driver.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *ResourceSliceDie) Spec() *ResourceSliceSpecDie {
-	return diefields.Child(d, resourceSliceFields.Get().Spec)
+	return diefields.Child(d, &resourceSliceFields, 3).(*ResourceSliceSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -6243,7 +5620,7 @@ func (d *ResourceSliceDie) Spec() *ResourceSliceSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourceSliceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceSliceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &resourceSliceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -6251,19 +5628,19 @@ func (d *ResourceSliceDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourceSliceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceSliceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &resourceSliceFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourceSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, resourceSliceFields.Get().Metadata)
+	return diefields.ChildMut(d, &resourceSliceFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the information published by the driver.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *ResourceSliceDieMut) Spec() *ResourceSliceSpecDieMut {
-	return diefields.ChildMut(d, resourceSliceFields.Get().Spec)
+	return diefields.ChildMut(d, &resourceSliceFields, 3).(*ResourceSliceSpecDieMut)
 }
 
 // ResourceSliceList is a collection of ResourceSlices.
@@ -6317,36 +5694,17 @@ func (*ResourceSliceSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourceSliceSpec,
 
 var ResourceSliceSpecBlank = diebase.Blank[ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceSliceSpecFieldsTable struct {
-	Driver                 diefields.Field[*ResourceSliceSpec, string]
-	Pool                   diefields.Struct[*ResourceSliceSpec, *ResourcePoolDie, *ResourcePoolDieMut]
-	NodeName               diefields.Field[*ResourceSliceSpec, *string]
-	NodeSelector           diefields.Struct[*ResourceSliceSpec, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
-	AllNodes               diefields.Field[*ResourceSliceSpec, *bool]
-	Devices                diefields.ListField[*ResourceSliceSpec, Device, *DeviceDie, *DeviceDieMut]
-	PerDeviceNodeSelection diefields.Field[*ResourceSliceSpec, *bool]
-	SharedCounters         diefields.ListField[*ResourceSliceSpec, CounterSet, *CounterSetDie, *CounterSetDieMut]
-	PartitionTypeAttribute diefields.Field[*ResourceSliceSpec, *FullyQualifiedName]
-	SkipNodeOperations     diefields.ListField[*ResourceSliceSpec, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
-}
-
-var resourceSliceSpecFields = &diefields.Table[*resourceSliceSpecFieldsTable]{Build: func() (f *resourceSliceSpecFieldsTable) {
-	f = new(resourceSliceSpecFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*ResourceSliceSpec, string]("driver")
-	f.Pool = diefields.NewStruct[*ResourceSliceSpec, *ResourcePoolDie, *ResourcePoolDieMut]("pool")
-	f.NodeName = diefields.NewField[*ResourceSliceSpec, *string]("nodeName")
-	f.NodeSelector = diefields.NewStruct[*ResourceSliceSpec, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
-	f.AllNodes = diefields.NewField[*ResourceSliceSpec, *bool]("allNodes")
-	f.Devices = diefields.NewList[*ResourceSliceSpec, Device, *DeviceDie, *DeviceDieMut]("devices")
-	f.PerDeviceNodeSelection = diefields.NewField[*ResourceSliceSpec, *bool]("perDeviceNodeSelection")
-	f.SharedCounters = diefields.NewList[*ResourceSliceSpec, CounterSet, *CounterSetDie, *CounterSetDieMut]("sharedCounters")
-	f.PartitionTypeAttribute = diefields.NewField[*ResourceSliceSpec, *FullyQualifiedName]("partitionTypeAttribute")
-	f.SkipNodeOperations = diefields.NewValueList[*ResourceSliceSpec, SkipNodeOperation]("skipNodeOperations")
-	return
+var resourceSliceSpecFields = diefields.Table{Of: (*ResourceSliceSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "pool", Kind: diefields.Struct, Die: (*ResourcePoolDie)(nil), DieMut: (*ResourcePoolDieMut)(nil)},
+	{Wire: "nodeName", Type: (**string)(nil)},
+	{Wire: "nodeSelector", Kind: diefields.Struct, Die: (*diecorev1.NodeSelectorDie)(nil), DieMut: (*diecorev1.NodeSelectorDieMut)(nil)},
+	{Wire: "allNodes", Type: (**bool)(nil)},
+	{Wire: "devices", Kind: diefields.Items, Type: (*Device)(nil), Die: (*DeviceDie)(nil), DieMut: (*DeviceDieMut)(nil)},
+	{Wire: "perDeviceNodeSelection", Type: (**bool)(nil)},
+	{Wire: "sharedCounters", Kind: diefields.Items, Type: (*CounterSet)(nil), Die: (*CounterSetDie)(nil), DieMut: (*CounterSetDieMut)(nil)},
+	{Wire: "partitionTypeAttribute", Type: (**FullyQualifiedName)(nil)},
+	{Wire: "skipNodeOperations", Kind: diefields.Items, Type: (*SkipNodeOperation)(nil)},
 }}
 
 // driver identifies the DRA driver providing the capacity information.
@@ -6357,12 +5715,12 @@ var resourceSliceSpecFields = &diefields.Table[*resourceSliceSpecFieldsTable]{Bu
 // vendor of the driver. It should use only lower case characters.
 // This field is immutable.
 func (d *ResourceSliceSpecDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceSliceSpecFields.Get().Driver)
+	return diefields.ValueOf[string](d, &resourceSliceSpecFields, 0)
 }
 
 // pool describes the pool that this ResourceSlice belongs to.
 func (d *ResourceSliceSpecDie) Pool() *ResourcePoolDie {
-	return diefields.Child(d, resourceSliceSpecFields.Get().Pool)
+	return diefields.Child(d, &resourceSliceSpecFields, 1).(*ResourcePoolDie)
 }
 
 // nodeName identifies the node which provides the resources in this pool.
@@ -6377,7 +5735,7 @@ func (d *ResourceSliceSpecDie) Pool() *ResourcePoolDie {
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 // This field is immutable.
 func (d *ResourceSliceSpecDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().NodeName)
+	return diefields.OptionalOf[string](d, &resourceSliceSpecFields, 2)
 }
 
 // nodeSelector defines which nodes have access to the resources in the pool,
@@ -6387,14 +5745,14 @@ func (d *ResourceSliceSpecDie) NodeName() diefields.Optional[string] {
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDie) NodeSelector() *diecorev1.NodeSelectorDie {
-	return diefields.Child(d, resourceSliceSpecFields.Get().NodeSelector)
+	return diefields.Child(d, &resourceSliceSpecFields, 3).(*diecorev1.NodeSelectorDie)
 }
 
 // allNodes indicates that all nodes have access to the resources in the pool.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDie) AllNodes() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().AllNodes)
+	return diefields.OptionalOf[bool](d, &resourceSliceSpecFields, 4)
 }
 
 // devices lists some or all of the devices in this pool.
@@ -6403,7 +5761,7 @@ func (d *ResourceSliceSpecDie) AllNodes() diefields.Optional[bool] {
 //
 // Only one of Devices and SharedCounters can be set in a ResourceSlice.
 func (d *ResourceSliceSpecDie) Devices() *diefields.List[Device, *DeviceDie] {
-	return diefields.ListOf(d, resourceSliceSpecFields.Get().Devices)
+	return diefields.ListOf[Device, *DeviceDie](d, &resourceSliceSpecFields, 5)
 }
 
 // perDeviceNodeSelection defines whether the access from nodes to
@@ -6413,7 +5771,7 @@ func (d *ResourceSliceSpecDie) Devices() *diefields.List[Device, *DeviceDie] {
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDie) PerDeviceNodeSelection() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().PerDeviceNodeSelection)
+	return diefields.OptionalOf[bool](d, &resourceSliceSpecFields, 6)
 }
 
 // sharedCounters defines a list of counter sets, each of which
@@ -6425,7 +5783,7 @@ func (d *ResourceSliceSpecDie) PerDeviceNodeSelection() diefields.Optional[bool]
 //
 // The maximum number of counter sets is 8.
 func (d *ResourceSliceSpecDie) SharedCounters() *diefields.List[CounterSet, *CounterSetDie] {
-	return diefields.ListOf(d, resourceSliceSpecFields.Get().SharedCounters)
+	return diefields.ListOf[CounterSet, *CounterSetDie](d, &resourceSliceSpecFields, 7)
 }
 
 // partitionTypeAttribute names a string device attribute (by fully
@@ -6436,7 +5794,7 @@ func (d *ResourceSliceSpecDie) SharedCounters() *diefields.List[CounterSet, *Cou
 // When set, every partitionable device in the slice must carry the attribute
 // and devices sharing a value must share the same ConsumesCounters cost.
 func (d *ResourceSliceSpecDie) PartitionTypeAttribute() diefields.Optional[FullyQualifiedName] {
-	return diefields.OptionalOf(d, resourceSliceSpecFields.Get().PartitionTypeAttribute)
+	return diefields.OptionalOf[FullyQualifiedName](d, &resourceSliceSpecFields, 8)
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -6453,7 +5811,7 @@ func (d *ResourceSliceSpecDie) PartitionTypeAttribute() diefields.Optional[Fully
 // Other values may be added in the future. The kubelet must ignore unknown
 // values.
 func (d *ResourceSliceSpecDie) SkipNodeOperations() *diefields.List[SkipNodeOperation, diefields.Value[SkipNodeOperation]] {
-	return diefields.ListOf(d, resourceSliceSpecFields.Get().SkipNodeOperations)
+	return diefields.ValueListOf[SkipNodeOperation](d, &resourceSliceSpecFields, 9)
 }
 
 // driver identifies the DRA driver providing the capacity information.
@@ -6464,12 +5822,12 @@ func (d *ResourceSliceSpecDie) SkipNodeOperations() *diefields.List[SkipNodeOper
 // vendor of the driver. It should use only lower case characters.
 // This field is immutable.
 func (d *ResourceSliceSpecDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceSliceSpecFields.Get().Driver)
+	return diefields.ValueMutOf[string](d, &resourceSliceSpecFields, 0)
 }
 
 // pool describes the pool that this ResourceSlice belongs to.
 func (d *ResourceSliceSpecDieMut) Pool() *ResourcePoolDieMut {
-	return diefields.ChildMut(d, resourceSliceSpecFields.Get().Pool)
+	return diefields.ChildMut(d, &resourceSliceSpecFields, 1).(*ResourcePoolDieMut)
 }
 
 // nodeName identifies the node which provides the resources in this pool.
@@ -6484,7 +5842,7 @@ func (d *ResourceSliceSpecDieMut) Pool() *ResourcePoolDieMut {
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 // This field is immutable.
 func (d *ResourceSliceSpecDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().NodeName)
+	return diefields.OptionalMutOf[string](d, &resourceSliceSpecFields, 2)
 }
 
 // nodeSelector defines which nodes have access to the resources in the pool,
@@ -6494,14 +5852,14 @@ func (d *ResourceSliceSpecDieMut) NodeName() diefields.OptionalMut[string] {
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDieMut) NodeSelector() *diecorev1.NodeSelectorDieMut {
-	return diefields.ChildMut(d, resourceSliceSpecFields.Get().NodeSelector)
+	return diefields.ChildMut(d, &resourceSliceSpecFields, 3).(*diecorev1.NodeSelectorDieMut)
 }
 
 // allNodes indicates that all nodes have access to the resources in the pool.
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDieMut) AllNodes() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().AllNodes)
+	return diefields.OptionalMutOf[bool](d, &resourceSliceSpecFields, 4)
 }
 
 // devices lists some or all of the devices in this pool.
@@ -6510,7 +5868,7 @@ func (d *ResourceSliceSpecDieMut) AllNodes() diefields.OptionalMut[bool] {
 //
 // Only one of Devices and SharedCounters can be set in a ResourceSlice.
 func (d *ResourceSliceSpecDieMut) Devices() *diefields.ListMut[Device, *DeviceDie, *DeviceDieMut] {
-	return diefields.ListMutOf(d, resourceSliceSpecFields.Get().Devices)
+	return diefields.ListMutOf[Device, *DeviceDie, *DeviceDieMut](d, &resourceSliceSpecFields, 5)
 }
 
 // perDeviceNodeSelection defines whether the access from nodes to
@@ -6520,7 +5878,7 @@ func (d *ResourceSliceSpecDieMut) Devices() *diefields.ListMut[Device, *DeviceDi
 //
 // Exactly one of NodeName, NodeSelector, AllNodes, and PerDeviceNodeSelection must be set.
 func (d *ResourceSliceSpecDieMut) PerDeviceNodeSelection() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().PerDeviceNodeSelection)
+	return diefields.OptionalMutOf[bool](d, &resourceSliceSpecFields, 6)
 }
 
 // sharedCounters defines a list of counter sets, each of which
@@ -6532,7 +5890,7 @@ func (d *ResourceSliceSpecDieMut) PerDeviceNodeSelection() diefields.OptionalMut
 //
 // The maximum number of counter sets is 8.
 func (d *ResourceSliceSpecDieMut) SharedCounters() *diefields.ListMut[CounterSet, *CounterSetDie, *CounterSetDieMut] {
-	return diefields.ListMutOf(d, resourceSliceSpecFields.Get().SharedCounters)
+	return diefields.ListMutOf[CounterSet, *CounterSetDie, *CounterSetDieMut](d, &resourceSliceSpecFields, 7)
 }
 
 // partitionTypeAttribute names a string device attribute (by fully
@@ -6543,7 +5901,7 @@ func (d *ResourceSliceSpecDieMut) SharedCounters() *diefields.ListMut[CounterSet
 // When set, every partitionable device in the slice must carry the attribute
 // and devices sharing a value must share the same ConsumesCounters cost.
 func (d *ResourceSliceSpecDieMut) PartitionTypeAttribute() diefields.OptionalMut[FullyQualifiedName] {
-	return diefields.OptionalMutOf(d, resourceSliceSpecFields.Get().PartitionTypeAttribute)
+	return diefields.OptionalMutOf[FullyQualifiedName](d, &resourceSliceSpecFields, 8)
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -6560,7 +5918,7 @@ func (d *ResourceSliceSpecDieMut) PartitionTypeAttribute() diefields.OptionalMut
 // Other values may be added in the future. The kubelet must ignore unknown
 // values.
 func (d *ResourceSliceSpecDieMut) SkipNodeOperations() *diefields.ListMut[SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]] {
-	return diefields.ListMutOf(d, resourceSliceSpecFields.Get().SkipNodeOperations)
+	return diefields.ValueListMutOf[SkipNodeOperation](d, &resourceSliceSpecFields, 9)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -6888,56 +6246,56 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/resource/v1beta2",
 	},
 	Tables: func() {
-		allocatedDeviceStatusFields.Get()
-		allocationResultFields.Get()
-		cELDeviceSelectorFields.Get()
-		capacityRequestPolicyFields.Get()
-		capacityRequestPolicyRangeFields.Get()
-		capacityRequirementsFields.Get()
-		counterFields.Get()
-		counterRequirementFields.Get()
-		counterSetFields.Get()
-		counterSetConsumptionFields.Get()
-		counterValueFromFields.Get()
-		deviceFields.Get()
-		deviceAllocationConfigurationFields.Get()
-		deviceAllocationResultFields.Get()
-		deviceAttributeFields.Get()
-		deviceCapacityFields.Get()
-		deviceClaimFields.Get()
-		deviceClaimConfigurationFields.Get()
-		deviceClassFields.Get()
-		deviceClassConfigurationFields.Get()
-		deviceClassSpecFields.Get()
-		deviceConfigurationFields.Get()
-		deviceConstraintFields.Get()
-		deviceCounterConsumptionFields.Get()
-		deviceDerivedAttributeFields.Get()
-		deviceRequestFields.Get()
-		deviceRequestAllocationResultFields.Get()
-		deviceSelectorFields.Get()
-		deviceSubRequestFields.Get()
-		deviceTaintFields.Get()
-		deviceTaintRuleFields.Get()
-		deviceTaintRuleSpecFields.Get()
-		deviceTaintRuleStatusFields.Get()
-		deviceTaintSelectorFields.Get()
-		deviceTolerationFields.Get()
-		exactDeviceRequestFields.Get()
-		extendedResourceRequestFields.Get()
-		networkDeviceDataFields.Get()
-		nodeAllocatableMappingFields.Get()
-		nodeAllocatableOverheadFields.Get()
-		nodeAllocatableResourceFields.Get()
-		opaqueDeviceConfigurationFields.Get()
-		resourceClaimFields.Get()
-		resourceClaimConsumerReferenceFields.Get()
-		resourceClaimSpecFields.Get()
-		resourceClaimStatusFields.Get()
-		resourceClaimTemplateFields.Get()
-		resourceClaimTemplateSpecFields.Get()
-		resourcePoolFields.Get()
-		resourceSliceFields.Get()
-		resourceSliceSpecFields.Get()
+		allocatedDeviceStatusFields.Build()
+		allocationResultFields.Build()
+		cELDeviceSelectorFields.Build()
+		capacityRequestPolicyFields.Build()
+		capacityRequestPolicyRangeFields.Build()
+		capacityRequirementsFields.Build()
+		counterFields.Build()
+		counterRequirementFields.Build()
+		counterSetFields.Build()
+		counterSetConsumptionFields.Build()
+		counterValueFromFields.Build()
+		deviceFields.Build()
+		deviceAllocationConfigurationFields.Build()
+		deviceAllocationResultFields.Build()
+		deviceAttributeFields.Build()
+		deviceCapacityFields.Build()
+		deviceClaimFields.Build()
+		deviceClaimConfigurationFields.Build()
+		deviceClassFields.Build()
+		deviceClassConfigurationFields.Build()
+		deviceClassSpecFields.Build()
+		deviceConfigurationFields.Build()
+		deviceConstraintFields.Build()
+		deviceCounterConsumptionFields.Build()
+		deviceDerivedAttributeFields.Build()
+		deviceRequestFields.Build()
+		deviceRequestAllocationResultFields.Build()
+		deviceSelectorFields.Build()
+		deviceSubRequestFields.Build()
+		deviceTaintFields.Build()
+		deviceTaintRuleFields.Build()
+		deviceTaintRuleSpecFields.Build()
+		deviceTaintRuleStatusFields.Build()
+		deviceTaintSelectorFields.Build()
+		deviceTolerationFields.Build()
+		exactDeviceRequestFields.Build()
+		extendedResourceRequestFields.Build()
+		networkDeviceDataFields.Build()
+		nodeAllocatableMappingFields.Build()
+		nodeAllocatableOverheadFields.Build()
+		nodeAllocatableResourceFields.Build()
+		opaqueDeviceConfigurationFields.Build()
+		resourceClaimFields.Build()
+		resourceClaimConsumerReferenceFields.Build()
+		resourceClaimSpecFields.Build()
+		resourceClaimStatusFields.Build()
+		resourceClaimTemplateFields.Build()
+		resourceClaimTemplateSpecFields.Build()
+		resourcePoolFields.Build()
+		resourceSliceFields.Build()
+		resourceSliceSpecFields.Build()
 	},
 })

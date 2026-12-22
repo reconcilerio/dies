@@ -73,26 +73,12 @@ func (*CertificateSigningRequestDieMut) DieFrom(b diebase.DieMutBase[*Certificat
 
 var CertificateSigningRequestBlank = diebase.BlankOf[CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut](CertificateSigningRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "CertificateSigningRequest"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestFieldsTable struct {
-	Kind       diefields.Field[*CertificateSigningRequest, string]
-	APIVersion diefields.Field[*CertificateSigningRequest, string]
-	Metadata   diefields.Struct[*CertificateSigningRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CertificateSigningRequest, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]
-	Status     diefields.Struct[*CertificateSigningRequest, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]
-}
-
-var certificateSigningRequestFields = &diefields.Table[*certificateSigningRequestFieldsTable]{Build: func() (f *certificateSigningRequestFieldsTable) {
-	f = new(certificateSigningRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CertificateSigningRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*CertificateSigningRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CertificateSigningRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CertificateSigningRequest, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*CertificateSigningRequest, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]("status")
-	return
+var certificateSigningRequestFields = diefields.Table{Of: (*CertificateSigningRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CertificateSigningRequestSpecDie)(nil), DieMut: (*CertificateSigningRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*CertificateSigningRequestStatusDie)(nil), DieMut: (*CertificateSigningRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -101,7 +87,7 @@ var certificateSigningRequestFields = &diefields.Table[*certificateSigningReques
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CertificateSigningRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestFields.Get().Kind)
+	return diefields.ValueOf[string](d, &certificateSigningRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -109,25 +95,25 @@ func (d *CertificateSigningRequestDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CertificateSigningRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &certificateSigningRequestFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *CertificateSigningRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, certificateSigningRequestFields.Get().Metadata)
+	return diefields.Child(d, &certificateSigningRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the certificate request, and is immutable after creation.
 // Only the request, signerName, expirationSeconds, and usages fields can be set on creation.
 // Other fields are derived by Kubernetes and cannot be modified by users.
 func (d *CertificateSigningRequestDie) Spec() *CertificateSigningRequestSpecDie {
-	return diefields.Child(d, certificateSigningRequestFields.Get().Spec)
+	return diefields.Child(d, &certificateSigningRequestFields, 3).(*CertificateSigningRequestSpecDie)
 }
 
 // status contains information about whether the request is approved or denied,
 // and the certificate issued by the signer, or the failure condition indicating signer failure.
 func (d *CertificateSigningRequestDie) Status() *CertificateSigningRequestStatusDie {
-	return diefields.Child(d, certificateSigningRequestFields.Get().Status)
+	return diefields.Child(d, &certificateSigningRequestFields, 4).(*CertificateSigningRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -136,7 +122,7 @@ func (d *CertificateSigningRequestDie) Status() *CertificateSigningRequestStatus
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CertificateSigningRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -144,25 +130,25 @@ func (d *CertificateSigningRequestDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CertificateSigningRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *CertificateSigningRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &certificateSigningRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the certificate request, and is immutable after creation.
 // Only the request, signerName, expirationSeconds, and usages fields can be set on creation.
 // Other fields are derived by Kubernetes and cannot be modified by users.
 func (d *CertificateSigningRequestDieMut) Spec() *CertificateSigningRequestSpecDieMut {
-	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &certificateSigningRequestFields, 3).(*CertificateSigningRequestSpecDieMut)
 }
 
 // status contains information about whether the request is approved or denied,
 // and the certificate issued by the signer, or the failure condition indicating signer failure.
 func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestStatusDieMut {
-	return diefields.ChildMut(d, certificateSigningRequestFields.Get().Status)
+	return diefields.ChildMut(d, &certificateSigningRequestFields, 4).(*CertificateSigningRequestStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -194,28 +180,13 @@ func (*CertificateSigningRequestConditionDieMut) DieFrom(b diebase.DieMutBase[*C
 
 var CertificateSigningRequestConditionBlank = diebase.Blank[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestConditionFieldsTable struct {
-	Type               diefields.Field[*CertificateSigningRequestCondition, RequestConditionType]
-	Status             diefields.Field[*CertificateSigningRequestCondition, diecorev1.ConditionStatus]
-	Reason             diefields.Field[*CertificateSigningRequestCondition, string]
-	Message            diefields.Field[*CertificateSigningRequestCondition, string]
-	LastUpdateTime     diefields.Field[*CertificateSigningRequestCondition, diemetav1.Time]
-	LastTransitionTime diefields.Field[*CertificateSigningRequestCondition, diemetav1.Time]
-}
-
-var certificateSigningRequestConditionFields = &diefields.Table[*certificateSigningRequestConditionFieldsTable]{Build: func() (f *certificateSigningRequestConditionFieldsTable) {
-	f = new(certificateSigningRequestConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*CertificateSigningRequestCondition, RequestConditionType]("type")
-	f.Status = diefields.NewField[*CertificateSigningRequestCondition, diecorev1.ConditionStatus]("status")
-	f.Reason = diefields.NewField[*CertificateSigningRequestCondition, string]("reason")
-	f.Message = diefields.NewField[*CertificateSigningRequestCondition, string]("message")
-	f.LastUpdateTime = diefields.NewField[*CertificateSigningRequestCondition, diemetav1.Time]("lastUpdateTime")
-	f.LastTransitionTime = diefields.NewField[*CertificateSigningRequestCondition, diemetav1.Time]("lastTransitionTime")
-	return
+var certificateSigningRequestConditionFields = diefields.Table{Of: (*CertificateSigningRequestCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*RequestConditionType)(nil)},
+	{Wire: "status", Type: (*diecorev1.ConditionStatus)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "lastUpdateTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
 }}
 
 // type of the condition. Known conditions are "Approved", "Denied", and "Failed".
@@ -234,35 +205,35 @@ var certificateSigningRequestConditionFields = &diefields.Table[*certificateSign
 //
 // Only one condition of a given type is allowed.
 func (d *CertificateSigningRequestConditionDie) Type() diefields.Value[RequestConditionType] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Type)
+	return diefields.ValueOf[RequestConditionType](d, &certificateSigningRequestConditionFields, 0)
 }
 
 // status of the condition, one of True, False, Unknown.
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
 func (d *CertificateSigningRequestConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Status)
+	return diefields.ValueOf[diecorev1.ConditionStatus](d, &certificateSigningRequestConditionFields, 1)
 }
 
 // reason indicates a brief reason for the request state
 func (d *CertificateSigningRequestConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &certificateSigningRequestConditionFields, 2)
 }
 
 // message contains a human readable message with details about the request state
 func (d *CertificateSigningRequestConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &certificateSigningRequestConditionFields, 3)
 }
 
 // lastUpdateTime is the time of the last update to this condition
 func (d *CertificateSigningRequestConditionDie) LastUpdateTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().LastUpdateTime)
+	return diefields.ValueOf[diemetav1.Time](d, &certificateSigningRequestConditionFields, 4)
 }
 
 // lastTransitionTime is the time the condition last transitioned from one status to another.
 // If unset, when a new condition type is added or an existing condition's status is changed,
 // the server defaults this to the current time.
 func (d *CertificateSigningRequestConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, certificateSigningRequestConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &certificateSigningRequestConditionFields, 5)
 }
 
 // type of the condition. Known conditions are "Approved", "Denied", and "Failed".
@@ -281,35 +252,35 @@ func (d *CertificateSigningRequestConditionDie) LastTransitionTime() diefields.V
 //
 // Only one condition of a given type is allowed.
 func (d *CertificateSigningRequestConditionDieMut) Type() diefields.ValueMut[RequestConditionType] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Type)
+	return diefields.ValueMutOf[RequestConditionType](d, &certificateSigningRequestConditionFields, 0)
 }
 
 // status of the condition, one of True, False, Unknown.
 // Approved, Denied, and Failed conditions may not be "False" or "Unknown".
 func (d *CertificateSigningRequestConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Status)
+	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &certificateSigningRequestConditionFields, 1)
 }
 
 // reason indicates a brief reason for the request state
 func (d *CertificateSigningRequestConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestConditionFields, 2)
 }
 
 // message contains a human readable message with details about the request state
 func (d *CertificateSigningRequestConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestConditionFields, 3)
 }
 
 // lastUpdateTime is the time of the last update to this condition
 func (d *CertificateSigningRequestConditionDieMut) LastUpdateTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().LastUpdateTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &certificateSigningRequestConditionFields, 4)
 }
 
 // lastTransitionTime is the time the condition last transitioned from one status to another.
 // If unset, when a new condition type is added or an existing condition's status is changed,
 // the server defaults this to the current time.
 func (d *CertificateSigningRequestConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &certificateSigningRequestConditionFields, 5)
 }
 
 // CertificateSigningRequestList is a collection of CertificateSigningRequest objects
@@ -363,38 +334,21 @@ func (*CertificateSigningRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*Certif
 
 var CertificateSigningRequestSpecBlank = diebase.Blank[CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestSpecFieldsTable struct {
-	Request           diefields.Field[*CertificateSigningRequestSpec, []byte]
-	SignerName        diefields.Field[*CertificateSigningRequestSpec, string]
-	ExpirationSeconds diefields.Field[*CertificateSigningRequestSpec, *int32]
-	Usages            diefields.ListField[*CertificateSigningRequestSpec, KeyUsage, diefields.Value[KeyUsage], diefields.ValueMut[KeyUsage]]
-	Username          diefields.Field[*CertificateSigningRequestSpec, string]
-	UID               diefields.Field[*CertificateSigningRequestSpec, string]
-	Groups            diefields.ListField[*CertificateSigningRequestSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-	Extra             diefields.MapField[*CertificateSigningRequestSpec, string, ExtraValue]
-}
-
-var certificateSigningRequestSpecFields = &diefields.Table[*certificateSigningRequestSpecFieldsTable]{Build: func() (f *certificateSigningRequestSpecFieldsTable) {
-	f = new(certificateSigningRequestSpecFieldsTable)
-	_ = annotated
-	f.Request = diefields.NewField[*CertificateSigningRequestSpec, []byte]("request")
-	f.SignerName = diefields.NewField[*CertificateSigningRequestSpec, string]("signerName")
-	f.ExpirationSeconds = diefields.NewField[*CertificateSigningRequestSpec, *int32]("expirationSeconds")
-	f.Usages = diefields.NewValueList[*CertificateSigningRequestSpec, KeyUsage]("usages")
-	f.Username = diefields.NewField[*CertificateSigningRequestSpec, string]("username")
-	f.UID = diefields.NewField[*CertificateSigningRequestSpec, string]("uid")
-	f.Groups = diefields.NewValueList[*CertificateSigningRequestSpec, string]("groups")
-	f.Extra = diefields.NewMap[*CertificateSigningRequestSpec, string, ExtraValue]("extra")
-	return
+var certificateSigningRequestSpecFields = diefields.Table{Of: (*CertificateSigningRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "request", Type: (*[]byte)(nil)},
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "expirationSeconds", Type: (**int32)(nil)},
+	{Wire: "usages", Kind: diefields.Items, Type: (*KeyUsage)(nil)},
+	{Wire: "username", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*string)(nil)},
+	{Wire: "groups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "extra", Kind: diefields.Entries, Type: (*map[string]ExtraValue)(nil)},
 }}
 
 // request contains an x509 certificate signing request encoded in a "CERTIFICATE REQUEST" PEM block.
 // When serialized as JSON or YAML, the data is additionally base64-encoded.
 func (d *CertificateSigningRequestSpecDie) Request() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().Request)
+	return diefields.ValueOf[[]byte](d, &certificateSigningRequestSpecFields, 0)
 }
 
 // signerName indicates the requested signer, and is a qualified name.
@@ -419,7 +373,7 @@ func (d *CertificateSigningRequestSpecDie) Request() diefields.Value[[]byte] {
 //  5. Expiration/certificate lifetime: whether it is fixed by the signer, configurable by the admin.
 //  6. Whether or not requests for CA certificates are allowed.
 func (d *CertificateSigningRequestSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().SignerName)
+	return diefields.ValueOf[string](d, &certificateSigningRequestSpecFields, 1)
 }
 
 // expirationSeconds is the requested duration of validity of the issued
@@ -441,7 +395,7 @@ func (d *CertificateSigningRequestSpecDie) SignerName() diefields.Value[string] 
 //
 // The minimum valid value for expirationSeconds is 600, i.e. 10 minutes.
 func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, certificateSigningRequestSpecFields.Get().ExpirationSeconds)
+	return diefields.OptionalOf[int32](d, &certificateSigningRequestSpecFields, 2)
 }
 
 // usages specifies a set of key usages requested in the issued certificate.
@@ -464,37 +418,37 @@ func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() diefields.Optiona
 // must contain at least one of "digital signature", "content commitment", "cert sign", or "crl sign"
 // and must not contain "key encipherment", "key agreement", "data encipherment", "encipher only", or "decipher only".
 func (d *CertificateSigningRequestSpecDie) Usages() *diefields.List[KeyUsage, diefields.Value[KeyUsage]] {
-	return diefields.ListOf(d, certificateSigningRequestSpecFields.Get().Usages)
+	return diefields.ValueListOf[KeyUsage](d, &certificateSigningRequestSpecFields, 3)
 }
 
 // username contains the name of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDie) Username() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().Username)
+	return diefields.ValueOf[string](d, &certificateSigningRequestSpecFields, 4)
 }
 
 // uid contains the uid of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDie) UID() diefields.Value[string] {
-	return diefields.ValueOf(d, certificateSigningRequestSpecFields.Get().UID)
+	return diefields.ValueOf[string](d, &certificateSigningRequestSpecFields, 5)
 }
 
 // groups contains group membership of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, certificateSigningRequestSpecFields.Get().Groups)
+	return diefields.ValueListOf[string](d, &certificateSigningRequestSpecFields, 6)
 }
 
 // extra contains extra attributes of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDie) Extra() *diefields.Map[string, ExtraValue] {
-	return diefields.MapOf(d, certificateSigningRequestSpecFields.Get().Extra)
+	return diefields.MapOf[string, ExtraValue](d, &certificateSigningRequestSpecFields, 7)
 }
 
 // request contains an x509 certificate signing request encoded in a "CERTIFICATE REQUEST" PEM block.
 // When serialized as JSON or YAML, the data is additionally base64-encoded.
 func (d *CertificateSigningRequestSpecDieMut) Request() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().Request)
+	return diefields.ValueMutOf[[]byte](d, &certificateSigningRequestSpecFields, 0)
 }
 
 // signerName indicates the requested signer, and is a qualified name.
@@ -519,7 +473,7 @@ func (d *CertificateSigningRequestSpecDieMut) Request() diefields.ValueMut[[]byt
 //  5. Expiration/certificate lifetime: whether it is fixed by the signer, configurable by the admin.
 //  6. Whether or not requests for CA certificates are allowed.
 func (d *CertificateSigningRequestSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().SignerName)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestSpecFields, 1)
 }
 
 // expirationSeconds is the requested duration of validity of the issued
@@ -541,7 +495,7 @@ func (d *CertificateSigningRequestSpecDieMut) SignerName() diefields.ValueMut[st
 //
 // The minimum valid value for expirationSeconds is 600, i.e. 10 minutes.
 func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, certificateSigningRequestSpecFields.Get().ExpirationSeconds)
+	return diefields.OptionalMutOf[int32](d, &certificateSigningRequestSpecFields, 2)
 }
 
 // usages specifies a set of key usages requested in the issued certificate.
@@ -564,31 +518,31 @@ func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() diefields.Opti
 // must contain at least one of "digital signature", "content commitment", "cert sign", or "crl sign"
 // and must not contain "key encipherment", "key agreement", "data encipherment", "encipher only", or "decipher only".
 func (d *CertificateSigningRequestSpecDieMut) Usages() *diefields.ListMut[KeyUsage, diefields.Value[KeyUsage], diefields.ValueMut[KeyUsage]] {
-	return diefields.ListMutOf(d, certificateSigningRequestSpecFields.Get().Usages)
+	return diefields.ValueListMutOf[KeyUsage](d, &certificateSigningRequestSpecFields, 3)
 }
 
 // username contains the name of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDieMut) Username() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().Username)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestSpecFields, 4)
 }
 
 // uid contains the uid of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, certificateSigningRequestSpecFields.Get().UID)
+	return diefields.ValueMutOf[string](d, &certificateSigningRequestSpecFields, 5)
 }
 
 // groups contains group membership of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, certificateSigningRequestSpecFields.Get().Groups)
+	return diefields.ValueListMutOf[string](d, &certificateSigningRequestSpecFields, 6)
 }
 
 // extra contains extra attributes of the user that created the CertificateSigningRequest.
 // Populated by the API server on creation and immutable.
 func (d *CertificateSigningRequestSpecDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
-	return diefields.MapMutOf(d, certificateSigningRequestSpecFields.Get().Extra)
+	return diefields.MapMutOf[string, ExtraValue](d, &certificateSigningRequestSpecFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -621,25 +575,14 @@ func (*CertificateSigningRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*Cert
 
 var CertificateSigningRequestStatusBlank = diebase.Blank[CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type certificateSigningRequestStatusFieldsTable struct {
-	Conditions  diefields.ListMapField[*CertificateSigningRequestStatus, CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut, RequestConditionType]
-	Certificate diefields.Field[*CertificateSigningRequestStatus, []byte]
-}
-
-var certificateSigningRequestStatusFields = &diefields.Table[*certificateSigningRequestStatusFieldsTable]{Build: func() (f *certificateSigningRequestStatusFieldsTable) {
-	f = new(certificateSigningRequestStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*CertificateSigningRequestStatus, CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]("conditions", func(k RequestConditionType) []any { return []any{k} }, func(e CertificateSigningRequestCondition) RequestConditionType { return e.Type })
-	f.Certificate = diefields.NewField[*CertificateSigningRequestStatus, []byte]("certificate")
-	return
+var certificateSigningRequestStatusFields = diefields.Table{Of: (*CertificateSigningRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CertificateSigningRequestCondition)(nil), Die: (*CertificateSigningRequestConditionDie)(nil), DieMut: (*CertificateSigningRequestConditionDieMut)(nil), Key: func(k RequestConditionType) []any { return []any{k} }, KeyOf: func(e CertificateSigningRequestCondition) RequestConditionType { return e.Type }},
+	{Wire: "certificate", Type: (*[]byte)(nil)},
 }}
 
 // conditions applied to the request. Known conditions are "Approved", "Denied", and "Failed".
 func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningRequestConditionListMap {
-	return diefields.ListMapOf(d, certificateSigningRequestStatusFields.Get().Conditions)
+	return diefields.ListMapOf[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, RequestConditionType](d, &certificateSigningRequestStatusFields, 0)
 }
 
 // certificate is populated with an issued certificate by the signer after an Approved condition is present.
@@ -669,12 +612,12 @@ func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningReq
 //	-----END CERTIFICATE-----
 //	)
 func (d *CertificateSigningRequestStatusDie) Certificate() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, certificateSigningRequestStatusFields.Get().Certificate)
+	return diefields.ValueOf[[]byte](d, &certificateSigningRequestStatusFields, 1)
 }
 
 // conditions applied to the request. Known conditions are "Approved", "Denied", and "Failed".
 func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigningRequestConditionListMapMut {
-	return diefields.ListMapMutOf(d, certificateSigningRequestStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut, RequestConditionType](d, &certificateSigningRequestStatusFields, 0)
 }
 
 // certificate is populated with an issued certificate by the signer after an Approved condition is present.
@@ -704,7 +647,7 @@ func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigning
 //	-----END CERTIFICATE-----
 //	)
 func (d *CertificateSigningRequestStatusDieMut) Certificate() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, certificateSigningRequestStatusFields.Get().Certificate)
+	return diefields.ValueMutOf[[]byte](d, &certificateSigningRequestStatusFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -750,24 +693,11 @@ func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundl
 
 var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "ClusterTrustBundle"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterTrustBundleFieldsTable struct {
-	Kind       diefields.Field[*ClusterTrustBundle, string]
-	APIVersion diefields.Field[*ClusterTrustBundle, string]
-	Metadata   diefields.Struct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
-}
-
-var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{Build: func() (f *clusterTrustBundleFieldsTable) {
-	f = new(clusterTrustBundleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterTrustBundle, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterTrustBundle, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]("spec")
-	return
+var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ClusterTrustBundleSpecDie)(nil), DieMut: (*ClusterTrustBundleSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -776,7 +706,7 @@ var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterTrustBundleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleFields.Get().Kind)
+	return diefields.ValueOf[string](d, &clusterTrustBundleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -784,17 +714,17 @@ func (d *ClusterTrustBundleDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterTrustBundleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &clusterTrustBundleFields, 1)
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterTrustBundleFields.Get().Metadata)
+	return diefields.Child(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
-	return diefields.Child(d, clusterTrustBundleFields.Get().Spec)
+	return diefields.Child(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -803,7 +733,7 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterTrustBundleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -811,17 +741,17 @@ func (d *ClusterTrustBundleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterTrustBundleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleFields, 1)
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
-	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Spec)
+	return diefields.ChildMut(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDieMut)
 }
 
 // ClusterTrustBundleList is a collection of ClusterTrustBundle objects
@@ -875,20 +805,9 @@ func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustB
 
 var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterTrustBundleSpecFieldsTable struct {
-	SignerName  diefields.Field[*ClusterTrustBundleSpec, string]
-	TrustBundle diefields.Field[*ClusterTrustBundleSpec, string]
-}
-
-var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecFieldsTable]{Build: func() (f *clusterTrustBundleSpecFieldsTable) {
-	f = new(clusterTrustBundleSpecFieldsTable)
-	_ = annotated
-	f.SignerName = diefields.NewField[*ClusterTrustBundleSpec, string]("signerName")
-	f.TrustBundle = diefields.NewField[*ClusterTrustBundleSpec, string]("trustBundle")
-	return
+var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "trustBundle", Type: (*string)(nil)},
 }}
 
 // signerName indicates the associated signer, if any.
@@ -910,7 +829,7 @@ var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecField
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
 func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleSpecFields.Get().SignerName)
+	return diefields.ValueOf[string](d, &clusterTrustBundleSpecFields, 0)
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -925,7 +844,7 @@ func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
 func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleSpecFields.Get().TrustBundle)
+	return diefields.ValueOf[string](d, &clusterTrustBundleSpecFields, 1)
 }
 
 // signerName indicates the associated signer, if any.
@@ -947,7 +866,7 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
 func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleSpecFields.Get().SignerName)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleSpecFields, 0)
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -962,7 +881,7 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
 func (d *ClusterTrustBundleSpecDieMut) TrustBundle() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleSpecFields.Get().TrustBundle)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleSpecFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -997,26 +916,12 @@ func (*PodCertificateRequestDieMut) DieFrom(b diebase.DieMutBase[*PodCertificate
 
 var PodCertificateRequestBlank = diebase.BlankOf[PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut](PodCertificateRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "PodCertificateRequest"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podCertificateRequestFieldsTable struct {
-	Kind       diefields.Field[*PodCertificateRequest, string]
-	APIVersion diefields.Field[*PodCertificateRequest, string]
-	Metadata   diefields.Struct[*PodCertificateRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PodCertificateRequest, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]
-	Status     diefields.Struct[*PodCertificateRequest, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]
-}
-
-var podCertificateRequestFields = &diefields.Table[*podCertificateRequestFieldsTable]{Build: func() (f *podCertificateRequestFieldsTable) {
-	f = new(podCertificateRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PodCertificateRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*PodCertificateRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PodCertificateRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PodCertificateRequest, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PodCertificateRequest, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]("status")
-	return
+var podCertificateRequestFields = diefields.Table{Of: (*PodCertificateRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PodCertificateRequestSpecDie)(nil), DieMut: (*PodCertificateRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PodCertificateRequestStatusDie)(nil), DieMut: (*PodCertificateRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1025,7 +930,7 @@ var podCertificateRequestFields = &diefields.Table[*podCertificateRequestFieldsT
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PodCertificateRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestFields.Get().Kind)
+	return diefields.ValueOf[string](d, &podCertificateRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1033,22 +938,22 @@ func (d *PodCertificateRequestDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PodCertificateRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &podCertificateRequestFields, 1)
 }
 
 // metadata contains the object metadata.
 func (d *PodCertificateRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, podCertificateRequestFields.Get().Metadata)
+	return diefields.Child(d, &podCertificateRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the details about the certificate being requested.
 func (d *PodCertificateRequestDie) Spec() *PodCertificateRequestSpecDie {
-	return diefields.Child(d, podCertificateRequestFields.Get().Spec)
+	return diefields.Child(d, &podCertificateRequestFields, 3).(*PodCertificateRequestSpecDie)
 }
 
 // status contains the issued certificate, and a standard set of conditions.
 func (d *PodCertificateRequestDie) Status() *PodCertificateRequestStatusDie {
-	return diefields.Child(d, podCertificateRequestFields.Get().Status)
+	return diefields.Child(d, &podCertificateRequestFields, 4).(*PodCertificateRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1057,7 +962,7 @@ func (d *PodCertificateRequestDie) Status() *PodCertificateRequestStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PodCertificateRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &podCertificateRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1065,22 +970,22 @@ func (d *PodCertificateRequestDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PodCertificateRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &podCertificateRequestFields, 1)
 }
 
 // metadata contains the object metadata.
 func (d *PodCertificateRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, podCertificateRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &podCertificateRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the details about the certificate being requested.
 func (d *PodCertificateRequestDieMut) Spec() *PodCertificateRequestSpecDieMut {
-	return diefields.ChildMut(d, podCertificateRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &podCertificateRequestFields, 3).(*PodCertificateRequestSpecDieMut)
 }
 
 // status contains the issued certificate, and a standard set of conditions.
 func (d *PodCertificateRequestDieMut) Status() *PodCertificateRequestStatusDieMut {
-	return diefields.ChildMut(d, podCertificateRequestFields.Get().Status)
+	return diefields.ChildMut(d, &podCertificateRequestFields, 4).(*PodCertificateRequestStatusDieMut)
 }
 
 // PodCertificateRequestList is a collection of PodCertificateRequest objects
@@ -1135,36 +1040,17 @@ func (*PodCertificateRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*PodCertifi
 
 var PodCertificateRequestSpecBlank = diebase.Blank[PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podCertificateRequestSpecFieldsTable struct {
-	SignerName                diefields.Field[*PodCertificateRequestSpec, string]
-	PodName                   diefields.Field[*PodCertificateRequestSpec, string]
-	PodUID                    diefields.Field[*PodCertificateRequestSpec, types.UID]
-	ServiceAccountName        diefields.Field[*PodCertificateRequestSpec, string]
-	ServiceAccountUID         diefields.Field[*PodCertificateRequestSpec, types.UID]
-	NodeName                  diefields.Field[*PodCertificateRequestSpec, types.NodeName]
-	NodeUID                   diefields.Field[*PodCertificateRequestSpec, types.UID]
-	MaxExpirationSeconds      diefields.Field[*PodCertificateRequestSpec, *int32]
-	StubPKCS10Request         diefields.Field[*PodCertificateRequestSpec, []byte]
-	UnverifiedUserAnnotations diefields.MapField[*PodCertificateRequestSpec, string, string]
-}
-
-var podCertificateRequestSpecFields = &diefields.Table[*podCertificateRequestSpecFieldsTable]{Build: func() (f *podCertificateRequestSpecFieldsTable) {
-	f = new(podCertificateRequestSpecFieldsTable)
-	_ = annotated
-	f.SignerName = diefields.NewField[*PodCertificateRequestSpec, string]("signerName")
-	f.PodName = diefields.NewField[*PodCertificateRequestSpec, string]("podName")
-	f.PodUID = diefields.NewField[*PodCertificateRequestSpec, types.UID]("podUID")
-	f.ServiceAccountName = diefields.NewField[*PodCertificateRequestSpec, string]("serviceAccountName")
-	f.ServiceAccountUID = diefields.NewField[*PodCertificateRequestSpec, types.UID]("serviceAccountUID")
-	f.NodeName = diefields.NewField[*PodCertificateRequestSpec, types.NodeName]("nodeName")
-	f.NodeUID = diefields.NewField[*PodCertificateRequestSpec, types.UID]("nodeUID")
-	f.MaxExpirationSeconds = diefields.NewField[*PodCertificateRequestSpec, *int32]("maxExpirationSeconds")
-	f.StubPKCS10Request = diefields.NewField[*PodCertificateRequestSpec, []byte]("stubPKCS10Request")
-	f.UnverifiedUserAnnotations = diefields.NewMap[*PodCertificateRequestSpec, string, string]("unverifiedUserAnnotations")
-	return
+var podCertificateRequestSpecFields = diefields.Table{Of: (*PodCertificateRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "podName", Type: (*string)(nil)},
+	{Wire: "podUID", Type: (*types.UID)(nil)},
+	{Wire: "serviceAccountName", Type: (*string)(nil)},
+	{Wire: "serviceAccountUID", Type: (*types.UID)(nil)},
+	{Wire: "nodeName", Type: (*types.NodeName)(nil)},
+	{Wire: "nodeUID", Type: (*types.UID)(nil)},
+	{Wire: "maxExpirationSeconds", Type: (**int32)(nil)},
+	{Wire: "stubPKCS10Request", Type: (*[]byte)(nil)},
+	{Wire: "unverifiedUserAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 }}
 
 // signerName indicates the requested signer.
@@ -1176,37 +1062,37 @@ var podCertificateRequestSpecFields = &diefields.Table[*podCertificateRequestSpe
 // certificates understood by kube-apiserver.  It is currently
 // unimplemented.
 func (d *PodCertificateRequestSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().SignerName)
+	return diefields.ValueOf[string](d, &podCertificateRequestSpecFields, 0)
 }
 
 // podName is the name of the pod into which the certificate will be mounted.
 func (d *PodCertificateRequestSpecDie) PodName() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().PodName)
+	return diefields.ValueOf[string](d, &podCertificateRequestSpecFields, 1)
 }
 
 // podUID is the UID of the pod into which the certificate will be mounted.
 func (d *PodCertificateRequestSpecDie) PodUID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().PodUID)
+	return diefields.ValueOf[types.UID](d, &podCertificateRequestSpecFields, 2)
 }
 
 // serviceAccountName is the name of the service account the pod is running as.
 func (d *PodCertificateRequestSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().ServiceAccountName)
+	return diefields.ValueOf[string](d, &podCertificateRequestSpecFields, 3)
 }
 
 // serviceAccountUID is the UID of the service account the pod is running as.
 func (d *PodCertificateRequestSpecDie) ServiceAccountUID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().ServiceAccountUID)
+	return diefields.ValueOf[types.UID](d, &podCertificateRequestSpecFields, 4)
 }
 
 // nodeName is the name of the node the pod is assigned to.
 func (d *PodCertificateRequestSpecDie) NodeName() diefields.Value[types.NodeName] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().NodeName)
+	return diefields.ValueOf[types.NodeName](d, &podCertificateRequestSpecFields, 5)
 }
 
 // nodeUID is the UID of the node the pod is assigned to.
 func (d *PodCertificateRequestSpecDie) NodeUID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().NodeUID)
+	return diefields.ValueOf[types.UID](d, &podCertificateRequestSpecFields, 6)
 }
 
 // maxExpirationSeconds is the maximum lifetime permitted for the
@@ -1222,7 +1108,7 @@ func (d *PodCertificateRequestSpecDie) NodeUID() diefields.Value[types.UID] {
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
 func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, podCertificateRequestSpecFields.Get().MaxExpirationSeconds)
+	return diefields.OptionalOf[int32](d, &podCertificateRequestSpecFields, 7)
 }
 
 // stubPKCS10Request is a PKCS#10 certificate signing request (DER-serialized) generated by
@@ -1244,7 +1130,7 @@ func (d *PodCertificateRequestSpecDie) MaxExpirationSeconds() diefields.Optional
 // "UnsupportedKeyType". It may also suggest a key type that it does support
 // in the message field.
 func (d *PodCertificateRequestSpecDie) StubPKCS10Request() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, podCertificateRequestSpecFields.Get().StubPKCS10Request)
+	return diefields.ValueOf[[]byte](d, &podCertificateRequestSpecFields, 8)
 }
 
 // unverifiedUserAnnotations allow pod authors to pass additional information to
@@ -1258,7 +1144,7 @@ func (d *PodCertificateRequestSpecDie) StubPKCS10Request() diefields.Value[[]byt
 // Signers should document the keys and values they support.  Signers should
 // deny requests that contain keys they do not recognize.
 func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, podCertificateRequestSpecFields.Get().UnverifiedUserAnnotations)
+	return diefields.MapOf[string, string](d, &podCertificateRequestSpecFields, 9)
 }
 
 // signerName indicates the requested signer.
@@ -1270,37 +1156,37 @@ func (d *PodCertificateRequestSpecDie) UnverifiedUserAnnotations() *diefields.Ma
 // certificates understood by kube-apiserver.  It is currently
 // unimplemented.
 func (d *PodCertificateRequestSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().SignerName)
+	return diefields.ValueMutOf[string](d, &podCertificateRequestSpecFields, 0)
 }
 
 // podName is the name of the pod into which the certificate will be mounted.
 func (d *PodCertificateRequestSpecDieMut) PodName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().PodName)
+	return diefields.ValueMutOf[string](d, &podCertificateRequestSpecFields, 1)
 }
 
 // podUID is the UID of the pod into which the certificate will be mounted.
 func (d *PodCertificateRequestSpecDieMut) PodUID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().PodUID)
+	return diefields.ValueMutOf[types.UID](d, &podCertificateRequestSpecFields, 2)
 }
 
 // serviceAccountName is the name of the service account the pod is running as.
 func (d *PodCertificateRequestSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().ServiceAccountName)
+	return diefields.ValueMutOf[string](d, &podCertificateRequestSpecFields, 3)
 }
 
 // serviceAccountUID is the UID of the service account the pod is running as.
 func (d *PodCertificateRequestSpecDieMut) ServiceAccountUID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().ServiceAccountUID)
+	return diefields.ValueMutOf[types.UID](d, &podCertificateRequestSpecFields, 4)
 }
 
 // nodeName is the name of the node the pod is assigned to.
 func (d *PodCertificateRequestSpecDieMut) NodeName() diefields.ValueMut[types.NodeName] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().NodeName)
+	return diefields.ValueMutOf[types.NodeName](d, &podCertificateRequestSpecFields, 5)
 }
 
 // nodeUID is the UID of the node the pod is assigned to.
 func (d *PodCertificateRequestSpecDieMut) NodeUID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().NodeUID)
+	return diefields.ValueMutOf[types.UID](d, &podCertificateRequestSpecFields, 6)
 }
 
 // maxExpirationSeconds is the maximum lifetime permitted for the
@@ -1316,7 +1202,7 @@ func (d *PodCertificateRequestSpecDieMut) NodeUID() diefields.ValueMut[types.UID
 // `kubernetes.io` signers will never issue certificates with a lifetime
 // longer than 24 hours.
 func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, podCertificateRequestSpecFields.Get().MaxExpirationSeconds)
+	return diefields.OptionalMutOf[int32](d, &podCertificateRequestSpecFields, 7)
 }
 
 // stubPKCS10Request is a PKCS#10 certificate signing request (DER-serialized) generated by
@@ -1338,7 +1224,7 @@ func (d *PodCertificateRequestSpecDieMut) MaxExpirationSeconds() diefields.Optio
 // "UnsupportedKeyType". It may also suggest a key type that it does support
 // in the message field.
 func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, podCertificateRequestSpecFields.Get().StubPKCS10Request)
+	return diefields.ValueMutOf[[]byte](d, &podCertificateRequestSpecFields, 8)
 }
 
 // unverifiedUserAnnotations allow pod authors to pass additional information to
@@ -1352,7 +1238,7 @@ func (d *PodCertificateRequestSpecDieMut) StubPKCS10Request() diefields.ValueMut
 // Signers should document the keys and values they support.  Signers should
 // deny requests that contain keys they do not recognize.
 func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, podCertificateRequestSpecFields.Get().UnverifiedUserAnnotations)
+	return diefields.MapMutOf[string, string](d, &podCertificateRequestSpecFields, 9)
 }
 
 // +kubebuilder:object:generate=false
@@ -1385,26 +1271,12 @@ func (*PodCertificateRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*PodCerti
 
 var PodCertificateRequestStatusBlank = diebase.Blank[PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podCertificateRequestStatusFieldsTable struct {
-	Conditions       diefields.ListMapField[*PodCertificateRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	CertificateChain diefields.Field[*PodCertificateRequestStatus, string]
-	NotBefore        diefields.Field[*PodCertificateRequestStatus, *diemetav1.Time]
-	BeginRefreshAt   diefields.Field[*PodCertificateRequestStatus, *diemetav1.Time]
-	NotAfter         diefields.Field[*PodCertificateRequestStatus, *diemetav1.Time]
-}
-
-var podCertificateRequestStatusFields = &diefields.Table[*podCertificateRequestStatusFieldsTable]{Build: func() (f *podCertificateRequestStatusFieldsTable) {
-	f = new(podCertificateRequestStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*PodCertificateRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.CertificateChain = diefields.NewField[*PodCertificateRequestStatus, string]("certificateChain")
-	f.NotBefore = diefields.NewField[*PodCertificateRequestStatus, *diemetav1.Time]("notBefore")
-	f.BeginRefreshAt = diefields.NewField[*PodCertificateRequestStatus, *diemetav1.Time]("beginRefreshAt")
-	f.NotAfter = diefields.NewField[*PodCertificateRequestStatus, *diemetav1.Time]("notAfter")
-	return
+var podCertificateRequestStatusFields = diefields.Table{Of: (*PodCertificateRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "certificateChain", Type: (*string)(nil)},
+	{Wire: "notBefore", Type: (**diemetav1.Time)(nil)},
+	{Wire: "beginRefreshAt", Type: (**diemetav1.Time)(nil)},
+	{Wire: "notAfter", Type: (**diemetav1.Time)(nil)},
 }}
 
 // conditions applied to the request.
@@ -1416,7 +1288,7 @@ var podCertificateRequestStatusFields = &diefields.Table[*podCertificateRequestS
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, podCertificateRequestStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &podCertificateRequestStatusFields, 0)
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -1440,7 +1312,7 @@ func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMa
 // projecting the chain into a pod volume, kubelet will drop any data
 // in-between the PEM blocks, as well as any PEM block headers.
 func (d *PodCertificateRequestStatusDie) CertificateChain() diefields.Value[string] {
-	return diefields.ValueOf(d, podCertificateRequestStatusFields.Get().CertificateChain)
+	return diefields.ValueOf[string](d, &podCertificateRequestStatusFields, 1)
 }
 
 // notBefore is the time at which the certificate becomes valid.  The value
@@ -1449,7 +1321,7 @@ func (d *PodCertificateRequestStatusDie) CertificateChain() diefields.Value[stri
 // populated, it is immutable. The signer must set this field at the same
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDie) NotBefore() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, podCertificateRequestStatusFields.Get().NotBefore)
+	return diefields.OptionalOf[diemetav1.Time](d, &podCertificateRequestStatusFields, 2)
 }
 
 // beginRefreshAt is the time at which the kubelet should begin trying to
@@ -1460,7 +1332,7 @@ func (d *PodCertificateRequestStatusDie) NotBefore() diefields.Optional[diemetav
 // This field is only a hint.  Kubelet may start refreshing before or after
 // this time if necessary.
 func (d *PodCertificateRequestStatusDie) BeginRefreshAt() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, podCertificateRequestStatusFields.Get().BeginRefreshAt)
+	return diefields.OptionalOf[diemetav1.Time](d, &podCertificateRequestStatusFields, 3)
 }
 
 // notAfter is the time at which the certificate expires.  The value must be
@@ -1469,7 +1341,7 @@ func (d *PodCertificateRequestStatusDie) BeginRefreshAt() diefields.Optional[die
 // populated, it is immutable.  The signer must set this field at the same
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDie) NotAfter() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, podCertificateRequestStatusFields.Get().NotAfter)
+	return diefields.OptionalOf[diemetav1.Time](d, &podCertificateRequestStatusFields, 4)
 }
 
 // conditions applied to the request.
@@ -1481,7 +1353,7 @@ func (d *PodCertificateRequestStatusDie) NotAfter() diefields.Optional[diemetav1
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, podCertificateRequestStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &podCertificateRequestStatusFields, 0)
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -1505,7 +1377,7 @@ func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionLis
 // projecting the chain into a pod volume, kubelet will drop any data
 // in-between the PEM blocks, as well as any PEM block headers.
 func (d *PodCertificateRequestStatusDieMut) CertificateChain() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podCertificateRequestStatusFields.Get().CertificateChain)
+	return diefields.ValueMutOf[string](d, &podCertificateRequestStatusFields, 1)
 }
 
 // notBefore is the time at which the certificate becomes valid.  The value
@@ -1514,7 +1386,7 @@ func (d *PodCertificateRequestStatusDieMut) CertificateChain() diefields.ValueMu
 // populated, it is immutable. The signer must set this field at the same
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDieMut) NotBefore() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, podCertificateRequestStatusFields.Get().NotBefore)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &podCertificateRequestStatusFields, 2)
 }
 
 // beginRefreshAt is the time at which the kubelet should begin trying to
@@ -1525,7 +1397,7 @@ func (d *PodCertificateRequestStatusDieMut) NotBefore() diefields.OptionalMut[di
 // This field is only a hint.  Kubelet may start refreshing before or after
 // this time if necessary.
 func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, podCertificateRequestStatusFields.Get().BeginRefreshAt)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &podCertificateRequestStatusFields, 3)
 }
 
 // notAfter is the time at which the certificate expires.  The value must be
@@ -1534,7 +1406,7 @@ func (d *PodCertificateRequestStatusDieMut) BeginRefreshAt() diefields.OptionalM
 // populated, it is immutable.  The signer must set this field at the same
 // time it sets certificateChain.
 func (d *PodCertificateRequestStatusDieMut) NotAfter() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, podCertificateRequestStatusFields.Get().NotAfter)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &podCertificateRequestStatusFields, 4)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1661,14 +1533,14 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/certificates/v1",
 	},
 	Tables: func() {
-		certificateSigningRequestFields.Get()
-		certificateSigningRequestConditionFields.Get()
-		certificateSigningRequestSpecFields.Get()
-		certificateSigningRequestStatusFields.Get()
-		clusterTrustBundleFields.Get()
-		clusterTrustBundleSpecFields.Get()
-		podCertificateRequestFields.Get()
-		podCertificateRequestSpecFields.Get()
-		podCertificateRequestStatusFields.Get()
+		certificateSigningRequestFields.Build()
+		certificateSigningRequestConditionFields.Build()
+		certificateSigningRequestSpecFields.Build()
+		certificateSigningRequestStatusFields.Build()
+		clusterTrustBundleFields.Build()
+		clusterTrustBundleSpecFields.Build()
+		podCertificateRequestFields.Build()
+		podCertificateRequestSpecFields.Build()
+		podCertificateRequestStatusFields.Build()
 	},
 })

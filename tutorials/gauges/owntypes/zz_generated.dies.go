@@ -43,36 +43,25 @@ func (*IngredientDieMut) DieFrom(b diebase.DieMutBase[*Ingredient, *IngredientDi
 
 var IngredientBlank = diebase.Blank[Ingredient, *IngredientDie, *IngredientDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingredientFieldsTable struct {
-	Name   diefields.Field[*Ingredient, string]
-	Amount diefields.Field[*Ingredient, string]
-}
-
-var ingredientFields = &diefields.Table[*ingredientFieldsTable]{Build: func() (f *ingredientFieldsTable) {
-	f = new(ingredientFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Ingredient, string]("name")
-	f.Amount = diefields.NewField[*Ingredient, string]("amount")
-	return
+var ingredientFields = diefields.Table{Of: (*Ingredient)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "amount", Type: (*string)(nil)},
 }}
 
 func (d *IngredientDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, ingredientFields.Get().Name)
+	return diefields.ValueOf[string](d, &ingredientFields, 0)
 }
 
 func (d *IngredientDie) Amount() diefields.Value[string] {
-	return diefields.ValueOf(d, ingredientFields.Get().Amount)
+	return diefields.ValueOf[string](d, &ingredientFields, 1)
 }
 
 func (d *IngredientDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingredientFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &ingredientFields, 0)
 }
 
 func (d *IngredientDieMut) Amount() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingredientFields.Get().Amount)
+	return diefields.ValueMutOf[string](d, &ingredientFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -104,26 +93,12 @@ func (*RecipeDieMut) DieFrom(b diebase.DieMutBase[*Recipe, *RecipeDie, *RecipeDi
 
 var RecipeBlank = diebase.BlankOf[Recipe, *RecipeDie, *RecipeDieMut](Recipe{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Recipe"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type recipeFieldsTable struct {
-	Kind       diefields.Field[*Recipe, string]
-	APIVersion diefields.Field[*Recipe, string]
-	Metadata   diefields.Struct[*Recipe, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Recipe, *RecipeSpecDie, *RecipeSpecDieMut]
-	Status     diefields.Struct[*Recipe, *RecipeStatusDie, *RecipeStatusDieMut]
-}
-
-var recipeFields = &diefields.Table[*recipeFieldsTable]{Build: func() (f *recipeFieldsTable) {
-	f = new(recipeFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Recipe, string]("kind")
-	f.APIVersion = diefields.NewField[*Recipe, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Recipe, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Recipe, *RecipeSpecDie, *RecipeSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Recipe, *RecipeStatusDie, *RecipeStatusDieMut]("status")
-	return
+var recipeFields = diefields.Table{Of: (*Recipe)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*RecipeSpecDie)(nil), DieMut: (*RecipeSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*RecipeStatusDie)(nil), DieMut: (*RecipeStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -132,7 +107,7 @@ var recipeFields = &diefields.Table[*recipeFieldsTable]{Build: func() (f *recipe
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RecipeDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, recipeFields.Get().Kind)
+	return diefields.ValueOf[string](d, &recipeFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -140,16 +115,20 @@ func (d *RecipeDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RecipeDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, recipeFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &recipeFields, 1)
 }
 
 func (d *RecipeDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, recipeFields.Get().Metadata)
+	return diefields.Child(d, &recipeFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *RecipeDie) Spec() *RecipeSpecDie { return diefields.Child(d, recipeFields.Get().Spec) }
+func (d *RecipeDie) Spec() *RecipeSpecDie {
+	return diefields.Child(d, &recipeFields, 3).(*RecipeSpecDie)
+}
 
-func (d *RecipeDie) Status() *RecipeStatusDie { return diefields.Child(d, recipeFields.Get().Status) }
+func (d *RecipeDie) Status() *RecipeStatusDie {
+	return diefields.Child(d, &recipeFields, 4).(*RecipeStatusDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -157,7 +136,7 @@ func (d *RecipeDie) Status() *RecipeStatusDie { return diefields.Child(d, recipe
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RecipeDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, recipeFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &recipeFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -165,19 +144,19 @@ func (d *RecipeDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RecipeDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, recipeFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &recipeFields, 1)
 }
 
 func (d *RecipeDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, recipeFields.Get().Metadata)
+	return diefields.ChildMut(d, &recipeFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *RecipeDieMut) Spec() *RecipeSpecDieMut {
-	return diefields.ChildMut(d, recipeFields.Get().Spec)
+	return diefields.ChildMut(d, &recipeFields, 3).(*RecipeSpecDieMut)
 }
 
 func (d *RecipeDieMut) Status() *RecipeStatusDieMut {
-	return diefields.ChildMut(d, recipeFields.Get().Status)
+	return diefields.ChildMut(d, &recipeFields, 4).(*RecipeStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -207,36 +186,25 @@ func (*RecipeSpecDieMut) DieFrom(b diebase.DieMutBase[*RecipeSpec, *RecipeSpecDi
 
 var RecipeSpecBlank = diebase.Blank[RecipeSpec, *RecipeSpecDie, *RecipeSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type recipeSpecFieldsTable struct {
-	Servings    diefields.Field[*RecipeSpec, int32]
-	Ingredients diefields.ListMapField[*RecipeSpec, Ingredient, *IngredientDie, *IngredientDieMut, string]
-}
-
-var recipeSpecFields = &diefields.Table[*recipeSpecFieldsTable]{Build: func() (f *recipeSpecFieldsTable) {
-	f = new(recipeSpecFieldsTable)
-	_ = annotated
-	f.Servings = diefields.NewField[*RecipeSpec, int32]("servings")
-	f.Ingredients = diefields.NewListMap[*RecipeSpec, Ingredient, *IngredientDie, *IngredientDieMut]("ingredients", func(k string) []any { return []any{k} }, func(e Ingredient) string { return e.Name })
-	return
+var recipeSpecFields = diefields.Table{Of: (*RecipeSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "servings", Type: (*int32)(nil)},
+	{Wire: "ingredients", Kind: diefields.KeyedBy, Type: (*Ingredient)(nil), Die: (*IngredientDie)(nil), DieMut: (*IngredientDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Ingredient) string { return e.Name }},
 }}
 
 func (d *RecipeSpecDie) Servings() diefields.Value[int32] {
-	return diefields.ValueOf(d, recipeSpecFields.Get().Servings)
+	return diefields.ValueOf[int32](d, &recipeSpecFields, 0)
 }
 
 func (d *RecipeSpecDie) Ingredients() *IngredientListMap {
-	return diefields.ListMapOf(d, recipeSpecFields.Get().Ingredients)
+	return diefields.ListMapOf[Ingredient, *IngredientDie, string](d, &recipeSpecFields, 1)
 }
 
 func (d *RecipeSpecDieMut) Servings() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, recipeSpecFields.Get().Servings)
+	return diefields.ValueMutOf[int32](d, &recipeSpecFields, 0)
 }
 
 func (d *RecipeSpecDieMut) Ingredients() *IngredientListMapMut {
-	return diefields.ListMapMutOf(d, recipeSpecFields.Get().Ingredients)
+	return diefields.ListMapMutOf[Ingredient, *IngredientDie, *IngredientDieMut, string](d, &recipeSpecFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -266,26 +234,16 @@ func (*RecipeStatusDieMut) DieFrom(b diebase.DieMutBase[*RecipeStatus, *RecipeSt
 
 var RecipeStatusBlank = diebase.Blank[RecipeStatus, *RecipeStatusDie, *RecipeStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type recipeStatusFieldsTable struct {
-	Rating diefields.Field[*RecipeStatus, int32]
-}
-
-var recipeStatusFields = &diefields.Table[*recipeStatusFieldsTable]{Build: func() (f *recipeStatusFieldsTable) {
-	f = new(recipeStatusFieldsTable)
-	_ = annotated
-	f.Rating = diefields.NewField[*RecipeStatus, int32]("rating")
-	return
+var recipeStatusFields = diefields.Table{Of: (*RecipeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "rating", Type: (*int32)(nil)},
 }}
 
 func (d *RecipeStatusDie) Rating() diefields.Value[int32] {
-	return diefields.ValueOf(d, recipeStatusFields.Get().Rating)
+	return diefields.ValueOf[int32](d, &recipeStatusFields, 0)
 }
 
 func (d *RecipeStatusDieMut) Rating() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, recipeStatusFields.Get().Rating)
+	return diefields.ValueMutOf[int32](d, &recipeStatusFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -358,9 +316,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/gauges/owntypes",
 	},
 	Tables: func() {
-		ingredientFields.Get()
-		recipeFields.Get()
-		recipeSpecFields.Get()
-		recipeStatusFields.Get()
+		ingredientFields.Build()
+		recipeFields.Build()
+		recipeSpecFields.Build()
+		recipeStatusFields.Build()
 	},
 })

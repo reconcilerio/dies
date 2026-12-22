@@ -70,26 +70,12 @@ func (*ConfigurationDieMut) DieFrom(b diebase.DieMutBase[*Configuration, *Config
 
 var ConfigurationBlank = diebase.BlankOf[Configuration, *ConfigurationDie, *ConfigurationDieMut](Configuration{TypeMeta: metav1.TypeMeta{APIVersion: "serving.knative.dev/v1", Kind: "Configuration"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type configurationFieldsTable struct {
-	Kind       diefields.Field[*Configuration, string]
-	APIVersion diefields.Field[*Configuration, string]
-	Metadata   diefields.Struct[*Configuration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Configuration, *ConfigurationSpecDie, *ConfigurationSpecDieMut]
-	Status     diefields.Struct[*Configuration, *ConfigurationStatusDie, *ConfigurationStatusDieMut]
-}
-
-var configurationFields = &diefields.Table[*configurationFieldsTable]{Build: func() (f *configurationFieldsTable) {
-	f = new(configurationFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Configuration, string]("kind")
-	f.APIVersion = diefields.NewField[*Configuration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Configuration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Configuration, *ConfigurationSpecDie, *ConfigurationSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Configuration, *ConfigurationStatusDie, *ConfigurationStatusDieMut]("status")
-	return
+var configurationFields = diefields.Table{Of: (*Configuration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ConfigurationSpecDie)(nil), DieMut: (*ConfigurationSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ConfigurationStatusDie)(nil), DieMut: (*ConfigurationStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -98,7 +84,7 @@ var configurationFields = &diefields.Table[*configurationFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, configurationFields.Get().Kind)
+	return diefields.ValueOf[string](d, &configurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -106,19 +92,19 @@ func (d *ConfigurationDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, configurationFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &configurationFields, 1)
 }
 
 func (d *ConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, configurationFields.Get().Metadata)
+	return diefields.Child(d, &configurationFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *ConfigurationDie) Spec() *ConfigurationSpecDie {
-	return diefields.Child(d, configurationFields.Get().Spec)
+	return diefields.Child(d, &configurationFields, 3).(*ConfigurationSpecDie)
 }
 
 func (d *ConfigurationDie) Status() *ConfigurationStatusDie {
-	return diefields.Child(d, configurationFields.Get().Status)
+	return diefields.Child(d, &configurationFields, 4).(*ConfigurationStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -127,7 +113,7 @@ func (d *ConfigurationDie) Status() *ConfigurationStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, configurationFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &configurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -135,19 +121,19 @@ func (d *ConfigurationDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, configurationFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &configurationFields, 1)
 }
 
 func (d *ConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, configurationFields.Get().Metadata)
+	return diefields.ChildMut(d, &configurationFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *ConfigurationDieMut) Spec() *ConfigurationSpecDieMut {
-	return diefields.ChildMut(d, configurationFields.Get().Spec)
+	return diefields.ChildMut(d, &configurationFields, 3).(*ConfigurationSpecDieMut)
 }
 
 func (d *ConfigurationDieMut) Status() *ConfigurationStatusDieMut {
-	return diefields.ChildMut(d, configurationFields.Get().Status)
+	return diefields.ChildMut(d, &configurationFields, 4).(*ConfigurationStatusDieMut)
 }
 
 // ConfigurationList is a list of Configuration resources
@@ -201,28 +187,18 @@ func (*ConfigurationSpecDieMut) DieFrom(b diebase.DieMutBase[*ConfigurationSpec,
 
 var ConfigurationSpecBlank = diebase.Blank[ConfigurationSpec, *ConfigurationSpecDie, *ConfigurationSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type configurationSpecFieldsTable struct {
-	Template diefields.Struct[*ConfigurationSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]
-}
-
-var configurationSpecFields = &diefields.Table[*configurationSpecFieldsTable]{Build: func() (f *configurationSpecFieldsTable) {
-	f = new(configurationSpecFieldsTable)
-	_ = annotated
-	f.Template = diefields.NewStruct[*ConfigurationSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]("template")
-	return
+var configurationSpecFields = diefields.Table{Of: (*ConfigurationSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "template", Kind: diefields.Struct, Die: (*RevisionTemplateSpecDie)(nil), DieMut: (*RevisionTemplateSpecDieMut)(nil)},
 }}
 
 // Template holds the latest specification for the Revision to be stamped out.
 func (d *ConfigurationSpecDie) Template() *RevisionTemplateSpecDie {
-	return diefields.Child(d, configurationSpecFields.Get().Template)
+	return diefields.Child(d, &configurationSpecFields, 0).(*RevisionTemplateSpecDie)
 }
 
 // Template holds the latest specification for the Revision to be stamped out.
 func (d *ConfigurationSpecDieMut) Template() *RevisionTemplateSpecDieMut {
-	return diefields.ChildMut(d, configurationSpecFields.Get().Template)
+	return diefields.ChildMut(d, &configurationSpecFields, 0).(*RevisionTemplateSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -254,41 +230,25 @@ func (*ConfigurationStatusDieMut) DieFrom(b diebase.DieMutBase[*ConfigurationSta
 
 var ConfigurationStatusBlank = diebase.Blank[ConfigurationStatus, *ConfigurationStatusDie, *ConfigurationStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type configurationStatusFieldsTable struct {
-	ObservedGeneration        diefields.Field[*ConfigurationStatus, int64]
-	Conditions                diefields.ListField[*ConfigurationStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]
-	Annotations               diefields.MapField[*ConfigurationStatus, string, string]
-	LatestReadyRevisionName   diefields.Field[*ConfigurationStatus, string]
-	LatestCreatedRevisionName diefields.Field[*ConfigurationStatus, string]
-	Status                    diefields.Struct[*ConfigurationStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]
-	ConfigurationStatusFields diefields.Struct[*ConfigurationStatus, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]
-}
-
-var configurationStatusFields = &diefields.Table[*configurationStatusFieldsTable]{Build: func() (f *configurationStatusFieldsTable) {
-	f = new(configurationStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*ConfigurationStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*ConfigurationStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]("conditions")
-	f.Annotations = diefields.NewMap[*ConfigurationStatus, string, string]("annotations")
-	f.LatestReadyRevisionName = diefields.NewField[*ConfigurationStatus, string]("latestReadyRevisionName")
-	f.LatestCreatedRevisionName = diefields.NewField[*ConfigurationStatus, string]("latestCreatedRevisionName")
-	f.Status = diefields.NewInlineStruct[*ConfigurationStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]()
-	f.ConfigurationStatusFields = diefields.NewInlineStruct[*ConfigurationStatus, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]()
-	return
+var configurationStatusFields = diefields.Table{Of: (*ConfigurationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*apis.Condition)(nil), Die: (*apis.ConditionDie)(nil), DieMut: (*apis.ConditionDieMut)(nil)},
+	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "latestReadyRevisionName", Type: (*string)(nil)},
+	{Wire: "latestCreatedRevisionName", Type: (*string)(nil)},
+	{Kind: diefields.Inline, Die: (*duckv1.StatusDie)(nil), DieMut: (*duckv1.StatusDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*ConfigurationStatusFieldsDie)(nil), DieMut: (*ConfigurationStatusFieldsDieMut)(nil)},
 }}
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *ConfigurationStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, configurationStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &configurationStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *ConfigurationStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf(d, configurationStatusFields.Get().Conditions)
+	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &configurationStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -296,40 +256,40 @@ func (d *ConfigurationStatusDie) Conditions() *diefields.List[apis.Condition, *a
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *ConfigurationStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, configurationStatusFields.Get().Annotations)
+	return diefields.MapOf[string, string](d, &configurationStatusFields, 2)
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
 // from this Configuration that has had its "Ready" condition become "True".
 func (d *ConfigurationStatusDie) LatestReadyRevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, configurationStatusFields.Get().LatestReadyRevisionName)
+	return diefields.ValueOf[string](d, &configurationStatusFields, 3)
 }
 
 // LatestCreatedRevisionName is the last revision that was created from this
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ConfigurationStatusDie) LatestCreatedRevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, configurationStatusFields.Get().LatestCreatedRevisionName)
+	return diefields.ValueOf[string](d, &configurationStatusFields, 4)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *ConfigurationStatusDie) Status() *duckv1.StatusDie {
-	return diefields.Child(d, configurationStatusFields.Get().Status)
+	return diefields.Child(d, &configurationStatusFields, 5).(*duckv1.StatusDie)
 }
 
 // ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
 func (d *ConfigurationStatusDie) ConfigurationStatusFields() *ConfigurationStatusFieldsDie {
-	return diefields.Child(d, configurationStatusFields.Get().ConfigurationStatusFields)
+	return diefields.Child(d, &configurationStatusFields, 6).(*ConfigurationStatusFieldsDie)
 }
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *ConfigurationStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, configurationStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &configurationStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *ConfigurationStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf(d, configurationStatusFields.Get().Conditions)
+	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &configurationStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -337,29 +297,29 @@ func (d *ConfigurationStatusDieMut) Conditions() *diefields.ListMut[apis.Conditi
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *ConfigurationStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, configurationStatusFields.Get().Annotations)
+	return diefields.MapMutOf[string, string](d, &configurationStatusFields, 2)
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
 // from this Configuration that has had its "Ready" condition become "True".
 func (d *ConfigurationStatusDieMut) LatestReadyRevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, configurationStatusFields.Get().LatestReadyRevisionName)
+	return diefields.ValueMutOf[string](d, &configurationStatusFields, 3)
 }
 
 // LatestCreatedRevisionName is the last revision that was created from this
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ConfigurationStatusDieMut) LatestCreatedRevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, configurationStatusFields.Get().LatestCreatedRevisionName)
+	return diefields.ValueMutOf[string](d, &configurationStatusFields, 4)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *ConfigurationStatusDieMut) Status() *duckv1.StatusDieMut {
-	return diefields.ChildMut(d, configurationStatusFields.Get().Status)
+	return diefields.ChildMut(d, &configurationStatusFields, 5).(*duckv1.StatusDieMut)
 }
 
 // ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
 func (d *ConfigurationStatusDieMut) ConfigurationStatusFields() *ConfigurationStatusFieldsDieMut {
-	return diefields.ChildMut(d, configurationStatusFields.Get().ConfigurationStatusFields)
+	return diefields.ChildMut(d, &configurationStatusFields, 6).(*ConfigurationStatusFieldsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -393,44 +353,33 @@ func (*ConfigurationStatusFieldsDieMut) DieFrom(b diebase.DieMutBase[*Configurat
 
 var ConfigurationStatusFieldsBlank = diebase.Blank[ConfigurationStatusFields, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type configurationStatusFieldsFieldsTable struct {
-	LatestReadyRevisionName   diefields.Field[*ConfigurationStatusFields, string]
-	LatestCreatedRevisionName diefields.Field[*ConfigurationStatusFields, string]
-}
-
-var configurationStatusFieldsFields = &diefields.Table[*configurationStatusFieldsFieldsTable]{Build: func() (f *configurationStatusFieldsFieldsTable) {
-	f = new(configurationStatusFieldsFieldsTable)
-	_ = annotated
-	f.LatestReadyRevisionName = diefields.NewField[*ConfigurationStatusFields, string]("latestReadyRevisionName")
-	f.LatestCreatedRevisionName = diefields.NewField[*ConfigurationStatusFields, string]("latestCreatedRevisionName")
-	return
+var configurationStatusFieldsFields = diefields.Table{Of: (*ConfigurationStatusFields)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "latestReadyRevisionName", Type: (*string)(nil)},
+	{Wire: "latestCreatedRevisionName", Type: (*string)(nil)},
 }}
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
 // from this Configuration that has had its "Ready" condition become "True".
 func (d *ConfigurationStatusFieldsDie) LatestReadyRevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, configurationStatusFieldsFields.Get().LatestReadyRevisionName)
+	return diefields.ValueOf[string](d, &configurationStatusFieldsFields, 0)
 }
 
 // LatestCreatedRevisionName is the last revision that was created from this
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ConfigurationStatusFieldsDie) LatestCreatedRevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, configurationStatusFieldsFields.Get().LatestCreatedRevisionName)
+	return diefields.ValueOf[string](d, &configurationStatusFieldsFields, 1)
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
 // from this Configuration that has had its "Ready" condition become "True".
 func (d *ConfigurationStatusFieldsDieMut) LatestReadyRevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, configurationStatusFieldsFields.Get().LatestReadyRevisionName)
+	return diefields.ValueMutOf[string](d, &configurationStatusFieldsFields, 0)
 }
 
 // LatestCreatedRevisionName is the last revision that was created from this
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ConfigurationStatusFieldsDieMut) LatestCreatedRevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, configurationStatusFieldsFields.Get().LatestCreatedRevisionName)
+	return diefields.ValueMutOf[string](d, &configurationStatusFieldsFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -462,36 +411,25 @@ func (*ContainerStatusDieMut) DieFrom(b diebase.DieMutBase[*ContainerStatus, *Co
 
 var ContainerStatusBlank = diebase.Blank[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type containerStatusFieldsTable struct {
-	Name        diefields.Field[*ContainerStatus, string]
-	ImageDigest diefields.Field[*ContainerStatus, string]
-}
-
-var containerStatusFields = &diefields.Table[*containerStatusFieldsTable]{Build: func() (f *containerStatusFieldsTable) {
-	f = new(containerStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ContainerStatus, string]("name")
-	f.ImageDigest = diefields.NewField[*ContainerStatus, string]("imageDigest")
-	return
+var containerStatusFields = diefields.Table{Of: (*ContainerStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "imageDigest", Type: (*string)(nil)},
 }}
 
 func (d *ContainerStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, containerStatusFields.Get().Name)
+	return diefields.ValueOf[string](d, &containerStatusFields, 0)
 }
 
 func (d *ContainerStatusDie) ImageDigest() diefields.Value[string] {
-	return diefields.ValueOf(d, containerStatusFields.Get().ImageDigest)
+	return diefields.ValueOf[string](d, &containerStatusFields, 1)
 }
 
 func (d *ContainerStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerStatusFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &containerStatusFields, 0)
 }
 
 func (d *ContainerStatusDieMut) ImageDigest() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerStatusFields.Get().ImageDigest)
+	return diefields.ValueMutOf[string](d, &containerStatusFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -527,26 +465,12 @@ func (*RevisionDieMut) DieFrom(b diebase.DieMutBase[*Revision, *RevisionDie, *Re
 
 var RevisionBlank = diebase.BlankOf[Revision, *RevisionDie, *RevisionDieMut](Revision{TypeMeta: metav1.TypeMeta{APIVersion: "serving.knative.dev/v1", Kind: "Revision"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type revisionFieldsTable struct {
-	Kind       diefields.Field[*Revision, string]
-	APIVersion diefields.Field[*Revision, string]
-	Metadata   diefields.Struct[*Revision, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Revision, *RevisionSpecDie, *RevisionSpecDieMut]
-	Status     diefields.Struct[*Revision, *RevisionStatusDie, *RevisionStatusDieMut]
-}
-
-var revisionFields = &diefields.Table[*revisionFieldsTable]{Build: func() (f *revisionFieldsTable) {
-	f = new(revisionFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Revision, string]("kind")
-	f.APIVersion = diefields.NewField[*Revision, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Revision, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Revision, *RevisionSpecDie, *RevisionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Revision, *RevisionStatusDie, *RevisionStatusDieMut]("status")
-	return
+var revisionFields = diefields.Table{Of: (*Revision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*RevisionSpecDie)(nil), DieMut: (*RevisionSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*RevisionStatusDie)(nil), DieMut: (*RevisionStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -555,7 +479,7 @@ var revisionFields = &diefields.Table[*revisionFieldsTable]{Build: func() (f *re
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RevisionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionFields.Get().Kind)
+	return diefields.ValueOf[string](d, &revisionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -563,17 +487,19 @@ func (d *RevisionDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RevisionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &revisionFields, 1)
 }
 
 func (d *RevisionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, revisionFields.Get().Metadata)
+	return diefields.Child(d, &revisionFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *RevisionDie) Spec() *RevisionSpecDie { return diefields.Child(d, revisionFields.Get().Spec) }
+func (d *RevisionDie) Spec() *RevisionSpecDie {
+	return diefields.Child(d, &revisionFields, 3).(*RevisionSpecDie)
+}
 
 func (d *RevisionDie) Status() *RevisionStatusDie {
-	return diefields.Child(d, revisionFields.Get().Status)
+	return diefields.Child(d, &revisionFields, 4).(*RevisionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -582,7 +508,7 @@ func (d *RevisionDie) Status() *RevisionStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RevisionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &revisionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -590,19 +516,19 @@ func (d *RevisionDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RevisionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &revisionFields, 1)
 }
 
 func (d *RevisionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, revisionFields.Get().Metadata)
+	return diefields.ChildMut(d, &revisionFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *RevisionDieMut) Spec() *RevisionSpecDieMut {
-	return diefields.ChildMut(d, revisionFields.Get().Spec)
+	return diefields.ChildMut(d, &revisionFields, 3).(*RevisionSpecDieMut)
 }
 
 func (d *RevisionDieMut) Status() *RevisionStatusDieMut {
-	return diefields.ChildMut(d, revisionFields.Get().Status)
+	return diefields.ChildMut(d, &revisionFields, 4).(*RevisionStatusDieMut)
 }
 
 // RevisionList is a list of Revision resources
@@ -656,122 +582,64 @@ func (*RevisionSpecDieMut) DieFrom(b diebase.DieMutBase[*RevisionSpec, *Revision
 
 var RevisionSpecBlank = diebase.Blank[RevisionSpec, *RevisionSpecDie, *RevisionSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type revisionSpecFieldsTable struct {
-	Volumes                       diefields.ListMapField[*RevisionSpec, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string]
-	InitContainers                diefields.ListMapField[*RevisionSpec, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	Containers                    diefields.ListMapField[*RevisionSpec, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	EphemeralContainers           diefields.ListMapField[*RevisionSpec, diecorev1.EphemeralContainer, *diecorev1.EphemeralContainerDie, *diecorev1.EphemeralContainerDieMut, string]
-	RestartPolicy                 diefields.Field[*RevisionSpec, diecorev1.RestartPolicy]
-	TerminationGracePeriodSeconds diefields.Field[*RevisionSpec, *int64]
-	ActiveDeadlineSeconds         diefields.Field[*RevisionSpec, *int64]
-	DNSPolicy                     diefields.Field[*RevisionSpec, diecorev1.DNSPolicy]
-	NodeSelector                  diefields.Field[*RevisionSpec, map[string]string]
-	ServiceAccountName            diefields.Field[*RevisionSpec, string]
-	DeprecatedServiceAccount      diefields.Field[*RevisionSpec, string]
-	AutomountServiceAccountToken  diefields.Field[*RevisionSpec, *bool]
-	NodeName                      diefields.Field[*RevisionSpec, string]
-	HostNetwork                   diefields.Field[*RevisionSpec, bool]
-	HostPID                       diefields.Field[*RevisionSpec, bool]
-	HostIPC                       diefields.Field[*RevisionSpec, bool]
-	ShareProcessNamespace         diefields.Field[*RevisionSpec, *bool]
-	SecurityContext               diefields.Struct[*RevisionSpec, *diecorev1.PodSecurityContextDie, *diecorev1.PodSecurityContextDieMut]
-	ImagePullSecrets              diefields.ListMapField[*RevisionSpec, diecorev1.LocalObjectReference, *diecorev1.LocalObjectReferenceDie, *diecorev1.LocalObjectReferenceDieMut, string]
-	Hostname                      diefields.Field[*RevisionSpec, string]
-	Subdomain                     diefields.Field[*RevisionSpec, string]
-	Affinity                      diefields.Struct[*RevisionSpec, *diecorev1.AffinityDie, *diecorev1.AffinityDieMut]
-	SchedulerName                 diefields.Field[*RevisionSpec, string]
-	Tolerations                   diefields.ListField[*RevisionSpec, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]
-	HostAliases                   diefields.ListMapField[*RevisionSpec, diecorev1.HostAlias, *diecorev1.HostAliasDie, *diecorev1.HostAliasDieMut, string]
-	PriorityClassName             diefields.Field[*RevisionSpec, string]
-	Priority                      diefields.Field[*RevisionSpec, *int32]
-	DNSConfig                     diefields.Struct[*RevisionSpec, *diecorev1.PodDNSConfigDie, *diecorev1.PodDNSConfigDieMut]
-	ReadinessGates                diefields.ListField[*RevisionSpec, diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie, *diecorev1.PodReadinessGateDieMut]
-	RuntimeClassName              diefields.Field[*RevisionSpec, *string]
-	EnableServiceLinks            diefields.Field[*RevisionSpec, *bool]
-	PreemptionPolicy              diefields.Field[*RevisionSpec, *diecorev1.PreemptionPolicy]
-	Overhead                      diefields.MapField[*RevisionSpec, diecorev1.ResourceName, resource.Quantity]
-	TopologySpreadConstraints     diefields.ListMapField[*RevisionSpec, diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut, TopologySpreadConstraintKey]
-	SetHostnameAsFQDN             diefields.Field[*RevisionSpec, *bool]
-	OS                            diefields.Struct[*RevisionSpec, *diecorev1.PodOSDie, *diecorev1.PodOSDieMut]
-	HostUsers                     diefields.Field[*RevisionSpec, *bool]
-	SchedulingGates               diefields.ListMapField[*RevisionSpec, diecorev1.PodSchedulingGate, *diecorev1.PodSchedulingGateDie, *diecorev1.PodSchedulingGateDieMut, string]
-	ResourceClaims                diefields.ListMapField[*RevisionSpec, diecorev1.PodResourceClaim, *diecorev1.PodResourceClaimDie, *diecorev1.PodResourceClaimDieMut, string]
-	Resources                     diefields.Struct[*RevisionSpec, *diecorev1.ResourceRequirementsDie, *diecorev1.ResourceRequirementsDieMut]
-	HostnameOverride              diefields.Field[*RevisionSpec, *string]
-	SchedulingGroup               diefields.Struct[*RevisionSpec, *diecorev1.PodSchedulingGroupDie, *diecorev1.PodSchedulingGroupDieMut]
-	EvictionResponders            diefields.ListMapField[*RevisionSpec, diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, *diecorev1.EvictionResponderDieMut, string]
-	PodNetwork                    diefields.Field[*RevisionSpec, *diecorev1.PodNetwork]
-	ContainerConcurrency          diefields.Field[*RevisionSpec, *int64]
-	TimeoutSeconds                diefields.Field[*RevisionSpec, *int64]
-	ResponseStartTimeoutSeconds   diefields.Field[*RevisionSpec, *int64]
-	IdleTimeoutSeconds            diefields.Field[*RevisionSpec, *int64]
-	PodSpec                       diefields.Struct[*RevisionSpec, *diecorev1.PodSpecDie, *diecorev1.PodSpecDieMut]
-}
-
-var revisionSpecFields = &diefields.Table[*revisionSpecFieldsTable]{Build: func() (f *revisionSpecFieldsTable) {
-	f = new(revisionSpecFieldsTable)
-	_ = annotated
-	f.Volumes = diefields.NewListMap[*RevisionSpec, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut]("volumes", func(k string) []any { return []any{k} }, func(e diecorev1.Volume) string { return e.Name })
-	f.InitContainers = diefields.NewListMap[*RevisionSpec, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("initContainers", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
-	f.Containers = diefields.NewListMap[*RevisionSpec, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
-	f.EphemeralContainers = diefields.NewListMap[*RevisionSpec, diecorev1.EphemeralContainer, *diecorev1.EphemeralContainerDie, *diecorev1.EphemeralContainerDieMut]("ephemeralContainers", func(k string) []any { return []any{k} }, func(e diecorev1.EphemeralContainer) string { return e.Name })
-	f.RestartPolicy = diefields.NewField[*RevisionSpec, diecorev1.RestartPolicy]("restartPolicy")
-	f.TerminationGracePeriodSeconds = diefields.NewField[*RevisionSpec, *int64]("terminationGracePeriodSeconds")
-	f.ActiveDeadlineSeconds = diefields.NewField[*RevisionSpec, *int64]("activeDeadlineSeconds")
-	f.DNSPolicy = diefields.NewField[*RevisionSpec, diecorev1.DNSPolicy]("dnsPolicy")
-	f.NodeSelector = diefields.NewField[*RevisionSpec, map[string]string]("nodeSelector")
-	f.ServiceAccountName = diefields.NewField[*RevisionSpec, string]("serviceAccountName")
-	f.DeprecatedServiceAccount = diefields.NewField[*RevisionSpec, string]("serviceAccount")
-	f.AutomountServiceAccountToken = diefields.NewField[*RevisionSpec, *bool]("automountServiceAccountToken")
-	f.NodeName = diefields.NewField[*RevisionSpec, string]("nodeName")
-	f.HostNetwork = diefields.NewField[*RevisionSpec, bool]("hostNetwork")
-	f.HostPID = diefields.NewField[*RevisionSpec, bool]("hostPID")
-	f.HostIPC = diefields.NewField[*RevisionSpec, bool]("hostIPC")
-	f.ShareProcessNamespace = diefields.NewField[*RevisionSpec, *bool]("shareProcessNamespace")
-	f.SecurityContext = diefields.NewStruct[*RevisionSpec, *diecorev1.PodSecurityContextDie, *diecorev1.PodSecurityContextDieMut]("securityContext")
-	f.ImagePullSecrets = diefields.NewListMap[*RevisionSpec, diecorev1.LocalObjectReference, *diecorev1.LocalObjectReferenceDie, *diecorev1.LocalObjectReferenceDieMut]("imagePullSecrets", func(k string) []any { return []any{k} }, func(e diecorev1.LocalObjectReference) string { return e.Name })
-	f.Hostname = diefields.NewField[*RevisionSpec, string]("hostname")
-	f.Subdomain = diefields.NewField[*RevisionSpec, string]("subdomain")
-	f.Affinity = diefields.NewStruct[*RevisionSpec, *diecorev1.AffinityDie, *diecorev1.AffinityDieMut]("affinity")
-	f.SchedulerName = diefields.NewField[*RevisionSpec, string]("schedulerName")
-	f.Tolerations = diefields.NewList[*RevisionSpec, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]("tolerations")
-	f.HostAliases = diefields.NewListMap[*RevisionSpec, diecorev1.HostAlias, *diecorev1.HostAliasDie, *diecorev1.HostAliasDieMut]("hostAliases", func(k string) []any { return []any{k} }, func(e diecorev1.HostAlias) string { return e.IP })
-	f.PriorityClassName = diefields.NewField[*RevisionSpec, string]("priorityClassName")
-	f.Priority = diefields.NewField[*RevisionSpec, *int32]("priority")
-	f.DNSConfig = diefields.NewStruct[*RevisionSpec, *diecorev1.PodDNSConfigDie, *diecorev1.PodDNSConfigDieMut]("dnsConfig")
-	f.ReadinessGates = diefields.NewList[*RevisionSpec, diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie, *diecorev1.PodReadinessGateDieMut]("readinessGates")
-	f.RuntimeClassName = diefields.NewField[*RevisionSpec, *string]("runtimeClassName")
-	f.EnableServiceLinks = diefields.NewField[*RevisionSpec, *bool]("enableServiceLinks")
-	f.PreemptionPolicy = diefields.NewField[*RevisionSpec, *diecorev1.PreemptionPolicy]("preemptionPolicy")
-	f.Overhead = diefields.NewMap[*RevisionSpec, diecorev1.ResourceName, resource.Quantity]("overhead")
-	f.TopologySpreadConstraints = diefields.NewListMap[*RevisionSpec, diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut]("topologySpreadConstraints", func(k TopologySpreadConstraintKey) []any { return []any{k.TopologyKey, k.WhenUnsatisfiable} }, func(e diecorev1.TopologySpreadConstraint) TopologySpreadConstraintKey {
+var revisionSpecFields = diefields.Table{Of: (*RevisionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "volumes", Kind: diefields.KeyedBy, Type: (*diecorev1.Volume)(nil), Die: (*diecorev1.VolumeDie)(nil), DieMut: (*diecorev1.VolumeDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Volume) string { return e.Name }},
+	{Wire: "initContainers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
+	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
+	{Wire: "ephemeralContainers", Kind: diefields.KeyedBy, Type: (*diecorev1.EphemeralContainer)(nil), Die: (*diecorev1.EphemeralContainerDie)(nil), DieMut: (*diecorev1.EphemeralContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.EphemeralContainer) string { return e.Name }},
+	{Wire: "restartPolicy", Type: (*diecorev1.RestartPolicy)(nil)},
+	{Wire: "terminationGracePeriodSeconds", Type: (**int64)(nil)},
+	{Wire: "activeDeadlineSeconds", Type: (**int64)(nil)},
+	{Wire: "dnsPolicy", Type: (*diecorev1.DNSPolicy)(nil)},
+	{Wire: "nodeSelector", Type: (*map[string]string)(nil)},
+	{Wire: "serviceAccountName", Type: (*string)(nil)},
+	{Wire: "serviceAccount", Type: (*string)(nil)},
+	{Wire: "automountServiceAccountToken", Type: (**bool)(nil)},
+	{Wire: "nodeName", Type: (*string)(nil)},
+	{Wire: "hostNetwork", Type: (*bool)(nil)},
+	{Wire: "hostPID", Type: (*bool)(nil)},
+	{Wire: "hostIPC", Type: (*bool)(nil)},
+	{Wire: "shareProcessNamespace", Type: (**bool)(nil)},
+	{Wire: "securityContext", Kind: diefields.Struct, Die: (*diecorev1.PodSecurityContextDie)(nil), DieMut: (*diecorev1.PodSecurityContextDieMut)(nil)},
+	{Wire: "imagePullSecrets", Kind: diefields.KeyedBy, Type: (*diecorev1.LocalObjectReference)(nil), Die: (*diecorev1.LocalObjectReferenceDie)(nil), DieMut: (*diecorev1.LocalObjectReferenceDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.LocalObjectReference) string { return e.Name }},
+	{Wire: "hostname", Type: (*string)(nil)},
+	{Wire: "subdomain", Type: (*string)(nil)},
+	{Wire: "affinity", Kind: diefields.Struct, Die: (*diecorev1.AffinityDie)(nil), DieMut: (*diecorev1.AffinityDieMut)(nil)},
+	{Wire: "schedulerName", Type: (*string)(nil)},
+	{Wire: "tolerations", Kind: diefields.Items, Type: (*diecorev1.Toleration)(nil), Die: (*diecorev1.TolerationDie)(nil), DieMut: (*diecorev1.TolerationDieMut)(nil)},
+	{Wire: "hostAliases", Kind: diefields.KeyedBy, Type: (*diecorev1.HostAlias)(nil), Die: (*diecorev1.HostAliasDie)(nil), DieMut: (*diecorev1.HostAliasDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.HostAlias) string { return e.IP }},
+	{Wire: "priorityClassName", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "dnsConfig", Kind: diefields.Struct, Die: (*diecorev1.PodDNSConfigDie)(nil), DieMut: (*diecorev1.PodDNSConfigDieMut)(nil)},
+	{Wire: "readinessGates", Kind: diefields.Items, Type: (*diecorev1.PodReadinessGate)(nil), Die: (*diecorev1.PodReadinessGateDie)(nil), DieMut: (*diecorev1.PodReadinessGateDieMut)(nil)},
+	{Wire: "runtimeClassName", Type: (**string)(nil)},
+	{Wire: "enableServiceLinks", Type: (**bool)(nil)},
+	{Wire: "preemptionPolicy", Type: (**diecorev1.PreemptionPolicy)(nil)},
+	{Wire: "overhead", Kind: diefields.Entries, Type: (*map[diecorev1.ResourceName]resource.Quantity)(nil)},
+	{Wire: "topologySpreadConstraints", Kind: diefields.KeyedBy, Type: (*diecorev1.TopologySpreadConstraint)(nil), Die: (*diecorev1.TopologySpreadConstraintDie)(nil), DieMut: (*diecorev1.TopologySpreadConstraintDieMut)(nil), Key: func(k TopologySpreadConstraintKey) []any { return []any{k.TopologyKey, k.WhenUnsatisfiable} }, KeyOf: func(e diecorev1.TopologySpreadConstraint) TopologySpreadConstraintKey {
 		return TopologySpreadConstraintKey{TopologyKey: e.TopologyKey, WhenUnsatisfiable: e.WhenUnsatisfiable}
-	})
-	f.SetHostnameAsFQDN = diefields.NewField[*RevisionSpec, *bool]("setHostnameAsFQDN")
-	f.OS = diefields.NewStruct[*RevisionSpec, *diecorev1.PodOSDie, *diecorev1.PodOSDieMut]("os")
-	f.HostUsers = diefields.NewField[*RevisionSpec, *bool]("hostUsers")
-	f.SchedulingGates = diefields.NewListMap[*RevisionSpec, diecorev1.PodSchedulingGate, *diecorev1.PodSchedulingGateDie, *diecorev1.PodSchedulingGateDieMut]("schedulingGates", func(k string) []any { return []any{k} }, func(e diecorev1.PodSchedulingGate) string { return e.Name })
-	f.ResourceClaims = diefields.NewListMap[*RevisionSpec, diecorev1.PodResourceClaim, *diecorev1.PodResourceClaimDie, *diecorev1.PodResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e diecorev1.PodResourceClaim) string { return e.Name })
-	f.Resources = diefields.NewStruct[*RevisionSpec, *diecorev1.ResourceRequirementsDie, *diecorev1.ResourceRequirementsDieMut]("resources")
-	f.HostnameOverride = diefields.NewField[*RevisionSpec, *string]("hostnameOverride")
-	f.SchedulingGroup = diefields.NewStruct[*RevisionSpec, *diecorev1.PodSchedulingGroupDie, *diecorev1.PodSchedulingGroupDieMut]("schedulingGroup")
-	f.EvictionResponders = diefields.NewListMap[*RevisionSpec, diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, *diecorev1.EvictionResponderDieMut]("evictionResponders", func(k string) []any { return []any{k} }, func(e diecorev1.EvictionResponder) string { return e.Name })
-	f.PodNetwork = diefields.NewField[*RevisionSpec, *diecorev1.PodNetwork]("podNetwork")
-	f.ContainerConcurrency = diefields.NewField[*RevisionSpec, *int64]("containerConcurrency")
-	f.TimeoutSeconds = diefields.NewField[*RevisionSpec, *int64]("timeoutSeconds")
-	f.ResponseStartTimeoutSeconds = diefields.NewField[*RevisionSpec, *int64]("responseStartTimeoutSeconds")
-	f.IdleTimeoutSeconds = diefields.NewField[*RevisionSpec, *int64]("idleTimeoutSeconds")
-	f.PodSpec = diefields.NewInlineStruct[*RevisionSpec, *diecorev1.PodSpecDie, *diecorev1.PodSpecDieMut]()
-	return
+	}},
+	{Wire: "setHostnameAsFQDN", Type: (**bool)(nil)},
+	{Wire: "os", Kind: diefields.Struct, Die: (*diecorev1.PodOSDie)(nil), DieMut: (*diecorev1.PodOSDieMut)(nil)},
+	{Wire: "hostUsers", Type: (**bool)(nil)},
+	{Wire: "schedulingGates", Kind: diefields.KeyedBy, Type: (*diecorev1.PodSchedulingGate)(nil), Die: (*diecorev1.PodSchedulingGateDie)(nil), DieMut: (*diecorev1.PodSchedulingGateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.PodSchedulingGate) string { return e.Name }},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*diecorev1.PodResourceClaim)(nil), Die: (*diecorev1.PodResourceClaimDie)(nil), DieMut: (*diecorev1.PodResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.PodResourceClaim) string { return e.Name }},
+	{Wire: "resources", Kind: diefields.Struct, Die: (*diecorev1.ResourceRequirementsDie)(nil), DieMut: (*diecorev1.ResourceRequirementsDieMut)(nil)},
+	{Wire: "hostnameOverride", Type: (**string)(nil)},
+	{Wire: "schedulingGroup", Kind: diefields.Struct, Die: (*diecorev1.PodSchedulingGroupDie)(nil), DieMut: (*diecorev1.PodSchedulingGroupDieMut)(nil)},
+	{Wire: "evictionResponders", Kind: diefields.KeyedBy, Type: (*diecorev1.EvictionResponder)(nil), Die: (*diecorev1.EvictionResponderDie)(nil), DieMut: (*diecorev1.EvictionResponderDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.EvictionResponder) string { return e.Name }},
+	{Wire: "podNetwork", Type: (**diecorev1.PodNetwork)(nil)},
+	{Wire: "containerConcurrency", Type: (**int64)(nil)},
+	{Wire: "timeoutSeconds", Type: (**int64)(nil)},
+	{Wire: "responseStartTimeoutSeconds", Type: (**int64)(nil)},
+	{Wire: "idleTimeoutSeconds", Type: (**int64)(nil)},
+	{Kind: diefields.Inline, Die: (*diecorev1.PodSpecDie)(nil), DieMut: (*diecorev1.PodSpecDieMut)(nil)},
 }}
 
 // volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDie) Volumes() *diecorev1.VolumeListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().Volumes)
+	return diefields.ListMapOf[diecorev1.Volume, *diecorev1.VolumeDie, string](d, &revisionSpecFields, 0)
 }
 
 // initContainers is the list of initialization containers belonging to the pod.
@@ -788,7 +656,7 @@ func (d *RevisionSpecDie) Volumes() *diecorev1.VolumeListMap {
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
 func (d *RevisionSpecDie) InitContainers() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().InitContainers)
+	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &revisionSpecFields, 1)
 }
 
 // containers is the list of containers belonging to the pod.
@@ -796,7 +664,7 @@ func (d *RevisionSpecDie) InitContainers() *diecorev1.ContainerListMap {
 // There must be at least one container in a Pod.
 // Cannot be updated.
 func (d *RevisionSpecDie) Containers() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().Containers)
+	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &revisionSpecFields, 2)
 }
 
 // ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
@@ -804,7 +672,7 @@ func (d *RevisionSpecDie) Containers() *diecorev1.ContainerListMap {
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
 func (d *RevisionSpecDie) EphemeralContainers() *diecorev1.EphemeralContainerListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().EphemeralContainers)
+	return diefields.ListMapOf[diecorev1.EphemeralContainer, *diecorev1.EphemeralContainerDie, string](d, &revisionSpecFields, 3)
 }
 
 // restartPolicy is the restart policy for all containers within the pod.
@@ -812,7 +680,7 @@ func (d *RevisionSpecDie) EphemeralContainers() *diecorev1.EphemeralContainerLis
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
 func (d *RevisionSpecDie) RestartPolicy() diefields.Value[diecorev1.RestartPolicy] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().RestartPolicy)
+	return diefields.ValueOf[diecorev1.RestartPolicy](d, &revisionSpecFields, 4)
 }
 
 // terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
@@ -824,14 +692,14 @@ func (d *RevisionSpecDie) RestartPolicy() diefields.Value[diecorev1.RestartPolic
 // Set this value longer than the expected cleanup time for your process.
 // Defaults to 30 seconds.
 func (d *RevisionSpecDie) TerminationGracePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().TerminationGracePeriodSeconds)
+	return diefields.OptionalOf[int64](d, &revisionSpecFields, 5)
 }
 
 // activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
 func (d *RevisionSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().ActiveDeadlineSeconds)
+	return diefields.OptionalOf[int64](d, &revisionSpecFields, 6)
 }
 
 // dnsPolicy sets the DNS policy for the pod.
@@ -841,32 +709,32 @@ func (d *RevisionSpecDie) ActiveDeadlineSeconds() diefields.Optional[int64] {
 // To have DNS options set along with hostNetwork, you have to specify DNS policy
 // explicitly to 'ClusterFirstWithHostNet'.
 func (d *RevisionSpecDie) DNSPolicy() diefields.Value[diecorev1.DNSPolicy] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().DNSPolicy)
+	return diefields.ValueOf[diecorev1.DNSPolicy](d, &revisionSpecFields, 7)
 }
 
 // nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
 func (d *RevisionSpecDie) NodeSelector() diefields.Value[map[string]string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().NodeSelector)
+	return diefields.ValueOf[map[string]string](d, &revisionSpecFields, 8)
 }
 
 // serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
 func (d *RevisionSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().ServiceAccountName)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 9)
 }
 
 // serviceAccount is a deprecated alias for ServiceAccountName.
 //
 // Deprecated: Use serviceAccountName instead.
 func (d *RevisionSpecDie) DeprecatedServiceAccount() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().DeprecatedServiceAccount)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 10)
 }
 
 // automountServiceAccountToken indicates whether a service account token should be automatically mounted.
 func (d *RevisionSpecDie) AutomountServiceAccountToken() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().AutomountServiceAccountToken)
+	return diefields.OptionalOf[bool](d, &revisionSpecFields, 11)
 }
 
 // nodeName indicates in which node this pod is scheduled.
@@ -875,7 +743,7 @@ func (d *RevisionSpecDie) AutomountServiceAccountToken() diefields.Optional[bool
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
 // https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodename
 func (d *RevisionSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().NodeName)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 12)
 }
 
 // hostNetwork indicates that the pod should use the host's network namespace.
@@ -886,19 +754,19 @@ func (d *RevisionSpecDie) NodeName() diefields.Value[string] {
 // When true, podNetwork may not be set: the pod has no network namespace
 // of its own.
 func (d *RevisionSpecDie) HostNetwork() diefields.Value[bool] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().HostNetwork)
+	return diefields.ValueOf[bool](d, &revisionSpecFields, 13)
 }
 
 // hostPID uses the host's pid namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDie) HostPID() diefields.Value[bool] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().HostPID)
+	return diefields.ValueOf[bool](d, &revisionSpecFields, 14)
 }
 
 // hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDie) HostIPC() diefields.Value[bool] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().HostIPC)
+	return diefields.ValueOf[bool](d, &revisionSpecFields, 15)
 }
 
 // shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
@@ -907,55 +775,55 @@ func (d *RevisionSpecDie) HostIPC() diefields.Value[bool] {
 // HostPID and ShareProcessNamespace cannot both be set.
 // Optional: Default to false.
 func (d *RevisionSpecDie) ShareProcessNamespace() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().ShareProcessNamespace)
+	return diefields.OptionalOf[bool](d, &revisionSpecFields, 16)
 }
 
 // securityContext holds pod-level security attributes and common container settings.
 // Optional: Defaults to empty.  See type description for default values of each field.
 func (d *RevisionSpecDie) SecurityContext() *diecorev1.PodSecurityContextDie {
-	return diefields.Child(d, revisionSpecFields.Get().SecurityContext)
+	return diefields.Child(d, &revisionSpecFields, 17).(*diecorev1.PodSecurityContextDie)
 }
 
 // imagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *RevisionSpecDie) ImagePullSecrets() *diecorev1.LocalObjectReferenceListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().ImagePullSecrets)
+	return diefields.ListMapOf[diecorev1.LocalObjectReference, *diecorev1.LocalObjectReferenceDie, string](d, &revisionSpecFields, 18)
 }
 
 // hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
 func (d *RevisionSpecDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().Hostname)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 19)
 }
 
 // subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
 func (d *RevisionSpecDie) Subdomain() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().Subdomain)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 20)
 }
 
 // affinity specifies the pod's scheduling constraints
 func (d *RevisionSpecDie) Affinity() *diecorev1.AffinityDie {
-	return diefields.Child(d, revisionSpecFields.Get().Affinity)
+	return diefields.Child(d, &revisionSpecFields, 21).(*diecorev1.AffinityDie)
 }
 
 // schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
 func (d *RevisionSpecDie) SchedulerName() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().SchedulerName)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 22)
 }
 
 // tolerations specifies the pod's tolerations.
 func (d *RevisionSpecDie) Tolerations() *diefields.List[diecorev1.Toleration, *diecorev1.TolerationDie] {
-	return diefields.ListOf(d, revisionSpecFields.Get().Tolerations)
+	return diefields.ListOf[diecorev1.Toleration, *diecorev1.TolerationDie](d, &revisionSpecFields, 23)
 }
 
 // hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *RevisionSpecDie) HostAliases() *diecorev1.HostAliasListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().HostAliases)
+	return diefields.ListMapOf[diecorev1.HostAlias, *diecorev1.HostAliasDie, string](d, &revisionSpecFields, 24)
 }
 
 // priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
@@ -965,7 +833,7 @@ func (d *RevisionSpecDie) HostAliases() *diecorev1.HostAliasListMap {
 // If not specified, the pod priority will be default or zero if there is no
 // default.
 func (d *RevisionSpecDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionSpecFields.Get().PriorityClassName)
+	return diefields.ValueOf[string](d, &revisionSpecFields, 25)
 }
 
 // priority specifies the priority value. Various system components use this field to find the
@@ -974,14 +842,14 @@ func (d *RevisionSpecDie) PriorityClassName() diefields.Value[string] {
 // this field from PriorityClassName.
 // The higher the value, the higher the priority.
 func (d *RevisionSpecDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().Priority)
+	return diefields.OptionalOf[int32](d, &revisionSpecFields, 26)
 }
 
 // dnsConfig specifies the DNS parameters of a pod.
 // Parameters specified here will be merged to the generated DNS
 // configuration based on DNSPolicy.
 func (d *RevisionSpecDie) DNSConfig() *diecorev1.PodDNSConfigDie {
-	return diefields.Child(d, revisionSpecFields.Get().DNSConfig)
+	return diefields.Child(d, &revisionSpecFields, 27).(*diecorev1.PodDNSConfigDie)
 }
 
 // readinessGates if specified, all readiness gates will be evaluated for pod readiness.
@@ -989,7 +857,7 @@ func (d *RevisionSpecDie) DNSConfig() *diecorev1.PodDNSConfigDie {
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
 func (d *RevisionSpecDie) ReadinessGates() *diefields.List[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie] {
-	return diefields.ListOf(d, revisionSpecFields.Get().ReadinessGates)
+	return diefields.ListOf[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie](d, &revisionSpecFields, 28)
 }
 
 // runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
@@ -998,14 +866,14 @@ func (d *RevisionSpecDie) ReadinessGates() *diefields.List[diecorev1.PodReadines
 // empty definition that uses the default runtime handler.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/585-runtime-class
 func (d *RevisionSpecDie) RuntimeClassName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().RuntimeClassName)
+	return diefields.OptionalOf[string](d, &revisionSpecFields, 29)
 }
 
 // enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
 func (d *RevisionSpecDie) EnableServiceLinks() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().EnableServiceLinks)
+	return diefields.OptionalOf[bool](d, &revisionSpecFields, 30)
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
@@ -1014,7 +882,7 @@ func (d *RevisionSpecDie) EnableServiceLinks() diefields.Optional[bool] {
 // this field. The admission controller populates this field from PriorityClassName.
 // Defaults to PreemptLowerPriority if unset.
 func (d *RevisionSpecDie) PreemptionPolicy() diefields.Optional[diecorev1.PreemptionPolicy] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().PreemptionPolicy)
+	return diefields.OptionalOf[diecorev1.PreemptionPolicy](d, &revisionSpecFields, 31)
 }
 
 // overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
@@ -1025,14 +893,14 @@ func (d *RevisionSpecDie) PreemptionPolicy() diefields.Optional[diecorev1.Preemp
 // defined in the corresponding RuntimeClass, otherwise it will remain unset and treated as zero.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
 func (d *RevisionSpecDie) Overhead() *diefields.Map[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapOf(d, revisionSpecFields.Get().Overhead)
+	return diefields.MapOf[diecorev1.ResourceName, resource.Quantity](d, &revisionSpecFields, 32)
 }
 
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
 func (d *RevisionSpecDie) TopologySpreadConstraints() *diefields.ListMap[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, TopologySpreadConstraintKey] {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().TopologySpreadConstraints)
+	return diefields.ListMapOf[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, TopologySpreadConstraintKey](d, &revisionSpecFields, 33)
 }
 
 // setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
@@ -1041,7 +909,7 @@ func (d *RevisionSpecDie) TopologySpreadConstraints() *diefields.ListMap[diecore
 // If a pod does not have FQDN, this has no effect.
 // Default to false.
 func (d *RevisionSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().SetHostnameAsFQDN)
+	return diefields.OptionalOf[bool](d, &revisionSpecFields, 34)
 }
 
 // os specifies the OS of the containers in the pod.
@@ -1078,7 +946,7 @@ func (d *RevisionSpecDie) SetHostnameAsFQDN() diefields.Optional[bool] {
 // - spec.containers[*].securityContext.runAsGroup
 // - spec.containers[*].securityContext.cgroupOptions
 func (d *RevisionSpecDie) OS() *diecorev1.PodOSDie {
-	return diefields.Child(d, revisionSpecFields.Get().OS)
+	return diefields.Child(d, &revisionSpecFields, 35).(*diecorev1.PodOSDie)
 }
 
 // hostUsers specifies whether to use the host's user namespace.
@@ -1090,7 +958,7 @@ func (d *RevisionSpecDie) OS() *diecorev1.PodOSDie {
 // mitigating container breakout vulnerabilities even allowing users to run their
 // containers as root without actually having root privileges on the host.
 func (d *RevisionSpecDie) HostUsers() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().HostUsers)
+	return diefields.OptionalOf[bool](d, &revisionSpecFields, 36)
 }
 
 // schedulingGates is an opaque list of values that if specified will block scheduling the pod.
@@ -1099,7 +967,7 @@ func (d *RevisionSpecDie) HostUsers() diefields.Optional[bool] {
 //
 // SchedulingGates can only be set at pod creation time, and be removed only afterwards.
 func (d *RevisionSpecDie) SchedulingGates() *diecorev1.PodSchedulingGateListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().SchedulingGates)
+	return diefields.ListMapOf[diecorev1.PodSchedulingGate, *diecorev1.PodSchedulingGateDie, string](d, &revisionSpecFields, 37)
 }
 
 // resourceClaims defines which ResourceClaims must be allocated
@@ -1108,7 +976,7 @@ func (d *RevisionSpecDie) SchedulingGates() *diecorev1.PodSchedulingGateListMap 
 // by name.
 // This field is immutable.
 func (d *RevisionSpecDie) ResourceClaims() *diecorev1.PodResourceClaimListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().ResourceClaims)
+	return diefields.ListMapOf[diecorev1.PodResourceClaim, *diecorev1.PodResourceClaimDie, string](d, &revisionSpecFields, 38)
 }
 
 // resources is the total amount of CPU and Memory resources required by all
@@ -1126,7 +994,7 @@ func (d *RevisionSpecDie) ResourceClaims() *diecorev1.PodResourceClaimListMap {
 //
 // More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *RevisionSpecDie) Resources() *diecorev1.ResourceRequirementsDie {
-	return diefields.Child(d, revisionSpecFields.Get().Resources)
+	return diefields.Child(d, &revisionSpecFields, 39).(*diecorev1.ResourceRequirementsDie)
 }
 
 // hostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
@@ -1139,7 +1007,7 @@ func (d *RevisionSpecDie) Resources() *diecorev1.ResourceRequirementsDie {
 //
 // This field must be a valid DNS subdomain as defined in RFC 1123 and contain at most 64 characters.
 func (d *RevisionSpecDie) HostnameOverride() diefields.Optional[string] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().HostnameOverride)
+	return diefields.OptionalOf[string](d, &revisionSpecFields, 40)
 }
 
 // schedulingGroup provides a reference to the immediate scheduling runtime
@@ -1157,7 +1025,7 @@ func (d *RevisionSpecDie) HostnameOverride() diefields.Optional[string] {
 // with different policies may result in Pod placement not conforming to the
 // expected policies.
 func (d *RevisionSpecDie) SchedulingGroup() *diecorev1.PodSchedulingGroupDie {
-	return diefields.Child(d, revisionSpecFields.Get().SchedulingGroup)
+	return diefields.Child(d, &revisionSpecFields, 41).(*diecorev1.PodSchedulingGroupDie)
 }
 
 // evictionResponders reference responders that react to Evictions based on EvictionRequests.
@@ -1176,7 +1044,7 @@ func (d *RevisionSpecDie) SchedulingGroup() *diecorev1.PodSchedulingGroupDie {
 // Responders are not supported when the pod is part of a PodGroup (.spec.schedulingGroup is set).
 // This field can only be set on creation and is immutable afterwards.
 func (d *RevisionSpecDie) EvictionResponders() *diecorev1.EvictionResponderListMap {
-	return diefields.ListMapOf(d, revisionSpecFields.Get().EvictionResponders)
+	return diefields.ListMapOf[diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, string](d, &revisionSpecFields, 42)
 }
 
 // podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
@@ -1189,7 +1057,7 @@ func (d *RevisionSpecDie) EvictionResponders() *diecorev1.EvictionResponderListM
 // handlers are not allowed.
 // This field is immutable on Pods.
 func (d *RevisionSpecDie) PodNetwork() diefields.Optional[diecorev1.PodNetwork] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().PodNetwork)
+	return diefields.OptionalOf[diecorev1.PodNetwork](d, &revisionSpecFields, 43)
 }
 
 // ContainerConcurrency specifies the maximum allowed in-flight (concurrent)
@@ -1197,39 +1065,39 @@ func (d *RevisionSpecDie) PodNetwork() diefields.Optional[diecorev1.PodNetwork] 
 // concurrency to the application is not limited, and the system decides the
 // target concurrency for the autoscaler.
 func (d *RevisionSpecDie) ContainerConcurrency() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().ContainerConcurrency)
+	return diefields.OptionalOf[int64](d, &revisionSpecFields, 44)
 }
 
 // TimeoutSeconds is the maximum duration in seconds that the request instance
 // is allowed to respond to a request. If unspecified, a system default will
 // be provided.
 func (d *RevisionSpecDie) TimeoutSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().TimeoutSeconds)
+	return diefields.OptionalOf[int64](d, &revisionSpecFields, 45)
 }
 
 // ResponseStartTimeoutSeconds is the maximum duration in seconds that the request
 // routing layer will wait for a request delivered to a container to begin
 // sending any network traffic.
 func (d *RevisionSpecDie) ResponseStartTimeoutSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().ResponseStartTimeoutSeconds)
+	return diefields.OptionalOf[int64](d, &revisionSpecFields, 46)
 }
 
 // IdleTimeoutSeconds is the maximum duration in seconds a request will be allowed
 // to stay open while not receiving any bytes from the user's application. If
 // unspecified, a system default will be provided.
 func (d *RevisionSpecDie) IdleTimeoutSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, revisionSpecFields.Get().IdleTimeoutSeconds)
+	return diefields.OptionalOf[int64](d, &revisionSpecFields, 47)
 }
 
 // PodSpec is the PodSpec this inlines, whose fields are this one's, on the wire.
 func (d *RevisionSpecDie) PodSpec() *diecorev1.PodSpecDie {
-	return diefields.Child(d, revisionSpecFields.Get().PodSpec)
+	return diefields.Child(d, &revisionSpecFields, 48).(*diecorev1.PodSpecDie)
 }
 
 // volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDieMut) Volumes() *diecorev1.VolumeListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().Volumes)
+	return diefields.ListMapMutOf[diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string](d, &revisionSpecFields, 0)
 }
 
 // initContainers is the list of initialization containers belonging to the pod.
@@ -1246,7 +1114,7 @@ func (d *RevisionSpecDieMut) Volumes() *diecorev1.VolumeListMapMut {
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
 func (d *RevisionSpecDieMut) InitContainers() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().InitContainers)
+	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &revisionSpecFields, 1)
 }
 
 // containers is the list of containers belonging to the pod.
@@ -1254,7 +1122,7 @@ func (d *RevisionSpecDieMut) InitContainers() *diecorev1.ContainerListMapMut {
 // There must be at least one container in a Pod.
 // Cannot be updated.
 func (d *RevisionSpecDieMut) Containers() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().Containers)
+	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &revisionSpecFields, 2)
 }
 
 // ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
@@ -1262,7 +1130,7 @@ func (d *RevisionSpecDieMut) Containers() *diecorev1.ContainerListMapMut {
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
 func (d *RevisionSpecDieMut) EphemeralContainers() *diecorev1.EphemeralContainerListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().EphemeralContainers)
+	return diefields.ListMapMutOf[diecorev1.EphemeralContainer, *diecorev1.EphemeralContainerDie, *diecorev1.EphemeralContainerDieMut, string](d, &revisionSpecFields, 3)
 }
 
 // restartPolicy is the restart policy for all containers within the pod.
@@ -1270,7 +1138,7 @@ func (d *RevisionSpecDieMut) EphemeralContainers() *diecorev1.EphemeralContainer
 // Default to Always.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
 func (d *RevisionSpecDieMut) RestartPolicy() diefields.ValueMut[diecorev1.RestartPolicy] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().RestartPolicy)
+	return diefields.ValueMutOf[diecorev1.RestartPolicy](d, &revisionSpecFields, 4)
 }
 
 // terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully. May be decreased in delete request.
@@ -1282,14 +1150,14 @@ func (d *RevisionSpecDieMut) RestartPolicy() diefields.ValueMut[diecorev1.Restar
 // Set this value longer than the expected cleanup time for your process.
 // Defaults to 30 seconds.
 func (d *RevisionSpecDieMut) TerminationGracePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().TerminationGracePeriodSeconds)
+	return diefields.OptionalMutOf[int64](d, &revisionSpecFields, 5)
 }
 
 // activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to
 // StartTime before the system will actively try to mark it failed and kill associated containers.
 // Value must be a positive integer.
 func (d *RevisionSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().ActiveDeadlineSeconds)
+	return diefields.OptionalMutOf[int64](d, &revisionSpecFields, 6)
 }
 
 // dnsPolicy sets the DNS policy for the pod.
@@ -1299,32 +1167,32 @@ func (d *RevisionSpecDieMut) ActiveDeadlineSeconds() diefields.OptionalMut[int64
 // To have DNS options set along with hostNetwork, you have to specify DNS policy
 // explicitly to 'ClusterFirstWithHostNet'.
 func (d *RevisionSpecDieMut) DNSPolicy() diefields.ValueMut[diecorev1.DNSPolicy] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().DNSPolicy)
+	return diefields.ValueMutOf[diecorev1.DNSPolicy](d, &revisionSpecFields, 7)
 }
 
 // nodeSelector is a selector which must be true for the pod to fit on a node.
 // Selector which must match a node's labels for the pod to be scheduled on that node.
 // More info: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
 func (d *RevisionSpecDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().NodeSelector)
+	return diefields.ValueMutOf[map[string]string](d, &revisionSpecFields, 8)
 }
 
 // serviceAccountName is the name of the ServiceAccount to use to run this pod.
 // More info: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
 func (d *RevisionSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().ServiceAccountName)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 9)
 }
 
 // serviceAccount is a deprecated alias for ServiceAccountName.
 //
 // Deprecated: Use serviceAccountName instead.
 func (d *RevisionSpecDieMut) DeprecatedServiceAccount() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().DeprecatedServiceAccount)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 10)
 }
 
 // automountServiceAccountToken indicates whether a service account token should be automatically mounted.
 func (d *RevisionSpecDieMut) AutomountServiceAccountToken() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().AutomountServiceAccountToken)
+	return diefields.OptionalMutOf[bool](d, &revisionSpecFields, 11)
 }
 
 // nodeName indicates in which node this pod is scheduled.
@@ -1333,7 +1201,7 @@ func (d *RevisionSpecDieMut) AutomountServiceAccountToken() diefields.OptionalMu
 // This field should not be used to express a desire for the pod to be scheduled on a specific node.
 // https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodename
 func (d *RevisionSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().NodeName)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 12)
 }
 
 // hostNetwork indicates that the pod should use the host's network namespace.
@@ -1344,19 +1212,19 @@ func (d *RevisionSpecDieMut) NodeName() diefields.ValueMut[string] {
 // When true, podNetwork may not be set: the pod has no network namespace
 // of its own.
 func (d *RevisionSpecDieMut) HostNetwork() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().HostNetwork)
+	return diefields.ValueMutOf[bool](d, &revisionSpecFields, 13)
 }
 
 // hostPID uses the host's pid namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDieMut) HostPID() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().HostPID)
+	return diefields.ValueMutOf[bool](d, &revisionSpecFields, 14)
 }
 
 // hostIPC uses the host's ipc namespace.
 // Optional: Default to false.
 func (d *RevisionSpecDieMut) HostIPC() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().HostIPC)
+	return diefields.ValueMutOf[bool](d, &revisionSpecFields, 15)
 }
 
 // shareProcessNamespace indicates whether to share a single process namespace between all of the containers in a pod.
@@ -1365,55 +1233,55 @@ func (d *RevisionSpecDieMut) HostIPC() diefields.ValueMut[bool] {
 // HostPID and ShareProcessNamespace cannot both be set.
 // Optional: Default to false.
 func (d *RevisionSpecDieMut) ShareProcessNamespace() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().ShareProcessNamespace)
+	return diefields.OptionalMutOf[bool](d, &revisionSpecFields, 16)
 }
 
 // securityContext holds pod-level security attributes and common container settings.
 // Optional: Defaults to empty.  See type description for default values of each field.
 func (d *RevisionSpecDieMut) SecurityContext() *diecorev1.PodSecurityContextDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().SecurityContext)
+	return diefields.ChildMut(d, &revisionSpecFields, 17).(*diecorev1.PodSecurityContextDieMut)
 }
 
 // imagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images used by this PodSpec.
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *RevisionSpecDieMut) ImagePullSecrets() *diecorev1.LocalObjectReferenceListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().ImagePullSecrets)
+	return diefields.ListMapMutOf[diecorev1.LocalObjectReference, *diecorev1.LocalObjectReferenceDie, *diecorev1.LocalObjectReferenceDieMut, string](d, &revisionSpecFields, 18)
 }
 
 // hostname specifies the hostname of the Pod
 // If not specified, the pod's hostname will be set to a system-defined value.
 func (d *RevisionSpecDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().Hostname)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 19)
 }
 
 // subdomain specifies the subdomain of the Pod.
 // If specified, the fully qualified Pod hostname will be "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>".
 // If not specified, the pod will not have a domainname at all.
 func (d *RevisionSpecDieMut) Subdomain() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().Subdomain)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 20)
 }
 
 // affinity specifies the pod's scheduling constraints
 func (d *RevisionSpecDieMut) Affinity() *diecorev1.AffinityDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().Affinity)
+	return diefields.ChildMut(d, &revisionSpecFields, 21).(*diecorev1.AffinityDieMut)
 }
 
 // schedulerName specifies the scheduler to dispatch the pod.
 // If not specified, the pod will be dispatched by default scheduler.
 func (d *RevisionSpecDieMut) SchedulerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().SchedulerName)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 22)
 }
 
 // tolerations specifies the pod's tolerations.
 func (d *RevisionSpecDieMut) Tolerations() *diefields.ListMut[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut] {
-	return diefields.ListMutOf(d, revisionSpecFields.Get().Tolerations)
+	return diefields.ListMutOf[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut](d, &revisionSpecFields, 23)
 }
 
 // hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *RevisionSpecDieMut) HostAliases() *diecorev1.HostAliasListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().HostAliases)
+	return diefields.ListMapMutOf[diecorev1.HostAlias, *diecorev1.HostAliasDie, *diecorev1.HostAliasDieMut, string](d, &revisionSpecFields, 24)
 }
 
 // priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
@@ -1423,7 +1291,7 @@ func (d *RevisionSpecDieMut) HostAliases() *diecorev1.HostAliasListMapMut {
 // If not specified, the pod priority will be default or zero if there is no
 // default.
 func (d *RevisionSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionSpecFields.Get().PriorityClassName)
+	return diefields.ValueMutOf[string](d, &revisionSpecFields, 25)
 }
 
 // priority specifies the priority value. Various system components use this field to find the
@@ -1432,14 +1300,14 @@ func (d *RevisionSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
 // this field from PriorityClassName.
 // The higher the value, the higher the priority.
 func (d *RevisionSpecDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().Priority)
+	return diefields.OptionalMutOf[int32](d, &revisionSpecFields, 26)
 }
 
 // dnsConfig specifies the DNS parameters of a pod.
 // Parameters specified here will be merged to the generated DNS
 // configuration based on DNSPolicy.
 func (d *RevisionSpecDieMut) DNSConfig() *diecorev1.PodDNSConfigDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().DNSConfig)
+	return diefields.ChildMut(d, &revisionSpecFields, 27).(*diecorev1.PodDNSConfigDieMut)
 }
 
 // readinessGates if specified, all readiness gates will be evaluated for pod readiness.
@@ -1447,7 +1315,7 @@ func (d *RevisionSpecDieMut) DNSConfig() *diecorev1.PodDNSConfigDieMut {
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
 func (d *RevisionSpecDieMut) ReadinessGates() *diefields.ListMut[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie, *diecorev1.PodReadinessGateDieMut] {
-	return diefields.ListMutOf(d, revisionSpecFields.Get().ReadinessGates)
+	return diefields.ListMutOf[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie, *diecorev1.PodReadinessGateDieMut](d, &revisionSpecFields, 28)
 }
 
 // runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
@@ -1456,14 +1324,14 @@ func (d *RevisionSpecDieMut) ReadinessGates() *diefields.ListMut[diecorev1.PodRe
 // empty definition that uses the default runtime handler.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/585-runtime-class
 func (d *RevisionSpecDieMut) RuntimeClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().RuntimeClassName)
+	return diefields.OptionalMutOf[string](d, &revisionSpecFields, 29)
 }
 
 // enableServiceLinks indicates whether information about services should be injected into pod's
 // environment variables, matching the syntax of Docker links.
 // Optional: Defaults to true.
 func (d *RevisionSpecDieMut) EnableServiceLinks() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().EnableServiceLinks)
+	return diefields.OptionalMutOf[bool](d, &revisionSpecFields, 30)
 }
 
 // preemptionPolicy is the Policy for preempting pods with lower priority.
@@ -1472,7 +1340,7 @@ func (d *RevisionSpecDieMut) EnableServiceLinks() diefields.OptionalMut[bool] {
 // this field. The admission controller populates this field from PriorityClassName.
 // Defaults to PreemptLowerPriority if unset.
 func (d *RevisionSpecDieMut) PreemptionPolicy() diefields.OptionalMut[diecorev1.PreemptionPolicy] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().PreemptionPolicy)
+	return diefields.OptionalMutOf[diecorev1.PreemptionPolicy](d, &revisionSpecFields, 31)
 }
 
 // overhead represents the resource overhead associated with running a pod for a given RuntimeClass.
@@ -1483,14 +1351,14 @@ func (d *RevisionSpecDieMut) PreemptionPolicy() diefields.OptionalMut[diecorev1.
 // defined in the corresponding RuntimeClass, otherwise it will remain unset and treated as zero.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
 func (d *RevisionSpecDieMut) Overhead() *diefields.MapMut[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapMutOf(d, revisionSpecFields.Get().Overhead)
+	return diefields.MapMutOf[diecorev1.ResourceName, resource.Quantity](d, &revisionSpecFields, 32)
 }
 
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
 func (d *RevisionSpecDieMut) TopologySpreadConstraints() *diefields.ListMapMut[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut, TopologySpreadConstraintKey] {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().TopologySpreadConstraints)
+	return diefields.ListMapMutOf[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut, TopologySpreadConstraintKey](d, &revisionSpecFields, 33)
 }
 
 // setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
@@ -1499,7 +1367,7 @@ func (d *RevisionSpecDieMut) TopologySpreadConstraints() *diefields.ListMapMut[d
 // If a pod does not have FQDN, this has no effect.
 // Default to false.
 func (d *RevisionSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().SetHostnameAsFQDN)
+	return diefields.OptionalMutOf[bool](d, &revisionSpecFields, 34)
 }
 
 // os specifies the OS of the containers in the pod.
@@ -1536,7 +1404,7 @@ func (d *RevisionSpecDieMut) SetHostnameAsFQDN() diefields.OptionalMut[bool] {
 // - spec.containers[*].securityContext.runAsGroup
 // - spec.containers[*].securityContext.cgroupOptions
 func (d *RevisionSpecDieMut) OS() *diecorev1.PodOSDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().OS)
+	return diefields.ChildMut(d, &revisionSpecFields, 35).(*diecorev1.PodOSDieMut)
 }
 
 // hostUsers specifies whether to use the host's user namespace.
@@ -1548,7 +1416,7 @@ func (d *RevisionSpecDieMut) OS() *diecorev1.PodOSDieMut {
 // mitigating container breakout vulnerabilities even allowing users to run their
 // containers as root without actually having root privileges on the host.
 func (d *RevisionSpecDieMut) HostUsers() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().HostUsers)
+	return diefields.OptionalMutOf[bool](d, &revisionSpecFields, 36)
 }
 
 // schedulingGates is an opaque list of values that if specified will block scheduling the pod.
@@ -1557,7 +1425,7 @@ func (d *RevisionSpecDieMut) HostUsers() diefields.OptionalMut[bool] {
 //
 // SchedulingGates can only be set at pod creation time, and be removed only afterwards.
 func (d *RevisionSpecDieMut) SchedulingGates() *diecorev1.PodSchedulingGateListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().SchedulingGates)
+	return diefields.ListMapMutOf[diecorev1.PodSchedulingGate, *diecorev1.PodSchedulingGateDie, *diecorev1.PodSchedulingGateDieMut, string](d, &revisionSpecFields, 37)
 }
 
 // resourceClaims defines which ResourceClaims must be allocated
@@ -1566,7 +1434,7 @@ func (d *RevisionSpecDieMut) SchedulingGates() *diecorev1.PodSchedulingGateListM
 // by name.
 // This field is immutable.
 func (d *RevisionSpecDieMut) ResourceClaims() *diecorev1.PodResourceClaimListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().ResourceClaims)
+	return diefields.ListMapMutOf[diecorev1.PodResourceClaim, *diecorev1.PodResourceClaimDie, *diecorev1.PodResourceClaimDieMut, string](d, &revisionSpecFields, 38)
 }
 
 // resources is the total amount of CPU and Memory resources required by all
@@ -1584,7 +1452,7 @@ func (d *RevisionSpecDieMut) ResourceClaims() *diecorev1.PodResourceClaimListMap
 //
 // More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 func (d *RevisionSpecDieMut) Resources() *diecorev1.ResourceRequirementsDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().Resources)
+	return diefields.ChildMut(d, &revisionSpecFields, 39).(*diecorev1.ResourceRequirementsDieMut)
 }
 
 // hostnameOverride specifies an explicit override for the pod's hostname as perceived by the pod.
@@ -1597,7 +1465,7 @@ func (d *RevisionSpecDieMut) Resources() *diecorev1.ResourceRequirementsDieMut {
 //
 // This field must be a valid DNS subdomain as defined in RFC 1123 and contain at most 64 characters.
 func (d *RevisionSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().HostnameOverride)
+	return diefields.OptionalMutOf[string](d, &revisionSpecFields, 40)
 }
 
 // schedulingGroup provides a reference to the immediate scheduling runtime
@@ -1615,7 +1483,7 @@ func (d *RevisionSpecDieMut) HostnameOverride() diefields.OptionalMut[string] {
 // with different policies may result in Pod placement not conforming to the
 // expected policies.
 func (d *RevisionSpecDieMut) SchedulingGroup() *diecorev1.PodSchedulingGroupDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().SchedulingGroup)
+	return diefields.ChildMut(d, &revisionSpecFields, 41).(*diecorev1.PodSchedulingGroupDieMut)
 }
 
 // evictionResponders reference responders that react to Evictions based on EvictionRequests.
@@ -1634,7 +1502,7 @@ func (d *RevisionSpecDieMut) SchedulingGroup() *diecorev1.PodSchedulingGroupDieM
 // Responders are not supported when the pod is part of a PodGroup (.spec.schedulingGroup is set).
 // This field can only be set on creation and is immutable afterwards.
 func (d *RevisionSpecDieMut) EvictionResponders() *diecorev1.EvictionResponderListMapMut {
-	return diefields.ListMapMutOf(d, revisionSpecFields.Get().EvictionResponders)
+	return diefields.ListMapMutOf[diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, *diecorev1.EvictionResponderDieMut, string](d, &revisionSpecFields, 42)
 }
 
 // podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
@@ -1647,7 +1515,7 @@ func (d *RevisionSpecDieMut) EvictionResponders() *diecorev1.EvictionResponderLi
 // handlers are not allowed.
 // This field is immutable on Pods.
 func (d *RevisionSpecDieMut) PodNetwork() diefields.OptionalMut[diecorev1.PodNetwork] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().PodNetwork)
+	return diefields.OptionalMutOf[diecorev1.PodNetwork](d, &revisionSpecFields, 43)
 }
 
 // ContainerConcurrency specifies the maximum allowed in-flight (concurrent)
@@ -1655,33 +1523,33 @@ func (d *RevisionSpecDieMut) PodNetwork() diefields.OptionalMut[diecorev1.PodNet
 // concurrency to the application is not limited, and the system decides the
 // target concurrency for the autoscaler.
 func (d *RevisionSpecDieMut) ContainerConcurrency() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().ContainerConcurrency)
+	return diefields.OptionalMutOf[int64](d, &revisionSpecFields, 44)
 }
 
 // TimeoutSeconds is the maximum duration in seconds that the request instance
 // is allowed to respond to a request. If unspecified, a system default will
 // be provided.
 func (d *RevisionSpecDieMut) TimeoutSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().TimeoutSeconds)
+	return diefields.OptionalMutOf[int64](d, &revisionSpecFields, 45)
 }
 
 // ResponseStartTimeoutSeconds is the maximum duration in seconds that the request
 // routing layer will wait for a request delivered to a container to begin
 // sending any network traffic.
 func (d *RevisionSpecDieMut) ResponseStartTimeoutSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().ResponseStartTimeoutSeconds)
+	return diefields.OptionalMutOf[int64](d, &revisionSpecFields, 46)
 }
 
 // IdleTimeoutSeconds is the maximum duration in seconds a request will be allowed
 // to stay open while not receiving any bytes from the user's application. If
 // unspecified, a system default will be provided.
 func (d *RevisionSpecDieMut) IdleTimeoutSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, revisionSpecFields.Get().IdleTimeoutSeconds)
+	return diefields.OptionalMutOf[int64](d, &revisionSpecFields, 47)
 }
 
 // PodSpec is the PodSpec this inlines, whose fields are this one's, on the wire.
 func (d *RevisionSpecDieMut) PodSpec() *diecorev1.PodSpecDieMut {
-	return diefields.ChildMut(d, revisionSpecFields.Get().PodSpec)
+	return diefields.ChildMut(d, &revisionSpecFields, 48).(*diecorev1.PodSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1713,45 +1581,27 @@ func (*RevisionStatusDieMut) DieFrom(b diebase.DieMutBase[*RevisionStatus, *Revi
 
 var RevisionStatusBlank = diebase.Blank[RevisionStatus, *RevisionStatusDie, *RevisionStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type revisionStatusFieldsTable struct {
-	ObservedGeneration    diefields.Field[*RevisionStatus, int64]
-	Conditions            diefields.ListField[*RevisionStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]
-	Annotations           diefields.MapField[*RevisionStatus, string, string]
-	LogURL                diefields.Field[*RevisionStatus, string]
-	ContainerStatuses     diefields.ListField[*RevisionStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
-	InitContainerStatuses diefields.ListField[*RevisionStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
-	ActualReplicas        diefields.Field[*RevisionStatus, *int32]
-	DesiredReplicas       diefields.Field[*RevisionStatus, *int32]
-	Status                diefields.Struct[*RevisionStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]
-}
-
-var revisionStatusFields = &diefields.Table[*revisionStatusFieldsTable]{Build: func() (f *revisionStatusFieldsTable) {
-	f = new(revisionStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*RevisionStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*RevisionStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]("conditions")
-	f.Annotations = diefields.NewMap[*RevisionStatus, string, string]("annotations")
-	f.LogURL = diefields.NewField[*RevisionStatus, string]("logUrl")
-	f.ContainerStatuses = diefields.NewList[*RevisionStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]("containerStatuses")
-	f.InitContainerStatuses = diefields.NewList[*RevisionStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]("initContainerStatuses")
-	f.ActualReplicas = diefields.NewField[*RevisionStatus, *int32]("actualReplicas")
-	f.DesiredReplicas = diefields.NewField[*RevisionStatus, *int32]("desiredReplicas")
-	f.Status = diefields.NewInlineStruct[*RevisionStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]()
-	return
+var revisionStatusFields = diefields.Table{Of: (*RevisionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*apis.Condition)(nil), Die: (*apis.ConditionDie)(nil), DieMut: (*apis.ConditionDieMut)(nil)},
+	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "logUrl", Type: (*string)(nil)},
+	{Wire: "containerStatuses", Kind: diefields.Items, Type: (*ContainerStatus)(nil), Die: (*ContainerStatusDie)(nil), DieMut: (*ContainerStatusDieMut)(nil)},
+	{Wire: "initContainerStatuses", Kind: diefields.Items, Type: (*ContainerStatus)(nil), Die: (*ContainerStatusDie)(nil), DieMut: (*ContainerStatusDieMut)(nil)},
+	{Wire: "actualReplicas", Type: (**int32)(nil)},
+	{Wire: "desiredReplicas", Type: (**int32)(nil)},
+	{Kind: diefields.Inline, Die: (*duckv1.StatusDie)(nil), DieMut: (*duckv1.StatusDieMut)(nil)},
 }}
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *RevisionStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, revisionStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &revisionStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *RevisionStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf(d, revisionStatusFields.Get().Conditions)
+	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &revisionStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -1759,13 +1609,13 @@ func (d *RevisionStatusDie) Conditions() *diefields.List[apis.Condition, *apis.C
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *RevisionStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, revisionStatusFields.Get().Annotations)
+	return diefields.MapOf[string, string](d, &revisionStatusFields, 2)
 }
 
 // LogURL specifies the generated logging url for this particular revision
 // based on the revision url template specified in the controller's config.
 func (d *RevisionStatusDie) LogURL() diefields.Value[string] {
-	return diefields.ValueOf(d, revisionStatusFields.Get().LogURL)
+	return diefields.ValueOf[string](d, &revisionStatusFields, 3)
 }
 
 // ContainerStatuses is a slice of images present in .Spec.Container[*].Image
@@ -1775,7 +1625,7 @@ func (d *RevisionStatusDie) LogURL() diefields.Value[string] {
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
 func (d *RevisionStatusDie) ContainerStatuses() *diefields.List[ContainerStatus, *ContainerStatusDie] {
-	return diefields.ListOf(d, revisionStatusFields.Get().ContainerStatuses)
+	return diefields.ListOf[ContainerStatus, *ContainerStatusDie](d, &revisionStatusFields, 4)
 }
 
 // InitContainerStatuses is a slice of images present in .Spec.InitContainer[*].Image
@@ -1785,33 +1635,33 @@ func (d *RevisionStatusDie) ContainerStatuses() *diefields.List[ContainerStatus,
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
 func (d *RevisionStatusDie) InitContainerStatuses() *diefields.List[ContainerStatus, *ContainerStatusDie] {
-	return diefields.ListOf(d, revisionStatusFields.Get().InitContainerStatuses)
+	return diefields.ListOf[ContainerStatus, *ContainerStatusDie](d, &revisionStatusFields, 5)
 }
 
 // ActualReplicas reflects the amount of ready pods running this revision.
 func (d *RevisionStatusDie) ActualReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, revisionStatusFields.Get().ActualReplicas)
+	return diefields.OptionalOf[int32](d, &revisionStatusFields, 6)
 }
 
 // DesiredReplicas reflects the desired amount of pods running this revision.
 func (d *RevisionStatusDie) DesiredReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, revisionStatusFields.Get().DesiredReplicas)
+	return diefields.OptionalOf[int32](d, &revisionStatusFields, 7)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *RevisionStatusDie) Status() *duckv1.StatusDie {
-	return diefields.Child(d, revisionStatusFields.Get().Status)
+	return diefields.Child(d, &revisionStatusFields, 8).(*duckv1.StatusDie)
 }
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *RevisionStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, revisionStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &revisionStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *RevisionStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf(d, revisionStatusFields.Get().Conditions)
+	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &revisionStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -1819,13 +1669,13 @@ func (d *RevisionStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *RevisionStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, revisionStatusFields.Get().Annotations)
+	return diefields.MapMutOf[string, string](d, &revisionStatusFields, 2)
 }
 
 // LogURL specifies the generated logging url for this particular revision
 // based on the revision url template specified in the controller's config.
 func (d *RevisionStatusDieMut) LogURL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, revisionStatusFields.Get().LogURL)
+	return diefields.ValueMutOf[string](d, &revisionStatusFields, 3)
 }
 
 // ContainerStatuses is a slice of images present in .Spec.Container[*].Image
@@ -1835,7 +1685,7 @@ func (d *RevisionStatusDieMut) LogURL() diefields.ValueMut[string] {
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
 func (d *RevisionStatusDieMut) ContainerStatuses() *diefields.ListMut[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut] {
-	return diefields.ListMutOf(d, revisionStatusFields.Get().ContainerStatuses)
+	return diefields.ListMutOf[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut](d, &revisionStatusFields, 4)
 }
 
 // InitContainerStatuses is a slice of images present in .Spec.InitContainer[*].Image
@@ -1845,22 +1695,22 @@ func (d *RevisionStatusDieMut) ContainerStatuses() *diefields.ListMut[ContainerS
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
 func (d *RevisionStatusDieMut) InitContainerStatuses() *diefields.ListMut[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut] {
-	return diefields.ListMutOf(d, revisionStatusFields.Get().InitContainerStatuses)
+	return diefields.ListMutOf[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut](d, &revisionStatusFields, 5)
 }
 
 // ActualReplicas reflects the amount of ready pods running this revision.
 func (d *RevisionStatusDieMut) ActualReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, revisionStatusFields.Get().ActualReplicas)
+	return diefields.OptionalMutOf[int32](d, &revisionStatusFields, 6)
 }
 
 // DesiredReplicas reflects the desired amount of pods running this revision.
 func (d *RevisionStatusDieMut) DesiredReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, revisionStatusFields.Get().DesiredReplicas)
+	return diefields.OptionalMutOf[int32](d, &revisionStatusFields, 7)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *RevisionStatusDieMut) Status() *duckv1.StatusDieMut {
-	return diefields.ChildMut(d, revisionStatusFields.Get().Status)
+	return diefields.ChildMut(d, &revisionStatusFields, 8).(*duckv1.StatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1893,36 +1743,25 @@ func (*RevisionTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*RevisionTemplat
 
 var RevisionTemplateSpecBlank = diebase.Blank[RevisionTemplateSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type revisionTemplateSpecFieldsTable struct {
-	Metadata diefields.Struct[*RevisionTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec     diefields.Struct[*RevisionTemplateSpec, *RevisionSpecDie, *RevisionSpecDieMut]
-}
-
-var revisionTemplateSpecFields = &diefields.Table[*revisionTemplateSpecFieldsTable]{Build: func() (f *revisionTemplateSpecFieldsTable) {
-	f = new(revisionTemplateSpecFieldsTable)
-	_ = annotated
-	f.Metadata = diefields.NewStruct[*RevisionTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*RevisionTemplateSpec, *RevisionSpecDie, *RevisionSpecDieMut]("spec")
-	return
+var revisionTemplateSpecFields = diefields.Table{Of: (*RevisionTemplateSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*RevisionSpecDie)(nil), DieMut: (*RevisionSpecDieMut)(nil)},
 }}
 
 func (d *RevisionTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, revisionTemplateSpecFields.Get().Metadata)
+	return diefields.Child(d, &revisionTemplateSpecFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *RevisionTemplateSpecDie) Spec() *RevisionSpecDie {
-	return diefields.Child(d, revisionTemplateSpecFields.Get().Spec)
+	return diefields.Child(d, &revisionTemplateSpecFields, 1).(*RevisionSpecDie)
 }
 
 func (d *RevisionTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, revisionTemplateSpecFields.Get().Metadata)
+	return diefields.ChildMut(d, &revisionTemplateSpecFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *RevisionTemplateSpecDieMut) Spec() *RevisionSpecDieMut {
-	return diefields.ChildMut(d, revisionTemplateSpecFields.Get().Spec)
+	return diefields.ChildMut(d, &revisionTemplateSpecFields, 1).(*RevisionSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1959,26 +1798,12 @@ func (*RouteDieMut) DieFrom(b diebase.DieMutBase[*Route, *RouteDie, *RouteDieMut
 
 var RouteBlank = diebase.BlankOf[Route, *RouteDie, *RouteDieMut](Route{TypeMeta: metav1.TypeMeta{APIVersion: "serving.knative.dev/v1", Kind: "Route"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type routeFieldsTable struct {
-	Kind       diefields.Field[*Route, string]
-	APIVersion diefields.Field[*Route, string]
-	Metadata   diefields.Struct[*Route, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Route, *RouteSpecDie, *RouteSpecDieMut]
-	Status     diefields.Struct[*Route, *RouteStatusDie, *RouteStatusDieMut]
-}
-
-var routeFields = &diefields.Table[*routeFieldsTable]{Build: func() (f *routeFieldsTable) {
-	f = new(routeFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Route, string]("kind")
-	f.APIVersion = diefields.NewField[*Route, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Route, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Route, *RouteSpecDie, *RouteSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Route, *RouteStatusDie, *RouteStatusDieMut]("status")
-	return
+var routeFields = diefields.Table{Of: (*Route)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*RouteSpecDie)(nil), DieMut: (*RouteSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*RouteStatusDie)(nil), DieMut: (*RouteStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1987,7 +1812,7 @@ var routeFields = &diefields.Table[*routeFieldsTable]{Build: func() (f *routeFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RouteDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, routeFields.Get().Kind)
+	return diefields.ValueOf[string](d, &routeFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1995,18 +1820,20 @@ func (d *RouteDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RouteDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, routeFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &routeFields, 1)
 }
 
 func (d *RouteDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, routeFields.Get().Metadata)
+	return diefields.Child(d, &routeFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // Spec holds the desired state of the Route (from the client).
-func (d *RouteDie) Spec() *RouteSpecDie { return diefields.Child(d, routeFields.Get().Spec) }
+func (d *RouteDie) Spec() *RouteSpecDie { return diefields.Child(d, &routeFields, 3).(*RouteSpecDie) }
 
 // Status communicates the observed state of the Route (from the controller).
-func (d *RouteDie) Status() *RouteStatusDie { return diefields.Child(d, routeFields.Get().Status) }
+func (d *RouteDie) Status() *RouteStatusDie {
+	return diefields.Child(d, &routeFields, 4).(*RouteStatusDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -2014,7 +1841,7 @@ func (d *RouteDie) Status() *RouteStatusDie { return diefields.Child(d, routeFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RouteDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, routeFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &routeFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2022,19 +1849,21 @@ func (d *RouteDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RouteDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, routeFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &routeFields, 1)
 }
 
 func (d *RouteDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, routeFields.Get().Metadata)
+	return diefields.ChildMut(d, &routeFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // Spec holds the desired state of the Route (from the client).
-func (d *RouteDieMut) Spec() *RouteSpecDieMut { return diefields.ChildMut(d, routeFields.Get().Spec) }
+func (d *RouteDieMut) Spec() *RouteSpecDieMut {
+	return diefields.ChildMut(d, &routeFields, 3).(*RouteSpecDieMut)
+}
 
 // Status communicates the observed state of the Route (from the controller).
 func (d *RouteDieMut) Status() *RouteStatusDieMut {
-	return diefields.ChildMut(d, routeFields.Get().Status)
+	return diefields.ChildMut(d, &routeFields, 4).(*RouteStatusDieMut)
 }
 
 // RouteList is a list of Route resources
@@ -2088,30 +1917,20 @@ func (*RouteSpecDieMut) DieFrom(b diebase.DieMutBase[*RouteSpec, *RouteSpecDie, 
 
 var RouteSpecBlank = diebase.Blank[RouteSpec, *RouteSpecDie, *RouteSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type routeSpecFieldsTable struct {
-	Traffic diefields.ListField[*RouteSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
-}
-
-var routeSpecFields = &diefields.Table[*routeSpecFieldsTable]{Build: func() (f *routeSpecFieldsTable) {
-	f = new(routeSpecFieldsTable)
-	_ = annotated
-	f.Traffic = diefields.NewList[*RouteSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
-	return
+var routeSpecFields = diefields.Table{Of: (*RouteSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "traffic", Kind: diefields.Items, Type: (*TrafficTarget)(nil), Die: (*TrafficTargetDie)(nil), DieMut: (*TrafficTargetDieMut)(nil)},
 }}
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
 func (d *RouteSpecDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf(d, routeSpecFields.Get().Traffic)
+	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &routeSpecFields, 0)
 }
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
 func (d *RouteSpecDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf(d, routeSpecFields.Get().Traffic)
+	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &routeSpecFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -2143,43 +1962,26 @@ func (*RouteStatusDieMut) DieFrom(b diebase.DieMutBase[*RouteStatus, *RouteStatu
 
 var RouteStatusBlank = diebase.Blank[RouteStatus, *RouteStatusDie, *RouteStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type routeStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*RouteStatus, int64]
-	Conditions         diefields.ListField[*RouteStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]
-	Annotations        diefields.MapField[*RouteStatus, string, string]
-	URL                diefields.Field[*RouteStatus, *apis.URL]
-	Address            diefields.Struct[*RouteStatus, *duckv1.AddressableDie, *duckv1.AddressableDieMut]
-	Traffic            diefields.ListField[*RouteStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
-	Status             diefields.Struct[*RouteStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]
-	RouteStatusFields  diefields.Struct[*RouteStatus, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]
-}
-
-var routeStatusFields = &diefields.Table[*routeStatusFieldsTable]{Build: func() (f *routeStatusFieldsTable) {
-	f = new(routeStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*RouteStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*RouteStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]("conditions")
-	f.Annotations = diefields.NewMap[*RouteStatus, string, string]("annotations")
-	f.URL = diefields.NewField[*RouteStatus, *apis.URL]("url")
-	f.Address = diefields.NewStruct[*RouteStatus, *duckv1.AddressableDie, *duckv1.AddressableDieMut]("address")
-	f.Traffic = diefields.NewList[*RouteStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
-	f.Status = diefields.NewInlineStruct[*RouteStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]()
-	f.RouteStatusFields = diefields.NewInlineStruct[*RouteStatus, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]()
-	return
+var routeStatusFields = diefields.Table{Of: (*RouteStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*apis.Condition)(nil), Die: (*apis.ConditionDie)(nil), DieMut: (*apis.ConditionDieMut)(nil)},
+	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "url", Type: (**apis.URL)(nil)},
+	{Wire: "address", Kind: diefields.Struct, Die: (*duckv1.AddressableDie)(nil), DieMut: (*duckv1.AddressableDieMut)(nil)},
+	{Wire: "traffic", Kind: diefields.Items, Type: (*TrafficTarget)(nil), Die: (*TrafficTargetDie)(nil), DieMut: (*TrafficTargetDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*duckv1.StatusDie)(nil), DieMut: (*duckv1.StatusDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*RouteStatusFieldsDie)(nil), DieMut: (*RouteStatusFieldsDieMut)(nil)},
 }}
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *RouteStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, routeStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &routeStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *RouteStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf(d, routeStatusFields.Get().Conditions)
+	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &routeStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2187,18 +1989,18 @@ func (d *RouteStatusDie) Conditions() *diefields.List[apis.Condition, *apis.Cond
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *RouteStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, routeStatusFields.Get().Annotations)
+	return diefields.MapOf[string, string](d, &routeStatusFields, 2)
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
 // It generally has the form http[s]://{route-name}.{route-namespace}.{cluster-level-suffix}
 func (d *RouteStatusDie) URL() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf(d, routeStatusFields.Get().URL)
+	return diefields.OptionalOf[apis.URL](d, &routeStatusFields, 3)
 }
 
 // Address holds the information needed for a Route to be the target of an event.
 func (d *RouteStatusDie) Address() *duckv1.AddressableDie {
-	return diefields.Child(d, routeStatusFields.Get().Address)
+	return diefields.Child(d, &routeStatusFields, 4).(*duckv1.AddressableDie)
 }
 
 // Traffic holds the configured traffic distribution.
@@ -2206,28 +2008,28 @@ func (d *RouteStatusDie) Address() *duckv1.AddressableDie {
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
 func (d *RouteStatusDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf(d, routeStatusFields.Get().Traffic)
+	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &routeStatusFields, 5)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *RouteStatusDie) Status() *duckv1.StatusDie {
-	return diefields.Child(d, routeStatusFields.Get().Status)
+	return diefields.Child(d, &routeStatusFields, 6).(*duckv1.StatusDie)
 }
 
 // RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
 func (d *RouteStatusDie) RouteStatusFields() *RouteStatusFieldsDie {
-	return diefields.Child(d, routeStatusFields.Get().RouteStatusFields)
+	return diefields.Child(d, &routeStatusFields, 7).(*RouteStatusFieldsDie)
 }
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *RouteStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, routeStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &routeStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *RouteStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf(d, routeStatusFields.Get().Conditions)
+	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &routeStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2235,18 +2037,18 @@ func (d *RouteStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *api
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *RouteStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, routeStatusFields.Get().Annotations)
+	return diefields.MapMutOf[string, string](d, &routeStatusFields, 2)
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
 // It generally has the form http[s]://{route-name}.{route-namespace}.{cluster-level-suffix}
 func (d *RouteStatusDieMut) URL() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf(d, routeStatusFields.Get().URL)
+	return diefields.OptionalMutOf[apis.URL](d, &routeStatusFields, 3)
 }
 
 // Address holds the information needed for a Route to be the target of an event.
 func (d *RouteStatusDieMut) Address() *duckv1.AddressableDieMut {
-	return diefields.ChildMut(d, routeStatusFields.Get().Address)
+	return diefields.ChildMut(d, &routeStatusFields, 4).(*duckv1.AddressableDieMut)
 }
 
 // Traffic holds the configured traffic distribution.
@@ -2254,17 +2056,17 @@ func (d *RouteStatusDieMut) Address() *duckv1.AddressableDieMut {
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
 func (d *RouteStatusDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf(d, routeStatusFields.Get().Traffic)
+	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &routeStatusFields, 5)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *RouteStatusDieMut) Status() *duckv1.StatusDieMut {
-	return diefields.ChildMut(d, routeStatusFields.Get().Status)
+	return diefields.ChildMut(d, &routeStatusFields, 6).(*duckv1.StatusDieMut)
 }
 
 // RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
 func (d *RouteStatusDieMut) RouteStatusFields() *RouteStatusFieldsDieMut {
-	return diefields.ChildMut(d, routeStatusFields.Get().RouteStatusFields)
+	return diefields.ChildMut(d, &routeStatusFields, 7).(*RouteStatusFieldsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2298,33 +2100,21 @@ func (*RouteStatusFieldsDieMut) DieFrom(b diebase.DieMutBase[*RouteStatusFields,
 
 var RouteStatusFieldsBlank = diebase.Blank[RouteStatusFields, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type routeStatusFieldsFieldsTable struct {
-	URL     diefields.Field[*RouteStatusFields, *apis.URL]
-	Address diefields.Struct[*RouteStatusFields, *duckv1.AddressableDie, *duckv1.AddressableDieMut]
-	Traffic diefields.ListField[*RouteStatusFields, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
-}
-
-var routeStatusFieldsFields = &diefields.Table[*routeStatusFieldsFieldsTable]{Build: func() (f *routeStatusFieldsFieldsTable) {
-	f = new(routeStatusFieldsFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*RouteStatusFields, *apis.URL]("url")
-	f.Address = diefields.NewStruct[*RouteStatusFields, *duckv1.AddressableDie, *duckv1.AddressableDieMut]("address")
-	f.Traffic = diefields.NewList[*RouteStatusFields, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
-	return
+var routeStatusFieldsFields = diefields.Table{Of: (*RouteStatusFields)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (**apis.URL)(nil)},
+	{Wire: "address", Kind: diefields.Struct, Die: (*duckv1.AddressableDie)(nil), DieMut: (*duckv1.AddressableDieMut)(nil)},
+	{Wire: "traffic", Kind: diefields.Items, Type: (*TrafficTarget)(nil), Die: (*TrafficTargetDie)(nil), DieMut: (*TrafficTargetDieMut)(nil)},
 }}
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
 // It generally has the form http[s]://{route-name}.{route-namespace}.{cluster-level-suffix}
 func (d *RouteStatusFieldsDie) URL() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf(d, routeStatusFieldsFields.Get().URL)
+	return diefields.OptionalOf[apis.URL](d, &routeStatusFieldsFields, 0)
 }
 
 // Address holds the information needed for a Route to be the target of an event.
 func (d *RouteStatusFieldsDie) Address() *duckv1.AddressableDie {
-	return diefields.Child(d, routeStatusFieldsFields.Get().Address)
+	return diefields.Child(d, &routeStatusFieldsFields, 1).(*duckv1.AddressableDie)
 }
 
 // Traffic holds the configured traffic distribution.
@@ -2332,18 +2122,18 @@ func (d *RouteStatusFieldsDie) Address() *duckv1.AddressableDie {
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
 func (d *RouteStatusFieldsDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf(d, routeStatusFieldsFields.Get().Traffic)
+	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &routeStatusFieldsFields, 2)
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
 // It generally has the form http[s]://{route-name}.{route-namespace}.{cluster-level-suffix}
 func (d *RouteStatusFieldsDieMut) URL() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf(d, routeStatusFieldsFields.Get().URL)
+	return diefields.OptionalMutOf[apis.URL](d, &routeStatusFieldsFields, 0)
 }
 
 // Address holds the information needed for a Route to be the target of an event.
 func (d *RouteStatusFieldsDieMut) Address() *duckv1.AddressableDieMut {
-	return diefields.ChildMut(d, routeStatusFieldsFields.Get().Address)
+	return diefields.ChildMut(d, &routeStatusFieldsFields, 1).(*duckv1.AddressableDieMut)
 }
 
 // Traffic holds the configured traffic distribution.
@@ -2351,7 +2141,7 @@ func (d *RouteStatusFieldsDieMut) Address() *duckv1.AddressableDieMut {
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
 func (d *RouteStatusFieldsDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf(d, routeStatusFieldsFields.Get().Traffic)
+	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &routeStatusFieldsFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2394,26 +2184,12 @@ func (*ServiceDieMut) DieFrom(b diebase.DieMutBase[*Service, *ServiceDie, *Servi
 
 var ServiceBlank = diebase.BlankOf[Service, *ServiceDie, *ServiceDieMut](Service{TypeMeta: metav1.TypeMeta{APIVersion: "serving.knative.dev/v1", Kind: "Service"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceFieldsTable struct {
-	Kind       diefields.Field[*Service, string]
-	APIVersion diefields.Field[*Service, string]
-	Metadata   diefields.Struct[*Service, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Service, *ServiceSpecDie, *ServiceSpecDieMut]
-	Status     diefields.Struct[*Service, *ServiceStatusDie, *ServiceStatusDieMut]
-}
-
-var serviceFields = &diefields.Table[*serviceFieldsTable]{Build: func() (f *serviceFieldsTable) {
-	f = new(serviceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Service, string]("kind")
-	f.APIVersion = diefields.NewField[*Service, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Service, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Service, *ServiceSpecDie, *ServiceSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Service, *ServiceStatusDie, *ServiceStatusDieMut]("status")
-	return
+var serviceFields = diefields.Table{Of: (*Service)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ServiceSpecDie)(nil), DieMut: (*ServiceSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ServiceStatusDie)(nil), DieMut: (*ServiceStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2422,7 +2198,7 @@ var serviceFields = &diefields.Table[*serviceFieldsTable]{Build: func() (f *serv
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ServiceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &serviceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2430,17 +2206,19 @@ func (d *ServiceDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ServiceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &serviceFields, 1)
 }
 
 func (d *ServiceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, serviceFields.Get().Metadata)
+	return diefields.Child(d, &serviceFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *ServiceDie) Spec() *ServiceSpecDie { return diefields.Child(d, serviceFields.Get().Spec) }
+func (d *ServiceDie) Spec() *ServiceSpecDie {
+	return diefields.Child(d, &serviceFields, 3).(*ServiceSpecDie)
+}
 
 func (d *ServiceDie) Status() *ServiceStatusDie {
-	return diefields.Child(d, serviceFields.Get().Status)
+	return diefields.Child(d, &serviceFields, 4).(*ServiceStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2449,7 +2227,7 @@ func (d *ServiceDie) Status() *ServiceStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ServiceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &serviceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2457,19 +2235,19 @@ func (d *ServiceDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ServiceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &serviceFields, 1)
 }
 
 func (d *ServiceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, serviceFields.Get().Metadata)
+	return diefields.ChildMut(d, &serviceFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *ServiceDieMut) Spec() *ServiceSpecDieMut {
-	return diefields.ChildMut(d, serviceFields.Get().Spec)
+	return diefields.ChildMut(d, &serviceFields, 3).(*ServiceSpecDieMut)
 }
 
 func (d *ServiceDieMut) Status() *ServiceStatusDieMut {
-	return diefields.ChildMut(d, serviceFields.Get().Status)
+	return diefields.ChildMut(d, &serviceFields, 4).(*ServiceStatusDieMut)
 }
 
 // ServiceList is a list of Service resources
@@ -2529,41 +2307,28 @@ func (*ServiceSpecDieMut) DieFrom(b diebase.DieMutBase[*ServiceSpec, *ServiceSpe
 
 var ServiceSpecBlank = diebase.Blank[ServiceSpec, *ServiceSpecDie, *ServiceSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceSpecFieldsTable struct {
-	Template          diefields.Struct[*ServiceSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]
-	Traffic           diefields.ListField[*ServiceSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
-	ConfigurationSpec diefields.Struct[*ServiceSpec, *ConfigurationSpecDie, *ConfigurationSpecDieMut]
-	RouteSpec         diefields.Struct[*ServiceSpec, *RouteSpecDie, *RouteSpecDieMut]
-}
-
-var serviceSpecFields = &diefields.Table[*serviceSpecFieldsTable]{Build: func() (f *serviceSpecFieldsTable) {
-	f = new(serviceSpecFieldsTable)
-	_ = annotated
-	f.Template = diefields.NewStruct[*ServiceSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]("template")
-	f.Traffic = diefields.NewList[*ServiceSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
-	f.ConfigurationSpec = diefields.NewInlineStruct[*ServiceSpec, *ConfigurationSpecDie, *ConfigurationSpecDieMut]()
-	f.RouteSpec = diefields.NewInlineStruct[*ServiceSpec, *RouteSpecDie, *RouteSpecDieMut]()
-	return
+var serviceSpecFields = diefields.Table{Of: (*ServiceSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "template", Kind: diefields.Struct, Die: (*RevisionTemplateSpecDie)(nil), DieMut: (*RevisionTemplateSpecDieMut)(nil)},
+	{Wire: "traffic", Kind: diefields.Items, Type: (*TrafficTarget)(nil), Die: (*TrafficTargetDie)(nil), DieMut: (*TrafficTargetDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*ConfigurationSpecDie)(nil), DieMut: (*ConfigurationSpecDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*RouteSpecDie)(nil), DieMut: (*RouteSpecDieMut)(nil)},
 }}
 
 // Template holds the latest specification for the Revision to be stamped out.
 func (d *ServiceSpecDie) Template() *RevisionTemplateSpecDie {
-	return diefields.Child(d, serviceSpecFields.Get().Template)
+	return diefields.Child(d, &serviceSpecFields, 0).(*RevisionTemplateSpecDie)
 }
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
 func (d *ServiceSpecDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf(d, serviceSpecFields.Get().Traffic)
+	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &serviceSpecFields, 1)
 }
 
 // ConfigurationSpec is the ConfigurationSpec this inlines, whose fields are this one's, on the wire.
 // ServiceSpec inlines an unrestricted ConfigurationSpec.
 func (d *ServiceSpecDie) ConfigurationSpec() *ConfigurationSpecDie {
-	return diefields.Child(d, serviceSpecFields.Get().ConfigurationSpec)
+	return diefields.Child(d, &serviceSpecFields, 2).(*ConfigurationSpecDie)
 }
 
 // RouteSpec is the RouteSpec this inlines, whose fields are this one's, on the wire.
@@ -2572,24 +2337,24 @@ func (d *ServiceSpecDie) ConfigurationSpec() *ConfigurationSpecDie {
 // Service's configuration and revisions (which also influences
 // defaults).
 func (d *ServiceSpecDie) RouteSpec() *RouteSpecDie {
-	return diefields.Child(d, serviceSpecFields.Get().RouteSpec)
+	return diefields.Child(d, &serviceSpecFields, 3).(*RouteSpecDie)
 }
 
 // Template holds the latest specification for the Revision to be stamped out.
 func (d *ServiceSpecDieMut) Template() *RevisionTemplateSpecDieMut {
-	return diefields.ChildMut(d, serviceSpecFields.Get().Template)
+	return diefields.ChildMut(d, &serviceSpecFields, 0).(*RevisionTemplateSpecDieMut)
 }
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
 func (d *ServiceSpecDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf(d, serviceSpecFields.Get().Traffic)
+	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &serviceSpecFields, 1)
 }
 
 // ConfigurationSpec is the ConfigurationSpec this inlines, whose fields are this one's, on the wire.
 // ServiceSpec inlines an unrestricted ConfigurationSpec.
 func (d *ServiceSpecDieMut) ConfigurationSpec() *ConfigurationSpecDieMut {
-	return diefields.ChildMut(d, serviceSpecFields.Get().ConfigurationSpec)
+	return diefields.ChildMut(d, &serviceSpecFields, 2).(*ConfigurationSpecDieMut)
 }
 
 // RouteSpec is the RouteSpec this inlines, whose fields are this one's, on the wire.
@@ -2598,7 +2363,7 @@ func (d *ServiceSpecDieMut) ConfigurationSpec() *ConfigurationSpecDieMut {
 // Service's configuration and revisions (which also influences
 // defaults).
 func (d *ServiceSpecDieMut) RouteSpec() *RouteSpecDieMut {
-	return diefields.ChildMut(d, serviceSpecFields.Get().RouteSpec)
+	return diefields.ChildMut(d, &serviceSpecFields, 3).(*RouteSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2630,49 +2395,29 @@ func (*ServiceStatusDieMut) DieFrom(b diebase.DieMutBase[*ServiceStatus, *Servic
 
 var ServiceStatusBlank = diebase.Blank[ServiceStatus, *ServiceStatusDie, *ServiceStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceStatusFieldsTable struct {
-	ObservedGeneration        diefields.Field[*ServiceStatus, int64]
-	Conditions                diefields.ListField[*ServiceStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]
-	Annotations               diefields.MapField[*ServiceStatus, string, string]
-	LatestReadyRevisionName   diefields.Field[*ServiceStatus, string]
-	LatestCreatedRevisionName diefields.Field[*ServiceStatus, string]
-	URL                       diefields.Field[*ServiceStatus, *apis.URL]
-	Address                   diefields.Struct[*ServiceStatus, *duckv1.AddressableDie, *duckv1.AddressableDieMut]
-	Traffic                   diefields.ListField[*ServiceStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
-	Status                    diefields.Struct[*ServiceStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]
-	ConfigurationStatusFields diefields.Struct[*ServiceStatus, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]
-	RouteStatusFields         diefields.Struct[*ServiceStatus, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]
-}
-
-var serviceStatusFields = &diefields.Table[*serviceStatusFieldsTable]{Build: func() (f *serviceStatusFieldsTable) {
-	f = new(serviceStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*ServiceStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*ServiceStatus, apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]("conditions")
-	f.Annotations = diefields.NewMap[*ServiceStatus, string, string]("annotations")
-	f.LatestReadyRevisionName = diefields.NewField[*ServiceStatus, string]("latestReadyRevisionName")
-	f.LatestCreatedRevisionName = diefields.NewField[*ServiceStatus, string]("latestCreatedRevisionName")
-	f.URL = diefields.NewField[*ServiceStatus, *apis.URL]("url")
-	f.Address = diefields.NewStruct[*ServiceStatus, *duckv1.AddressableDie, *duckv1.AddressableDieMut]("address")
-	f.Traffic = diefields.NewList[*ServiceStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
-	f.Status = diefields.NewInlineStruct[*ServiceStatus, *duckv1.StatusDie, *duckv1.StatusDieMut]()
-	f.ConfigurationStatusFields = diefields.NewInlineStruct[*ServiceStatus, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]()
-	f.RouteStatusFields = diefields.NewInlineStruct[*ServiceStatus, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]()
-	return
+var serviceStatusFields = diefields.Table{Of: (*ServiceStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*apis.Condition)(nil), Die: (*apis.ConditionDie)(nil), DieMut: (*apis.ConditionDieMut)(nil)},
+	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "latestReadyRevisionName", Type: (*string)(nil)},
+	{Wire: "latestCreatedRevisionName", Type: (*string)(nil)},
+	{Wire: "url", Type: (**apis.URL)(nil)},
+	{Wire: "address", Kind: diefields.Struct, Die: (*duckv1.AddressableDie)(nil), DieMut: (*duckv1.AddressableDieMut)(nil)},
+	{Wire: "traffic", Kind: diefields.Items, Type: (*TrafficTarget)(nil), Die: (*TrafficTargetDie)(nil), DieMut: (*TrafficTargetDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*duckv1.StatusDie)(nil), DieMut: (*duckv1.StatusDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*ConfigurationStatusFieldsDie)(nil), DieMut: (*ConfigurationStatusFieldsDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*RouteStatusFieldsDie)(nil), DieMut: (*RouteStatusFieldsDieMut)(nil)},
 }}
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *ServiceStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, serviceStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &serviceStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *ServiceStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf(d, serviceStatusFields.Get().Conditions)
+	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &serviceStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2680,30 +2425,30 @@ func (d *ServiceStatusDie) Conditions() *diefields.List[apis.Condition, *apis.Co
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *ServiceStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, serviceStatusFields.Get().Annotations)
+	return diefields.MapOf[string, string](d, &serviceStatusFields, 2)
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
 // from this Configuration that has had its "Ready" condition become "True".
 func (d *ServiceStatusDie) LatestReadyRevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceStatusFields.Get().LatestReadyRevisionName)
+	return diefields.ValueOf[string](d, &serviceStatusFields, 3)
 }
 
 // LatestCreatedRevisionName is the last revision that was created from this
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ServiceStatusDie) LatestCreatedRevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceStatusFields.Get().LatestCreatedRevisionName)
+	return diefields.ValueOf[string](d, &serviceStatusFields, 4)
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
 // It generally has the form http[s]://{route-name}.{route-namespace}.{cluster-level-suffix}
 func (d *ServiceStatusDie) URL() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf(d, serviceStatusFields.Get().URL)
+	return diefields.OptionalOf[apis.URL](d, &serviceStatusFields, 5)
 }
 
 // Address holds the information needed for a Route to be the target of an event.
 func (d *ServiceStatusDie) Address() *duckv1.AddressableDie {
-	return diefields.Child(d, serviceStatusFields.Get().Address)
+	return diefields.Child(d, &serviceStatusFields, 6).(*duckv1.AddressableDie)
 }
 
 // Traffic holds the configured traffic distribution.
@@ -2711,37 +2456,37 @@ func (d *ServiceStatusDie) Address() *duckv1.AddressableDie {
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
 func (d *ServiceStatusDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf(d, serviceStatusFields.Get().Traffic)
+	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &serviceStatusFields, 7)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *ServiceStatusDie) Status() *duckv1.StatusDie {
-	return diefields.Child(d, serviceStatusFields.Get().Status)
+	return diefields.Child(d, &serviceStatusFields, 8).(*duckv1.StatusDie)
 }
 
 // ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
 // In addition to inlining ConfigurationSpec, we also inline the fields
 // specific to ConfigurationStatus.
 func (d *ServiceStatusDie) ConfigurationStatusFields() *ConfigurationStatusFieldsDie {
-	return diefields.Child(d, serviceStatusFields.Get().ConfigurationStatusFields)
+	return diefields.Child(d, &serviceStatusFields, 9).(*ConfigurationStatusFieldsDie)
 }
 
 // RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
 // In addition to inlining RouteSpec, we also inline the fields
 // specific to RouteStatus.
 func (d *ServiceStatusDie) RouteStatusFields() *RouteStatusFieldsDie {
-	return diefields.Child(d, serviceStatusFields.Get().RouteStatusFields)
+	return diefields.Child(d, &serviceStatusFields, 10).(*RouteStatusFieldsDie)
 }
 
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *ServiceStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, serviceStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &serviceStatusFields, 0)
 }
 
 // Conditions the latest available observations of a resource's current state.
 func (d *ServiceStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf(d, serviceStatusFields.Get().Conditions)
+	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &serviceStatusFields, 1)
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2749,30 +2494,30 @@ func (d *ServiceStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *a
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
 func (d *ServiceStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, serviceStatusFields.Get().Annotations)
+	return diefields.MapMutOf[string, string](d, &serviceStatusFields, 2)
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
 // from this Configuration that has had its "Ready" condition become "True".
 func (d *ServiceStatusDieMut) LatestReadyRevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceStatusFields.Get().LatestReadyRevisionName)
+	return diefields.ValueMutOf[string](d, &serviceStatusFields, 3)
 }
 
 // LatestCreatedRevisionName is the last revision that was created from this
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ServiceStatusDieMut) LatestCreatedRevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceStatusFields.Get().LatestCreatedRevisionName)
+	return diefields.ValueMutOf[string](d, &serviceStatusFields, 4)
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
 // It generally has the form http[s]://{route-name}.{route-namespace}.{cluster-level-suffix}
 func (d *ServiceStatusDieMut) URL() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf(d, serviceStatusFields.Get().URL)
+	return diefields.OptionalMutOf[apis.URL](d, &serviceStatusFields, 5)
 }
 
 // Address holds the information needed for a Route to be the target of an event.
 func (d *ServiceStatusDieMut) Address() *duckv1.AddressableDieMut {
-	return diefields.ChildMut(d, serviceStatusFields.Get().Address)
+	return diefields.ChildMut(d, &serviceStatusFields, 6).(*duckv1.AddressableDieMut)
 }
 
 // Traffic holds the configured traffic distribution.
@@ -2780,26 +2525,26 @@ func (d *ServiceStatusDieMut) Address() *duckv1.AddressableDieMut {
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
 func (d *ServiceStatusDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf(d, serviceStatusFields.Get().Traffic)
+	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &serviceStatusFields, 7)
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
 func (d *ServiceStatusDieMut) Status() *duckv1.StatusDieMut {
-	return diefields.ChildMut(d, serviceStatusFields.Get().Status)
+	return diefields.ChildMut(d, &serviceStatusFields, 8).(*duckv1.StatusDieMut)
 }
 
 // ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
 // In addition to inlining ConfigurationSpec, we also inline the fields
 // specific to ConfigurationStatus.
 func (d *ServiceStatusDieMut) ConfigurationStatusFields() *ConfigurationStatusFieldsDieMut {
-	return diefields.ChildMut(d, serviceStatusFields.Get().ConfigurationStatusFields)
+	return diefields.ChildMut(d, &serviceStatusFields, 9).(*ConfigurationStatusFieldsDieMut)
 }
 
 // RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
 // In addition to inlining RouteSpec, we also inline the fields
 // specific to RouteStatus.
 func (d *ServiceStatusDieMut) RouteStatusFields() *RouteStatusFieldsDieMut {
-	return diefields.ChildMut(d, serviceStatusFields.Get().RouteStatusFields)
+	return diefields.ChildMut(d, &serviceStatusFields, 10).(*RouteStatusFieldsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2831,40 +2576,25 @@ func (*TrafficTargetDieMut) DieFrom(b diebase.DieMutBase[*TrafficTarget, *Traffi
 
 var TrafficTargetBlank = diebase.Blank[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type trafficTargetFieldsTable struct {
-	Tag               diefields.Field[*TrafficTarget, string]
-	RevisionName      diefields.Field[*TrafficTarget, string]
-	ConfigurationName diefields.Field[*TrafficTarget, string]
-	LatestRevision    diefields.Field[*TrafficTarget, *bool]
-	Percent           diefields.Field[*TrafficTarget, *int64]
-	URL               diefields.Field[*TrafficTarget, *apis.URL]
-}
-
-var trafficTargetFields = &diefields.Table[*trafficTargetFieldsTable]{Build: func() (f *trafficTargetFieldsTable) {
-	f = new(trafficTargetFieldsTable)
-	_ = annotated
-	f.Tag = diefields.NewField[*TrafficTarget, string]("tag")
-	f.RevisionName = diefields.NewField[*TrafficTarget, string]("revisionName")
-	f.ConfigurationName = diefields.NewField[*TrafficTarget, string]("configurationName")
-	f.LatestRevision = diefields.NewField[*TrafficTarget, *bool]("latestRevision")
-	f.Percent = diefields.NewField[*TrafficTarget, *int64]("percent")
-	f.URL = diefields.NewField[*TrafficTarget, *apis.URL]("url")
-	return
+var trafficTargetFields = diefields.Table{Of: (*TrafficTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "tag", Type: (*string)(nil)},
+	{Wire: "revisionName", Type: (*string)(nil)},
+	{Wire: "configurationName", Type: (*string)(nil)},
+	{Wire: "latestRevision", Type: (**bool)(nil)},
+	{Wire: "percent", Type: (**int64)(nil)},
+	{Wire: "url", Type: (**apis.URL)(nil)},
 }}
 
 // Tag is optionally used to expose a dedicated url for referencing
 // this target exclusively.
 func (d *TrafficTargetDie) Tag() diefields.Value[string] {
-	return diefields.ValueOf(d, trafficTargetFields.Get().Tag)
+	return diefields.ValueOf[string](d, &trafficTargetFields, 0)
 }
 
 // RevisionName of a specific revision to which to send this portion of
 // traffic.  This is mutually exclusive with ConfigurationName.
 func (d *TrafficTargetDie) RevisionName() diefields.Value[string] {
-	return diefields.ValueOf(d, trafficTargetFields.Get().RevisionName)
+	return diefields.ValueOf[string](d, &trafficTargetFields, 1)
 }
 
 // ConfigurationName of a configuration to whose latest revision we will send
@@ -2874,7 +2604,7 @@ func (d *TrafficTargetDie) RevisionName() diefields.Value[string] {
 // set in Route's status, only its spec.  This is mutually exclusive with
 // RevisionName.
 func (d *TrafficTargetDie) ConfigurationName() diefields.Value[string] {
-	return diefields.ValueOf(d, trafficTargetFields.Get().ConfigurationName)
+	return diefields.ValueOf[string](d, &trafficTargetFields, 2)
 }
 
 // LatestRevision may be optionally provided to indicate that the latest
@@ -2882,7 +2612,7 @@ func (d *TrafficTargetDie) ConfigurationName() diefields.Value[string] {
 // target.  When provided LatestRevision must be true if RevisionName is
 // empty; it must be false when RevisionName is non-empty.
 func (d *TrafficTargetDie) LatestRevision() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, trafficTargetFields.Get().LatestRevision)
+	return diefields.OptionalOf[bool](d, &trafficTargetFields, 3)
 }
 
 // Percent indicates that percentage based routing should be used and
@@ -2894,26 +2624,26 @@ func (d *TrafficTargetDie) LatestRevision() diefields.Optional[bool] {
 //   - when not specified, the implied value for `percent` is zero for
 //     that particular Revision or Configuration
 func (d *TrafficTargetDie) Percent() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, trafficTargetFields.Get().Percent)
+	return diefields.OptionalOf[int64](d, &trafficTargetFields, 4)
 }
 
 // URL displays the URL for accessing named traffic targets. URL is displayed in
 // status, and is disallowed on spec. URL must contain a scheme (e.g. http://) and
 // a hostname, but may not contain anything else (e.g. basic auth, url path, etc.)
 func (d *TrafficTargetDie) URL() diefields.Optional[apis.URL] {
-	return diefields.OptionalOf(d, trafficTargetFields.Get().URL)
+	return diefields.OptionalOf[apis.URL](d, &trafficTargetFields, 5)
 }
 
 // Tag is optionally used to expose a dedicated url for referencing
 // this target exclusively.
 func (d *TrafficTargetDieMut) Tag() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, trafficTargetFields.Get().Tag)
+	return diefields.ValueMutOf[string](d, &trafficTargetFields, 0)
 }
 
 // RevisionName of a specific revision to which to send this portion of
 // traffic.  This is mutually exclusive with ConfigurationName.
 func (d *TrafficTargetDieMut) RevisionName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, trafficTargetFields.Get().RevisionName)
+	return diefields.ValueMutOf[string](d, &trafficTargetFields, 1)
 }
 
 // ConfigurationName of a configuration to whose latest revision we will send
@@ -2923,7 +2653,7 @@ func (d *TrafficTargetDieMut) RevisionName() diefields.ValueMut[string] {
 // set in Route's status, only its spec.  This is mutually exclusive with
 // RevisionName.
 func (d *TrafficTargetDieMut) ConfigurationName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, trafficTargetFields.Get().ConfigurationName)
+	return diefields.ValueMutOf[string](d, &trafficTargetFields, 2)
 }
 
 // LatestRevision may be optionally provided to indicate that the latest
@@ -2931,7 +2661,7 @@ func (d *TrafficTargetDieMut) ConfigurationName() diefields.ValueMut[string] {
 // target.  When provided LatestRevision must be true if RevisionName is
 // empty; it must be false when RevisionName is non-empty.
 func (d *TrafficTargetDieMut) LatestRevision() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, trafficTargetFields.Get().LatestRevision)
+	return diefields.OptionalMutOf[bool](d, &trafficTargetFields, 3)
 }
 
 // Percent indicates that percentage based routing should be used and
@@ -2943,14 +2673,14 @@ func (d *TrafficTargetDieMut) LatestRevision() diefields.OptionalMut[bool] {
 //   - when not specified, the implied value for `percent` is zero for
 //     that particular Revision or Configuration
 func (d *TrafficTargetDieMut) Percent() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, trafficTargetFields.Get().Percent)
+	return diefields.OptionalMutOf[int64](d, &trafficTargetFields, 4)
 }
 
 // URL displays the URL for accessing named traffic targets. URL is displayed in
 // status, and is disallowed on spec. URL must contain a scheme (e.g. http://) and
 // a hostname, but may not contain anything else (e.g. basic auth, url path, etc.)
 func (d *TrafficTargetDieMut) URL() diefields.OptionalMut[apis.URL] {
-	return diefields.OptionalMutOf(d, trafficTargetFields.Get().URL)
+	return diefields.OptionalMutOf[apis.URL](d, &trafficTargetFields, 5)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -3039,22 +2769,22 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/serving/v1",
 	},
 	Tables: func() {
-		configurationFields.Get()
-		configurationSpecFields.Get()
-		configurationStatusFields.Get()
-		configurationStatusFieldsFields.Get()
-		containerStatusFields.Get()
-		revisionFields.Get()
-		revisionSpecFields.Get()
-		revisionStatusFields.Get()
-		revisionTemplateSpecFields.Get()
-		routeFields.Get()
-		routeSpecFields.Get()
-		routeStatusFields.Get()
-		routeStatusFieldsFields.Get()
-		serviceFields.Get()
-		serviceSpecFields.Get()
-		serviceStatusFields.Get()
-		trafficTargetFields.Get()
+		configurationFields.Build()
+		configurationSpecFields.Build()
+		configurationStatusFields.Build()
+		configurationStatusFieldsFields.Build()
+		containerStatusFields.Build()
+		revisionFields.Build()
+		revisionSpecFields.Build()
+		revisionStatusFields.Build()
+		revisionTemplateSpecFields.Build()
+		routeFields.Build()
+		routeSpecFields.Build()
+		routeStatusFields.Build()
+		routeStatusFieldsFields.Build()
+		serviceFields.Build()
+		serviceSpecFields.Build()
+		serviceStatusFields.Build()
+		trafficTargetFields.Build()
 	},
 })

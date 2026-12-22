@@ -587,37 +587,18 @@ func (pg *pkgGen) emit() error {
 		// the field table is laid out statically and built on first use
 		table := lowerFirst(name) + "Fields"
 		tables = append(tables, table)
-		f.noDeepCopy()
-		f.p("type %sTable struct {", table)
-		var inits []string
+		f.p("var %s = die.Table{Of: (*%s)(nil), %sFields: []die.Decl{", table, name, map[bool]string{true: "Annotated: &annotated, "}[len(annotations) > 0])
 		for _, wf := range fields {
-			decl, init := pg.fieldRef(tg, wf)
-			f.p("\t%s %s", wf.accessor, decl)
-			inits = append(inits, fmt.Sprintf("\tf.%s = %s", wf.accessor, init))
+			f.p("\t%s,", pg.fieldDecl(wf))
 		}
-		f.p("}")
-		f.p("")
-		// of a pointer to the table, so that its methods are compiled once
-		// for every die: see die/fields' Table
-		f.p("var %s = &die.Table[*%sTable]{Build: func() (f *%sTable) {", table, table, table)
-		f.p("\tf = new(%sTable)", table)
-		if len(annotations) > 0 {
-			// so that the package is annotated before any of its code that
-			// runs at init uses a table
-			f.p("\t_ = annotated")
-		}
-		for _, l := range inits {
-			f.p("%s", l)
-		}
-		f.p("\treturn")
 		f.p("}}")
 		f.p("")
 
-		for _, wf := range fields {
-			pg.accessor(dname, table, wf)
+		for i, wf := range fields {
+			pg.accessor(dname, fmt.Sprintf("&%s, %d", table, i), wf)
 		}
-		for _, wf := range fields {
-			pg.accessorMut(mname, table, wf)
+		for i, wf := range fields {
+			pg.accessorMut(mname, fmt.Sprintf("&%s, %d", table, i), wf)
 		}
 		for _, fn := range shared[dname] {
 			pg.emitShared(dname, mname, fn)
@@ -968,7 +949,7 @@ func (pg *pkgGen) emitPackage(tables, annotations []string) {
 		types()
 		f.p("\tTables: func() {")
 		for _, t := range tables {
-			f.p("\t\t%s.Get()", t)
+			f.p("\t\t%s.Build()", t)
 		}
 		f.p("\t},")
 		f.p("})")
@@ -1048,48 +1029,40 @@ func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
 	return nil
 }
 
-// fieldRef returns the declaration and initializer of a field table entry.
-func (pg *pkgGen) fieldRef(tg *target, wf wfield) (string, string) {
-	// of the pointer type of the value, and a struct field of its dies, so
-	// that the generic code of field tables is compiled once for every die:
-	// see die/fields
-	t := "*" + tg.name()
+// fieldDecl returns the declaration of a field in its die's field table, of
+// constants.
+func (pg *pkgGen) fieldDecl(wf wfield) string {
 	ft := types.Unalias(wf.v.Type())
+	null := func(t string) string {
+		if strings.HasPrefix(t, "*") {
+			return "(" + t + ")(nil)"
+		}
+		return "(*" + t + ")(nil)"
+	}
+	dies := func(t types.Type) string {
+		return fmt.Sprintf("Die: %s, DieMut: %s", null(pg.dieExpr(t)), null(pg.dieMutExpr(t)))
+	}
 	if wf.inline {
-		cd, cdm := pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
-		return fmt.Sprintf("die.Struct[%s, %s, %s]", t, cd, cdm),
-			fmt.Sprintf("die.NewInlineStruct[%s, %s, %s]()", t, cd, cdm)
+		return fmt.Sprintf("{Kind: die.Inline, %s}", dies(deref(ft)))
 	}
 	switch pg.kind(wf) {
 	case fChild:
-		cd, cdm := pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
-		return fmt.Sprintf("die.Struct[%s, %s, %s]", t, cd, cdm),
-			fmt.Sprintf("die.NewStruct[%s, %s, %s](%q)", t, cd, cdm, wf.wire)
+		return fmt.Sprintf("{Wire: %q, Kind: die.Struct, %s}", wf.wire, dies(deref(ft)))
 	case fListMap:
 		elem := ft.Underlying().(*types.Slice).Elem()
-		c, cd, cdm := pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem)
-		k, keyFn, keyOf := pg.listMapKey(elem, wf.spec.listMapKey)
-		return fmt.Sprintf("die.ListMapField[%s, %s, %s, %s, %s]", t, c, cd, cdm, k),
-			fmt.Sprintf("die.NewListMap[%s, %s, %s, %s](%q, %s, %s)", t, c, cd, cdm, wf.wire, keyFn, keyOf)
+		_, keyFn, keyOf := pg.listMapKey(elem, wf.spec.listMapKey)
+		return fmt.Sprintf("{Wire: %q, Kind: die.KeyedBy, Type: (*%s)(nil), %s, Key: %s, KeyOf: %s}", wf.wire, pg.typeExpr(elem), dies(elem), keyFn, keyOf)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		k, v := pg.typeExpr(m.Key()), pg.typeExpr(m.Elem())
-		return fmt.Sprintf("die.MapField[%s, %s, %s]", t, k, v),
-			fmt.Sprintf("die.NewMap[%s, %s, %s](%q)", t, k, v, wf.wire)
+		return fmt.Sprintf("{Wire: %q, Kind: die.Entries, Type: (*map[%s]%s)(nil)}", wf.wire, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()))
 	case fList:
-		e, ed, edm := pg.listElem(ft)
 		elem := ft.Underlying().(*types.Slice).Elem()
 		if pg.hasDie(elem) {
-			// fields.NewList, as lists.NewList is die.NewList
-			return fmt.Sprintf("die.ListField[%s, %s, %s, %s]", t, e, ed, edm),
-				fmt.Sprintf("%s.NewList[%s, %s, %s, %s](%q)", pg.f.use(fieldsPackage), t, e, ed, edm, wf.wire)
+			return fmt.Sprintf("{Wire: %q, Kind: die.Items, Type: (*%s)(nil), %s}", wf.wire, pg.typeExpr(elem), dies(elem))
 		}
-		return fmt.Sprintf("die.ListField[%s, %s, %s, %s]", t, e, ed, edm),
-			fmt.Sprintf("die.NewValueList[%s, %s](%q)", t, e, wf.wire)
+		return fmt.Sprintf("{Wire: %q, Kind: die.Items, Type: (*%s)(nil)}", wf.wire, pg.typeExpr(elem))
 	}
-	v := pg.typeExpr(ft)
-	return fmt.Sprintf("die.Field[%s, %s]", t, v),
-		fmt.Sprintf("die.NewField[%s, %s](%q)", t, v, wf.wire)
+	return fmt.Sprintf("{Wire: %q, Type: (*%s)(nil)}", wf.wire, pg.typeExpr(ft))
 }
 
 // fieldsPackage is the die API's package of handles.
@@ -1146,26 +1119,30 @@ func (pg *pkgGen) accessor(dname, table string, wf wfield) {
 	f.doc(wf.doc)
 	switch pg.kind(wf) {
 	case fChild:
-		f.p("func (d *%s) %s() %s { return die.Child(d, %s.Get().%s) }", dname, wf.accessor, pg.dieExpr(deref(ft)), table, wf.accessor)
+		f.p("func (d *%s) %s() %s { return die.Child(d, %s).(%s) }", dname, wf.accessor, pg.dieExpr(deref(ft)), table, pg.dieExpr(deref(ft)))
 	case fListMap:
 		elem := ft.Underlying().(*types.Slice).Elem()
 		k, _, _ := pg.listMapKey(elem, wf.spec.listMapKey)
 		if alias, ok := pg.listMapAlias(elem, wf.spec.listMapKey); ok {
-			f.p("func (d *%s) %s() *%s { return die.ListMapOf(d, %s.Get().%s) }", dname, wf.accessor, alias, table, wf.accessor)
+			f.p("func (d *%s) %s() *%s { return die.ListMapOf[%s, %s, %s](d, %s) }", dname, wf.accessor, alias, pg.typeExpr(elem), pg.dieExpr(elem), k, table)
 			break
 		}
-		f.p("func (d *%s) %s() *die.ListMap[%s, %s, %s] { return die.ListMapOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(elem), pg.dieExpr(elem), k, table, wf.accessor)
+		f.p("func (d *%s) %s() *die.ListMap[%[3]s, %[4]s, %[5]s] { return die.ListMapOf[%[3]s, %[4]s, %[5]s](d, %[6]s) }", dname, wf.accessor, pg.typeExpr(elem), pg.dieExpr(elem), k, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		f.p("func (d *%s) %s() *die.Map[%s, %s] { return die.MapOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table, wf.accessor)
+		f.p("func (d *%s) %s() *die.Map[%[3]s, %[4]s] { return die.MapOf[%[3]s, %[4]s](d, %[5]s) }", dname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table)
 	case fList:
 		e, ed, _ := pg.listElem(ft)
 		// fields.List, as lists.List is die.List
-		f.p("func (d *%s) %s() *%s.List[%s, %s] { return die.ListOf(d, %s.Get().%s) }", dname, wf.accessor, f.use(fieldsPackage), e, ed, table, wf.accessor)
+		of := fmt.Sprintf("ListOf[%s, %s]", e, ed)
+		if !pg.hasDie(ft.Underlying().(*types.Slice).Elem()) {
+			of = fmt.Sprintf("ValueListOf[%s]", e)
+		}
+		f.p("func (d *%s) %s() *%s.List[%s, %s] { return die.%s(d, %s) }", dname, wf.accessor, f.use(fieldsPackage), e, ed, of, table)
 	case fOptional:
-		f.p("func (d *%s) %s() die.Optional[%s] { return die.OptionalOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(deref(ft)), table, wf.accessor)
+		f.p("func (d *%s) %s() die.Optional[%[3]s] { return die.OptionalOf[%[3]s](d, %[4]s) }", dname, wf.accessor, pg.typeExpr(deref(ft)), table)
 	default:
-		f.p("func (d *%s) %s() die.Value[%s] { return die.ValueOf(d, %s.Get().%s) }", dname, wf.accessor, pg.typeExpr(ft), table, wf.accessor)
+		f.p("func (d *%s) %s() die.Value[%[3]s] { return die.ValueOf[%[3]s](d, %[4]s) }", dname, wf.accessor, pg.typeExpr(ft), table)
 	}
 	f.p("")
 }
@@ -1177,25 +1154,29 @@ func (pg *pkgGen) accessorMut(mname, table string, wf wfield) {
 	f.doc(wf.doc)
 	switch pg.kind(wf) {
 	case fChild:
-		f.p("func (d *%s) %s() %s { return die.ChildMut(d, %s.Get().%s) }", mname, wf.accessor, pg.dieMutExpr(deref(ft)), table, wf.accessor)
+		f.p("func (d *%s) %s() %s { return die.ChildMut(d, %s).(%s) }", mname, wf.accessor, pg.dieMutExpr(deref(ft)), table, pg.dieMutExpr(deref(ft)))
 	case fListMap:
 		elem := ft.Underlying().(*types.Slice).Elem()
 		k, _, _ := pg.listMapKey(elem, wf.spec.listMapKey)
 		if alias, ok := pg.listMapAlias(elem, wf.spec.listMapKey); ok {
-			f.p("func (d *%s) %s() *%sMut { return die.ListMapMutOf(d, %s.Get().%s) }", mname, wf.accessor, alias, table, wf.accessor)
+			f.p("func (d *%s) %s() *%sMut { return die.ListMapMutOf[%s, %s, %s, %s](d, %s) }", mname, wf.accessor, alias, pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem), k, table)
 			break
 		}
-		f.p("func (d *%s) %s() *die.ListMapMut[%s, %s, %s, %s] { return die.ListMapMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem), k, table, wf.accessor)
+		f.p("func (d *%s) %s() *die.ListMapMut[%[3]s, %[4]s, %[5]s, %[6]s] { return die.ListMapMutOf[%[3]s, %[4]s, %[5]s, %[6]s](d, %[7]s) }", mname, wf.accessor, pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem), k, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		f.p("func (d *%s) %s() *die.MapMut[%s, %s] { return die.MapMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table, wf.accessor)
+		f.p("func (d *%s) %s() *die.MapMut[%[3]s, %[4]s] { return die.MapMutOf[%[3]s, %[4]s](d, %[5]s) }", mname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table)
 	case fList:
 		e, ed, edm := pg.listElem(ft)
-		f.p("func (d *%s) %s() *die.ListMut[%s, %s, %s] { return die.ListMutOf(d, %s.Get().%s) }", mname, wf.accessor, e, ed, edm, table, wf.accessor)
+		of := fmt.Sprintf("ListMutOf[%s, %s, %s]", e, ed, edm)
+		if !pg.hasDie(ft.Underlying().(*types.Slice).Elem()) {
+			of = fmt.Sprintf("ValueListMutOf[%s]", e)
+		}
+		f.p("func (d *%s) %s() *die.ListMut[%s, %s, %s] { return die.%s(d, %s) }", mname, wf.accessor, e, ed, edm, of, table)
 	case fOptional:
-		f.p("func (d *%s) %s() die.OptionalMut[%s] { return die.OptionalMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(deref(ft)), table, wf.accessor)
+		f.p("func (d *%s) %s() die.OptionalMut[%[3]s] { return die.OptionalMutOf[%[3]s](d, %[4]s) }", mname, wf.accessor, pg.typeExpr(deref(ft)), table)
 	default:
-		f.p("func (d *%s) %s() die.ValueMut[%s] { return die.ValueMutOf(d, %s.Get().%s) }", mname, wf.accessor, pg.typeExpr(ft), table, wf.accessor)
+		f.p("func (d *%s) %s() die.ValueMut[%[3]s] { return die.ValueMutOf[%[3]s](d, %[4]s) }", mname, wf.accessor, pg.typeExpr(ft), table)
 	}
 	f.p("")
 }

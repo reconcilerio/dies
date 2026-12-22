@@ -61,26 +61,12 @@ func (*ImageReviewDieMut) DieFrom(b diebase.DieMutBase[*ImageReview, *ImageRevie
 
 var ImageReviewBlank = diebase.BlankOf[ImageReview, *ImageReviewDie, *ImageReviewDieMut](ImageReview{TypeMeta: metav1.TypeMeta{APIVersion: "imagepolicy.k8s.io/v1alpha1", Kind: "ImageReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type imageReviewFieldsTable struct {
-	Kind       diefields.Field[*ImageReview, string]
-	APIVersion diefields.Field[*ImageReview, string]
-	Metadata   diefields.Struct[*ImageReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ImageReview, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
-	Status     diefields.Struct[*ImageReview, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
-}
-
-var imageReviewFields = &diefields.Table[*imageReviewFieldsTable]{Build: func() (f *imageReviewFieldsTable) {
-	f = new(imageReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ImageReview, string]("kind")
-	f.APIVersion = diefields.NewField[*ImageReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ImageReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ImageReview, *ImageReviewSpecDie, *ImageReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ImageReview, *ImageReviewStatusDie, *ImageReviewStatusDieMut]("status")
-	return
+var imageReviewFields = diefields.Table{Of: (*ImageReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ImageReviewSpecDie)(nil), DieMut: (*ImageReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ImageReviewStatusDie)(nil), DieMut: (*ImageReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -89,7 +75,7 @@ var imageReviewFields = &diefields.Table[*imageReviewFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ImageReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &imageReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -97,23 +83,23 @@ func (d *ImageReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ImageReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &imageReviewFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ImageReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, imageReviewFields.Get().Metadata)
+	return diefields.Child(d, &imageReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the pod being evaluated
 func (d *ImageReviewDie) Spec() *ImageReviewSpecDie {
-	return diefields.Child(d, imageReviewFields.Get().Spec)
+	return diefields.Child(d, &imageReviewFields, 3).(*ImageReviewSpecDie)
 }
 
 // status is filled in by the backend and indicates whether the pod should be allowed.
 func (d *ImageReviewDie) Status() *ImageReviewStatusDie {
-	return diefields.Child(d, imageReviewFields.Get().Status)
+	return diefields.Child(d, &imageReviewFields, 4).(*ImageReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -122,7 +108,7 @@ func (d *ImageReviewDie) Status() *ImageReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ImageReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &imageReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -130,23 +116,23 @@ func (d *ImageReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ImageReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &imageReviewFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ImageReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, imageReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &imageReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the pod being evaluated
 func (d *ImageReviewDieMut) Spec() *ImageReviewSpecDieMut {
-	return diefields.ChildMut(d, imageReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &imageReviewFields, 3).(*ImageReviewSpecDieMut)
 }
 
 // status is filled in by the backend and indicates whether the pod should be allowed.
 func (d *ImageReviewDieMut) Status() *ImageReviewStatusDieMut {
-	return diefields.ChildMut(d, imageReviewFields.Get().Status)
+	return diefields.ChildMut(d, &imageReviewFields, 4).(*ImageReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -178,28 +164,18 @@ func (*ImageReviewContainerSpecDieMut) DieFrom(b diebase.DieMutBase[*ImageReview
 
 var ImageReviewContainerSpecBlank = diebase.Blank[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type imageReviewContainerSpecFieldsTable struct {
-	Image diefields.Field[*ImageReviewContainerSpec, string]
-}
-
-var imageReviewContainerSpecFields = &diefields.Table[*imageReviewContainerSpecFieldsTable]{Build: func() (f *imageReviewContainerSpecFieldsTable) {
-	f = new(imageReviewContainerSpecFieldsTable)
-	_ = annotated
-	f.Image = diefields.NewField[*ImageReviewContainerSpec, string]("image")
-	return
+var imageReviewContainerSpecFields = diefields.Table{Of: (*ImageReviewContainerSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "image", Type: (*string)(nil)},
 }}
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
 func (d *ImageReviewContainerSpecDie) Image() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReviewContainerSpecFields.Get().Image)
+	return diefields.ValueOf[string](d, &imageReviewContainerSpecFields, 0)
 }
 
 // image can be in the form image:tag or image@SHA:012345679abcdef.
 func (d *ImageReviewContainerSpecDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReviewContainerSpecFields.Get().Image)
+	return diefields.ValueMutOf[string](d, &imageReviewContainerSpecFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -231,56 +207,44 @@ func (*ImageReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*ImageReviewSpec, *Im
 
 var ImageReviewSpecBlank = diebase.Blank[ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type imageReviewSpecFieldsTable struct {
-	Containers  diefields.ListField[*ImageReviewSpec, ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
-	Annotations diefields.MapField[*ImageReviewSpec, string, string]
-	Namespace   diefields.Field[*ImageReviewSpec, string]
-}
-
-var imageReviewSpecFields = &diefields.Table[*imageReviewSpecFieldsTable]{Build: func() (f *imageReviewSpecFieldsTable) {
-	f = new(imageReviewSpecFieldsTable)
-	_ = annotated
-	f.Containers = diefields.NewList[*ImageReviewSpec, ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]("containers")
-	f.Annotations = diefields.NewMap[*ImageReviewSpec, string, string]("annotations")
-	f.Namespace = diefields.NewField[*ImageReviewSpec, string]("namespace")
-	return
+var imageReviewSpecFields = diefields.Table{Of: (*ImageReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "containers", Kind: diefields.Items, Type: (*ImageReviewContainerSpec)(nil), Die: (*ImageReviewContainerSpecDie)(nil), DieMut: (*ImageReviewContainerSpecDieMut)(nil)},
+	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // containers is a list of a subset of the information in each container of the Pod being created.
 func (d *ImageReviewSpecDie) Containers() *diefields.List[ImageReviewContainerSpec, *ImageReviewContainerSpecDie] {
-	return diefields.ListOf(d, imageReviewSpecFields.Get().Containers)
+	return diefields.ListOf[ImageReviewContainerSpec, *ImageReviewContainerSpecDie](d, &imageReviewSpecFields, 0)
 }
 
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
 // It only includes keys which match the pattern `*.image-policy.k8s.io/*`.
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
 func (d *ImageReviewSpecDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, imageReviewSpecFields.Get().Annotations)
+	return diefields.MapOf[string, string](d, &imageReviewSpecFields, 1)
 }
 
 // namespace is the namespace the pod is being created in.
 func (d *ImageReviewSpecDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReviewSpecFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &imageReviewSpecFields, 2)
 }
 
 // containers is a list of a subset of the information in each container of the Pod being created.
 func (d *ImageReviewSpecDieMut) Containers() *diefields.ListMut[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut] {
-	return diefields.ListMutOf(d, imageReviewSpecFields.Get().Containers)
+	return diefields.ListMutOf[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut](d, &imageReviewSpecFields, 0)
 }
 
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
 // It only includes keys which match the pattern `*.image-policy.k8s.io/*`.
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
 func (d *ImageReviewSpecDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, imageReviewSpecFields.Get().Annotations)
+	return diefields.MapMutOf[string, string](d, &imageReviewSpecFields, 1)
 }
 
 // namespace is the namespace the pod is being created in.
 func (d *ImageReviewSpecDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReviewSpecFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &imageReviewSpecFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -312,34 +276,22 @@ func (*ImageReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*ImageReviewStatus,
 
 var ImageReviewStatusBlank = diebase.Blank[ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type imageReviewStatusFieldsTable struct {
-	Allowed          diefields.Field[*ImageReviewStatus, bool]
-	Reason           diefields.Field[*ImageReviewStatus, string]
-	AuditAnnotations diefields.MapField[*ImageReviewStatus, string, string]
-}
-
-var imageReviewStatusFields = &diefields.Table[*imageReviewStatusFieldsTable]{Build: func() (f *imageReviewStatusFieldsTable) {
-	f = new(imageReviewStatusFieldsTable)
-	_ = annotated
-	f.Allowed = diefields.NewField[*ImageReviewStatus, bool]("allowed")
-	f.Reason = diefields.NewField[*ImageReviewStatus, string]("reason")
-	f.AuditAnnotations = diefields.NewMap[*ImageReviewStatus, string, string]("auditAnnotations")
-	return
+var imageReviewStatusFields = diefields.Table{Of: (*ImageReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "allowed", Type: (*bool)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "auditAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 }}
 
 // allowed indicates that all images were allowed to be run.
 func (d *ImageReviewStatusDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf(d, imageReviewStatusFields.Get().Allowed)
+	return diefields.ValueOf[bool](d, &imageReviewStatusFields, 0)
 }
 
 // reason should be empty unless Allowed is false in which case it
 // may contain a short description of what is wrong.  Kubernetes
 // may truncate excessively long errors when displaying to the user.
 func (d *ImageReviewStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReviewStatusFields.Get().Reason)
+	return diefields.ValueOf[string](d, &imageReviewStatusFields, 1)
 }
 
 // auditAnnotations will be added to the attributes object of the
@@ -347,19 +299,19 @@ func (d *ImageReviewStatusDie) Reason() diefields.Value[string] {
 // be prefix-less (i.e., the admission controller will add an
 // appropriate prefix).
 func (d *ImageReviewStatusDie) AuditAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, imageReviewStatusFields.Get().AuditAnnotations)
+	return diefields.MapOf[string, string](d, &imageReviewStatusFields, 2)
 }
 
 // allowed indicates that all images were allowed to be run.
 func (d *ImageReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, imageReviewStatusFields.Get().Allowed)
+	return diefields.ValueMutOf[bool](d, &imageReviewStatusFields, 0)
 }
 
 // reason should be empty unless Allowed is false in which case it
 // may contain a short description of what is wrong.  Kubernetes
 // may truncate excessively long errors when displaying to the user.
 func (d *ImageReviewStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReviewStatusFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &imageReviewStatusFields, 1)
 }
 
 // auditAnnotations will be added to the attributes object of the
@@ -367,7 +319,7 @@ func (d *ImageReviewStatusDieMut) Reason() diefields.ValueMut[string] {
 // be prefix-less (i.e., the admission controller will add an
 // appropriate prefix).
 func (d *ImageReviewStatusDieMut) AuditAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, imageReviewStatusFields.Get().AuditAnnotations)
+	return diefields.MapMutOf[string, string](d, &imageReviewStatusFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -430,9 +382,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/imagepolicy/v1alpha1",
 	},
 	Tables: func() {
-		imageReviewFields.Get()
-		imageReviewContainerSpecFields.Get()
-		imageReviewSpecFields.Get()
-		imageReviewStatusFields.Get()
+		imageReviewFields.Build()
+		imageReviewContainerSpecFields.Build()
+		imageReviewSpecFields.Build()
+		imageReviewStatusFields.Build()
 	},
 })

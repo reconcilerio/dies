@@ -60,34 +60,25 @@ func (*BatchDieMut) DieFrom(b diebase.DieMutBase[*Batch, *BatchDie, *BatchDieMut
 
 var BatchBlank = diebase.Blank[Batch, *BatchDie, *BatchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type batchFieldsTable struct {
-	Containers diefields.ListField[*Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
-	Init       diefields.Struct[*Batch, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
-}
-
-var batchFields = &diefields.Table[*batchFieldsTable]{Build: func() (f *batchFieldsTable) {
-	f = new(batchFieldsTable)
-	_ = annotated
-	f.Containers = diefields.NewList[*Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers")
-	f.Init = diefields.NewStruct[*Batch, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("init")
-	return
+var batchFields = diefields.Table{Of: (*Batch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "containers", Kind: diefields.Items, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
+	{Wire: "init", Kind: diefields.Struct, Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 }}
 
 func (d *BatchDie) Containers() *diefields.List[diecorev1.Container, *diecorev1.ContainerDie] {
-	return diefields.ListOf(d, batchFields.Get().Containers)
+	return diefields.ListOf[diecorev1.Container, *diecorev1.ContainerDie](d, &batchFields, 0)
 }
 
-func (d *BatchDie) Init() *diecorev1.ContainerDie { return diefields.Child(d, batchFields.Get().Init) }
+func (d *BatchDie) Init() *diecorev1.ContainerDie {
+	return diefields.Child(d, &batchFields, 1).(*diecorev1.ContainerDie)
+}
 
 func (d *BatchDieMut) Containers() *diefields.ListMut[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut] {
-	return diefields.ListMutOf(d, batchFields.Get().Containers)
+	return diefields.ListMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut](d, &batchFields, 0)
 }
 
 func (d *BatchDieMut) Init() *diecorev1.ContainerDieMut {
-	return diefields.ChildMut(d, batchFields.Get().Init)
+	return diefields.ChildMut(d, &batchFields, 1).(*diecorev1.ContainerDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -117,46 +108,34 @@ func (*BuilderDieMut) DieFrom(b diebase.DieMutBase[*Builder, *BuilderDie, *Build
 
 var BuilderBlank = diebase.Blank[Builder, *BuilderDie, *BuilderDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type builderFieldsTable struct {
-	Name  diefields.Field[*Builder, string]
-	Image diefields.Field[*Builder, string]
-	Env   diefields.ListMapField[*Builder, diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut, string]
-}
-
-var builderFields = &diefields.Table[*builderFieldsTable]{Build: func() (f *builderFieldsTable) {
-	f = new(builderFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Builder, string]("name")
-	f.Image = diefields.NewField[*Builder, string]("image")
-	f.Env = diefields.NewListMap[*Builder, diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut]("env", func(k string) []any { return []any{k} }, func(e diecorev1.EnvVar) string { return e.Name })
-	return
+var builderFields = diefields.Table{Of: (*Builder)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "image", Type: (*string)(nil)},
+	{Wire: "env", Kind: diefields.KeyedBy, Type: (*diecorev1.EnvVar)(nil), Die: (*diecorev1.EnvVarDie)(nil), DieMut: (*diecorev1.EnvVarDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.EnvVar) string { return e.Name }},
 }}
 
 func (d *BuilderDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, builderFields.Get().Name)
+	return diefields.ValueOf[string](d, &builderFields, 0)
 }
 
 func (d *BuilderDie) Image() diefields.Value[string] {
-	return diefields.ValueOf(d, builderFields.Get().Image)
+	return diefields.ValueOf[string](d, &builderFields, 1)
 }
 
 func (d *BuilderDie) Env() *diecorev1.EnvVarListMap {
-	return diefields.ListMapOf(d, builderFields.Get().Env)
+	return diefields.ListMapOf[diecorev1.EnvVar, *diecorev1.EnvVarDie, string](d, &builderFields, 2)
 }
 
 func (d *BuilderDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, builderFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &builderFields, 0)
 }
 
 func (d *BuilderDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, builderFields.Get().Image)
+	return diefields.ValueMutOf[string](d, &builderFields, 1)
 }
 
 func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
-	return diefields.ListMapMutOf(d, builderFields.Get().Env)
+	return diefields.ListMapMutOf[diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut, string](d, &builderFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -188,26 +167,16 @@ func (*ConditionedDieMut) DieFrom(b diebase.DieMutBase[*Conditioned, *Conditione
 
 var ConditionedBlank = diebase.Blank[Conditioned, *ConditionedDie, *ConditionedDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionedFieldsTable struct {
-	Conditions diefields.ListMapField[*Conditioned, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var conditionedFields = &diefields.Table[*conditionedFieldsTable]{Build: func() (f *conditionedFieldsTable) {
-	f = new(conditionedFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*Conditioned, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var conditionedFields = diefields.Table{Of: (*Conditioned)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 func (d *ConditionedDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, conditionedFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &conditionedFields, 0)
 }
 
 func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, conditionedFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &conditionedFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -239,36 +208,25 @@ func (*ContainerImageDieMut) DieFrom(b diebase.DieMutBase[*ContainerImage, *Cont
 
 var ContainerImageBlank = diebase.Blank[ContainerImage, *ContainerImageDie, *ContainerImageDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type containerImageFieldsTable struct {
-	Name  diefields.Field[*ContainerImage, string]
-	Image diefields.Struct[*ContainerImage, *ImageReferenceDie, *ImageReferenceDieMut]
-}
-
-var containerImageFields = &diefields.Table[*containerImageFieldsTable]{Build: func() (f *containerImageFieldsTable) {
-	f = new(containerImageFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ContainerImage, string]("name")
-	f.Image = diefields.NewStruct[*ContainerImage, *ImageReferenceDie, *ImageReferenceDieMut]("image")
-	return
+var containerImageFields = diefields.Table{Of: (*ContainerImage)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "image", Kind: diefields.Struct, Die: (*ImageReferenceDie)(nil), DieMut: (*ImageReferenceDieMut)(nil)},
 }}
 
 func (d *ContainerImageDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, containerImageFields.Get().Name)
+	return diefields.ValueOf[string](d, &containerImageFields, 0)
 }
 
 func (d *ContainerImageDie) Image() *ImageReferenceDie {
-	return diefields.Child(d, containerImageFields.Get().Image)
+	return diefields.Child(d, &containerImageFields, 1).(*ImageReferenceDie)
 }
 
 func (d *ContainerImageDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerImageFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &containerImageFields, 0)
 }
 
 func (d *ContainerImageDieMut) Image() *ImageReferenceDieMut {
-	return diefields.ChildMut(d, containerImageFields.Get().Image)
+	return diefields.ChildMut(d, &containerImageFields, 1).(*ImageReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -301,46 +259,34 @@ func (*ImageReferenceDieMut) DieFrom(b diebase.DieMutBase[*ImageReference, *Imag
 
 var ImageReferenceBlank = diebase.Blank[ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type imageReferenceFieldsTable struct {
-	Repository diefields.Field[*ImageReference, string]
-	Tag        diefields.Field[*ImageReference, string]
-	Digest     diefields.Field[*ImageReference, string]
-}
-
-var imageReferenceFields = &diefields.Table[*imageReferenceFieldsTable]{Build: func() (f *imageReferenceFieldsTable) {
-	f = new(imageReferenceFieldsTable)
-	_ = annotated
-	f.Repository = diefields.NewField[*ImageReference, string]("repository")
-	f.Tag = diefields.NewField[*ImageReference, string]("tag")
-	f.Digest = diefields.NewField[*ImageReference, string]("digest")
-	return
+var imageReferenceFields = diefields.Table{Of: (*ImageReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "repository", Type: (*string)(nil)},
+	{Wire: "tag", Type: (*string)(nil)},
+	{Wire: "digest", Type: (*string)(nil)},
 }}
 
 func (d *ImageReferenceDie) Repository() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReferenceFields.Get().Repository)
+	return diefields.ValueOf[string](d, &imageReferenceFields, 0)
 }
 
 func (d *ImageReferenceDie) Tag() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReferenceFields.Get().Tag)
+	return diefields.ValueOf[string](d, &imageReferenceFields, 1)
 }
 
 func (d *ImageReferenceDie) Digest() diefields.Value[string] {
-	return diefields.ValueOf(d, imageReferenceFields.Get().Digest)
+	return diefields.ValueOf[string](d, &imageReferenceFields, 2)
 }
 
 func (d *ImageReferenceDieMut) Repository() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReferenceFields.Get().Repository)
+	return diefields.ValueMutOf[string](d, &imageReferenceFields, 0)
 }
 
 func (d *ImageReferenceDieMut) Tag() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReferenceFields.Get().Tag)
+	return diefields.ValueMutOf[string](d, &imageReferenceFields, 1)
 }
 
 func (d *ImageReferenceDieMut) Digest() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, imageReferenceFields.Get().Digest)
+	return diefields.ValueMutOf[string](d, &imageReferenceFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -373,44 +319,34 @@ func (*PipelineDieMut) DieFrom(b diebase.DieMutBase[*Pipeline, *PipelineDie, *Pi
 
 var PipelineBlank = diebase.Blank[Pipeline, *PipelineDie, *PipelineDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type pipelineFieldsTable struct {
-	Steps   diefields.ListMapField[*Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	Sidecar diefields.Struct[*Pipeline, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
-	Builder diefields.Struct[*Pipeline, *BuilderDie, *BuilderDieMut]
-}
-
-var pipelineFields = &diefields.Table[*pipelineFieldsTable]{Build: func() (f *pipelineFieldsTable) {
-	f = new(pipelineFieldsTable)
-	_ = annotated
-	f.Steps = diefields.NewListMap[*Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("steps", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
-	f.Sidecar = diefields.NewStruct[*Pipeline, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("sidecar")
-	f.Builder = diefields.NewStruct[*Pipeline, *BuilderDie, *BuilderDieMut]("builder")
-	return
+var pipelineFields = diefields.Table{Of: (*Pipeline)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "steps", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
+	{Wire: "sidecar", Kind: diefields.Struct, Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
+	{Wire: "builder", Kind: diefields.Struct, Die: (*BuilderDie)(nil), DieMut: (*BuilderDieMut)(nil)},
 }}
 
 func (d *PipelineDie) Steps() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf(d, pipelineFields.Get().Steps)
+	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &pipelineFields, 0)
 }
 
 func (d *PipelineDie) Sidecar() *diecorev1.ContainerDie {
-	return diefields.Child(d, pipelineFields.Get().Sidecar)
+	return diefields.Child(d, &pipelineFields, 1).(*diecorev1.ContainerDie)
 }
 
-func (d *PipelineDie) Builder() *BuilderDie { return diefields.Child(d, pipelineFields.Get().Builder) }
+func (d *PipelineDie) Builder() *BuilderDie {
+	return diefields.Child(d, &pipelineFields, 2).(*BuilderDie)
+}
 
 func (d *PipelineDieMut) Steps() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf(d, pipelineFields.Get().Steps)
+	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &pipelineFields, 0)
 }
 
 func (d *PipelineDieMut) Sidecar() *diecorev1.ContainerDieMut {
-	return diefields.ChildMut(d, pipelineFields.Get().Sidecar)
+	return diefields.ChildMut(d, &pipelineFields, 1).(*diecorev1.ContainerDieMut)
 }
 
 func (d *PipelineDieMut) Builder() *BuilderDieMut {
-	return diefields.ChildMut(d, pipelineFields.Get().Builder)
+	return diefields.ChildMut(d, &pipelineFields, 2).(*BuilderDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -442,36 +378,25 @@ func (*PodSpecableDieMut) DieFrom(b diebase.DieMutBase[*PodSpecable, *PodSpecabl
 
 var PodSpecableBlank = diebase.Blank[PodSpecable, *PodSpecableDie, *PodSpecableDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podSpecableFieldsTable struct {
-	Metadata diefields.Struct[*PodSpecable, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Template diefields.Struct[*PodSpecable, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
-}
-
-var podSpecableFields = &diefields.Table[*podSpecableFieldsTable]{Build: func() (f *podSpecableFieldsTable) {
-	f = new(podSpecableFieldsTable)
-	_ = annotated
-	f.Metadata = diefields.NewStruct[*PodSpecable, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Template = diefields.NewStruct[*PodSpecable, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
-	return
+var podSpecableFields = diefields.Table{Of: (*PodSpecable)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 }}
 
 func (d *PodSpecableDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, podSpecableFields.Get().Metadata)
+	return diefields.Child(d, &podSpecableFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *PodSpecableDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, podSpecableFields.Get().Template)
+	return diefields.Child(d, &podSpecableFields, 1).(*diecorev1.PodTemplateSpecDie)
 }
 
 func (d *PodSpecableDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, podSpecableFields.Get().Metadata)
+	return diefields.ChildMut(d, &podSpecableFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *PodSpecableDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, podSpecableFields.Get().Template)
+	return diefields.ChildMut(d, &podSpecableFields, 1).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -505,62 +430,49 @@ func (*WorkloadDieMut) DieFrom(b diebase.DieMutBase[*Workload, *WorkloadDie, *Wo
 
 var WorkloadBlank = diebase.Blank[Workload, *WorkloadDie, *WorkloadDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadFieldsTable struct {
-	Metadata       diefields.Struct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	PodAnnotations diefields.MapField[*Workload, string, string]
-	Containers     diefields.ListMapField[*Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	Volumes        diefields.ListMapField[*Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string]
-}
-
-var workloadFields = &diefields.Table[*workloadFieldsTable]{Build: func() (f *workloadFieldsTable) {
-	f = new(workloadFieldsTable)
-	_ = annotated
-	f.Metadata = diefields.NewStruct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.PodAnnotations = diefields.NewMap[*Workload, string, string]("podAnnotations")
-	f.Containers = diefields.NewListMap[*Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
-	f.Volumes = diefields.NewListMap[*Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut]("volumes", func(k string) []any { return []any{k} }, func(e diecorev1.Volume) string { return e.Name })
-	return
+var workloadFields = diefields.Table{Of: (*Workload)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "podAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
+	{Wire: "volumes", Kind: diefields.KeyedBy, Type: (*diecorev1.Volume)(nil), Die: (*diecorev1.VolumeDie)(nil), DieMut: (*diecorev1.VolumeDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Volume) string { return e.Name }},
 }}
 
 func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, workloadFields.Get().Metadata)
+	return diefields.Child(d, &workloadFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 // PodAnnotations are the pod template's annotations, not the workload's:
 // a ServiceBinding writes a binding's overridden values there, which a
 // downward API volume projects into the pod.
 func (d *WorkloadDie) PodAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, workloadFields.Get().PodAnnotations)
+	return diefields.MapOf[string, string](d, &workloadFields, 1)
 }
 
 func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf(d, workloadFields.Get().Containers)
+	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &workloadFields, 2)
 }
 
 func (d *WorkloadDie) Volumes() *diecorev1.VolumeListMap {
-	return diefields.ListMapOf(d, workloadFields.Get().Volumes)
+	return diefields.ListMapOf[diecorev1.Volume, *diecorev1.VolumeDie, string](d, &workloadFields, 3)
 }
 
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, workloadFields.Get().Metadata)
+	return diefields.ChildMut(d, &workloadFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 // PodAnnotations are the pod template's annotations, not the workload's:
 // a ServiceBinding writes a binding's overridden values there, which a
 // downward API volume projects into the pod.
 func (d *WorkloadDieMut) PodAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, workloadFields.Get().PodAnnotations)
+	return diefields.MapMutOf[string, string](d, &workloadFields, 1)
 }
 
 func (d *WorkloadDieMut) Containers() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf(d, workloadFields.Get().Containers)
+	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &workloadFields, 2)
 }
 
 func (d *WorkloadDieMut) Volumes() *diecorev1.VolumeListMapMut {
-	return diefields.ListMapMutOf(d, workloadFields.Get().Volumes)
+	return diefields.ListMapMutOf[diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string](d, &workloadFields, 3)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -600,13 +512,13 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/jigs/v1",
 	},
 	Tables: func() {
-		batchFields.Get()
-		builderFields.Get()
-		conditionedFields.Get()
-		containerImageFields.Get()
-		imageReferenceFields.Get()
-		pipelineFields.Get()
-		podSpecableFields.Get()
-		workloadFields.Get()
+		batchFields.Build()
+		builderFields.Build()
+		conditionedFields.Build()
+		containerImageFields.Build()
+		imageReferenceFields.Build()
+		pipelineFields.Build()
+		podSpecableFields.Build()
+		workloadFields.Build()
 	},
 })

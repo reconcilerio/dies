@@ -63,46 +63,22 @@ func (*AdmissionRequestDieMut) DieFrom(b diebase.DieMutBase[*AdmissionRequest, *
 
 var AdmissionRequestBlank = diebase.Blank[AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type admissionRequestFieldsTable struct {
-	UID                diefields.Field[*AdmissionRequest, types.UID]
-	Kind               diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	Resource           diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]
-	SubResource        diefields.Field[*AdmissionRequest, string]
-	RequestKind        diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	RequestResource    diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]
-	RequestSubResource diefields.Field[*AdmissionRequest, string]
-	Name               diefields.Field[*AdmissionRequest, string]
-	Namespace          diefields.Field[*AdmissionRequest, string]
-	Operation          diefields.Field[*AdmissionRequest, Operation]
-	UserInfo           diefields.Struct[*AdmissionRequest, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]
-	Object             diefields.Field[*AdmissionRequest, runtime.RawExtension]
-	OldObject          diefields.Field[*AdmissionRequest, runtime.RawExtension]
-	DryRun             diefields.Field[*AdmissionRequest, *bool]
-	Options            diefields.Field[*AdmissionRequest, runtime.RawExtension]
-}
-
-var admissionRequestFields = &diefields.Table[*admissionRequestFieldsTable]{Build: func() (f *admissionRequestFieldsTable) {
-	f = new(admissionRequestFieldsTable)
-	_ = annotated
-	f.UID = diefields.NewField[*AdmissionRequest, types.UID]("uid")
-	f.Kind = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("kind")
-	f.Resource = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]("resource")
-	f.SubResource = diefields.NewField[*AdmissionRequest, string]("subResource")
-	f.RequestKind = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("requestKind")
-	f.RequestResource = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]("requestResource")
-	f.RequestSubResource = diefields.NewField[*AdmissionRequest, string]("requestSubResource")
-	f.Name = diefields.NewField[*AdmissionRequest, string]("name")
-	f.Namespace = diefields.NewField[*AdmissionRequest, string]("namespace")
-	f.Operation = diefields.NewField[*AdmissionRequest, Operation]("operation")
-	f.UserInfo = diefields.NewStruct[*AdmissionRequest, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]("userInfo")
-	f.Object = diefields.NewField[*AdmissionRequest, runtime.RawExtension]("object")
-	f.OldObject = diefields.NewField[*AdmissionRequest, runtime.RawExtension]("oldObject")
-	f.DryRun = diefields.NewField[*AdmissionRequest, *bool]("dryRun")
-	f.Options = diefields.NewField[*AdmissionRequest, runtime.RawExtension]("options")
-	return
+var admissionRequestFields = diefields.Table{Of: (*AdmissionRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "kind", Kind: diefields.Struct, Die: (*diemetav1.GroupVersionKindDie)(nil), DieMut: (*diemetav1.GroupVersionKindDieMut)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*diemetav1.GroupVersionResourceDie)(nil), DieMut: (*diemetav1.GroupVersionResourceDieMut)(nil)},
+	{Wire: "subResource", Type: (*string)(nil)},
+	{Wire: "requestKind", Kind: diefields.Struct, Die: (*diemetav1.GroupVersionKindDie)(nil), DieMut: (*diemetav1.GroupVersionKindDieMut)(nil)},
+	{Wire: "requestResource", Kind: diefields.Struct, Die: (*diemetav1.GroupVersionResourceDie)(nil), DieMut: (*diemetav1.GroupVersionResourceDieMut)(nil)},
+	{Wire: "requestSubResource", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "operation", Type: (*Operation)(nil)},
+	{Wire: "userInfo", Kind: diefields.Struct, Die: (*dieauthenticationv1.UserInfoDie)(nil), DieMut: (*dieauthenticationv1.UserInfoDieMut)(nil)},
+	{Wire: "object", Type: (*runtime.RawExtension)(nil)},
+	{Wire: "oldObject", Type: (*runtime.RawExtension)(nil)},
+	{Wire: "dryRun", Type: (**bool)(nil)},
+	{Wire: "options", Type: (*runtime.RawExtension)(nil)},
 }}
 
 // uid is an identifier for the individual request/response. It allows us to distinguish instances of requests which are
@@ -110,22 +86,22 @@ var admissionRequestFields = &diefields.Table[*admissionRequestFieldsTable]{Buil
 // The UID is meant to track the round trip (request/response) between the KAS and the WebHook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
 func (d *AdmissionRequestDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &admissionRequestFields, 0)
 }
 
 // kind is the fully-qualified type of object being submitted (for example, v1.Pod or autoscaling.v1.Scale)
 func (d *AdmissionRequestDie) Kind() *diemetav1.GroupVersionKindDie {
-	return diefields.Child(d, admissionRequestFields.Get().Kind)
+	return diefields.Child(d, &admissionRequestFields, 1).(*diemetav1.GroupVersionKindDie)
 }
 
 // resource is the fully-qualified resource being requested (for example, v1.pods)
 func (d *AdmissionRequestDie) Resource() *diemetav1.GroupVersionResourceDie {
-	return diefields.Child(d, admissionRequestFields.Get().Resource)
+	return diefields.Child(d, &admissionRequestFields, 2).(*diemetav1.GroupVersionResourceDie)
 }
 
 // subResource is the subresource being requested, if any (for example, "status" or "scale")
 func (d *AdmissionRequestDie) SubResource() diefields.Value[string] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().SubResource)
+	return diefields.ValueOf[string](d, &admissionRequestFields, 3)
 }
 
 // requestKind is the fully-qualified type of the original API request (for example, v1.Pod or autoscaling.v1.Scale).
@@ -139,7 +115,7 @@ func (d *AdmissionRequestDie) SubResource() diefields.Value[string] {
 //
 // See documentation for the "matchPolicy" field in the webhook configuration type for more details.
 func (d *AdmissionRequestDie) RequestKind() *diemetav1.GroupVersionKindDie {
-	return diefields.Child(d, admissionRequestFields.Get().RequestKind)
+	return diefields.Child(d, &admissionRequestFields, 4).(*diemetav1.GroupVersionKindDie)
 }
 
 // requestResource is the fully-qualified resource of the original API request (for example, v1.pods).
@@ -153,52 +129,52 @@ func (d *AdmissionRequestDie) RequestKind() *diemetav1.GroupVersionKindDie {
 //
 // See documentation for the "matchPolicy" field in the webhook configuration type.
 func (d *AdmissionRequestDie) RequestResource() *diemetav1.GroupVersionResourceDie {
-	return diefields.Child(d, admissionRequestFields.Get().RequestResource)
+	return diefields.Child(d, &admissionRequestFields, 5).(*diemetav1.GroupVersionResourceDie)
 }
 
 // requestSubResource is the name of the subresource of the original API request, if any (for example, "status" or "scale")
 // If this is specified and differs from the value in "subResource", an equivalent match and conversion was performed.
 // See documentation for the "matchPolicy" field in the webhook configuration type.
 func (d *AdmissionRequestDie) RequestSubResource() diefields.Value[string] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().RequestSubResource)
+	return diefields.ValueOf[string](d, &admissionRequestFields, 6)
 }
 
 // name is the name of the object as presented in the request.  On a CREATE operation, the client may omit name and
 // rely on the server to generate the name.  If that is the case, this field will contain an empty string.
 func (d *AdmissionRequestDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().Name)
+	return diefields.ValueOf[string](d, &admissionRequestFields, 7)
 }
 
 // namespace is the namespace associated with the request (if any).
 func (d *AdmissionRequestDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &admissionRequestFields, 8)
 }
 
 // operation is the operation being performed. This may be different than the operation
 // requested. e.g. a patch can result in either a CREATE or UPDATE Operation.
 func (d *AdmissionRequestDie) Operation() diefields.Value[Operation] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().Operation)
+	return diefields.ValueOf[Operation](d, &admissionRequestFields, 9)
 }
 
 // userInfo is information about the requesting user
 func (d *AdmissionRequestDie) UserInfo() *dieauthenticationv1.UserInfoDie {
-	return diefields.Child(d, admissionRequestFields.Get().UserInfo)
+	return diefields.Child(d, &admissionRequestFields, 10).(*dieauthenticationv1.UserInfoDie)
 }
 
 // object is the object from the incoming request.
 func (d *AdmissionRequestDie) Object() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().Object)
+	return diefields.ValueOf[runtime.RawExtension](d, &admissionRequestFields, 11)
 }
 
 // oldObject is the existing object. Only populated for DELETE and UPDATE requests.
 func (d *AdmissionRequestDie) OldObject() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().OldObject)
+	return diefields.ValueOf[runtime.RawExtension](d, &admissionRequestFields, 12)
 }
 
 // dryRun indicates that modifications will definitely not be persisted for this request.
 // Defaults to false.
 func (d *AdmissionRequestDie) DryRun() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, admissionRequestFields.Get().DryRun)
+	return diefields.OptionalOf[bool](d, &admissionRequestFields, 13)
 }
 
 // options is the operation option structure of the operation being performed.
@@ -207,7 +183,7 @@ func (d *AdmissionRequestDie) DryRun() diefields.Optional[bool] {
 // Operation might be a CREATE, in which case the Options will a
 // `meta.k8s.io/v1.CreateOptions` even though the caller provided `meta.k8s.io/v1.PatchOptions`.
 func (d *AdmissionRequestDie) Options() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf(d, admissionRequestFields.Get().Options)
+	return diefields.ValueOf[runtime.RawExtension](d, &admissionRequestFields, 14)
 }
 
 // uid is an identifier for the individual request/response. It allows us to distinguish instances of requests which are
@@ -215,22 +191,22 @@ func (d *AdmissionRequestDie) Options() diefields.Value[runtime.RawExtension] {
 // The UID is meant to track the round trip (request/response) between the KAS and the WebHook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
 func (d *AdmissionRequestDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &admissionRequestFields, 0)
 }
 
 // kind is the fully-qualified type of object being submitted (for example, v1.Pod or autoscaling.v1.Scale)
 func (d *AdmissionRequestDieMut) Kind() *diemetav1.GroupVersionKindDieMut {
-	return diefields.ChildMut(d, admissionRequestFields.Get().Kind)
+	return diefields.ChildMut(d, &admissionRequestFields, 1).(*diemetav1.GroupVersionKindDieMut)
 }
 
 // resource is the fully-qualified resource being requested (for example, v1.pods)
 func (d *AdmissionRequestDieMut) Resource() *diemetav1.GroupVersionResourceDieMut {
-	return diefields.ChildMut(d, admissionRequestFields.Get().Resource)
+	return diefields.ChildMut(d, &admissionRequestFields, 2).(*diemetav1.GroupVersionResourceDieMut)
 }
 
 // subResource is the subresource being requested, if any (for example, "status" or "scale")
 func (d *AdmissionRequestDieMut) SubResource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().SubResource)
+	return diefields.ValueMutOf[string](d, &admissionRequestFields, 3)
 }
 
 // requestKind is the fully-qualified type of the original API request (for example, v1.Pod or autoscaling.v1.Scale).
@@ -244,7 +220,7 @@ func (d *AdmissionRequestDieMut) SubResource() diefields.ValueMut[string] {
 //
 // See documentation for the "matchPolicy" field in the webhook configuration type for more details.
 func (d *AdmissionRequestDieMut) RequestKind() *diemetav1.GroupVersionKindDieMut {
-	return diefields.ChildMut(d, admissionRequestFields.Get().RequestKind)
+	return diefields.ChildMut(d, &admissionRequestFields, 4).(*diemetav1.GroupVersionKindDieMut)
 }
 
 // requestResource is the fully-qualified resource of the original API request (for example, v1.pods).
@@ -258,52 +234,52 @@ func (d *AdmissionRequestDieMut) RequestKind() *diemetav1.GroupVersionKindDieMut
 //
 // See documentation for the "matchPolicy" field in the webhook configuration type.
 func (d *AdmissionRequestDieMut) RequestResource() *diemetav1.GroupVersionResourceDieMut {
-	return diefields.ChildMut(d, admissionRequestFields.Get().RequestResource)
+	return diefields.ChildMut(d, &admissionRequestFields, 5).(*diemetav1.GroupVersionResourceDieMut)
 }
 
 // requestSubResource is the name of the subresource of the original API request, if any (for example, "status" or "scale")
 // If this is specified and differs from the value in "subResource", an equivalent match and conversion was performed.
 // See documentation for the "matchPolicy" field in the webhook configuration type.
 func (d *AdmissionRequestDieMut) RequestSubResource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().RequestSubResource)
+	return diefields.ValueMutOf[string](d, &admissionRequestFields, 6)
 }
 
 // name is the name of the object as presented in the request.  On a CREATE operation, the client may omit name and
 // rely on the server to generate the name.  If that is the case, this field will contain an empty string.
 func (d *AdmissionRequestDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &admissionRequestFields, 7)
 }
 
 // namespace is the namespace associated with the request (if any).
 func (d *AdmissionRequestDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &admissionRequestFields, 8)
 }
 
 // operation is the operation being performed. This may be different than the operation
 // requested. e.g. a patch can result in either a CREATE or UPDATE Operation.
 func (d *AdmissionRequestDieMut) Operation() diefields.ValueMut[Operation] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().Operation)
+	return diefields.ValueMutOf[Operation](d, &admissionRequestFields, 9)
 }
 
 // userInfo is information about the requesting user
 func (d *AdmissionRequestDieMut) UserInfo() *dieauthenticationv1.UserInfoDieMut {
-	return diefields.ChildMut(d, admissionRequestFields.Get().UserInfo)
+	return diefields.ChildMut(d, &admissionRequestFields, 10).(*dieauthenticationv1.UserInfoDieMut)
 }
 
 // object is the object from the incoming request.
 func (d *AdmissionRequestDieMut) Object() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().Object)
+	return diefields.ValueMutOf[runtime.RawExtension](d, &admissionRequestFields, 11)
 }
 
 // oldObject is the existing object. Only populated for DELETE and UPDATE requests.
 func (d *AdmissionRequestDieMut) OldObject() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().OldObject)
+	return diefields.ValueMutOf[runtime.RawExtension](d, &admissionRequestFields, 12)
 }
 
 // dryRun indicates that modifications will definitely not be persisted for this request.
 // Defaults to false.
 func (d *AdmissionRequestDieMut) DryRun() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, admissionRequestFields.Get().DryRun)
+	return diefields.OptionalMutOf[bool](d, &admissionRequestFields, 13)
 }
 
 // options is the operation option structure of the operation being performed.
@@ -312,7 +288,7 @@ func (d *AdmissionRequestDieMut) DryRun() diefields.OptionalMut[bool] {
 // Operation might be a CREATE, in which case the Options will a
 // `meta.k8s.io/v1.CreateOptions` even though the caller provided `meta.k8s.io/v1.PatchOptions`.
 func (d *AdmissionRequestDieMut) Options() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf(d, admissionRequestFields.Get().Options)
+	return diefields.ValueMutOf[runtime.RawExtension](d, &admissionRequestFields, 14)
 }
 
 // +kubebuilder:object:generate=false
@@ -344,57 +320,41 @@ func (*AdmissionResponseDieMut) DieFrom(b diebase.DieMutBase[*AdmissionResponse,
 
 var AdmissionResponseBlank = diebase.Blank[AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type admissionResponseFieldsTable struct {
-	UID              diefields.Field[*AdmissionResponse, types.UID]
-	Allowed          diefields.Field[*AdmissionResponse, bool]
-	Result           diefields.Struct[*AdmissionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]
-	Patch            diefields.Field[*AdmissionResponse, []byte]
-	PatchType        diefields.Field[*AdmissionResponse, *PatchType]
-	AuditAnnotations diefields.MapField[*AdmissionResponse, string, string]
-	Warnings         diefields.ListField[*AdmissionResponse, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var admissionResponseFields = &diefields.Table[*admissionResponseFieldsTable]{Build: func() (f *admissionResponseFieldsTable) {
-	f = new(admissionResponseFieldsTable)
-	_ = annotated
-	f.UID = diefields.NewField[*AdmissionResponse, types.UID]("uid")
-	f.Allowed = diefields.NewField[*AdmissionResponse, bool]("allowed")
-	f.Result = diefields.NewStruct[*AdmissionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]("status")
-	f.Patch = diefields.NewField[*AdmissionResponse, []byte]("patch")
-	f.PatchType = diefields.NewField[*AdmissionResponse, *PatchType]("patchType")
-	f.AuditAnnotations = diefields.NewMap[*AdmissionResponse, string, string]("auditAnnotations")
-	f.Warnings = diefields.NewValueList[*AdmissionResponse, string]("warnings")
-	return
+var admissionResponseFields = diefields.Table{Of: (*AdmissionResponse)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "allowed", Type: (*bool)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*diemetav1.StatusDie)(nil), DieMut: (*diemetav1.StatusDieMut)(nil)},
+	{Wire: "patch", Type: (*[]byte)(nil)},
+	{Wire: "patchType", Type: (**PatchType)(nil)},
+	{Wire: "auditAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "warnings", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // uid is an identifier for the individual request/response.
 // This must be copied over from the corresponding AdmissionRequest.
 func (d *AdmissionResponseDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, admissionResponseFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &admissionResponseFields, 0)
 }
 
 // allowed indicates whether or not the admission request was permitted.
 func (d *AdmissionResponseDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf(d, admissionResponseFields.Get().Allowed)
+	return diefields.ValueOf[bool](d, &admissionResponseFields, 1)
 }
 
 // status is the result contains extra details into why an admission request was denied.
 // This field IS NOT consulted in any way if "Allowed" is "true".
 func (d *AdmissionResponseDie) Result() *diemetav1.StatusDie {
-	return diefields.Child(d, admissionResponseFields.Get().Result)
+	return diefields.Child(d, &admissionResponseFields, 2).(*diemetav1.StatusDie)
 }
 
 // patch is the patch body. Currently we only support "JSONPatch" which implements RFC 6902.
 func (d *AdmissionResponseDie) Patch() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, admissionResponseFields.Get().Patch)
+	return diefields.ValueOf[[]byte](d, &admissionResponseFields, 3)
 }
 
 // patchType is the type of Patch. Currently we only allow "JSONPatch".
 func (d *AdmissionResponseDie) PatchType() diefields.Optional[PatchType] {
-	return diefields.OptionalOf(d, admissionResponseFields.Get().PatchType)
+	return diefields.OptionalOf[PatchType](d, &admissionResponseFields, 4)
 }
 
 // auditAnnotations is an unstructured key value map set by remote admission controller (e.g. error=image-blacklisted).
@@ -402,7 +362,7 @@ func (d *AdmissionResponseDie) PatchType() diefields.Optional[PatchType] {
 // admission webhook name (e.g. imagepolicy.example.com/error=image-blacklisted). AuditAnnotations will be provided by
 // the admission webhook to add additional context to the audit log for this request.
 func (d *AdmissionResponseDie) AuditAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, admissionResponseFields.Get().AuditAnnotations)
+	return diefields.MapOf[string, string](d, &admissionResponseFields, 5)
 }
 
 // warnings is a list of warning messages to return to the requesting API client.
@@ -410,34 +370,34 @@ func (d *AdmissionResponseDie) AuditAnnotations() *diefields.Map[string, string]
 // Limit warnings to 120 characters if possible.
 // Warnings over 256 characters and large numbers of warnings may be truncated.
 func (d *AdmissionResponseDie) Warnings() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, admissionResponseFields.Get().Warnings)
+	return diefields.ValueListOf[string](d, &admissionResponseFields, 6)
 }
 
 // uid is an identifier for the individual request/response.
 // This must be copied over from the corresponding AdmissionRequest.
 func (d *AdmissionResponseDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, admissionResponseFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &admissionResponseFields, 0)
 }
 
 // allowed indicates whether or not the admission request was permitted.
 func (d *AdmissionResponseDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, admissionResponseFields.Get().Allowed)
+	return diefields.ValueMutOf[bool](d, &admissionResponseFields, 1)
 }
 
 // status is the result contains extra details into why an admission request was denied.
 // This field IS NOT consulted in any way if "Allowed" is "true".
 func (d *AdmissionResponseDieMut) Result() *diemetav1.StatusDieMut {
-	return diefields.ChildMut(d, admissionResponseFields.Get().Result)
+	return diefields.ChildMut(d, &admissionResponseFields, 2).(*diemetav1.StatusDieMut)
 }
 
 // patch is the patch body. Currently we only support "JSONPatch" which implements RFC 6902.
 func (d *AdmissionResponseDieMut) Patch() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, admissionResponseFields.Get().Patch)
+	return diefields.ValueMutOf[[]byte](d, &admissionResponseFields, 3)
 }
 
 // patchType is the type of Patch. Currently we only allow "JSONPatch".
 func (d *AdmissionResponseDieMut) PatchType() diefields.OptionalMut[PatchType] {
-	return diefields.OptionalMutOf(d, admissionResponseFields.Get().PatchType)
+	return diefields.OptionalMutOf[PatchType](d, &admissionResponseFields, 4)
 }
 
 // auditAnnotations is an unstructured key value map set by remote admission controller (e.g. error=image-blacklisted).
@@ -445,7 +405,7 @@ func (d *AdmissionResponseDieMut) PatchType() diefields.OptionalMut[PatchType] {
 // admission webhook name (e.g. imagepolicy.example.com/error=image-blacklisted). AuditAnnotations will be provided by
 // the admission webhook to add additional context to the audit log for this request.
 func (d *AdmissionResponseDieMut) AuditAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, admissionResponseFields.Get().AuditAnnotations)
+	return diefields.MapMutOf[string, string](d, &admissionResponseFields, 5)
 }
 
 // warnings is a list of warning messages to return to the requesting API client.
@@ -453,7 +413,7 @@ func (d *AdmissionResponseDieMut) AuditAnnotations() *diefields.MapMut[string, s
 // Limit warnings to 120 characters if possible.
 // Warnings over 256 characters and large numbers of warnings may be truncated.
 func (d *AdmissionResponseDieMut) Warnings() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, admissionResponseFields.Get().Warnings)
+	return diefields.ValueListMutOf[string](d, &admissionResponseFields, 6)
 }
 
 // +kubebuilder:object:generate=false
@@ -485,24 +445,11 @@ func (*AdmissionReviewDieMut) DieFrom(b diebase.DieMutBase[*AdmissionReview, *Ad
 
 var AdmissionReviewBlank = diebase.BlankOf[AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut](AdmissionReview{TypeMeta: metav1.TypeMeta{APIVersion: "admission.k8s.io/v1", Kind: "AdmissionReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type admissionReviewFieldsTable struct {
-	Kind       diefields.Field[*AdmissionReview, string]
-	APIVersion diefields.Field[*AdmissionReview, string]
-	Request    diefields.Struct[*AdmissionReview, *AdmissionRequestDie, *AdmissionRequestDieMut]
-	Response   diefields.Struct[*AdmissionReview, *AdmissionResponseDie, *AdmissionResponseDieMut]
-}
-
-var admissionReviewFields = &diefields.Table[*admissionReviewFieldsTable]{Build: func() (f *admissionReviewFieldsTable) {
-	f = new(admissionReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*AdmissionReview, string]("kind")
-	f.APIVersion = diefields.NewField[*AdmissionReview, string]("apiVersion")
-	f.Request = diefields.NewStruct[*AdmissionReview, *AdmissionRequestDie, *AdmissionRequestDieMut]("request")
-	f.Response = diefields.NewStruct[*AdmissionReview, *AdmissionResponseDie, *AdmissionResponseDieMut]("response")
-	return
+var admissionReviewFields = diefields.Table{Of: (*AdmissionReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "request", Kind: diefields.Struct, Die: (*AdmissionRequestDie)(nil), DieMut: (*AdmissionRequestDieMut)(nil)},
+	{Wire: "response", Kind: diefields.Struct, Die: (*AdmissionResponseDie)(nil), DieMut: (*AdmissionResponseDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -511,7 +458,7 @@ var admissionReviewFields = &diefields.Table[*admissionReviewFieldsTable]{Build:
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *AdmissionReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, admissionReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &admissionReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -519,17 +466,17 @@ func (d *AdmissionReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *AdmissionReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, admissionReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &admissionReviewFields, 1)
 }
 
 // request describes the attributes for the admission request.
 func (d *AdmissionReviewDie) Request() *AdmissionRequestDie {
-	return diefields.Child(d, admissionReviewFields.Get().Request)
+	return diefields.Child(d, &admissionReviewFields, 2).(*AdmissionRequestDie)
 }
 
 // response describes the attributes for the admission response.
 func (d *AdmissionReviewDie) Response() *AdmissionResponseDie {
-	return diefields.Child(d, admissionReviewFields.Get().Response)
+	return diefields.Child(d, &admissionReviewFields, 3).(*AdmissionResponseDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -538,7 +485,7 @@ func (d *AdmissionReviewDie) Response() *AdmissionResponseDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *AdmissionReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, admissionReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &admissionReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -546,17 +493,17 @@ func (d *AdmissionReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *AdmissionReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, admissionReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &admissionReviewFields, 1)
 }
 
 // request describes the attributes for the admission request.
 func (d *AdmissionReviewDieMut) Request() *AdmissionRequestDieMut {
-	return diefields.ChildMut(d, admissionReviewFields.Get().Request)
+	return diefields.ChildMut(d, &admissionReviewFields, 2).(*AdmissionRequestDieMut)
 }
 
 // response describes the attributes for the admission response.
 func (d *AdmissionReviewDieMut) Response() *AdmissionResponseDieMut {
-	return diefields.ChildMut(d, admissionReviewFields.Get().Response)
+	return diefields.ChildMut(d, &admissionReviewFields, 3).(*AdmissionResponseDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -609,8 +556,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/admission/v1",
 	},
 	Tables: func() {
-		admissionRequestFields.Get()
-		admissionResponseFields.Get()
-		admissionReviewFields.Get()
+		admissionRequestFields.Build()
+		admissionResponseFields.Build()
+		admissionReviewFields.Build()
 	},
 })

@@ -32,13 +32,12 @@ type widget struct {
 	Color string `json:"color,omitempty"`
 }
 
-var widgetFields = struct {
-	Name fields.Field[*widget, string]
-}{
-	Name: fields.NewField[*widget, string]("name"),
-}
+var widgetFields = fields.Table{Of: (*widget)(nil), Fields: []fields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+}}
 
 func TestCheckManaged(t *testing.T) {
+	widgetFields.Build()
 	err := codegen.CheckManaged[widget]()
 	if err == nil || !strings.Contains(err.Error(), "new fields [color]") {
 		t.Errorf("expected the new field to be reported, got %v", err)
@@ -46,5 +45,4 @@ func TestCheckManaged(t *testing.T) {
 	if fields := base.ManagedFields[widget](); len(fields) != 1 || fields[0].Wire != "name" {
 		t.Errorf("managed fields %+v", fields)
 	}
-	_ = widgetFields
 }

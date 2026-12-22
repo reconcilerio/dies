@@ -85,26 +85,12 @@ func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[*Eviction, *EvictionDie, *Ev
 
 var EvictionBlank = diebase.BlankOf[Eviction, *EvictionDie, *EvictionDieMut](Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "Eviction"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionFieldsTable struct {
-	Kind       diefields.Field[*Eviction, string]
-	APIVersion diefields.Field[*Eviction, string]
-	Metadata   diefields.Struct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Eviction, *EvictionSpecDie, *EvictionSpecDieMut]
-	Status     diefields.Struct[*Eviction, *EvictionStatusDie, *EvictionStatusDieMut]
-}
-
-var evictionFields = &diefields.Table[*evictionFieldsTable]{Build: func() (f *evictionFieldsTable) {
-	f = new(evictionFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Eviction, string]("kind")
-	f.APIVersion = diefields.NewField[*Eviction, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Eviction, *EvictionSpecDie, *EvictionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Eviction, *EvictionStatusDie, *EvictionStatusDieMut]("status")
-	return
+var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*EvictionSpecDie)(nil), DieMut: (*EvictionSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*EvictionStatusDie)(nil), DieMut: (*EvictionStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -113,7 +99,7 @@ var evictionFields = &diefields.Table[*evictionFieldsTable]{Build: func() (f *ev
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionFields.Get().Kind)
+	return diefields.ValueOf[string](d, &evictionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -121,7 +107,7 @@ func (d *EvictionDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &evictionFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -136,18 +122,20 @@ func (d *EvictionDie) APIVersion() diefields.Value[string] {
 //
 // Please see EvictionParticipantRole for available role label values.
 func (d *EvictionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, evictionFields.Get().Metadata)
+	return diefields.Child(d, &evictionFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the eviction specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *EvictionDie) Spec() *EvictionSpecDie { return diefields.Child(d, evictionFields.Get().Spec) }
+func (d *EvictionDie) Spec() *EvictionSpecDie {
+	return diefields.Child(d, &evictionFields, 3).(*EvictionSpecDie)
+}
 
 // status represents the most recently observed status of the eviction.
 // Populated by responders and evictionrequest-controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDie) Status() *EvictionStatusDie {
-	return diefields.Child(d, evictionFields.Get().Status)
+	return diefields.Child(d, &evictionFields, 4).(*EvictionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -156,7 +144,7 @@ func (d *EvictionDie) Status() *EvictionStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &evictionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -164,7 +152,7 @@ func (d *EvictionDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &evictionFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
@@ -179,20 +167,20 @@ func (d *EvictionDieMut) APIVersion() diefields.ValueMut[string] {
 //
 // Please see EvictionParticipantRole for available role label values.
 func (d *EvictionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, evictionFields.Get().Metadata)
+	return diefields.ChildMut(d, &evictionFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the eviction specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDieMut) Spec() *EvictionSpecDieMut {
-	return diefields.ChildMut(d, evictionFields.Get().Spec)
+	return diefields.ChildMut(d, &evictionFields, 3).(*EvictionSpecDieMut)
 }
 
 // status represents the most recently observed status of the eviction.
 // Populated by responders and evictionrequest-controller.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionDieMut) Status() *EvictionStatusDieMut {
-	return diefields.ChildMut(d, evictionFields.Get().Status)
+	return diefields.ChildMut(d, &evictionFields, 4).(*EvictionStatusDieMut)
 }
 
 // EvictionList contains a list of Eviction resources.
@@ -247,46 +235,35 @@ func (*EvictionPodReferenceDieMut) DieFrom(b diebase.DieMutBase[*EvictionPodRefe
 
 var EvictionPodReferenceBlank = diebase.Blank[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionPodReferenceFieldsTable struct {
-	Name diefields.Field[*EvictionPodReference, string]
-	UID  diefields.Field[*EvictionPodReference, types.UID]
-}
-
-var evictionPodReferenceFields = &diefields.Table[*evictionPodReferenceFieldsTable]{Build: func() (f *evictionPodReferenceFieldsTable) {
-	f = new(evictionPodReferenceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*EvictionPodReference, string]("name")
-	f.UID = diefields.NewField[*EvictionPodReference, types.UID]("uid")
-	return
+var evictionPodReferenceFields = diefields.Table{Of: (*EvictionPodReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
 
 // name of the target.
 // This field is required.
 func (d *EvictionPodReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionPodReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &evictionPodReferenceFields, 0)
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
 func (d *EvictionPodReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, evictionPodReferenceFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &evictionPodReferenceFields, 1)
 }
 
 // name of the target.
 // This field is required.
 func (d *EvictionPodReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionPodReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &evictionPodReferenceFields, 0)
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
 func (d *EvictionPodReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, evictionPodReferenceFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &evictionPodReferenceFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -334,26 +311,12 @@ func (*EvictionRequestDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequest, *Ev
 
 var EvictionRequestBlank = diebase.BlankOf[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut](EvictionRequest{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "EvictionRequest"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestFieldsTable struct {
-	Kind       diefields.Field[*EvictionRequest, string]
-	APIVersion diefields.Field[*EvictionRequest, string]
-	Metadata   diefields.Struct[*EvictionRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*EvictionRequest, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
-	Status     diefields.Struct[*EvictionRequest, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
-}
-
-var evictionRequestFields = &diefields.Table[*evictionRequestFieldsTable]{Build: func() (f *evictionRequestFieldsTable) {
-	f = new(evictionRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*EvictionRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*EvictionRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*EvictionRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*EvictionRequest, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*EvictionRequest, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]("status")
-	return
+var evictionRequestFields = diefields.Table{Of: (*EvictionRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*EvictionRequestSpecDie)(nil), DieMut: (*EvictionRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*EvictionRequestStatusDie)(nil), DieMut: (*EvictionRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -362,7 +325,7 @@ var evictionRequestFields = &diefields.Table[*evictionRequestFieldsTable]{Build:
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestFields.Get().Kind)
+	return diefields.ValueOf[string](d, &evictionRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -370,24 +333,24 @@ func (d *EvictionRequestDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &evictionRequestFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *EvictionRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, evictionRequestFields.Get().Metadata)
+	return diefields.Child(d, &evictionRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the eviction request specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDie) Spec() *EvictionRequestSpecDie {
-	return diefields.Child(d, evictionRequestFields.Get().Spec)
+	return diefields.Child(d, &evictionRequestFields, 3).(*EvictionRequestSpecDie)
 }
 
 // status represents the most recently observed status of the eviction request.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
-	return diefields.Child(d, evictionRequestFields.Get().Status)
+	return diefields.Child(d, &evictionRequestFields, 4).(*EvictionRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -396,7 +359,7 @@ func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EvictionRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &evictionRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -404,24 +367,24 @@ func (d *EvictionRequestDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EvictionRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &evictionRequestFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *EvictionRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, evictionRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &evictionRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the eviction request specification.
 // https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDieMut) Spec() *EvictionRequestSpecDieMut {
-	return diefields.ChildMut(d, evictionRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &evictionRequestFields, 3).(*EvictionRequestSpecDieMut)
 }
 
 // status represents the most recently observed status of the eviction request.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *EvictionRequestDieMut) Status() *EvictionRequestStatusDieMut {
-	return diefields.ChildMut(d, evictionRequestFields.Get().Status)
+	return diefields.ChildMut(d, &evictionRequestFields, 4).(*EvictionRequestStatusDieMut)
 }
 
 // EvictionRequestList contains a list of EvictionRequests resources.
@@ -476,46 +439,35 @@ func (*EvictionRequestPodReferenceDieMut) DieFrom(b diebase.DieMutBase[*Eviction
 
 var EvictionRequestPodReferenceBlank = diebase.Blank[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestPodReferenceFieldsTable struct {
-	Name diefields.Field[*EvictionRequestPodReference, string]
-	UID  diefields.Field[*EvictionRequestPodReference, types.UID]
-}
-
-var evictionRequestPodReferenceFields = &diefields.Table[*evictionRequestPodReferenceFieldsTable]{Build: func() (f *evictionRequestPodReferenceFieldsTable) {
-	f = new(evictionRequestPodReferenceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*EvictionRequestPodReference, string]("name")
-	f.UID = diefields.NewField[*EvictionRequestPodReference, types.UID]("uid")
-	return
+var evictionRequestPodReferenceFields = diefields.Table{Of: (*EvictionRequestPodReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
 
 // name of the target.
 // This field is required.
 func (d *EvictionRequestPodReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestPodReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &evictionRequestPodReferenceFields, 0)
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
 func (d *EvictionRequestPodReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, evictionRequestPodReferenceFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &evictionRequestPodReferenceFields, 1)
 }
 
 // name of the target.
 // This field is required.
 func (d *EvictionRequestPodReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestPodReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &evictionRequestPodReferenceFields, 0)
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
 func (d *EvictionRequestPodReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, evictionRequestPodReferenceFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &evictionRequestPodReferenceFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -547,28 +499,16 @@ func (*EvictionRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestS
 
 var EvictionRequestSpecBlank = diebase.Blank[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestSpecFieldsTable struct {
-	Target    diefields.Struct[*EvictionRequestSpec, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
-	Requester diefields.Field[*EvictionRequestSpec, string]
-	Intent    diefields.Field[*EvictionRequestSpec, EvictionRequestIntent]
-}
-
-var evictionRequestSpecFields = &diefields.Table[*evictionRequestSpecFieldsTable]{Build: func() (f *evictionRequestSpecFieldsTable) {
-	f = new(evictionRequestSpecFieldsTable)
-	_ = annotated
-	f.Target = diefields.NewStruct[*EvictionRequestSpec, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]("target")
-	f.Requester = diefields.NewField[*EvictionRequestSpec, string]("requester")
-	f.Intent = diefields.NewField[*EvictionRequestSpec, EvictionRequestIntent]("intent")
-	return
+var evictionRequestSpecFields = diefields.Table{Of: (*EvictionRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "target", Kind: diefields.Struct, Die: (*EvictionRequestTargetDie)(nil), DieMut: (*EvictionRequestTargetDieMut)(nil)},
+	{Wire: "requester", Type: (*string)(nil)},
+	{Wire: "intent", Type: (*EvictionRequestIntent)(nil)},
 }}
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
-	return diefields.Child(d, evictionRequestSpecFields.Get().Target)
+	return diefields.Child(d, &evictionRequestSpecFields, 0).(*EvictionRequestTargetDie)
 }
 
 // requester allows you to identify the entity, that requested the eviction of the target.
@@ -577,7 +517,7 @@ func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDie) Requester() diefields.Value[string] {
-	return diefields.ValueOf(d, evictionRequestSpecFields.Get().Requester)
+	return diefields.ValueOf[string](d, &evictionRequestSpecFields, 1)
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -590,13 +530,13 @@ func (d *EvictionRequestSpecDie) Requester() diefields.Value[string] {
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
 func (d *EvictionRequestSpecDie) Intent() diefields.Value[EvictionRequestIntent] {
-	return diefields.ValueOf(d, evictionRequestSpecFields.Get().Intent)
+	return diefields.ValueOf[EvictionRequestIntent](d, &evictionRequestSpecFields, 2)
 }
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
-	return diefields.ChildMut(d, evictionRequestSpecFields.Get().Target)
+	return diefields.ChildMut(d, &evictionRequestSpecFields, 0).(*EvictionRequestTargetDieMut)
 }
 
 // requester allows you to identify the entity, that requested the eviction of the target.
@@ -605,7 +545,7 @@ func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field is required and immutable.
 func (d *EvictionRequestSpecDieMut) Requester() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, evictionRequestSpecFields.Get().Requester)
+	return diefields.ValueMutOf[string](d, &evictionRequestSpecFields, 1)
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -618,7 +558,7 @@ func (d *EvictionRequestSpecDieMut) Requester() diefields.ValueMut[string] {
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
 func (d *EvictionRequestSpecDieMut) Intent() diefields.ValueMut[EvictionRequestIntent] {
-	return diefields.ValueMutOf(d, evictionRequestSpecFields.Get().Intent)
+	return diefields.ValueMutOf[EvictionRequestIntent](d, &evictionRequestSpecFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -650,20 +590,9 @@ func (*EvictionRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*EvictionReques
 
 var EvictionRequestStatusBlank = diebase.Blank[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[*EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ObservedGeneration diefields.Field[*EvictionRequestStatus, *int64]
-}
-
-var evictionRequestStatusFields = &diefields.Table[*evictionRequestStatusFieldsTable]{Build: func() (f *evictionRequestStatusFieldsTable) {
-	f = new(evictionRequestStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ObservedGeneration = diefields.NewField[*EvictionRequestStatus, *int64]("observedGeneration")
-	return
+var evictionRequestStatusFields = diefields.Table{Of: (*EvictionRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
 }}
 
 // conditions contain information about the eviction request.
@@ -679,7 +608,7 @@ var evictionRequestStatusFields = &diefields.Table[*evictionRequestStatusFieldsT
 //
 // The maximum length of the conditions list is 100.
 func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, evictionRequestStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &evictionRequestStatusFields, 0)
 }
 
 // observedGeneration is EvictionRequest's .metadata.generation observed by the evictionrequest-controller.
@@ -687,7 +616,7 @@ func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionRequestStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, evictionRequestStatusFields.Get().ObservedGeneration)
+	return diefields.OptionalOf[int64](d, &evictionRequestStatusFields, 1)
 }
 
 // conditions contain information about the eviction request.
@@ -703,7 +632,7 @@ func (d *EvictionRequestStatusDie) ObservedGeneration() diefields.Optional[int64
 //
 // The maximum length of the conditions list is 100.
 func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, evictionRequestStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &evictionRequestStatusFields, 0)
 }
 
 // observedGeneration is EvictionRequest's .metadata.generation observed by the evictionrequest-controller.
@@ -711,7 +640,7 @@ func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMu
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionRequestStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, evictionRequestStatusFields.Get().ObservedGeneration)
+	return diefields.OptionalMutOf[int64](d, &evictionRequestStatusFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -743,30 +672,20 @@ func (*EvictionRequestTargetDieMut) DieFrom(b diebase.DieMutBase[*EvictionReques
 
 var EvictionRequestTargetBlank = diebase.Blank[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionRequestTargetFieldsTable struct {
-	Pod diefields.Struct[*EvictionRequestTarget, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
-}
-
-var evictionRequestTargetFields = &diefields.Table[*evictionRequestTargetFieldsTable]{Build: func() (f *evictionRequestTargetFieldsTable) {
-	f = new(evictionRequestTargetFieldsTable)
-	_ = annotated
-	f.Pod = diefields.NewStruct[*EvictionRequestTarget, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]("pod")
-	return
+var evictionRequestTargetFields = diefields.Table{Of: (*EvictionRequestTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "pod", Kind: diefields.Struct, Die: (*EvictionRequestPodReferenceDie)(nil), DieMut: (*EvictionRequestPodReferenceDieMut)(nil)},
 }}
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionRequestTargetDie) Pod() *EvictionRequestPodReferenceDie {
-	return diefields.Child(d, evictionRequestTargetFields.Get().Pod)
+	return diefields.Child(d, &evictionRequestTargetFields, 0).(*EvictionRequestPodReferenceDie)
 }
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionRequestTargetDieMut) Pod() *EvictionRequestPodReferenceDieMut {
-	return diefields.ChildMut(d, evictionRequestTargetFields.Get().Pod)
+	return diefields.ChildMut(d, &evictionRequestTargetFields, 0).(*EvictionRequestPodReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -798,30 +717,20 @@ func (*EvictionSpecDieMut) DieFrom(b diebase.DieMutBase[*EvictionSpec, *Eviction
 
 var EvictionSpecBlank = diebase.Blank[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionSpecFieldsTable struct {
-	Target diefields.Struct[*EvictionSpec, *EvictionTargetDie, *EvictionTargetDieMut]
-}
-
-var evictionSpecFields = &diefields.Table[*evictionSpecFieldsTable]{Build: func() (f *evictionSpecFieldsTable) {
-	f = new(evictionSpecFieldsTable)
-	_ = annotated
-	f.Target = diefields.NewStruct[*EvictionSpec, *EvictionTargetDie, *EvictionTargetDieMut]("target")
-	return
+var evictionSpecFields = diefields.Table{Of: (*EvictionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "target", Kind: diefields.Struct, Die: (*EvictionTargetDie)(nil), DieMut: (*EvictionTargetDieMut)(nil)},
 }}
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionSpecDie) Target() *EvictionTargetDie {
-	return diefields.Child(d, evictionSpecFields.Get().Target)
+	return diefields.Child(d, &evictionSpecFields, 0).(*EvictionTargetDie)
 }
 
 // target contains a reference to an object (e.g. a pod) that should be evicted.
 // This field is required and immutable.
 func (d *EvictionSpecDieMut) Target() *EvictionTargetDieMut {
-	return diefields.ChildMut(d, evictionSpecFields.Get().Target)
+	return diefields.ChildMut(d, &evictionSpecFields, 0).(*EvictionTargetDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -853,26 +762,12 @@ func (*EvictionStatusDieMut) DieFrom(b diebase.DieMutBase[*EvictionStatus, *Evic
 
 var EvictionStatusBlank = diebase.Blank[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[*EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ObservedGeneration diefields.Field[*EvictionStatus, *int64]
-	Requesters         diefields.ListMapField[*EvictionStatus, Requester, *RequesterDie, *RequesterDieMut, string]
-	TargetResponders   diefields.ListMapField[*EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut, string]
-	Responders         diefields.ListMapField[*EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut, string]
-}
-
-var evictionStatusFields = &diefields.Table[*evictionStatusFieldsTable]{Build: func() (f *evictionStatusFieldsTable) {
-	f = new(evictionStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ObservedGeneration = diefields.NewField[*EvictionStatus, *int64]("observedGeneration")
-	f.Requesters = diefields.NewListMap[*EvictionStatus, Requester, *RequesterDie, *RequesterDieMut]("requesters", func(k string) []any { return []any{k} }, func(e Requester) string { return e.Name })
-	f.TargetResponders = diefields.NewListMap[*EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut]("targetResponders", func(k string) []any { return []any{k} }, func(e TargetResponder) string { return e.Name })
-	f.Responders = diefields.NewListMap[*EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]("responders", func(k string) []any { return []any{k} }, func(e ResponderStatus) string { return e.Name })
-	return
+var evictionStatusFields = diefields.Table{Of: (*EvictionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
+	{Wire: "requesters", Kind: diefields.KeyedBy, Type: (*Requester)(nil), Die: (*RequesterDie)(nil), DieMut: (*RequesterDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Requester) string { return e.Name }},
+	{Wire: "targetResponders", Kind: diefields.KeyedBy, Type: (*TargetResponder)(nil), Die: (*TargetResponderDie)(nil), DieMut: (*TargetResponderDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e TargetResponder) string { return e.Name }},
+	{Wire: "responders", Kind: diefields.KeyedBy, Type: (*ResponderStatus)(nil), Die: (*ResponderStatusDie)(nil), DieMut: (*ResponderStatusDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ResponderStatus) string { return e.Name }},
 }}
 
 // conditions contain information about the eviction request.
@@ -887,7 +782,7 @@ var evictionStatusFields = &diefields.Table[*evictionStatusFieldsTable]{Build: f
 //
 //     The maximum length of the conditions list is 100.
 func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &evictionStatusFields, 0)
 }
 
 // observedGeneration is Eviction's .metadata.generation observed by the evictionrequest-controller.
@@ -895,7 +790,7 @@ func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionListMap {
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, evictionStatusFields.Get().ObservedGeneration)
+	return diefields.OptionalOf[int64](d, &evictionStatusFields, 1)
 }
 
 // requesters allow you to identify the entities, that requested the eviction of the target.
@@ -904,7 +799,7 @@ func (d *EvictionStatusDie) ObservedGeneration() diefields.Optional[int64] {
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
 func (d *EvictionStatusDie) Requesters() *RequesterListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().Requesters)
+	return diefields.ListMapOf[Requester, *RequesterDie, string](d, &evictionStatusFields, 2)
 }
 
 // targetResponders reference responders that should eventually respond to this eviction
@@ -927,7 +822,7 @@ func (d *EvictionStatusDie) Requesters() *RequesterListMap {
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().TargetResponders)
+	return diefields.ListMapOf[TargetResponder, *TargetResponderDie, string](d, &evictionStatusFields, 3)
 }
 
 // responders represents the eviction process status of each declared responder.
@@ -940,7 +835,7 @@ func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
 func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
-	return diefields.ListMapOf(d, evictionStatusFields.Get().Responders)
+	return diefields.ListMapOf[ResponderStatus, *ResponderStatusDie, string](d, &evictionStatusFields, 4)
 }
 
 // conditions contain information about the eviction request.
@@ -955,7 +850,7 @@ func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
 //
 //     The maximum length of the conditions list is 100.
 func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &evictionStatusFields, 0)
 }
 
 // observedGeneration is Eviction's .metadata.generation observed by the evictionrequest-controller.
@@ -963,7 +858,7 @@ func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, evictionStatusFields.Get().ObservedGeneration)
+	return diefields.OptionalMutOf[int64](d, &evictionStatusFields, 1)
 }
 
 // requesters allow you to identify the entities, that requested the eviction of the target.
@@ -972,7 +867,7 @@ func (d *EvictionStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64]
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
 func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().Requesters)
+	return diefields.ListMapMutOf[Requester, *RequesterDie, *RequesterDieMut, string](d, &evictionStatusFields, 2)
 }
 
 // targetResponders reference responders that should eventually respond to this eviction
@@ -995,7 +890,7 @@ func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().TargetResponders)
+	return diefields.ListMapMutOf[TargetResponder, *TargetResponderDie, *TargetResponderDieMut, string](d, &evictionStatusFields, 3)
 }
 
 // responders represents the eviction process status of each declared responder.
@@ -1008,7 +903,7 @@ func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
 func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
-	return diefields.ListMapMutOf(d, evictionStatusFields.Get().Responders)
+	return diefields.ListMapMutOf[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut, string](d, &evictionStatusFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -1040,30 +935,20 @@ func (*EvictionTargetDieMut) DieFrom(b diebase.DieMutBase[*EvictionTarget, *Evic
 
 var EvictionTargetBlank = diebase.Blank[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type evictionTargetFieldsTable struct {
-	Pod diefields.Struct[*EvictionTarget, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
-}
-
-var evictionTargetFields = &diefields.Table[*evictionTargetFieldsTable]{Build: func() (f *evictionTargetFieldsTable) {
-	f = new(evictionTargetFieldsTable)
-	_ = annotated
-	f.Pod = diefields.NewStruct[*EvictionTarget, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]("pod")
-	return
+var evictionTargetFields = diefields.Table{Of: (*EvictionTarget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "pod", Kind: diefields.Struct, Die: (*EvictionPodReferenceDie)(nil), DieMut: (*EvictionPodReferenceDieMut)(nil)},
 }}
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionTargetDie) Pod() *EvictionPodReferenceDie {
-	return diefields.Child(d, evictionTargetFields.Get().Pod)
+	return diefields.Child(d, &evictionTargetFields, 0).(*EvictionPodReferenceDie)
 }
 
 // pod references a pod that is subject to eviction/termination.
 // Pods that are part of a PodGroup (.spec.schedulingGroup is set) are not supported.
 func (d *EvictionTargetDieMut) Pod() *EvictionPodReferenceDieMut {
-	return diefields.ChildMut(d, evictionTargetFields.Get().Pod)
+	return diefields.ChildMut(d, &evictionTargetFields, 0).(*EvictionPodReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1095,20 +980,9 @@ func (*RequesterDieMut) DieFrom(b diebase.DieMutBase[*Requester, *RequesterDie, 
 
 var RequesterBlank = diebase.Blank[Requester, *RequesterDie, *RequesterDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type requesterFieldsTable struct {
-	Name   diefields.Field[*Requester, string]
-	Intent diefields.Field[*Requester, RequesterIntent]
-}
-
-var requesterFields = &diefields.Table[*requesterFieldsTable]{Build: func() (f *requesterFieldsTable) {
-	f = new(requesterFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Requester, string]("name")
-	f.Intent = diefields.NewField[*Requester, RequesterIntent]("intent")
-	return
+var requesterFields = diefields.Table{Of: (*Requester)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "intent", Type: (*RequesterIntent)(nil)},
 }}
 
 // name allows you to identify the entity, that requested the eviction of the target.
@@ -1117,7 +991,7 @@ var requesterFields = &diefields.Table[*requesterFieldsTable]{Build: func() (f *
 // This field must be unique for each requester.
 // This field is required.
 func (d *RequesterDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, requesterFields.Get().Name)
+	return diefields.ValueOf[string](d, &requesterFields, 0)
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -1130,7 +1004,7 @@ func (d *RequesterDie) Name() diefields.Value[string] {
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
 func (d *RequesterDie) Intent() diefields.Value[RequesterIntent] {
-	return diefields.ValueOf(d, requesterFields.Get().Intent)
+	return diefields.ValueOf[RequesterIntent](d, &requesterFields, 1)
 }
 
 // name allows you to identify the entity, that requested the eviction of the target.
@@ -1139,7 +1013,7 @@ func (d *RequesterDie) Intent() diefields.Value[RequesterIntent] {
 // This field must be unique for each requester.
 // This field is required.
 func (d *RequesterDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, requesterFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &requesterFields, 0)
 }
 
 // intent specifies the action that should be taken for the specified target.
@@ -1152,7 +1026,7 @@ func (d *RequesterDieMut) Name() diefields.ValueMut[string] {
 //   - Active responders are expected to cancel the eviction.
 //   - Completed or Interrupted responders should not take any action.
 func (d *RequesterDieMut) Intent() diefields.ValueMut[RequesterIntent] {
-	return diefields.ValueMutOf(d, requesterFields.Get().Intent)
+	return diefields.ValueMutOf[RequesterIntent](d, &requesterFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1185,28 +1059,13 @@ func (*ResponderStatusDieMut) DieFrom(b diebase.DieMutBase[*ResponderStatus, *Re
 
 var ResponderStatusBlank = diebase.Blank[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type responderStatusFieldsTable struct {
-	Name                   diefields.Field[*ResponderStatus, string]
-	StartTime              diefields.Field[*ResponderStatus, *diemetav1.Time]
-	HeartbeatTime          diefields.Field[*ResponderStatus, *diemetav1.Time]
-	ExpectedCompletionTime diefields.Field[*ResponderStatus, *diemetav1.Time]
-	CompletionTime         diefields.Field[*ResponderStatus, *diemetav1.Time]
-	Message                diefields.Field[*ResponderStatus, *string]
-}
-
-var responderStatusFields = &diefields.Table[*responderStatusFieldsTable]{Build: func() (f *responderStatusFieldsTable) {
-	f = new(responderStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResponderStatus, string]("name")
-	f.StartTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("startTime")
-	f.HeartbeatTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("heartbeatTime")
-	f.ExpectedCompletionTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("expectedCompletionTime")
-	f.CompletionTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("completionTime")
-	f.Message = diefields.NewField[*ResponderStatus, *string]("message")
-	return
+var responderStatusFields = diefields.Table{Of: (*ResponderStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "startTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "heartbeatTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "expectedCompletionTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "completionTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "message", Type: (**string)(nil)},
 }}
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1215,7 +1074,7 @@ var responderStatusFields = &diefields.Table[*responderStatusFieldsTable]{Build:
 // This field is initialized by Kubernetes and must be unique for each responder.
 // This field is required.
 func (d *ResponderStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, responderStatusFields.Get().Name)
+	return diefields.ValueOf[string](d, &responderStatusFields, 0)
 }
 
 // startTime tracks the time at which this responder was designated as active and should start
@@ -1224,7 +1083,7 @@ func (d *ResponderStatusDie) Name() diefields.Value[string] {
 // This field is initialized by Kubernetes when this responder becomes active.
 // This field becomes immutable once set.
 func (d *ResponderStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().StartTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &responderStatusFields, 1)
 }
 
 // heartbeatTime is the last time at which the eviction process was reported to be in progress
@@ -1233,7 +1092,7 @@ func (d *ResponderStatusDie) StartTime() diefields.Optional[diemetav1.Time] {
 // Responders should avoid heartbeats more frequent than 20 seconds to avoid overloading the
 // control-plane.
 func (d *ResponderStatusDie) HeartbeatTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().HeartbeatTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &responderStatusFields, 2)
 }
 
 // expectedCompletionTime is the time at which the eviction process step is expected to end for the
@@ -1241,7 +1100,7 @@ func (d *ResponderStatusDie) HeartbeatTime() diefields.Optional[diemetav1.Time] 
 // The time cannot be set to the past.
 // May be omitted if no estimate can be made.
 func (d *ResponderStatusDie) ExpectedCompletionTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().ExpectedCompletionTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &responderStatusFields, 3)
 }
 
 // completionTime tracks the time at which the Responder stopped processing the eviction request.
@@ -1250,14 +1109,14 @@ func (d *ResponderStatusDie) ExpectedCompletionTime() diefields.Optional[diemeta
 // It should reflect the present time when set.
 // This field becomes immutable once set.
 func (d *ResponderStatusDie) CompletionTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().CompletionTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &responderStatusFields, 4)
 }
 
 // message provides human-readable details about the state of the responder and the eviction
 // process.
 // Maximum length is 4000 characters.
 func (d *ResponderStatusDie) Message() diefields.Optional[string] {
-	return diefields.OptionalOf(d, responderStatusFields.Get().Message)
+	return diefields.OptionalOf[string](d, &responderStatusFields, 5)
 }
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1266,7 +1125,7 @@ func (d *ResponderStatusDie) Message() diefields.Optional[string] {
 // This field is initialized by Kubernetes and must be unique for each responder.
 // This field is required.
 func (d *ResponderStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, responderStatusFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &responderStatusFields, 0)
 }
 
 // startTime tracks the time at which this responder was designated as active and should start
@@ -1275,7 +1134,7 @@ func (d *ResponderStatusDieMut) Name() diefields.ValueMut[string] {
 // This field is initialized by Kubernetes when this responder becomes active.
 // This field becomes immutable once set.
 func (d *ResponderStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().StartTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &responderStatusFields, 1)
 }
 
 // heartbeatTime is the last time at which the eviction process was reported to be in progress
@@ -1284,7 +1143,7 @@ func (d *ResponderStatusDieMut) StartTime() diefields.OptionalMut[diemetav1.Time
 // Responders should avoid heartbeats more frequent than 20 seconds to avoid overloading the
 // control-plane.
 func (d *ResponderStatusDieMut) HeartbeatTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().HeartbeatTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &responderStatusFields, 2)
 }
 
 // expectedCompletionTime is the time at which the eviction process step is expected to end for the
@@ -1292,7 +1151,7 @@ func (d *ResponderStatusDieMut) HeartbeatTime() diefields.OptionalMut[diemetav1.
 // The time cannot be set to the past.
 // May be omitted if no estimate can be made.
 func (d *ResponderStatusDieMut) ExpectedCompletionTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().ExpectedCompletionTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &responderStatusFields, 3)
 }
 
 // completionTime tracks the time at which the Responder stopped processing the eviction request.
@@ -1301,14 +1160,14 @@ func (d *ResponderStatusDieMut) ExpectedCompletionTime() diefields.OptionalMut[d
 // It should reflect the present time when set.
 // This field becomes immutable once set.
 func (d *ResponderStatusDieMut) CompletionTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().CompletionTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &responderStatusFields, 4)
 }
 
 // message provides human-readable details about the state of the responder and the eviction
 // process.
 // Maximum length is 4000 characters.
 func (d *ResponderStatusDieMut) Message() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, responderStatusFields.Get().Message)
+	return diefields.OptionalMutOf[string](d, &responderStatusFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -1342,22 +1201,10 @@ func (*TargetResponderDieMut) DieFrom(b diebase.DieMutBase[*TargetResponder, *Ta
 
 var TargetResponderBlank = diebase.Blank[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type targetResponderFieldsTable struct {
-	Name     diefields.Field[*TargetResponder, string]
-	Priority diefields.Field[*TargetResponder, *int32]
-	State    diefields.Field[*TargetResponder, ResponderStateType]
-}
-
-var targetResponderFields = &diefields.Table[*targetResponderFieldsTable]{Build: func() (f *targetResponderFieldsTable) {
-	f = new(targetResponderFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*TargetResponder, string]("name")
-	f.Priority = diefields.NewField[*TargetResponder, *int32]("priority")
-	f.State = diefields.NewField[*TargetResponder, ResponderStateType]("state")
-	return
+var targetResponderFields = diefields.Table{Of: (*TargetResponder)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "state", Type: (*ResponderStateType)(nil)},
 }}
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1366,7 +1213,7 @@ var targetResponderFields = &diefields.Table[*targetResponderFieldsTable]{Build:
 // This field must be unique for each responder.
 // This field is required.
 func (d *TargetResponderDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, targetResponderFields.Get().Name)
+	return diefields.ValueOf[string](d, &targetResponderFields, 0)
 }
 
 // priority for this responder. Higher priorities are selected first by the evictionrequest-controller.
@@ -1382,7 +1229,7 @@ func (d *TargetResponderDie) Name() diefields.Value[string] {
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required and immutable.
 func (d *TargetResponderDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, targetResponderFields.Get().Priority)
+	return diefields.OptionalOf[int32](d, &targetResponderFields, 1)
 }
 
 // state specifies a state that is assigned by the evictionrequest-controller. Responders should observe
@@ -1411,7 +1258,7 @@ func (d *TargetResponderDie) Priority() diefields.Optional[int32] {
 //
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
 func (d *TargetResponderDie) State() diefields.Value[ResponderStateType] {
-	return diefields.ValueOf(d, targetResponderFields.Get().State)
+	return diefields.ValueOf[ResponderStateType](d, &targetResponderFields, 2)
 }
 
 // name allows you to identify the responder reacting to the Eviction.
@@ -1420,7 +1267,7 @@ func (d *TargetResponderDie) State() diefields.Value[ResponderStateType] {
 // This field must be unique for each responder.
 // This field is required.
 func (d *TargetResponderDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, targetResponderFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &targetResponderFields, 0)
 }
 
 // priority for this responder. Higher priorities are selected first by the evictionrequest-controller.
@@ -1436,7 +1283,7 @@ func (d *TargetResponderDieMut) Name() diefields.ValueMut[string] {
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required and immutable.
 func (d *TargetResponderDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, targetResponderFields.Get().Priority)
+	return diefields.OptionalMutOf[int32](d, &targetResponderFields, 1)
 }
 
 // state specifies a state that is assigned by the evictionrequest-controller. Responders should observe
@@ -1465,7 +1312,7 @@ func (d *TargetResponderDieMut) Priority() diefields.OptionalMut[int32] {
 //
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
 func (d *TargetResponderDieMut) State() diefields.ValueMut[ResponderStateType] {
-	return diefields.ValueMutOf(d, targetResponderFields.Get().State)
+	return diefields.ValueMutOf[ResponderStateType](d, &targetResponderFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1609,18 +1456,18 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/lifecycle/v1alpha1",
 	},
 	Tables: func() {
-		evictionFields.Get()
-		evictionPodReferenceFields.Get()
-		evictionRequestFields.Get()
-		evictionRequestPodReferenceFields.Get()
-		evictionRequestSpecFields.Get()
-		evictionRequestStatusFields.Get()
-		evictionRequestTargetFields.Get()
-		evictionSpecFields.Get()
-		evictionStatusFields.Get()
-		evictionTargetFields.Get()
-		requesterFields.Get()
-		responderStatusFields.Get()
-		targetResponderFields.Get()
+		evictionFields.Build()
+		evictionPodReferenceFields.Build()
+		evictionRequestFields.Build()
+		evictionRequestPodReferenceFields.Build()
+		evictionRequestSpecFields.Build()
+		evictionRequestStatusFields.Build()
+		evictionRequestTargetFields.Build()
+		evictionSpecFields.Build()
+		evictionStatusFields.Build()
+		evictionTargetFields.Build()
+		requesterFields.Build()
+		responderStatusFields.Build()
+		targetResponderFields.Build()
 	},
 })

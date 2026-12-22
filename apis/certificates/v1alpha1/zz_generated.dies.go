@@ -76,24 +76,11 @@ func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundl
 
 var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1alpha1", Kind: "ClusterTrustBundle"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterTrustBundleFieldsTable struct {
-	Kind       diefields.Field[*ClusterTrustBundle, string]
-	APIVersion diefields.Field[*ClusterTrustBundle, string]
-	Metadata   diefields.Struct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
-}
-
-var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{Build: func() (f *clusterTrustBundleFieldsTable) {
-	f = new(clusterTrustBundleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterTrustBundle, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterTrustBundle, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]("spec")
-	return
+var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ClusterTrustBundleSpecDie)(nil), DieMut: (*ClusterTrustBundleSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -102,7 +89,7 @@ var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterTrustBundleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleFields.Get().Kind)
+	return diefields.ValueOf[string](d, &clusterTrustBundleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -110,17 +97,17 @@ func (d *ClusterTrustBundleDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterTrustBundleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &clusterTrustBundleFields, 1)
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterTrustBundleFields.Get().Metadata)
+	return diefields.Child(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
-	return diefields.Child(d, clusterTrustBundleFields.Get().Spec)
+	return diefields.Child(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -129,7 +116,7 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterTrustBundleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -137,17 +124,17 @@ func (d *ClusterTrustBundleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterTrustBundleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleFields, 1)
 }
 
 // metadata contains the object metadata.
 func (d *ClusterTrustBundleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterTrustBundleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the signer (if any) and trust anchors.
 func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
-	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Spec)
+	return diefields.ChildMut(d, &clusterTrustBundleFields, 3).(*ClusterTrustBundleSpecDieMut)
 }
 
 // ClusterTrustBundleList is a collection of ClusterTrustBundle objects
@@ -201,20 +188,9 @@ func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustB
 
 var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterTrustBundleSpecFieldsTable struct {
-	SignerName  diefields.Field[*ClusterTrustBundleSpec, string]
-	TrustBundle diefields.Field[*ClusterTrustBundleSpec, string]
-}
-
-var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecFieldsTable]{Build: func() (f *clusterTrustBundleSpecFieldsTable) {
-	f = new(clusterTrustBundleSpecFieldsTable)
-	_ = annotated
-	f.SignerName = diefields.NewField[*ClusterTrustBundleSpec, string]("signerName")
-	f.TrustBundle = diefields.NewField[*ClusterTrustBundleSpec, string]("trustBundle")
-	return
+var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "signerName", Type: (*string)(nil)},
+	{Wire: "trustBundle", Type: (*string)(nil)},
 }}
 
 // signerName indicates the associated signer, if any.
@@ -236,7 +212,7 @@ var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecField
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
 func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleSpecFields.Get().SignerName)
+	return diefields.ValueOf[string](d, &clusterTrustBundleSpecFields, 0)
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -251,7 +227,7 @@ func (d *ClusterTrustBundleSpecDie) SignerName() diefields.Value[string] {
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
 func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterTrustBundleSpecFields.Get().TrustBundle)
+	return diefields.ValueOf[string](d, &clusterTrustBundleSpecFields, 1)
 }
 
 // signerName indicates the associated signer, if any.
@@ -273,7 +249,7 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() diefields.Value[string] {
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
 func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleSpecFields.Get().SignerName)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleSpecFields, 0)
 }
 
 // trustBundle contains the individual X.509 trust anchors for this
@@ -288,7 +264,7 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() diefields.ValueMut[string] {
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
 func (d *ClusterTrustBundleSpecDieMut) TrustBundle() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterTrustBundleSpecFields.Get().TrustBundle)
+	return diefields.ValueMutOf[string](d, &clusterTrustBundleSpecFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -356,7 +332,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/certificates/v1alpha1",
 	},
 	Tables: func() {
-		clusterTrustBundleFields.Get()
-		clusterTrustBundleSpecFields.Get()
+		clusterTrustBundleFields.Build()
+		clusterTrustBundleSpecFields.Build()
 	},
 })

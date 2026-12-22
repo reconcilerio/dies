@@ -87,30 +87,14 @@ func (*CSIStorageCapacityDieMut) DieFrom(b diebase.DieMutBase[*CSIStorageCapacit
 
 var CSIStorageCapacityBlank = diebase.BlankOf[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut](CSIStorageCapacity{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "CSIStorageCapacity"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cSIStorageCapacityFieldsTable struct {
-	Kind              diefields.Field[*CSIStorageCapacity, string]
-	APIVersion        diefields.Field[*CSIStorageCapacity, string]
-	Metadata          diefields.Struct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	NodeTopology      diefields.Struct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	StorageClassName  diefields.Field[*CSIStorageCapacity, string]
-	Capacity          diefields.Field[*CSIStorageCapacity, *resource.Quantity]
-	MaximumVolumeSize diefields.Field[*CSIStorageCapacity, *resource.Quantity]
-}
-
-var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{Build: func() (f *cSIStorageCapacityFieldsTable) {
-	f = new(cSIStorageCapacityFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CSIStorageCapacity, string]("kind")
-	f.APIVersion = diefields.NewField[*CSIStorageCapacity, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.NodeTopology = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("nodeTopology")
-	f.StorageClassName = diefields.NewField[*CSIStorageCapacity, string]("storageClassName")
-	f.Capacity = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("capacity")
-	f.MaximumVolumeSize = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("maximumVolumeSize")
-	return
+var cSIStorageCapacityFields = diefields.Table{Of: (*CSIStorageCapacity)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "nodeTopology", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "storageClassName", Type: (*string)(nil)},
+	{Wire: "capacity", Type: (**resource.Quantity)(nil)},
+	{Wire: "maximumVolumeSize", Type: (**resource.Quantity)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -119,7 +103,7 @@ var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CSIStorageCapacityDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().Kind)
+	return diefields.ValueOf[string](d, &cSIStorageCapacityFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -127,7 +111,7 @@ func (d *CSIStorageCapacityDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &cSIStorageCapacityFields, 1)
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -140,7 +124,7 @@ func (d *CSIStorageCapacityDie) APIVersion() diefields.Value[string] {
 //
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIStorageCapacityDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, cSIStorageCapacityFields.Get().Metadata)
+	return diefields.Child(d, &cSIStorageCapacityFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // nodeTopology defines which nodes have access to the storage
@@ -149,7 +133,7 @@ func (d *CSIStorageCapacityDie) Metadata() *diemetav1.ObjectMetaDie {
 // storage is accessible from all nodes. This field is
 // immutable.
 func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, cSIStorageCapacityFields.Get().NodeTopology)
+	return diefields.Child(d, &cSIStorageCapacityFields, 3).(*diemetav1.LabelSelectorDie)
 }
 
 // storageClassName represents the name of the StorageClass that the reported capacity applies to.
@@ -159,7 +143,7 @@ func (d *CSIStorageCapacityDie) NodeTopology() *diemetav1.LabelSelectorDie {
 // creator.
 // This field is immutable.
 func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, cSIStorageCapacityFields.Get().StorageClassName)
+	return diefields.ValueOf[string](d, &cSIStorageCapacityFields, 4)
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -171,7 +155,7 @@ func (d *CSIStorageCapacityDie) StorageClassName() diefields.Value[string] {
 // to provision volumes. If not set, that information is currently
 // unavailable.
 func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, cSIStorageCapacityFields.Get().Capacity)
+	return diefields.OptionalOf[resource.Quantity](d, &cSIStorageCapacityFields, 5)
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -185,7 +169,7 @@ func (d *CSIStorageCapacityDie) Capacity() diefields.Optional[resource.Quantity]
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
 func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
+	return diefields.OptionalOf[resource.Quantity](d, &cSIStorageCapacityFields, 6)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -194,7 +178,7 @@ func (d *CSIStorageCapacityDie) MaximumVolumeSize() diefields.Optional[resource.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CSIStorageCapacityDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &cSIStorageCapacityFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -202,7 +186,7 @@ func (d *CSIStorageCapacityDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &cSIStorageCapacityFields, 1)
 }
 
 // metadata is the standard object metadata. The name has no particular meaning. It must be
@@ -215,7 +199,7 @@ func (d *CSIStorageCapacityDieMut) APIVersion() diefields.ValueMut[string] {
 //
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CSIStorageCapacityDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, cSIStorageCapacityFields.Get().Metadata)
+	return diefields.ChildMut(d, &cSIStorageCapacityFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // nodeTopology defines which nodes have access to the storage
@@ -224,7 +208,7 @@ func (d *CSIStorageCapacityDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // storage is accessible from all nodes. This field is
 // immutable.
 func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, cSIStorageCapacityFields.Get().NodeTopology)
+	return diefields.ChildMut(d, &cSIStorageCapacityFields, 3).(*diemetav1.LabelSelectorDieMut)
 }
 
 // storageClassName represents the name of the StorageClass that the reported capacity applies to.
@@ -234,7 +218,7 @@ func (d *CSIStorageCapacityDieMut) NodeTopology() *diemetav1.LabelSelectorDieMut
 // creator.
 // This field is immutable.
 func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cSIStorageCapacityFields.Get().StorageClassName)
+	return diefields.ValueMutOf[string](d, &cSIStorageCapacityFields, 4)
 }
 
 // capacity is the value reported by the CSI driver in its GetCapacityResponse
@@ -246,7 +230,7 @@ func (d *CSIStorageCapacityDieMut) StorageClassName() diefields.ValueMut[string]
 // to provision volumes. If not set, that information is currently
 // unavailable.
 func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().Capacity)
+	return diefields.OptionalMutOf[resource.Quantity](d, &cSIStorageCapacityFields, 5)
 }
 
 // maximumVolumeSize is the value reported by the CSI driver in its GetCapacityResponse
@@ -260,7 +244,7 @@ func (d *CSIStorageCapacityDieMut) Capacity() diefields.OptionalMut[resource.Qua
 // GetCapacityRequest. The corresponding value in the Kubernetes
 // API is ResourceRequirements.Requests in a volume claim.
 func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
+	return diefields.OptionalMutOf[resource.Quantity](d, &cSIStorageCapacityFields, 6)
 }
 
 // CSIStorageCapacityList is a collection of CSIStorageCapacity objects.
@@ -317,26 +301,12 @@ func (*VolumeAttachmentDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachment, *
 
 var VolumeAttachmentBlank = diebase.BlankOf[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut](VolumeAttachment{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttachment"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentFieldsTable struct {
-	Kind       diefields.Field[*VolumeAttachment, string]
-	APIVersion diefields.Field[*VolumeAttachment, string]
-	Metadata   diefields.Struct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
-	Status     diefields.Struct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
-}
-
-var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Build: func() (f *volumeAttachmentFieldsTable) {
-	f = new(volumeAttachmentFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*VolumeAttachment, string]("kind")
-	f.APIVersion = diefields.NewField[*VolumeAttachment, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]("status")
-	return
+var volumeAttachmentFields = diefields.Table{Of: (*VolumeAttachment)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*VolumeAttachmentSpecDie)(nil), DieMut: (*VolumeAttachmentSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*VolumeAttachmentStatusDie)(nil), DieMut: (*VolumeAttachmentStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -345,7 +315,7 @@ var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Buil
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *VolumeAttachmentDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentFields.Get().Kind)
+	return diefields.ValueOf[string](d, &volumeAttachmentFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -353,26 +323,26 @@ func (d *VolumeAttachmentDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *VolumeAttachmentDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &volumeAttachmentFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttachmentDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Metadata)
+	return diefields.Child(d, &volumeAttachmentFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec represents specification of the desired attach/detach volume behavior.
 // Populated by the Kubernetes system.
 func (d *VolumeAttachmentDie) Spec() *VolumeAttachmentSpecDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Spec)
+	return diefields.Child(d, &volumeAttachmentFields, 3).(*VolumeAttachmentSpecDie)
 }
 
 // status represents status of the VolumeAttachment request.
 // Populated by the entity completing the attach or detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
-	return diefields.Child(d, volumeAttachmentFields.Get().Status)
+	return diefields.Child(d, &volumeAttachmentFields, 4).(*VolumeAttachmentStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -381,7 +351,7 @@ func (d *VolumeAttachmentDie) Status() *VolumeAttachmentStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *VolumeAttachmentDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &volumeAttachmentFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -389,26 +359,26 @@ func (d *VolumeAttachmentDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *VolumeAttachmentDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &volumeAttachmentFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttachmentDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Metadata)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec represents specification of the desired attach/detach volume behavior.
 // Populated by the Kubernetes system.
 func (d *VolumeAttachmentDieMut) Spec() *VolumeAttachmentSpecDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Spec)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 3).(*VolumeAttachmentSpecDieMut)
 }
 
 // status represents status of the VolumeAttachment request.
 // Populated by the entity completing the attach or detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentDieMut) Status() *VolumeAttachmentStatusDieMut {
-	return diefields.ChildMut(d, volumeAttachmentFields.Get().Status)
+	return diefields.ChildMut(d, &volumeAttachmentFields, 4).(*VolumeAttachmentStatusDieMut)
 }
 
 // VolumeAttachmentList is a collection of VolumeAttachment objects.
@@ -465,25 +435,14 @@ func (*VolumeAttachmentSourceDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachm
 
 var VolumeAttachmentSourceBlank = diebase.Blank[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentSourceFieldsTable struct {
-	PersistentVolumeName diefields.Field[*VolumeAttachmentSource, *string]
-	InlineVolumeSpec     diefields.Struct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]
-}
-
-var volumeAttachmentSourceFields = &diefields.Table[*volumeAttachmentSourceFieldsTable]{Build: func() (f *volumeAttachmentSourceFieldsTable) {
-	f = new(volumeAttachmentSourceFieldsTable)
-	_ = annotated
-	f.PersistentVolumeName = diefields.NewField[*VolumeAttachmentSource, *string]("persistentVolumeName")
-	f.InlineVolumeSpec = diefields.NewStruct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]("inlineVolumeSpec")
-	return
+var volumeAttachmentSourceFields = diefields.Table{Of: (*VolumeAttachmentSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "persistentVolumeName", Type: (**string)(nil)},
+	{Wire: "inlineVolumeSpec", Kind: diefields.Struct, Die: (*diecorev1.PersistentVolumeSpecDie)(nil), DieMut: (*diecorev1.PersistentVolumeSpecDieMut)(nil)},
 }}
 
 // persistentVolumeName represents the name of the persistent volume to attach.
 func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, volumeAttachmentSourceFields.Get().PersistentVolumeName)
+	return diefields.OptionalOf[string](d, &volumeAttachmentSourceFields, 0)
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -493,12 +452,12 @@ func (d *VolumeAttachmentSourceDie) PersistentVolumeName() diefields.Optional[st
 // PersistentVolumeSpec. This field is alpha-level and is only
 // honored by servers that enabled the CSIMigration feature.
 func (d *VolumeAttachmentSourceDie) InlineVolumeSpec() *diecorev1.PersistentVolumeSpecDie {
-	return diefields.Child(d, volumeAttachmentSourceFields.Get().InlineVolumeSpec)
+	return diefields.Child(d, &volumeAttachmentSourceFields, 1).(*diecorev1.PersistentVolumeSpecDie)
 }
 
 // persistentVolumeName represents the name of the persistent volume to attach.
 func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, volumeAttachmentSourceFields.Get().PersistentVolumeName)
+	return diefields.OptionalMutOf[string](d, &volumeAttachmentSourceFields, 0)
 }
 
 // inlineVolumeSpec contains all the information necessary to attach
@@ -508,7 +467,7 @@ func (d *VolumeAttachmentSourceDieMut) PersistentVolumeName() diefields.Optional
 // PersistentVolumeSpec. This field is alpha-level and is only
 // honored by servers that enabled the CSIMigration feature.
 func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentVolumeSpecDieMut {
-	return diefields.ChildMut(d, volumeAttachmentSourceFields.Get().InlineVolumeSpec)
+	return diefields.ChildMut(d, &volumeAttachmentSourceFields, 1).(*diecorev1.PersistentVolumeSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -540,54 +499,42 @@ func (*VolumeAttachmentSpecDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmen
 
 var VolumeAttachmentSpecBlank = diebase.Blank[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentSpecFieldsTable struct {
-	Attacher diefields.Field[*VolumeAttachmentSpec, string]
-	Source   diefields.Struct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
-	NodeName diefields.Field[*VolumeAttachmentSpec, string]
-}
-
-var volumeAttachmentSpecFields = &diefields.Table[*volumeAttachmentSpecFieldsTable]{Build: func() (f *volumeAttachmentSpecFieldsTable) {
-	f = new(volumeAttachmentSpecFieldsTable)
-	_ = annotated
-	f.Attacher = diefields.NewField[*VolumeAttachmentSpec, string]("attacher")
-	f.Source = diefields.NewStruct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]("source")
-	f.NodeName = diefields.NewField[*VolumeAttachmentSpec, string]("nodeName")
-	return
+var volumeAttachmentSpecFields = diefields.Table{Of: (*VolumeAttachmentSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attacher", Type: (*string)(nil)},
+	{Wire: "source", Kind: diefields.Struct, Die: (*VolumeAttachmentSourceDie)(nil), DieMut: (*VolumeAttachmentSourceDieMut)(nil)},
+	{Wire: "nodeName", Type: (*string)(nil)},
 }}
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
 func (d *VolumeAttachmentSpecDie) Attacher() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentSpecFields.Get().Attacher)
+	return diefields.ValueOf[string](d, &volumeAttachmentSpecFields, 0)
 }
 
 // source represents the volume that should be attached.
 func (d *VolumeAttachmentSpecDie) Source() *VolumeAttachmentSourceDie {
-	return diefields.Child(d, volumeAttachmentSpecFields.Get().Source)
+	return diefields.Child(d, &volumeAttachmentSpecFields, 1).(*VolumeAttachmentSourceDie)
 }
 
 // nodeName represents the node that the volume should be attached to.
 func (d *VolumeAttachmentSpecDie) NodeName() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttachmentSpecFields.Get().NodeName)
+	return diefields.ValueOf[string](d, &volumeAttachmentSpecFields, 2)
 }
 
 // attacher indicates the name of the volume driver that MUST handle this
 // request. This is the name returned by GetPluginName().
 func (d *VolumeAttachmentSpecDieMut) Attacher() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentSpecFields.Get().Attacher)
+	return diefields.ValueMutOf[string](d, &volumeAttachmentSpecFields, 0)
 }
 
 // source represents the volume that should be attached.
 func (d *VolumeAttachmentSpecDieMut) Source() *VolumeAttachmentSourceDieMut {
-	return diefields.ChildMut(d, volumeAttachmentSpecFields.Get().Source)
+	return diefields.ChildMut(d, &volumeAttachmentSpecFields, 1).(*VolumeAttachmentSourceDieMut)
 }
 
 // nodeName represents the node that the volume should be attached to.
 func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttachmentSpecFields.Get().NodeName)
+	return diefields.ValueMutOf[string](d, &volumeAttachmentSpecFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -619,31 +566,18 @@ func (*VolumeAttachmentStatusDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachm
 
 var VolumeAttachmentStatusBlank = diebase.Blank[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttachmentStatusFieldsTable struct {
-	Attached           diefields.Field[*VolumeAttachmentStatus, bool]
-	AttachmentMetadata diefields.MapField[*VolumeAttachmentStatus, string, string]
-	AttachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
-	DetachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
-}
-
-var volumeAttachmentStatusFields = &diefields.Table[*volumeAttachmentStatusFieldsTable]{Build: func() (f *volumeAttachmentStatusFieldsTable) {
-	f = new(volumeAttachmentStatusFieldsTable)
-	_ = annotated
-	f.Attached = diefields.NewField[*VolumeAttachmentStatus, bool]("attached")
-	f.AttachmentMetadata = diefields.NewMap[*VolumeAttachmentStatus, string, string]("attachmentMetadata")
-	f.AttachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("attachError")
-	f.DetachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("detachError")
-	return
+var volumeAttachmentStatusFields = diefields.Table{Of: (*VolumeAttachmentStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attached", Type: (*bool)(nil)},
+	{Wire: "attachmentMetadata", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "attachError", Kind: diefields.Struct, Die: (*VolumeErrorDie)(nil), DieMut: (*VolumeErrorDieMut)(nil)},
+	{Wire: "detachError", Kind: diefields.Struct, Die: (*VolumeErrorDie)(nil), DieMut: (*VolumeErrorDieMut)(nil)},
 }}
 
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
-	return diefields.ValueOf(d, volumeAttachmentStatusFields.Get().Attached)
+	return diefields.ValueOf[bool](d, &volumeAttachmentStatusFields, 0)
 }
 
 // attachmentMetadata is populated with any
@@ -652,28 +586,28 @@ func (d *VolumeAttachmentStatusDie) Attached() diefields.Value[bool] {
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.Map[string, string] {
-	return diefields.MapOf(d, volumeAttachmentStatusFields.Get().AttachmentMetadata)
+	return diefields.MapOf[string, string](d, &volumeAttachmentStatusFields, 1)
 }
 
 // attachError represents the last error encountered during attach operation, if any.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) AttachError() *VolumeErrorDie {
-	return diefields.Child(d, volumeAttachmentStatusFields.Get().AttachError)
+	return diefields.Child(d, &volumeAttachmentStatusFields, 2).(*VolumeErrorDie)
 }
 
 // detachError represents the last error encountered during detach operation, if any.
 // This field must only be set by the entity completing the detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDie) DetachError() *VolumeErrorDie {
-	return diefields.Child(d, volumeAttachmentStatusFields.Get().DetachError)
+	return diefields.Child(d, &volumeAttachmentStatusFields, 3).(*VolumeErrorDie)
 }
 
 // attached indicates the volume is successfully attached.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, volumeAttachmentStatusFields.Get().Attached)
+	return diefields.ValueMutOf[bool](d, &volumeAttachmentStatusFields, 0)
 }
 
 // attachmentMetadata is populated with any
@@ -682,21 +616,21 @@ func (d *VolumeAttachmentStatusDieMut) Attached() diefields.ValueMut[bool] {
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, volumeAttachmentStatusFields.Get().AttachmentMetadata)
+	return diefields.MapMutOf[string, string](d, &volumeAttachmentStatusFields, 1)
 }
 
 // attachError represents the last error encountered during attach operation, if any.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) AttachError() *VolumeErrorDieMut {
-	return diefields.ChildMut(d, volumeAttachmentStatusFields.Get().AttachError)
+	return diefields.ChildMut(d, &volumeAttachmentStatusFields, 2).(*VolumeErrorDieMut)
 }
 
 // detachError represents the last error encountered during detach operation, if any.
 // This field must only be set by the entity completing the detach
 // operation, i.e. the external-attacher.
 func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
-	return diefields.ChildMut(d, volumeAttachmentStatusFields.Get().DetachError)
+	return diefields.ChildMut(d, &volumeAttachmentStatusFields, 3).(*VolumeErrorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -730,26 +664,12 @@ func (*VolumeAttributesClassDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttribut
 
 var VolumeAttributesClassBlank = diebase.BlankOf[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut](VolumeAttributesClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttributesClass"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeAttributesClassFieldsTable struct {
-	Kind       diefields.Field[*VolumeAttributesClass, string]
-	APIVersion diefields.Field[*VolumeAttributesClass, string]
-	Metadata   diefields.Struct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	DriverName diefields.Field[*VolumeAttributesClass, string]
-	Parameters diefields.MapField[*VolumeAttributesClass, string, string]
-}
-
-var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsTable]{Build: func() (f *volumeAttributesClassFieldsTable) {
-	f = new(volumeAttributesClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*VolumeAttributesClass, string]("kind")
-	f.APIVersion = diefields.NewField[*VolumeAttributesClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.DriverName = diefields.NewField[*VolumeAttributesClass, string]("driverName")
-	f.Parameters = diefields.NewMap[*VolumeAttributesClass, string, string]("parameters")
-	return
+var volumeAttributesClassFields = diefields.Table{Of: (*VolumeAttributesClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "driverName", Type: (*string)(nil)},
+	{Wire: "parameters", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -758,7 +678,7 @@ var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsT
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *VolumeAttributesClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().Kind)
+	return diefields.ValueOf[string](d, &volumeAttributesClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -766,19 +686,19 @@ func (d *VolumeAttributesClassDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *VolumeAttributesClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &volumeAttributesClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttributesClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, volumeAttributesClassFields.Get().Metadata)
+	return diefields.Child(d, &volumeAttributesClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // driverName is the name of the CSI driver
 // This field is immutable.
 func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeAttributesClassFields.Get().DriverName)
+	return diefields.ValueOf[string](d, &volumeAttributesClassFields, 3)
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -795,7 +715,7 @@ func (d *VolumeAttributesClassDie) DriverName() diefields.Value[string] {
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
 func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
-	return diefields.MapOf(d, volumeAttributesClassFields.Get().Parameters)
+	return diefields.MapOf[string, string](d, &volumeAttributesClassFields, 4)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -804,7 +724,7 @@ func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *VolumeAttributesClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &volumeAttributesClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -812,19 +732,19 @@ func (d *VolumeAttributesClassDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *VolumeAttributesClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &volumeAttributesClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *VolumeAttributesClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, volumeAttributesClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &volumeAttributesClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // driverName is the name of the CSI driver
 // This field is immutable.
 func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeAttributesClassFields.Get().DriverName)
+	return diefields.ValueMutOf[string](d, &volumeAttributesClassFields, 3)
 }
 
 // parameters hold volume attributes defined by the CSI driver. These values
@@ -841,7 +761,7 @@ func (d *VolumeAttributesClassDieMut) DriverName() diefields.ValueMut[string] {
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
 func (d *VolumeAttributesClassDieMut) Parameters() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, volumeAttributesClassFields.Get().Parameters)
+	return diefields.MapMutOf[string, string](d, &volumeAttributesClassFields, 4)
 }
 
 // VolumeAttributesClassList is a collection of VolumeAttributesClass objects.
@@ -895,60 +815,48 @@ func (*VolumeErrorDieMut) DieFrom(b diebase.DieMutBase[*VolumeError, *VolumeErro
 
 var VolumeErrorBlank = diebase.Blank[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type volumeErrorFieldsTable struct {
-	Time      diefields.Field[*VolumeError, diemetav1.Time]
-	Message   diefields.Field[*VolumeError, string]
-	ErrorCode diefields.Field[*VolumeError, *int32]
-}
-
-var volumeErrorFields = &diefields.Table[*volumeErrorFieldsTable]{Build: func() (f *volumeErrorFieldsTable) {
-	f = new(volumeErrorFieldsTable)
-	_ = annotated
-	f.Time = diefields.NewField[*VolumeError, diemetav1.Time]("time")
-	f.Message = diefields.NewField[*VolumeError, string]("message")
-	f.ErrorCode = diefields.NewField[*VolumeError, *int32]("errorCode")
-	return
+var volumeErrorFields = diefields.Table{Of: (*VolumeError)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "time", Type: (*diemetav1.Time)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "errorCode", Type: (**int32)(nil)},
 }}
 
 // time represents the time the error was encountered.
 func (d *VolumeErrorDie) Time() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, volumeErrorFields.Get().Time)
+	return diefields.ValueOf[diemetav1.Time](d, &volumeErrorFields, 0)
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string maybe logged, so it should not contain sensitive
 // information.
 func (d *VolumeErrorDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, volumeErrorFields.Get().Message)
+	return diefields.ValueOf[string](d, &volumeErrorFields, 1)
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, alpha field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
 func (d *VolumeErrorDie) ErrorCode() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, volumeErrorFields.Get().ErrorCode)
+	return diefields.OptionalOf[int32](d, &volumeErrorFields, 2)
 }
 
 // time represents the time the error was encountered.
 func (d *VolumeErrorDieMut) Time() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, volumeErrorFields.Get().Time)
+	return diefields.ValueMutOf[diemetav1.Time](d, &volumeErrorFields, 0)
 }
 
 // message represents the error encountered during Attach or Detach operation.
 // This string maybe logged, so it should not contain sensitive
 // information.
 func (d *VolumeErrorDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, volumeErrorFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &volumeErrorFields, 1)
 }
 
 // errorCode is a numeric gRPC code representing the error encountered during Attach or Detach operations.
 //
 // This is an optional, alpha field that requires the MutableCSINodeAllocatableCount feature gate being enabled to be set.
 func (d *VolumeErrorDieMut) ErrorCode() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, volumeErrorFields.Get().ErrorCode)
+	return diefields.OptionalMutOf[int32](d, &volumeErrorFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1048,12 +956,12 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/storage/v1alpha1",
 	},
 	Tables: func() {
-		cSIStorageCapacityFields.Get()
-		volumeAttachmentFields.Get()
-		volumeAttachmentSourceFields.Get()
-		volumeAttachmentSpecFields.Get()
-		volumeAttachmentStatusFields.Get()
-		volumeAttributesClassFields.Get()
-		volumeErrorFields.Get()
+		cSIStorageCapacityFields.Build()
+		volumeAttachmentFields.Build()
+		volumeAttachmentSourceFields.Build()
+		volumeAttachmentSpecFields.Build()
+		volumeAttachmentStatusFields.Build()
+		volumeAttributesClassFields.Build()
+		volumeErrorFields.Build()
 	},
 })

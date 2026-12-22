@@ -73,7 +73,8 @@ The cost is spelling the mutable type in stamp functions (`func(m *DeploymentDie
 ### Compiled once, not once per die
 
 Go compiles a generic method once per shape of type argument. Every pointer type is one shape, while every struct is its own. So:
-- The bases are generic over the value's pointer type, `DieBase[*T, D, M]`, as are the field tables and field references. Their methods compile once for all dies.
+- The bases are generic over the value's pointer type, `DieBase[*T, D, M]`. Their methods compile once for all dies.
+- Field tables aren't generic, and aren't code: each is constant data, its types named by nil pointers, and an accessor names its field by index.
 - Operations that don't need to be methods are functions in the `die` package (`die.FeedJSON`, `die.ReleaseApplyPatch`, `die.Intent`). A method of a generic base is compiled for every die whether it's called or not: about 1,400 functions per method in core/v1. A function is compiled once.
 
 ### Errors at the boundaries; mistakes panic
@@ -118,7 +119,7 @@ diegen reads upstream source and its markers with `go/packages`, type checking f
 
 ### Generated code behaves like the user's own
 
-- **No per-type work at init:** each field table is a static variable, built on first use.
+- **No per-type work at init:** each field table is a static variable, which the linker lays out, and is built and checked against its type on first use.
 - **One `annotated` variable per package:** every table depends on it, so annotations are registered before any schema is built, whatever order Go initializes variables in.
 - **The user's header:** generated files start with the user's header, then the standard `Code generated … DO NOT EDIT.` line.
 - **Lint-clean output:** generated code passes golangci-lint's default linters, which users may run over generated files too. An alias of a deprecated upstream declaration is deprecated too, with upstream's notice, and carries only the `nolint` directives it needs. Upstream's own lint directives aren't copied into die docs.

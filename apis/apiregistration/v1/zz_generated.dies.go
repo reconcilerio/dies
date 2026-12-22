@@ -63,26 +63,12 @@ func (*APIServiceDieMut) DieFrom(b diebase.DieMutBase[*APIService, *APIServiceDi
 
 var APIServiceBlank = diebase.BlankOf[APIService, *APIServiceDie, *APIServiceDieMut](APIService{TypeMeta: metav1.TypeMeta{APIVersion: "apiregistration.k8s.io/v1", Kind: "APIService"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIServiceFieldsTable struct {
-	Kind       diefields.Field[*APIService, string]
-	APIVersion diefields.Field[*APIService, string]
-	Metadata   diefields.Struct[*APIService, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*APIService, *APIServiceSpecDie, *APIServiceSpecDieMut]
-	Status     diefields.Struct[*APIService, *APIServiceStatusDie, *APIServiceStatusDieMut]
-}
-
-var aPIServiceFields = &diefields.Table[*aPIServiceFieldsTable]{Build: func() (f *aPIServiceFieldsTable) {
-	f = new(aPIServiceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIService, string]("kind")
-	f.APIVersion = diefields.NewField[*APIService, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*APIService, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*APIService, *APIServiceSpecDie, *APIServiceSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*APIService, *APIServiceStatusDie, *APIServiceStatusDieMut]("status")
-	return
+var aPIServiceFields = diefields.Table{Of: (*APIService)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*APIServiceSpecDie)(nil), DieMut: (*APIServiceSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*APIServiceStatusDie)(nil), DieMut: (*APIServiceStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -91,7 +77,7 @@ var aPIServiceFields = &diefields.Table[*aPIServiceFieldsTable]{Build: func() (f
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIServiceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIServiceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -99,23 +85,23 @@ func (d *APIServiceDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIServiceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &aPIServiceFields, 1)
 }
 
 // Standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *APIServiceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, aPIServiceFields.Get().Metadata)
+	return diefields.Child(d, &aPIServiceFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // Spec contains information for locating and communicating with a server
 func (d *APIServiceDie) Spec() *APIServiceSpecDie {
-	return diefields.Child(d, aPIServiceFields.Get().Spec)
+	return diefields.Child(d, &aPIServiceFields, 3).(*APIServiceSpecDie)
 }
 
 // Status contains derived information about an API server
 func (d *APIServiceDie) Status() *APIServiceStatusDie {
-	return diefields.Child(d, aPIServiceFields.Get().Status)
+	return diefields.Child(d, &aPIServiceFields, 4).(*APIServiceStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -124,7 +110,7 @@ func (d *APIServiceDie) Status() *APIServiceStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIServiceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIServiceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -132,23 +118,23 @@ func (d *APIServiceDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIServiceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &aPIServiceFields, 1)
 }
 
 // Standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *APIServiceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, aPIServiceFields.Get().Metadata)
+	return diefields.ChildMut(d, &aPIServiceFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // Spec contains information for locating and communicating with a server
 func (d *APIServiceDieMut) Spec() *APIServiceSpecDieMut {
-	return diefields.ChildMut(d, aPIServiceFields.Get().Spec)
+	return diefields.ChildMut(d, &aPIServiceFields, 3).(*APIServiceSpecDieMut)
 }
 
 // Status contains derived information about an API server
 func (d *APIServiceDieMut) Status() *APIServiceStatusDieMut {
-	return diefields.ChildMut(d, aPIServiceFields.Get().Status)
+	return diefields.ChildMut(d, &aPIServiceFields, 4).(*APIServiceStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -180,78 +166,64 @@ func (*APIServiceConditionDieMut) DieFrom(b diebase.DieMutBase[*APIServiceCondit
 
 var APIServiceConditionBlank = diebase.Blank[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIServiceConditionFieldsTable struct {
-	Type               diefields.Field[*APIServiceCondition, APIServiceConditionType]
-	Status             diefields.Field[*APIServiceCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*APIServiceCondition, diemetav1.Time]
-	Reason             diefields.Field[*APIServiceCondition, string]
-	Message            diefields.Field[*APIServiceCondition, string]
-}
-
-var aPIServiceConditionFields = &diefields.Table[*aPIServiceConditionFieldsTable]{Build: func() (f *aPIServiceConditionFieldsTable) {
-	f = new(aPIServiceConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*APIServiceCondition, APIServiceConditionType]("type")
-	f.Status = diefields.NewField[*APIServiceCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*APIServiceCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*APIServiceCondition, string]("reason")
-	f.Message = diefields.NewField[*APIServiceCondition, string]("message")
-	return
+var aPIServiceConditionFields = diefields.Table{Of: (*APIServiceCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*APIServiceConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // Type is the type of the condition.
 func (d *APIServiceConditionDie) Type() diefields.Value[APIServiceConditionType] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Type)
+	return diefields.ValueOf[APIServiceConditionType](d, &aPIServiceConditionFields, 0)
 }
 
 // Status is the status of the condition.
 // Can be True, False, Unknown.
 func (d *APIServiceConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &aPIServiceConditionFields, 1)
 }
 
 // Last time the condition transitioned from one status to another.
 func (d *APIServiceConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &aPIServiceConditionFields, 2)
 }
 
 // Unique, one-word, CamelCase reason for the condition's last transition.
 func (d *APIServiceConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &aPIServiceConditionFields, 3)
 }
 
 // Human-readable message indicating details about last transition.
 func (d *APIServiceConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &aPIServiceConditionFields, 4)
 }
 
 // Type is the type of the condition.
 func (d *APIServiceConditionDieMut) Type() diefields.ValueMut[APIServiceConditionType] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Type)
+	return diefields.ValueMutOf[APIServiceConditionType](d, &aPIServiceConditionFields, 0)
 }
 
 // Status is the status of the condition.
 // Can be True, False, Unknown.
 func (d *APIServiceConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &aPIServiceConditionFields, 1)
 }
 
 // Last time the condition transitioned from one status to another.
 func (d *APIServiceConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &aPIServiceConditionFields, 2)
 }
 
 // Unique, one-word, CamelCase reason for the condition's last transition.
 func (d *APIServiceConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &aPIServiceConditionFields, 3)
 }
 
 // Human-readable message indicating details about last transition.
 func (d *APIServiceConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &aPIServiceConditionFields, 4)
 }
 
 // APIServiceList is a list of APIService objects.
@@ -306,30 +278,14 @@ func (*APIServiceSpecDieMut) DieFrom(b diebase.DieMutBase[*APIServiceSpec, *APIS
 
 var APIServiceSpecBlank = diebase.Blank[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIServiceSpecFieldsTable struct {
-	Service               diefields.Struct[*APIServiceSpec, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	Group                 diefields.Field[*APIServiceSpec, string]
-	Version               diefields.Field[*APIServiceSpec, string]
-	InsecureSkipTLSVerify diefields.Field[*APIServiceSpec, bool]
-	CABundle              diefields.Field[*APIServiceSpec, []byte]
-	GroupPriorityMinimum  diefields.Field[*APIServiceSpec, int32]
-	VersionPriority       diefields.Field[*APIServiceSpec, int32]
-}
-
-var aPIServiceSpecFields = &diefields.Table[*aPIServiceSpecFieldsTable]{Build: func() (f *aPIServiceSpecFieldsTable) {
-	f = new(aPIServiceSpecFieldsTable)
-	_ = annotated
-	f.Service = diefields.NewStruct[*APIServiceSpec, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.Group = diefields.NewField[*APIServiceSpec, string]("group")
-	f.Version = diefields.NewField[*APIServiceSpec, string]("version")
-	f.InsecureSkipTLSVerify = diefields.NewField[*APIServiceSpec, bool]("insecureSkipTLSVerify")
-	f.CABundle = diefields.NewField[*APIServiceSpec, []byte]("caBundle")
-	f.GroupPriorityMinimum = diefields.NewField[*APIServiceSpec, int32]("groupPriorityMinimum")
-	f.VersionPriority = diefields.NewField[*APIServiceSpec, int32]("versionPriority")
-	return
+var aPIServiceSpecFields = diefields.Table{Of: (*APIServiceSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "service", Kind: diefields.Struct, Die: (*ServiceReferenceDie)(nil), DieMut: (*ServiceReferenceDieMut)(nil)},
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "insecureSkipTLSVerify", Type: (*bool)(nil)},
+	{Wire: "caBundle", Type: (*[]byte)(nil)},
+	{Wire: "groupPriorityMinimum", Type: (*int32)(nil)},
+	{Wire: "versionPriority", Type: (*int32)(nil)},
 }}
 
 // Service is a reference to the service for this API server.  It must communicate
@@ -337,29 +293,29 @@ var aPIServiceSpecFields = &diefields.Table[*aPIServiceSpecFieldsTable]{Build: f
 // If the Service is nil, that means the handling for the API groupversion is handled locally on this server.
 // The call will simply delegate to the normal handler chain to be fulfilled.
 func (d *APIServiceSpecDie) Service() *ServiceReferenceDie {
-	return diefields.Child(d, aPIServiceSpecFields.Get().Service)
+	return diefields.Child(d, &aPIServiceSpecFields, 0).(*ServiceReferenceDie)
 }
 
 // Group is the API group name this server hosts
 func (d *APIServiceSpecDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().Group)
+	return diefields.ValueOf[string](d, &aPIServiceSpecFields, 1)
 }
 
 // Version is the API version this server hosts.  For example, "v1"
 func (d *APIServiceSpecDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().Version)
+	return diefields.ValueOf[string](d, &aPIServiceSpecFields, 2)
 }
 
 // InsecureSkipTLSVerify disables TLS certificate verification when communicating with this server.
 // This is strongly discouraged.  You should use the CABundle instead.
 func (d *APIServiceSpecDie) InsecureSkipTLSVerify() diefields.Value[bool] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().InsecureSkipTLSVerify)
+	return diefields.ValueOf[bool](d, &aPIServiceSpecFields, 3)
 }
 
 // CABundle is a PEM encoded CA bundle which will be used to validate an API server's serving certificate.
 // If unspecified, system trust roots on the apiserver are used.
 func (d *APIServiceSpecDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().CABundle)
+	return diefields.ValueOf[[]byte](d, &aPIServiceSpecFields, 4)
 }
 
 // GroupPriorityMinimum is the priority this group should have at least. Higher priority means that the group is preferred by clients over lower priority ones.
@@ -369,7 +325,7 @@ func (d *APIServiceSpecDie) CABundle() diefields.Value[[]byte] {
 // We'd recommend something like: *.k8s.io (except extensions) at 18000 and
 // PaaSes (OpenShift, Deis) are recommended to be in the 2000s
 func (d *APIServiceSpecDie) GroupPriorityMinimum() diefields.Value[int32] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().GroupPriorityMinimum)
+	return diefields.ValueOf[int32](d, &aPIServiceSpecFields, 5)
 }
 
 // VersionPriority controls the ordering of this API version inside of its group.  Must be greater than zero.
@@ -383,7 +339,7 @@ func (d *APIServiceSpecDie) GroupPriorityMinimum() diefields.Value[int32] {
 // version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
 func (d *APIServiceSpecDie) VersionPriority() diefields.Value[int32] {
-	return diefields.ValueOf(d, aPIServiceSpecFields.Get().VersionPriority)
+	return diefields.ValueOf[int32](d, &aPIServiceSpecFields, 6)
 }
 
 // Service is a reference to the service for this API server.  It must communicate
@@ -391,29 +347,29 @@ func (d *APIServiceSpecDie) VersionPriority() diefields.Value[int32] {
 // If the Service is nil, that means the handling for the API groupversion is handled locally on this server.
 // The call will simply delegate to the normal handler chain to be fulfilled.
 func (d *APIServiceSpecDieMut) Service() *ServiceReferenceDieMut {
-	return diefields.ChildMut(d, aPIServiceSpecFields.Get().Service)
+	return diefields.ChildMut(d, &aPIServiceSpecFields, 0).(*ServiceReferenceDieMut)
 }
 
 // Group is the API group name this server hosts
 func (d *APIServiceSpecDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &aPIServiceSpecFields, 1)
 }
 
 // Version is the API version this server hosts.  For example, "v1"
 func (d *APIServiceSpecDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &aPIServiceSpecFields, 2)
 }
 
 // InsecureSkipTLSVerify disables TLS certificate verification when communicating with this server.
 // This is strongly discouraged.  You should use the CABundle instead.
 func (d *APIServiceSpecDieMut) InsecureSkipTLSVerify() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().InsecureSkipTLSVerify)
+	return diefields.ValueMutOf[bool](d, &aPIServiceSpecFields, 3)
 }
 
 // CABundle is a PEM encoded CA bundle which will be used to validate an API server's serving certificate.
 // If unspecified, system trust roots on the apiserver are used.
 func (d *APIServiceSpecDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().CABundle)
+	return diefields.ValueMutOf[[]byte](d, &aPIServiceSpecFields, 4)
 }
 
 // GroupPriorityMinimum is the priority this group should have at least. Higher priority means that the group is preferred by clients over lower priority ones.
@@ -423,7 +379,7 @@ func (d *APIServiceSpecDieMut) CABundle() diefields.ValueMut[[]byte] {
 // We'd recommend something like: *.k8s.io (except extensions) at 18000 and
 // PaaSes (OpenShift, Deis) are recommended to be in the 2000s
 func (d *APIServiceSpecDieMut) GroupPriorityMinimum() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().GroupPriorityMinimum)
+	return diefields.ValueMutOf[int32](d, &aPIServiceSpecFields, 5)
 }
 
 // VersionPriority controls the ordering of this API version inside of its group.  Must be greater than zero.
@@ -437,7 +393,7 @@ func (d *APIServiceSpecDieMut) GroupPriorityMinimum() diefields.ValueMut[int32] 
 // version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
 func (d *APIServiceSpecDieMut) VersionPriority() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, aPIServiceSpecFields.Get().VersionPriority)
+	return diefields.ValueMutOf[int32](d, &aPIServiceSpecFields, 6)
 }
 
 // +kubebuilder:object:generate=false
@@ -469,28 +425,18 @@ func (*APIServiceStatusDieMut) DieFrom(b diebase.DieMutBase[*APIServiceStatus, *
 
 var APIServiceStatusBlank = diebase.Blank[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIServiceStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType]
-}
-
-var aPIServiceStatusFields = &diefields.Table[*aPIServiceStatusFieldsTable]{Build: func() (f *aPIServiceStatusFieldsTable) {
-	f = new(aPIServiceStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]("conditions", func(k APIServiceConditionType) []any { return []any{k} }, func(e APIServiceCondition) APIServiceConditionType { return e.Type })
-	return
+var aPIServiceStatusFields = diefields.Table{Of: (*APIServiceStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*APIServiceCondition)(nil), Die: (*APIServiceConditionDie)(nil), DieMut: (*APIServiceConditionDieMut)(nil), Key: func(k APIServiceConditionType) []any { return []any{k} }, KeyOf: func(e APIServiceCondition) APIServiceConditionType { return e.Type }},
 }}
 
 // Current service state of apiService.
 func (d *APIServiceStatusDie) Conditions() *APIServiceConditionListMap {
-	return diefields.ListMapOf(d, aPIServiceStatusFields.Get().Conditions)
+	return diefields.ListMapOf[APIServiceCondition, *APIServiceConditionDie, APIServiceConditionType](d, &aPIServiceStatusFields, 0)
 }
 
 // Current service state of apiService.
 func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
-	return diefields.ListMapMutOf(d, aPIServiceStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType](d, &aPIServiceStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -522,56 +468,44 @@ func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *
 
 var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[*ServiceReference, string]
-	Name      diefields.Field[*ServiceReference, string]
-	Port      diefields.Field[*ServiceReference, *int32]
-}
-
-var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
-	f = new(serviceReferenceFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[*ServiceReference, string]("name")
-	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
-	return
+var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "port", Type: (**int32)(nil)},
 }}
 
 // Namespace is the namespace of the service
 func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &serviceReferenceFields, 0)
 }
 
 // Name is the name of the service
 func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &serviceReferenceFields, 1)
 }
 
 // If specified, the port on the service that hosting webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
 func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, serviceReferenceFields.Get().Port)
+	return diefields.OptionalOf[int32](d, &serviceReferenceFields, 2)
 }
 
 // Namespace is the namespace of the service
 func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 0)
 }
 
 // Name is the name of the service
 func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 1)
 }
 
 // If specified, the port on the service that hosting webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
 func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, serviceReferenceFields.Get().Port)
+	return diefields.OptionalMutOf[int32](d, &serviceReferenceFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -647,10 +581,10 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/kube-aggregator/pkg/apis/apiregistration/v1",
 	},
 	Tables: func() {
-		aPIServiceFields.Get()
-		aPIServiceConditionFields.Get()
-		aPIServiceSpecFields.Get()
-		aPIServiceStatusFields.Get()
-		serviceReferenceFields.Get()
+		aPIServiceFields.Build()
+		aPIServiceConditionFields.Build()
+		aPIServiceSpecFields.Build()
+		aPIServiceStatusFields.Build()
+		serviceReferenceFields.Build()
 	},
 })

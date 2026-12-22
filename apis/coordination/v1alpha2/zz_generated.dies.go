@@ -64,24 +64,11 @@ func (*LeaseCandidateDieMut) DieFrom(b diebase.DieMutBase[*LeaseCandidate, *Leas
 
 var LeaseCandidateBlank = diebase.BlankOf[LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut](LeaseCandidate{TypeMeta: metav1.TypeMeta{APIVersion: "coordination.k8s.io/v1alpha2", Kind: "LeaseCandidate"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type leaseCandidateFieldsTable struct {
-	Kind       diefields.Field[*LeaseCandidate, string]
-	APIVersion diefields.Field[*LeaseCandidate, string]
-	Metadata   diefields.Struct[*LeaseCandidate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*LeaseCandidate, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
-}
-
-var leaseCandidateFields = &diefields.Table[*leaseCandidateFieldsTable]{Build: func() (f *leaseCandidateFieldsTable) {
-	f = new(leaseCandidateFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*LeaseCandidate, string]("kind")
-	f.APIVersion = diefields.NewField[*LeaseCandidate, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*LeaseCandidate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*LeaseCandidate, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]("spec")
-	return
+var leaseCandidateFields = diefields.Table{Of: (*LeaseCandidate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*LeaseCandidateSpecDie)(nil), DieMut: (*LeaseCandidateSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -90,7 +77,7 @@ var leaseCandidateFields = &diefields.Table[*leaseCandidateFieldsTable]{Build: f
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LeaseCandidateDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseCandidateFields.Get().Kind)
+	return diefields.ValueOf[string](d, &leaseCandidateFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -98,19 +85,19 @@ func (d *LeaseCandidateDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LeaseCandidateDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseCandidateFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &leaseCandidateFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LeaseCandidateDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, leaseCandidateFields.Get().Metadata)
+	return diefields.Child(d, &leaseCandidateFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the specification of the Lease.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *LeaseCandidateDie) Spec() *LeaseCandidateSpecDie {
-	return diefields.Child(d, leaseCandidateFields.Get().Spec)
+	return diefields.Child(d, &leaseCandidateFields, 3).(*LeaseCandidateSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -119,7 +106,7 @@ func (d *LeaseCandidateDie) Spec() *LeaseCandidateSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LeaseCandidateDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseCandidateFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &leaseCandidateFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -127,19 +114,19 @@ func (d *LeaseCandidateDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LeaseCandidateDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseCandidateFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &leaseCandidateFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LeaseCandidateDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, leaseCandidateFields.Get().Metadata)
+	return diefields.ChildMut(d, &leaseCandidateFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the specification of the Lease.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *LeaseCandidateDieMut) Spec() *LeaseCandidateSpecDieMut {
-	return diefields.ChildMut(d, leaseCandidateFields.Get().Spec)
+	return diefields.ChildMut(d, &leaseCandidateFields, 3).(*LeaseCandidateSpecDieMut)
 }
 
 // LeaseCandidateList is a list of Lease objects.
@@ -193,34 +180,19 @@ func (*LeaseCandidateSpecDieMut) DieFrom(b diebase.DieMutBase[*LeaseCandidateSpe
 
 var LeaseCandidateSpecBlank = diebase.Blank[LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type leaseCandidateSpecFieldsTable struct {
-	LeaseName        diefields.Field[*LeaseCandidateSpec, string]
-	PingTime         diefields.Field[*LeaseCandidateSpec, *diemetav1.MicroTime]
-	RenewTime        diefields.Field[*LeaseCandidateSpec, *diemetav1.MicroTime]
-	BinaryVersion    diefields.Field[*LeaseCandidateSpec, string]
-	EmulationVersion diefields.Field[*LeaseCandidateSpec, string]
-	Strategy         diefields.Field[*LeaseCandidateSpec, diecoordinationv1.CoordinatedLeaseStrategy]
-}
-
-var leaseCandidateSpecFields = &diefields.Table[*leaseCandidateSpecFieldsTable]{Build: func() (f *leaseCandidateSpecFieldsTable) {
-	f = new(leaseCandidateSpecFieldsTable)
-	_ = annotated
-	f.LeaseName = diefields.NewField[*LeaseCandidateSpec, string]("leaseName")
-	f.PingTime = diefields.NewField[*LeaseCandidateSpec, *diemetav1.MicroTime]("pingTime")
-	f.RenewTime = diefields.NewField[*LeaseCandidateSpec, *diemetav1.MicroTime]("renewTime")
-	f.BinaryVersion = diefields.NewField[*LeaseCandidateSpec, string]("binaryVersion")
-	f.EmulationVersion = diefields.NewField[*LeaseCandidateSpec, string]("emulationVersion")
-	f.Strategy = diefields.NewField[*LeaseCandidateSpec, diecoordinationv1.CoordinatedLeaseStrategy]("strategy")
-	return
+var leaseCandidateSpecFields = diefields.Table{Of: (*LeaseCandidateSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "leaseName", Type: (*string)(nil)},
+	{Wire: "pingTime", Type: (**diemetav1.MicroTime)(nil)},
+	{Wire: "renewTime", Type: (**diemetav1.MicroTime)(nil)},
+	{Wire: "binaryVersion", Type: (*string)(nil)},
+	{Wire: "emulationVersion", Type: (*string)(nil)},
+	{Wire: "strategy", Type: (*diecoordinationv1.CoordinatedLeaseStrategy)(nil)},
 }}
 
 // leaseName is the name of the lease for which this candidate is contending.
 // This field is immutable.
 func (d *LeaseCandidateSpecDie) LeaseName() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseCandidateSpecFields.Get().LeaseName)
+	return diefields.ValueOf[string](d, &leaseCandidateSpecFields, 0)
 }
 
 // pingTime is the last time that the server has requested the LeaseCandidate
@@ -228,7 +200,7 @@ func (d *LeaseCandidateSpecDie) LeaseName() diefields.Value[string] {
 // LeaseCandidates have become ineligible. When PingTime is updated, the
 // LeaseCandidate will respond by updating RenewTime.
 func (d *LeaseCandidateSpecDie) PingTime() diefields.Optional[diemetav1.MicroTime] {
-	return diefields.OptionalOf(d, leaseCandidateSpecFields.Get().PingTime)
+	return diefields.OptionalOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 1)
 }
 
 // renewTime is the time that the LeaseCandidate was last updated.
@@ -239,20 +211,20 @@ func (d *LeaseCandidateSpecDie) PingTime() diefields.Optional[diemetav1.MicroTim
 // since the last renew. The PingTime field is updated regularly to prevent
 // garbage collection for still active LeaseCandidates.
 func (d *LeaseCandidateSpecDie) RenewTime() diefields.Optional[diemetav1.MicroTime] {
-	return diefields.OptionalOf(d, leaseCandidateSpecFields.Get().RenewTime)
+	return diefields.OptionalOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 2)
 }
 
 // binaryVersion is the binary version. It must be in a semver format without leading `v`.
 // This field is required.
 func (d *LeaseCandidateSpecDie) BinaryVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseCandidateSpecFields.Get().BinaryVersion)
+	return diefields.ValueOf[string](d, &leaseCandidateSpecFields, 3)
 }
 
 // emulationVersion is the emulation version. It must be in a semver format without leading `v`.
 // EmulationVersion must be less than or equal to BinaryVersion.
 // This field is required when strategy is "OldestEmulationVersion"
 func (d *LeaseCandidateSpecDie) EmulationVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseCandidateSpecFields.Get().EmulationVersion)
+	return diefields.ValueOf[string](d, &leaseCandidateSpecFields, 4)
 }
 
 // strategy is the strategy that coordinated leader election will use for picking the leader.
@@ -260,13 +232,13 @@ func (d *LeaseCandidateSpecDie) EmulationVersion() diefields.Value[string] {
 // by the candidate with the latest BinaryVersion will be used. If there is still conflict,
 // this is a user error and coordinated leader election will not operate the Lease until resolved.
 func (d *LeaseCandidateSpecDie) Strategy() diefields.Value[diecoordinationv1.CoordinatedLeaseStrategy] {
-	return diefields.ValueOf(d, leaseCandidateSpecFields.Get().Strategy)
+	return diefields.ValueOf[diecoordinationv1.CoordinatedLeaseStrategy](d, &leaseCandidateSpecFields, 5)
 }
 
 // leaseName is the name of the lease for which this candidate is contending.
 // This field is immutable.
 func (d *LeaseCandidateSpecDieMut) LeaseName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseCandidateSpecFields.Get().LeaseName)
+	return diefields.ValueMutOf[string](d, &leaseCandidateSpecFields, 0)
 }
 
 // pingTime is the last time that the server has requested the LeaseCandidate
@@ -274,7 +246,7 @@ func (d *LeaseCandidateSpecDieMut) LeaseName() diefields.ValueMut[string] {
 // LeaseCandidates have become ineligible. When PingTime is updated, the
 // LeaseCandidate will respond by updating RenewTime.
 func (d *LeaseCandidateSpecDieMut) PingTime() diefields.OptionalMut[diemetav1.MicroTime] {
-	return diefields.OptionalMutOf(d, leaseCandidateSpecFields.Get().PingTime)
+	return diefields.OptionalMutOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 1)
 }
 
 // renewTime is the time that the LeaseCandidate was last updated.
@@ -285,20 +257,20 @@ func (d *LeaseCandidateSpecDieMut) PingTime() diefields.OptionalMut[diemetav1.Mi
 // since the last renew. The PingTime field is updated regularly to prevent
 // garbage collection for still active LeaseCandidates.
 func (d *LeaseCandidateSpecDieMut) RenewTime() diefields.OptionalMut[diemetav1.MicroTime] {
-	return diefields.OptionalMutOf(d, leaseCandidateSpecFields.Get().RenewTime)
+	return diefields.OptionalMutOf[diemetav1.MicroTime](d, &leaseCandidateSpecFields, 2)
 }
 
 // binaryVersion is the binary version. It must be in a semver format without leading `v`.
 // This field is required.
 func (d *LeaseCandidateSpecDieMut) BinaryVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseCandidateSpecFields.Get().BinaryVersion)
+	return diefields.ValueMutOf[string](d, &leaseCandidateSpecFields, 3)
 }
 
 // emulationVersion is the emulation version. It must be in a semver format without leading `v`.
 // EmulationVersion must be less than or equal to BinaryVersion.
 // This field is required when strategy is "OldestEmulationVersion"
 func (d *LeaseCandidateSpecDieMut) EmulationVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseCandidateSpecFields.Get().EmulationVersion)
+	return diefields.ValueMutOf[string](d, &leaseCandidateSpecFields, 4)
 }
 
 // strategy is the strategy that coordinated leader election will use for picking the leader.
@@ -306,7 +278,7 @@ func (d *LeaseCandidateSpecDieMut) EmulationVersion() diefields.ValueMut[string]
 // by the candidate with the latest BinaryVersion will be used. If there is still conflict,
 // this is a user error and coordinated leader election will not operate the Lease until resolved.
 func (d *LeaseCandidateSpecDieMut) Strategy() diefields.ValueMut[diecoordinationv1.CoordinatedLeaseStrategy] {
-	return diefields.ValueMutOf(d, leaseCandidateSpecFields.Get().Strategy)
+	return diefields.ValueMutOf[diecoordinationv1.CoordinatedLeaseStrategy](d, &leaseCandidateSpecFields, 5)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -375,7 +347,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/coordination/v1alpha2",
 	},
 	Tables: func() {
-		leaseCandidateFields.Get()
-		leaseCandidateSpecFields.Get()
+		leaseCandidateFields.Build()
+		leaseCandidateSpecFields.Build()
 	},
 })

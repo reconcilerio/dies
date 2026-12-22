@@ -61,24 +61,11 @@ func (*OrderDieMut) DieFrom(b diebase.DieMutBase[*Order, *OrderDie, *OrderDieMut
 
 var OrderBlank = diebase.BlankOf[Order, *OrderDie, *OrderDieMut](Order{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Order"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type orderFieldsTable struct {
-	Kind       diefields.Field[*Order, string]
-	APIVersion diefields.Field[*Order, string]
-	Metadata   diefields.Struct[*Order, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Order, *OrderSpecDie, *OrderSpecDieMut]
-}
-
-var orderFields = &diefields.Table[*orderFieldsTable]{Build: func() (f *orderFieldsTable) {
-	f = new(orderFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Order, string]("kind")
-	f.APIVersion = diefields.NewField[*Order, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Order, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Order, *OrderSpecDie, *OrderSpecDieMut]("spec")
-	return
+var orderFields = diefields.Table{Of: (*Order)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*OrderSpecDie)(nil), DieMut: (*OrderSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -87,7 +74,7 @@ var orderFields = &diefields.Table[*orderFieldsTable]{Build: func() (f *orderFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *OrderDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, orderFields.Get().Kind)
+	return diefields.ValueOf[string](d, &orderFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -95,14 +82,14 @@ func (d *OrderDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *OrderDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, orderFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &orderFields, 1)
 }
 
 func (d *OrderDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, orderFields.Get().Metadata)
+	return diefields.Child(d, &orderFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *OrderDie) Spec() *OrderSpecDie { return diefields.Child(d, orderFields.Get().Spec) }
+func (d *OrderDie) Spec() *OrderSpecDie { return diefields.Child(d, &orderFields, 3).(*OrderSpecDie) }
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -110,7 +97,7 @@ func (d *OrderDie) Spec() *OrderSpecDie { return diefields.Child(d, orderFields.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *OrderDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, orderFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &orderFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -118,14 +105,16 @@ func (d *OrderDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *OrderDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, orderFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &orderFields, 1)
 }
 
 func (d *OrderDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, orderFields.Get().Metadata)
+	return diefields.ChildMut(d, &orderFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
-func (d *OrderDieMut) Spec() *OrderSpecDieMut { return diefields.ChildMut(d, orderFields.Get().Spec) }
+func (d *OrderDieMut) Spec() *OrderSpecDieMut {
+	return diefields.ChildMut(d, &orderFields, 3).(*OrderSpecDieMut)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -154,36 +143,25 @@ func (*OrderItemDieMut) DieFrom(b diebase.DieMutBase[*OrderItem, *OrderItemDie, 
 
 var OrderItemBlank = diebase.Blank[OrderItem, *OrderItemDie, *OrderItemDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type orderItemFieldsTable struct {
-	Name     diefields.Field[*OrderItem, string]
-	Quantity diefields.Field[*OrderItem, int32]
-}
-
-var orderItemFields = &diefields.Table[*orderItemFieldsTable]{Build: func() (f *orderItemFieldsTable) {
-	f = new(orderItemFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*OrderItem, string]("name")
-	f.Quantity = diefields.NewField[*OrderItem, int32]("quantity")
-	return
+var orderItemFields = diefields.Table{Of: (*OrderItem)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "quantity", Type: (*int32)(nil)},
 }}
 
 func (d *OrderItemDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, orderItemFields.Get().Name)
+	return diefields.ValueOf[string](d, &orderItemFields, 0)
 }
 
 func (d *OrderItemDie) Quantity() diefields.Value[int32] {
-	return diefields.ValueOf(d, orderItemFields.Get().Quantity)
+	return diefields.ValueOf[int32](d, &orderItemFields, 1)
 }
 
 func (d *OrderItemDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, orderItemFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &orderItemFields, 0)
 }
 
 func (d *OrderItemDieMut) Quantity() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, orderItemFields.Get().Quantity)
+	return diefields.ValueMutOf[int32](d, &orderItemFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -213,26 +191,16 @@ func (*OrderSpecDieMut) DieFrom(b diebase.DieMutBase[*OrderSpec, *OrderSpecDie, 
 
 var OrderSpecBlank = diebase.Blank[OrderSpec, *OrderSpecDie, *OrderSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type orderSpecFieldsTable struct {
-	Items diefields.ListMapField[*OrderSpec, OrderItem, *OrderItemDie, *OrderItemDieMut, string]
-}
-
-var orderSpecFields = &diefields.Table[*orderSpecFieldsTable]{Build: func() (f *orderSpecFieldsTable) {
-	f = new(orderSpecFieldsTable)
-	_ = annotated
-	f.Items = diefields.NewListMap[*OrderSpec, OrderItem, *OrderItemDie, *OrderItemDieMut]("items", func(k string) []any { return []any{k} }, func(e OrderItem) string { return e.Name })
-	return
+var orderSpecFields = diefields.Table{Of: (*OrderSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "items", Kind: diefields.KeyedBy, Type: (*OrderItem)(nil), Die: (*OrderItemDie)(nil), DieMut: (*OrderItemDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e OrderItem) string { return e.Name }},
 }}
 
 func (d *OrderSpecDie) Items() *OrderItemListMap {
-	return diefields.ListMapOf(d, orderSpecFields.Get().Items)
+	return diefields.ListMapOf[OrderItem, *OrderItemDie, string](d, &orderSpecFields, 0)
 }
 
 func (d *OrderSpecDieMut) Items() *OrderItemListMapMut {
-	return diefields.ListMapMutOf(d, orderSpecFields.Get().Items)
+	return diefields.ListMapMutOf[OrderItem, *OrderItemDie, *OrderItemDieMut, string](d, &orderSpecFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -297,8 +265,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/lessons/19-logic/solution",
 	},
 	Tables: func() {
-		orderFields.Get()
-		orderItemFields.Get()
-		orderSpecFields.Get()
+		orderFields.Build()
+		orderItemFields.Build()
+		orderSpecFields.Build()
 	},
 })

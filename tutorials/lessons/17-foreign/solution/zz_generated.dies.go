@@ -61,24 +61,11 @@ func (*OvenDieMut) DieFrom(b diebase.DieMutBase[*Oven, *OvenDie, *OvenDieMut]) *
 
 var OvenBlank = diebase.BlankOf[Oven, *OvenDie, *OvenDieMut](Oven{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Oven"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ovenFieldsTable struct {
-	Kind       diefields.Field[*Oven, string]
-	APIVersion diefields.Field[*Oven, string]
-	Metadata   diefields.Struct[*Oven, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Oven, *OvenSpecDie, *OvenSpecDieMut]
-}
-
-var ovenFields = &diefields.Table[*ovenFieldsTable]{Build: func() (f *ovenFieldsTable) {
-	f = new(ovenFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Oven, string]("kind")
-	f.APIVersion = diefields.NewField[*Oven, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Oven, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Oven, *OvenSpecDie, *OvenSpecDieMut]("spec")
-	return
+var ovenFields = diefields.Table{Of: (*Oven)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*OvenSpecDie)(nil), DieMut: (*OvenSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -86,21 +73,21 @@ var ovenFields = &diefields.Table[*ovenFieldsTable]{Build: func() (f *ovenFields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *OvenDie) Kind() diefields.Value[string] { return diefields.ValueOf(d, ovenFields.Get().Kind) }
+func (d *OvenDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &ovenFields, 0) }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *OvenDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ovenFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &ovenFields, 1)
 }
 
 func (d *OvenDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, ovenFields.Get().Metadata)
+	return diefields.Child(d, &ovenFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *OvenDie) Spec() *OvenSpecDie { return diefields.Child(d, ovenFields.Get().Spec) }
+func (d *OvenDie) Spec() *OvenSpecDie { return diefields.Child(d, &ovenFields, 3).(*OvenSpecDie) }
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -108,7 +95,7 @@ func (d *OvenDie) Spec() *OvenSpecDie { return diefields.Child(d, ovenFields.Get
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *OvenDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ovenFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &ovenFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -116,14 +103,16 @@ func (d *OvenDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *OvenDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ovenFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &ovenFields, 1)
 }
 
 func (d *OvenDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, ovenFields.Get().Metadata)
+	return diefields.ChildMut(d, &ovenFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
-func (d *OvenDieMut) Spec() *OvenSpecDieMut { return diefields.ChildMut(d, ovenFields.Get().Spec) }
+func (d *OvenDieMut) Spec() *OvenSpecDieMut {
+	return diefields.ChildMut(d, &ovenFields, 3).(*OvenSpecDieMut)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -154,40 +143,31 @@ func (*OvenSpecDieMut) DieFrom(b diebase.DieMutBase[*OvenSpec, *OvenSpecDie, *Ov
 
 var OvenSpecBlank = diebase.Blank[OvenSpec, *OvenSpecDie, *OvenSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ovenSpecFieldsTable struct {
-	Temperature diefields.Field[*OvenSpec, int32]
-	Racks       diefields.ListMapField[*OvenSpec, Rack, *RackDie, *RackDieMut, int32]
-}
-
-var ovenSpecFields = &diefields.Table[*ovenSpecFieldsTable]{Build: func() (f *ovenSpecFieldsTable) {
-	f = new(ovenSpecFieldsTable)
-	_ = annotated
-	f.Temperature = diefields.NewField[*OvenSpec, int32]("temperature")
-	f.Racks = diefields.NewListMap[*OvenSpec, Rack, *RackDie, *RackDieMut]("racks", func(k int32) []any { return []any{k} }, func(e Rack) int32 { return e.Level })
-	return
+var ovenSpecFields = diefields.Table{Of: (*OvenSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "temperature", Type: (*int32)(nil)},
+	{Wire: "racks", Kind: diefields.KeyedBy, Type: (*Rack)(nil), Die: (*RackDie)(nil), DieMut: (*RackDieMut)(nil), Key: func(k int32) []any { return []any{k} }, KeyOf: func(e Rack) int32 { return e.Level }},
 }}
 
 // Temperature in Celsius.
 func (d *OvenSpecDie) Temperature() diefields.Value[int32] {
-	return diefields.ValueOf(d, ovenSpecFields.Get().Temperature)
+	return diefields.ValueOf[int32](d, &ovenSpecFields, 0)
 }
 
 // Racks, each at a level, which tells them apart: the library doesn't
 // say so with a marker.
-func (d *OvenSpecDie) Racks() *RackListMap { return diefields.ListMapOf(d, ovenSpecFields.Get().Racks) }
+func (d *OvenSpecDie) Racks() *RackListMap {
+	return diefields.ListMapOf[Rack, *RackDie, int32](d, &ovenSpecFields, 1)
+}
 
 // Temperature in Celsius.
 func (d *OvenSpecDieMut) Temperature() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, ovenSpecFields.Get().Temperature)
+	return diefields.ValueMutOf[int32](d, &ovenSpecFields, 0)
 }
 
 // Racks, each at a level, which tells them apart: the library doesn't
 // say so with a marker.
 func (d *OvenSpecDieMut) Racks() *RackListMapMut {
-	return diefields.ListMapMutOf(d, ovenSpecFields.Get().Racks)
+	return diefields.ListMapMutOf[Rack, *RackDie, *RackDieMut, int32](d, &ovenSpecFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -217,32 +197,21 @@ func (*RackDieMut) DieFrom(b diebase.DieMutBase[*Rack, *RackDie, *RackDieMut]) *
 
 var RackBlank = diebase.Blank[Rack, *RackDie, *RackDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type rackFieldsTable struct {
-	Level diefields.Field[*Rack, int32]
-	Dish  diefields.Field[*Rack, string]
-}
-
-var rackFields = &diefields.Table[*rackFieldsTable]{Build: func() (f *rackFieldsTable) {
-	f = new(rackFieldsTable)
-	_ = annotated
-	f.Level = diefields.NewField[*Rack, int32]("level")
-	f.Dish = diefields.NewField[*Rack, string]("dish")
-	return
+var rackFields = diefields.Table{Of: (*Rack)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "level", Type: (*int32)(nil)},
+	{Wire: "dish", Type: (*string)(nil)},
 }}
 
-func (d *RackDie) Level() diefields.Value[int32] { return diefields.ValueOf(d, rackFields.Get().Level) }
+func (d *RackDie) Level() diefields.Value[int32] { return diefields.ValueOf[int32](d, &rackFields, 0) }
 
-func (d *RackDie) Dish() diefields.Value[string] { return diefields.ValueOf(d, rackFields.Get().Dish) }
+func (d *RackDie) Dish() diefields.Value[string] { return diefields.ValueOf[string](d, &rackFields, 1) }
 
 func (d *RackDieMut) Level() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, rackFields.Get().Level)
+	return diefields.ValueMutOf[int32](d, &rackFields, 0)
 }
 
 func (d *RackDieMut) Dish() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, rackFields.Get().Dish)
+	return diefields.ValueMutOf[string](d, &rackFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -307,8 +276,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/kitchen",
 	},
 	Tables: func() {
-		ovenFields.Get()
-		ovenSpecFields.Get()
-		rackFields.Get()
+		ovenFields.Build()
+		ovenSpecFields.Build()
+		rackFields.Build()
 	},
 })

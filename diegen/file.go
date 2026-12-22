@@ -47,7 +47,7 @@ var diePackages = map[string]string{}
 func init() {
 	for pkg, names := range map[string][]string{
 		"base":    {"DieBase", "DieObjectBase", "DieTypedBase", "AsObject", "AsTyped", "DieMutBase", "DieObjectMutBase", "DieTypedMutBase", "AsObjectMut", "AsTypedMut", "Blank", "BlankOf", "DieOf", "DieMutOf"},
-		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Field", "NewField", "Struct", "NewStruct", "NewInlineStruct", "ListMapField", "NewListMap", "MapField", "NewMap", "Value", "ValueOf", "ValueMut", "ValueMutOf", "Optional", "OptionalOf", "OptionalMut", "OptionalMutOf", "Child", "ChildMut", "ListMap", "ListMapOf", "ListMapMut", "ListMapMutOf", "Map", "MapOf", "MapMut", "MapMutOf", "ListField", "NewValueList", "ListOf", "ListMut", "ListMutOf", "Table"},
+		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "Value", "ValueOf", "ValueMut", "ValueMutOf", "Optional", "OptionalOf", "OptionalMut", "OptionalMutOf", "Child", "ChildMut", "ListMap", "ListMapOf", "ListMapMut", "ListMapMutOf", "Map", "MapOf", "MapMut", "MapMutOf", "ListOf", "ListMut", "ListMutOf", "ValueListOf", "ValueListMutOf", "Table"},
 		"lists":   {"List", "NewList", "DieListOf"},
 		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank"},
 		// the root package, die

@@ -62,18 +62,8 @@ func (*ApplyConfigurationDieMut) DieFrom(b diebase.DieMutBase[*ApplyConfiguratio
 
 var ApplyConfigurationBlank = diebase.Blank[ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type applyConfigurationFieldsTable struct {
-	Expression diefields.Field[*ApplyConfiguration, string]
-}
-
-var applyConfigurationFields = &diefields.Table[*applyConfigurationFieldsTable]{Build: func() (f *applyConfigurationFieldsTable) {
-	f = new(applyConfigurationFieldsTable)
-	_ = annotated
-	f.Expression = diefields.NewField[*ApplyConfiguration, string]("expression")
-	return
+var applyConfigurationFields = diefields.Table{Of: (*ApplyConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // expression will be evaluated by CEL to create an apply configuration.
@@ -117,7 +107,7 @@ var applyConfigurationFields = &diefields.Table[*applyConfigurationFieldsTable]{
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
 func (d *ApplyConfigurationDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, applyConfigurationFields.Get().Expression)
+	return diefields.ValueOf[string](d, &applyConfigurationFields, 0)
 }
 
 // expression will be evaluated by CEL to create an apply configuration.
@@ -161,7 +151,7 @@ func (d *ApplyConfigurationDie) Expression() diefields.Value[string] {
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
 func (d *ApplyConfigurationDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, applyConfigurationFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &applyConfigurationFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -193,20 +183,9 @@ func (*AuditAnnotationDieMut) DieFrom(b diebase.DieMutBase[*AuditAnnotation, *Au
 
 var AuditAnnotationBlank = diebase.Blank[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type auditAnnotationFieldsTable struct {
-	Key             diefields.Field[*AuditAnnotation, string]
-	ValueExpression diefields.Field[*AuditAnnotation, string]
-}
-
-var auditAnnotationFields = &diefields.Table[*auditAnnotationFieldsTable]{Build: func() (f *auditAnnotationFieldsTable) {
-	f = new(auditAnnotationFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*AuditAnnotation, string]("key")
-	f.ValueExpression = diefields.NewField[*AuditAnnotation, string]("valueExpression")
-	return
+var auditAnnotationFields = diefields.Table{Of: (*AuditAnnotation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "valueExpression", Type: (*string)(nil)},
 }}
 
 // key specifies the audit annotation key. The audit annotation keys of
@@ -225,7 +204,7 @@ var auditAnnotationFields = &diefields.Table[*auditAnnotationFieldsTable]{Build:
 //
 // Required.
 func (d *AuditAnnotationDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, auditAnnotationFields.Get().Key)
+	return diefields.ValueOf[string](d, &auditAnnotationFields, 0)
 }
 
 // valueExpression represents the expression which is evaluated by CEL to
@@ -244,7 +223,7 @@ func (d *AuditAnnotationDie) Key() diefields.Value[string] {
 //
 // Required.
 func (d *AuditAnnotationDie) ValueExpression() diefields.Value[string] {
-	return diefields.ValueOf(d, auditAnnotationFields.Get().ValueExpression)
+	return diefields.ValueOf[string](d, &auditAnnotationFields, 1)
 }
 
 // key specifies the audit annotation key. The audit annotation keys of
@@ -263,7 +242,7 @@ func (d *AuditAnnotationDie) ValueExpression() diefields.Value[string] {
 //
 // Required.
 func (d *AuditAnnotationDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, auditAnnotationFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &auditAnnotationFields, 0)
 }
 
 // valueExpression represents the expression which is evaluated by CEL to
@@ -282,7 +261,7 @@ func (d *AuditAnnotationDieMut) Key() diefields.ValueMut[string] {
 //
 // Required.
 func (d *AuditAnnotationDieMut) ValueExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, auditAnnotationFields.Get().ValueExpression)
+	return diefields.ValueMutOf[string](d, &auditAnnotationFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -314,48 +293,37 @@ func (*ExpressionWarningDieMut) DieFrom(b diebase.DieMutBase[*ExpressionWarning,
 
 var ExpressionWarningBlank = diebase.Blank[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type expressionWarningFieldsTable struct {
-	FieldRef diefields.Field[*ExpressionWarning, string]
-	Warning  diefields.Field[*ExpressionWarning, string]
-}
-
-var expressionWarningFields = &diefields.Table[*expressionWarningFieldsTable]{Build: func() (f *expressionWarningFieldsTable) {
-	f = new(expressionWarningFieldsTable)
-	_ = annotated
-	f.FieldRef = diefields.NewField[*ExpressionWarning, string]("fieldRef")
-	f.Warning = diefields.NewField[*ExpressionWarning, string]("warning")
-	return
+var expressionWarningFields = diefields.Table{Of: (*ExpressionWarning)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "fieldRef", Type: (*string)(nil)},
+	{Wire: "warning", Type: (*string)(nil)},
 }}
 
 // fieldRef is the path to the field that refers to the expression.
 // For example, the reference to the expression of the first item of
 // validations is "spec.validations[0].expression"
 func (d *ExpressionWarningDie) FieldRef() diefields.Value[string] {
-	return diefields.ValueOf(d, expressionWarningFields.Get().FieldRef)
+	return diefields.ValueOf[string](d, &expressionWarningFields, 0)
 }
 
 // warning contains the content of type checking information in a human-readable form.
 // Each line of the warning contains the type that the expression is checked
 // against, followed by the type check error from the compiler.
 func (d *ExpressionWarningDie) Warning() diefields.Value[string] {
-	return diefields.ValueOf(d, expressionWarningFields.Get().Warning)
+	return diefields.ValueOf[string](d, &expressionWarningFields, 1)
 }
 
 // fieldRef is the path to the field that refers to the expression.
 // For example, the reference to the expression of the first item of
 // validations is "spec.validations[0].expression"
 func (d *ExpressionWarningDieMut) FieldRef() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, expressionWarningFields.Get().FieldRef)
+	return diefields.ValueMutOf[string](d, &expressionWarningFields, 0)
 }
 
 // warning contains the content of type checking information in a human-readable form.
 // Each line of the warning contains the type that the expression is checked
 // against, followed by the type check error from the compiler.
 func (d *ExpressionWarningDieMut) Warning() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, expressionWarningFields.Get().Warning)
+	return diefields.ValueMutOf[string](d, &expressionWarningFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -387,18 +355,8 @@ func (*JSONPatchDieMut) DieFrom(b diebase.DieMutBase[*JSONPatch, *JSONPatchDie, 
 
 var JSONPatchBlank = diebase.Blank[JSONPatch, *JSONPatchDie, *JSONPatchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type jSONPatchFieldsTable struct {
-	Expression diefields.Field[*JSONPatch, string]
-}
-
-var jSONPatchFields = &diefields.Table[*jSONPatchFieldsTable]{Build: func() (f *jSONPatchFieldsTable) {
-	f = new(jSONPatchFieldsTable)
-	_ = annotated
-	f.Expression = diefields.NewField[*JSONPatch, string]("expression")
-	return
+var jSONPatchFields = diefields.Table{Of: (*JSONPatch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // expression will be evaluated by CEL to create a [JSON patch](https://jsonpatch.com/).
@@ -466,7 +424,7 @@ var jSONPatchFields = &diefields.Table[*jSONPatchFieldsTable]{Build: func() (f *
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
 func (d *JSONPatchDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONPatchFields.Get().Expression)
+	return diefields.ValueOf[string](d, &jSONPatchFields, 0)
 }
 
 // expression will be evaluated by CEL to create a [JSON patch](https://jsonpatch.com/).
@@ -534,7 +492,7 @@ func (d *JSONPatchDie) Expression() diefields.Value[string] {
 // Only property names of the form `[a-zA-Z_.-/][a-zA-Z0-9_.-/]*` are accessible.
 // Required.
 func (d *JSONPatchDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONPatchFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &jSONPatchFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -566,20 +524,9 @@ func (*MatchConditionDieMut) DieFrom(b diebase.DieMutBase[*MatchCondition, *Matc
 
 var MatchConditionBlank = diebase.Blank[MatchCondition, *MatchConditionDie, *MatchConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type matchConditionFieldsTable struct {
-	Name       diefields.Field[*MatchCondition, string]
-	Expression diefields.Field[*MatchCondition, string]
-}
-
-var matchConditionFields = &diefields.Table[*matchConditionFieldsTable]{Build: func() (f *matchConditionFieldsTable) {
-	f = new(matchConditionFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*MatchCondition, string]("name")
-	f.Expression = diefields.NewField[*MatchCondition, string]("expression")
-	return
+var matchConditionFields = diefields.Table{Of: (*MatchCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // name is an identifier for this match condition, used for strategic merging of MatchConditions,
@@ -592,7 +539,7 @@ var matchConditionFields = &diefields.Table[*matchConditionFieldsTable]{Build: f
 //
 // Required.
 func (d *MatchConditionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, matchConditionFields.Get().Name)
+	return diefields.ValueOf[string](d, &matchConditionFields, 0)
 }
 
 // expression represents the expression which will be evaluated by CEL. Must evaluate to bool.
@@ -613,7 +560,7 @@ func (d *MatchConditionDie) Name() diefields.Value[string] {
 //
 // Required.
 func (d *MatchConditionDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, matchConditionFields.Get().Expression)
+	return diefields.ValueOf[string](d, &matchConditionFields, 1)
 }
 
 // name is an identifier for this match condition, used for strategic merging of MatchConditions,
@@ -626,7 +573,7 @@ func (d *MatchConditionDie) Expression() diefields.Value[string] {
 //
 // Required.
 func (d *MatchConditionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, matchConditionFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &matchConditionFields, 0)
 }
 
 // expression represents the expression which will be evaluated by CEL. Must evaluate to bool.
@@ -647,7 +594,7 @@ func (d *MatchConditionDieMut) Name() diefields.ValueMut[string] {
 //
 // Required.
 func (d *MatchConditionDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, matchConditionFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &matchConditionFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -681,26 +628,12 @@ func (*MatchResourcesDieMut) DieFrom(b diebase.DieMutBase[*MatchResources, *Matc
 
 var MatchResourcesBlank = diebase.Blank[MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type matchResourcesFieldsTable struct {
-	NamespaceSelector    diefields.Struct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ObjectSelector       diefields.Struct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ResourceRules        diefields.ListField[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
-	ExcludeResourceRules diefields.ListField[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
-	MatchPolicy          diefields.Field[*MatchResources, *MatchPolicyType]
-}
-
-var matchResourcesFields = &diefields.Table[*matchResourcesFieldsTable]{Build: func() (f *matchResourcesFieldsTable) {
-	f = new(matchResourcesFieldsTable)
-	_ = annotated
-	f.NamespaceSelector = diefields.NewStruct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
-	f.ObjectSelector = diefields.NewStruct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
-	f.ResourceRules = diefields.NewList[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]("resourceRules")
-	f.ExcludeResourceRules = diefields.NewList[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]("excludeResourceRules")
-	f.MatchPolicy = diefields.NewField[*MatchResources, *MatchPolicyType]("matchPolicy")
-	return
+var matchResourcesFields = diefields.Table{Of: (*MatchResources)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespaceSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "objectSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "resourceRules", Kind: diefields.Items, Type: (*NamedRuleWithOperations)(nil), Die: (*NamedRuleWithOperationsDie)(nil), DieMut: (*NamedRuleWithOperationsDieMut)(nil)},
+	{Wire: "excludeResourceRules", Kind: diefields.Items, Type: (*NamedRuleWithOperations)(nil), Die: (*NamedRuleWithOperationsDie)(nil), DieMut: (*NamedRuleWithOperationsDieMut)(nil)},
+	{Wire: "matchPolicy", Type: (**MatchPolicyType)(nil)},
 }}
 
 // namespaceSelector decides whether to run the admission control policy on an object based
@@ -749,7 +682,7 @@ var matchResourcesFields = &diefields.Table[*matchResourcesFieldsTable]{Build: f
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, matchResourcesFields.Get().NamespaceSelector)
+	return diefields.Child(d, &matchResourcesFields, 0).(*diemetav1.LabelSelectorDie)
 }
 
 // objectSelector decides whether to run the validation based on if the
@@ -764,19 +697,19 @@ func (d *MatchResourcesDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDie) ObjectSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, matchResourcesFields.Get().ObjectSelector)
+	return diefields.Child(d, &matchResourcesFields, 1).(*diemetav1.LabelSelectorDie)
 }
 
 // resourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy matches.
 // The policy cares about an operation if it matches _any_ Rule.
 func (d *MatchResourcesDie) ResourceRules() *diefields.List[NamedRuleWithOperations, *NamedRuleWithOperationsDie] {
-	return diefields.ListOf(d, matchResourcesFields.Get().ResourceRules)
+	return diefields.ListOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie](d, &matchResourcesFields, 2)
 }
 
 // excludeResourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy should not care about.
 // The exclude rules take precedence over include rules (if a resource matches both, it is excluded)
 func (d *MatchResourcesDie) ExcludeResourceRules() *diefields.List[NamedRuleWithOperations, *NamedRuleWithOperationsDie] {
-	return diefields.ListOf(d, matchResourcesFields.Get().ExcludeResourceRules)
+	return diefields.ListOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie](d, &matchResourcesFields, 3)
 }
 
 // matchPolicy defines how the "MatchResources" list is used to match incoming requests.
@@ -794,7 +727,7 @@ func (d *MatchResourcesDie) ExcludeResourceRules() *diefields.List[NamedRuleWith
 //
 // Defaults to "Equivalent"
 func (d *MatchResourcesDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
-	return diefields.OptionalOf(d, matchResourcesFields.Get().MatchPolicy)
+	return diefields.OptionalOf[MatchPolicyType](d, &matchResourcesFields, 4)
 }
 
 // namespaceSelector decides whether to run the admission control policy on an object based
@@ -843,7 +776,7 @@ func (d *MatchResourcesDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, matchResourcesFields.Get().NamespaceSelector)
+	return diefields.ChildMut(d, &matchResourcesFields, 0).(*diemetav1.LabelSelectorDieMut)
 }
 
 // objectSelector decides whether to run the validation based on if the
@@ -858,19 +791,19 @@ func (d *MatchResourcesDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieMu
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *MatchResourcesDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, matchResourcesFields.Get().ObjectSelector)
+	return diefields.ChildMut(d, &matchResourcesFields, 1).(*diemetav1.LabelSelectorDieMut)
 }
 
 // resourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy matches.
 // The policy cares about an operation if it matches _any_ Rule.
 func (d *MatchResourcesDieMut) ResourceRules() *diefields.ListMut[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut] {
-	return diefields.ListMutOf(d, matchResourcesFields.Get().ResourceRules)
+	return diefields.ListMutOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut](d, &matchResourcesFields, 2)
 }
 
 // excludeResourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy should not care about.
 // The exclude rules take precedence over include rules (if a resource matches both, it is excluded)
 func (d *MatchResourcesDieMut) ExcludeResourceRules() *diefields.ListMut[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut] {
-	return diefields.ListMutOf(d, matchResourcesFields.Get().ExcludeResourceRules)
+	return diefields.ListMutOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut](d, &matchResourcesFields, 3)
 }
 
 // matchPolicy defines how the "MatchResources" list is used to match incoming requests.
@@ -888,7 +821,7 @@ func (d *MatchResourcesDieMut) ExcludeResourceRules() *diefields.ListMut[NamedRu
 //
 // Defaults to "Equivalent"
 func (d *MatchResourcesDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyType] {
-	return diefields.OptionalMutOf(d, matchResourcesFields.Get().MatchPolicy)
+	return diefields.OptionalMutOf[MatchPolicyType](d, &matchResourcesFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -920,24 +853,11 @@ func (*MutatingAdmissionPolicyDieMut) DieFrom(b diebase.DieMutBase[*MutatingAdmi
 
 var MutatingAdmissionPolicyBlank = diebase.BlankOf[MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut](MutatingAdmissionPolicy{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "MutatingAdmissionPolicy"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutatingAdmissionPolicyFieldsTable struct {
-	Kind       diefields.Field[*MutatingAdmissionPolicy, string]
-	APIVersion diefields.Field[*MutatingAdmissionPolicy, string]
-	Metadata   diefields.Struct[*MutatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*MutatingAdmissionPolicy, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
-}
-
-var mutatingAdmissionPolicyFields = &diefields.Table[*mutatingAdmissionPolicyFieldsTable]{Build: func() (f *mutatingAdmissionPolicyFieldsTable) {
-	f = new(mutatingAdmissionPolicyFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*MutatingAdmissionPolicy, string]("kind")
-	f.APIVersion = diefields.NewField[*MutatingAdmissionPolicy, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*MutatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*MutatingAdmissionPolicy, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]("spec")
-	return
+var mutatingAdmissionPolicyFields = diefields.Table{Of: (*MutatingAdmissionPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*MutatingAdmissionPolicySpecDie)(nil), DieMut: (*MutatingAdmissionPolicySpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -946,7 +866,7 @@ var mutatingAdmissionPolicyFields = &diefields.Table[*mutatingAdmissionPolicyFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingAdmissionPolicyFields.Get().Kind)
+	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -954,17 +874,17 @@ func (d *MutatingAdmissionPolicyDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingAdmissionPolicyFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, mutatingAdmissionPolicyFields.Get().Metadata)
+	return diefields.Child(d, &mutatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicy.
 func (d *MutatingAdmissionPolicyDie) Spec() *MutatingAdmissionPolicySpecDie {
-	return diefields.Child(d, mutatingAdmissionPolicyFields.Get().Spec)
+	return diefields.Child(d, &mutatingAdmissionPolicyFields, 3).(*MutatingAdmissionPolicySpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -973,7 +893,7 @@ func (d *MutatingAdmissionPolicyDie) Spec() *MutatingAdmissionPolicySpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingAdmissionPolicyFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -981,17 +901,17 @@ func (d *MutatingAdmissionPolicyDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingAdmissionPolicyFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicyFields.Get().Metadata)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicy.
 func (d *MutatingAdmissionPolicyDieMut) Spec() *MutatingAdmissionPolicySpecDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicyFields.Get().Spec)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyFields, 3).(*MutatingAdmissionPolicySpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1033,24 +953,11 @@ func (*MutatingAdmissionPolicyBindingDieMut) DieFrom(b diebase.DieMutBase[*Mutat
 
 var MutatingAdmissionPolicyBindingBlank = diebase.BlankOf[MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut](MutatingAdmissionPolicyBinding{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "MutatingAdmissionPolicyBinding"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutatingAdmissionPolicyBindingFieldsTable struct {
-	Kind       diefields.Field[*MutatingAdmissionPolicyBinding, string]
-	APIVersion diefields.Field[*MutatingAdmissionPolicyBinding, string]
-	Metadata   diefields.Struct[*MutatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
-}
-
-var mutatingAdmissionPolicyBindingFields = &diefields.Table[*mutatingAdmissionPolicyBindingFieldsTable]{Build: func() (f *mutatingAdmissionPolicyBindingFieldsTable) {
-	f = new(mutatingAdmissionPolicyBindingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*MutatingAdmissionPolicyBinding, string]("kind")
-	f.APIVersion = diefields.NewField[*MutatingAdmissionPolicyBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*MutatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]("spec")
-	return
+var mutatingAdmissionPolicyBindingFields = diefields.Table{Of: (*MutatingAdmissionPolicyBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*MutatingAdmissionPolicyBindingSpecDie)(nil), DieMut: (*MutatingAdmissionPolicyBindingSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1059,7 +966,7 @@ var mutatingAdmissionPolicyBindingFields = &diefields.Table[*mutatingAdmissionPo
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingAdmissionPolicyBindingFields.Get().Kind)
+	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1067,17 +974,17 @@ func (d *MutatingAdmissionPolicyBindingDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingAdmissionPolicyBindingFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyBindingFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, mutatingAdmissionPolicyBindingFields.Get().Metadata)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicyBinding.
 func (d *MutatingAdmissionPolicyBindingDie) Spec() *MutatingAdmissionPolicyBindingSpecDie {
-	return diefields.Child(d, mutatingAdmissionPolicyBindingFields.Get().Spec)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingFields, 3).(*MutatingAdmissionPolicyBindingSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1086,7 +993,7 @@ func (d *MutatingAdmissionPolicyBindingDie) Spec() *MutatingAdmissionPolicyBindi
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingAdmissionPolicyBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingAdmissionPolicyBindingFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1094,17 +1001,17 @@ func (d *MutatingAdmissionPolicyBindingDieMut) Kind() diefields.ValueMut[string]
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingAdmissionPolicyBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingAdmissionPolicyBindingFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyBindingFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingAdmissionPolicyBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicyBindingFields.Get().Metadata)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the MutatingAdmissionPolicyBinding.
 func (d *MutatingAdmissionPolicyBindingDieMut) Spec() *MutatingAdmissionPolicyBindingSpecDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicyBindingFields.Get().Spec)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingFields, 3).(*MutatingAdmissionPolicyBindingSpecDieMut)
 }
 
 // MutatingAdmissionPolicyBindingList is a list of MutatingAdmissionPolicyBinding.
@@ -1158,29 +1065,17 @@ func (*MutatingAdmissionPolicyBindingSpecDieMut) DieFrom(b diebase.DieMutBase[*M
 
 var MutatingAdmissionPolicyBindingSpecBlank = diebase.Blank[MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutatingAdmissionPolicyBindingSpecFieldsTable struct {
-	PolicyName     diefields.Field[*MutatingAdmissionPolicyBindingSpec, string]
-	ParamRef       diefields.Struct[*MutatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]
-	MatchResources diefields.Struct[*MutatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]
-}
-
-var mutatingAdmissionPolicyBindingSpecFields = &diefields.Table[*mutatingAdmissionPolicyBindingSpecFieldsTable]{Build: func() (f *mutatingAdmissionPolicyBindingSpecFieldsTable) {
-	f = new(mutatingAdmissionPolicyBindingSpecFieldsTable)
-	_ = annotated
-	f.PolicyName = diefields.NewField[*MutatingAdmissionPolicyBindingSpec, string]("policyName")
-	f.ParamRef = diefields.NewStruct[*MutatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]("paramRef")
-	f.MatchResources = diefields.NewStruct[*MutatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchResources")
-	return
+var mutatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*MutatingAdmissionPolicyBindingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "policyName", Type: (*string)(nil)},
+	{Wire: "paramRef", Kind: diefields.Struct, Die: (*ParamRefDie)(nil), DieMut: (*ParamRefDieMut)(nil)},
+	{Wire: "matchResources", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
 }}
 
 // policyName references a MutatingAdmissionPolicy name which the MutatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
 func (d *MutatingAdmissionPolicyBindingSpecDie) PolicyName() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingAdmissionPolicyBindingSpecFields.Get().PolicyName)
+	return diefields.ValueOf[string](d, &mutatingAdmissionPolicyBindingSpecFields, 0)
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -1188,7 +1083,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDie) PolicyName() diefields.Value[str
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the MutatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *MutatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
-	return diefields.Child(d, mutatingAdmissionPolicyBindingSpecFields.Get().ParamRef)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDie)
 }
 
 // matchResources limits what resources match this binding and may be mutated by it.
@@ -1201,14 +1096,14 @@ func (d *MutatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
 // The CREATE, UPDATE and CONNECT operations are allowed.  The DELETE operation may not be matched.
 // '*' matches CREATE, UPDATE and CONNECT.
 func (d *MutatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourcesDie {
-	return diefields.Child(d, mutatingAdmissionPolicyBindingSpecFields.Get().MatchResources)
+	return diefields.Child(d, &mutatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDie)
 }
 
 // policyName references a MutatingAdmissionPolicy name which the MutatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
 func (d *MutatingAdmissionPolicyBindingSpecDieMut) PolicyName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingAdmissionPolicyBindingSpecFields.Get().PolicyName)
+	return diefields.ValueMutOf[string](d, &mutatingAdmissionPolicyBindingSpecFields, 0)
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -1216,7 +1111,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDieMut) PolicyName() diefields.ValueM
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the MutatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *MutatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicyBindingSpecFields.Get().ParamRef)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDieMut)
 }
 
 // matchResources limits what resources match this binding and may be mutated by it.
@@ -1229,7 +1124,7 @@ func (d *MutatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut {
 // The CREATE, UPDATE and CONNECT operations are allowed.  The DELETE operation may not be matched.
 // '*' matches CREATE, UPDATE and CONNECT.
 func (d *MutatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicyBindingSpecFields.Get().MatchResources)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDieMut)
 }
 
 // MutatingAdmissionPolicyList is a list of MutatingAdmissionPolicy.
@@ -1283,30 +1178,14 @@ func (*MutatingAdmissionPolicySpecDieMut) DieFrom(b diebase.DieMutBase[*Mutating
 
 var MutatingAdmissionPolicySpecBlank = diebase.Blank[MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutatingAdmissionPolicySpecFieldsTable struct {
-	ParamKind          diefields.Struct[*MutatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]
-	MatchConstraints   diefields.Struct[*MutatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]
-	Variables          diefields.ListField[*MutatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]
-	Mutations          diefields.ListField[*MutatingAdmissionPolicySpec, Mutation, *MutationDie, *MutationDieMut]
-	FailurePolicy      diefields.Field[*MutatingAdmissionPolicySpec, *FailurePolicyType]
-	MatchConditions    diefields.ListMapField[*MutatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
-	ReinvocationPolicy diefields.Field[*MutatingAdmissionPolicySpec, ReinvocationPolicyType]
-}
-
-var mutatingAdmissionPolicySpecFields = &diefields.Table[*mutatingAdmissionPolicySpecFieldsTable]{Build: func() (f *mutatingAdmissionPolicySpecFieldsTable) {
-	f = new(mutatingAdmissionPolicySpecFieldsTable)
-	_ = annotated
-	f.ParamKind = diefields.NewStruct[*MutatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]("paramKind")
-	f.MatchConstraints = diefields.NewStruct[*MutatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchConstraints")
-	f.Variables = diefields.NewList[*MutatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]("variables")
-	f.Mutations = diefields.NewList[*MutatingAdmissionPolicySpec, Mutation, *MutationDie, *MutationDieMut]("mutations")
-	f.FailurePolicy = diefields.NewField[*MutatingAdmissionPolicySpec, *FailurePolicyType]("failurePolicy")
-	f.MatchConditions = diefields.NewListMap[*MutatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
-	f.ReinvocationPolicy = diefields.NewField[*MutatingAdmissionPolicySpec, ReinvocationPolicyType]("reinvocationPolicy")
-	return
+var mutatingAdmissionPolicySpecFields = diefields.Table{Of: (*MutatingAdmissionPolicySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paramKind", Kind: diefields.Struct, Die: (*ParamKindDie)(nil), DieMut: (*ParamKindDieMut)(nil)},
+	{Wire: "matchConstraints", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
+	{Wire: "variables", Kind: diefields.Items, Type: (*Variable)(nil), Die: (*VariableDie)(nil), DieMut: (*VariableDieMut)(nil)},
+	{Wire: "mutations", Kind: diefields.Items, Type: (*Mutation)(nil), Die: (*MutationDie)(nil), DieMut: (*MutationDieMut)(nil)},
+	{Wire: "failurePolicy", Type: (**FailurePolicyType)(nil)},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
+	{Wire: "reinvocationPolicy", Type: (*ReinvocationPolicyType)(nil)},
 }}
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -1314,7 +1193,7 @@ var mutatingAdmissionPolicySpecFields = &diefields.Table[*mutatingAdmissionPolic
 // If paramKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in MutatingAdmissionPolicyBinding, the params variable will be null.
 func (d *MutatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
-	return diefields.Child(d, mutatingAdmissionPolicySpecFields.Get().ParamKind)
+	return diefields.Child(d, &mutatingAdmissionPolicySpecFields, 0).(*ParamKindDie)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -1325,7 +1204,7 @@ func (d *MutatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
 // '*' matches CREATE, UPDATE and CONNECT.
 // Required.
 func (d *MutatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
-	return diefields.Child(d, mutatingAdmissionPolicySpecFields.Get().MatchConstraints)
+	return diefields.Child(d, &mutatingAdmissionPolicySpecFields, 1).(*MatchResourcesDie)
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -1336,7 +1215,7 @@ func (d *MutatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, variables must be sorted by the order of first appearance and acyclic.
 func (d *MutatingAdmissionPolicySpecDie) Variables() *diefields.List[Variable, *VariableDie] {
-	return diefields.ListOf(d, mutatingAdmissionPolicySpecFields.Get().Variables)
+	return diefields.ListOf[Variable, *VariableDie](d, &mutatingAdmissionPolicySpecFields, 2)
 }
 
 // mutations contain operations to perform on matching objects.
@@ -1346,7 +1225,7 @@ func (d *MutatingAdmissionPolicySpecDie) Variables() *diefields.List[Variable, *
 // The mutations of a policy are invoked for each binding of this policy
 // and reinvocation of mutations occurs on a per binding basis.
 func (d *MutatingAdmissionPolicySpecDie) Mutations() *diefields.List[Mutation, *MutationDie] {
-	return diefields.ListOf(d, mutatingAdmissionPolicySpecFields.Get().Mutations)
+	return diefields.ListOf[Mutation, *MutationDie](d, &mutatingAdmissionPolicySpecFields, 3)
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -1360,7 +1239,7 @@ func (d *MutatingAdmissionPolicySpecDie) Mutations() *diefields.List[Mutation, *
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
 func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf(d, mutatingAdmissionPolicySpecFields.Get().FailurePolicy)
+	return diefields.OptionalOf[FailurePolicyType](d, &mutatingAdmissionPolicySpecFields, 4)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -1378,7 +1257,7 @@ func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[Fail
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf(d, mutatingAdmissionPolicySpecFields.Get().MatchConditions)
+	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &mutatingAdmissionPolicySpecFields, 5)
 }
 
 // reinvocationPolicy indicates whether mutations may be called multiple times per MutatingAdmissionPolicyBinding
@@ -1392,7 +1271,7 @@ func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMa
 // reinvoked when mutations change the object after this mutation is invoked.
 // Required.
 func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() diefields.Value[ReinvocationPolicyType] {
-	return diefields.ValueOf(d, mutatingAdmissionPolicySpecFields.Get().ReinvocationPolicy)
+	return diefields.ValueOf[ReinvocationPolicyType](d, &mutatingAdmissionPolicySpecFields, 6)
 }
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -1400,7 +1279,7 @@ func (d *MutatingAdmissionPolicySpecDie) ReinvocationPolicy() diefields.Value[Re
 // If paramKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in MutatingAdmissionPolicyBinding, the params variable will be null.
 func (d *MutatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicySpecFields.Get().ParamKind)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicySpecFields, 0).(*ParamKindDieMut)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -1411,7 +1290,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
 // '*' matches CREATE, UPDATE and CONNECT.
 // Required.
 func (d *MutatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, mutatingAdmissionPolicySpecFields.Get().MatchConstraints)
+	return diefields.ChildMut(d, &mutatingAdmissionPolicySpecFields, 1).(*MatchResourcesDieMut)
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -1422,7 +1301,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDi
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, variables must be sorted by the order of first appearance and acyclic.
 func (d *MutatingAdmissionPolicySpecDieMut) Variables() *diefields.ListMut[Variable, *VariableDie, *VariableDieMut] {
-	return diefields.ListMutOf(d, mutatingAdmissionPolicySpecFields.Get().Variables)
+	return diefields.ListMutOf[Variable, *VariableDie, *VariableDieMut](d, &mutatingAdmissionPolicySpecFields, 2)
 }
 
 // mutations contain operations to perform on matching objects.
@@ -1432,7 +1311,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) Variables() *diefields.ListMut[Varia
 // The mutations of a policy are invoked for each binding of this policy
 // and reinvocation of mutations occurs on a per binding basis.
 func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *diefields.ListMut[Mutation, *MutationDie, *MutationDieMut] {
-	return diefields.ListMutOf(d, mutatingAdmissionPolicySpecFields.Get().Mutations)
+	return diefields.ListMutOf[Mutation, *MutationDie, *MutationDieMut](d, &mutatingAdmissionPolicySpecFields, 3)
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -1446,7 +1325,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *diefields.ListMut[Mutat
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
 func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf(d, mutatingAdmissionPolicySpecFields.Get().FailurePolicy)
+	return diefields.OptionalMutOf[FailurePolicyType](d, &mutatingAdmissionPolicySpecFields, 4)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -1464,7 +1343,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.OptionalMu
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf(d, mutatingAdmissionPolicySpecFields.Get().MatchConditions)
+	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &mutatingAdmissionPolicySpecFields, 5)
 }
 
 // reinvocationPolicy indicates whether mutations may be called multiple times per MutatingAdmissionPolicyBinding
@@ -1478,7 +1357,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionLis
 // reinvoked when mutations change the object after this mutation is invoked.
 // Required.
 func (d *MutatingAdmissionPolicySpecDieMut) ReinvocationPolicy() diefields.ValueMut[ReinvocationPolicyType] {
-	return diefields.ValueMutOf(d, mutatingAdmissionPolicySpecFields.Get().ReinvocationPolicy)
+	return diefields.ValueMutOf[ReinvocationPolicyType](d, &mutatingAdmissionPolicySpecFields, 6)
 }
 
 // +kubebuilder:object:generate=false
@@ -1510,40 +1389,19 @@ func (*MutatingWebhookDieMut) DieFrom(b diebase.DieMutBase[*MutatingWebhook, *Mu
 
 var MutatingWebhookBlank = diebase.Blank[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutatingWebhookFieldsTable struct {
-	Name                    diefields.Field[*MutatingWebhook, string]
-	ClientConfig            diefields.Struct[*MutatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
-	Rules                   diefields.ListField[*MutatingWebhook, RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]
-	FailurePolicy           diefields.Field[*MutatingWebhook, *FailurePolicyType]
-	MatchPolicy             diefields.Field[*MutatingWebhook, *MatchPolicyType]
-	NamespaceSelector       diefields.Struct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ObjectSelector          diefields.Struct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	SideEffects             diefields.Field[*MutatingWebhook, *SideEffectClass]
-	TimeoutSeconds          diefields.Field[*MutatingWebhook, *int32]
-	AdmissionReviewVersions diefields.ListField[*MutatingWebhook, string, diefields.Value[string], diefields.ValueMut[string]]
-	ReinvocationPolicy      diefields.Field[*MutatingWebhook, *ReinvocationPolicyType]
-	MatchConditions         diefields.ListMapField[*MutatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
-}
-
-var mutatingWebhookFields = &diefields.Table[*mutatingWebhookFieldsTable]{Build: func() (f *mutatingWebhookFieldsTable) {
-	f = new(mutatingWebhookFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*MutatingWebhook, string]("name")
-	f.ClientConfig = diefields.NewStruct[*MutatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
-	f.Rules = diefields.NewList[*MutatingWebhook, RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]("rules")
-	f.FailurePolicy = diefields.NewField[*MutatingWebhook, *FailurePolicyType]("failurePolicy")
-	f.MatchPolicy = diefields.NewField[*MutatingWebhook, *MatchPolicyType]("matchPolicy")
-	f.NamespaceSelector = diefields.NewStruct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
-	f.ObjectSelector = diefields.NewStruct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
-	f.SideEffects = diefields.NewField[*MutatingWebhook, *SideEffectClass]("sideEffects")
-	f.TimeoutSeconds = diefields.NewField[*MutatingWebhook, *int32]("timeoutSeconds")
-	f.AdmissionReviewVersions = diefields.NewValueList[*MutatingWebhook, string]("admissionReviewVersions")
-	f.ReinvocationPolicy = diefields.NewField[*MutatingWebhook, *ReinvocationPolicyType]("reinvocationPolicy")
-	f.MatchConditions = diefields.NewListMap[*MutatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
-	return
+var mutatingWebhookFields = diefields.Table{Of: (*MutatingWebhook)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "clientConfig", Kind: diefields.Struct, Die: (*WebhookClientConfigDie)(nil), DieMut: (*WebhookClientConfigDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*RuleWithOperations)(nil), Die: (*RuleWithOperationsDie)(nil), DieMut: (*RuleWithOperationsDieMut)(nil)},
+	{Wire: "failurePolicy", Type: (**FailurePolicyType)(nil)},
+	{Wire: "matchPolicy", Type: (**MatchPolicyType)(nil)},
+	{Wire: "namespaceSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "objectSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "sideEffects", Type: (**SideEffectClass)(nil)},
+	{Wire: "timeoutSeconds", Type: (**int32)(nil)},
+	{Wire: "admissionReviewVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "reinvocationPolicy", Type: (**ReinvocationPolicyType)(nil)},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
 }}
 
 // name is the name of the admission webhook.
@@ -1552,13 +1410,13 @@ var mutatingWebhookFields = &diefields.Table[*mutatingWebhookFieldsTable]{Build:
 // of the organization.
 // Required.
 func (d *MutatingWebhookDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingWebhookFields.Get().Name)
+	return diefields.ValueOf[string](d, &mutatingWebhookFields, 0)
 }
 
 // clientConfig defines how to communicate with the hook.
 // Required
 func (d *MutatingWebhookDie) ClientConfig() *WebhookClientConfigDie {
-	return diefields.Child(d, mutatingWebhookFields.Get().ClientConfig)
+	return diefields.Child(d, &mutatingWebhookFields, 1).(*WebhookClientConfigDie)
 }
 
 // rules describes what operations on what resources/subresources the webhook cares about.
@@ -1568,13 +1426,13 @@ func (d *MutatingWebhookDie) ClientConfig() *WebhookClientConfigDie {
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
 func (d *MutatingWebhookDie) Rules() *diefields.List[RuleWithOperations, *RuleWithOperationsDie] {
-	return diefields.ListOf(d, mutatingWebhookFields.Get().Rules)
+	return diefields.ListOf[RuleWithOperations, *RuleWithOperationsDie](d, &mutatingWebhookFields, 2)
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Fail.
 func (d *MutatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf(d, mutatingWebhookFields.Get().FailurePolicy)
+	return diefields.OptionalOf[FailurePolicyType](d, &mutatingWebhookFields, 3)
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -1592,7 +1450,7 @@ func (d *MutatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyTyp
 //
 // Defaults to "Equivalent"
 func (d *MutatingWebhookDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
-	return diefields.OptionalOf(d, mutatingWebhookFields.Get().MatchPolicy)
+	return diefields.OptionalOf[MatchPolicyType](d, &mutatingWebhookFields, 4)
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -1641,7 +1499,7 @@ func (d *MutatingWebhookDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *MutatingWebhookDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, mutatingWebhookFields.Get().NamespaceSelector)
+	return diefields.Child(d, &mutatingWebhookFields, 5).(*diemetav1.LabelSelectorDie)
 }
 
 // objectSelector decides whether to run the webhook based on if the
@@ -1656,7 +1514,7 @@ func (d *MutatingWebhookDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *MutatingWebhookDie) ObjectSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, mutatingWebhookFields.Get().ObjectSelector)
+	return diefields.Child(d, &mutatingWebhookFields, 6).(*diemetav1.LabelSelectorDie)
 }
 
 // sideEffects states whether this webhook has side effects.
@@ -1666,7 +1524,7 @@ func (d *MutatingWebhookDie) ObjectSelector() *diemetav1.LabelSelectorDie {
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some.
 func (d *MutatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass] {
-	return diefields.OptionalOf(d, mutatingWebhookFields.Get().SideEffects)
+	return diefields.OptionalOf[SideEffectClass](d, &mutatingWebhookFields, 7)
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -1675,7 +1533,7 @@ func (d *MutatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass] {
 // The timeout value must be between 1 and 30 seconds.
 // Default to 10 seconds.
 func (d *MutatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, mutatingWebhookFields.Get().TimeoutSeconds)
+	return diefields.OptionalOf[int32](d, &mutatingWebhookFields, 8)
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -1686,7 +1544,7 @@ func (d *MutatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
 func (d *MutatingWebhookDie) AdmissionReviewVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, mutatingWebhookFields.Get().AdmissionReviewVersions)
+	return diefields.ValueListOf[string](d, &mutatingWebhookFields, 9)
 }
 
 // reinvocationPolicy indicates whether this webhook should be called multiple times as part of a single admission evaluation.
@@ -1705,7 +1563,7 @@ func (d *MutatingWebhookDie) AdmissionReviewVersions() *diefields.List[string, d
 //
 // Defaults to "Never".
 func (d *MutatingWebhookDie) ReinvocationPolicy() diefields.Optional[ReinvocationPolicyType] {
-	return diefields.OptionalOf(d, mutatingWebhookFields.Get().ReinvocationPolicy)
+	return diefields.OptionalOf[ReinvocationPolicyType](d, &mutatingWebhookFields, 10)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -1720,7 +1578,7 @@ func (d *MutatingWebhookDie) ReinvocationPolicy() diefields.Optional[Reinvocatio
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *MutatingWebhookDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf(d, mutatingWebhookFields.Get().MatchConditions)
+	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &mutatingWebhookFields, 11)
 }
 
 // name is the name of the admission webhook.
@@ -1729,13 +1587,13 @@ func (d *MutatingWebhookDie) MatchConditions() *MatchConditionListMap {
 // of the organization.
 // Required.
 func (d *MutatingWebhookDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingWebhookFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &mutatingWebhookFields, 0)
 }
 
 // clientConfig defines how to communicate with the hook.
 // Required
 func (d *MutatingWebhookDieMut) ClientConfig() *WebhookClientConfigDieMut {
-	return diefields.ChildMut(d, mutatingWebhookFields.Get().ClientConfig)
+	return diefields.ChildMut(d, &mutatingWebhookFields, 1).(*WebhookClientConfigDieMut)
 }
 
 // rules describes what operations on what resources/subresources the webhook cares about.
@@ -1745,13 +1603,13 @@ func (d *MutatingWebhookDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
 func (d *MutatingWebhookDieMut) Rules() *diefields.ListMut[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut] {
-	return diefields.ListMutOf(d, mutatingWebhookFields.Get().Rules)
+	return diefields.ListMutOf[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut](d, &mutatingWebhookFields, 2)
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Fail.
 func (d *MutatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf(d, mutatingWebhookFields.Get().FailurePolicy)
+	return diefields.OptionalMutOf[FailurePolicyType](d, &mutatingWebhookFields, 3)
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -1769,7 +1627,7 @@ func (d *MutatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailurePol
 //
 // Defaults to "Equivalent"
 func (d *MutatingWebhookDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyType] {
-	return diefields.OptionalMutOf(d, mutatingWebhookFields.Get().MatchPolicy)
+	return diefields.OptionalMutOf[MatchPolicyType](d, &mutatingWebhookFields, 4)
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -1818,7 +1676,7 @@ func (d *MutatingWebhookDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyT
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *MutatingWebhookDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, mutatingWebhookFields.Get().NamespaceSelector)
+	return diefields.ChildMut(d, &mutatingWebhookFields, 5).(*diemetav1.LabelSelectorDieMut)
 }
 
 // objectSelector decides whether to run the webhook based on if the
@@ -1833,7 +1691,7 @@ func (d *MutatingWebhookDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieM
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *MutatingWebhookDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, mutatingWebhookFields.Get().ObjectSelector)
+	return diefields.ChildMut(d, &mutatingWebhookFields, 6).(*diemetav1.LabelSelectorDieMut)
 }
 
 // sideEffects states whether this webhook has side effects.
@@ -1843,7 +1701,7 @@ func (d *MutatingWebhookDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut 
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some.
 func (d *MutatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffectClass] {
-	return diefields.OptionalMutOf(d, mutatingWebhookFields.Get().SideEffects)
+	return diefields.OptionalMutOf[SideEffectClass](d, &mutatingWebhookFields, 7)
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -1852,7 +1710,7 @@ func (d *MutatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffectCl
 // The timeout value must be between 1 and 30 seconds.
 // Default to 10 seconds.
 func (d *MutatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, mutatingWebhookFields.Get().TimeoutSeconds)
+	return diefields.OptionalMutOf[int32](d, &mutatingWebhookFields, 8)
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -1863,7 +1721,7 @@ func (d *MutatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
 func (d *MutatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, mutatingWebhookFields.Get().AdmissionReviewVersions)
+	return diefields.ValueListMutOf[string](d, &mutatingWebhookFields, 9)
 }
 
 // reinvocationPolicy indicates whether this webhook should be called multiple times as part of a single admission evaluation.
@@ -1882,7 +1740,7 @@ func (d *MutatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[str
 //
 // Defaults to "Never".
 func (d *MutatingWebhookDieMut) ReinvocationPolicy() diefields.OptionalMut[ReinvocationPolicyType] {
-	return diefields.OptionalMutOf(d, mutatingWebhookFields.Get().ReinvocationPolicy)
+	return diefields.OptionalMutOf[ReinvocationPolicyType](d, &mutatingWebhookFields, 10)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -1897,7 +1755,7 @@ func (d *MutatingWebhookDieMut) ReinvocationPolicy() diefields.OptionalMut[Reinv
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *MutatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf(d, mutatingWebhookFields.Get().MatchConditions)
+	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &mutatingWebhookFields, 11)
 }
 
 // +kubebuilder:object:generate=false
@@ -1929,24 +1787,11 @@ func (*MutatingWebhookConfigurationDieMut) DieFrom(b diebase.DieMutBase[*Mutatin
 
 var MutatingWebhookConfigurationBlank = diebase.BlankOf[MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut](MutatingWebhookConfiguration{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "MutatingWebhookConfiguration"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutatingWebhookConfigurationFieldsTable struct {
-	Kind       diefields.Field[*MutatingWebhookConfiguration, string]
-	APIVersion diefields.Field[*MutatingWebhookConfiguration, string]
-	Metadata   diefields.Struct[*MutatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Webhooks   diefields.ListMapField[*MutatingWebhookConfiguration, MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut, string]
-}
-
-var mutatingWebhookConfigurationFields = &diefields.Table[*mutatingWebhookConfigurationFieldsTable]{Build: func() (f *mutatingWebhookConfigurationFieldsTable) {
-	f = new(mutatingWebhookConfigurationFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*MutatingWebhookConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[*MutatingWebhookConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*MutatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Webhooks = diefields.NewListMap[*MutatingWebhookConfiguration, MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]("webhooks", func(k string) []any { return []any{k} }, func(e MutatingWebhook) string { return e.Name })
-	return
+var mutatingWebhookConfigurationFields = diefields.Table{Of: (*MutatingWebhookConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "webhooks", Kind: diefields.KeyedBy, Type: (*MutatingWebhook)(nil), Die: (*MutatingWebhookDie)(nil), DieMut: (*MutatingWebhookDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MutatingWebhook) string { return e.Name }},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1955,7 +1800,7 @@ var mutatingWebhookConfigurationFields = &diefields.Table[*mutatingWebhookConfig
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingWebhookConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingWebhookConfigurationFields.Get().Kind)
+	return diefields.ValueOf[string](d, &mutatingWebhookConfigurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1963,17 +1808,17 @@ func (d *MutatingWebhookConfigurationDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingWebhookConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, mutatingWebhookConfigurationFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &mutatingWebhookConfigurationFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingWebhookConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, mutatingWebhookConfigurationFields.Get().Metadata)
+	return diefields.Child(d, &mutatingWebhookConfigurationFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *MutatingWebhookConfigurationDie) Webhooks() *MutatingWebhookListMap {
-	return diefields.ListMapOf(d, mutatingWebhookConfigurationFields.Get().Webhooks)
+	return diefields.ListMapOf[MutatingWebhook, *MutatingWebhookDie, string](d, &mutatingWebhookConfigurationFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1982,7 +1827,7 @@ func (d *MutatingWebhookConfigurationDie) Webhooks() *MutatingWebhookListMap {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *MutatingWebhookConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingWebhookConfigurationFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &mutatingWebhookConfigurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1990,17 +1835,17 @@ func (d *MutatingWebhookConfigurationDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *MutatingWebhookConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, mutatingWebhookConfigurationFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &mutatingWebhookConfigurationFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *MutatingWebhookConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, mutatingWebhookConfigurationFields.Get().Metadata)
+	return diefields.ChildMut(d, &mutatingWebhookConfigurationFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *MutatingWebhookConfigurationDieMut) Webhooks() *MutatingWebhookListMapMut {
-	return diefields.ListMapMutOf(d, mutatingWebhookConfigurationFields.Get().Webhooks)
+	return diefields.ListMapMutOf[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut, string](d, &mutatingWebhookConfigurationFields, 3)
 }
 
 // MutatingWebhookConfigurationList is a list of MutatingWebhookConfiguration.
@@ -2054,29 +1899,17 @@ func (*MutationDieMut) DieFrom(b diebase.DieMutBase[*Mutation, *MutationDie, *Mu
 
 var MutationBlank = diebase.Blank[Mutation, *MutationDie, *MutationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type mutationFieldsTable struct {
-	PatchType          diefields.Field[*Mutation, PatchType]
-	ApplyConfiguration diefields.Struct[*Mutation, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
-	JSONPatch          diefields.Struct[*Mutation, *JSONPatchDie, *JSONPatchDieMut]
-}
-
-var mutationFields = &diefields.Table[*mutationFieldsTable]{Build: func() (f *mutationFieldsTable) {
-	f = new(mutationFieldsTable)
-	_ = annotated
-	f.PatchType = diefields.NewField[*Mutation, PatchType]("patchType")
-	f.ApplyConfiguration = diefields.NewStruct[*Mutation, *ApplyConfigurationDie, *ApplyConfigurationDieMut]("applyConfiguration")
-	f.JSONPatch = diefields.NewStruct[*Mutation, *JSONPatchDie, *JSONPatchDieMut]("jsonPatch")
-	return
+var mutationFields = diefields.Table{Of: (*Mutation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "patchType", Type: (*PatchType)(nil)},
+	{Wire: "applyConfiguration", Kind: diefields.Struct, Die: (*ApplyConfigurationDie)(nil), DieMut: (*ApplyConfigurationDieMut)(nil)},
+	{Wire: "jsonPatch", Kind: diefields.Struct, Die: (*JSONPatchDie)(nil), DieMut: (*JSONPatchDieMut)(nil)},
 }}
 
 // patchType indicates the patch strategy used.
 // Allowed values are "ApplyConfiguration" and "JSONPatch".
 // Required.
 func (d *MutationDie) PatchType() diefields.Value[PatchType] {
-	return diefields.ValueOf(d, mutationFields.Get().PatchType)
+	return diefields.ValueOf[PatchType](d, &mutationFields, 0)
 }
 
 // applyConfiguration defines the desired configuration values of an object.
@@ -2084,20 +1917,20 @@ func (d *MutationDie) PatchType() diefields.Value[PatchType] {
 // [structured merge diff](https://github.com/kubernetes-sigs/structured-merge-diff).
 // A CEL expression is used to create apply configuration.
 func (d *MutationDie) ApplyConfiguration() *ApplyConfigurationDie {
-	return diefields.Child(d, mutationFields.Get().ApplyConfiguration)
+	return diefields.Child(d, &mutationFields, 1).(*ApplyConfigurationDie)
 }
 
 // jsonPatch defines a [JSON patch](https://jsonpatch.com/) operation to perform a mutation to the object.
 // A CEL expression is used to create the JSON patch.
 func (d *MutationDie) JSONPatch() *JSONPatchDie {
-	return diefields.Child(d, mutationFields.Get().JSONPatch)
+	return diefields.Child(d, &mutationFields, 2).(*JSONPatchDie)
 }
 
 // patchType indicates the patch strategy used.
 // Allowed values are "ApplyConfiguration" and "JSONPatch".
 // Required.
 func (d *MutationDieMut) PatchType() diefields.ValueMut[PatchType] {
-	return diefields.ValueMutOf(d, mutationFields.Get().PatchType)
+	return diefields.ValueMutOf[PatchType](d, &mutationFields, 0)
 }
 
 // applyConfiguration defines the desired configuration values of an object.
@@ -2105,13 +1938,13 @@ func (d *MutationDieMut) PatchType() diefields.ValueMut[PatchType] {
 // [structured merge diff](https://github.com/kubernetes-sigs/structured-merge-diff).
 // A CEL expression is used to create apply configuration.
 func (d *MutationDieMut) ApplyConfiguration() *ApplyConfigurationDieMut {
-	return diefields.ChildMut(d, mutationFields.Get().ApplyConfiguration)
+	return diefields.ChildMut(d, &mutationFields, 1).(*ApplyConfigurationDieMut)
 }
 
 // jsonPatch defines a [JSON patch](https://jsonpatch.com/) operation to perform a mutation to the object.
 // A CEL expression is used to create the JSON patch.
 func (d *MutationDieMut) JSONPatch() *JSONPatchDieMut {
-	return diefields.ChildMut(d, mutationFields.Get().JSONPatch)
+	return diefields.ChildMut(d, &mutationFields, 2).(*JSONPatchDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2143,35 +1976,19 @@ func (*NamedRuleWithOperationsDieMut) DieFrom(b diebase.DieMutBase[*NamedRuleWit
 
 var NamedRuleWithOperationsBlank = diebase.Blank[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type namedRuleWithOperationsFieldsTable struct {
-	ResourceNames      diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Operations         diefields.ListField[*NamedRuleWithOperations, OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]]
-	APIGroups          diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIVersions        diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources          diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Scope              diefields.Field[*NamedRuleWithOperations, *ScopeType]
-	RuleWithOperations diefields.Struct[*NamedRuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]
-}
-
-var namedRuleWithOperationsFields = &diefields.Table[*namedRuleWithOperationsFieldsTable]{Build: func() (f *namedRuleWithOperationsFieldsTable) {
-	f = new(namedRuleWithOperationsFieldsTable)
-	_ = annotated
-	f.ResourceNames = diefields.NewValueList[*NamedRuleWithOperations, string]("resourceNames")
-	f.Operations = diefields.NewValueList[*NamedRuleWithOperations, OperationType]("operations")
-	f.APIGroups = diefields.NewValueList[*NamedRuleWithOperations, string]("apiGroups")
-	f.APIVersions = diefields.NewValueList[*NamedRuleWithOperations, string]("apiVersions")
-	f.Resources = diefields.NewValueList[*NamedRuleWithOperations, string]("resources")
-	f.Scope = diefields.NewField[*NamedRuleWithOperations, *ScopeType]("scope")
-	f.RuleWithOperations = diefields.NewInlineStruct[*NamedRuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]()
-	return
+var namedRuleWithOperationsFields = diefields.Table{Of: (*NamedRuleWithOperations)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceNames", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "operations", Kind: diefields.Items, Type: (*OperationType)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "scope", Type: (**ScopeType)(nil)},
+	{Kind: diefields.Inline, Die: (*RuleWithOperationsDie)(nil), DieMut: (*RuleWithOperationsDieMut)(nil)},
 }}
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *NamedRuleWithOperationsDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, namedRuleWithOperationsFields.Get().ResourceNames)
+	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 0)
 }
 
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
@@ -2179,21 +1996,21 @@ func (d *NamedRuleWithOperationsDie) ResourceNames() *diefields.List[string, die
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *NamedRuleWithOperationsDie) Operations() *diefields.List[OperationType, diefields.Value[OperationType]] {
-	return diefields.ListOf(d, namedRuleWithOperationsFields.Get().Operations)
+	return diefields.ValueListOf[OperationType](d, &namedRuleWithOperationsFields, 1)
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *NamedRuleWithOperationsDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, namedRuleWithOperationsFields.Get().APIGroups)
+	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 2)
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *NamedRuleWithOperationsDie) APIVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, namedRuleWithOperationsFields.Get().APIVersions)
+	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 3)
 }
 
 // resources is a list of resources this rule applies to.
@@ -2212,7 +2029,7 @@ func (d *NamedRuleWithOperationsDie) APIVersions() *diefields.List[string, diefi
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
 func (d *NamedRuleWithOperationsDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, namedRuleWithOperationsFields.Get().Resources)
+	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 4)
 }
 
 // scope specifies the scope of this rule.
@@ -2224,18 +2041,18 @@ func (d *NamedRuleWithOperationsDie) Resources() *diefields.List[string, diefiel
 // Subresources match the scope of their parent resource.
 // Default is "*".
 func (d *NamedRuleWithOperationsDie) Scope() diefields.Optional[ScopeType] {
-	return diefields.OptionalOf(d, namedRuleWithOperationsFields.Get().Scope)
+	return diefields.OptionalOf[ScopeType](d, &namedRuleWithOperationsFields, 5)
 }
 
 // RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
 // RuleWithOperations is a tuple of Operations and Resources.
 func (d *NamedRuleWithOperationsDie) RuleWithOperations() *RuleWithOperationsDie {
-	return diefields.Child(d, namedRuleWithOperationsFields.Get().RuleWithOperations)
+	return diefields.Child(d, &namedRuleWithOperationsFields, 6).(*RuleWithOperationsDie)
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *NamedRuleWithOperationsDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, namedRuleWithOperationsFields.Get().ResourceNames)
+	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 0)
 }
 
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
@@ -2243,21 +2060,21 @@ func (d *NamedRuleWithOperationsDieMut) ResourceNames() *diefields.ListMut[strin
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *NamedRuleWithOperationsDieMut) Operations() *diefields.ListMut[OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]] {
-	return diefields.ListMutOf(d, namedRuleWithOperationsFields.Get().Operations)
+	return diefields.ValueListMutOf[OperationType](d, &namedRuleWithOperationsFields, 1)
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *NamedRuleWithOperationsDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, namedRuleWithOperationsFields.Get().APIGroups)
+	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 2)
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *NamedRuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, namedRuleWithOperationsFields.Get().APIVersions)
+	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 3)
 }
 
 // resources is a list of resources this rule applies to.
@@ -2276,7 +2093,7 @@ func (d *NamedRuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string,
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
 func (d *NamedRuleWithOperationsDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, namedRuleWithOperationsFields.Get().Resources)
+	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 4)
 }
 
 // scope specifies the scope of this rule.
@@ -2288,13 +2105,13 @@ func (d *NamedRuleWithOperationsDieMut) Resources() *diefields.ListMut[string, d
 // Subresources match the scope of their parent resource.
 // Default is "*".
 func (d *NamedRuleWithOperationsDieMut) Scope() diefields.OptionalMut[ScopeType] {
-	return diefields.OptionalMutOf(d, namedRuleWithOperationsFields.Get().Scope)
+	return diefields.OptionalMutOf[ScopeType](d, &namedRuleWithOperationsFields, 5)
 }
 
 // RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
 // RuleWithOperations is a tuple of Operations and Resources.
 func (d *NamedRuleWithOperationsDieMut) RuleWithOperations() *RuleWithOperationsDieMut {
-	return diefields.ChildMut(d, namedRuleWithOperationsFields.Get().RuleWithOperations)
+	return diefields.ChildMut(d, &namedRuleWithOperationsFields, 6).(*RuleWithOperationsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2326,46 +2143,35 @@ func (*ParamKindDieMut) DieFrom(b diebase.DieMutBase[*ParamKind, *ParamKindDie, 
 
 var ParamKindBlank = diebase.Blank[ParamKind, *ParamKindDie, *ParamKindDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type paramKindFieldsTable struct {
-	APIVersion diefields.Field[*ParamKind, string]
-	Kind       diefields.Field[*ParamKind, string]
-}
-
-var paramKindFields = &diefields.Table[*paramKindFieldsTable]{Build: func() (f *paramKindFieldsTable) {
-	f = new(paramKindFieldsTable)
-	_ = annotated
-	f.APIVersion = diefields.NewField[*ParamKind, string]("apiVersion")
-	f.Kind = diefields.NewField[*ParamKind, string]("kind")
-	return
+var paramKindFields = diefields.Table{Of: (*ParamKind)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
 }}
 
 // apiVersion is the API group version the resources belong to.
 // In format of "group/version".
 // Required.
 func (d *ParamKindDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, paramKindFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &paramKindFields, 0)
 }
 
 // kind is the API kind the resources belong to.
 // Required.
 func (d *ParamKindDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, paramKindFields.Get().Kind)
+	return diefields.ValueOf[string](d, &paramKindFields, 1)
 }
 
 // apiVersion is the API group version the resources belong to.
 // In format of "group/version".
 // Required.
 func (d *ParamKindDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, paramKindFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &paramKindFields, 0)
 }
 
 // kind is the API kind the resources belong to.
 // Required.
 func (d *ParamKindDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, paramKindFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &paramKindFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2398,24 +2204,11 @@ func (*ParamRefDieMut) DieFrom(b diebase.DieMutBase[*ParamRef, *ParamRefDie, *Pa
 
 var ParamRefBlank = diebase.Blank[ParamRef, *ParamRefDie, *ParamRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type paramRefFieldsTable struct {
-	Name                    diefields.Field[*ParamRef, string]
-	Namespace               diefields.Field[*ParamRef, string]
-	Selector                diefields.Struct[*ParamRef, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ParameterNotFoundAction diefields.Field[*ParamRef, *ParameterNotFoundActionType]
-}
-
-var paramRefFields = &diefields.Table[*paramRefFieldsTable]{Build: func() (f *paramRefFieldsTable) {
-	f = new(paramRefFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ParamRef, string]("name")
-	f.Namespace = diefields.NewField[*ParamRef, string]("namespace")
-	f.Selector = diefields.NewStruct[*ParamRef, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.ParameterNotFoundAction = diefields.NewField[*ParamRef, *ParameterNotFoundActionType]("parameterNotFoundAction")
-	return
+var paramRefFields = diefields.Table{Of: (*ParamRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "parameterNotFoundAction", Type: (**ParameterNotFoundActionType)(nil)},
 }}
 
 // name is the name of the resource being referenced.
@@ -2427,7 +2220,7 @@ var paramRefFields = &diefields.Table[*paramRefFieldsTable]{Build: func() (f *pa
 // by setting the `name` field, leaving `selector` blank, and setting namespace
 // if `paramKind` is namespace-scoped.
 func (d *ParamRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, paramRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &paramRefFields, 0)
 }
 
 // namespace is the namespace of the referenced resource. Allows limiting
@@ -2445,7 +2238,7 @@ func (d *ParamRefDie) Name() diefields.Value[string] {
 // care that if this is left empty the binding must not match any cluster-scoped
 // resources, which will result in an error.
 func (d *ParamRefDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, paramRefFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &paramRefFields, 1)
 }
 
 // selector can be used to match multiple param objects based on their labels.
@@ -2457,7 +2250,7 @@ func (d *ParamRefDie) Namespace() diefields.Value[string] {
 // One of `name` or `selector` must be set, but `name` and `selector` are
 // mutually exclusive properties. If one is set, the other must be unset.
 func (d *ParamRefDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, paramRefFields.Get().Selector)
+	return diefields.Child(d, &paramRefFields, 2).(*diemetav1.LabelSelectorDie)
 }
 
 // parameterNotFoundAction controls the behavior of the binding when the resource
@@ -2471,7 +2264,7 @@ func (d *ParamRefDie) Selector() *diemetav1.LabelSelectorDie {
 //
 // Required
 func (d *ParamRefDie) ParameterNotFoundAction() diefields.Optional[ParameterNotFoundActionType] {
-	return diefields.OptionalOf(d, paramRefFields.Get().ParameterNotFoundAction)
+	return diefields.OptionalOf[ParameterNotFoundActionType](d, &paramRefFields, 3)
 }
 
 // name is the name of the resource being referenced.
@@ -2483,7 +2276,7 @@ func (d *ParamRefDie) ParameterNotFoundAction() diefields.Optional[ParameterNotF
 // by setting the `name` field, leaving `selector` blank, and setting namespace
 // if `paramKind` is namespace-scoped.
 func (d *ParamRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, paramRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &paramRefFields, 0)
 }
 
 // namespace is the namespace of the referenced resource. Allows limiting
@@ -2501,7 +2294,7 @@ func (d *ParamRefDieMut) Name() diefields.ValueMut[string] {
 // care that if this is left empty the binding must not match any cluster-scoped
 // resources, which will result in an error.
 func (d *ParamRefDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, paramRefFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &paramRefFields, 1)
 }
 
 // selector can be used to match multiple param objects based on their labels.
@@ -2513,7 +2306,7 @@ func (d *ParamRefDieMut) Namespace() diefields.ValueMut[string] {
 // One of `name` or `selector` must be set, but `name` and `selector` are
 // mutually exclusive properties. If one is set, the other must be unset.
 func (d *ParamRefDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, paramRefFields.Get().Selector)
+	return diefields.ChildMut(d, &paramRefFields, 2).(*diemetav1.LabelSelectorDieMut)
 }
 
 // parameterNotFoundAction controls the behavior of the binding when the resource
@@ -2527,7 +2320,7 @@ func (d *ParamRefDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 //
 // Required
 func (d *ParamRefDieMut) ParameterNotFoundAction() diefields.OptionalMut[ParameterNotFoundActionType] {
-	return diefields.OptionalMutOf(d, paramRefFields.Get().ParameterNotFoundAction)
+	return diefields.OptionalMutOf[ParameterNotFoundActionType](d, &paramRefFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2558,38 +2351,25 @@ func (*RuleDieMut) DieFrom(b diebase.DieMutBase[*Rule, *RuleDie, *RuleDieMut]) *
 
 var RuleBlank = diebase.Blank[Rule, *RuleDie, *RuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ruleFieldsTable struct {
-	APIGroups   diefields.ListField[*Rule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIVersions diefields.ListField[*Rule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources   diefields.ListField[*Rule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Scope       diefields.Field[*Rule, *ScopeType]
-}
-
-var ruleFields = &diefields.Table[*ruleFieldsTable]{Build: func() (f *ruleFieldsTable) {
-	f = new(ruleFieldsTable)
-	_ = annotated
-	f.APIGroups = diefields.NewValueList[*Rule, string]("apiGroups")
-	f.APIVersions = diefields.NewValueList[*Rule, string]("apiVersions")
-	f.Resources = diefields.NewValueList[*Rule, string]("resources")
-	f.Scope = diefields.NewField[*Rule, *ScopeType]("scope")
-	return
+var ruleFields = diefields.Table{Of: (*Rule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "scope", Type: (**ScopeType)(nil)},
 }}
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ruleFields.Get().APIGroups)
+	return diefields.ValueListOf[string](d, &ruleFields, 0)
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleDie) APIVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ruleFields.Get().APIVersions)
+	return diefields.ValueListOf[string](d, &ruleFields, 1)
 }
 
 // resources is a list of resources this rule applies to.
@@ -2608,7 +2388,7 @@ func (d *RuleDie) APIVersions() *diefields.List[string, diefields.Value[string]]
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
 func (d *RuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ruleFields.Get().Resources)
+	return diefields.ValueListOf[string](d, &ruleFields, 2)
 }
 
 // scope specifies the scope of this rule.
@@ -2620,21 +2400,21 @@ func (d *RuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
 // Subresources match the scope of their parent resource.
 // Default is "*".
 func (d *RuleDie) Scope() diefields.Optional[ScopeType] {
-	return diefields.OptionalOf(d, ruleFields.Get().Scope)
+	return diefields.OptionalOf[ScopeType](d, &ruleFields, 3)
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ruleFields.Get().APIGroups)
+	return diefields.ValueListMutOf[string](d, &ruleFields, 0)
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ruleFields.Get().APIVersions)
+	return diefields.ValueListMutOf[string](d, &ruleFields, 1)
 }
 
 // resources is a list of resources this rule applies to.
@@ -2653,7 +2433,7 @@ func (d *RuleDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[st
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
 func (d *RuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ruleFields.Get().Resources)
+	return diefields.ValueListMutOf[string](d, &ruleFields, 2)
 }
 
 // scope specifies the scope of this rule.
@@ -2665,7 +2445,7 @@ func (d *RuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[stri
 // Subresources match the scope of their parent resource.
 // Default is "*".
 func (d *RuleDieMut) Scope() diefields.OptionalMut[ScopeType] {
-	return diefields.OptionalMutOf(d, ruleFields.Get().Scope)
+	return diefields.OptionalMutOf[ScopeType](d, &ruleFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2698,28 +2478,13 @@ func (*RuleWithOperationsDieMut) DieFrom(b diebase.DieMutBase[*RuleWithOperation
 
 var RuleWithOperationsBlank = diebase.Blank[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ruleWithOperationsFieldsTable struct {
-	Operations  diefields.ListField[*RuleWithOperations, OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]]
-	APIGroups   diefields.ListField[*RuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIVersions diefields.ListField[*RuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources   diefields.ListField[*RuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Scope       diefields.Field[*RuleWithOperations, *ScopeType]
-	Rule        diefields.Struct[*RuleWithOperations, *RuleDie, *RuleDieMut]
-}
-
-var ruleWithOperationsFields = &diefields.Table[*ruleWithOperationsFieldsTable]{Build: func() (f *ruleWithOperationsFieldsTable) {
-	f = new(ruleWithOperationsFieldsTable)
-	_ = annotated
-	f.Operations = diefields.NewValueList[*RuleWithOperations, OperationType]("operations")
-	f.APIGroups = diefields.NewValueList[*RuleWithOperations, string]("apiGroups")
-	f.APIVersions = diefields.NewValueList[*RuleWithOperations, string]("apiVersions")
-	f.Resources = diefields.NewValueList[*RuleWithOperations, string]("resources")
-	f.Scope = diefields.NewField[*RuleWithOperations, *ScopeType]("scope")
-	f.Rule = diefields.NewInlineStruct[*RuleWithOperations, *RuleDie, *RuleDieMut]()
-	return
+var ruleWithOperationsFields = diefields.Table{Of: (*RuleWithOperations)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "operations", Kind: diefields.Items, Type: (*OperationType)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "scope", Type: (**ScopeType)(nil)},
+	{Kind: diefields.Inline, Die: (*RuleDie)(nil), DieMut: (*RuleDieMut)(nil)},
 }}
 
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
@@ -2727,21 +2492,21 @@ var ruleWithOperationsFields = &diefields.Table[*ruleWithOperationsFieldsTable]{
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleWithOperationsDie) Operations() *diefields.List[OperationType, diefields.Value[OperationType]] {
-	return diefields.ListOf(d, ruleWithOperationsFields.Get().Operations)
+	return diefields.ValueListOf[OperationType](d, &ruleWithOperationsFields, 0)
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleWithOperationsDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ruleWithOperationsFields.Get().APIGroups)
+	return diefields.ValueListOf[string](d, &ruleWithOperationsFields, 1)
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleWithOperationsDie) APIVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ruleWithOperationsFields.Get().APIVersions)
+	return diefields.ValueListOf[string](d, &ruleWithOperationsFields, 2)
 }
 
 // resources is a list of resources this rule applies to.
@@ -2760,7 +2525,7 @@ func (d *RuleWithOperationsDie) APIVersions() *diefields.List[string, diefields.
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
 func (d *RuleWithOperationsDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ruleWithOperationsFields.Get().Resources)
+	return diefields.ValueListOf[string](d, &ruleWithOperationsFields, 3)
 }
 
 // scope specifies the scope of this rule.
@@ -2772,14 +2537,14 @@ func (d *RuleWithOperationsDie) Resources() *diefields.List[string, diefields.Va
 // Subresources match the scope of their parent resource.
 // Default is "*".
 func (d *RuleWithOperationsDie) Scope() diefields.Optional[ScopeType] {
-	return diefields.OptionalOf(d, ruleWithOperationsFields.Get().Scope)
+	return diefields.OptionalOf[ScopeType](d, &ruleWithOperationsFields, 4)
 }
 
 // Rule is the Rule this inlines, whose fields are this one's, on the wire.
 // Rule is embedded, it describes other criteria of the rule, like
 // APIGroups, APIVersions, Resources, etc.
 func (d *RuleWithOperationsDie) Rule() *RuleDie {
-	return diefields.Child(d, ruleWithOperationsFields.Get().Rule)
+	return diefields.Child(d, &ruleWithOperationsFields, 5).(*RuleDie)
 }
 
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
@@ -2787,21 +2552,21 @@ func (d *RuleWithOperationsDie) Rule() *RuleDie {
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleWithOperationsDieMut) Operations() *diefields.ListMut[OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]] {
-	return diefields.ListMutOf(d, ruleWithOperationsFields.Get().Operations)
+	return diefields.ValueListMutOf[OperationType](d, &ruleWithOperationsFields, 0)
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleWithOperationsDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ruleWithOperationsFields.Get().APIGroups)
+	return diefields.ValueListMutOf[string](d, &ruleWithOperationsFields, 1)
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
 func (d *RuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ruleWithOperationsFields.Get().APIVersions)
+	return diefields.ValueListMutOf[string](d, &ruleWithOperationsFields, 2)
 }
 
 // resources is a list of resources this rule applies to.
@@ -2820,7 +2585,7 @@ func (d *RuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string, dief
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
 func (d *RuleWithOperationsDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ruleWithOperationsFields.Get().Resources)
+	return diefields.ValueListMutOf[string](d, &ruleWithOperationsFields, 3)
 }
 
 // scope specifies the scope of this rule.
@@ -2832,14 +2597,14 @@ func (d *RuleWithOperationsDieMut) Resources() *diefields.ListMut[string, diefie
 // Subresources match the scope of their parent resource.
 // Default is "*".
 func (d *RuleWithOperationsDieMut) Scope() diefields.OptionalMut[ScopeType] {
-	return diefields.OptionalMutOf(d, ruleWithOperationsFields.Get().Scope)
+	return diefields.OptionalMutOf[ScopeType](d, &ruleWithOperationsFields, 4)
 }
 
 // Rule is the Rule this inlines, whose fields are this one's, on the wire.
 // Rule is embedded, it describes other criteria of the rule, like
 // APIGroups, APIVersions, Resources, etc.
 func (d *RuleWithOperationsDieMut) Rule() *RuleDieMut {
-	return diefields.ChildMut(d, ruleWithOperationsFields.Get().Rule)
+	return diefields.ChildMut(d, &ruleWithOperationsFields, 5).(*RuleDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2871,74 +2636,61 @@ func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *
 
 var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[*ServiceReference, string]
-	Name      diefields.Field[*ServiceReference, string]
-	Path      diefields.Field[*ServiceReference, *string]
-	Port      diefields.Field[*ServiceReference, *int32]
-}
-
-var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
-	f = new(serviceReferenceFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[*ServiceReference, string]("name")
-	f.Path = diefields.NewField[*ServiceReference, *string]("path")
-	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
-	return
+var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "path", Type: (**string)(nil)},
+	{Wire: "port", Type: (**int32)(nil)},
 }}
 
 // namespace is the namespace of the service.
 // Required
 func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &serviceReferenceFields, 0)
 }
 
 // name is the name of the service.
 // Required
 func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &serviceReferenceFields, 1)
 }
 
 // path is an optional URL path which will be sent in any request to
 // this service.
 func (d *ServiceReferenceDie) Path() diefields.Optional[string] {
-	return diefields.OptionalOf(d, serviceReferenceFields.Get().Path)
+	return diefields.OptionalOf[string](d, &serviceReferenceFields, 2)
 }
 
 // port is the port on the service that hosts the webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
 func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, serviceReferenceFields.Get().Port)
+	return diefields.OptionalOf[int32](d, &serviceReferenceFields, 3)
 }
 
 // namespace is the namespace of the service.
 // Required
 func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 0)
 }
 
 // name is the name of the service.
 // Required
 func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 1)
 }
 
 // path is an optional URL path which will be sent in any request to
 // this service.
 func (d *ServiceReferenceDieMut) Path() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, serviceReferenceFields.Get().Path)
+	return diefields.OptionalMutOf[string](d, &serviceReferenceFields, 2)
 }
 
 // port is the port on the service that hosts the webhook.
 // Default to 443 for backward compatibility.
 // `port` should be a valid port number (1-65535, inclusive).
 func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, serviceReferenceFields.Get().Port)
+	return diefields.OptionalMutOf[int32](d, &serviceReferenceFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2971,28 +2723,18 @@ func (*TypeCheckingDieMut) DieFrom(b diebase.DieMutBase[*TypeChecking, *TypeChec
 
 var TypeCheckingBlank = diebase.Blank[TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type typeCheckingFieldsTable struct {
-	ExpressionWarnings diefields.ListField[*TypeChecking, ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
-}
-
-var typeCheckingFields = &diefields.Table[*typeCheckingFieldsTable]{Build: func() (f *typeCheckingFieldsTable) {
-	f = new(typeCheckingFieldsTable)
-	_ = annotated
-	f.ExpressionWarnings = diefields.NewList[*TypeChecking, ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]("expressionWarnings")
-	return
+var typeCheckingFields = diefields.Table{Of: (*TypeChecking)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expressionWarnings", Kind: diefields.Items, Type: (*ExpressionWarning)(nil), Die: (*ExpressionWarningDie)(nil), DieMut: (*ExpressionWarningDieMut)(nil)},
 }}
 
 // expressionWarnings contains the type checking warnings for each expression.
 func (d *TypeCheckingDie) ExpressionWarnings() *diefields.List[ExpressionWarning, *ExpressionWarningDie] {
-	return diefields.ListOf(d, typeCheckingFields.Get().ExpressionWarnings)
+	return diefields.ListOf[ExpressionWarning, *ExpressionWarningDie](d, &typeCheckingFields, 0)
 }
 
 // expressionWarnings contains the type checking warnings for each expression.
 func (d *TypeCheckingDieMut) ExpressionWarnings() *diefields.ListMut[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut] {
-	return diefields.ListMutOf(d, typeCheckingFields.Get().ExpressionWarnings)
+	return diefields.ListMutOf[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut](d, &typeCheckingFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -3024,26 +2766,12 @@ func (*ValidatingAdmissionPolicyDieMut) DieFrom(b diebase.DieMutBase[*Validating
 
 var ValidatingAdmissionPolicyBlank = diebase.BlankOf[ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut](ValidatingAdmissionPolicy{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "ValidatingAdmissionPolicy"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingAdmissionPolicyFieldsTable struct {
-	Kind       diefields.Field[*ValidatingAdmissionPolicy, string]
-	APIVersion diefields.Field[*ValidatingAdmissionPolicy, string]
-	Metadata   diefields.Struct[*ValidatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
-	Status     diefields.Struct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
-}
-
-var validatingAdmissionPolicyFields = &diefields.Table[*validatingAdmissionPolicyFieldsTable]{Build: func() (f *validatingAdmissionPolicyFieldsTable) {
-	f = new(validatingAdmissionPolicyFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ValidatingAdmissionPolicy, string]("kind")
-	f.APIVersion = diefields.NewField[*ValidatingAdmissionPolicy, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ValidatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]("status")
-	return
+var validatingAdmissionPolicyFields = diefields.Table{Of: (*ValidatingAdmissionPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ValidatingAdmissionPolicySpecDie)(nil), DieMut: (*ValidatingAdmissionPolicySpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ValidatingAdmissionPolicyStatusDie)(nil), DieMut: (*ValidatingAdmissionPolicyStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3052,7 +2780,7 @@ var validatingAdmissionPolicyFields = &diefields.Table[*validatingAdmissionPolic
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingAdmissionPolicyFields.Get().Kind)
+	return diefields.ValueOf[string](d, &validatingAdmissionPolicyFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3060,17 +2788,17 @@ func (d *ValidatingAdmissionPolicyDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingAdmissionPolicyFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &validatingAdmissionPolicyFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, validatingAdmissionPolicyFields.Get().Metadata)
+	return diefields.Child(d, &validatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicy.
 func (d *ValidatingAdmissionPolicyDie) Spec() *ValidatingAdmissionPolicySpecDie {
-	return diefields.Child(d, validatingAdmissionPolicyFields.Get().Spec)
+	return diefields.Child(d, &validatingAdmissionPolicyFields, 3).(*ValidatingAdmissionPolicySpecDie)
 }
 
 // status represents the current status of the ValidatingAdmissionPolicy, including warnings that are useful to determine if the policy
@@ -3078,7 +2806,7 @@ func (d *ValidatingAdmissionPolicyDie) Spec() *ValidatingAdmissionPolicySpecDie 
 // Populated by the system.
 // Read-only.
 func (d *ValidatingAdmissionPolicyDie) Status() *ValidatingAdmissionPolicyStatusDie {
-	return diefields.Child(d, validatingAdmissionPolicyFields.Get().Status)
+	return diefields.Child(d, &validatingAdmissionPolicyFields, 4).(*ValidatingAdmissionPolicyStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3087,7 +2815,7 @@ func (d *ValidatingAdmissionPolicyDie) Status() *ValidatingAdmissionPolicyStatus
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingAdmissionPolicyFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3095,17 +2823,17 @@ func (d *ValidatingAdmissionPolicyDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingAdmissionPolicyFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyFields.Get().Metadata)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicy.
 func (d *ValidatingAdmissionPolicyDieMut) Spec() *ValidatingAdmissionPolicySpecDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyFields.Get().Spec)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyFields, 3).(*ValidatingAdmissionPolicySpecDieMut)
 }
 
 // status represents the current status of the ValidatingAdmissionPolicy, including warnings that are useful to determine if the policy
@@ -3113,7 +2841,7 @@ func (d *ValidatingAdmissionPolicyDieMut) Spec() *ValidatingAdmissionPolicySpecD
 // Populated by the system.
 // Read-only.
 func (d *ValidatingAdmissionPolicyDieMut) Status() *ValidatingAdmissionPolicyStatusDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyFields.Get().Status)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyFields, 4).(*ValidatingAdmissionPolicyStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3155,24 +2883,11 @@ func (*ValidatingAdmissionPolicyBindingDieMut) DieFrom(b diebase.DieMutBase[*Val
 
 var ValidatingAdmissionPolicyBindingBlank = diebase.BlankOf[ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut](ValidatingAdmissionPolicyBinding{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "ValidatingAdmissionPolicyBinding"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingAdmissionPolicyBindingFieldsTable struct {
-	Kind       diefields.Field[*ValidatingAdmissionPolicyBinding, string]
-	APIVersion diefields.Field[*ValidatingAdmissionPolicyBinding, string]
-	Metadata   diefields.Struct[*ValidatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
-}
-
-var validatingAdmissionPolicyBindingFields = &diefields.Table[*validatingAdmissionPolicyBindingFieldsTable]{Build: func() (f *validatingAdmissionPolicyBindingFieldsTable) {
-	f = new(validatingAdmissionPolicyBindingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ValidatingAdmissionPolicyBinding, string]("kind")
-	f.APIVersion = diefields.NewField[*ValidatingAdmissionPolicyBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ValidatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]("spec")
-	return
+var validatingAdmissionPolicyBindingFields = diefields.Table{Of: (*ValidatingAdmissionPolicyBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ValidatingAdmissionPolicyBindingSpecDie)(nil), DieMut: (*ValidatingAdmissionPolicyBindingSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3181,7 +2896,7 @@ var validatingAdmissionPolicyBindingFields = &diefields.Table[*validatingAdmissi
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingAdmissionPolicyBindingFields.Get().Kind)
+	return diefields.ValueOf[string](d, &validatingAdmissionPolicyBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3189,17 +2904,17 @@ func (d *ValidatingAdmissionPolicyBindingDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingAdmissionPolicyBindingFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &validatingAdmissionPolicyBindingFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, validatingAdmissionPolicyBindingFields.Get().Metadata)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicyBinding.
 func (d *ValidatingAdmissionPolicyBindingDie) Spec() *ValidatingAdmissionPolicyBindingSpecDie {
-	return diefields.Child(d, validatingAdmissionPolicyBindingFields.Get().Spec)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingFields, 3).(*ValidatingAdmissionPolicyBindingSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3208,7 +2923,7 @@ func (d *ValidatingAdmissionPolicyBindingDie) Spec() *ValidatingAdmissionPolicyB
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingAdmissionPolicyBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingAdmissionPolicyBindingFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3216,17 +2931,17 @@ func (d *ValidatingAdmissionPolicyBindingDieMut) Kind() diefields.ValueMut[strin
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingAdmissionPolicyBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingAdmissionPolicyBindingFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyBindingFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingAdmissionPolicyBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyBindingFields.Get().Metadata)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of the ValidatingAdmissionPolicyBinding.
 func (d *ValidatingAdmissionPolicyBindingDieMut) Spec() *ValidatingAdmissionPolicyBindingSpecDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyBindingFields.Get().Spec)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingFields, 3).(*ValidatingAdmissionPolicyBindingSpecDieMut)
 }
 
 // ValidatingAdmissionPolicyBindingList is a list of ValidatingAdmissionPolicyBinding.
@@ -3280,31 +2995,18 @@ func (*ValidatingAdmissionPolicyBindingSpecDieMut) DieFrom(b diebase.DieMutBase[
 
 var ValidatingAdmissionPolicyBindingSpecBlank = diebase.Blank[ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingAdmissionPolicyBindingSpecFieldsTable struct {
-	PolicyName        diefields.Field[*ValidatingAdmissionPolicyBindingSpec, string]
-	ParamRef          diefields.Struct[*ValidatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]
-	MatchResources    diefields.Struct[*ValidatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]
-	ValidationActions diefields.ListField[*ValidatingAdmissionPolicyBindingSpec, ValidationAction, diefields.Value[ValidationAction], diefields.ValueMut[ValidationAction]]
-}
-
-var validatingAdmissionPolicyBindingSpecFields = &diefields.Table[*validatingAdmissionPolicyBindingSpecFieldsTable]{Build: func() (f *validatingAdmissionPolicyBindingSpecFieldsTable) {
-	f = new(validatingAdmissionPolicyBindingSpecFieldsTable)
-	_ = annotated
-	f.PolicyName = diefields.NewField[*ValidatingAdmissionPolicyBindingSpec, string]("policyName")
-	f.ParamRef = diefields.NewStruct[*ValidatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]("paramRef")
-	f.MatchResources = diefields.NewStruct[*ValidatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchResources")
-	f.ValidationActions = diefields.NewValueList[*ValidatingAdmissionPolicyBindingSpec, ValidationAction]("validationActions")
-	return
+var validatingAdmissionPolicyBindingSpecFields = diefields.Table{Of: (*ValidatingAdmissionPolicyBindingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "policyName", Type: (*string)(nil)},
+	{Wire: "paramRef", Kind: diefields.Struct, Die: (*ParamRefDie)(nil), DieMut: (*ParamRefDieMut)(nil)},
+	{Wire: "matchResources", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
+	{Wire: "validationActions", Kind: diefields.Items, Type: (*ValidationAction)(nil)},
 }}
 
 // policyName references a ValidatingAdmissionPolicy name which the ValidatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) PolicyName() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingAdmissionPolicyBindingSpecFields.Get().PolicyName)
+	return diefields.ValueOf[string](d, &validatingAdmissionPolicyBindingSpecFields, 0)
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -3312,7 +3014,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) PolicyName() diefields.Value[s
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the ValidatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
-	return diefields.Child(d, validatingAdmissionPolicyBindingSpecFields.Get().ParamRef)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDie)
 }
 
 // matchResources declares what resources match this binding and will be validated by it.
@@ -3321,7 +3023,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) ParamRef() *ParamRefDie {
 // When resourceRules is unset, it does not constrain resource matching. If a resource is matched by the other fields of this object, it will be validated.
 // Note that this is differs from ValidatingAdmissionPolicy matchConstraints, where resourceRules are required.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourcesDie {
-	return diefields.Child(d, validatingAdmissionPolicyBindingSpecFields.Get().MatchResources)
+	return diefields.Child(d, &validatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDie)
 }
 
 // validationActions declares how Validations of the referenced ValidatingAdmissionPolicy are enforced.
@@ -3364,14 +3066,14 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourc
 //
 // Required.
 func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *diefields.List[ValidationAction, diefields.Value[ValidationAction]] {
-	return diefields.ListOf(d, validatingAdmissionPolicyBindingSpecFields.Get().ValidationActions)
+	return diefields.ValueListOf[ValidationAction](d, &validatingAdmissionPolicyBindingSpecFields, 3)
 }
 
 // policyName references a ValidatingAdmissionPolicy name which the ValidatingAdmissionPolicyBinding binds to.
 // If the referenced resource does not exist, this binding is considered invalid and will be ignored
 // Required.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) PolicyName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingAdmissionPolicyBindingSpecFields.Get().PolicyName)
+	return diefields.ValueMutOf[string](d, &validatingAdmissionPolicyBindingSpecFields, 0)
 }
 
 // paramRef specifies the parameter resource used to configure the admission control policy.
@@ -3379,7 +3081,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) PolicyName() diefields.Valu
 // If the policy specifies a ParamKind and the resource referred to by ParamRef does not exist, this binding is considered mis-configured and the FailurePolicy of the ValidatingAdmissionPolicy applied.
 // If the policy does not specify a ParamKind then this field is ignored, and the rules are evaluated without a param.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyBindingSpecFields.Get().ParamRef)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingSpecFields, 1).(*ParamRefDieMut)
 }
 
 // matchResources declares what resources match this binding and will be validated by it.
@@ -3388,7 +3090,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ParamRef() *ParamRefDieMut 
 // When resourceRules is unset, it does not constrain resource matching. If a resource is matched by the other fields of this object, it will be validated.
 // Note that this is differs from ValidatingAdmissionPolicy matchConstraints, where resourceRules are required.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyBindingSpecFields.Get().MatchResources)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyBindingSpecFields, 2).(*MatchResourcesDieMut)
 }
 
 // validationActions declares how Validations of the referenced ValidatingAdmissionPolicy are enforced.
@@ -3431,7 +3133,7 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchReso
 //
 // Required.
 func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ValidationActions() *diefields.ListMut[ValidationAction, diefields.Value[ValidationAction], diefields.ValueMut[ValidationAction]] {
-	return diefields.ListMutOf(d, validatingAdmissionPolicyBindingSpecFields.Get().ValidationActions)
+	return diefields.ValueListMutOf[ValidationAction](d, &validatingAdmissionPolicyBindingSpecFields, 3)
 }
 
 // ValidatingAdmissionPolicyList is a list of ValidatingAdmissionPolicy.
@@ -3485,30 +3187,14 @@ func (*ValidatingAdmissionPolicySpecDieMut) DieFrom(b diebase.DieMutBase[*Valida
 
 var ValidatingAdmissionPolicySpecBlank = diebase.Blank[ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingAdmissionPolicySpecFieldsTable struct {
-	ParamKind        diefields.Struct[*ValidatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]
-	MatchConstraints diefields.Struct[*ValidatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]
-	Validations      diefields.ListField[*ValidatingAdmissionPolicySpec, Validation, *ValidationDie, *ValidationDieMut]
-	FailurePolicy    diefields.Field[*ValidatingAdmissionPolicySpec, *FailurePolicyType]
-	AuditAnnotations diefields.ListField[*ValidatingAdmissionPolicySpec, AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
-	MatchConditions  diefields.ListMapField[*ValidatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
-	Variables        diefields.ListMapField[*ValidatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut, string]
-}
-
-var validatingAdmissionPolicySpecFields = &diefields.Table[*validatingAdmissionPolicySpecFieldsTable]{Build: func() (f *validatingAdmissionPolicySpecFieldsTable) {
-	f = new(validatingAdmissionPolicySpecFieldsTable)
-	_ = annotated
-	f.ParamKind = diefields.NewStruct[*ValidatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]("paramKind")
-	f.MatchConstraints = diefields.NewStruct[*ValidatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchConstraints")
-	f.Validations = diefields.NewList[*ValidatingAdmissionPolicySpec, Validation, *ValidationDie, *ValidationDieMut]("validations")
-	f.FailurePolicy = diefields.NewField[*ValidatingAdmissionPolicySpec, *FailurePolicyType]("failurePolicy")
-	f.AuditAnnotations = diefields.NewList[*ValidatingAdmissionPolicySpec, AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]("auditAnnotations")
-	f.MatchConditions = diefields.NewListMap[*ValidatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
-	f.Variables = diefields.NewListMap[*ValidatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]("variables", func(k string) []any { return []any{k} }, func(e Variable) string { return e.Name })
-	return
+var validatingAdmissionPolicySpecFields = diefields.Table{Of: (*ValidatingAdmissionPolicySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paramKind", Kind: diefields.Struct, Die: (*ParamKindDie)(nil), DieMut: (*ParamKindDieMut)(nil)},
+	{Wire: "matchConstraints", Kind: diefields.Struct, Die: (*MatchResourcesDie)(nil), DieMut: (*MatchResourcesDieMut)(nil)},
+	{Wire: "validations", Kind: diefields.Items, Type: (*Validation)(nil), Die: (*ValidationDie)(nil), DieMut: (*ValidationDieMut)(nil)},
+	{Wire: "failurePolicy", Type: (**FailurePolicyType)(nil)},
+	{Wire: "auditAnnotations", Kind: diefields.Items, Type: (*AuditAnnotation)(nil), Die: (*AuditAnnotationDie)(nil), DieMut: (*AuditAnnotationDieMut)(nil)},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
+	{Wire: "variables", Kind: diefields.KeyedBy, Type: (*Variable)(nil), Die: (*VariableDie)(nil), DieMut: (*VariableDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Variable) string { return e.Name }},
 }}
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -3516,7 +3202,7 @@ var validatingAdmissionPolicySpecFields = &diefields.Table[*validatingAdmissionP
 // If ParamKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in ValidatingAdmissionPolicyBinding, the params variable will be null.
 func (d *ValidatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
-	return diefields.Child(d, validatingAdmissionPolicySpecFields.Get().ParamKind)
+	return diefields.Child(d, &validatingAdmissionPolicySpecFields, 0).(*ParamKindDie)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -3525,14 +3211,14 @@ func (d *ValidatingAdmissionPolicySpecDie) ParamKind() *ParamKindDie {
 // ValidatingAdmissionPolicy cannot match ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding.
 // Required.
 func (d *ValidatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
-	return diefields.Child(d, validatingAdmissionPolicySpecFields.Get().MatchConstraints)
+	return diefields.Child(d, &validatingAdmissionPolicySpecFields, 1).(*MatchResourcesDie)
 }
 
 // validations contain CEL expressions which is used to apply the validation.
 // Validations and AuditAnnotations may not both be empty; a minimum of one Validations or AuditAnnotations is
 // required.
 func (d *ValidatingAdmissionPolicySpecDie) Validations() *diefields.List[Validation, *ValidationDie] {
-	return diefields.ListOf(d, validatingAdmissionPolicySpecFields.Get().Validations)
+	return diefields.ListOf[Validation, *ValidationDie](d, &validatingAdmissionPolicySpecFields, 2)
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -3549,7 +3235,7 @@ func (d *ValidatingAdmissionPolicySpecDie) Validations() *diefields.List[Validat
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
 func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf(d, validatingAdmissionPolicySpecFields.Get().FailurePolicy)
+	return diefields.OptionalOf[FailurePolicyType](d, &validatingAdmissionPolicySpecFields, 3)
 }
 
 // auditAnnotations contains CEL expressions which are used to produce audit
@@ -3557,7 +3243,7 @@ func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[Fa
 // validations and auditAnnotations may not both be empty; a least one of validations or auditAnnotations is
 // required.
 func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *diefields.List[AuditAnnotation, *AuditAnnotationDie] {
-	return diefields.ListOf(d, validatingAdmissionPolicySpecFields.Get().AuditAnnotations)
+	return diefields.ListOf[AuditAnnotation, *AuditAnnotationDie](d, &validatingAdmissionPolicySpecFields, 4)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -3575,7 +3261,7 @@ func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *diefields.List[Au
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf(d, validatingAdmissionPolicySpecFields.Get().MatchConditions)
+	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &validatingAdmissionPolicySpecFields, 5)
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -3586,7 +3272,7 @@ func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionList
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, Variables must be sorted by the order of first appearance and acyclic.
 func (d *ValidatingAdmissionPolicySpecDie) Variables() *VariableListMap {
-	return diefields.ListMapOf(d, validatingAdmissionPolicySpecFields.Get().Variables)
+	return diefields.ListMapOf[Variable, *VariableDie, string](d, &validatingAdmissionPolicySpecFields, 6)
 }
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -3594,7 +3280,7 @@ func (d *ValidatingAdmissionPolicySpecDie) Variables() *VariableListMap {
 // If ParamKind refers to a non-existent kind, this policy definition is mis-configured and the FailurePolicy is applied.
 // If paramKind is specified but paramRef is unset in ValidatingAdmissionPolicyBinding, the params variable will be null.
 func (d *ValidatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicySpecFields.Get().ParamKind)
+	return diefields.ChildMut(d, &validatingAdmissionPolicySpecFields, 0).(*ParamKindDieMut)
 }
 
 // matchConstraints specifies what resources this policy is designed to validate.
@@ -3603,14 +3289,14 @@ func (d *ValidatingAdmissionPolicySpecDieMut) ParamKind() *ParamKindDieMut {
 // ValidatingAdmissionPolicy cannot match ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding.
 // Required.
 func (d *ValidatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicySpecFields.Get().MatchConstraints)
+	return diefields.ChildMut(d, &validatingAdmissionPolicySpecFields, 1).(*MatchResourcesDieMut)
 }
 
 // validations contain CEL expressions which is used to apply the validation.
 // Validations and AuditAnnotations may not both be empty; a minimum of one Validations or AuditAnnotations is
 // required.
 func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *diefields.ListMut[Validation, *ValidationDie, *ValidationDieMut] {
-	return diefields.ListMutOf(d, validatingAdmissionPolicySpecFields.Get().Validations)
+	return diefields.ListMutOf[Validation, *ValidationDie, *ValidationDieMut](d, &validatingAdmissionPolicySpecFields, 2)
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -3627,7 +3313,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *diefields.ListMut[V
 //
 // Allowed values are Ignore or Fail. Defaults to Fail.
 func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf(d, validatingAdmissionPolicySpecFields.Get().FailurePolicy)
+	return diefields.OptionalMutOf[FailurePolicyType](d, &validatingAdmissionPolicySpecFields, 3)
 }
 
 // auditAnnotations contains CEL expressions which are used to produce audit
@@ -3635,7 +3321,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.Optional
 // validations and auditAnnotations may not both be empty; a least one of validations or auditAnnotations is
 // required.
 func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *diefields.ListMut[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut] {
-	return diefields.ListMutOf(d, validatingAdmissionPolicySpecFields.Get().AuditAnnotations)
+	return diefields.ListMutOf[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut](d, &validatingAdmissionPolicySpecFields, 4)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -3653,7 +3339,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *diefields.List
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf(d, validatingAdmissionPolicySpecFields.Get().MatchConditions)
+	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &validatingAdmissionPolicySpecFields, 5)
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -3664,7 +3350,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionL
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, Variables must be sorted by the order of first appearance and acyclic.
 func (d *ValidatingAdmissionPolicySpecDieMut) Variables() *VariableListMapMut {
-	return diefields.ListMapMutOf(d, validatingAdmissionPolicySpecFields.Get().Variables)
+	return diefields.ListMapMutOf[Variable, *VariableDie, *VariableDieMut, string](d, &validatingAdmissionPolicySpecFields, 6)
 }
 
 // +kubebuilder:object:generate=false
@@ -3696,54 +3382,42 @@ func (*ValidatingAdmissionPolicyStatusDieMut) DieFrom(b diebase.DieMutBase[*Vali
 
 var ValidatingAdmissionPolicyStatusBlank = diebase.Blank[ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingAdmissionPolicyStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*ValidatingAdmissionPolicyStatus, int64]
-	TypeChecking       diefields.Struct[*ValidatingAdmissionPolicyStatus, *TypeCheckingDie, *TypeCheckingDieMut]
-	Conditions         diefields.ListMapField[*ValidatingAdmissionPolicyStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var validatingAdmissionPolicyStatusFields = &diefields.Table[*validatingAdmissionPolicyStatusFieldsTable]{Build: func() (f *validatingAdmissionPolicyStatusFieldsTable) {
-	f = new(validatingAdmissionPolicyStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*ValidatingAdmissionPolicyStatus, int64]("observedGeneration")
-	f.TypeChecking = diefields.NewStruct[*ValidatingAdmissionPolicyStatus, *TypeCheckingDie, *TypeCheckingDieMut]("typeChecking")
-	f.Conditions = diefields.NewListMap[*ValidatingAdmissionPolicyStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var validatingAdmissionPolicyStatusFields = diefields.Table{Of: (*ValidatingAdmissionPolicyStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "typeChecking", Kind: diefields.Struct, Die: (*TypeCheckingDie)(nil), DieMut: (*TypeCheckingDieMut)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 // observedGeneration is the generation observed by the controller.
 func (d *ValidatingAdmissionPolicyStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, validatingAdmissionPolicyStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &validatingAdmissionPolicyStatusFields, 0)
 }
 
 // typeChecking contains the results of type checking for each expression.
 // Presence of this field indicates the completion of the type checking.
 func (d *ValidatingAdmissionPolicyStatusDie) TypeChecking() *TypeCheckingDie {
-	return diefields.Child(d, validatingAdmissionPolicyStatusFields.Get().TypeChecking)
+	return diefields.Child(d, &validatingAdmissionPolicyStatusFields, 1).(*TypeCheckingDie)
 }
 
 // conditions represent the latest available observations of a policy's current state.
 func (d *ValidatingAdmissionPolicyStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, validatingAdmissionPolicyStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &validatingAdmissionPolicyStatusFields, 2)
 }
 
 // observedGeneration is the generation observed by the controller.
 func (d *ValidatingAdmissionPolicyStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, validatingAdmissionPolicyStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &validatingAdmissionPolicyStatusFields, 0)
 }
 
 // typeChecking contains the results of type checking for each expression.
 // Presence of this field indicates the completion of the type checking.
 func (d *ValidatingAdmissionPolicyStatusDieMut) TypeChecking() *TypeCheckingDieMut {
-	return diefields.ChildMut(d, validatingAdmissionPolicyStatusFields.Get().TypeChecking)
+	return diefields.ChildMut(d, &validatingAdmissionPolicyStatusFields, 1).(*TypeCheckingDieMut)
 }
 
 // conditions represent the latest available observations of a policy's current state.
 func (d *ValidatingAdmissionPolicyStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, validatingAdmissionPolicyStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &validatingAdmissionPolicyStatusFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -3775,38 +3449,18 @@ func (*ValidatingWebhookDieMut) DieFrom(b diebase.DieMutBase[*ValidatingWebhook,
 
 var ValidatingWebhookBlank = diebase.Blank[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingWebhookFieldsTable struct {
-	Name                    diefields.Field[*ValidatingWebhook, string]
-	ClientConfig            diefields.Struct[*ValidatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
-	Rules                   diefields.ListField[*ValidatingWebhook, RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]
-	FailurePolicy           diefields.Field[*ValidatingWebhook, *FailurePolicyType]
-	MatchPolicy             diefields.Field[*ValidatingWebhook, *MatchPolicyType]
-	NamespaceSelector       diefields.Struct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ObjectSelector          diefields.Struct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	SideEffects             diefields.Field[*ValidatingWebhook, *SideEffectClass]
-	TimeoutSeconds          diefields.Field[*ValidatingWebhook, *int32]
-	AdmissionReviewVersions diefields.ListField[*ValidatingWebhook, string, diefields.Value[string], diefields.ValueMut[string]]
-	MatchConditions         diefields.ListMapField[*ValidatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
-}
-
-var validatingWebhookFields = &diefields.Table[*validatingWebhookFieldsTable]{Build: func() (f *validatingWebhookFieldsTable) {
-	f = new(validatingWebhookFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ValidatingWebhook, string]("name")
-	f.ClientConfig = diefields.NewStruct[*ValidatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
-	f.Rules = diefields.NewList[*ValidatingWebhook, RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]("rules")
-	f.FailurePolicy = diefields.NewField[*ValidatingWebhook, *FailurePolicyType]("failurePolicy")
-	f.MatchPolicy = diefields.NewField[*ValidatingWebhook, *MatchPolicyType]("matchPolicy")
-	f.NamespaceSelector = diefields.NewStruct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
-	f.ObjectSelector = diefields.NewStruct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
-	f.SideEffects = diefields.NewField[*ValidatingWebhook, *SideEffectClass]("sideEffects")
-	f.TimeoutSeconds = diefields.NewField[*ValidatingWebhook, *int32]("timeoutSeconds")
-	f.AdmissionReviewVersions = diefields.NewValueList[*ValidatingWebhook, string]("admissionReviewVersions")
-	f.MatchConditions = diefields.NewListMap[*ValidatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
-	return
+var validatingWebhookFields = diefields.Table{Of: (*ValidatingWebhook)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "clientConfig", Kind: diefields.Struct, Die: (*WebhookClientConfigDie)(nil), DieMut: (*WebhookClientConfigDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*RuleWithOperations)(nil), Die: (*RuleWithOperationsDie)(nil), DieMut: (*RuleWithOperationsDieMut)(nil)},
+	{Wire: "failurePolicy", Type: (**FailurePolicyType)(nil)},
+	{Wire: "matchPolicy", Type: (**MatchPolicyType)(nil)},
+	{Wire: "namespaceSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "objectSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "sideEffects", Type: (**SideEffectClass)(nil)},
+	{Wire: "timeoutSeconds", Type: (**int32)(nil)},
+	{Wire: "admissionReviewVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
 }}
 
 // name is the name of the admission webhook.
@@ -3815,13 +3469,13 @@ var validatingWebhookFields = &diefields.Table[*validatingWebhookFieldsTable]{Bu
 // of the organization.
 // Required.
 func (d *ValidatingWebhookDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingWebhookFields.Get().Name)
+	return diefields.ValueOf[string](d, &validatingWebhookFields, 0)
 }
 
 // clientConfig defines how to communicate with the hook.
 // Required
 func (d *ValidatingWebhookDie) ClientConfig() *WebhookClientConfigDie {
-	return diefields.Child(d, validatingWebhookFields.Get().ClientConfig)
+	return diefields.Child(d, &validatingWebhookFields, 1).(*WebhookClientConfigDie)
 }
 
 // rules describes what operations on what resources/subresources the webhook cares about.
@@ -3831,13 +3485,13 @@ func (d *ValidatingWebhookDie) ClientConfig() *WebhookClientConfigDie {
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
 func (d *ValidatingWebhookDie) Rules() *diefields.List[RuleWithOperations, *RuleWithOperationsDie] {
-	return diefields.ListOf(d, validatingWebhookFields.Get().Rules)
+	return diefields.ListOf[RuleWithOperations, *RuleWithOperationsDie](d, &validatingWebhookFields, 2)
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Fail.
 func (d *ValidatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyType] {
-	return diefields.OptionalOf(d, validatingWebhookFields.Get().FailurePolicy)
+	return diefields.OptionalOf[FailurePolicyType](d, &validatingWebhookFields, 3)
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -3855,7 +3509,7 @@ func (d *ValidatingWebhookDie) FailurePolicy() diefields.Optional[FailurePolicyT
 //
 // Defaults to "Equivalent"
 func (d *ValidatingWebhookDie) MatchPolicy() diefields.Optional[MatchPolicyType] {
-	return diefields.OptionalOf(d, validatingWebhookFields.Get().MatchPolicy)
+	return diefields.OptionalOf[MatchPolicyType](d, &validatingWebhookFields, 4)
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -3904,7 +3558,7 @@ func (d *ValidatingWebhookDie) MatchPolicy() diefields.Optional[MatchPolicyType]
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *ValidatingWebhookDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, validatingWebhookFields.Get().NamespaceSelector)
+	return diefields.Child(d, &validatingWebhookFields, 5).(*diemetav1.LabelSelectorDie)
 }
 
 // objectSelector decides whether to run the webhook based on if the
@@ -3919,7 +3573,7 @@ func (d *ValidatingWebhookDie) NamespaceSelector() *diemetav1.LabelSelectorDie {
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *ValidatingWebhookDie) ObjectSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, validatingWebhookFields.Get().ObjectSelector)
+	return diefields.Child(d, &validatingWebhookFields, 6).(*diemetav1.LabelSelectorDie)
 }
 
 // sideEffects states whether this webhook has side effects.
@@ -3929,7 +3583,7 @@ func (d *ValidatingWebhookDie) ObjectSelector() *diemetav1.LabelSelectorDie {
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some.
 func (d *ValidatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass] {
-	return diefields.OptionalOf(d, validatingWebhookFields.Get().SideEffects)
+	return diefields.OptionalOf[SideEffectClass](d, &validatingWebhookFields, 7)
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -3938,7 +3592,7 @@ func (d *ValidatingWebhookDie) SideEffects() diefields.Optional[SideEffectClass]
 // The timeout value must be between 1 and 30 seconds.
 // Default to 10 seconds.
 func (d *ValidatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, validatingWebhookFields.Get().TimeoutSeconds)
+	return diefields.OptionalOf[int32](d, &validatingWebhookFields, 8)
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -3949,7 +3603,7 @@ func (d *ValidatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
 func (d *ValidatingWebhookDie) AdmissionReviewVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, validatingWebhookFields.Get().AdmissionReviewVersions)
+	return diefields.ValueListOf[string](d, &validatingWebhookFields, 9)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -3964,7 +3618,7 @@ func (d *ValidatingWebhookDie) AdmissionReviewVersions() *diefields.List[string,
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *ValidatingWebhookDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf(d, validatingWebhookFields.Get().MatchConditions)
+	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &validatingWebhookFields, 10)
 }
 
 // name is the name of the admission webhook.
@@ -3973,13 +3627,13 @@ func (d *ValidatingWebhookDie) MatchConditions() *MatchConditionListMap {
 // of the organization.
 // Required.
 func (d *ValidatingWebhookDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingWebhookFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &validatingWebhookFields, 0)
 }
 
 // clientConfig defines how to communicate with the hook.
 // Required
 func (d *ValidatingWebhookDieMut) ClientConfig() *WebhookClientConfigDieMut {
-	return diefields.ChildMut(d, validatingWebhookFields.Get().ClientConfig)
+	return diefields.ChildMut(d, &validatingWebhookFields, 1).(*WebhookClientConfigDieMut)
 }
 
 // rules describes what operations on what resources/subresources the webhook cares about.
@@ -3989,13 +3643,13 @@ func (d *ValidatingWebhookDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
 func (d *ValidatingWebhookDieMut) Rules() *diefields.ListMut[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut] {
-	return diefields.ListMutOf(d, validatingWebhookFields.Get().Rules)
+	return diefields.ListMutOf[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut](d, &validatingWebhookFields, 2)
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
 // allowed values are Ignore or Fail. Defaults to Fail.
 func (d *ValidatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailurePolicyType] {
-	return diefields.OptionalMutOf(d, validatingWebhookFields.Get().FailurePolicy)
+	return diefields.OptionalMutOf[FailurePolicyType](d, &validatingWebhookFields, 3)
 }
 
 // matchPolicy defines how the "rules" list is used to match incoming requests.
@@ -4013,7 +3667,7 @@ func (d *ValidatingWebhookDieMut) FailurePolicy() diefields.OptionalMut[FailureP
 //
 // Defaults to "Equivalent"
 func (d *ValidatingWebhookDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyType] {
-	return diefields.OptionalMutOf(d, validatingWebhookFields.Get().MatchPolicy)
+	return diefields.OptionalMutOf[MatchPolicyType](d, &validatingWebhookFields, 4)
 }
 
 // namespaceSelector decides whether to run the webhook on an object based
@@ -4062,7 +3716,7 @@ func (d *ValidatingWebhookDieMut) MatchPolicy() diefields.OptionalMut[MatchPolic
 //
 // Default to the empty LabelSelector, which matches everything.
 func (d *ValidatingWebhookDieMut) NamespaceSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, validatingWebhookFields.Get().NamespaceSelector)
+	return diefields.ChildMut(d, &validatingWebhookFields, 5).(*diemetav1.LabelSelectorDieMut)
 }
 
 // objectSelector decides whether to run the webhook based on if the
@@ -4077,7 +3731,7 @@ func (d *ValidatingWebhookDieMut) NamespaceSelector() *diemetav1.LabelSelectorDi
 // users may skip the admission webhook by setting the labels.
 // Default to the empty LabelSelector, which matches everything.
 func (d *ValidatingWebhookDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, validatingWebhookFields.Get().ObjectSelector)
+	return diefields.ChildMut(d, &validatingWebhookFields, 6).(*diemetav1.LabelSelectorDieMut)
 }
 
 // sideEffects states whether this webhook has side effects.
@@ -4087,7 +3741,7 @@ func (d *ValidatingWebhookDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMu
 // Requests with the dryRun attribute will be auto-rejected if they match a webhook with
 // sideEffects == Unknown or Some.
 func (d *ValidatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffectClass] {
-	return diefields.OptionalMutOf(d, validatingWebhookFields.Get().SideEffects)
+	return diefields.OptionalMutOf[SideEffectClass](d, &validatingWebhookFields, 7)
 }
 
 // timeoutSeconds specifies the timeout for this webhook. After the timeout passes,
@@ -4096,7 +3750,7 @@ func (d *ValidatingWebhookDieMut) SideEffects() diefields.OptionalMut[SideEffect
 // The timeout value must be between 1 and 30 seconds.
 // Default to 10 seconds.
 func (d *ValidatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, validatingWebhookFields.Get().TimeoutSeconds)
+	return diefields.OptionalMutOf[int32](d, &validatingWebhookFields, 8)
 }
 
 // admissionReviewVersions is an ordered list of preferred `AdmissionReview`
@@ -4107,7 +3761,7 @@ func (d *ValidatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] 
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
 func (d *ValidatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, validatingWebhookFields.Get().AdmissionReviewVersions)
+	return diefields.ValueListMutOf[string](d, &validatingWebhookFields, 9)
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -4122,7 +3776,7 @@ func (d *ValidatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[s
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *ValidatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf(d, validatingWebhookFields.Get().MatchConditions)
+	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &validatingWebhookFields, 10)
 }
 
 // +kubebuilder:object:generate=false
@@ -4154,24 +3808,11 @@ func (*ValidatingWebhookConfigurationDieMut) DieFrom(b diebase.DieMutBase[*Valid
 
 var ValidatingWebhookConfigurationBlank = diebase.BlankOf[ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut](ValidatingWebhookConfiguration{TypeMeta: metav1.TypeMeta{APIVersion: "admissionregistration.k8s.io/v1", Kind: "ValidatingWebhookConfiguration"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validatingWebhookConfigurationFieldsTable struct {
-	Kind       diefields.Field[*ValidatingWebhookConfiguration, string]
-	APIVersion diefields.Field[*ValidatingWebhookConfiguration, string]
-	Metadata   diefields.Struct[*ValidatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Webhooks   diefields.ListMapField[*ValidatingWebhookConfiguration, ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut, string]
-}
-
-var validatingWebhookConfigurationFields = &diefields.Table[*validatingWebhookConfigurationFieldsTable]{Build: func() (f *validatingWebhookConfigurationFieldsTable) {
-	f = new(validatingWebhookConfigurationFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ValidatingWebhookConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[*ValidatingWebhookConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ValidatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Webhooks = diefields.NewListMap[*ValidatingWebhookConfiguration, ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]("webhooks", func(k string) []any { return []any{k} }, func(e ValidatingWebhook) string { return e.Name })
-	return
+var validatingWebhookConfigurationFields = diefields.Table{Of: (*ValidatingWebhookConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "webhooks", Kind: diefields.KeyedBy, Type: (*ValidatingWebhook)(nil), Die: (*ValidatingWebhookDie)(nil), DieMut: (*ValidatingWebhookDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ValidatingWebhook) string { return e.Name }},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4180,7 +3821,7 @@ var validatingWebhookConfigurationFields = &diefields.Table[*validatingWebhookCo
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingWebhookConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingWebhookConfigurationFields.Get().Kind)
+	return diefields.ValueOf[string](d, &validatingWebhookConfigurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4188,17 +3829,17 @@ func (d *ValidatingWebhookConfigurationDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingWebhookConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, validatingWebhookConfigurationFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &validatingWebhookConfigurationFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingWebhookConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, validatingWebhookConfigurationFields.Get().Metadata)
+	return diefields.Child(d, &validatingWebhookConfigurationFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *ValidatingWebhookConfigurationDie) Webhooks() *ValidatingWebhookListMap {
-	return diefields.ListMapOf(d, validatingWebhookConfigurationFields.Get().Webhooks)
+	return diefields.ListMapOf[ValidatingWebhook, *ValidatingWebhookDie, string](d, &validatingWebhookConfigurationFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4207,7 +3848,7 @@ func (d *ValidatingWebhookConfigurationDie) Webhooks() *ValidatingWebhookListMap
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ValidatingWebhookConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingWebhookConfigurationFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &validatingWebhookConfigurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4215,17 +3856,17 @@ func (d *ValidatingWebhookConfigurationDieMut) Kind() diefields.ValueMut[string]
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ValidatingWebhookConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validatingWebhookConfigurationFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &validatingWebhookConfigurationFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ValidatingWebhookConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, validatingWebhookConfigurationFields.Get().Metadata)
+	return diefields.ChildMut(d, &validatingWebhookConfigurationFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *ValidatingWebhookConfigurationDieMut) Webhooks() *ValidatingWebhookListMapMut {
-	return diefields.ListMapMutOf(d, validatingWebhookConfigurationFields.Get().Webhooks)
+	return diefields.ListMapMutOf[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut, string](d, &validatingWebhookConfigurationFields, 3)
 }
 
 // ValidatingWebhookConfigurationList is a list of ValidatingWebhookConfiguration.
@@ -4279,24 +3920,11 @@ func (*ValidationDieMut) DieFrom(b diebase.DieMutBase[*Validation, *ValidationDi
 
 var ValidationBlank = diebase.Blank[Validation, *ValidationDie, *ValidationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validationFieldsTable struct {
-	Expression        diefields.Field[*Validation, string]
-	Message           diefields.Field[*Validation, string]
-	Reason            diefields.Field[*Validation, *diemetav1.StatusReason]
-	MessageExpression diefields.Field[*Validation, string]
-}
-
-var validationFields = &diefields.Table[*validationFieldsTable]{Build: func() (f *validationFieldsTable) {
-	f = new(validationFieldsTable)
-	_ = annotated
-	f.Expression = diefields.NewField[*Validation, string]("expression")
-	f.Message = diefields.NewField[*Validation, string]("message")
-	f.Reason = diefields.NewField[*Validation, *diemetav1.StatusReason]("reason")
-	f.MessageExpression = diefields.NewField[*Validation, string]("messageExpression")
-	return
+var validationFields = diefields.Table{Of: (*Validation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expression", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "reason", Type: (**diemetav1.StatusReason)(nil)},
+	{Wire: "messageExpression", Type: (*string)(nil)},
 }}
 
 // expression represents the expression which will be evaluated by CEL.
@@ -4343,7 +3971,7 @@ var validationFields = &diefields.Table[*validationFieldsTable]{Build: func() (f
 //
 // Required.
 func (d *ValidationDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, validationFields.Get().Expression)
+	return diefields.ValueOf[string](d, &validationFields, 0)
 }
 
 // message represents the message displayed when validation fails. The message is required if the Expression contains
@@ -4354,7 +3982,7 @@ func (d *ValidationDie) Expression() diefields.Value[string] {
 // The message must not contain line breaks.
 // If unset, the message is "failed Expression: {Expression}".
 func (d *ValidationDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, validationFields.Get().Message)
+	return diefields.ValueOf[string](d, &validationFields, 1)
 }
 
 // reason represents a machine-readable description of why this validation failed.
@@ -4364,7 +3992,7 @@ func (d *ValidationDie) Message() diefields.Value[string] {
 // The currently supported reasons are: "Unauthorized", "Forbidden", "Invalid", "RequestEntityTooLarge".
 // If not set, StatusReasonInvalid is used in the response to the client.
 func (d *ValidationDie) Reason() diefields.Optional[diemetav1.StatusReason] {
-	return diefields.OptionalOf(d, validationFields.Get().Reason)
+	return diefields.OptionalOf[diemetav1.StatusReason](d, &validationFields, 2)
 }
 
 // messageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -4378,7 +4006,7 @@ func (d *ValidationDie) Reason() diefields.Optional[diemetav1.StatusReason] {
 // Example:
 // "object.x must be less than max ("+string(params.max)+")"
 func (d *ValidationDie) MessageExpression() diefields.Value[string] {
-	return diefields.ValueOf(d, validationFields.Get().MessageExpression)
+	return diefields.ValueOf[string](d, &validationFields, 3)
 }
 
 // expression represents the expression which will be evaluated by CEL.
@@ -4425,7 +4053,7 @@ func (d *ValidationDie) MessageExpression() diefields.Value[string] {
 //
 // Required.
 func (d *ValidationDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &validationFields, 0)
 }
 
 // message represents the message displayed when validation fails. The message is required if the Expression contains
@@ -4436,7 +4064,7 @@ func (d *ValidationDieMut) Expression() diefields.ValueMut[string] {
 // The message must not contain line breaks.
 // If unset, the message is "failed Expression: {Expression}".
 func (d *ValidationDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &validationFields, 1)
 }
 
 // reason represents a machine-readable description of why this validation failed.
@@ -4446,7 +4074,7 @@ func (d *ValidationDieMut) Message() diefields.ValueMut[string] {
 // The currently supported reasons are: "Unauthorized", "Forbidden", "Invalid", "RequestEntityTooLarge".
 // If not set, StatusReasonInvalid is used in the response to the client.
 func (d *ValidationDieMut) Reason() diefields.OptionalMut[diemetav1.StatusReason] {
-	return diefields.OptionalMutOf(d, validationFields.Get().Reason)
+	return diefields.OptionalMutOf[diemetav1.StatusReason](d, &validationFields, 2)
 }
 
 // messageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -4460,7 +4088,7 @@ func (d *ValidationDieMut) Reason() diefields.OptionalMut[diemetav1.StatusReason
 // Example:
 // "object.x must be less than max ("+string(params.max)+")"
 func (d *ValidationDieMut) MessageExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationFields.Get().MessageExpression)
+	return diefields.ValueMutOf[string](d, &validationFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -4492,46 +4120,35 @@ func (*VariableDieMut) DieFrom(b diebase.DieMutBase[*Variable, *VariableDie, *Va
 
 var VariableBlank = diebase.Blank[Variable, *VariableDie, *VariableDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type variableFieldsTable struct {
-	Name       diefields.Field[*Variable, string]
-	Expression diefields.Field[*Variable, string]
-}
-
-var variableFields = &diefields.Table[*variableFieldsTable]{Build: func() (f *variableFieldsTable) {
-	f = new(variableFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Variable, string]("name")
-	f.Expression = diefields.NewField[*Variable, string]("expression")
-	return
+var variableFields = diefields.Table{Of: (*Variable)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // name is the name of the variable. The name must be a valid CEL identifier and unique among all variables.
 // The variable can be accessed in other expressions through `variables`
 // For example, if name is "foo", the variable will be available as `variables.foo`
 func (d *VariableDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, variableFields.Get().Name)
+	return diefields.ValueOf[string](d, &variableFields, 0)
 }
 
 // expression is the expression that will be evaluated as the value of the variable.
 // The CEL expression has access to the same identifiers as the CEL expressions in Validation.
 func (d *VariableDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, variableFields.Get().Expression)
+	return diefields.ValueOf[string](d, &variableFields, 1)
 }
 
 // name is the name of the variable. The name must be a valid CEL identifier and unique among all variables.
 // The variable can be accessed in other expressions through `variables`
 // For example, if name is "foo", the variable will be available as `variables.foo`
 func (d *VariableDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, variableFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &variableFields, 0)
 }
 
 // expression is the expression that will be evaluated as the value of the variable.
 // The CEL expression has access to the same identifiers as the CEL expressions in Validation.
 func (d *VariableDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, variableFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &variableFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -4564,22 +4181,10 @@ func (*WebhookClientConfigDieMut) DieFrom(b diebase.DieMutBase[*WebhookClientCon
 
 var WebhookClientConfigBlank = diebase.Blank[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type webhookClientConfigFieldsTable struct {
-	URL      diefields.Field[*WebhookClientConfig, *string]
-	Service  diefields.Struct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	CABundle diefields.Field[*WebhookClientConfig, []byte]
-}
-
-var webhookClientConfigFields = &diefields.Table[*webhookClientConfigFieldsTable]{Build: func() (f *webhookClientConfigFieldsTable) {
-	f = new(webhookClientConfigFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*WebhookClientConfig, *string]("url")
-	f.Service = diefields.NewStruct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.CABundle = diefields.NewField[*WebhookClientConfig, []byte]("caBundle")
-	return
+var webhookClientConfigFields = diefields.Table{Of: (*WebhookClientConfig)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (**string)(nil)},
+	{Wire: "service", Kind: diefields.Struct, Die: (*ServiceReferenceDie)(nil), DieMut: (*ServiceReferenceDieMut)(nil)},
+	{Wire: "caBundle", Type: (*[]byte)(nil)},
 }}
 
 // url gives the location of the webhook, in standard URL form
@@ -4608,7 +4213,7 @@ var webhookClientConfigFields = &diefields.Table[*webhookClientConfigFieldsTable
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
 func (d *WebhookClientConfigDie) URL() diefields.Optional[string] {
-	return diefields.OptionalOf(d, webhookClientConfigFields.Get().URL)
+	return diefields.OptionalOf[string](d, &webhookClientConfigFields, 0)
 }
 
 // service is a reference to the service for this webhook. Either
@@ -4616,13 +4221,13 @@ func (d *WebhookClientConfigDie) URL() diefields.Optional[string] {
 //
 // If the webhook is running within the cluster, then you should use `service`.
 func (d *WebhookClientConfigDie) Service() *ServiceReferenceDie {
-	return diefields.Child(d, webhookClientConfigFields.Get().Service)
+	return diefields.Child(d, &webhookClientConfigFields, 1).(*ServiceReferenceDie)
 }
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
 func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, webhookClientConfigFields.Get().CABundle)
+	return diefields.ValueOf[[]byte](d, &webhookClientConfigFields, 2)
 }
 
 // url gives the location of the webhook, in standard URL form
@@ -4651,7 +4256,7 @@ func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
 func (d *WebhookClientConfigDieMut) URL() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, webhookClientConfigFields.Get().URL)
+	return diefields.OptionalMutOf[string](d, &webhookClientConfigFields, 0)
 }
 
 // service is a reference to the service for this webhook. Either
@@ -4659,13 +4264,13 @@ func (d *WebhookClientConfigDieMut) URL() diefields.OptionalMut[string] {
 //
 // If the webhook is running within the cluster, then you should use `service`.
 func (d *WebhookClientConfigDieMut) Service() *ServiceReferenceDieMut {
-	return diefields.ChildMut(d, webhookClientConfigFields.Get().Service)
+	return diefields.ChildMut(d, &webhookClientConfigFields, 1).(*ServiceReferenceDieMut)
 }
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
 func (d *WebhookClientConfigDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, webhookClientConfigFields.Get().CABundle)
+	return diefields.ValueMutOf[[]byte](d, &webhookClientConfigFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4888,35 +4493,35 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/admissionregistration/v1",
 	},
 	Tables: func() {
-		applyConfigurationFields.Get()
-		auditAnnotationFields.Get()
-		expressionWarningFields.Get()
-		jSONPatchFields.Get()
-		matchConditionFields.Get()
-		matchResourcesFields.Get()
-		mutatingAdmissionPolicyFields.Get()
-		mutatingAdmissionPolicyBindingFields.Get()
-		mutatingAdmissionPolicyBindingSpecFields.Get()
-		mutatingAdmissionPolicySpecFields.Get()
-		mutatingWebhookFields.Get()
-		mutatingWebhookConfigurationFields.Get()
-		mutationFields.Get()
-		namedRuleWithOperationsFields.Get()
-		paramKindFields.Get()
-		paramRefFields.Get()
-		ruleFields.Get()
-		ruleWithOperationsFields.Get()
-		serviceReferenceFields.Get()
-		typeCheckingFields.Get()
-		validatingAdmissionPolicyFields.Get()
-		validatingAdmissionPolicyBindingFields.Get()
-		validatingAdmissionPolicyBindingSpecFields.Get()
-		validatingAdmissionPolicySpecFields.Get()
-		validatingAdmissionPolicyStatusFields.Get()
-		validatingWebhookFields.Get()
-		validatingWebhookConfigurationFields.Get()
-		validationFields.Get()
-		variableFields.Get()
-		webhookClientConfigFields.Get()
+		applyConfigurationFields.Build()
+		auditAnnotationFields.Build()
+		expressionWarningFields.Build()
+		jSONPatchFields.Build()
+		matchConditionFields.Build()
+		matchResourcesFields.Build()
+		mutatingAdmissionPolicyFields.Build()
+		mutatingAdmissionPolicyBindingFields.Build()
+		mutatingAdmissionPolicyBindingSpecFields.Build()
+		mutatingAdmissionPolicySpecFields.Build()
+		mutatingWebhookFields.Build()
+		mutatingWebhookConfigurationFields.Build()
+		mutationFields.Build()
+		namedRuleWithOperationsFields.Build()
+		paramKindFields.Build()
+		paramRefFields.Build()
+		ruleFields.Build()
+		ruleWithOperationsFields.Build()
+		serviceReferenceFields.Build()
+		typeCheckingFields.Build()
+		validatingAdmissionPolicyFields.Build()
+		validatingAdmissionPolicyBindingFields.Build()
+		validatingAdmissionPolicyBindingSpecFields.Build()
+		validatingAdmissionPolicySpecFields.Build()
+		validatingAdmissionPolicyStatusFields.Build()
+		validatingWebhookFields.Build()
+		validatingWebhookConfigurationFields.Build()
+		validationFields.Build()
+		variableFields.Build()
+		webhookClientConfigFields.Build()
 	},
 })

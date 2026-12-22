@@ -63,72 +63,59 @@ func (*ServerStorageVersionDieMut) DieFrom(b diebase.DieMutBase[*ServerStorageVe
 
 var ServerStorageVersionBlank = diebase.Blank[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serverStorageVersionFieldsTable struct {
-	APIServerID       diefields.Field[*ServerStorageVersion, string]
-	EncodingVersion   diefields.Field[*ServerStorageVersion, string]
-	DecodableVersions diefields.ListField[*ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
-	ServedVersions    diefields.ListField[*ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var serverStorageVersionFields = &diefields.Table[*serverStorageVersionFieldsTable]{Build: func() (f *serverStorageVersionFieldsTable) {
-	f = new(serverStorageVersionFieldsTable)
-	_ = annotated
-	f.APIServerID = diefields.NewField[*ServerStorageVersion, string]("apiServerID")
-	f.EncodingVersion = diefields.NewField[*ServerStorageVersion, string]("encodingVersion")
-	f.DecodableVersions = diefields.NewValueList[*ServerStorageVersion, string]("decodableVersions")
-	f.ServedVersions = diefields.NewValueList[*ServerStorageVersion, string]("servedVersions")
-	return
+var serverStorageVersionFields = diefields.Table{Of: (*ServerStorageVersion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiServerID", Type: (*string)(nil)},
+	{Wire: "encodingVersion", Type: (*string)(nil)},
+	{Wire: "decodableVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "servedVersions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // apiServerID is the ID of the reporting API server.
 func (d *ServerStorageVersionDie) APIServerID() diefields.Value[string] {
-	return diefields.ValueOf(d, serverStorageVersionFields.Get().APIServerID)
+	return diefields.ValueOf[string](d, &serverStorageVersionFields, 0)
 }
 
 // encodingVersion the API server encodes the object to when persisting it in
 // the backend (e.g., etcd).
 func (d *ServerStorageVersionDie) EncodingVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, serverStorageVersionFields.Get().EncodingVersion)
+	return diefields.ValueOf[string](d, &serverStorageVersionFields, 1)
 }
 
 // decodableVersions are the encoding versions the API server can handle to decode.
 // The API server can decode objects encoded in these versions.
 // The encodingVersion must be included in the decodableVersions.
 func (d *ServerStorageVersionDie) DecodableVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, serverStorageVersionFields.Get().DecodableVersions)
+	return diefields.ValueListOf[string](d, &serverStorageVersionFields, 2)
 }
 
 // servedVersions lists all versions the API server can serve.
 // DecodableVersions must include all ServedVersions.
 func (d *ServerStorageVersionDie) ServedVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, serverStorageVersionFields.Get().ServedVersions)
+	return diefields.ValueListOf[string](d, &serverStorageVersionFields, 3)
 }
 
 // apiServerID is the ID of the reporting API server.
 func (d *ServerStorageVersionDieMut) APIServerID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serverStorageVersionFields.Get().APIServerID)
+	return diefields.ValueMutOf[string](d, &serverStorageVersionFields, 0)
 }
 
 // encodingVersion the API server encodes the object to when persisting it in
 // the backend (e.g., etcd).
 func (d *ServerStorageVersionDieMut) EncodingVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serverStorageVersionFields.Get().EncodingVersion)
+	return diefields.ValueMutOf[string](d, &serverStorageVersionFields, 1)
 }
 
 // decodableVersions are the encoding versions the API server can handle to decode.
 // The API server can decode objects encoded in these versions.
 // The encodingVersion must be included in the decodableVersions.
 func (d *ServerStorageVersionDieMut) DecodableVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, serverStorageVersionFields.Get().DecodableVersions)
+	return diefields.ValueListMutOf[string](d, &serverStorageVersionFields, 2)
 }
 
 // servedVersions lists all versions the API server can serve.
 // DecodableVersions must include all ServedVersions.
 func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, serverStorageVersionFields.Get().ServedVersions)
+	return diefields.ValueListMutOf[string](d, &serverStorageVersionFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -160,26 +147,12 @@ func (*StorageVersionDieMut) DieFrom(b diebase.DieMutBase[*StorageVersion, *Stor
 
 var StorageVersionBlank = diebase.BlankOf[StorageVersion, *StorageVersionDie, *StorageVersionDieMut](StorageVersion{TypeMeta: metav1.TypeMeta{APIVersion: "internal.apiserver.k8s.io/v1alpha1", Kind: "StorageVersion"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionFieldsTable struct {
-	Kind       diefields.Field[*StorageVersion, string]
-	APIVersion diefields.Field[*StorageVersion, string]
-	Metadata   diefields.Struct[*StorageVersion, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*StorageVersion, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
-	Status     diefields.Struct[*StorageVersion, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
-}
-
-var storageVersionFields = &diefields.Table[*storageVersionFieldsTable]{Build: func() (f *storageVersionFieldsTable) {
-	f = new(storageVersionFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*StorageVersion, string]("kind")
-	f.APIVersion = diefields.NewField[*StorageVersion, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*StorageVersion, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*StorageVersion, *StorageVersionSpecDie, *StorageVersionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*StorageVersion, *StorageVersionStatusDie, *StorageVersionStatusDieMut]("status")
-	return
+var storageVersionFields = diefields.Table{Of: (*StorageVersion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*StorageVersionSpecDie)(nil), DieMut: (*StorageVersionSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*StorageVersionStatusDie)(nil), DieMut: (*StorageVersionStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -188,7 +161,7 @@ var storageVersionFields = &diefields.Table[*storageVersionFieldsTable]{Build: f
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StorageVersionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionFields.Get().Kind)
+	return diefields.ValueOf[string](d, &storageVersionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -196,24 +169,24 @@ func (d *StorageVersionDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *StorageVersionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &storageVersionFields, 1)
 }
 
 // metadata is the standard object metadata.
 // The name is <group>.<resource>.
 func (d *StorageVersionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, storageVersionFields.Get().Metadata)
+	return diefields.Child(d, &storageVersionFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is an empty spec. It is here to comply with Kubernetes API style.
 func (d *StorageVersionDie) Spec() *StorageVersionSpecDie {
-	return diefields.Child(d, storageVersionFields.Get().Spec)
+	return diefields.Child(d, &storageVersionFields, 3).(*StorageVersionSpecDie)
 }
 
 // status on the version the API server instance can decode from and
 // encode objects to when persisting objects in the backend.
 func (d *StorageVersionDie) Status() *StorageVersionStatusDie {
-	return diefields.Child(d, storageVersionFields.Get().Status)
+	return diefields.Child(d, &storageVersionFields, 4).(*StorageVersionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -222,7 +195,7 @@ func (d *StorageVersionDie) Status() *StorageVersionStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StorageVersionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &storageVersionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -230,24 +203,24 @@ func (d *StorageVersionDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *StorageVersionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &storageVersionFields, 1)
 }
 
 // metadata is the standard object metadata.
 // The name is <group>.<resource>.
 func (d *StorageVersionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, storageVersionFields.Get().Metadata)
+	return diefields.ChildMut(d, &storageVersionFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is an empty spec. It is here to comply with Kubernetes API style.
 func (d *StorageVersionDieMut) Spec() *StorageVersionSpecDieMut {
-	return diefields.ChildMut(d, storageVersionFields.Get().Spec)
+	return diefields.ChildMut(d, &storageVersionFields, 3).(*StorageVersionSpecDieMut)
 }
 
 // status on the version the API server instance can decode from and
 // encode objects to when persisting objects in the backend.
 func (d *StorageVersionDieMut) Status() *StorageVersionStatusDieMut {
-	return diefields.ChildMut(d, storageVersionFields.Get().Status)
+	return diefields.ChildMut(d, &storageVersionFields, 4).(*StorageVersionStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -279,88 +252,73 @@ func (*StorageVersionConditionDieMut) DieFrom(b diebase.DieMutBase[*StorageVersi
 
 var StorageVersionConditionBlank = diebase.Blank[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionConditionFieldsTable struct {
-	Type               diefields.Field[*StorageVersionCondition, StorageVersionConditionType]
-	Status             diefields.Field[*StorageVersionCondition, ConditionStatus]
-	ObservedGeneration diefields.Field[*StorageVersionCondition, int64]
-	LastTransitionTime diefields.Field[*StorageVersionCondition, diemetav1.Time]
-	Reason             diefields.Field[*StorageVersionCondition, string]
-	Message            diefields.Field[*StorageVersionCondition, string]
-}
-
-var storageVersionConditionFields = &diefields.Table[*storageVersionConditionFieldsTable]{Build: func() (f *storageVersionConditionFieldsTable) {
-	f = new(storageVersionConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*StorageVersionCondition, StorageVersionConditionType]("type")
-	f.Status = diefields.NewField[*StorageVersionCondition, ConditionStatus]("status")
-	f.ObservedGeneration = diefields.NewField[*StorageVersionCondition, int64]("observedGeneration")
-	f.LastTransitionTime = diefields.NewField[*StorageVersionCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*StorageVersionCondition, string]("reason")
-	f.Message = diefields.NewField[*StorageVersionCondition, string]("message")
-	return
+var storageVersionConditionFields = diefields.Table{Of: (*StorageVersionCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*StorageVersionConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type of the condition.
 func (d *StorageVersionConditionDie) Type() diefields.Value[StorageVersionConditionType] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Type)
+	return diefields.ValueOf[StorageVersionConditionType](d, &storageVersionConditionFields, 0)
 }
 
 // status of the condition, one of True, False, Unknown.
 func (d *StorageVersionConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &storageVersionConditionFields, 1)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon, if field is set.
 func (d *StorageVersionConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &storageVersionConditionFields, 2)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *StorageVersionConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &storageVersionConditionFields, 3)
 }
 
 // reason for the condition's last transition.
 func (d *StorageVersionConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &storageVersionConditionFields, 4)
 }
 
 // message is a human readable string indicating details about the transition.
 func (d *StorageVersionConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &storageVersionConditionFields, 5)
 }
 
 // type of the condition.
 func (d *StorageVersionConditionDieMut) Type() diefields.ValueMut[StorageVersionConditionType] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Type)
+	return diefields.ValueMutOf[StorageVersionConditionType](d, &storageVersionConditionFields, 0)
 }
 
 // status of the condition, one of True, False, Unknown.
 func (d *StorageVersionConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &storageVersionConditionFields, 1)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon, if field is set.
 func (d *StorageVersionConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &storageVersionConditionFields, 2)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *StorageVersionConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &storageVersionConditionFields, 3)
 }
 
 // reason for the condition's last transition.
 func (d *StorageVersionConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &storageVersionConditionFields, 4)
 }
 
 // message is a human readable string indicating details about the transition.
 func (d *StorageVersionConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &storageVersionConditionFields, 5)
 }
 
 // A list of StorageVersions.
@@ -414,17 +372,7 @@ func (*StorageVersionSpecDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionSpe
 
 var StorageVersionSpecBlank = diebase.Blank[StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionSpecFieldsTable struct {
-}
-
-var storageVersionSpecFields = &diefields.Table[*storageVersionSpecFieldsTable]{Build: func() (f *storageVersionSpecFieldsTable) {
-	f = new(storageVersionSpecFieldsTable)
-	_ = annotated
-	return
-}}
+var storageVersionSpecFields = diefields.Table{Of: (*StorageVersionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -456,27 +404,15 @@ func (*StorageVersionStatusDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionS
 
 var StorageVersionStatusBlank = diebase.Blank[StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionStatusFieldsTable struct {
-	StorageVersions       diefields.ListMapField[*StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string]
-	CommonEncodingVersion diefields.Field[*StorageVersionStatus, *string]
-	Conditions            diefields.ListMapField[*StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType]
-}
-
-var storageVersionStatusFields = &diefields.Table[*storageVersionStatusFieldsTable]{Build: func() (f *storageVersionStatusFieldsTable) {
-	f = new(storageVersionStatusFieldsTable)
-	_ = annotated
-	f.StorageVersions = diefields.NewListMap[*StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]("storageVersions", func(k string) []any { return []any{k} }, func(e ServerStorageVersion) string { return e.APIServerID })
-	f.CommonEncodingVersion = diefields.NewField[*StorageVersionStatus, *string]("commonEncodingVersion")
-	f.Conditions = diefields.NewListMap[*StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]("conditions", func(k StorageVersionConditionType) []any { return []any{k} }, func(e StorageVersionCondition) StorageVersionConditionType { return e.Type })
-	return
+var storageVersionStatusFields = diefields.Table{Of: (*StorageVersionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "storageVersions", Kind: diefields.KeyedBy, Type: (*ServerStorageVersion)(nil), Die: (*ServerStorageVersionDie)(nil), DieMut: (*ServerStorageVersionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ServerStorageVersion) string { return e.APIServerID }},
+	{Wire: "commonEncodingVersion", Type: (**string)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*StorageVersionCondition)(nil), Die: (*StorageVersionConditionDie)(nil), DieMut: (*StorageVersionConditionDieMut)(nil), Key: func(k StorageVersionConditionType) []any { return []any{k} }, KeyOf: func(e StorageVersionCondition) StorageVersionConditionType { return e.Type }},
 }}
 
 // storageVersions lists the reported versions per API server instance.
 func (d *StorageVersionStatusDie) StorageVersions() *ServerStorageVersionListMap {
-	return diefields.ListMapOf(d, storageVersionStatusFields.Get().StorageVersions)
+	return diefields.ListMapOf[ServerStorageVersion, *ServerStorageVersionDie, string](d, &storageVersionStatusFields, 0)
 }
 
 // commonEncodingVersion is set to an encoding storage version if all API server
@@ -485,17 +421,17 @@ func (d *StorageVersionStatusDie) StorageVersions() *ServerStorageVersionListMap
 // API servers should finish updating its storageVersionStatus entry before
 // serving write operations, so that this field will be in sync with the reality.
 func (d *StorageVersionStatusDie) CommonEncodingVersion() diefields.Optional[string] {
-	return diefields.OptionalOf(d, storageVersionStatusFields.Get().CommonEncodingVersion)
+	return diefields.OptionalOf[string](d, &storageVersionStatusFields, 1)
 }
 
 // conditions lists the latest available observations of the storageVersion's state.
 func (d *StorageVersionStatusDie) Conditions() *StorageVersionConditionListMap {
-	return diefields.ListMapOf(d, storageVersionStatusFields.Get().Conditions)
+	return diefields.ListMapOf[StorageVersionCondition, *StorageVersionConditionDie, StorageVersionConditionType](d, &storageVersionStatusFields, 2)
 }
 
 // storageVersions lists the reported versions per API server instance.
 func (d *StorageVersionStatusDieMut) StorageVersions() *ServerStorageVersionListMapMut {
-	return diefields.ListMapMutOf(d, storageVersionStatusFields.Get().StorageVersions)
+	return diefields.ListMapMutOf[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string](d, &storageVersionStatusFields, 0)
 }
 
 // commonEncodingVersion is set to an encoding storage version if all API server
@@ -504,12 +440,12 @@ func (d *StorageVersionStatusDieMut) StorageVersions() *ServerStorageVersionList
 // API servers should finish updating its storageVersionStatus entry before
 // serving write operations, so that this field will be in sync with the reality.
 func (d *StorageVersionStatusDieMut) CommonEncodingVersion() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, storageVersionStatusFields.Get().CommonEncodingVersion)
+	return diefields.OptionalMutOf[string](d, &storageVersionStatusFields, 1)
 }
 
 // conditions lists the latest available observations of the storageVersion's state.
 func (d *StorageVersionStatusDieMut) Conditions() *StorageVersionConditionListMapMut {
-	return diefields.ListMapMutOf(d, storageVersionStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType](d, &storageVersionStatusFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -602,10 +538,10 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/apiserverinternal/v1alpha1",
 	},
 	Tables: func() {
-		serverStorageVersionFields.Get()
-		storageVersionFields.Get()
-		storageVersionConditionFields.Get()
-		storageVersionSpecFields.Get()
-		storageVersionStatusFields.Get()
+		serverStorageVersionFields.Build()
+		storageVersionFields.Build()
+		storageVersionConditionFields.Build()
+		storageVersionSpecFields.Build()
+		storageVersionStatusFields.Build()
 	},
 })

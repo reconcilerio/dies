@@ -61,26 +61,12 @@ func (*GizmoDieMut) DieFrom(b diebase.DieMutBase[*Gizmo, *GizmoDie, *GizmoDieMut
 
 var GizmoBlank = diebase.BlankOf[Gizmo, *GizmoDie, *GizmoDieMut](Gizmo{TypeMeta: metav1.TypeMeta{APIVersion: "course.dies.reconciler.io/v1", Kind: "Gizmo"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gizmoFieldsTable struct {
-	Kind       diefields.Field[*Gizmo, string]
-	APIVersion diefields.Field[*Gizmo, string]
-	Metadata   diefields.Struct[*Gizmo, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Gizmo, *GizmoSpecDie, *GizmoSpecDieMut]
-	Status     diefields.Struct[*Gizmo, *GizmoStatusDie, *GizmoStatusDieMut]
-}
-
-var gizmoFields = &diefields.Table[*gizmoFieldsTable]{Build: func() (f *gizmoFieldsTable) {
-	f = new(gizmoFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Gizmo, string]("kind")
-	f.APIVersion = diefields.NewField[*Gizmo, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Gizmo, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Gizmo, *GizmoSpecDie, *GizmoSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Gizmo, *GizmoStatusDie, *GizmoStatusDieMut]("status")
-	return
+var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*GizmoSpecDie)(nil), DieMut: (*GizmoSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*GizmoStatusDie)(nil), DieMut: (*GizmoStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -89,7 +75,7 @@ var gizmoFields = &diefields.Table[*gizmoFieldsTable]{Build: func() (f *gizmoFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *GizmoDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoFields.Get().Kind)
+	return diefields.ValueOf[string](d, &gizmoFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -97,16 +83,18 @@ func (d *GizmoDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *GizmoDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &gizmoFields, 1)
 }
 
 func (d *GizmoDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, gizmoFields.Get().Metadata)
+	return diefields.Child(d, &gizmoFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *GizmoDie) Spec() *GizmoSpecDie { return diefields.Child(d, gizmoFields.Get().Spec) }
+func (d *GizmoDie) Spec() *GizmoSpecDie { return diefields.Child(d, &gizmoFields, 3).(*GizmoSpecDie) }
 
-func (d *GizmoDie) Status() *GizmoStatusDie { return diefields.Child(d, gizmoFields.Get().Status) }
+func (d *GizmoDie) Status() *GizmoStatusDie {
+	return diefields.Child(d, &gizmoFields, 4).(*GizmoStatusDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -114,7 +102,7 @@ func (d *GizmoDie) Status() *GizmoStatusDie { return diefields.Child(d, gizmoFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *GizmoDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &gizmoFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -122,17 +110,19 @@ func (d *GizmoDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *GizmoDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &gizmoFields, 1)
 }
 
 func (d *GizmoDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, gizmoFields.Get().Metadata)
+	return diefields.ChildMut(d, &gizmoFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
-func (d *GizmoDieMut) Spec() *GizmoSpecDieMut { return diefields.ChildMut(d, gizmoFields.Get().Spec) }
+func (d *GizmoDieMut) Spec() *GizmoSpecDieMut {
+	return diefields.ChildMut(d, &gizmoFields, 3).(*GizmoSpecDieMut)
+}
 
 func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
-	return diefields.ChildMut(d, gizmoFields.Get().Status)
+	return diefields.ChildMut(d, &gizmoFields, 4).(*GizmoStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -162,52 +152,40 @@ func (*GizmoSpecDieMut) DieFrom(b diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie, 
 
 var GizmoSpecBlank = diebase.Blank[GizmoSpec, *GizmoSpecDie, *GizmoSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gizmoSpecFieldsTable struct {
-	Size diefields.Field[*GizmoSpec, int32]
-	Tags diefields.Field[*GizmoSpec, string]
-	Mode diefields.Field[*GizmoSpec, string]
-}
-
-var gizmoSpecFields = &diefields.Table[*gizmoSpecFieldsTable]{Build: func() (f *gizmoSpecFieldsTable) {
-	f = new(gizmoSpecFieldsTable)
-	_ = annotated
-	f.Size = diefields.NewField[*GizmoSpec, int32]("size")
-	f.Tags = diefields.NewField[*GizmoSpec, string]("tags")
-	f.Mode = diefields.NewField[*GizmoSpec, string]("mode")
-	return
+var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "size", Type: (*int32)(nil)},
+	{Wire: "tags", Type: (*string)(nil)},
+	{Wire: "mode", Type: (*string)(nil)},
 }}
 
 // Size is the gizmo's diameter: v2 calls it diameter.
 func (d *GizmoSpecDie) Size() diefields.Value[int32] {
-	return diefields.ValueOf(d, gizmoSpecFields.Get().Size)
+	return diefields.ValueOf[int32](d, &gizmoSpecFields, 0)
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
 func (d *GizmoSpecDie) Tags() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoSpecFields.Get().Tags)
+	return diefields.ValueOf[string](d, &gizmoSpecFields, 1)
 }
 
 // Mode has no place in v2.
 func (d *GizmoSpecDie) Mode() diefields.Value[string] {
-	return diefields.ValueOf(d, gizmoSpecFields.Get().Mode)
+	return diefields.ValueOf[string](d, &gizmoSpecFields, 2)
 }
 
 // Size is the gizmo's diameter: v2 calls it diameter.
 func (d *GizmoSpecDieMut) Size() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, gizmoSpecFields.Get().Size)
+	return diefields.ValueMutOf[int32](d, &gizmoSpecFields, 0)
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
 func (d *GizmoSpecDieMut) Tags() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoSpecFields.Get().Tags)
+	return diefields.ValueMutOf[string](d, &gizmoSpecFields, 1)
 }
 
 // Mode has no place in v2.
 func (d *GizmoSpecDieMut) Mode() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gizmoSpecFields.Get().Mode)
+	return diefields.ValueMutOf[string](d, &gizmoSpecFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -237,36 +215,25 @@ func (*GizmoStatusDieMut) DieFrom(b diebase.DieMutBase[*GizmoStatus, *GizmoStatu
 
 var GizmoStatusBlank = diebase.Blank[GizmoStatus, *GizmoStatusDie, *GizmoStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gizmoStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*GizmoStatus, int64]
-	Conditions         diefields.ListMapField[*GizmoStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var gizmoStatusFields = &diefields.Table[*gizmoStatusFieldsTable]{Build: func() (f *gizmoStatusFieldsTable) {
-	f = new(gizmoStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*GizmoStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewListMap[*GizmoStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 func (d *GizmoStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, gizmoStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &gizmoStatusFields, 0)
 }
 
 func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, gizmoStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &gizmoStatusFields, 1)
 }
 
 func (d *GizmoStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, gizmoStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &gizmoStatusFields, 0)
 }
 
 func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, gizmoStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &gizmoStatusFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -328,8 +295,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/gizmo/v1",
 	},
 	Tables: func() {
-		gizmoFields.Get()
-		gizmoSpecFields.Get()
-		gizmoStatusFields.Get()
+		gizmoFields.Build()
+		gizmoSpecFields.Build()
+		gizmoStatusFields.Build()
 	},
 })

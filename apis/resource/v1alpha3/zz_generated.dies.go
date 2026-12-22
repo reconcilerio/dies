@@ -63,18 +63,8 @@ func (*CELDeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*CELDeviceSelector,
 
 var CELDeviceSelectorBlank = diebase.Blank[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cELDeviceSelectorFieldsTable struct {
-	Expression diefields.Field[*CELDeviceSelector, string]
-}
-
-var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Build: func() (f *cELDeviceSelectorFieldsTable) {
-	f = new(cELDeviceSelectorFieldsTable)
-	_ = annotated
-	f.Expression = diefields.NewField[*CELDeviceSelector, string]("expression")
-	return
+var cELDeviceSelectorFields = diefields.Table{Of: (*CELDeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "expression", Type: (*string)(nil)},
 }}
 
 // expression is a CEL expression which evaluates a single device. It
@@ -137,7 +127,7 @@ var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Bu
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
 func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
-	return diefields.ValueOf(d, cELDeviceSelectorFields.Get().Expression)
+	return diefields.ValueOf[string](d, &cELDeviceSelectorFields, 0)
 }
 
 // expression is a CEL expression which evaluates a single device. It
@@ -200,7 +190,7 @@ func (d *CELDeviceSelectorDie) Expression() diefields.Value[string] {
 // cost of evaluating it is also limited based on the estimated number
 // of logical steps.
 func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cELDeviceSelectorFields.Get().Expression)
+	return diefields.ValueMutOf[string](d, &cELDeviceSelectorFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -232,28 +222,18 @@ func (*DeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceSelector, *Devi
 
 var DeviceSelectorBlank = diebase.Blank[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceSelectorFieldsTable struct {
-	CEL diefields.Struct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
-}
-
-var deviceSelectorFields = &diefields.Table[*deviceSelectorFieldsTable]{Build: func() (f *deviceSelectorFieldsTable) {
-	f = new(deviceSelectorFieldsTable)
-	_ = annotated
-	f.CEL = diefields.NewStruct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]("cel")
-	return
+var deviceSelectorFields = diefields.Table{Of: (*DeviceSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "cel", Kind: diefields.Struct, Die: (*CELDeviceSelectorDie)(nil), DieMut: (*CELDeviceSelectorDieMut)(nil)},
 }}
 
 // cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDie) CEL() *CELDeviceSelectorDie {
-	return diefields.Child(d, deviceSelectorFields.Get().CEL)
+	return diefields.Child(d, &deviceSelectorFields, 0).(*CELDeviceSelectorDie)
 }
 
 // cel contains a CEL expression for selecting a device.
 func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
-	return diefields.ChildMut(d, deviceSelectorFields.Get().CEL)
+	return diefields.ChildMut(d, &deviceSelectorFields, 0).(*CELDeviceSelectorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -287,36 +267,23 @@ func (*DeviceTaintDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaint, *DeviceTain
 
 var DeviceTaintBlank = diebase.Blank[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintFieldsTable struct {
-	Key       diefields.Field[*DeviceTaint, string]
-	Value     diefields.Field[*DeviceTaint, string]
-	Effect    diefields.Field[*DeviceTaint, DeviceTaintEffect]
-	TimeAdded diefields.Field[*DeviceTaint, *diemetav1.Time]
-}
-
-var deviceTaintFields = &diefields.Table[*deviceTaintFieldsTable]{Build: func() (f *deviceTaintFieldsTable) {
-	f = new(deviceTaintFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*DeviceTaint, string]("key")
-	f.Value = diefields.NewField[*DeviceTaint, string]("value")
-	f.Effect = diefields.NewField[*DeviceTaint, DeviceTaintEffect]("effect")
-	f.TimeAdded = diefields.NewField[*DeviceTaint, *diemetav1.Time]("timeAdded")
-	return
+var deviceTaintFields = diefields.Table{Of: (*DeviceTaint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "value", Type: (*string)(nil)},
+	{Wire: "effect", Type: (*DeviceTaintEffect)(nil)},
+	{Wire: "timeAdded", Type: (**diemetav1.Time)(nil)},
 }}
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
 func (d *DeviceTaintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Key)
+	return diefields.ValueOf[string](d, &deviceTaintFields, 0)
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
 func (d *DeviceTaintDie) Value() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Value)
+	return diefields.ValueOf[string](d, &deviceTaintFields, 1)
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -326,7 +293,7 @@ func (d *DeviceTaintDie) Value() diefields.Value[string] {
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
 func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
-	return diefields.ValueOf(d, deviceTaintFields.Get().Effect)
+	return diefields.ValueOf[DeviceTaintEffect](d, &deviceTaintFields, 2)
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -341,19 +308,19 @@ func (d *DeviceTaintDie) Effect() diefields.Value[DeviceTaintEffect] {
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
 func (d *DeviceTaintDie) TimeAdded() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, deviceTaintFields.Get().TimeAdded)
+	return diefields.OptionalOf[diemetav1.Time](d, &deviceTaintFields, 3)
 }
 
 // key is the taint key to be applied to a device.
 // Must be a label name.
 func (d *DeviceTaintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &deviceTaintFields, 0)
 }
 
 // value is the taint value corresponding to the taint key.
 // Must be a label value.
 func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Value)
+	return diefields.ValueMutOf[string](d, &deviceTaintFields, 1)
 }
 
 // effect is the effect of the taint on claims that do not tolerate the taint
@@ -363,7 +330,7 @@ func (d *DeviceTaintDieMut) Value() diefields.ValueMut[string] {
 // nodes is not valid here. More effects may get added in the future.
 // Consumers must treat unknown effects like None.
 func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
-	return diefields.ValueMutOf(d, deviceTaintFields.Get().Effect)
+	return diefields.ValueMutOf[DeviceTaintEffect](d, &deviceTaintFields, 2)
 }
 
 // timeAdded represents the time at which the taint was added or
@@ -378,7 +345,7 @@ func (d *DeviceTaintDieMut) Effect() diefields.ValueMut[DeviceTaintEffect] {
 // which uses it is either already started (NoExecute) or
 // not started yet (NoEffect, NoSchedule).
 func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, deviceTaintFields.Get().TimeAdded)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &deviceTaintFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -412,26 +379,12 @@ func (*DeviceTaintRuleDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRule, *De
 
 var DeviceTaintRuleBlank = diebase.BlankOf[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut](DeviceTaintRule{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "DeviceTaintRule"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleFieldsTable struct {
-	Kind       diefields.Field[*DeviceTaintRule, string]
-	APIVersion diefields.Field[*DeviceTaintRule, string]
-	Metadata   diefields.Struct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
-	Status     diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
-}
-
-var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build: func() (f *deviceTaintRuleFieldsTable) {
-	f = new(deviceTaintRuleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*DeviceTaintRule, string]("kind")
-	f.APIVersion = diefields.NewField[*DeviceTaintRule, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]("status")
-	return
+var deviceTaintRuleFields = diefields.Table{Of: (*DeviceTaintRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*DeviceTaintRuleSpecDie)(nil), DieMut: (*DeviceTaintRuleSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*DeviceTaintRuleStatusDie)(nil), DieMut: (*DeviceTaintRuleStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -440,7 +393,7 @@ var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build:
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeviceTaintRuleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintRuleFields.Get().Kind)
+	return diefields.ValueOf[string](d, &deviceTaintRuleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -448,24 +401,24 @@ func (d *DeviceTaintRuleDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeviceTaintRuleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, deviceTaintRuleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &deviceTaintRuleFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceTaintRuleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Metadata)
+	return diefields.Child(d, &deviceTaintRuleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDie) Spec() *DeviceTaintRuleSpecDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Spec)
+	return diefields.Child(d, &deviceTaintRuleFields, 3).(*DeviceTaintRuleSpecDie)
 }
 
 // status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
-	return diefields.Child(d, deviceTaintRuleFields.Get().Status)
+	return diefields.Child(d, &deviceTaintRuleFields, 4).(*DeviceTaintRuleStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -474,7 +427,7 @@ func (d *DeviceTaintRuleDie) Status() *DeviceTaintRuleStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeviceTaintRuleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &deviceTaintRuleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -482,24 +435,24 @@ func (d *DeviceTaintRuleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeviceTaintRuleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deviceTaintRuleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &deviceTaintRuleFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *DeviceTaintRuleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Metadata)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec specifies the selector and one taint.
 //
 // Changing the spec automatically increments the metadata.generation number.
 func (d *DeviceTaintRuleDieMut) Spec() *DeviceTaintRuleSpecDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Spec)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 3).(*DeviceTaintRuleSpecDieMut)
 }
 
 // status provides information about what was requested in the spec.
 func (d *DeviceTaintRuleDieMut) Status() *DeviceTaintRuleStatusDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleFields.Get().Status)
+	return diefields.ChildMut(d, &deviceTaintRuleFields, 4).(*DeviceTaintRuleStatusDieMut)
 }
 
 // DeviceTaintRuleList is a collection of DeviceTaintRules.
@@ -553,20 +506,9 @@ func (*DeviceTaintRuleSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleS
 
 var DeviceTaintRuleSpecBlank = diebase.Blank[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleSpecFieldsTable struct {
-	DeviceSelector diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
-	Taint          diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]
-}
-
-var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable]{Build: func() (f *deviceTaintRuleSpecFieldsTable) {
-	f = new(deviceTaintRuleSpecFieldsTable)
-	_ = annotated
-	f.DeviceSelector = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]("deviceSelector")
-	f.Taint = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]("taint")
-	return
+var deviceTaintRuleSpecFields = diefields.Table{Of: (*DeviceTaintRuleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "deviceSelector", Kind: diefields.Struct, Die: (*DeviceTaintSelectorDie)(nil), DieMut: (*DeviceTaintSelectorDieMut)(nil)},
+	{Wire: "taint", Kind: diefields.Struct, Die: (*DeviceTaintDie)(nil), DieMut: (*DeviceTaintDieMut)(nil)},
 }}
 
 // deviceSelector defines which device(s) the taint is applied to.
@@ -574,12 +516,12 @@ var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
 func (d *DeviceTaintRuleSpecDie) DeviceSelector() *DeviceTaintSelectorDie {
-	return diefields.Child(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
+	return diefields.Child(d, &deviceTaintRuleSpecFields, 0).(*DeviceTaintSelectorDie)
 }
 
 // taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
-	return diefields.Child(d, deviceTaintRuleSpecFields.Get().Taint)
+	return diefields.Child(d, &deviceTaintRuleSpecFields, 1).(*DeviceTaintDie)
 }
 
 // deviceSelector defines which device(s) the taint is applied to.
@@ -587,12 +529,12 @@ func (d *DeviceTaintRuleSpecDie) Taint() *DeviceTaintDie {
 // match. The empty selector matches all devices. Without
 // a selector, no devices are matches.
 func (d *DeviceTaintRuleSpecDieMut) DeviceSelector() *DeviceTaintSelectorDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().DeviceSelector)
+	return diefields.ChildMut(d, &deviceTaintRuleSpecFields, 0).(*DeviceTaintSelectorDieMut)
 }
 
 // taint is the taint that gets applied to matching devices.
 func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
-	return diefields.ChildMut(d, deviceTaintRuleSpecFields.Get().Taint)
+	return diefields.ChildMut(d, &deviceTaintRuleSpecFields, 1).(*DeviceTaintDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -624,18 +566,8 @@ func (*DeviceTaintRuleStatusDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRul
 
 var DeviceTaintRuleStatusBlank = diebase.Blank[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintRuleStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsTable]{Build: func() (f *deviceTaintRuleStatusFieldsTable) {
-	f = new(deviceTaintRuleStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -659,7 +591,7 @@ var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsT
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, deviceTaintRuleStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &deviceTaintRuleStatusFields, 0)
 }
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -683,7 +615,7 @@ func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, deviceTaintRuleStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &deviceTaintRuleStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -717,30 +649,17 @@ func (*DeviceTaintSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintSelec
 
 var DeviceTaintSelectorBlank = diebase.Blank[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deviceTaintSelectorFieldsTable struct {
-	Driver diefields.Field[*DeviceTaintSelector, *string]
-	Pool   diefields.Field[*DeviceTaintSelector, *string]
-	Device diefields.Field[*DeviceTaintSelector, *string]
-	All    diefields.Field[*DeviceTaintSelector, *bool]
-}
-
-var deviceTaintSelectorFields = &diefields.Table[*deviceTaintSelectorFieldsTable]{Build: func() (f *deviceTaintSelectorFieldsTable) {
-	f = new(deviceTaintSelectorFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*DeviceTaintSelector, *string]("driver")
-	f.Pool = diefields.NewField[*DeviceTaintSelector, *string]("pool")
-	f.Device = diefields.NewField[*DeviceTaintSelector, *string]("device")
-	f.All = diefields.NewField[*DeviceTaintSelector, *bool]("all")
-	return
+var deviceTaintSelectorFields = diefields.Table{Of: (*DeviceTaintSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (**string)(nil)},
+	{Wire: "pool", Type: (**string)(nil)},
+	{Wire: "device", Type: (**string)(nil)},
+	{Wire: "all", Type: (**bool)(nil)},
 }}
 
 // driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
 func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Driver)
+	return diefields.OptionalOf[string](d, &deviceTaintSelectorFields, 0)
 }
 
 // pool is the pool name. If pool is set, only devices in that pool are selected.
@@ -752,7 +671,7 @@ func (d *DeviceTaintSelectorDie) Driver() diefields.Optional[string] {
 // drivers with node-local devices use the node name as
 // their pool name.
 func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Pool)
+	return diefields.OptionalOf[string](d, &deviceTaintSelectorFields, 1)
 }
 
 // device is the name of the device. If device is set, only devices with that name are selected.
@@ -761,7 +680,7 @@ func (d *DeviceTaintSelectorDie) Pool() diefields.Optional[string] {
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
 func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().Device)
+	return diefields.OptionalOf[string](d, &deviceTaintSelectorFields, 2)
 }
 
 // all explicitly selects every device from every driver in the
@@ -773,13 +692,13 @@ func (d *DeviceTaintSelectorDie) Device() diefields.Optional[string] {
 // is deprecated and may be rejected in a future release. Set all
 // explicitly instead.
 func (d *DeviceTaintSelectorDie) All() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deviceTaintSelectorFields.Get().All)
+	return diefields.OptionalOf[bool](d, &deviceTaintSelectorFields, 3)
 }
 
 // driver is the driver name. If driver is set, only devices from that driver are selected.
 // This fields corresponds to slice.spec.driver.
 func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Driver)
+	return diefields.OptionalMutOf[string](d, &deviceTaintSelectorFields, 0)
 }
 
 // pool is the pool name. If pool is set, only devices in that pool are selected.
@@ -791,7 +710,7 @@ func (d *DeviceTaintSelectorDieMut) Driver() diefields.OptionalMut[string] {
 // drivers with node-local devices use the node name as
 // their pool name.
 func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Pool)
+	return diefields.OptionalMutOf[string](d, &deviceTaintSelectorFields, 1)
 }
 
 // device is the name of the device. If device is set, only devices with that name are selected.
@@ -800,7 +719,7 @@ func (d *DeviceTaintSelectorDieMut) Pool() diefields.OptionalMut[string] {
 // Setting also driver and pool may be required to avoid ambiguity,
 // but is not required.
 func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().Device)
+	return diefields.OptionalMutOf[string](d, &deviceTaintSelectorFields, 2)
 }
 
 // all explicitly selects every device from every driver in the
@@ -812,7 +731,7 @@ func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
 // is deprecated and may be rejected in a future release. Set all
 // explicitly instead.
 func (d *DeviceTaintSelectorDieMut) All() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deviceTaintSelectorFields.Get().All)
+	return diefields.OptionalMutOf[bool](d, &deviceTaintSelectorFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -845,24 +764,11 @@ func (*PartitionTypeStatusDieMut) DieFrom(b diebase.DieMutBase[*PartitionTypeSta
 
 var PartitionTypeStatusBlank = diebase.Blank[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type partitionTypeStatusFieldsTable struct {
-	Attribute   diefields.Field[*PartitionTypeStatus, string]
-	Type        diefields.Field[*PartitionTypeStatus, string]
-	Total       diefields.Field[*PartitionTypeStatus, *int32]
-	Allocatable diefields.Field[*PartitionTypeStatus, *int32]
-}
-
-var partitionTypeStatusFields = &diefields.Table[*partitionTypeStatusFieldsTable]{Build: func() (f *partitionTypeStatusFieldsTable) {
-	f = new(partitionTypeStatusFieldsTable)
-	_ = annotated
-	f.Attribute = diefields.NewField[*PartitionTypeStatus, string]("attribute")
-	f.Type = diefields.NewField[*PartitionTypeStatus, string]("type")
-	f.Total = diefields.NewField[*PartitionTypeStatus, *int32]("total")
-	f.Allocatable = diefields.NewField[*PartitionTypeStatus, *int32]("allocatable")
-	return
+var partitionTypeStatusFields = diefields.Table{Of: (*PartitionTypeStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "attribute", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "total", Type: (**int32)(nil)},
+	{Wire: "allocatable", Type: (**int32)(nil)},
 }}
 
 // attribute is the fully qualified name of the device attribute whose value
@@ -870,23 +776,23 @@ var partitionTypeStatusFields = &diefields.Table[*partitionTypeStatusFieldsTable
 // devices' own slice, or the default named in the request when their slice
 // declares none.
 func (d *PartitionTypeStatusDie) Attribute() diefields.Value[string] {
-	return diefields.ValueOf(d, partitionTypeStatusFields.Get().Attribute)
+	return diefields.ValueOf[string](d, &partitionTypeStatusFields, 0)
 }
 
 // type is the partition type value (e.g. "Full" or "Half").
 func (d *PartitionTypeStatusDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, partitionTypeStatusFields.Get().Type)
+	return diefields.ValueOf[string](d, &partitionTypeStatusFields, 1)
 }
 
 // total is the number of devices of this partition type in the pool.
 func (d *PartitionTypeStatusDie) Total() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, partitionTypeStatusFields.Get().Total)
+	return diefields.OptionalOf[int32](d, &partitionTypeStatusFields, 2)
 }
 
 // allocatable is the number of additional devices of this partition type
 // that could still be allocated given current shared-counter consumption.
 func (d *PartitionTypeStatusDie) Allocatable() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, partitionTypeStatusFields.Get().Allocatable)
+	return diefields.OptionalOf[int32](d, &partitionTypeStatusFields, 3)
 }
 
 // attribute is the fully qualified name of the device attribute whose value
@@ -894,23 +800,23 @@ func (d *PartitionTypeStatusDie) Allocatable() diefields.Optional[int32] {
 // devices' own slice, or the default named in the request when their slice
 // declares none.
 func (d *PartitionTypeStatusDieMut) Attribute() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partitionTypeStatusFields.Get().Attribute)
+	return diefields.ValueMutOf[string](d, &partitionTypeStatusFields, 0)
 }
 
 // type is the partition type value (e.g. "Full" or "Half").
 func (d *PartitionTypeStatusDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partitionTypeStatusFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &partitionTypeStatusFields, 1)
 }
 
 // total is the number of devices of this partition type in the pool.
 func (d *PartitionTypeStatusDieMut) Total() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, partitionTypeStatusFields.Get().Total)
+	return diefields.OptionalMutOf[int32](d, &partitionTypeStatusFields, 2)
 }
 
 // allocatable is the number of additional devices of this partition type
 // that could still be allocated given current shared-counter consumption.
 func (d *PartitionTypeStatusDieMut) Allocatable() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, partitionTypeStatusFields.Get().Allocatable)
+	return diefields.OptionalMutOf[int32](d, &partitionTypeStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -942,52 +848,31 @@ func (*PoolStatusDieMut) DieFrom(b diebase.DieMutBase[*PoolStatus, *PoolStatusDi
 
 var PoolStatusBlank = diebase.Blank[PoolStatus, *PoolStatusDie, *PoolStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type poolStatusFieldsTable struct {
-	Driver             diefields.Field[*PoolStatus, string]
-	PoolName           diefields.Field[*PoolStatus, string]
-	Generation         diefields.Field[*PoolStatus, int64]
-	ResourceSliceCount diefields.Field[*PoolStatus, *int32]
-	TotalDevices       diefields.Field[*PoolStatus, *int32]
-	AllocatedDevices   diefields.Field[*PoolStatus, *int32]
-	AvailableDevices   diefields.Field[*PoolStatus, *int32]
-	UnavailableDevices diefields.Field[*PoolStatus, *int32]
-	NodeName           diefields.Field[*PoolStatus, *string]
-	ValidationError    diefields.Field[*PoolStatus, *string]
-	PartitionSummary   diefields.ListField[*PoolStatus, PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]
-	ShareableSummary   diefields.Struct[*PoolStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]
-}
-
-var poolStatusFields = &diefields.Table[*poolStatusFieldsTable]{Build: func() (f *poolStatusFieldsTable) {
-	f = new(poolStatusFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*PoolStatus, string]("driver")
-	f.PoolName = diefields.NewField[*PoolStatus, string]("poolName")
-	f.Generation = diefields.NewField[*PoolStatus, int64]("generation")
-	f.ResourceSliceCount = diefields.NewField[*PoolStatus, *int32]("resourceSliceCount")
-	f.TotalDevices = diefields.NewField[*PoolStatus, *int32]("totalDevices")
-	f.AllocatedDevices = diefields.NewField[*PoolStatus, *int32]("allocatedDevices")
-	f.AvailableDevices = diefields.NewField[*PoolStatus, *int32]("availableDevices")
-	f.UnavailableDevices = diefields.NewField[*PoolStatus, *int32]("unavailableDevices")
-	f.NodeName = diefields.NewField[*PoolStatus, *string]("nodeName")
-	f.ValidationError = diefields.NewField[*PoolStatus, *string]("validationError")
-	f.PartitionSummary = diefields.NewList[*PoolStatus, PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut]("partitionSummary")
-	f.ShareableSummary = diefields.NewStruct[*PoolStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]("shareableSummary")
-	return
+var poolStatusFields = diefields.Table{Of: (*PoolStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "poolName", Type: (*string)(nil)},
+	{Wire: "generation", Type: (*int64)(nil)},
+	{Wire: "resourceSliceCount", Type: (**int32)(nil)},
+	{Wire: "totalDevices", Type: (**int32)(nil)},
+	{Wire: "allocatedDevices", Type: (**int32)(nil)},
+	{Wire: "availableDevices", Type: (**int32)(nil)},
+	{Wire: "unavailableDevices", Type: (**int32)(nil)},
+	{Wire: "nodeName", Type: (**string)(nil)},
+	{Wire: "validationError", Type: (**string)(nil)},
+	{Wire: "partitionSummary", Kind: diefields.Items, Type: (*PartitionTypeStatus)(nil), Die: (*PartitionTypeStatusDie)(nil), DieMut: (*PartitionTypeStatusDieMut)(nil)},
+	{Wire: "shareableSummary", Kind: diefields.Struct, Die: (*ShareableSummaryStatusDie)(nil), DieMut: (*ShareableSummaryStatusDieMut)(nil)},
 }}
 
 // driver is the DRA driver name for this pool.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
 func (d *PoolStatusDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, poolStatusFields.Get().Driver)
+	return diefields.ValueOf[string](d, &poolStatusFields, 0)
 }
 
 // poolName is the name of the pool.
 // Must be a valid resource pool name (DNS subdomains separated by "/").
 func (d *PoolStatusDie) PoolName() diefields.Value[string] {
-	return diefields.ValueOf(d, poolStatusFields.Get().PoolName)
+	return diefields.ValueOf[string](d, &poolStatusFields, 1)
 }
 
 // generation is the pool generation observed across all ResourceSlices
@@ -995,27 +880,27 @@ func (d *PoolStatusDie) PoolName() diefields.Value[string] {
 // rollout, if not all slices at the latest generation have been published,
 // the pool is included with a validationError and device counts unset.
 func (d *PoolStatusDie) Generation() diefields.Value[int64] {
-	return diefields.ValueOf(d, poolStatusFields.Get().Generation)
+	return diefields.ValueOf[int64](d, &poolStatusFields, 2)
 }
 
 // resourceSliceCount is the number of ResourceSlices that make up this pool.
 // May be unset when validationError is set.
 func (d *PoolStatusDie) ResourceSliceCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().ResourceSliceCount)
+	return diefields.OptionalOf[int32](d, &poolStatusFields, 3)
 }
 
 // totalDevices is the total number of devices in the pool across all slices.
 // A value of 0 means the pool has no devices.
 // May be unset when validationError is set.
 func (d *PoolStatusDie) TotalDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().TotalDevices)
+	return diefields.OptionalOf[int32](d, &poolStatusFields, 4)
 }
 
 // allocatedDevices is the number of devices currently allocated to claims.
 // A value of 0 means no devices are allocated.
 // May be unset when validationError is set.
 func (d *PoolStatusDie) AllocatedDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().AllocatedDevices)
+	return diefields.OptionalOf[int32](d, &poolStatusFields, 5)
 }
 
 // availableDevices is the number of devices available for allocation.
@@ -1023,7 +908,7 @@ func (d *PoolStatusDie) AllocatedDevices() diefields.Optional[int32] {
 // A value of 0 means no devices are currently available.
 // May be unset when validationError is set.
 func (d *PoolStatusDie) AvailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().AvailableDevices)
+	return diefields.OptionalOf[int32](d, &poolStatusFields, 6)
 }
 
 // unavailableDevices is the number of devices that are not available
@@ -1031,21 +916,21 @@ func (d *PoolStatusDie) AvailableDevices() diefields.Optional[int32] {
 // A value of 0 means all unallocated devices are available.
 // May be unset when validationError is set.
 func (d *PoolStatusDie) UnavailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().UnavailableDevices)
+	return diefields.OptionalOf[int32](d, &poolStatusFields, 7)
 }
 
 // nodeName is the node this pool is associated with.
 // When omitted, the pool is not associated with a specific node.
 // Must be a valid DNS subdomain name (RFC1123).
 func (d *PoolStatusDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().NodeName)
+	return diefields.OptionalOf[string](d, &poolStatusFields, 8)
 }
 
 // validationError is set when the pool's data could not be fully
 // validated (e.g., incomplete slice publication). When set, device
 // count fields and ResourceSliceCount may be unset.
 func (d *PoolStatusDie) ValidationError() diefields.Optional[string] {
-	return diefields.OptionalOf(d, poolStatusFields.Get().ValidationError)
+	return diefields.OptionalOf[string](d, &poolStatusFields, 9)
 }
 
 // partitionSummary reports allocatability per (attribute, partition type)
@@ -1057,26 +942,26 @@ func (d *PoolStatusDie) ValidationError() diefields.Optional[string] {
 // slice declares an attribute and the request names no default, the pool
 // reports no partition summary.
 func (d *PoolStatusDie) PartitionSummary() *diefields.List[PartitionTypeStatus, *PartitionTypeStatusDie] {
-	return diefields.ListOf(d, poolStatusFields.Get().PartitionSummary)
+	return diefields.ListOf[PartitionTypeStatus, *PartitionTypeStatusDie](d, &poolStatusFields, 10)
 }
 
 // shareableSummary reports aggregate capacity for a pool that contains
 // devices with AllowMultipleAllocations. It is populated only when at
 // least one device in the pool is shareable.
 func (d *PoolStatusDie) ShareableSummary() *ShareableSummaryStatusDie {
-	return diefields.Child(d, poolStatusFields.Get().ShareableSummary)
+	return diefields.Child(d, &poolStatusFields, 11).(*ShareableSummaryStatusDie)
 }
 
 // driver is the DRA driver name for this pool.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
 func (d *PoolStatusDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, poolStatusFields.Get().Driver)
+	return diefields.ValueMutOf[string](d, &poolStatusFields, 0)
 }
 
 // poolName is the name of the pool.
 // Must be a valid resource pool name (DNS subdomains separated by "/").
 func (d *PoolStatusDieMut) PoolName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, poolStatusFields.Get().PoolName)
+	return diefields.ValueMutOf[string](d, &poolStatusFields, 1)
 }
 
 // generation is the pool generation observed across all ResourceSlices
@@ -1084,27 +969,27 @@ func (d *PoolStatusDieMut) PoolName() diefields.ValueMut[string] {
 // rollout, if not all slices at the latest generation have been published,
 // the pool is included with a validationError and device counts unset.
 func (d *PoolStatusDieMut) Generation() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, poolStatusFields.Get().Generation)
+	return diefields.ValueMutOf[int64](d, &poolStatusFields, 2)
 }
 
 // resourceSliceCount is the number of ResourceSlices that make up this pool.
 // May be unset when validationError is set.
 func (d *PoolStatusDieMut) ResourceSliceCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().ResourceSliceCount)
+	return diefields.OptionalMutOf[int32](d, &poolStatusFields, 3)
 }
 
 // totalDevices is the total number of devices in the pool across all slices.
 // A value of 0 means the pool has no devices.
 // May be unset when validationError is set.
 func (d *PoolStatusDieMut) TotalDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().TotalDevices)
+	return diefields.OptionalMutOf[int32](d, &poolStatusFields, 4)
 }
 
 // allocatedDevices is the number of devices currently allocated to claims.
 // A value of 0 means no devices are allocated.
 // May be unset when validationError is set.
 func (d *PoolStatusDieMut) AllocatedDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().AllocatedDevices)
+	return diefields.OptionalMutOf[int32](d, &poolStatusFields, 5)
 }
 
 // availableDevices is the number of devices available for allocation.
@@ -1112,7 +997,7 @@ func (d *PoolStatusDieMut) AllocatedDevices() diefields.OptionalMut[int32] {
 // A value of 0 means no devices are currently available.
 // May be unset when validationError is set.
 func (d *PoolStatusDieMut) AvailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().AvailableDevices)
+	return diefields.OptionalMutOf[int32](d, &poolStatusFields, 6)
 }
 
 // unavailableDevices is the number of devices that are not available
@@ -1120,21 +1005,21 @@ func (d *PoolStatusDieMut) AvailableDevices() diefields.OptionalMut[int32] {
 // A value of 0 means all unallocated devices are available.
 // May be unset when validationError is set.
 func (d *PoolStatusDieMut) UnavailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().UnavailableDevices)
+	return diefields.OptionalMutOf[int32](d, &poolStatusFields, 7)
 }
 
 // nodeName is the node this pool is associated with.
 // When omitted, the pool is not associated with a specific node.
 // Must be a valid DNS subdomain name (RFC1123).
 func (d *PoolStatusDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().NodeName)
+	return diefields.OptionalMutOf[string](d, &poolStatusFields, 8)
 }
 
 // validationError is set when the pool's data could not be fully
 // validated (e.g., incomplete slice publication). When set, device
 // count fields and ResourceSliceCount may be unset.
 func (d *PoolStatusDieMut) ValidationError() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, poolStatusFields.Get().ValidationError)
+	return diefields.OptionalMutOf[string](d, &poolStatusFields, 9)
 }
 
 // partitionSummary reports allocatability per (attribute, partition type)
@@ -1146,14 +1031,14 @@ func (d *PoolStatusDieMut) ValidationError() diefields.OptionalMut[string] {
 // slice declares an attribute and the request names no default, the pool
 // reports no partition summary.
 func (d *PoolStatusDieMut) PartitionSummary() *diefields.ListMut[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut] {
-	return diefields.ListMutOf(d, poolStatusFields.Get().PartitionSummary)
+	return diefields.ListMutOf[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut](d, &poolStatusFields, 10)
 }
 
 // shareableSummary reports aggregate capacity for a pool that contains
 // devices with AllowMultipleAllocations. It is populated only when at
 // least one device in the pool is shareable.
 func (d *PoolStatusDieMut) ShareableSummary() *ShareableSummaryStatusDieMut {
-	return diefields.ChildMut(d, poolStatusFields.Get().ShareableSummary)
+	return diefields.ChildMut(d, &poolStatusFields, 11).(*ShareableSummaryStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1187,26 +1072,12 @@ func (*ResourcePoolStatusRequestDieMut) DieFrom(b diebase.DieMutBase[*ResourcePo
 
 var ResourcePoolStatusRequestBlank = diebase.BlankOf[ResourcePoolStatusRequest, *ResourcePoolStatusRequestDie, *ResourcePoolStatusRequestDieMut](ResourcePoolStatusRequest{TypeMeta: metav1.TypeMeta{APIVersion: "resource.k8s.io/v1alpha3", Kind: "ResourcePoolStatusRequest"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolStatusRequestFieldsTable struct {
-	Kind       diefields.Field[*ResourcePoolStatusRequest, string]
-	APIVersion diefields.Field[*ResourcePoolStatusRequest, string]
-	Metadata   diefields.Struct[*ResourcePoolStatusRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]
-	Status     diefields.Struct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]
-}
-
-var resourcePoolStatusRequestFields = &diefields.Table[*resourcePoolStatusRequestFieldsTable]{Build: func() (f *resourcePoolStatusRequestFieldsTable) {
-	f = new(resourcePoolStatusRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ResourcePoolStatusRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*ResourcePoolStatusRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ResourcePoolStatusRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ResourcePoolStatusRequest, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]("status")
-	return
+var resourcePoolStatusRequestFields = diefields.Table{Of: (*ResourcePoolStatusRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ResourcePoolStatusRequestSpecDie)(nil), DieMut: (*ResourcePoolStatusRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ResourcePoolStatusRequestStatusDie)(nil), DieMut: (*ResourcePoolStatusRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1215,7 +1086,7 @@ var resourcePoolStatusRequestFields = &diefields.Table[*resourcePoolStatusReques
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourcePoolStatusRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolStatusRequestFields.Get().Kind)
+	return diefields.ValueOf[string](d, &resourcePoolStatusRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1223,18 +1094,18 @@ func (d *ResourcePoolStatusRequestDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourcePoolStatusRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolStatusRequestFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &resourcePoolStatusRequestFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourcePoolStatusRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, resourcePoolStatusRequestFields.Get().Metadata)
+	return diefields.Child(d, &resourcePoolStatusRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the filters for which pools to include in the status.
 // The spec is immutable once created.
 func (d *ResourcePoolStatusRequestDie) Spec() *ResourcePoolStatusRequestSpecDie {
-	return diefields.Child(d, resourcePoolStatusRequestFields.Get().Spec)
+	return diefields.Child(d, &resourcePoolStatusRequestFields, 3).(*ResourcePoolStatusRequestSpecDie)
 }
 
 // status is populated by the controller with the calculated pool status.
@@ -1242,7 +1113,7 @@ func (d *ResourcePoolStatusRequestDie) Spec() *ResourcePoolStatusRequestSpecDie 
 // status with only a WaitingForPools condition. Once status has a
 // Complete or Failed condition, the entire object becomes immutable.
 func (d *ResourcePoolStatusRequestDie) Status() *ResourcePoolStatusRequestStatusDie {
-	return diefields.Child(d, resourcePoolStatusRequestFields.Get().Status)
+	return diefields.Child(d, &resourcePoolStatusRequestFields, 4).(*ResourcePoolStatusRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1251,7 +1122,7 @@ func (d *ResourcePoolStatusRequestDie) Status() *ResourcePoolStatusRequestStatus
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ResourcePoolStatusRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolStatusRequestFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &resourcePoolStatusRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1259,18 +1130,18 @@ func (d *ResourcePoolStatusRequestDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ResourcePoolStatusRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolStatusRequestFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &resourcePoolStatusRequestFields, 1)
 }
 
 // metadata is the standard object metadata.
 func (d *ResourcePoolStatusRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, resourcePoolStatusRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &resourcePoolStatusRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the filters for which pools to include in the status.
 // The spec is immutable once created.
 func (d *ResourcePoolStatusRequestDieMut) Spec() *ResourcePoolStatusRequestSpecDieMut {
-	return diefields.ChildMut(d, resourcePoolStatusRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &resourcePoolStatusRequestFields, 3).(*ResourcePoolStatusRequestSpecDieMut)
 }
 
 // status is populated by the controller with the calculated pool status.
@@ -1278,7 +1149,7 @@ func (d *ResourcePoolStatusRequestDieMut) Spec() *ResourcePoolStatusRequestSpecD
 // status with only a WaitingForPools condition. Once status has a
 // Complete or Failed condition, the entire object becomes immutable.
 func (d *ResourcePoolStatusRequestDieMut) Status() *ResourcePoolStatusRequestStatusDieMut {
-	return diefields.ChildMut(d, resourcePoolStatusRequestFields.Get().Status)
+	return diefields.ChildMut(d, &resourcePoolStatusRequestFields, 4).(*ResourcePoolStatusRequestStatusDieMut)
 }
 
 // ResourcePoolStatusRequestList is a collection of ResourcePoolStatusRequests.
@@ -1332,31 +1203,18 @@ func (*ResourcePoolStatusRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*Resour
 
 var ResourcePoolStatusRequestSpecBlank = diebase.Blank[ResourcePoolStatusRequestSpec, *ResourcePoolStatusRequestSpecDie, *ResourcePoolStatusRequestSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolStatusRequestSpecFieldsTable struct {
-	Driver                        diefields.Field[*ResourcePoolStatusRequestSpec, string]
-	PoolName                      diefields.Field[*ResourcePoolStatusRequestSpec, *string]
-	Limit                         diefields.Field[*ResourcePoolStatusRequestSpec, *int32]
-	DefaultPartitionTypeAttribute diefields.Field[*ResourcePoolStatusRequestSpec, *string]
-}
-
-var resourcePoolStatusRequestSpecFields = &diefields.Table[*resourcePoolStatusRequestSpecFieldsTable]{Build: func() (f *resourcePoolStatusRequestSpecFieldsTable) {
-	f = new(resourcePoolStatusRequestSpecFieldsTable)
-	_ = annotated
-	f.Driver = diefields.NewField[*ResourcePoolStatusRequestSpec, string]("driver")
-	f.PoolName = diefields.NewField[*ResourcePoolStatusRequestSpec, *string]("poolName")
-	f.Limit = diefields.NewField[*ResourcePoolStatusRequestSpec, *int32]("limit")
-	f.DefaultPartitionTypeAttribute = diefields.NewField[*ResourcePoolStatusRequestSpec, *string]("defaultPartitionTypeAttribute")
-	return
+var resourcePoolStatusRequestSpecFields = diefields.Table{Of: (*ResourcePoolStatusRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "driver", Type: (*string)(nil)},
+	{Wire: "poolName", Type: (**string)(nil)},
+	{Wire: "limit", Type: (**int32)(nil)},
+	{Wire: "defaultPartitionTypeAttribute", Type: (**string)(nil)},
 }}
 
 // driver specifies the DRA driver name to filter pools.
 // Only pools from ResourceSlices with this driver will be included.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
 func (d *ResourcePoolStatusRequestSpecDie) Driver() diefields.Value[string] {
-	return diefields.ValueOf(d, resourcePoolStatusRequestSpecFields.Get().Driver)
+	return diefields.ValueOf[string](d, &resourcePoolStatusRequestSpecFields, 0)
 }
 
 // poolName optionally filters to a specific pool name.
@@ -1364,7 +1222,7 @@ func (d *ResourcePoolStatusRequestSpecDie) Driver() diefields.Value[string] {
 // When specified, must be a non-empty valid resource pool name
 // (DNS subdomains separated by "/").
 func (d *ResourcePoolStatusRequestSpecDie) PoolName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestSpecFields.Get().PoolName)
+	return diefields.OptionalOf[string](d, &resourcePoolStatusRequestSpecFields, 1)
 }
 
 // limit optionally specifies the maximum number of pools to return in the status.
@@ -1375,7 +1233,7 @@ func (d *ResourcePoolStatusRequestSpecDie) PoolName() diefields.Optional[string]
 // Minimum: 1
 // Maximum: 1000
 func (d *ResourcePoolStatusRequestSpecDie) Limit() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestSpecFields.Get().Limit)
+	return diefields.OptionalOf[int32](d, &resourcePoolStatusRequestSpecFields, 2)
 }
 
 // defaultPartitionTypeAttribute optionally names a device attribute (by its
@@ -1391,14 +1249,14 @@ func (d *ResourcePoolStatusRequestSpecDie) Limit() diefields.Optional[int32] {
 //
 // Must include the domain qualifier.
 func (d *ResourcePoolStatusRequestSpecDie) DefaultPartitionTypeAttribute() diefields.Optional[string] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestSpecFields.Get().DefaultPartitionTypeAttribute)
+	return diefields.OptionalOf[string](d, &resourcePoolStatusRequestSpecFields, 3)
 }
 
 // driver specifies the DRA driver name to filter pools.
 // Only pools from ResourceSlices with this driver will be included.
 // Must be a DNS subdomain (e.g., "gpu.example.com").
 func (d *ResourcePoolStatusRequestSpecDieMut) Driver() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourcePoolStatusRequestSpecFields.Get().Driver)
+	return diefields.ValueMutOf[string](d, &resourcePoolStatusRequestSpecFields, 0)
 }
 
 // poolName optionally filters to a specific pool name.
@@ -1406,7 +1264,7 @@ func (d *ResourcePoolStatusRequestSpecDieMut) Driver() diefields.ValueMut[string
 // When specified, must be a non-empty valid resource pool name
 // (DNS subdomains separated by "/").
 func (d *ResourcePoolStatusRequestSpecDieMut) PoolName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestSpecFields.Get().PoolName)
+	return diefields.OptionalMutOf[string](d, &resourcePoolStatusRequestSpecFields, 1)
 }
 
 // limit optionally specifies the maximum number of pools to return in the status.
@@ -1417,7 +1275,7 @@ func (d *ResourcePoolStatusRequestSpecDieMut) PoolName() diefields.OptionalMut[s
 // Minimum: 1
 // Maximum: 1000
 func (d *ResourcePoolStatusRequestSpecDieMut) Limit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestSpecFields.Get().Limit)
+	return diefields.OptionalMutOf[int32](d, &resourcePoolStatusRequestSpecFields, 2)
 }
 
 // defaultPartitionTypeAttribute optionally names a device attribute (by its
@@ -1433,7 +1291,7 @@ func (d *ResourcePoolStatusRequestSpecDieMut) Limit() diefields.OptionalMut[int3
 //
 // Must include the domain qualifier.
 func (d *ResourcePoolStatusRequestSpecDieMut) DefaultPartitionTypeAttribute() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestSpecFields.Get().DefaultPartitionTypeAttribute)
+	return diefields.OptionalMutOf[string](d, &resourcePoolStatusRequestSpecFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1465,22 +1323,10 @@ func (*ResourcePoolStatusRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*Reso
 
 var ResourcePoolStatusRequestStatusBlank = diebase.Blank[ResourcePoolStatusRequestStatus, *ResourcePoolStatusRequestStatusDie, *ResourcePoolStatusRequestStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePoolStatusRequestStatusFieldsTable struct {
-	PoolCount  diefields.Field[*ResourcePoolStatusRequestStatus, *int32]
-	Pools      diefields.ListField[*ResourcePoolStatusRequestStatus, PoolStatus, *PoolStatusDie, *PoolStatusDieMut]
-	Conditions diefields.ListMapField[*ResourcePoolStatusRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var resourcePoolStatusRequestStatusFields = &diefields.Table[*resourcePoolStatusRequestStatusFieldsTable]{Build: func() (f *resourcePoolStatusRequestStatusFieldsTable) {
-	f = new(resourcePoolStatusRequestStatusFieldsTable)
-	_ = annotated
-	f.PoolCount = diefields.NewField[*ResourcePoolStatusRequestStatus, *int32]("poolCount")
-	f.Pools = diefields.NewList[*ResourcePoolStatusRequestStatus, PoolStatus, *PoolStatusDie, *PoolStatusDieMut]("pools")
-	f.Conditions = diefields.NewListMap[*ResourcePoolStatusRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var resourcePoolStatusRequestStatusFields = diefields.Table{Of: (*ResourcePoolStatusRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "poolCount", Type: (**int32)(nil)},
+	{Wire: "pools", Kind: diefields.Items, Type: (*PoolStatus)(nil), Die: (*PoolStatusDie)(nil), DieMut: (*PoolStatusDieMut)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 // poolCount is the total number of pools that matched the filter criteria,
@@ -1488,14 +1334,14 @@ var resourcePoolStatusRequestStatusFields = &diefields.Table[*resourcePoolStatus
 // even when the response is truncated. A value of 0 means no pools matched
 // the filter criteria.
 func (d *ResourcePoolStatusRequestStatusDie) PoolCount() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, resourcePoolStatusRequestStatusFields.Get().PoolCount)
+	return diefields.OptionalOf[int32](d, &resourcePoolStatusRequestStatusFields, 0)
 }
 
 // pools contains the first `spec.limit` matching pools, sorted by driver
 // then pool name. If `len(pools) < poolCount`, the list was truncated.
 // When omitted, no pools matched the request filters.
 func (d *ResourcePoolStatusRequestStatusDie) Pools() *diefields.List[PoolStatus, *PoolStatusDie] {
-	return diefields.ListOf(d, resourcePoolStatusRequestStatusFields.Get().Pools)
+	return diefields.ListOf[PoolStatus, *PoolStatusDie](d, &resourcePoolStatusRequestStatusFields, 1)
 }
 
 // conditions provide information about the state of the request.
@@ -1508,7 +1354,7 @@ func (d *ResourcePoolStatusRequestStatusDie) Pools() *diefields.List[PoolStatus,
 // - "Failed": True when the request could not be processed
 // - "WaitingForPools": True while the controller waits for incomplete pools
 func (d *ResourcePoolStatusRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, resourcePoolStatusRequestStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &resourcePoolStatusRequestStatusFields, 2)
 }
 
 // poolCount is the total number of pools that matched the filter criteria,
@@ -1516,14 +1362,14 @@ func (d *ResourcePoolStatusRequestStatusDie) Conditions() *diemetav1.ConditionLi
 // even when the response is truncated. A value of 0 means no pools matched
 // the filter criteria.
 func (d *ResourcePoolStatusRequestStatusDieMut) PoolCount() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, resourcePoolStatusRequestStatusFields.Get().PoolCount)
+	return diefields.OptionalMutOf[int32](d, &resourcePoolStatusRequestStatusFields, 0)
 }
 
 // pools contains the first `spec.limit` matching pools, sorted by driver
 // then pool name. If `len(pools) < poolCount`, the list was truncated.
 // When omitted, no pools matched the request filters.
 func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *diefields.ListMut[PoolStatus, *PoolStatusDie, *PoolStatusDieMut] {
-	return diefields.ListMutOf(d, resourcePoolStatusRequestStatusFields.Get().Pools)
+	return diefields.ListMutOf[PoolStatus, *PoolStatusDie, *PoolStatusDieMut](d, &resourcePoolStatusRequestStatusFields, 1)
 }
 
 // conditions provide information about the state of the request.
@@ -1536,7 +1382,7 @@ func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *diefields.ListMut[PoolS
 // - "Failed": True when the request could not be processed
 // - "WaitingForPools": True while the controller waits for incomplete pools
 func (d *ResourcePoolStatusRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, resourcePoolStatusRequestStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &resourcePoolStatusRequestStatusFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1569,64 +1415,51 @@ func (*ShareableCapacityStatusDieMut) DieFrom(b diebase.DieMutBase[*ShareableCap
 
 var ShareableCapacityStatusBlank = diebase.Blank[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type shareableCapacityStatusFieldsTable struct {
-	Name      diefields.Field[*ShareableCapacityStatus, string]
-	Total     diefields.Field[*ShareableCapacityStatus, *resource.Quantity]
-	Consumed  diefields.Field[*ShareableCapacityStatus, *resource.Quantity]
-	Available diefields.Field[*ShareableCapacityStatus, *resource.Quantity]
-}
-
-var shareableCapacityStatusFields = &diefields.Table[*shareableCapacityStatusFieldsTable]{Build: func() (f *shareableCapacityStatusFieldsTable) {
-	f = new(shareableCapacityStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ShareableCapacityStatus, string]("name")
-	f.Total = diefields.NewField[*ShareableCapacityStatus, *resource.Quantity]("total")
-	f.Consumed = diefields.NewField[*ShareableCapacityStatus, *resource.Quantity]("consumed")
-	f.Available = diefields.NewField[*ShareableCapacityStatus, *resource.Quantity]("available")
-	return
+var shareableCapacityStatusFields = diefields.Table{Of: (*ShareableCapacityStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "total", Type: (**resource.Quantity)(nil)},
+	{Wire: "consumed", Type: (**resource.Quantity)(nil)},
+	{Wire: "available", Type: (**resource.Quantity)(nil)},
 }}
 
 // name is the capacity name.
 func (d *ShareableCapacityStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, shareableCapacityStatusFields.Get().Name)
+	return diefields.ValueOf[string](d, &shareableCapacityStatusFields, 0)
 }
 
 // total is the sum of this capacity across shareable devices in the pool.
 func (d *ShareableCapacityStatusDie) Total() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, shareableCapacityStatusFields.Get().Total)
+	return diefields.OptionalOf[resource.Quantity](d, &shareableCapacityStatusFields, 1)
 }
 
 // consumed is the amount drawn by current allocations.
 func (d *ShareableCapacityStatusDie) Consumed() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, shareableCapacityStatusFields.Get().Consumed)
+	return diefields.OptionalOf[resource.Quantity](d, &shareableCapacityStatusFields, 2)
 }
 
 // available is Total minus Consumed, never negative.
 func (d *ShareableCapacityStatusDie) Available() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, shareableCapacityStatusFields.Get().Available)
+	return diefields.OptionalOf[resource.Quantity](d, &shareableCapacityStatusFields, 3)
 }
 
 // name is the capacity name.
 func (d *ShareableCapacityStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, shareableCapacityStatusFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &shareableCapacityStatusFields, 0)
 }
 
 // total is the sum of this capacity across shareable devices in the pool.
 func (d *ShareableCapacityStatusDieMut) Total() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, shareableCapacityStatusFields.Get().Total)
+	return diefields.OptionalMutOf[resource.Quantity](d, &shareableCapacityStatusFields, 1)
 }
 
 // consumed is the amount drawn by current allocations.
 func (d *ShareableCapacityStatusDieMut) Consumed() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, shareableCapacityStatusFields.Get().Consumed)
+	return diefields.OptionalMutOf[resource.Quantity](d, &shareableCapacityStatusFields, 2)
 }
 
 // available is Total minus Consumed, never negative.
 func (d *ShareableCapacityStatusDieMut) Available() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, shareableCapacityStatusFields.Get().Available)
+	return diefields.OptionalMutOf[resource.Quantity](d, &shareableCapacityStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1659,60 +1492,48 @@ func (*ShareableSummaryStatusDieMut) DieFrom(b diebase.DieMutBase[*ShareableSumm
 
 var ShareableSummaryStatusBlank = diebase.Blank[ShareableSummaryStatus, *ShareableSummaryStatusDie, *ShareableSummaryStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type shareableSummaryStatusFieldsTable struct {
-	FullyAvailableDevices     diefields.Field[*ShareableSummaryStatus, *int32]
-	PartiallyAvailableDevices diefields.Field[*ShareableSummaryStatus, *int32]
-	Capacity                  diefields.ListField[*ShareableSummaryStatus, ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]
-}
-
-var shareableSummaryStatusFields = &diefields.Table[*shareableSummaryStatusFieldsTable]{Build: func() (f *shareableSummaryStatusFieldsTable) {
-	f = new(shareableSummaryStatusFieldsTable)
-	_ = annotated
-	f.FullyAvailableDevices = diefields.NewField[*ShareableSummaryStatus, *int32]("fullyAvailableDevices")
-	f.PartiallyAvailableDevices = diefields.NewField[*ShareableSummaryStatus, *int32]("partiallyAvailableDevices")
-	f.Capacity = diefields.NewList[*ShareableSummaryStatus, ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut]("capacity")
-	return
+var shareableSummaryStatusFields = diefields.Table{Of: (*ShareableSummaryStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "fullyAvailableDevices", Type: (**int32)(nil)},
+	{Wire: "partiallyAvailableDevices", Type: (**int32)(nil)},
+	{Wire: "capacity", Kind: diefields.Items, Type: (*ShareableCapacityStatus)(nil), Die: (*ShareableCapacityStatusDie)(nil), DieMut: (*ShareableCapacityStatusDieMut)(nil)},
 }}
 
 // fullyAvailableDevices is the number of shareable devices with no
 // allocation other than for admin access.
 func (d *ShareableSummaryStatusDie) FullyAvailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, shareableSummaryStatusFields.Get().FullyAvailableDevices)
+	return diefields.OptionalOf[int32](d, &shareableSummaryStatusFields, 0)
 }
 
 // partiallyAvailableDevices is the number of shareable devices with at
 // least one allocation other than for admin access, regardless of
 // remaining capacity.
 func (d *ShareableSummaryStatusDie) PartiallyAvailableDevices() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, shareableSummaryStatusFields.Get().PartiallyAvailableDevices)
+	return diefields.OptionalOf[int32](d, &shareableSummaryStatusFields, 1)
 }
 
 // capacity reports aggregate total, consumed, and available amounts per
 // shareable capacity key across the pool.
 func (d *ShareableSummaryStatusDie) Capacity() *diefields.List[ShareableCapacityStatus, *ShareableCapacityStatusDie] {
-	return diefields.ListOf(d, shareableSummaryStatusFields.Get().Capacity)
+	return diefields.ListOf[ShareableCapacityStatus, *ShareableCapacityStatusDie](d, &shareableSummaryStatusFields, 2)
 }
 
 // fullyAvailableDevices is the number of shareable devices with no
 // allocation other than for admin access.
 func (d *ShareableSummaryStatusDieMut) FullyAvailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, shareableSummaryStatusFields.Get().FullyAvailableDevices)
+	return diefields.OptionalMutOf[int32](d, &shareableSummaryStatusFields, 0)
 }
 
 // partiallyAvailableDevices is the number of shareable devices with at
 // least one allocation other than for admin access, regardless of
 // remaining capacity.
 func (d *ShareableSummaryStatusDieMut) PartiallyAvailableDevices() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, shareableSummaryStatusFields.Get().PartiallyAvailableDevices)
+	return diefields.OptionalMutOf[int32](d, &shareableSummaryStatusFields, 1)
 }
 
 // capacity reports aggregate total, consumed, and available amounts per
 // shareable capacity key across the pool.
 func (d *ShareableSummaryStatusDieMut) Capacity() *diefields.ListMut[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut] {
-	return diefields.ListMutOf(d, shareableSummaryStatusFields.Get().Capacity)
+	return diefields.ListMutOf[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut](d, &shareableSummaryStatusFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1848,19 +1669,19 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/resource/v1alpha3",
 	},
 	Tables: func() {
-		cELDeviceSelectorFields.Get()
-		deviceSelectorFields.Get()
-		deviceTaintFields.Get()
-		deviceTaintRuleFields.Get()
-		deviceTaintRuleSpecFields.Get()
-		deviceTaintRuleStatusFields.Get()
-		deviceTaintSelectorFields.Get()
-		partitionTypeStatusFields.Get()
-		poolStatusFields.Get()
-		resourcePoolStatusRequestFields.Get()
-		resourcePoolStatusRequestSpecFields.Get()
-		resourcePoolStatusRequestStatusFields.Get()
-		shareableCapacityStatusFields.Get()
-		shareableSummaryStatusFields.Get()
+		cELDeviceSelectorFields.Build()
+		deviceSelectorFields.Build()
+		deviceTaintFields.Build()
+		deviceTaintRuleFields.Build()
+		deviceTaintRuleSpecFields.Build()
+		deviceTaintRuleStatusFields.Build()
+		deviceTaintSelectorFields.Build()
+		partitionTypeStatusFields.Build()
+		poolStatusFields.Build()
+		resourcePoolStatusRequestFields.Build()
+		resourcePoolStatusRequestSpecFields.Build()
+		resourcePoolStatusRequestStatusFields.Build()
+		shareableCapacityStatusFields.Build()
+		shareableSummaryStatusFields.Build()
 	},
 })

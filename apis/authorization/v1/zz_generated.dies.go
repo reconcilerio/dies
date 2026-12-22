@@ -61,18 +61,8 @@ func (*AuthorizationOptionsDieMut) DieFrom(b diebase.DieMutBase[*AuthorizationOp
 
 var AuthorizationOptionsBlank = diebase.Blank[AuthorizationOptions, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type authorizationOptionsFieldsTable struct {
-	HandledDecisionTypes diefields.ListField[*AuthorizationOptions, ConditionsAwareDecisionType, diefields.Value[ConditionsAwareDecisionType], diefields.ValueMut[ConditionsAwareDecisionType]]
-}
-
-var authorizationOptionsFields = &diefields.Table[*authorizationOptionsFieldsTable]{Build: func() (f *authorizationOptionsFieldsTable) {
-	f = new(authorizationOptionsFieldsTable)
-	_ = annotated
-	f.HandledDecisionTypes = diefields.NewValueList[*AuthorizationOptions, ConditionsAwareDecisionType]("handledDecisionTypes")
-	return
+var authorizationOptionsFields = diefields.Table{Of: (*AuthorizationOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "handledDecisionTypes", Kind: diefields.Items, Type: (*ConditionsAwareDecisionType)(nil)},
 }}
 
 // handledDecisionTypes specifies what decision types the client can handle in the context it is in.
@@ -88,7 +78,7 @@ var authorizationOptionsFields = &diefields.Table[*authorizationOptionsFieldsTab
 // The server does not reject unrecognized decision types, but focuses on whether the client
 // supports a mode that the server does. All clients must support "classic", conditions-unaware authorization.
 func (d *AuthorizationOptionsDie) HandledDecisionTypes() *diefields.List[ConditionsAwareDecisionType, diefields.Value[ConditionsAwareDecisionType]] {
-	return diefields.ListOf(d, authorizationOptionsFields.Get().HandledDecisionTypes)
+	return diefields.ValueListOf[ConditionsAwareDecisionType](d, &authorizationOptionsFields, 0)
 }
 
 // handledDecisionTypes specifies what decision types the client can handle in the context it is in.
@@ -104,7 +94,7 @@ func (d *AuthorizationOptionsDie) HandledDecisionTypes() *diefields.List[Conditi
 // The server does not reject unrecognized decision types, but focuses on whether the client
 // supports a mode that the server does. All clients must support "classic", conditions-unaware authorization.
 func (d *AuthorizationOptionsDieMut) HandledDecisionTypes() *diefields.ListMut[ConditionsAwareDecisionType, diefields.Value[ConditionsAwareDecisionType], diefields.ValueMut[ConditionsAwareDecisionType]] {
-	return diefields.ListMutOf(d, authorizationOptionsFields.Get().HandledDecisionTypes)
+	return diefields.ValueListMutOf[ConditionsAwareDecisionType](d, &authorizationOptionsFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -137,31 +127,18 @@ func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, 
 
 var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionFieldsTable struct {
-	ID          diefields.Field[*Condition, string]
-	Condition   diefields.Field[*Condition, string]
-	Type        diefields.Field[*Condition, string]
-	Description diefields.Field[*Condition, string]
-}
-
-var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
-	f = new(conditionFieldsTable)
-	_ = annotated
-	f.ID = diefields.NewField[*Condition, string]("id")
-	f.Condition = diefields.NewField[*Condition, string]("condition")
-	f.Type = diefields.NewField[*Condition, string]("type")
-	f.Description = diefields.NewField[*Condition, string]("description")
-	return
+var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "id", Type: (*string)(nil)},
+	{Wire: "condition", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "description", Type: (*string)(nil)},
 }}
 
 // id uniquely identifies this condition within the scope of the authorizer
 // that authored it and ConditionsMap it is part of. Validated as a Kubernetes label key.
 // Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
 func (d *ConditionDie) ID() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().ID)
+	return diefields.ValueOf[string](d, &conditionFields, 0)
 }
 
 // condition returns a string encoding of the condition to be evaluated.
@@ -169,7 +146,7 @@ func (d *ConditionDie) ID() diefields.Value[string] {
 // Might or might not be human-readable.
 // Optional, if the ID alone is enough for the authorizer to know how to evaluate the condition.
 func (d *ConditionDie) Condition() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Condition)
+	return diefields.ValueOf[string](d, &conditionFields, 1)
 }
 
 // type describes the type of the condition, if there are multiple possibilities.
@@ -178,20 +155,20 @@ func (d *ConditionDie) Condition() diefields.Value[string] {
 // authorizer.kubernetes.io/cel is a conditions type for CEL, handled by kube-apiserver.
 // Optional. Can be omitted if the authorizer already knows how to evaluate the condition.
 func (d *ConditionDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Type)
+	return diefields.ValueOf[string](d, &conditionFields, 2)
 }
 
 // description is an optional human-friendly description that can be shown
 // as an error message or for debugging. Optional.
 func (d *ConditionDie) Description() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Description)
+	return diefields.ValueOf[string](d, &conditionFields, 3)
 }
 
 // id uniquely identifies this condition within the scope of the authorizer
 // that authored it and ConditionsMap it is part of. Validated as a Kubernetes label key.
 // Any domain of form *.k8s.io or *.kubernetes.io is reserved for Kubernetes use.
 func (d *ConditionDieMut) ID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().ID)
+	return diefields.ValueMutOf[string](d, &conditionFields, 0)
 }
 
 // condition returns a string encoding of the condition to be evaluated.
@@ -199,7 +176,7 @@ func (d *ConditionDieMut) ID() diefields.ValueMut[string] {
 // Might or might not be human-readable.
 // Optional, if the ID alone is enough for the authorizer to know how to evaluate the condition.
 func (d *ConditionDieMut) Condition() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Condition)
+	return diefields.ValueMutOf[string](d, &conditionFields, 1)
 }
 
 // type describes the type of the condition, if there are multiple possibilities.
@@ -208,13 +185,13 @@ func (d *ConditionDieMut) Condition() diefields.ValueMut[string] {
 // authorizer.kubernetes.io/cel is a conditions type for CEL, handled by kube-apiserver.
 // Optional. Can be omitted if the authorizer already knows how to evaluate the condition.
 func (d *ConditionDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &conditionFields, 2)
 }
 
 // description is an optional human-friendly description that can be shown
 // as an error message or for debugging. Optional.
 func (d *ConditionDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Description)
+	return diefields.ValueMutOf[string](d, &conditionFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -247,57 +224,42 @@ func (*ConditionsAwareDecisionDieMut) DieFrom(b diebase.DieMutBase[*ConditionsAw
 
 var ConditionsAwareDecisionBlank = diebase.Blank[ConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionsAwareDecisionFieldsTable struct {
-	Type          diefields.Field[*ConditionsAwareDecision, ConditionsAwareDecisionType]
-	Deny          diefields.Struct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
-	NoOpinion     diefields.Struct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
-	Allow         diefields.Struct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]
-	ConditionsMap diefields.Struct[*ConditionsAwareDecision, *ConditionsMapDie, *ConditionsMapDieMut]
-	Union         diefields.ListMapField[*ConditionsAwareDecision, NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut, string]
-}
-
-var conditionsAwareDecisionFields = &diefields.Table[*conditionsAwareDecisionFieldsTable]{Build: func() (f *conditionsAwareDecisionFieldsTable) {
-	f = new(conditionsAwareDecisionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*ConditionsAwareDecision, ConditionsAwareDecisionType]("type")
-	f.Deny = diefields.NewStruct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]("deny")
-	f.NoOpinion = diefields.NewStruct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]("noOpinion")
-	f.Allow = diefields.NewStruct[*ConditionsAwareDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]("allow")
-	f.ConditionsMap = diefields.NewStruct[*ConditionsAwareDecision, *ConditionsMapDie, *ConditionsMapDieMut]("conditionsMap")
-	f.Union = diefields.NewListMap[*ConditionsAwareDecision, NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]("union", func(k string) []any { return []any{k} }, func(e NamedConditionsAwareDecision) string { return e.AuthorizerName })
-	return
+var conditionsAwareDecisionFields = diefields.Table{Of: (*ConditionsAwareDecision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*ConditionsAwareDecisionType)(nil)},
+	{Wire: "deny", Kind: diefields.Struct, Die: (*UnconditionalDecisionDie)(nil), DieMut: (*UnconditionalDecisionDieMut)(nil)},
+	{Wire: "noOpinion", Kind: diefields.Struct, Die: (*UnconditionalDecisionDie)(nil), DieMut: (*UnconditionalDecisionDieMut)(nil)},
+	{Wire: "allow", Kind: diefields.Struct, Die: (*UnconditionalDecisionDie)(nil), DieMut: (*UnconditionalDecisionDieMut)(nil)},
+	{Wire: "conditionsMap", Kind: diefields.Struct, Die: (*ConditionsMapDie)(nil), DieMut: (*ConditionsMapDieMut)(nil)},
+	{Wire: "union", Kind: diefields.KeyedBy, Type: (*NamedConditionsAwareDecision)(nil), Die: (*NamedConditionsAwareDecisionDie)(nil), DieMut: (*NamedConditionsAwareDecisionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e NamedConditionsAwareDecision) string { return e.AuthorizerName }},
 }}
 
 // type describes the type of the decision, and acts as an enum discriminator.
 func (d *ConditionsAwareDecisionDie) Type() diefields.Value[ConditionsAwareDecisionType] {
-	return diefields.ValueOf(d, conditionsAwareDecisionFields.Get().Type)
+	return diefields.ValueOf[ConditionsAwareDecisionType](d, &conditionsAwareDecisionFields, 0)
 }
 
 // deny represents an unconditional Deny decision.
 // Must be non-null when type == "Deny", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDie) Deny() *UnconditionalDecisionDie {
-	return diefields.Child(d, conditionsAwareDecisionFields.Get().Deny)
+	return diefields.Child(d, &conditionsAwareDecisionFields, 1).(*UnconditionalDecisionDie)
 }
 
 // noOpinion represents an unconditional NoOpinion decision.
 // Must be non-null when type == "NoOpinion", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDie) NoOpinion() *UnconditionalDecisionDie {
-	return diefields.Child(d, conditionsAwareDecisionFields.Get().NoOpinion)
+	return diefields.Child(d, &conditionsAwareDecisionFields, 2).(*UnconditionalDecisionDie)
 }
 
 // allow represents an unconditional Allow decision.
 // Must be non-null when type == "Allow", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDie) Allow() *UnconditionalDecisionDie {
-	return diefields.Child(d, conditionsAwareDecisionFields.Get().Allow)
+	return diefields.Child(d, &conditionsAwareDecisionFields, 3).(*UnconditionalDecisionDie)
 }
 
 // conditionsMap represents a conditional decision, modelled as a map of conditions.
 // Must be non-null when type == "ConditionsMap", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDie) ConditionsMap() *ConditionsMapDie {
-	return diefields.Child(d, conditionsAwareDecisionFields.Get().ConditionsMap)
+	return diefields.Child(d, &conditionsAwareDecisionFields, 4).(*ConditionsMapDie)
 }
 
 // union forms an ordered tree of decisions, where the union decision is represented by
@@ -310,36 +272,36 @@ func (d *ConditionsAwareDecisionDie) ConditionsMap() *ConditionsMapDie {
 //
 // Must have at least one element when type == "Union", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDie) Union() *NamedConditionsAwareDecisionListMap {
-	return diefields.ListMapOf(d, conditionsAwareDecisionFields.Get().Union)
+	return diefields.ListMapOf[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, string](d, &conditionsAwareDecisionFields, 5)
 }
 
 // type describes the type of the decision, and acts as an enum discriminator.
 func (d *ConditionsAwareDecisionDieMut) Type() diefields.ValueMut[ConditionsAwareDecisionType] {
-	return diefields.ValueMutOf(d, conditionsAwareDecisionFields.Get().Type)
+	return diefields.ValueMutOf[ConditionsAwareDecisionType](d, &conditionsAwareDecisionFields, 0)
 }
 
 // deny represents an unconditional Deny decision.
 // Must be non-null when type == "Deny", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDieMut) Deny() *UnconditionalDecisionDieMut {
-	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().Deny)
+	return diefields.ChildMut(d, &conditionsAwareDecisionFields, 1).(*UnconditionalDecisionDieMut)
 }
 
 // noOpinion represents an unconditional NoOpinion decision.
 // Must be non-null when type == "NoOpinion", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDieMut) NoOpinion() *UnconditionalDecisionDieMut {
-	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().NoOpinion)
+	return diefields.ChildMut(d, &conditionsAwareDecisionFields, 2).(*UnconditionalDecisionDieMut)
 }
 
 // allow represents an unconditional Allow decision.
 // Must be non-null when type == "Allow", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDieMut) Allow() *UnconditionalDecisionDieMut {
-	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().Allow)
+	return diefields.ChildMut(d, &conditionsAwareDecisionFields, 3).(*UnconditionalDecisionDieMut)
 }
 
 // conditionsMap represents a conditional decision, modelled as a map of conditions.
 // Must be non-null when type == "ConditionsMap", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDieMut) ConditionsMap() *ConditionsMapDieMut {
-	return diefields.ChildMut(d, conditionsAwareDecisionFields.Get().ConditionsMap)
+	return diefields.ChildMut(d, &conditionsAwareDecisionFields, 4).(*ConditionsMapDieMut)
 }
 
 // union forms an ordered tree of decisions, where the union decision is represented by
@@ -352,7 +314,7 @@ func (d *ConditionsAwareDecisionDieMut) ConditionsMap() *ConditionsMapDieMut {
 //
 // Must have at least one element when type == "Union", otherwise this field must be unset.
 func (d *ConditionsAwareDecisionDieMut) Union() *NamedConditionsAwareDecisionListMapMut {
-	return diefields.ListMapMutOf(d, conditionsAwareDecisionFields.Get().Union)
+	return diefields.ListMapMutOf[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut, string](d, &conditionsAwareDecisionFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -389,58 +351,46 @@ func (*ConditionsMapDieMut) DieFrom(b diebase.DieMutBase[*ConditionsMap, *Condit
 
 var ConditionsMapBlank = diebase.Blank[ConditionsMap, *ConditionsMapDie, *ConditionsMapDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionsMapFieldsTable struct {
-	DenyConditions      diefields.ListMapField[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut, string]
-	NoOpinionConditions diefields.ListMapField[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut, string]
-	AllowConditions     diefields.ListMapField[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut, string]
-}
-
-var conditionsMapFields = &diefields.Table[*conditionsMapFieldsTable]{Build: func() (f *conditionsMapFieldsTable) {
-	f = new(conditionsMapFieldsTable)
-	_ = annotated
-	f.DenyConditions = diefields.NewListMap[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut]("denyConditions", func(k string) []any { return []any{k} }, func(e Condition) string { return e.ID })
-	f.NoOpinionConditions = diefields.NewListMap[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut]("noOpinionConditions", func(k string) []any { return []any{k} }, func(e Condition) string { return e.ID })
-	f.AllowConditions = diefields.NewListMap[*ConditionsMap, Condition, *ConditionDie, *ConditionDieMut]("allowConditions", func(k string) []any { return []any{k} }, func(e Condition) string { return e.ID })
-	return
+var conditionsMapFields = diefields.Table{Of: (*ConditionsMap)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "denyConditions", Kind: diefields.KeyedBy, Type: (*Condition)(nil), Die: (*ConditionDie)(nil), DieMut: (*ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Condition) string { return e.ID }},
+	{Wire: "noOpinionConditions", Kind: diefields.KeyedBy, Type: (*Condition)(nil), Die: (*ConditionDie)(nil), DieMut: (*ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Condition) string { return e.ID }},
+	{Wire: "allowConditions", Kind: diefields.KeyedBy, Type: (*Condition)(nil), Die: (*ConditionDie)(nil), DieMut: (*ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Condition) string { return e.ID }},
 }}
 
 // denyConditions contains the conditions with Deny effect. If any such condition evaluates to
 // true or error, the ConditionsMap as a whole must evaluate to Deny.
 func (d *ConditionsMapDie) DenyConditions() *ConditionListMap {
-	return diefields.ListMapOf(d, conditionsMapFields.Get().DenyConditions)
+	return diefields.ListMapOf[Condition, *ConditionDie, string](d, &conditionsMapFields, 0)
 }
 
 // noOpinionConditions contains the conditions with NoOpinion effect. If any such condition evaluates to
 // true or error, the ConditionsMap as a whole must evaluate to NoOpinion.
 func (d *ConditionsMapDie) NoOpinionConditions() *ConditionListMap {
-	return diefields.ListMapOf(d, conditionsMapFields.Get().NoOpinionConditions)
+	return diefields.ListMapOf[Condition, *ConditionDie, string](d, &conditionsMapFields, 1)
 }
 
 // allowConditions contains the conditions with Allow effect. If any such condition evaluates to
 // true, the ConditionsMap as a whole must evaluate to Allow.
 func (d *ConditionsMapDie) AllowConditions() *ConditionListMap {
-	return diefields.ListMapOf(d, conditionsMapFields.Get().AllowConditions)
+	return diefields.ListMapOf[Condition, *ConditionDie, string](d, &conditionsMapFields, 2)
 }
 
 // denyConditions contains the conditions with Deny effect. If any such condition evaluates to
 // true or error, the ConditionsMap as a whole must evaluate to Deny.
 func (d *ConditionsMapDieMut) DenyConditions() *ConditionListMapMut {
-	return diefields.ListMapMutOf(d, conditionsMapFields.Get().DenyConditions)
+	return diefields.ListMapMutOf[Condition, *ConditionDie, *ConditionDieMut, string](d, &conditionsMapFields, 0)
 }
 
 // noOpinionConditions contains the conditions with NoOpinion effect. If any such condition evaluates to
 // true or error, the ConditionsMap as a whole must evaluate to NoOpinion.
 func (d *ConditionsMapDieMut) NoOpinionConditions() *ConditionListMapMut {
-	return diefields.ListMapMutOf(d, conditionsMapFields.Get().NoOpinionConditions)
+	return diefields.ListMapMutOf[Condition, *ConditionDie, *ConditionDieMut, string](d, &conditionsMapFields, 1)
 }
 
 // allowConditions contains the conditions with Allow effect. If any such condition evaluates to
 // true, the ConditionsMap as a whole must evaluate to Allow.
 func (d *ConditionsMapDieMut) AllowConditions() *ConditionListMapMut {
-	return diefields.ListMapMutOf(d, conditionsMapFields.Get().AllowConditions)
+	return diefields.ListMapMutOf[Condition, *ConditionDie, *ConditionDieMut, string](d, &conditionsMapFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -481,27 +431,16 @@ func (*FieldSelectorAttributesDieMut) DieFrom(b diebase.DieMutBase[*FieldSelecto
 
 var FieldSelectorAttributesBlank = diebase.Blank[FieldSelectorAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type fieldSelectorAttributesFieldsTable struct {
-	RawSelector  diefields.Field[*FieldSelectorAttributes, string]
-	Requirements diefields.ListField[*FieldSelectorAttributes, diemetav1.FieldSelectorRequirement, *diemetav1.FieldSelectorRequirementDie, *diemetav1.FieldSelectorRequirementDieMut]
-}
-
-var fieldSelectorAttributesFields = &diefields.Table[*fieldSelectorAttributesFieldsTable]{Build: func() (f *fieldSelectorAttributesFieldsTable) {
-	f = new(fieldSelectorAttributesFieldsTable)
-	_ = annotated
-	f.RawSelector = diefields.NewField[*FieldSelectorAttributes, string]("rawSelector")
-	f.Requirements = diefields.NewList[*FieldSelectorAttributes, diemetav1.FieldSelectorRequirement, *diemetav1.FieldSelectorRequirementDie, *diemetav1.FieldSelectorRequirementDieMut]("requirements")
-	return
+var fieldSelectorAttributesFields = diefields.Table{Of: (*FieldSelectorAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "rawSelector", Type: (*string)(nil)},
+	{Wire: "requirements", Kind: diefields.Items, Type: (*diemetav1.FieldSelectorRequirement)(nil), Die: (*diemetav1.FieldSelectorRequirementDie)(nil), DieMut: (*diemetav1.FieldSelectorRequirementDieMut)(nil)},
 }}
 
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
 func (d *FieldSelectorAttributesDie) RawSelector() diefields.Value[string] {
-	return diefields.ValueOf(d, fieldSelectorAttributesFields.Get().RawSelector)
+	return diefields.ValueOf[string](d, &fieldSelectorAttributesFields, 0)
 }
 
 // requirements is the parsed interpretation of a field selector.
@@ -510,14 +449,14 @@ func (d *FieldSelectorAttributesDie) RawSelector() diefields.Value[string] {
 // Since requirements can only limit the request, it is safe to authorize as unlimited request if the requirements
 // are not understood.
 func (d *FieldSelectorAttributesDie) Requirements() *diefields.List[diemetav1.FieldSelectorRequirement, *diemetav1.FieldSelectorRequirementDie] {
-	return diefields.ListOf(d, fieldSelectorAttributesFields.Get().Requirements)
+	return diefields.ListOf[diemetav1.FieldSelectorRequirement, *diemetav1.FieldSelectorRequirementDie](d, &fieldSelectorAttributesFields, 1)
 }
 
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
 func (d *FieldSelectorAttributesDieMut) RawSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, fieldSelectorAttributesFields.Get().RawSelector)
+	return diefields.ValueMutOf[string](d, &fieldSelectorAttributesFields, 0)
 }
 
 // requirements is the parsed interpretation of a field selector.
@@ -526,7 +465,7 @@ func (d *FieldSelectorAttributesDieMut) RawSelector() diefields.ValueMut[string]
 // Since requirements can only limit the request, it is safe to authorize as unlimited request if the requirements
 // are not understood.
 func (d *FieldSelectorAttributesDieMut) Requirements() *diefields.ListMut[diemetav1.FieldSelectorRequirement, *diemetav1.FieldSelectorRequirementDie, *diemetav1.FieldSelectorRequirementDieMut] {
-	return diefields.ListMutOf(d, fieldSelectorAttributesFields.Get().Requirements)
+	return diefields.ListMutOf[diemetav1.FieldSelectorRequirement, *diemetav1.FieldSelectorRequirementDie, *diemetav1.FieldSelectorRequirementDieMut](d, &fieldSelectorAttributesFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -567,27 +506,16 @@ func (*LabelSelectorAttributesDieMut) DieFrom(b diebase.DieMutBase[*LabelSelecto
 
 var LabelSelectorAttributesBlank = diebase.Blank[LabelSelectorAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type labelSelectorAttributesFieldsTable struct {
-	RawSelector  diefields.Field[*LabelSelectorAttributes, string]
-	Requirements diefields.ListField[*LabelSelectorAttributes, diemetav1.LabelSelectorRequirement, *diemetav1.LabelSelectorRequirementDie, *diemetav1.LabelSelectorRequirementDieMut]
-}
-
-var labelSelectorAttributesFields = &diefields.Table[*labelSelectorAttributesFieldsTable]{Build: func() (f *labelSelectorAttributesFieldsTable) {
-	f = new(labelSelectorAttributesFieldsTable)
-	_ = annotated
-	f.RawSelector = diefields.NewField[*LabelSelectorAttributes, string]("rawSelector")
-	f.Requirements = diefields.NewList[*LabelSelectorAttributes, diemetav1.LabelSelectorRequirement, *diemetav1.LabelSelectorRequirementDie, *diemetav1.LabelSelectorRequirementDieMut]("requirements")
-	return
+var labelSelectorAttributesFields = diefields.Table{Of: (*LabelSelectorAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "rawSelector", Type: (*string)(nil)},
+	{Wire: "requirements", Kind: diefields.Items, Type: (*diemetav1.LabelSelectorRequirement)(nil), Die: (*diemetav1.LabelSelectorRequirementDie)(nil), DieMut: (*diemetav1.LabelSelectorRequirementDieMut)(nil)},
 }}
 
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
 func (d *LabelSelectorAttributesDie) RawSelector() diefields.Value[string] {
-	return diefields.ValueOf(d, labelSelectorAttributesFields.Get().RawSelector)
+	return diefields.ValueOf[string](d, &labelSelectorAttributesFields, 0)
 }
 
 // requirements is the parsed interpretation of a label selector.
@@ -596,14 +524,14 @@ func (d *LabelSelectorAttributesDie) RawSelector() diefields.Value[string] {
 // Since requirements can only limit the request, it is safe to authorize as unlimited request if the requirements
 // are not understood.
 func (d *LabelSelectorAttributesDie) Requirements() *diefields.List[diemetav1.LabelSelectorRequirement, *diemetav1.LabelSelectorRequirementDie] {
-	return diefields.ListOf(d, labelSelectorAttributesFields.Get().Requirements)
+	return diefields.ListOf[diemetav1.LabelSelectorRequirement, *diemetav1.LabelSelectorRequirementDie](d, &labelSelectorAttributesFields, 1)
 }
 
 // rawSelector is the serialization of a field selector that would be included in a query parameter.
 // Webhook implementations are encouraged to ignore rawSelector.
 // The kube-apiserver's *SubjectAccessReview will parse the rawSelector as long as the requirements are not present.
 func (d *LabelSelectorAttributesDieMut) RawSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, labelSelectorAttributesFields.Get().RawSelector)
+	return diefields.ValueMutOf[string](d, &labelSelectorAttributesFields, 0)
 }
 
 // requirements is the parsed interpretation of a label selector.
@@ -612,7 +540,7 @@ func (d *LabelSelectorAttributesDieMut) RawSelector() diefields.ValueMut[string]
 // Since requirements can only limit the request, it is safe to authorize as unlimited request if the requirements
 // are not understood.
 func (d *LabelSelectorAttributesDieMut) Requirements() *diefields.ListMut[diemetav1.LabelSelectorRequirement, *diemetav1.LabelSelectorRequirementDie, *diemetav1.LabelSelectorRequirementDieMut] {
-	return diefields.ListMutOf(d, labelSelectorAttributesFields.Get().Requirements)
+	return diefields.ListMutOf[diemetav1.LabelSelectorRequirement, *diemetav1.LabelSelectorRequirementDie, *diemetav1.LabelSelectorRequirementDieMut](d, &labelSelectorAttributesFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -646,26 +574,12 @@ func (*LocalSubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*LocalSubjec
 
 var LocalSubjectAccessReviewBlank = diebase.BlankOf[LocalSubjectAccessReview, *LocalSubjectAccessReviewDie, *LocalSubjectAccessReviewDieMut](LocalSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "LocalSubjectAccessReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type localSubjectAccessReviewFieldsTable struct {
-	Kind       diefields.Field[*LocalSubjectAccessReview, string]
-	APIVersion diefields.Field[*LocalSubjectAccessReview, string]
-	Metadata   diefields.Struct[*LocalSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*LocalSubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
-	Status     diefields.Struct[*LocalSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
-}
-
-var localSubjectAccessReviewFields = &diefields.Table[*localSubjectAccessReviewFieldsTable]{Build: func() (f *localSubjectAccessReviewFieldsTable) {
-	f = new(localSubjectAccessReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*LocalSubjectAccessReview, string]("kind")
-	f.APIVersion = diefields.NewField[*LocalSubjectAccessReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*LocalSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*LocalSubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*LocalSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]("status")
-	return
+var localSubjectAccessReviewFields = diefields.Table{Of: (*LocalSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SubjectAccessReviewSpecDie)(nil), DieMut: (*SubjectAccessReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectAccessReviewStatusDie)(nil), DieMut: (*SubjectAccessReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -674,7 +588,7 @@ var localSubjectAccessReviewFields = &diefields.Table[*localSubjectAccessReviewF
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LocalSubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, localSubjectAccessReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &localSubjectAccessReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -682,24 +596,24 @@ func (d *LocalSubjectAccessReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LocalSubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, localSubjectAccessReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &localSubjectAccessReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LocalSubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, localSubjectAccessReviewFields.Get().Metadata)
+	return diefields.Child(d, &localSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.  spec.namespace must be equal to the namespace
 // you made the request against.  If empty, it is defaulted.
 func (d *LocalSubjectAccessReviewDie) Spec() *SubjectAccessReviewSpecDie {
-	return diefields.Child(d, localSubjectAccessReviewFields.Get().Spec)
+	return diefields.Child(d, &localSubjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, localSubjectAccessReviewFields.Get().Status)
+	return diefields.Child(d, &localSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -708,7 +622,7 @@ func (d *LocalSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LocalSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, localSubjectAccessReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &localSubjectAccessReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -716,24 +630,24 @@ func (d *LocalSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LocalSubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, localSubjectAccessReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &localSubjectAccessReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LocalSubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.  spec.namespace must be equal to the namespace
 // you made the request against.  If empty, it is defaulted.
 func (d *LocalSubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *LocalSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, localSubjectAccessReviewFields.Get().Status)
+	return diefields.ChildMut(d, &localSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -765,20 +679,9 @@ func (*NamedConditionsAwareDecisionDieMut) DieFrom(b diebase.DieMutBase[*NamedCo
 
 var NamedConditionsAwareDecisionBlank = diebase.Blank[NamedConditionsAwareDecision, *NamedConditionsAwareDecisionDie, *NamedConditionsAwareDecisionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type namedConditionsAwareDecisionFieldsTable struct {
-	AuthorizerName diefields.Field[*NamedConditionsAwareDecision, string]
-	Decision       diefields.Struct[*NamedConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
-}
-
-var namedConditionsAwareDecisionFields = &diefields.Table[*namedConditionsAwareDecisionFieldsTable]{Build: func() (f *namedConditionsAwareDecisionFieldsTable) {
-	f = new(namedConditionsAwareDecisionFieldsTable)
-	_ = annotated
-	f.AuthorizerName = diefields.NewField[*NamedConditionsAwareDecision, string]("authorizerName")
-	f.Decision = diefields.NewStruct[*NamedConditionsAwareDecision, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]("decision")
-	return
+var namedConditionsAwareDecisionFields = diefields.Table{Of: (*NamedConditionsAwareDecision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "authorizerName", Type: (*string)(nil)},
+	{Wire: "decision", Kind: diefields.Struct, Die: (*ConditionsAwareDecisionDie)(nil), DieMut: (*ConditionsAwareDecisionDieMut)(nil)},
 }}
 
 // authorizerName details the name of the authorizer that authored the condition, such that
@@ -786,12 +689,12 @@ var namedConditionsAwareDecisionFields = &diefields.Table[*namedConditionsAwareD
 // even across API server replicas. The name must be stable over time.
 // This name must be unique within a given union authorizer, not necessarily globally.
 func (d *NamedConditionsAwareDecisionDie) AuthorizerName() diefields.Value[string] {
-	return diefields.ValueOf(d, namedConditionsAwareDecisionFields.Get().AuthorizerName)
+	return diefields.ValueOf[string](d, &namedConditionsAwareDecisionFields, 0)
 }
 
 // decision carries the inner decision returned from the authorizer.
 func (d *NamedConditionsAwareDecisionDie) Decision() *ConditionsAwareDecisionDie {
-	return diefields.Child(d, namedConditionsAwareDecisionFields.Get().Decision)
+	return diefields.Child(d, &namedConditionsAwareDecisionFields, 1).(*ConditionsAwareDecisionDie)
 }
 
 // authorizerName details the name of the authorizer that authored the condition, such that
@@ -799,12 +702,12 @@ func (d *NamedConditionsAwareDecisionDie) Decision() *ConditionsAwareDecisionDie
 // even across API server replicas. The name must be stable over time.
 // This name must be unique within a given union authorizer, not necessarily globally.
 func (d *NamedConditionsAwareDecisionDieMut) AuthorizerName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, namedConditionsAwareDecisionFields.Get().AuthorizerName)
+	return diefields.ValueMutOf[string](d, &namedConditionsAwareDecisionFields, 0)
 }
 
 // decision carries the inner decision returned from the authorizer.
 func (d *NamedConditionsAwareDecisionDieMut) Decision() *ConditionsAwareDecisionDieMut {
-	return diefields.ChildMut(d, namedConditionsAwareDecisionFields.Get().Decision)
+	return diefields.ChildMut(d, &namedConditionsAwareDecisionFields, 1).(*ConditionsAwareDecisionDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -836,40 +739,29 @@ func (*NonResourceAttributesDieMut) DieFrom(b diebase.DieMutBase[*NonResourceAtt
 
 var NonResourceAttributesBlank = diebase.Blank[NonResourceAttributes, *NonResourceAttributesDie, *NonResourceAttributesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nonResourceAttributesFieldsTable struct {
-	Path diefields.Field[*NonResourceAttributes, string]
-	Verb diefields.Field[*NonResourceAttributes, string]
-}
-
-var nonResourceAttributesFields = &diefields.Table[*nonResourceAttributesFieldsTable]{Build: func() (f *nonResourceAttributesFieldsTable) {
-	f = new(nonResourceAttributesFieldsTable)
-	_ = annotated
-	f.Path = diefields.NewField[*NonResourceAttributes, string]("path")
-	f.Verb = diefields.NewField[*NonResourceAttributes, string]("verb")
-	return
+var nonResourceAttributesFields = diefields.Table{Of: (*NonResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "path", Type: (*string)(nil)},
+	{Wire: "verb", Type: (*string)(nil)},
 }}
 
 // path is the URL path of the request
 func (d *NonResourceAttributesDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, nonResourceAttributesFields.Get().Path)
+	return diefields.ValueOf[string](d, &nonResourceAttributesFields, 0)
 }
 
 // verb is the standard HTTP verb
 func (d *NonResourceAttributesDie) Verb() diefields.Value[string] {
-	return diefields.ValueOf(d, nonResourceAttributesFields.Get().Verb)
+	return diefields.ValueOf[string](d, &nonResourceAttributesFields, 1)
 }
 
 // path is the URL path of the request
 func (d *NonResourceAttributesDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, nonResourceAttributesFields.Get().Path)
+	return diefields.ValueMutOf[string](d, &nonResourceAttributesFields, 0)
 }
 
 // verb is the standard HTTP verb
 func (d *NonResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, nonResourceAttributesFields.Get().Verb)
+	return diefields.ValueMutOf[string](d, &nonResourceAttributesFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -901,42 +793,31 @@ func (*NonResourceRuleDieMut) DieFrom(b diebase.DieMutBase[*NonResourceRule, *No
 
 var NonResourceRuleBlank = diebase.Blank[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nonResourceRuleFieldsTable struct {
-	Verbs           diefields.ListField[*NonResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[*NonResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var nonResourceRuleFields = &diefields.Table[*nonResourceRuleFieldsTable]{Build: func() (f *nonResourceRuleFieldsTable) {
-	f = new(nonResourceRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*NonResourceRule, string]("verbs")
-	f.NonResourceURLs = diefields.NewValueList[*NonResourceRule, string]("nonResourceURLs")
-	return
+var nonResourceRuleFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
 func (d *NonResourceRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourceRuleFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &nonResourceRuleFields, 0)
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full,
 // final step in the path.  "*" means all.
 func (d *NonResourceRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourceRuleFields.Get().NonResourceURLs)
+	return diefields.ValueListOf[string](d, &nonResourceRuleFields, 1)
 }
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
 func (d *NonResourceRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourceRuleFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &nonResourceRuleFields, 0)
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full,
 // final step in the path.  "*" means all.
 func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourceRuleFields.Get().NonResourceURLs)
+	return diefields.ValueListMutOf[string](d, &nonResourceRuleFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -968,34 +849,16 @@ func (*ResourceAttributesDieMut) DieFrom(b diebase.DieMutBase[*ResourceAttribute
 
 var ResourceAttributesBlank = diebase.Blank[ResourceAttributes, *ResourceAttributesDie, *ResourceAttributesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceAttributesFieldsTable struct {
-	Namespace     diefields.Field[*ResourceAttributes, string]
-	Verb          diefields.Field[*ResourceAttributes, string]
-	Group         diefields.Field[*ResourceAttributes, string]
-	Version       diefields.Field[*ResourceAttributes, string]
-	Resource      diefields.Field[*ResourceAttributes, string]
-	Subresource   diefields.Field[*ResourceAttributes, string]
-	Name          diefields.Field[*ResourceAttributes, string]
-	FieldSelector diefields.Struct[*ResourceAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]
-	LabelSelector diefields.Struct[*ResourceAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]
-}
-
-var resourceAttributesFields = &diefields.Table[*resourceAttributesFieldsTable]{Build: func() (f *resourceAttributesFieldsTable) {
-	f = new(resourceAttributesFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ResourceAttributes, string]("namespace")
-	f.Verb = diefields.NewField[*ResourceAttributes, string]("verb")
-	f.Group = diefields.NewField[*ResourceAttributes, string]("group")
-	f.Version = diefields.NewField[*ResourceAttributes, string]("version")
-	f.Resource = diefields.NewField[*ResourceAttributes, string]("resource")
-	f.Subresource = diefields.NewField[*ResourceAttributes, string]("subresource")
-	f.Name = diefields.NewField[*ResourceAttributes, string]("name")
-	f.FieldSelector = diefields.NewStruct[*ResourceAttributes, *FieldSelectorAttributesDie, *FieldSelectorAttributesDieMut]("fieldSelector")
-	f.LabelSelector = diefields.NewStruct[*ResourceAttributes, *LabelSelectorAttributesDie, *LabelSelectorAttributesDieMut]("labelSelector")
-	return
+var resourceAttributesFields = diefields.Table{Of: (*ResourceAttributes)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "verb", Type: (*string)(nil)},
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
+	{Wire: "subresource", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "fieldSelector", Kind: diefields.Struct, Die: (*FieldSelectorAttributesDie)(nil), DieMut: (*FieldSelectorAttributesDieMut)(nil)},
+	{Wire: "labelSelector", Kind: diefields.Struct, Die: (*LabelSelectorAttributesDie)(nil), DieMut: (*LabelSelectorAttributesDieMut)(nil)},
 }}
 
 // namespace is the namespace of the action being requested.  Currently, there is no distinction between no namespace and all namespaces
@@ -1003,47 +866,47 @@ var resourceAttributesFields = &diefields.Table[*resourceAttributesFieldsTable]{
 // "" (empty) is empty for cluster-scoped resources
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
 func (d *ResourceAttributesDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 0)
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceAttributesDie) Verb() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Verb)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 1)
 }
 
 // group is the API Group of the Resource.  "*" means all.
 func (d *ResourceAttributesDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Group)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 2)
 }
 
 // version is the API Version of the Resource.  "*" means all.
 func (d *ResourceAttributesDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Version)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 3)
 }
 
 // resource is one of the existing resource types.  "*" means all.
 func (d *ResourceAttributesDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Resource)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 4)
 }
 
 // subresource is one of the existing resource types.  "" means none.
 func (d *ResourceAttributesDie) Subresource() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Subresource)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 5)
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
 func (d *ResourceAttributesDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, resourceAttributesFields.Get().Name)
+	return diefields.ValueOf[string](d, &resourceAttributesFields, 6)
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDie) FieldSelector() *FieldSelectorAttributesDie {
-	return diefields.Child(d, resourceAttributesFields.Get().FieldSelector)
+	return diefields.Child(d, &resourceAttributesFields, 7).(*FieldSelectorAttributesDie)
 }
 
 // labelSelector describes the limitation on access based on labels.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDie) LabelSelector() *LabelSelectorAttributesDie {
-	return diefields.Child(d, resourceAttributesFields.Get().LabelSelector)
+	return diefields.Child(d, &resourceAttributesFields, 8).(*LabelSelectorAttributesDie)
 }
 
 // namespace is the namespace of the action being requested.  Currently, there is no distinction between no namespace and all namespaces
@@ -1051,47 +914,47 @@ func (d *ResourceAttributesDie) LabelSelector() *LabelSelectorAttributesDie {
 // "" (empty) is empty for cluster-scoped resources
 // "" (empty) means "all" for namespace scoped resources from a SubjectAccessReview or SelfSubjectAccessReview
 func (d *ResourceAttributesDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 0)
 }
 
 // verb is a kubernetes resource API verb, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceAttributesDieMut) Verb() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Verb)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 1)
 }
 
 // group is the API Group of the Resource.  "*" means all.
 func (d *ResourceAttributesDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 2)
 }
 
 // version is the API Version of the Resource.  "*" means all.
 func (d *ResourceAttributesDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 3)
 }
 
 // resource is one of the existing resource types.  "*" means all.
 func (d *ResourceAttributesDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Resource)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 4)
 }
 
 // subresource is one of the existing resource types.  "" means none.
 func (d *ResourceAttributesDieMut) Subresource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Subresource)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 5)
 }
 
 // name is the name of the resource being requested for a "get" or deleted for a "delete". "" (empty) means all.
 func (d *ResourceAttributesDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, resourceAttributesFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &resourceAttributesFields, 6)
 }
 
 // fieldSelector describes the limitation on access based on field.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDieMut) FieldSelector() *FieldSelectorAttributesDieMut {
-	return diefields.ChildMut(d, resourceAttributesFields.Get().FieldSelector)
+	return diefields.ChildMut(d, &resourceAttributesFields, 7).(*FieldSelectorAttributesDieMut)
 }
 
 // labelSelector describes the limitation on access based on labels.  It can only limit access, not broaden it.
 func (d *ResourceAttributesDieMut) LabelSelector() *LabelSelectorAttributesDieMut {
-	return diefields.ChildMut(d, resourceAttributesFields.Get().LabelSelector)
+	return diefields.ChildMut(d, &resourceAttributesFields, 8).(*LabelSelectorAttributesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1124,70 +987,57 @@ func (*ResourceRuleDieMut) DieFrom(b diebase.DieMutBase[*ResourceRule, *Resource
 
 var ResourceRuleBlank = diebase.Blank[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceRuleFieldsTable struct {
-	Verbs         diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups     diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources     diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ResourceNames diefields.ListField[*ResourceRule, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var resourceRuleFields = &diefields.Table[*resourceRuleFieldsTable]{Build: func() (f *resourceRuleFieldsTable) {
-	f = new(resourceRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*ResourceRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[*ResourceRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[*ResourceRule, string]("resources")
-	f.ResourceNames = diefields.NewValueList[*ResourceRule, string]("resourceNames")
-	return
+var resourceRuleFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resourceNames", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &resourceRuleFields, 0)
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed.  "*" means all.
 func (d *ResourceRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().APIGroups)
+	return diefields.ValueListOf[string](d, &resourceRuleFields, 1)
 }
 
 // resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.
 //
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
 func (d *ResourceRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().Resources)
+	return diefields.ValueListOf[string](d, &resourceRuleFields, 2)
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
 func (d *ResourceRuleDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourceRuleFields.Get().ResourceNames)
+	return diefields.ValueListOf[string](d, &resourceRuleFields, 3)
 }
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
 func (d *ResourceRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 0)
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed.  "*" means all.
 func (d *ResourceRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().APIGroups)
+	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 1)
 }
 
 // resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.
 //
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
 func (d *ResourceRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().Resources)
+	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 2)
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
 func (d *ResourceRuleDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourceRuleFields.Get().ResourceNames)
+	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1221,26 +1071,12 @@ func (*SelfSubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectA
 
 var SelfSubjectAccessReviewBlank = diebase.BlankOf[SelfSubjectAccessReview, *SelfSubjectAccessReviewDie, *SelfSubjectAccessReviewDieMut](SelfSubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SelfSubjectAccessReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectAccessReviewFieldsTable struct {
-	Kind       diefields.Field[*SelfSubjectAccessReview, string]
-	APIVersion diefields.Field[*SelfSubjectAccessReview, string]
-	Metadata   diefields.Struct[*SelfSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*SelfSubjectAccessReview, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]
-	Status     diefields.Struct[*SelfSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
-}
-
-var selfSubjectAccessReviewFields = &diefields.Table[*selfSubjectAccessReviewFieldsTable]{Build: func() (f *selfSubjectAccessReviewFieldsTable) {
-	f = new(selfSubjectAccessReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SelfSubjectAccessReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SelfSubjectAccessReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SelfSubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*SelfSubjectAccessReview, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*SelfSubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]("status")
-	return
+var selfSubjectAccessReviewFields = diefields.Table{Of: (*SelfSubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SelfSubjectAccessReviewSpecDie)(nil), DieMut: (*SelfSubjectAccessReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectAccessReviewStatusDie)(nil), DieMut: (*SubjectAccessReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1249,7 +1085,7 @@ var selfSubjectAccessReviewFields = &diefields.Table[*selfSubjectAccessReviewFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectAccessReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &selfSubjectAccessReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1257,23 +1093,23 @@ func (d *SelfSubjectAccessReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectAccessReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &selfSubjectAccessReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, selfSubjectAccessReviewFields.Get().Metadata)
+	return diefields.Child(d, &selfSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.  user and groups must be empty
 func (d *SelfSubjectAccessReviewDie) Spec() *SelfSubjectAccessReviewSpecDie {
-	return diefields.Child(d, selfSubjectAccessReviewFields.Get().Spec)
+	return diefields.Child(d, &selfSubjectAccessReviewFields, 3).(*SelfSubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, selfSubjectAccessReviewFields.Get().Status)
+	return diefields.Child(d, &selfSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1282,7 +1118,7 @@ func (d *SelfSubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectAccessReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &selfSubjectAccessReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1290,23 +1126,23 @@ func (d *SelfSubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectAccessReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &selfSubjectAccessReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.  user and groups must be empty
 func (d *SelfSubjectAccessReviewDieMut) Spec() *SelfSubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 3).(*SelfSubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SelfSubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewFields.Get().Status)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1339,56 +1175,44 @@ func (*SelfSubjectAccessReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SelfSubj
 
 var SelfSubjectAccessReviewSpecBlank = diebase.Blank[SelfSubjectAccessReviewSpec, *SelfSubjectAccessReviewSpecDie, *SelfSubjectAccessReviewSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectAccessReviewSpecFieldsTable struct {
-	ResourceAttributes    diefields.Struct[*SelfSubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]
-	NonResourceAttributes diefields.Struct[*SelfSubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
-	AuthorizationOptions  diefields.Struct[*SelfSubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
-}
-
-var selfSubjectAccessReviewSpecFields = &diefields.Table[*selfSubjectAccessReviewSpecFieldsTable]{Build: func() (f *selfSubjectAccessReviewSpecFieldsTable) {
-	f = new(selfSubjectAccessReviewSpecFieldsTable)
-	_ = annotated
-	f.ResourceAttributes = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]("resourceAttributes")
-	f.NonResourceAttributes = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]("nonResourceAttributes")
-	f.AuthorizationOptions = diefields.NewStruct[*SelfSubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]("authorizationOptions")
-	return
+var selfSubjectAccessReviewSpecFields = diefields.Table{Of: (*SelfSubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
+	{Wire: "nonResourceAttributes", Kind: diefields.Struct, Die: (*NonResourceAttributesDie)(nil), DieMut: (*NonResourceAttributesDieMut)(nil)},
+	{Wire: "authorizationOptions", Kind: diefields.Struct, Die: (*AuthorizationOptionsDie)(nil), DieMut: (*AuthorizationOptionsDieMut)(nil)},
 }}
 
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDie) ResourceAttributes() *ResourceAttributesDie {
-	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 0).(*ResourceAttributesDie)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttributesDie {
-	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 1).(*NonResourceAttributesDie)
 }
 
 // authorizationOptions contains options for specifying the client's authorization abilities.
 // If unset, only unconditional authorization is supported, for backwards-compatibility.
 // Requires the ConditionalAuthorization feature to be enabled.
 func (d *SelfSubjectAccessReviewSpecDie) AuthorizationOptions() *AuthorizationOptionsDie {
-	return diefields.Child(d, selfSubjectAccessReviewSpecFields.Get().AuthorizationOptions)
+	return diefields.Child(d, &selfSubjectAccessReviewSpecFields, 2).(*AuthorizationOptionsDie)
 }
 
 // resourceAttributes describes information for a resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 0).(*ResourceAttributesDieMut)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SelfSubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 1).(*NonResourceAttributesDieMut)
 }
 
 // authorizationOptions contains options for specifying the client's authorization abilities.
 // If unset, only unconditional authorization is supported, for backwards-compatibility.
 // Requires the ConditionalAuthorization feature to be enabled.
 func (d *SelfSubjectAccessReviewSpecDieMut) AuthorizationOptions() *AuthorizationOptionsDieMut {
-	return diefields.ChildMut(d, selfSubjectAccessReviewSpecFields.Get().AuthorizationOptions)
+	return diefields.ChildMut(d, &selfSubjectAccessReviewSpecFields, 2).(*AuthorizationOptionsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1425,26 +1249,12 @@ func (*SelfSubjectRulesReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectRu
 
 var SelfSubjectRulesReviewBlank = diebase.BlankOf[SelfSubjectRulesReview, *SelfSubjectRulesReviewDie, *SelfSubjectRulesReviewDieMut](SelfSubjectRulesReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SelfSubjectRulesReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectRulesReviewFieldsTable struct {
-	Kind       diefields.Field[*SelfSubjectRulesReview, string]
-	APIVersion diefields.Field[*SelfSubjectRulesReview, string]
-	Metadata   diefields.Struct[*SelfSubjectRulesReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*SelfSubjectRulesReview, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]
-	Status     diefields.Struct[*SelfSubjectRulesReview, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]
-}
-
-var selfSubjectRulesReviewFields = &diefields.Table[*selfSubjectRulesReviewFieldsTable]{Build: func() (f *selfSubjectRulesReviewFieldsTable) {
-	f = new(selfSubjectRulesReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SelfSubjectRulesReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SelfSubjectRulesReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SelfSubjectRulesReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*SelfSubjectRulesReview, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*SelfSubjectRulesReview, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]("status")
-	return
+var selfSubjectRulesReviewFields = diefields.Table{Of: (*SelfSubjectRulesReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SelfSubjectRulesReviewSpecDie)(nil), DieMut: (*SelfSubjectRulesReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectRulesReviewStatusDie)(nil), DieMut: (*SubjectRulesReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1453,7 +1263,7 @@ var selfSubjectRulesReviewFields = &diefields.Table[*selfSubjectRulesReviewField
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectRulesReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectRulesReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &selfSubjectRulesReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1461,23 +1271,23 @@ func (d *SelfSubjectRulesReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectRulesReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectRulesReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &selfSubjectRulesReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectRulesReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, selfSubjectRulesReviewFields.Get().Metadata)
+	return diefields.Child(d, &selfSubjectRulesReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated.
 func (d *SelfSubjectRulesReviewDie) Spec() *SelfSubjectRulesReviewSpecDie {
-	return diefields.Child(d, selfSubjectRulesReviewFields.Get().Spec)
+	return diefields.Child(d, &selfSubjectRulesReviewFields, 3).(*SelfSubjectRulesReviewSpecDie)
 }
 
 // status is filled in by the server and indicates the set of actions a user can perform.
 func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
-	return diefields.Child(d, selfSubjectRulesReviewFields.Get().Status)
+	return diefields.Child(d, &selfSubjectRulesReviewFields, 4).(*SubjectRulesReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1486,7 +1296,7 @@ func (d *SelfSubjectRulesReviewDie) Status() *SubjectRulesReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectRulesReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectRulesReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &selfSubjectRulesReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1494,23 +1304,23 @@ func (d *SelfSubjectRulesReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectRulesReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectRulesReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &selfSubjectRulesReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectRulesReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, selfSubjectRulesReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated.
 func (d *SelfSubjectRulesReviewDieMut) Spec() *SelfSubjectRulesReviewSpecDieMut {
-	return diefields.ChildMut(d, selfSubjectRulesReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 3).(*SelfSubjectRulesReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates the set of actions a user can perform.
 func (d *SelfSubjectRulesReviewDieMut) Status() *SubjectRulesReviewStatusDieMut {
-	return diefields.ChildMut(d, selfSubjectRulesReviewFields.Get().Status)
+	return diefields.ChildMut(d, &selfSubjectRulesReviewFields, 4).(*SubjectRulesReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1542,28 +1352,18 @@ func (*SelfSubjectRulesReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SelfSubje
 
 var SelfSubjectRulesReviewSpecBlank = diebase.Blank[SelfSubjectRulesReviewSpec, *SelfSubjectRulesReviewSpecDie, *SelfSubjectRulesReviewSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectRulesReviewSpecFieldsTable struct {
-	Namespace diefields.Field[*SelfSubjectRulesReviewSpec, string]
-}
-
-var selfSubjectRulesReviewSpecFields = &diefields.Table[*selfSubjectRulesReviewSpecFieldsTable]{Build: func() (f *selfSubjectRulesReviewSpecFieldsTable) {
-	f = new(selfSubjectRulesReviewSpecFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*SelfSubjectRulesReviewSpec, string]("namespace")
-	return
+var selfSubjectRulesReviewSpecFields = diefields.Table{Of: (*SelfSubjectRulesReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // namespace to evaluate rules for. Required.
 func (d *SelfSubjectRulesReviewSpecDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectRulesReviewSpecFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &selfSubjectRulesReviewSpecFields, 0)
 }
 
 // namespace to evaluate rules for. Required.
 func (d *SelfSubjectRulesReviewSpecDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectRulesReviewSpecFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &selfSubjectRulesReviewSpecFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1595,26 +1395,12 @@ func (*SubjectAccessReviewDieMut) DieFrom(b diebase.DieMutBase[*SubjectAccessRev
 
 var SubjectAccessReviewBlank = diebase.BlankOf[SubjectAccessReview, *SubjectAccessReviewDie, *SubjectAccessReviewDieMut](SubjectAccessReview{TypeMeta: metav1.TypeMeta{APIVersion: "authorization.k8s.io/v1", Kind: "SubjectAccessReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectAccessReviewFieldsTable struct {
-	Kind       diefields.Field[*SubjectAccessReview, string]
-	APIVersion diefields.Field[*SubjectAccessReview, string]
-	Metadata   diefields.Struct[*SubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*SubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]
-	Status     diefields.Struct[*SubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]
-}
-
-var subjectAccessReviewFields = &diefields.Table[*subjectAccessReviewFieldsTable]{Build: func() (f *subjectAccessReviewFieldsTable) {
-	f = new(subjectAccessReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SubjectAccessReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SubjectAccessReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SubjectAccessReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*SubjectAccessReview, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*SubjectAccessReview, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]("status")
-	return
+var subjectAccessReviewFields = diefields.Table{Of: (*SubjectAccessReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SubjectAccessReviewSpecDie)(nil), DieMut: (*SubjectAccessReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SubjectAccessReviewStatusDie)(nil), DieMut: (*SubjectAccessReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1623,7 +1409,7 @@ var subjectAccessReviewFields = &diefields.Table[*subjectAccessReviewFieldsTable
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SubjectAccessReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &subjectAccessReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1631,23 +1417,23 @@ func (d *SubjectAccessReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SubjectAccessReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &subjectAccessReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SubjectAccessReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, subjectAccessReviewFields.Get().Metadata)
+	return diefields.Child(d, &subjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated
 func (d *SubjectAccessReviewDie) Spec() *SubjectAccessReviewSpecDie {
-	return diefields.Child(d, subjectAccessReviewFields.Get().Spec)
+	return diefields.Child(d, &subjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
-	return diefields.Child(d, subjectAccessReviewFields.Get().Status)
+	return diefields.Child(d, &subjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1656,7 +1442,7 @@ func (d *SubjectAccessReviewDie) Status() *SubjectAccessReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &subjectAccessReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1664,23 +1450,23 @@ func (d *SubjectAccessReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SubjectAccessReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &subjectAccessReviewFields, 1)
 }
 
 // metadata is the standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SubjectAccessReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &subjectAccessReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated
 func (d *SubjectAccessReviewDieMut) Spec() *SubjectAccessReviewSpecDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &subjectAccessReviewFields, 3).(*SubjectAccessReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request is allowed or not
 func (d *SubjectAccessReviewDieMut) Status() *SubjectAccessReviewStatusDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewFields.Get().Status)
+	return diefields.ChildMut(d, &subjectAccessReviewFields, 4).(*SubjectAccessReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1713,108 +1499,92 @@ func (*SubjectAccessReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*SubjectAcces
 
 var SubjectAccessReviewSpecBlank = diebase.Blank[SubjectAccessReviewSpec, *SubjectAccessReviewSpecDie, *SubjectAccessReviewSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectAccessReviewSpecFieldsTable struct {
-	ResourceAttributes    diefields.Struct[*SubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]
-	NonResourceAttributes diefields.Struct[*SubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]
-	User                  diefields.Field[*SubjectAccessReviewSpec, string]
-	Groups                diefields.ListField[*SubjectAccessReviewSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-	Extra                 diefields.MapField[*SubjectAccessReviewSpec, string, ExtraValue]
-	UID                   diefields.Field[*SubjectAccessReviewSpec, string]
-	AuthorizationOptions  diefields.Struct[*SubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]
-}
-
-var subjectAccessReviewSpecFields = &diefields.Table[*subjectAccessReviewSpecFieldsTable]{Build: func() (f *subjectAccessReviewSpecFieldsTable) {
-	f = new(subjectAccessReviewSpecFieldsTable)
-	_ = annotated
-	f.ResourceAttributes = diefields.NewStruct[*SubjectAccessReviewSpec, *ResourceAttributesDie, *ResourceAttributesDieMut]("resourceAttributes")
-	f.NonResourceAttributes = diefields.NewStruct[*SubjectAccessReviewSpec, *NonResourceAttributesDie, *NonResourceAttributesDieMut]("nonResourceAttributes")
-	f.User = diefields.NewField[*SubjectAccessReviewSpec, string]("user")
-	f.Groups = diefields.NewValueList[*SubjectAccessReviewSpec, string]("groups")
-	f.Extra = diefields.NewMap[*SubjectAccessReviewSpec, string, ExtraValue]("extra")
-	f.UID = diefields.NewField[*SubjectAccessReviewSpec, string]("uid")
-	f.AuthorizationOptions = diefields.NewStruct[*SubjectAccessReviewSpec, *AuthorizationOptionsDie, *AuthorizationOptionsDieMut]("authorizationOptions")
-	return
+var subjectAccessReviewSpecFields = diefields.Table{Of: (*SubjectAccessReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceAttributes", Kind: diefields.Struct, Die: (*ResourceAttributesDie)(nil), DieMut: (*ResourceAttributesDieMut)(nil)},
+	{Wire: "nonResourceAttributes", Kind: diefields.Struct, Die: (*NonResourceAttributesDie)(nil), DieMut: (*NonResourceAttributesDieMut)(nil)},
+	{Wire: "user", Type: (*string)(nil)},
+	{Wire: "groups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "extra", Kind: diefields.Entries, Type: (*map[string]ExtraValue)(nil)},
+	{Wire: "uid", Type: (*string)(nil)},
+	{Wire: "authorizationOptions", Kind: diefields.Struct, Die: (*AuthorizationOptionsDie)(nil), DieMut: (*AuthorizationOptionsDieMut)(nil)},
 }}
 
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDie) ResourceAttributes() *ResourceAttributesDie {
-	return diefields.Child(d, subjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.Child(d, &subjectAccessReviewSpecFields, 0).(*ResourceAttributesDie)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SubjectAccessReviewSpecDie) NonResourceAttributes() *NonResourceAttributesDie {
-	return diefields.Child(d, subjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.Child(d, &subjectAccessReviewSpecFields, 1).(*NonResourceAttributesDie)
 }
 
 // user is the user you're testing for.
 // If you specify "User" but not "Groups", then is it interpreted as "What if User were not a member of any groups
 func (d *SubjectAccessReviewSpecDie) User() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewSpecFields.Get().User)
+	return diefields.ValueOf[string](d, &subjectAccessReviewSpecFields, 2)
 }
 
 // groups is the groups you're testing for.
 func (d *SubjectAccessReviewSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, subjectAccessReviewSpecFields.Get().Groups)
+	return diefields.ValueListOf[string](d, &subjectAccessReviewSpecFields, 3)
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
 // it needs a reflection here.
 func (d *SubjectAccessReviewSpecDie) Extra() *diefields.Map[string, ExtraValue] {
-	return diefields.MapOf(d, subjectAccessReviewSpecFields.Get().Extra)
+	return diefields.MapOf[string, ExtraValue](d, &subjectAccessReviewSpecFields, 4)
 }
 
 // uid information about the requesting user.
 func (d *SubjectAccessReviewSpecDie) UID() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewSpecFields.Get().UID)
+	return diefields.ValueOf[string](d, &subjectAccessReviewSpecFields, 5)
 }
 
 // authorizationOptions contains options for specifying the client's authorization abilities.
 // If unset, only unconditional authorization is supported, for backwards-compatibility.
 // Requires the ConditionalAuthorization feature to be enabled.
 func (d *SubjectAccessReviewSpecDie) AuthorizationOptions() *AuthorizationOptionsDie {
-	return diefields.Child(d, subjectAccessReviewSpecFields.Get().AuthorizationOptions)
+	return diefields.Child(d, &subjectAccessReviewSpecFields, 6).(*AuthorizationOptionsDie)
 }
 
 // resourceAttributes describes information for a resource access request
 func (d *SubjectAccessReviewSpecDieMut) ResourceAttributes() *ResourceAttributesDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().ResourceAttributes)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 0).(*ResourceAttributesDieMut)
 }
 
 // nonResourceAttributes describes information for a non-resource access request
 func (d *SubjectAccessReviewSpecDieMut) NonResourceAttributes() *NonResourceAttributesDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().NonResourceAttributes)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 1).(*NonResourceAttributesDieMut)
 }
 
 // user is the user you're testing for.
 // If you specify "User" but not "Groups", then is it interpreted as "What if User were not a member of any groups
 func (d *SubjectAccessReviewSpecDieMut) User() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewSpecFields.Get().User)
+	return diefields.ValueMutOf[string](d, &subjectAccessReviewSpecFields, 2)
 }
 
 // groups is the groups you're testing for.
 func (d *SubjectAccessReviewSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, subjectAccessReviewSpecFields.Get().Groups)
+	return diefields.ValueListMutOf[string](d, &subjectAccessReviewSpecFields, 3)
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
 // it needs a reflection here.
 func (d *SubjectAccessReviewSpecDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
-	return diefields.MapMutOf(d, subjectAccessReviewSpecFields.Get().Extra)
+	return diefields.MapMutOf[string, ExtraValue](d, &subjectAccessReviewSpecFields, 4)
 }
 
 // uid information about the requesting user.
 func (d *SubjectAccessReviewSpecDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewSpecFields.Get().UID)
+	return diefields.ValueMutOf[string](d, &subjectAccessReviewSpecFields, 5)
 }
 
 // authorizationOptions contains options for specifying the client's authorization abilities.
 // If unset, only unconditional authorization is supported, for backwards-compatibility.
 // Requires the ConditionalAuthorization feature to be enabled.
 func (d *SubjectAccessReviewSpecDieMut) AuthorizationOptions() *AuthorizationOptionsDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewSpecFields.Get().AuthorizationOptions)
+	return diefields.ChildMut(d, &subjectAccessReviewSpecFields, 6).(*AuthorizationOptionsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1846,32 +1616,18 @@ func (*SubjectAccessReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SubjectAcc
 
 var SubjectAccessReviewStatusBlank = diebase.Blank[SubjectAccessReviewStatus, *SubjectAccessReviewStatusDie, *SubjectAccessReviewStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectAccessReviewStatusFieldsTable struct {
-	Allowed             diefields.Field[*SubjectAccessReviewStatus, bool]
-	Denied              diefields.Field[*SubjectAccessReviewStatus, bool]
-	Reason              diefields.Field[*SubjectAccessReviewStatus, string]
-	EvaluationError     diefields.Field[*SubjectAccessReviewStatus, string]
-	ConditionalDecision diefields.Struct[*SubjectAccessReviewStatus, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]
-}
-
-var subjectAccessReviewStatusFields = &diefields.Table[*subjectAccessReviewStatusFieldsTable]{Build: func() (f *subjectAccessReviewStatusFieldsTable) {
-	f = new(subjectAccessReviewStatusFieldsTable)
-	_ = annotated
-	f.Allowed = diefields.NewField[*SubjectAccessReviewStatus, bool]("allowed")
-	f.Denied = diefields.NewField[*SubjectAccessReviewStatus, bool]("denied")
-	f.Reason = diefields.NewField[*SubjectAccessReviewStatus, string]("reason")
-	f.EvaluationError = diefields.NewField[*SubjectAccessReviewStatus, string]("evaluationError")
-	f.ConditionalDecision = diefields.NewStruct[*SubjectAccessReviewStatus, *ConditionsAwareDecisionDie, *ConditionsAwareDecisionDieMut]("conditionalDecision")
-	return
+var subjectAccessReviewStatusFields = diefields.Table{Of: (*SubjectAccessReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "allowed", Type: (*bool)(nil)},
+	{Wire: "denied", Type: (*bool)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "evaluationError", Type: (*string)(nil)},
+	{Wire: "conditionalDecision", Kind: diefields.Struct, Die: (*ConditionsAwareDecisionDie)(nil), DieMut: (*ConditionsAwareDecisionDieMut)(nil)},
 }}
 
 // allowed is true if the action would be allowed, false otherwise.
 // allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDie) Allowed() diefields.Value[bool] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Allowed)
+	return diefields.ValueOf[bool](d, &subjectAccessReviewStatusFields, 0)
 }
 
 // denied is optional. True if the action would be denied, otherwise false
@@ -1879,19 +1635,19 @@ func (d *SubjectAccessReviewStatusDie) Allowed() diefields.Value[bool] {
 // then the authorizer has no opinion on whether to authorize the action.
 // denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDie) Denied() diefields.Value[bool] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Denied)
+	return diefields.ValueOf[bool](d, &subjectAccessReviewStatusFields, 1)
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
 func (d *SubjectAccessReviewStatusDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().Reason)
+	return diefields.ValueOf[string](d, &subjectAccessReviewStatusFields, 2)
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *SubjectAccessReviewStatusDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
+	return diefields.ValueOf[string](d, &subjectAccessReviewStatusFields, 3)
 }
 
 // conditionalDecision represents a conditional decision returned by the authorizer.
@@ -1902,13 +1658,13 @@ func (d *SubjectAccessReviewStatusDie) EvaluationError() diefields.Value[string]
 // May only be set if spec.authorizationOptions.handledDecisionTypes includes `ConditionsMap` and `Union`.
 // Requires the ConditionalAuthorization feature to be enabled.
 func (d *SubjectAccessReviewStatusDie) ConditionalDecision() *ConditionsAwareDecisionDie {
-	return diefields.Child(d, subjectAccessReviewStatusFields.Get().ConditionalDecision)
+	return diefields.Child(d, &subjectAccessReviewStatusFields, 4).(*ConditionsAwareDecisionDie)
 }
 
 // allowed is true if the action would be allowed, false otherwise.
 // allowed=true is mutually exclusive with denied=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Allowed)
+	return diefields.ValueMutOf[bool](d, &subjectAccessReviewStatusFields, 0)
 }
 
 // denied is optional. True if the action would be denied, otherwise false
@@ -1916,19 +1672,19 @@ func (d *SubjectAccessReviewStatusDieMut) Allowed() diefields.ValueMut[bool] {
 // then the authorizer has no opinion on whether to authorize the action.
 // denied=true is mutually exclusive with allowed=true and conditionalDecision != nil.
 func (d *SubjectAccessReviewStatusDieMut) Denied() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Denied)
+	return diefields.ValueMutOf[bool](d, &subjectAccessReviewStatusFields, 1)
 }
 
 // reason is optional.  It indicates why a request was allowed or denied.
 func (d *SubjectAccessReviewStatusDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &subjectAccessReviewStatusFields, 2)
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *SubjectAccessReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectAccessReviewStatusFields.Get().EvaluationError)
+	return diefields.ValueMutOf[string](d, &subjectAccessReviewStatusFields, 3)
 }
 
 // conditionalDecision represents a conditional decision returned by the authorizer.
@@ -1939,7 +1695,7 @@ func (d *SubjectAccessReviewStatusDieMut) EvaluationError() diefields.ValueMut[s
 // May only be set if spec.authorizationOptions.handledDecisionTypes includes `ConditionsMap` and `Union`.
 // Requires the ConditionalAuthorization feature to be enabled.
 func (d *SubjectAccessReviewStatusDieMut) ConditionalDecision() *ConditionsAwareDecisionDieMut {
-	return diefields.ChildMut(d, subjectAccessReviewStatusFields.Get().ConditionalDecision)
+	return diefields.ChildMut(d, &subjectAccessReviewStatusFields, 4).(*ConditionsAwareDecisionDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1974,74 +1730,61 @@ func (*SubjectRulesReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SubjectRule
 
 var SubjectRulesReviewStatusBlank = diebase.Blank[SubjectRulesReviewStatus, *SubjectRulesReviewStatusDie, *SubjectRulesReviewStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectRulesReviewStatusFieldsTable struct {
-	ResourceRules    diefields.ListField[*SubjectRulesReviewStatus, ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]
-	NonResourceRules diefields.ListField[*SubjectRulesReviewStatus, NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]
-	Incomplete       diefields.Field[*SubjectRulesReviewStatus, bool]
-	EvaluationError  diefields.Field[*SubjectRulesReviewStatus, string]
-}
-
-var subjectRulesReviewStatusFields = &diefields.Table[*subjectRulesReviewStatusFieldsTable]{Build: func() (f *subjectRulesReviewStatusFieldsTable) {
-	f = new(subjectRulesReviewStatusFieldsTable)
-	_ = annotated
-	f.ResourceRules = diefields.NewList[*SubjectRulesReviewStatus, ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut]("resourceRules")
-	f.NonResourceRules = diefields.NewList[*SubjectRulesReviewStatus, NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut]("nonResourceRules")
-	f.Incomplete = diefields.NewField[*SubjectRulesReviewStatus, bool]("incomplete")
-	f.EvaluationError = diefields.NewField[*SubjectRulesReviewStatus, string]("evaluationError")
-	return
+var subjectRulesReviewStatusFields = diefields.Table{Of: (*SubjectRulesReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resourceRules", Kind: diefields.Items, Type: (*ResourceRule)(nil), Die: (*ResourceRuleDie)(nil), DieMut: (*ResourceRuleDieMut)(nil)},
+	{Wire: "nonResourceRules", Kind: diefields.Items, Type: (*NonResourceRule)(nil), Die: (*NonResourceRuleDie)(nil), DieMut: (*NonResourceRuleDieMut)(nil)},
+	{Wire: "incomplete", Type: (*bool)(nil)},
+	{Wire: "evaluationError", Type: (*string)(nil)},
 }}
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
 func (d *SubjectRulesReviewStatusDie) ResourceRules() *diefields.List[ResourceRule, *ResourceRuleDie] {
-	return diefields.ListOf(d, subjectRulesReviewStatusFields.Get().ResourceRules)
+	return diefields.ListOf[ResourceRule, *ResourceRuleDie](d, &subjectRulesReviewStatusFields, 0)
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
 func (d *SubjectRulesReviewStatusDie) NonResourceRules() *diefields.List[NonResourceRule, *NonResourceRuleDie] {
-	return diefields.ListOf(d, subjectRulesReviewStatusFields.Get().NonResourceRules)
+	return diefields.ListOf[NonResourceRule, *NonResourceRuleDie](d, &subjectRulesReviewStatusFields, 1)
 }
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
 func (d *SubjectRulesReviewStatusDie) Incomplete() diefields.Value[bool] {
-	return diefields.ValueOf(d, subjectRulesReviewStatusFields.Get().Incomplete)
+	return diefields.ValueOf[bool](d, &subjectRulesReviewStatusFields, 2)
 }
 
 // evaluationError can appear in combination with Rules. It indicates an error occurred during
 // rule evaluation, such as an authorizer that doesn't support rule evaluation, and that
 // ResourceRules and/or NonResourceRules may be incomplete.
 func (d *SubjectRulesReviewStatusDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectRulesReviewStatusFields.Get().EvaluationError)
+	return diefields.ValueOf[string](d, &subjectRulesReviewStatusFields, 3)
 }
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
 func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *diefields.ListMut[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut] {
-	return diefields.ListMutOf(d, subjectRulesReviewStatusFields.Get().ResourceRules)
+	return diefields.ListMutOf[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut](d, &subjectRulesReviewStatusFields, 0)
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
 func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *diefields.ListMut[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut] {
-	return diefields.ListMutOf(d, subjectRulesReviewStatusFields.Get().NonResourceRules)
+	return diefields.ListMutOf[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut](d, &subjectRulesReviewStatusFields, 1)
 }
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
 // encountered when an authorizer, such as an external authorizer, doesn't support rules evaluation.
 func (d *SubjectRulesReviewStatusDieMut) Incomplete() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, subjectRulesReviewStatusFields.Get().Incomplete)
+	return diefields.ValueMutOf[bool](d, &subjectRulesReviewStatusFields, 2)
 }
 
 // evaluationError can appear in combination with Rules. It indicates an error occurred during
 // rule evaluation, such as an authorizer that doesn't support rule evaluation, and that
 // ResourceRules and/or NonResourceRules may be incomplete.
 func (d *SubjectRulesReviewStatusDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectRulesReviewStatusFields.Get().EvaluationError)
+	return diefields.ValueMutOf[string](d, &subjectRulesReviewStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2073,44 +1816,33 @@ func (*UnconditionalDecisionDieMut) DieFrom(b diebase.DieMutBase[*UnconditionalD
 
 var UnconditionalDecisionBlank = diebase.Blank[UnconditionalDecision, *UnconditionalDecisionDie, *UnconditionalDecisionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type unconditionalDecisionFieldsTable struct {
-	Reason          diefields.Field[*UnconditionalDecision, string]
-	EvaluationError diefields.Field[*UnconditionalDecision, string]
-}
-
-var unconditionalDecisionFields = &diefields.Table[*unconditionalDecisionFieldsTable]{Build: func() (f *unconditionalDecisionFieldsTable) {
-	f = new(unconditionalDecisionFieldsTable)
-	_ = annotated
-	f.Reason = diefields.NewField[*UnconditionalDecision, string]("reason")
-	f.EvaluationError = diefields.NewField[*UnconditionalDecision, string]("evaluationError")
-	return
+var unconditionalDecisionFields = diefields.Table{Of: (*UnconditionalDecision)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "evaluationError", Type: (*string)(nil)},
 }}
 
 // reason is optional. It indicates why a request was allowed or denied.
 func (d *UnconditionalDecisionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, unconditionalDecisionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &unconditionalDecisionFields, 0)
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *UnconditionalDecisionDie) EvaluationError() diefields.Value[string] {
-	return diefields.ValueOf(d, unconditionalDecisionFields.Get().EvaluationError)
+	return diefields.ValueOf[string](d, &unconditionalDecisionFields, 1)
 }
 
 // reason is optional. It indicates why a request was allowed or denied.
 func (d *UnconditionalDecisionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, unconditionalDecisionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &unconditionalDecisionFields, 0)
 }
 
 // evaluationError is an indication that some error occurred during the authorization check.
 // It is entirely possible to get an error and be able to continue determine authorization status in spite of it.
 // For instance, RBAC can be missing a role, but enough roles are still present and bound to reason about the request.
 func (d *UnconditionalDecisionDieMut) EvaluationError() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, unconditionalDecisionFields.Get().EvaluationError)
+	return diefields.ValueMutOf[string](d, &unconditionalDecisionFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2269,26 +2001,26 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authorization/v1",
 	},
 	Tables: func() {
-		authorizationOptionsFields.Get()
-		conditionFields.Get()
-		conditionsAwareDecisionFields.Get()
-		conditionsMapFields.Get()
-		fieldSelectorAttributesFields.Get()
-		labelSelectorAttributesFields.Get()
-		localSubjectAccessReviewFields.Get()
-		namedConditionsAwareDecisionFields.Get()
-		nonResourceAttributesFields.Get()
-		nonResourceRuleFields.Get()
-		resourceAttributesFields.Get()
-		resourceRuleFields.Get()
-		selfSubjectAccessReviewFields.Get()
-		selfSubjectAccessReviewSpecFields.Get()
-		selfSubjectRulesReviewFields.Get()
-		selfSubjectRulesReviewSpecFields.Get()
-		subjectAccessReviewFields.Get()
-		subjectAccessReviewSpecFields.Get()
-		subjectAccessReviewStatusFields.Get()
-		subjectRulesReviewStatusFields.Get()
-		unconditionalDecisionFields.Get()
+		authorizationOptionsFields.Build()
+		conditionFields.Build()
+		conditionsAwareDecisionFields.Build()
+		conditionsMapFields.Build()
+		fieldSelectorAttributesFields.Build()
+		labelSelectorAttributesFields.Build()
+		localSubjectAccessReviewFields.Build()
+		namedConditionsAwareDecisionFields.Build()
+		nonResourceAttributesFields.Build()
+		nonResourceRuleFields.Build()
+		resourceAttributesFields.Build()
+		resourceRuleFields.Build()
+		selfSubjectAccessReviewFields.Build()
+		selfSubjectAccessReviewSpecFields.Build()
+		selfSubjectRulesReviewFields.Build()
+		selfSubjectRulesReviewSpecFields.Build()
+		subjectAccessReviewFields.Build()
+		subjectAccessReviewSpecFields.Build()
+		subjectAccessReviewStatusFields.Build()
+		subjectRulesReviewStatusFields.Build()
+		unconditionalDecisionFields.Build()
 	},
 })

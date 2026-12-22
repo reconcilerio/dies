@@ -63,22 +63,10 @@ func (*ConversionRequestDieMut) DieFrom(b diebase.DieMutBase[*ConversionRequest,
 
 var ConversionRequestBlank = diebase.Blank[ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conversionRequestFieldsTable struct {
-	UID               diefields.Field[*ConversionRequest, types.UID]
-	DesiredAPIVersion diefields.Field[*ConversionRequest, string]
-	Objects           diefields.ListField[*ConversionRequest, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
-}
-
-var conversionRequestFields = &diefields.Table[*conversionRequestFieldsTable]{Build: func() (f *conversionRequestFieldsTable) {
-	f = new(conversionRequestFieldsTable)
-	_ = annotated
-	f.UID = diefields.NewField[*ConversionRequest, types.UID]("uid")
-	f.DesiredAPIVersion = diefields.NewField[*ConversionRequest, string]("desiredAPIVersion")
-	f.Objects = diefields.NewValueList[*ConversionRequest, runtime.RawExtension]("objects")
-	return
+var conversionRequestFields = diefields.Table{Of: (*ConversionRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "desiredAPIVersion", Type: (*string)(nil)},
+	{Wire: "objects", Kind: diefields.Items, Type: (*runtime.RawExtension)(nil)},
 }}
 
 // uid is an identifier for the individual request/response. It allows distinguishing instances of requests which are
@@ -86,17 +74,17 @@ var conversionRequestFields = &diefields.Table[*conversionRequestFieldsTable]{Bu
 // The UID is meant to track the round trip (request/response) between the Kubernetes API server and the webhook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
 func (d *ConversionRequestDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, conversionRequestFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &conversionRequestFields, 0)
 }
 
 // desiredAPIVersion is the version to convert given objects to. e.g. "myapi.example.com/v1"
 func (d *ConversionRequestDie) DesiredAPIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, conversionRequestFields.Get().DesiredAPIVersion)
+	return diefields.ValueOf[string](d, &conversionRequestFields, 1)
 }
 
 // objects is the list of custom resource objects to be converted.
 func (d *ConversionRequestDie) Objects() *diefields.List[runtime.RawExtension, diefields.Value[runtime.RawExtension]] {
-	return diefields.ListOf(d, conversionRequestFields.Get().Objects)
+	return diefields.ValueListOf[runtime.RawExtension](d, &conversionRequestFields, 2)
 }
 
 // uid is an identifier for the individual request/response. It allows distinguishing instances of requests which are
@@ -104,17 +92,17 @@ func (d *ConversionRequestDie) Objects() *diefields.List[runtime.RawExtension, d
 // The UID is meant to track the round trip (request/response) between the Kubernetes API server and the webhook, not the user request.
 // It is suitable for correlating log entries between the webhook and apiserver, for either auditing or debugging.
 func (d *ConversionRequestDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, conversionRequestFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &conversionRequestFields, 0)
 }
 
 // desiredAPIVersion is the version to convert given objects to. e.g. "myapi.example.com/v1"
 func (d *ConversionRequestDieMut) DesiredAPIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conversionRequestFields.Get().DesiredAPIVersion)
+	return diefields.ValueMutOf[string](d, &conversionRequestFields, 1)
 }
 
 // objects is the list of custom resource objects to be converted.
 func (d *ConversionRequestDieMut) Objects() *diefields.ListMut[runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]] {
-	return diefields.ListMutOf(d, conversionRequestFields.Get().Objects)
+	return diefields.ValueListMutOf[runtime.RawExtension](d, &conversionRequestFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -146,28 +134,16 @@ func (*ConversionResponseDieMut) DieFrom(b diebase.DieMutBase[*ConversionRespons
 
 var ConversionResponseBlank = diebase.Blank[ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conversionResponseFieldsTable struct {
-	UID              diefields.Field[*ConversionResponse, types.UID]
-	ConvertedObjects diefields.ListField[*ConversionResponse, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
-	Result           diefields.Struct[*ConversionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]
-}
-
-var conversionResponseFields = &diefields.Table[*conversionResponseFieldsTable]{Build: func() (f *conversionResponseFieldsTable) {
-	f = new(conversionResponseFieldsTable)
-	_ = annotated
-	f.UID = diefields.NewField[*ConversionResponse, types.UID]("uid")
-	f.ConvertedObjects = diefields.NewValueList[*ConversionResponse, runtime.RawExtension]("convertedObjects")
-	f.Result = diefields.NewStruct[*ConversionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]("result")
-	return
+var conversionResponseFields = diefields.Table{Of: (*ConversionResponse)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "convertedObjects", Kind: diefields.Items, Type: (*runtime.RawExtension)(nil)},
+	{Wire: "result", Kind: diefields.Struct, Die: (*diemetav1.StatusDie)(nil), DieMut: (*diemetav1.StatusDieMut)(nil)},
 }}
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding `request.uid`.
 func (d *ConversionResponseDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, conversionResponseFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &conversionResponseFields, 0)
 }
 
 // convertedObjects is the list of converted version of `request.objects` if the `result` is successful, otherwise empty.
@@ -175,7 +151,7 @@ func (d *ConversionResponseDie) UID() diefields.Value[types.UID] {
 // must also have the same size as the input list with the same objects in the same order (equal kind, metadata.uid, metadata.name and metadata.namespace).
 // The webhook is allowed to mutate labels and annotations. Any other change to the metadata is silently ignored.
 func (d *ConversionResponseDie) ConvertedObjects() *diefields.List[runtime.RawExtension, diefields.Value[runtime.RawExtension]] {
-	return diefields.ListOf(d, conversionResponseFields.Get().ConvertedObjects)
+	return diefields.ValueListOf[runtime.RawExtension](d, &conversionResponseFields, 1)
 }
 
 // result contains the result of conversion with extra details if the conversion failed. `result.status` determines if
@@ -184,13 +160,13 @@ func (d *ConversionResponseDie) ConvertedObjects() *diefields.List[runtime.RawEx
 // `result.status` to `Failure` and provide more details in `result.message` and return http status 200. The `result.message`
 // will be used to construct an error message for the end user.
 func (d *ConversionResponseDie) Result() *diemetav1.StatusDie {
-	return diefields.Child(d, conversionResponseFields.Get().Result)
+	return diefields.Child(d, &conversionResponseFields, 2).(*diemetav1.StatusDie)
 }
 
 // uid is an identifier for the individual request/response.
 // This should be copied over from the corresponding `request.uid`.
 func (d *ConversionResponseDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, conversionResponseFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &conversionResponseFields, 0)
 }
 
 // convertedObjects is the list of converted version of `request.objects` if the `result` is successful, otherwise empty.
@@ -198,7 +174,7 @@ func (d *ConversionResponseDieMut) UID() diefields.ValueMut[types.UID] {
 // must also have the same size as the input list with the same objects in the same order (equal kind, metadata.uid, metadata.name and metadata.namespace).
 // The webhook is allowed to mutate labels and annotations. Any other change to the metadata is silently ignored.
 func (d *ConversionResponseDieMut) ConvertedObjects() *diefields.ListMut[runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]] {
-	return diefields.ListMutOf(d, conversionResponseFields.Get().ConvertedObjects)
+	return diefields.ValueListMutOf[runtime.RawExtension](d, &conversionResponseFields, 1)
 }
 
 // result contains the result of conversion with extra details if the conversion failed. `result.status` determines if
@@ -207,7 +183,7 @@ func (d *ConversionResponseDieMut) ConvertedObjects() *diefields.ListMut[runtime
 // `result.status` to `Failure` and provide more details in `result.message` and return http status 200. The `result.message`
 // will be used to construct an error message for the end user.
 func (d *ConversionResponseDieMut) Result() *diemetav1.StatusDieMut {
-	return diefields.ChildMut(d, conversionResponseFields.Get().Result)
+	return diefields.ChildMut(d, &conversionResponseFields, 2).(*diemetav1.StatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -239,24 +215,11 @@ func (*ConversionReviewDieMut) DieFrom(b diebase.DieMutBase[*ConversionReview, *
 
 var ConversionReviewBlank = diebase.BlankOf[ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut](ConversionReview{TypeMeta: metav1.TypeMeta{APIVersion: "apiextensions.k8s.io/v1", Kind: "ConversionReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conversionReviewFieldsTable struct {
-	Kind       diefields.Field[*ConversionReview, string]
-	APIVersion diefields.Field[*ConversionReview, string]
-	Request    diefields.Struct[*ConversionReview, *ConversionRequestDie, *ConversionRequestDieMut]
-	Response   diefields.Struct[*ConversionReview, *ConversionResponseDie, *ConversionResponseDieMut]
-}
-
-var conversionReviewFields = &diefields.Table[*conversionReviewFieldsTable]{Build: func() (f *conversionReviewFieldsTable) {
-	f = new(conversionReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ConversionReview, string]("kind")
-	f.APIVersion = diefields.NewField[*ConversionReview, string]("apiVersion")
-	f.Request = diefields.NewStruct[*ConversionReview, *ConversionRequestDie, *ConversionRequestDieMut]("request")
-	f.Response = diefields.NewStruct[*ConversionReview, *ConversionResponseDie, *ConversionResponseDieMut]("response")
-	return
+var conversionReviewFields = diefields.Table{Of: (*ConversionReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "request", Kind: diefields.Struct, Die: (*ConversionRequestDie)(nil), DieMut: (*ConversionRequestDieMut)(nil)},
+	{Wire: "response", Kind: diefields.Struct, Die: (*ConversionResponseDie)(nil), DieMut: (*ConversionResponseDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -265,7 +228,7 @@ var conversionReviewFields = &diefields.Table[*conversionReviewFieldsTable]{Buil
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ConversionReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, conversionReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &conversionReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -273,17 +236,17 @@ func (d *ConversionReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ConversionReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, conversionReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &conversionReviewFields, 1)
 }
 
 // request describes the attributes for the conversion request.
 func (d *ConversionReviewDie) Request() *ConversionRequestDie {
-	return diefields.Child(d, conversionReviewFields.Get().Request)
+	return diefields.Child(d, &conversionReviewFields, 2).(*ConversionRequestDie)
 }
 
 // response describes the attributes for the conversion response.
 func (d *ConversionReviewDie) Response() *ConversionResponseDie {
-	return diefields.Child(d, conversionReviewFields.Get().Response)
+	return diefields.Child(d, &conversionReviewFields, 3).(*ConversionResponseDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -292,7 +255,7 @@ func (d *ConversionReviewDie) Response() *ConversionResponseDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ConversionReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conversionReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &conversionReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -300,17 +263,17 @@ func (d *ConversionReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ConversionReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conversionReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &conversionReviewFields, 1)
 }
 
 // request describes the attributes for the conversion request.
 func (d *ConversionReviewDieMut) Request() *ConversionRequestDieMut {
-	return diefields.ChildMut(d, conversionReviewFields.Get().Request)
+	return diefields.ChildMut(d, &conversionReviewFields, 2).(*ConversionRequestDieMut)
 }
 
 // response describes the attributes for the conversion response.
 func (d *ConversionReviewDieMut) Response() *ConversionResponseDieMut {
-	return diefields.ChildMut(d, conversionReviewFields.Get().Response)
+	return diefields.ChildMut(d, &conversionReviewFields, 3).(*ConversionResponseDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -342,100 +305,85 @@ func (*CustomResourceColumnDefinitionDieMut) DieFrom(b diebase.DieMutBase[*Custo
 
 var CustomResourceColumnDefinitionBlank = diebase.Blank[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceColumnDefinitionFieldsTable struct {
-	Name        diefields.Field[*CustomResourceColumnDefinition, string]
-	Type        diefields.Field[*CustomResourceColumnDefinition, string]
-	Format      diefields.Field[*CustomResourceColumnDefinition, string]
-	Description diefields.Field[*CustomResourceColumnDefinition, string]
-	Priority    diefields.Field[*CustomResourceColumnDefinition, int32]
-	JSONPath    diefields.Field[*CustomResourceColumnDefinition, string]
-}
-
-var customResourceColumnDefinitionFields = &diefields.Table[*customResourceColumnDefinitionFieldsTable]{Build: func() (f *customResourceColumnDefinitionFieldsTable) {
-	f = new(customResourceColumnDefinitionFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*CustomResourceColumnDefinition, string]("name")
-	f.Type = diefields.NewField[*CustomResourceColumnDefinition, string]("type")
-	f.Format = diefields.NewField[*CustomResourceColumnDefinition, string]("format")
-	f.Description = diefields.NewField[*CustomResourceColumnDefinition, string]("description")
-	f.Priority = diefields.NewField[*CustomResourceColumnDefinition, int32]("priority")
-	f.JSONPath = diefields.NewField[*CustomResourceColumnDefinition, string]("jsonPath")
-	return
+var customResourceColumnDefinitionFields = diefields.Table{Of: (*CustomResourceColumnDefinition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "format", Type: (*string)(nil)},
+	{Wire: "description", Type: (*string)(nil)},
+	{Wire: "priority", Type: (*int32)(nil)},
+	{Wire: "jsonPath", Type: (*string)(nil)},
 }}
 
 // name is a human readable name for the column.
 func (d *CustomResourceColumnDefinitionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceColumnDefinitionFields.Get().Name)
+	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 0)
 }
 
 // type is an OpenAPI type definition for this column.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
 func (d *CustomResourceColumnDefinitionDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceColumnDefinitionFields.Get().Type)
+	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 1)
 }
 
 // format is an optional OpenAPI type definition for this column. The 'name' format is applied
 // to the primary identifier column to assist in clients identifying column is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
 func (d *CustomResourceColumnDefinitionDie) Format() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceColumnDefinitionFields.Get().Format)
+	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 2)
 }
 
 // description is a human readable description of this column.
 func (d *CustomResourceColumnDefinitionDie) Description() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceColumnDefinitionFields.Get().Description)
+	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 3)
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a priority greater than 0.
 func (d *CustomResourceColumnDefinitionDie) Priority() diefields.Value[int32] {
-	return diefields.ValueOf(d, customResourceColumnDefinitionFields.Get().Priority)
+	return diefields.ValueOf[int32](d, &customResourceColumnDefinitionFields, 4)
 }
 
 // jsonPath is a simple JSON path (i.e. with array notation) which is evaluated against
 // each custom resource to produce the value for this column.
 func (d *CustomResourceColumnDefinitionDie) JSONPath() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceColumnDefinitionFields.Get().JSONPath)
+	return diefields.ValueOf[string](d, &customResourceColumnDefinitionFields, 5)
 }
 
 // name is a human readable name for the column.
 func (d *CustomResourceColumnDefinitionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceColumnDefinitionFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 0)
 }
 
 // type is an OpenAPI type definition for this column.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
 func (d *CustomResourceColumnDefinitionDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceColumnDefinitionFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 1)
 }
 
 // format is an optional OpenAPI type definition for this column. The 'name' format is applied
 // to the primary identifier column to assist in clients identifying column is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for details.
 func (d *CustomResourceColumnDefinitionDieMut) Format() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceColumnDefinitionFields.Get().Format)
+	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 2)
 }
 
 // description is a human readable description of this column.
 func (d *CustomResourceColumnDefinitionDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceColumnDefinitionFields.Get().Description)
+	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 3)
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a priority greater than 0.
 func (d *CustomResourceColumnDefinitionDieMut) Priority() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, customResourceColumnDefinitionFields.Get().Priority)
+	return diefields.ValueMutOf[int32](d, &customResourceColumnDefinitionFields, 4)
 }
 
 // jsonPath is a simple JSON path (i.e. with array notation) which is evaluated against
 // each custom resource to produce the value for this column.
 func (d *CustomResourceColumnDefinitionDieMut) JSONPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceColumnDefinitionFields.Get().JSONPath)
+	return diefields.ValueMutOf[string](d, &customResourceColumnDefinitionFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -467,20 +415,9 @@ func (*CustomResourceConversionDieMut) DieFrom(b diebase.DieMutBase[*CustomResou
 
 var CustomResourceConversionBlank = diebase.Blank[CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceConversionFieldsTable struct {
-	Strategy diefields.Field[*CustomResourceConversion, ConversionStrategyType]
-	Webhook  diefields.Struct[*CustomResourceConversion, *WebhookConversionDie, *WebhookConversionDieMut]
-}
-
-var customResourceConversionFields = &diefields.Table[*customResourceConversionFieldsTable]{Build: func() (f *customResourceConversionFieldsTable) {
-	f = new(customResourceConversionFieldsTable)
-	_ = annotated
-	f.Strategy = diefields.NewField[*CustomResourceConversion, ConversionStrategyType]("strategy")
-	f.Webhook = diefields.NewStruct[*CustomResourceConversion, *WebhookConversionDie, *WebhookConversionDieMut]("webhook")
-	return
+var customResourceConversionFields = diefields.Table{Of: (*CustomResourceConversion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "strategy", Type: (*ConversionStrategyType)(nil)},
+	{Wire: "webhook", Kind: diefields.Struct, Die: (*WebhookConversionDie)(nil), DieMut: (*WebhookConversionDieMut)(nil)},
 }}
 
 // strategy specifies how custom resources are converted between versions. Allowed values are:
@@ -488,12 +425,12 @@ var customResourceConversionFields = &diefields.Table[*customResourceConversionF
 //   - `"Webhook"`: API Server will call to an external webhook to do the conversion. Additional information
 //     is needed for this option. This requires spec.preserveUnknownFields to be false, and spec.conversion.webhook to be set.
 func (d *CustomResourceConversionDie) Strategy() diefields.Value[ConversionStrategyType] {
-	return diefields.ValueOf(d, customResourceConversionFields.Get().Strategy)
+	return diefields.ValueOf[ConversionStrategyType](d, &customResourceConversionFields, 0)
 }
 
 // webhook describes how to call the conversion webhook. Required when `strategy` is set to `"Webhook"`.
 func (d *CustomResourceConversionDie) Webhook() *WebhookConversionDie {
-	return diefields.Child(d, customResourceConversionFields.Get().Webhook)
+	return diefields.Child(d, &customResourceConversionFields, 1).(*WebhookConversionDie)
 }
 
 // strategy specifies how custom resources are converted between versions. Allowed values are:
@@ -501,12 +438,12 @@ func (d *CustomResourceConversionDie) Webhook() *WebhookConversionDie {
 //   - `"Webhook"`: API Server will call to an external webhook to do the conversion. Additional information
 //     is needed for this option. This requires spec.preserveUnknownFields to be false, and spec.conversion.webhook to be set.
 func (d *CustomResourceConversionDieMut) Strategy() diefields.ValueMut[ConversionStrategyType] {
-	return diefields.ValueMutOf(d, customResourceConversionFields.Get().Strategy)
+	return diefields.ValueMutOf[ConversionStrategyType](d, &customResourceConversionFields, 0)
 }
 
 // webhook describes how to call the conversion webhook. Required when `strategy` is set to `"Webhook"`.
 func (d *CustomResourceConversionDieMut) Webhook() *WebhookConversionDieMut {
-	return diefields.ChildMut(d, customResourceConversionFields.Get().Webhook)
+	return diefields.ChildMut(d, &customResourceConversionFields, 1).(*WebhookConversionDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -539,26 +476,12 @@ func (*CustomResourceDefinitionDieMut) DieFrom(b diebase.DieMutBase[*CustomResou
 
 var CustomResourceDefinitionBlank = diebase.BlankOf[CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut](CustomResourceDefinition{TypeMeta: metav1.TypeMeta{APIVersion: "apiextensions.k8s.io/v1", Kind: "CustomResourceDefinition"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceDefinitionFieldsTable struct {
-	Kind       diefields.Field[*CustomResourceDefinition, string]
-	APIVersion diefields.Field[*CustomResourceDefinition, string]
-	Metadata   diefields.Struct[*CustomResourceDefinition, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CustomResourceDefinition, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
-	Status     diefields.Struct[*CustomResourceDefinition, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
-}
-
-var customResourceDefinitionFields = &diefields.Table[*customResourceDefinitionFieldsTable]{Build: func() (f *customResourceDefinitionFieldsTable) {
-	f = new(customResourceDefinitionFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CustomResourceDefinition, string]("kind")
-	f.APIVersion = diefields.NewField[*CustomResourceDefinition, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CustomResourceDefinition, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CustomResourceDefinition, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*CustomResourceDefinition, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]("status")
-	return
+var customResourceDefinitionFields = diefields.Table{Of: (*CustomResourceDefinition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CustomResourceDefinitionSpecDie)(nil), DieMut: (*CustomResourceDefinitionSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*CustomResourceDefinitionStatusDie)(nil), DieMut: (*CustomResourceDefinitionStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -567,7 +490,7 @@ var customResourceDefinitionFields = &diefields.Table[*customResourceDefinitionF
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CustomResourceDefinitionDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionFields.Get().Kind)
+	return diefields.ValueOf[string](d, &customResourceDefinitionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -575,23 +498,23 @@ func (d *CustomResourceDefinitionDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CustomResourceDefinitionDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &customResourceDefinitionFields, 1)
 }
 
 // Standard object's metadata
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CustomResourceDefinitionDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, customResourceDefinitionFields.Get().Metadata)
+	return diefields.Child(d, &customResourceDefinitionFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec describes how the user wants the resources to appear
 func (d *CustomResourceDefinitionDie) Spec() *CustomResourceDefinitionSpecDie {
-	return diefields.Child(d, customResourceDefinitionFields.Get().Spec)
+	return diefields.Child(d, &customResourceDefinitionFields, 3).(*CustomResourceDefinitionSpecDie)
 }
 
 // status indicates the actual state of the CustomResourceDefinition
 func (d *CustomResourceDefinitionDie) Status() *CustomResourceDefinitionStatusDie {
-	return diefields.Child(d, customResourceDefinitionFields.Get().Status)
+	return diefields.Child(d, &customResourceDefinitionFields, 4).(*CustomResourceDefinitionStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -600,7 +523,7 @@ func (d *CustomResourceDefinitionDie) Status() *CustomResourceDefinitionStatusDi
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CustomResourceDefinitionDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -608,23 +531,23 @@ func (d *CustomResourceDefinitionDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CustomResourceDefinitionDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionFields, 1)
 }
 
 // Standard object's metadata
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CustomResourceDefinitionDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionFields.Get().Metadata)
+	return diefields.ChildMut(d, &customResourceDefinitionFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec describes how the user wants the resources to appear
 func (d *CustomResourceDefinitionDieMut) Spec() *CustomResourceDefinitionSpecDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionFields.Get().Spec)
+	return diefields.ChildMut(d, &customResourceDefinitionFields, 3).(*CustomResourceDefinitionSpecDieMut)
 }
 
 // status indicates the actual state of the CustomResourceDefinition
 func (d *CustomResourceDefinitionDieMut) Status() *CustomResourceDefinitionStatusDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionFields.Get().Status)
+	return diefields.ChildMut(d, &customResourceDefinitionFields, 4).(*CustomResourceDefinitionStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -656,94 +579,79 @@ func (*CustomResourceDefinitionConditionDieMut) DieFrom(b diebase.DieMutBase[*Cu
 
 var CustomResourceDefinitionConditionBlank = diebase.Blank[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceDefinitionConditionFieldsTable struct {
-	Type               diefields.Field[*CustomResourceDefinitionCondition, CustomResourceDefinitionConditionType]
-	Status             diefields.Field[*CustomResourceDefinitionCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*CustomResourceDefinitionCondition, diemetav1.Time]
-	Reason             diefields.Field[*CustomResourceDefinitionCondition, string]
-	Message            diefields.Field[*CustomResourceDefinitionCondition, string]
-	ObservedGeneration diefields.Field[*CustomResourceDefinitionCondition, int64]
-}
-
-var customResourceDefinitionConditionFields = &diefields.Table[*customResourceDefinitionConditionFieldsTable]{Build: func() (f *customResourceDefinitionConditionFieldsTable) {
-	f = new(customResourceDefinitionConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*CustomResourceDefinitionCondition, CustomResourceDefinitionConditionType]("type")
-	f.Status = diefields.NewField[*CustomResourceDefinitionCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*CustomResourceDefinitionCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*CustomResourceDefinitionCondition, string]("reason")
-	f.Message = diefields.NewField[*CustomResourceDefinitionCondition, string]("message")
-	f.ObservedGeneration = diefields.NewField[*CustomResourceDefinitionCondition, int64]("observedGeneration")
-	return
+var customResourceDefinitionConditionFields = diefields.Table{Of: (*CustomResourceDefinitionCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*CustomResourceDefinitionConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
 }}
 
 // type is the type of the condition. Types include Established, NamesAccepted and Terminating.
 func (d *CustomResourceDefinitionConditionDie) Type() diefields.Value[CustomResourceDefinitionConditionType] {
-	return diefields.ValueOf(d, customResourceDefinitionConditionFields.Get().Type)
+	return diefields.ValueOf[CustomResourceDefinitionConditionType](d, &customResourceDefinitionConditionFields, 0)
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
 func (d *CustomResourceDefinitionConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, customResourceDefinitionConditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &customResourceDefinitionConditionFields, 1)
 }
 
 // lastTransitionTime last time the condition transitioned from one status to another.
 func (d *CustomResourceDefinitionConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, customResourceDefinitionConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &customResourceDefinitionConditionFields, 2)
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *CustomResourceDefinitionConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &customResourceDefinitionConditionFields, 3)
 }
 
 // message is a human-readable message indicating details about last transition.
 func (d *CustomResourceDefinitionConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &customResourceDefinitionConditionFields, 4)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
 func (d *CustomResourceDefinitionConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, customResourceDefinitionConditionFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &customResourceDefinitionConditionFields, 5)
 }
 
 // type is the type of the condition. Types include Established, NamesAccepted and Terminating.
 func (d *CustomResourceDefinitionConditionDieMut) Type() diefields.ValueMut[CustomResourceDefinitionConditionType] {
-	return diefields.ValueMutOf(d, customResourceDefinitionConditionFields.Get().Type)
+	return diefields.ValueMutOf[CustomResourceDefinitionConditionType](d, &customResourceDefinitionConditionFields, 0)
 }
 
 // status is the status of the condition.
 // Can be True, False, Unknown.
 func (d *CustomResourceDefinitionConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, customResourceDefinitionConditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &customResourceDefinitionConditionFields, 1)
 }
 
 // lastTransitionTime last time the condition transitioned from one status to another.
 func (d *CustomResourceDefinitionConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, customResourceDefinitionConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &customResourceDefinitionConditionFields, 2)
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *CustomResourceDefinitionConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionConditionFields, 3)
 }
 
 // message is a human-readable message indicating details about last transition.
 func (d *CustomResourceDefinitionConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionConditionFields, 4)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
 func (d *CustomResourceDefinitionConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, customResourceDefinitionConditionFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &customResourceDefinitionConditionFields, 5)
 }
 
 // CustomResourceDefinitionList is a list of CustomResourceDefinition objects.
@@ -797,28 +705,13 @@ func (*CustomResourceDefinitionNamesDieMut) DieFrom(b diebase.DieMutBase[*Custom
 
 var CustomResourceDefinitionNamesBlank = diebase.Blank[CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceDefinitionNamesFieldsTable struct {
-	Plural     diefields.Field[*CustomResourceDefinitionNames, string]
-	Singular   diefields.Field[*CustomResourceDefinitionNames, string]
-	ShortNames diefields.ListField[*CustomResourceDefinitionNames, string, diefields.Value[string], diefields.ValueMut[string]]
-	Kind       diefields.Field[*CustomResourceDefinitionNames, string]
-	ListKind   diefields.Field[*CustomResourceDefinitionNames, string]
-	Categories diefields.ListField[*CustomResourceDefinitionNames, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var customResourceDefinitionNamesFields = &diefields.Table[*customResourceDefinitionNamesFieldsTable]{Build: func() (f *customResourceDefinitionNamesFieldsTable) {
-	f = new(customResourceDefinitionNamesFieldsTable)
-	_ = annotated
-	f.Plural = diefields.NewField[*CustomResourceDefinitionNames, string]("plural")
-	f.Singular = diefields.NewField[*CustomResourceDefinitionNames, string]("singular")
-	f.ShortNames = diefields.NewValueList[*CustomResourceDefinitionNames, string]("shortNames")
-	f.Kind = diefields.NewField[*CustomResourceDefinitionNames, string]("kind")
-	f.ListKind = diefields.NewField[*CustomResourceDefinitionNames, string]("listKind")
-	f.Categories = diefields.NewValueList[*CustomResourceDefinitionNames, string]("categories")
-	return
+var customResourceDefinitionNamesFields = diefields.Table{Of: (*CustomResourceDefinitionNames)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "plural", Type: (*string)(nil)},
+	{Wire: "singular", Type: (*string)(nil)},
+	{Wire: "shortNames", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "listKind", Type: (*string)(nil)},
+	{Wire: "categories", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // plural is the plural name of the resource to serve.
@@ -826,37 +719,37 @@ var customResourceDefinitionNamesFields = &diefields.Table[*customResourceDefini
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 // Must be all lowercase.
 func (d *CustomResourceDefinitionNamesDie) Plural() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionNamesFields.Get().Plural)
+	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 0)
 }
 
 // singular is the singular name of the resource. It must be all lowercase. Defaults to lowercased `kind`.
 func (d *CustomResourceDefinitionNamesDie) Singular() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionNamesFields.Get().Singular)
+	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 1)
 }
 
 // shortNames are short names for the resource, exposed in API discovery documents,
 // and used by clients to support invocations like `kubectl get <shortname>`.
 // It must be all lowercase.
 func (d *CustomResourceDefinitionNamesDie) ShortNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, customResourceDefinitionNamesFields.Get().ShortNames)
+	return diefields.ValueListOf[string](d, &customResourceDefinitionNamesFields, 2)
 }
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
 // Custom resource instances will use this value as the `kind` attribute in API calls.
 func (d *CustomResourceDefinitionNamesDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionNamesFields.Get().Kind)
+	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 3)
 }
 
 // listKind is the serialized kind of the list for this resource. Defaults to "`kind`List".
 func (d *CustomResourceDefinitionNamesDie) ListKind() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionNamesFields.Get().ListKind)
+	return diefields.ValueOf[string](d, &customResourceDefinitionNamesFields, 4)
 }
 
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
 // This is published in API discovery documents, and used by clients to support invocations like
 // `kubectl get all`.
 func (d *CustomResourceDefinitionNamesDie) Categories() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, customResourceDefinitionNamesFields.Get().Categories)
+	return diefields.ValueListOf[string](d, &customResourceDefinitionNamesFields, 5)
 }
 
 // plural is the plural name of the resource to serve.
@@ -864,37 +757,37 @@ func (d *CustomResourceDefinitionNamesDie) Categories() *diefields.List[string, 
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 // Must be all lowercase.
 func (d *CustomResourceDefinitionNamesDieMut) Plural() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionNamesFields.Get().Plural)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 0)
 }
 
 // singular is the singular name of the resource. It must be all lowercase. Defaults to lowercased `kind`.
 func (d *CustomResourceDefinitionNamesDieMut) Singular() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionNamesFields.Get().Singular)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 1)
 }
 
 // shortNames are short names for the resource, exposed in API discovery documents,
 // and used by clients to support invocations like `kubectl get <shortname>`.
 // It must be all lowercase.
 func (d *CustomResourceDefinitionNamesDieMut) ShortNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, customResourceDefinitionNamesFields.Get().ShortNames)
+	return diefields.ValueListMutOf[string](d, &customResourceDefinitionNamesFields, 2)
 }
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
 // Custom resource instances will use this value as the `kind` attribute in API calls.
 func (d *CustomResourceDefinitionNamesDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionNamesFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 3)
 }
 
 // listKind is the serialized kind of the list for this resource. Defaults to "`kind`List".
 func (d *CustomResourceDefinitionNamesDieMut) ListKind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionNamesFields.Get().ListKind)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionNamesFields, 4)
 }
 
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
 // This is published in API discovery documents, and used by clients to support invocations like
 // `kubectl get all`.
 func (d *CustomResourceDefinitionNamesDieMut) Categories() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, customResourceDefinitionNamesFields.Get().Categories)
+	return diefields.ValueListMutOf[string](d, &customResourceDefinitionNamesFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -926,46 +819,31 @@ func (*CustomResourceDefinitionSpecDieMut) DieFrom(b diebase.DieMutBase[*CustomR
 
 var CustomResourceDefinitionSpecBlank = diebase.Blank[CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceDefinitionSpecFieldsTable struct {
-	Group                 diefields.Field[*CustomResourceDefinitionSpec, string]
-	Names                 diefields.Struct[*CustomResourceDefinitionSpec, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
-	Scope                 diefields.Field[*CustomResourceDefinitionSpec, ResourceScope]
-	Versions              diefields.ListField[*CustomResourceDefinitionSpec, CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
-	Conversion            diefields.Struct[*CustomResourceDefinitionSpec, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
-	PreserveUnknownFields diefields.Field[*CustomResourceDefinitionSpec, bool]
-}
-
-var customResourceDefinitionSpecFields = &diefields.Table[*customResourceDefinitionSpecFieldsTable]{Build: func() (f *customResourceDefinitionSpecFieldsTable) {
-	f = new(customResourceDefinitionSpecFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*CustomResourceDefinitionSpec, string]("group")
-	f.Names = diefields.NewStruct[*CustomResourceDefinitionSpec, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]("names")
-	f.Scope = diefields.NewField[*CustomResourceDefinitionSpec, ResourceScope]("scope")
-	f.Versions = diefields.NewList[*CustomResourceDefinitionSpec, CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]("versions")
-	f.Conversion = diefields.NewStruct[*CustomResourceDefinitionSpec, *CustomResourceConversionDie, *CustomResourceConversionDieMut]("conversion")
-	f.PreserveUnknownFields = diefields.NewField[*CustomResourceDefinitionSpec, bool]("preserveUnknownFields")
-	return
+var customResourceDefinitionSpecFields = diefields.Table{Of: (*CustomResourceDefinitionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "names", Kind: diefields.Struct, Die: (*CustomResourceDefinitionNamesDie)(nil), DieMut: (*CustomResourceDefinitionNamesDieMut)(nil)},
+	{Wire: "scope", Type: (*ResourceScope)(nil)},
+	{Wire: "versions", Kind: diefields.Items, Type: (*CustomResourceDefinitionVersion)(nil), Die: (*CustomResourceDefinitionVersionDie)(nil), DieMut: (*CustomResourceDefinitionVersionDieMut)(nil)},
+	{Wire: "conversion", Kind: diefields.Struct, Die: (*CustomResourceConversionDie)(nil), DieMut: (*CustomResourceConversionDieMut)(nil)},
+	{Wire: "preserveUnknownFields", Type: (*bool)(nil)},
 }}
 
 // group is the API group of the defined custom resource.
 // The custom resources are served under `/apis/<group>/...`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 func (d *CustomResourceDefinitionSpecDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionSpecFields.Get().Group)
+	return diefields.ValueOf[string](d, &customResourceDefinitionSpecFields, 0)
 }
 
 // names specify the resource and kind names for the custom resource.
 func (d *CustomResourceDefinitionSpecDie) Names() *CustomResourceDefinitionNamesDie {
-	return diefields.Child(d, customResourceDefinitionSpecFields.Get().Names)
+	return diefields.Child(d, &customResourceDefinitionSpecFields, 1).(*CustomResourceDefinitionNamesDie)
 }
 
 // scope indicates whether the defined custom resource is cluster- or namespace-scoped.
 // Allowed values are `Cluster` and `Namespaced`.
 func (d *CustomResourceDefinitionSpecDie) Scope() diefields.Value[ResourceScope] {
-	return diefields.ValueOf(d, customResourceDefinitionSpecFields.Get().Scope)
+	return diefields.ValueOf[ResourceScope](d, &customResourceDefinitionSpecFields, 2)
 }
 
 // versions is the list of all API versions of the defined custom resource.
@@ -977,12 +855,12 @@ func (d *CustomResourceDefinitionSpecDie) Scope() diefields.Value[ResourceScope]
 // major version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
 func (d *CustomResourceDefinitionSpecDie) Versions() *diefields.List[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie] {
-	return diefields.ListOf(d, customResourceDefinitionSpecFields.Get().Versions)
+	return diefields.ListOf[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie](d, &customResourceDefinitionSpecFields, 3)
 }
 
 // conversion defines conversion settings for the CRD.
 func (d *CustomResourceDefinitionSpecDie) Conversion() *CustomResourceConversionDie {
-	return diefields.Child(d, customResourceDefinitionSpecFields.Get().Conversion)
+	return diefields.Child(d, &customResourceDefinitionSpecFields, 4).(*CustomResourceConversionDie)
 }
 
 // preserveUnknownFields indicates that object fields which are not specified
@@ -991,25 +869,25 @@ func (d *CustomResourceDefinitionSpecDie) Conversion() *CustomResourceConversion
 // This field is deprecated in favor of setting `x-preserve-unknown-fields` to true in `spec.versions[*].schema.openAPIV3Schema`.
 // See https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#field-pruning for details.
 func (d *CustomResourceDefinitionSpecDie) PreserveUnknownFields() diefields.Value[bool] {
-	return diefields.ValueOf(d, customResourceDefinitionSpecFields.Get().PreserveUnknownFields)
+	return diefields.ValueOf[bool](d, &customResourceDefinitionSpecFields, 5)
 }
 
 // group is the API group of the defined custom resource.
 // The custom resources are served under `/apis/<group>/...`.
 // Must match the name of the CustomResourceDefinition (in the form `<names.plural>.<group>`).
 func (d *CustomResourceDefinitionSpecDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionSpecFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionSpecFields, 0)
 }
 
 // names specify the resource and kind names for the custom resource.
 func (d *CustomResourceDefinitionSpecDieMut) Names() *CustomResourceDefinitionNamesDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionSpecFields.Get().Names)
+	return diefields.ChildMut(d, &customResourceDefinitionSpecFields, 1).(*CustomResourceDefinitionNamesDieMut)
 }
 
 // scope indicates whether the defined custom resource is cluster- or namespace-scoped.
 // Allowed values are `Cluster` and `Namespaced`.
 func (d *CustomResourceDefinitionSpecDieMut) Scope() diefields.ValueMut[ResourceScope] {
-	return diefields.ValueMutOf(d, customResourceDefinitionSpecFields.Get().Scope)
+	return diefields.ValueMutOf[ResourceScope](d, &customResourceDefinitionSpecFields, 2)
 }
 
 // versions is the list of all API versions of the defined custom resource.
@@ -1021,12 +899,12 @@ func (d *CustomResourceDefinitionSpecDieMut) Scope() diefields.ValueMut[Resource
 // major version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
 func (d *CustomResourceDefinitionSpecDieMut) Versions() *diefields.ListMut[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut] {
-	return diefields.ListMutOf(d, customResourceDefinitionSpecFields.Get().Versions)
+	return diefields.ListMutOf[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut](d, &customResourceDefinitionSpecFields, 3)
 }
 
 // conversion defines conversion settings for the CRD.
 func (d *CustomResourceDefinitionSpecDieMut) Conversion() *CustomResourceConversionDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionSpecFields.Get().Conversion)
+	return diefields.ChildMut(d, &customResourceDefinitionSpecFields, 4).(*CustomResourceConversionDieMut)
 }
 
 // preserveUnknownFields indicates that object fields which are not specified
@@ -1035,7 +913,7 @@ func (d *CustomResourceDefinitionSpecDieMut) Conversion() *CustomResourceConvers
 // This field is deprecated in favor of setting `x-preserve-unknown-fields` to true in `spec.versions[*].schema.openAPIV3Schema`.
 // See https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#field-pruning for details.
 func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, customResourceDefinitionSpecFields.Get().PreserveUnknownFields)
+	return diefields.ValueMutOf[bool](d, &customResourceDefinitionSpecFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -1067,35 +945,22 @@ func (*CustomResourceDefinitionStatusDieMut) DieFrom(b diebase.DieMutBase[*Custo
 
 var CustomResourceDefinitionStatusBlank = diebase.Blank[CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceDefinitionStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[*CustomResourceDefinitionStatus, CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut, CustomResourceDefinitionConditionType]
-	AcceptedNames      diefields.Struct[*CustomResourceDefinitionStatus, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
-	StoredVersions     diefields.ListField[*CustomResourceDefinitionStatus, string, diefields.Value[string], diefields.ValueMut[string]]
-	ObservedGeneration diefields.Field[*CustomResourceDefinitionStatus, int64]
-}
-
-var customResourceDefinitionStatusFields = &diefields.Table[*customResourceDefinitionStatusFieldsTable]{Build: func() (f *customResourceDefinitionStatusFieldsTable) {
-	f = new(customResourceDefinitionStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*CustomResourceDefinitionStatus, CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]("conditions", func(k CustomResourceDefinitionConditionType) []any { return []any{k} }, func(e CustomResourceDefinitionCondition) CustomResourceDefinitionConditionType { return e.Type })
-	f.AcceptedNames = diefields.NewStruct[*CustomResourceDefinitionStatus, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]("acceptedNames")
-	f.StoredVersions = diefields.NewValueList[*CustomResourceDefinitionStatus, string]("storedVersions")
-	f.ObservedGeneration = diefields.NewField[*CustomResourceDefinitionStatus, int64]("observedGeneration")
-	return
+var customResourceDefinitionStatusFields = diefields.Table{Of: (*CustomResourceDefinitionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CustomResourceDefinitionCondition)(nil), Die: (*CustomResourceDefinitionConditionDie)(nil), DieMut: (*CustomResourceDefinitionConditionDieMut)(nil), Key: func(k CustomResourceDefinitionConditionType) []any { return []any{k} }, KeyOf: func(e CustomResourceDefinitionCondition) CustomResourceDefinitionConditionType { return e.Type }},
+	{Wire: "acceptedNames", Kind: diefields.Struct, Die: (*CustomResourceDefinitionNamesDie)(nil), DieMut: (*CustomResourceDefinitionNamesDieMut)(nil)},
+	{Wire: "storedVersions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
 }}
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
 func (d *CustomResourceDefinitionStatusDie) Conditions() *CustomResourceDefinitionConditionListMap {
-	return diefields.ListMapOf(d, customResourceDefinitionStatusFields.Get().Conditions)
+	return diefields.ListMapOf[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, CustomResourceDefinitionConditionType](d, &customResourceDefinitionStatusFields, 0)
 }
 
 // acceptedNames are the names that are actually being used to serve discovery.
 // They may be different than the names in spec.
 func (d *CustomResourceDefinitionStatusDie) AcceptedNames() *CustomResourceDefinitionNamesDie {
-	return diefields.Child(d, customResourceDefinitionStatusFields.Get().AcceptedNames)
+	return diefields.Child(d, &customResourceDefinitionStatusFields, 1).(*CustomResourceDefinitionNamesDie)
 }
 
 // storedVersions lists all versions of CustomResources that were ever persisted. Tracking these
@@ -1105,23 +970,23 @@ func (d *CustomResourceDefinitionStatusDie) AcceptedNames() *CustomResourceDefin
 // versions from this list.
 // Versions may not be removed from `spec.versions` while they exist in this list.
 func (d *CustomResourceDefinitionStatusDie) StoredVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, customResourceDefinitionStatusFields.Get().StoredVersions)
+	return diefields.ValueListOf[string](d, &customResourceDefinitionStatusFields, 2)
 }
 
 // The generation observed by the CRD controller.
 func (d *CustomResourceDefinitionStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, customResourceDefinitionStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &customResourceDefinitionStatusFields, 3)
 }
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
 func (d *CustomResourceDefinitionStatusDieMut) Conditions() *CustomResourceDefinitionConditionListMapMut {
-	return diefields.ListMapMutOf(d, customResourceDefinitionStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut, CustomResourceDefinitionConditionType](d, &customResourceDefinitionStatusFields, 0)
 }
 
 // acceptedNames are the names that are actually being used to serve discovery.
 // They may be different than the names in spec.
 func (d *CustomResourceDefinitionStatusDieMut) AcceptedNames() *CustomResourceDefinitionNamesDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionStatusFields.Get().AcceptedNames)
+	return diefields.ChildMut(d, &customResourceDefinitionStatusFields, 1).(*CustomResourceDefinitionNamesDieMut)
 }
 
 // storedVersions lists all versions of CustomResources that were ever persisted. Tracking these
@@ -1131,12 +996,12 @@ func (d *CustomResourceDefinitionStatusDieMut) AcceptedNames() *CustomResourceDe
 // versions from this list.
 // Versions may not be removed from `spec.versions` while they exist in this list.
 func (d *CustomResourceDefinitionStatusDieMut) StoredVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, customResourceDefinitionStatusFields.Get().StoredVersions)
+	return diefields.ValueListMutOf[string](d, &customResourceDefinitionStatusFields, 2)
 }
 
 // The generation observed by the CRD controller.
 func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, customResourceDefinitionStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &customResourceDefinitionStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1168,58 +1033,40 @@ func (*CustomResourceDefinitionVersionDieMut) DieFrom(b diebase.DieMutBase[*Cust
 
 var CustomResourceDefinitionVersionBlank = diebase.Blank[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceDefinitionVersionFieldsTable struct {
-	Name                     diefields.Field[*CustomResourceDefinitionVersion, string]
-	Served                   diefields.Field[*CustomResourceDefinitionVersion, bool]
-	Storage                  diefields.Field[*CustomResourceDefinitionVersion, bool]
-	Deprecated               diefields.Field[*CustomResourceDefinitionVersion, bool]
-	DeprecationWarning       diefields.Field[*CustomResourceDefinitionVersion, *string]
-	Schema                   diefields.Struct[*CustomResourceDefinitionVersion, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
-	Subresources             diefields.Struct[*CustomResourceDefinitionVersion, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
-	AdditionalPrinterColumns diefields.ListField[*CustomResourceDefinitionVersion, CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
-	SelectableFields         diefields.ListField[*CustomResourceDefinitionVersion, SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
-}
-
-var customResourceDefinitionVersionFields = &diefields.Table[*customResourceDefinitionVersionFieldsTable]{Build: func() (f *customResourceDefinitionVersionFieldsTable) {
-	f = new(customResourceDefinitionVersionFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*CustomResourceDefinitionVersion, string]("name")
-	f.Served = diefields.NewField[*CustomResourceDefinitionVersion, bool]("served")
-	f.Storage = diefields.NewField[*CustomResourceDefinitionVersion, bool]("storage")
-	f.Deprecated = diefields.NewField[*CustomResourceDefinitionVersion, bool]("deprecated")
-	f.DeprecationWarning = diefields.NewField[*CustomResourceDefinitionVersion, *string]("deprecationWarning")
-	f.Schema = diefields.NewStruct[*CustomResourceDefinitionVersion, *CustomResourceValidationDie, *CustomResourceValidationDieMut]("schema")
-	f.Subresources = diefields.NewStruct[*CustomResourceDefinitionVersion, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]("subresources")
-	f.AdditionalPrinterColumns = diefields.NewList[*CustomResourceDefinitionVersion, CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]("additionalPrinterColumns")
-	f.SelectableFields = diefields.NewList[*CustomResourceDefinitionVersion, SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]("selectableFields")
-	return
+var customResourceDefinitionVersionFields = diefields.Table{Of: (*CustomResourceDefinitionVersion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "served", Type: (*bool)(nil)},
+	{Wire: "storage", Type: (*bool)(nil)},
+	{Wire: "deprecated", Type: (*bool)(nil)},
+	{Wire: "deprecationWarning", Type: (**string)(nil)},
+	{Wire: "schema", Kind: diefields.Struct, Die: (*CustomResourceValidationDie)(nil), DieMut: (*CustomResourceValidationDieMut)(nil)},
+	{Wire: "subresources", Kind: diefields.Struct, Die: (*CustomResourceSubresourcesDie)(nil), DieMut: (*CustomResourceSubresourcesDieMut)(nil)},
+	{Wire: "additionalPrinterColumns", Kind: diefields.Items, Type: (*CustomResourceColumnDefinition)(nil), Die: (*CustomResourceColumnDefinitionDie)(nil), DieMut: (*CustomResourceColumnDefinitionDieMut)(nil)},
+	{Wire: "selectableFields", Kind: diefields.Items, Type: (*SelectableField)(nil), Die: (*SelectableFieldDie)(nil), DieMut: (*SelectableFieldDieMut)(nil)},
 }}
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
 // The custom resources are served under this version at `/apis/<group>/<version>/...` if `served` is true.
 func (d *CustomResourceDefinitionVersionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceDefinitionVersionFields.Get().Name)
+	return diefields.ValueOf[string](d, &customResourceDefinitionVersionFields, 0)
 }
 
 // served is a flag enabling/disabling this version from being served via REST APIs
 func (d *CustomResourceDefinitionVersionDie) Served() diefields.Value[bool] {
-	return diefields.ValueOf(d, customResourceDefinitionVersionFields.Get().Served)
+	return diefields.ValueOf[bool](d, &customResourceDefinitionVersionFields, 1)
 }
 
 // storage indicates this version should be used when persisting custom resources to storage.
 // There must be exactly one version with storage=true.
 func (d *CustomResourceDefinitionVersionDie) Storage() diefields.Value[bool] {
-	return diefields.ValueOf(d, customResourceDefinitionVersionFields.Get().Storage)
+	return diefields.ValueOf[bool](d, &customResourceDefinitionVersionFields, 2)
 }
 
 // deprecated indicates this version of the custom resource API is deprecated.
 // When set to true, API requests to this version receive a warning header in the server response.
 // Defaults to false.
 func (d *CustomResourceDefinitionVersionDie) Deprecated() diefields.Value[bool] {
-	return diefields.ValueOf(d, customResourceDefinitionVersionFields.Get().Deprecated)
+	return diefields.ValueOf[bool](d, &customResourceDefinitionVersionFields, 3)
 }
 
 // deprecationWarning overrides the default warning returned to API clients.
@@ -1227,55 +1074,55 @@ func (d *CustomResourceDefinitionVersionDie) Deprecated() diefields.Value[bool] 
 // The default warning indicates this version is deprecated and recommends use
 // of the newest served version of equal or greater stability, if one exists.
 func (d *CustomResourceDefinitionVersionDie) DeprecationWarning() diefields.Optional[string] {
-	return diefields.OptionalOf(d, customResourceDefinitionVersionFields.Get().DeprecationWarning)
+	return diefields.OptionalOf[string](d, &customResourceDefinitionVersionFields, 4)
 }
 
 // schema describes the schema used for validation, pruning, and defaulting of this version of the custom resource.
 func (d *CustomResourceDefinitionVersionDie) Schema() *CustomResourceValidationDie {
-	return diefields.Child(d, customResourceDefinitionVersionFields.Get().Schema)
+	return diefields.Child(d, &customResourceDefinitionVersionFields, 5).(*CustomResourceValidationDie)
 }
 
 // subresources specify what subresources this version of the defined custom resource have.
 func (d *CustomResourceDefinitionVersionDie) Subresources() *CustomResourceSubresourcesDie {
-	return diefields.Child(d, customResourceDefinitionVersionFields.Get().Subresources)
+	return diefields.Child(d, &customResourceDefinitionVersionFields, 6).(*CustomResourceSubresourcesDie)
 }
 
 // additionalPrinterColumns specifies additional columns returned in Table output.
 // See https://kubernetes.io/docs/reference/using-api/api-concepts/#receiving-resources-as-tables for details.
 // If no columns are specified, a single column displaying the age of the custom resource is used.
 func (d *CustomResourceDefinitionVersionDie) AdditionalPrinterColumns() *diefields.List[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie] {
-	return diefields.ListOf(d, customResourceDefinitionVersionFields.Get().AdditionalPrinterColumns)
+	return diefields.ListOf[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie](d, &customResourceDefinitionVersionFields, 7)
 }
 
 // selectableFields specifies paths to fields that may be used as field selectors.
 // A maximum of 8 selectable fields are allowed.
 // See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors
 func (d *CustomResourceDefinitionVersionDie) SelectableFields() *diefields.List[SelectableField, *SelectableFieldDie] {
-	return diefields.ListOf(d, customResourceDefinitionVersionFields.Get().SelectableFields)
+	return diefields.ListOf[SelectableField, *SelectableFieldDie](d, &customResourceDefinitionVersionFields, 8)
 }
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
 // The custom resources are served under this version at `/apis/<group>/<version>/...` if `served` is true.
 func (d *CustomResourceDefinitionVersionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceDefinitionVersionFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &customResourceDefinitionVersionFields, 0)
 }
 
 // served is a flag enabling/disabling this version from being served via REST APIs
 func (d *CustomResourceDefinitionVersionDieMut) Served() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, customResourceDefinitionVersionFields.Get().Served)
+	return diefields.ValueMutOf[bool](d, &customResourceDefinitionVersionFields, 1)
 }
 
 // storage indicates this version should be used when persisting custom resources to storage.
 // There must be exactly one version with storage=true.
 func (d *CustomResourceDefinitionVersionDieMut) Storage() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, customResourceDefinitionVersionFields.Get().Storage)
+	return diefields.ValueMutOf[bool](d, &customResourceDefinitionVersionFields, 2)
 }
 
 // deprecated indicates this version of the custom resource API is deprecated.
 // When set to true, API requests to this version receive a warning header in the server response.
 // Defaults to false.
 func (d *CustomResourceDefinitionVersionDieMut) Deprecated() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, customResourceDefinitionVersionFields.Get().Deprecated)
+	return diefields.ValueMutOf[bool](d, &customResourceDefinitionVersionFields, 3)
 }
 
 // deprecationWarning overrides the default warning returned to API clients.
@@ -1283,31 +1130,31 @@ func (d *CustomResourceDefinitionVersionDieMut) Deprecated() diefields.ValueMut[
 // The default warning indicates this version is deprecated and recommends use
 // of the newest served version of equal or greater stability, if one exists.
 func (d *CustomResourceDefinitionVersionDieMut) DeprecationWarning() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, customResourceDefinitionVersionFields.Get().DeprecationWarning)
+	return diefields.OptionalMutOf[string](d, &customResourceDefinitionVersionFields, 4)
 }
 
 // schema describes the schema used for validation, pruning, and defaulting of this version of the custom resource.
 func (d *CustomResourceDefinitionVersionDieMut) Schema() *CustomResourceValidationDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionVersionFields.Get().Schema)
+	return diefields.ChildMut(d, &customResourceDefinitionVersionFields, 5).(*CustomResourceValidationDieMut)
 }
 
 // subresources specify what subresources this version of the defined custom resource have.
 func (d *CustomResourceDefinitionVersionDieMut) Subresources() *CustomResourceSubresourcesDieMut {
-	return diefields.ChildMut(d, customResourceDefinitionVersionFields.Get().Subresources)
+	return diefields.ChildMut(d, &customResourceDefinitionVersionFields, 6).(*CustomResourceSubresourcesDieMut)
 }
 
 // additionalPrinterColumns specifies additional columns returned in Table output.
 // See https://kubernetes.io/docs/reference/using-api/api-concepts/#receiving-resources-as-tables for details.
 // If no columns are specified, a single column displaying the age of the custom resource is used.
 func (d *CustomResourceDefinitionVersionDieMut) AdditionalPrinterColumns() *diefields.ListMut[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut] {
-	return diefields.ListMutOf(d, customResourceDefinitionVersionFields.Get().AdditionalPrinterColumns)
+	return diefields.ListMutOf[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut](d, &customResourceDefinitionVersionFields, 7)
 }
 
 // selectableFields specifies paths to fields that may be used as field selectors.
 // A maximum of 8 selectable fields are allowed.
 // See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors
 func (d *CustomResourceDefinitionVersionDieMut) SelectableFields() *diefields.ListMut[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut] {
-	return diefields.ListMutOf(d, customResourceDefinitionVersionFields.Get().SelectableFields)
+	return diefields.ListMutOf[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut](d, &customResourceDefinitionVersionFields, 8)
 }
 
 // +kubebuilder:object:generate=false
@@ -1339,22 +1186,10 @@ func (*CustomResourceSubresourceScaleDieMut) DieFrom(b diebase.DieMutBase[*Custo
 
 var CustomResourceSubresourceScaleBlank = diebase.Blank[CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceSubresourceScaleFieldsTable struct {
-	SpecReplicasPath   diefields.Field[*CustomResourceSubresourceScale, string]
-	StatusReplicasPath diefields.Field[*CustomResourceSubresourceScale, string]
-	LabelSelectorPath  diefields.Field[*CustomResourceSubresourceScale, *string]
-}
-
-var customResourceSubresourceScaleFields = &diefields.Table[*customResourceSubresourceScaleFieldsTable]{Build: func() (f *customResourceSubresourceScaleFieldsTable) {
-	f = new(customResourceSubresourceScaleFieldsTable)
-	_ = annotated
-	f.SpecReplicasPath = diefields.NewField[*CustomResourceSubresourceScale, string]("specReplicasPath")
-	f.StatusReplicasPath = diefields.NewField[*CustomResourceSubresourceScale, string]("statusReplicasPath")
-	f.LabelSelectorPath = diefields.NewField[*CustomResourceSubresourceScale, *string]("labelSelectorPath")
-	return
+var customResourceSubresourceScaleFields = diefields.Table{Of: (*CustomResourceSubresourceScale)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "specReplicasPath", Type: (*string)(nil)},
+	{Wire: "statusReplicasPath", Type: (*string)(nil)},
+	{Wire: "labelSelectorPath", Type: (**string)(nil)},
 }}
 
 // specReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `spec.replicas`.
@@ -1362,7 +1197,7 @@ var customResourceSubresourceScaleFields = &diefields.Table[*customResourceSubre
 // Must be a JSON Path under `.spec`.
 // If there is no value under the given path in the custom resource, the `/scale` subresource will return an error on GET.
 func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceSubresourceScaleFields.Get().SpecReplicasPath)
+	return diefields.ValueOf[string](d, &customResourceSubresourceScaleFields, 0)
 }
 
 // statusReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `status.replicas`.
@@ -1371,7 +1206,7 @@ func (d *CustomResourceSubresourceScaleDie) SpecReplicasPath() diefields.Value[s
 // If there is no value under the given path in the custom resource, the `status.replicas` value in the `/scale` subresource
 // will default to 0.
 func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() diefields.Value[string] {
-	return diefields.ValueOf(d, customResourceSubresourceScaleFields.Get().StatusReplicasPath)
+	return diefields.ValueOf[string](d, &customResourceSubresourceScaleFields, 1)
 }
 
 // labelSelectorPath defines the JSON path inside of a custom resource that corresponds to Scale `status.selector`.
@@ -1384,7 +1219,7 @@ func (d *CustomResourceSubresourceScaleDie) StatusReplicasPath() diefields.Value
 // If there is no value under the given path in the custom resource, the `status.selector` value in the `/scale`
 // subresource will default to the empty string.
 func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() diefields.Optional[string] {
-	return diefields.OptionalOf(d, customResourceSubresourceScaleFields.Get().LabelSelectorPath)
+	return diefields.OptionalOf[string](d, &customResourceSubresourceScaleFields, 2)
 }
 
 // specReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `spec.replicas`.
@@ -1392,7 +1227,7 @@ func (d *CustomResourceSubresourceScaleDie) LabelSelectorPath() diefields.Option
 // Must be a JSON Path under `.spec`.
 // If there is no value under the given path in the custom resource, the `/scale` subresource will return an error on GET.
 func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceSubresourceScaleFields.Get().SpecReplicasPath)
+	return diefields.ValueMutOf[string](d, &customResourceSubresourceScaleFields, 0)
 }
 
 // statusReplicasPath defines the JSON path inside of a custom resource that corresponds to Scale `status.replicas`.
@@ -1401,7 +1236,7 @@ func (d *CustomResourceSubresourceScaleDieMut) SpecReplicasPath() diefields.Valu
 // If there is no value under the given path in the custom resource, the `status.replicas` value in the `/scale` subresource
 // will default to 0.
 func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, customResourceSubresourceScaleFields.Get().StatusReplicasPath)
+	return diefields.ValueMutOf[string](d, &customResourceSubresourceScaleFields, 1)
 }
 
 // labelSelectorPath defines the JSON path inside of a custom resource that corresponds to Scale `status.selector`.
@@ -1414,7 +1249,7 @@ func (d *CustomResourceSubresourceScaleDieMut) StatusReplicasPath() diefields.Va
 // If there is no value under the given path in the custom resource, the `status.selector` value in the `/scale`
 // subresource will default to the empty string.
 func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, customResourceSubresourceScaleFields.Get().LabelSelectorPath)
+	return diefields.OptionalMutOf[string](d, &customResourceSubresourceScaleFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1450,17 +1285,7 @@ func (*CustomResourceSubresourceStatusDieMut) DieFrom(b diebase.DieMutBase[*Cust
 
 var CustomResourceSubresourceStatusBlank = diebase.Blank[CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceSubresourceStatusFieldsTable struct {
-}
-
-var customResourceSubresourceStatusFields = &diefields.Table[*customResourceSubresourceStatusFieldsTable]{Build: func() (f *customResourceSubresourceStatusFieldsTable) {
-	f = new(customResourceSubresourceStatusFieldsTable)
-	_ = annotated
-	return
-}}
+var customResourceSubresourceStatusFields = diefields.Table{Of: (*CustomResourceSubresourceStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1491,20 +1316,9 @@ func (*CustomResourceSubresourcesDieMut) DieFrom(b diebase.DieMutBase[*CustomRes
 
 var CustomResourceSubresourcesBlank = diebase.Blank[CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceSubresourcesFieldsTable struct {
-	Status diefields.Struct[*CustomResourceSubresources, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
-	Scale  diefields.Struct[*CustomResourceSubresources, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
-}
-
-var customResourceSubresourcesFields = &diefields.Table[*customResourceSubresourcesFieldsTable]{Build: func() (f *customResourceSubresourcesFieldsTable) {
-	f = new(customResourceSubresourcesFieldsTable)
-	_ = annotated
-	f.Status = diefields.NewStruct[*CustomResourceSubresources, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]("status")
-	f.Scale = diefields.NewStruct[*CustomResourceSubresources, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]("scale")
-	return
+var customResourceSubresourcesFields = diefields.Table{Of: (*CustomResourceSubresources)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "status", Kind: diefields.Struct, Die: (*CustomResourceSubresourceStatusDie)(nil), DieMut: (*CustomResourceSubresourceStatusDieMut)(nil)},
+	{Wire: "scale", Kind: diefields.Struct, Die: (*CustomResourceSubresourceScaleDie)(nil), DieMut: (*CustomResourceSubresourceScaleDieMut)(nil)},
 }}
 
 // status indicates the custom resource should serve a `/status` subresource.
@@ -1512,12 +1326,12 @@ var customResourceSubresourcesFields = &diefields.Table[*customResourceSubresour
 // 1. requests to the custom resource primary endpoint ignore changes to the `status` stanza of the object.
 // 2. requests to the custom resource `/status` subresource ignore changes to anything other than the `status` stanza of the object.
 func (d *CustomResourceSubresourcesDie) Status() *CustomResourceSubresourceStatusDie {
-	return diefields.Child(d, customResourceSubresourcesFields.Get().Status)
+	return diefields.Child(d, &customResourceSubresourcesFields, 0).(*CustomResourceSubresourceStatusDie)
 }
 
 // scale indicates the custom resource should serve a `/scale` subresource that returns an `autoscaling/v1` Scale object.
 func (d *CustomResourceSubresourcesDie) Scale() *CustomResourceSubresourceScaleDie {
-	return diefields.Child(d, customResourceSubresourcesFields.Get().Scale)
+	return diefields.Child(d, &customResourceSubresourcesFields, 1).(*CustomResourceSubresourceScaleDie)
 }
 
 // status indicates the custom resource should serve a `/status` subresource.
@@ -1525,12 +1339,12 @@ func (d *CustomResourceSubresourcesDie) Scale() *CustomResourceSubresourceScaleD
 // 1. requests to the custom resource primary endpoint ignore changes to the `status` stanza of the object.
 // 2. requests to the custom resource `/status` subresource ignore changes to anything other than the `status` stanza of the object.
 func (d *CustomResourceSubresourcesDieMut) Status() *CustomResourceSubresourceStatusDieMut {
-	return diefields.ChildMut(d, customResourceSubresourcesFields.Get().Status)
+	return diefields.ChildMut(d, &customResourceSubresourcesFields, 0).(*CustomResourceSubresourceStatusDieMut)
 }
 
 // scale indicates the custom resource should serve a `/scale` subresource that returns an `autoscaling/v1` Scale object.
 func (d *CustomResourceSubresourcesDieMut) Scale() *CustomResourceSubresourceScaleDieMut {
-	return diefields.ChildMut(d, customResourceSubresourcesFields.Get().Scale)
+	return diefields.ChildMut(d, &customResourceSubresourcesFields, 1).(*CustomResourceSubresourceScaleDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1562,28 +1376,18 @@ func (*CustomResourceValidationDieMut) DieFrom(b diebase.DieMutBase[*CustomResou
 
 var CustomResourceValidationBlank = diebase.Blank[CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type customResourceValidationFieldsTable struct {
-	OpenAPIV3Schema diefields.Struct[*CustomResourceValidation, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-}
-
-var customResourceValidationFields = &diefields.Table[*customResourceValidationFieldsTable]{Build: func() (f *customResourceValidationFieldsTable) {
-	f = new(customResourceValidationFieldsTable)
-	_ = annotated
-	f.OpenAPIV3Schema = diefields.NewStruct[*CustomResourceValidation, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("openAPIV3Schema")
-	return
+var customResourceValidationFields = diefields.Table{Of: (*CustomResourceValidation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "openAPIV3Schema", Kind: diefields.Struct, Die: (*JSONSchemaPropsDie)(nil), DieMut: (*JSONSchemaPropsDieMut)(nil)},
 }}
 
 // openAPIV3Schema is the OpenAPI v3 schema to use for validation and pruning.
 func (d *CustomResourceValidationDie) OpenAPIV3Schema() *JSONSchemaPropsDie {
-	return diefields.Child(d, customResourceValidationFields.Get().OpenAPIV3Schema)
+	return diefields.Child(d, &customResourceValidationFields, 0).(*JSONSchemaPropsDie)
 }
 
 // openAPIV3Schema is the OpenAPI v3 schema to use for validation and pruning.
 func (d *CustomResourceValidationDieMut) OpenAPIV3Schema() *JSONSchemaPropsDieMut {
-	return diefields.ChildMut(d, customResourceValidationFields.Get().OpenAPIV3Schema)
+	return diefields.ChildMut(d, &customResourceValidationFields, 0).(*JSONSchemaPropsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1615,36 +1419,25 @@ func (*ExternalDocumentationDieMut) DieFrom(b diebase.DieMutBase[*ExternalDocume
 
 var ExternalDocumentationBlank = diebase.Blank[ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type externalDocumentationFieldsTable struct {
-	Description diefields.Field[*ExternalDocumentation, string]
-	URL         diefields.Field[*ExternalDocumentation, string]
-}
-
-var externalDocumentationFields = &diefields.Table[*externalDocumentationFieldsTable]{Build: func() (f *externalDocumentationFieldsTable) {
-	f = new(externalDocumentationFieldsTable)
-	_ = annotated
-	f.Description = diefields.NewField[*ExternalDocumentation, string]("description")
-	f.URL = diefields.NewField[*ExternalDocumentation, string]("url")
-	return
+var externalDocumentationFields = diefields.Table{Of: (*ExternalDocumentation)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "description", Type: (*string)(nil)},
+	{Wire: "url", Type: (*string)(nil)},
 }}
 
 func (d *ExternalDocumentationDie) Description() diefields.Value[string] {
-	return diefields.ValueOf(d, externalDocumentationFields.Get().Description)
+	return diefields.ValueOf[string](d, &externalDocumentationFields, 0)
 }
 
 func (d *ExternalDocumentationDie) URL() diefields.Value[string] {
-	return diefields.ValueOf(d, externalDocumentationFields.Get().URL)
+	return diefields.ValueOf[string](d, &externalDocumentationFields, 1)
 }
 
 func (d *ExternalDocumentationDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, externalDocumentationFields.Get().Description)
+	return diefields.ValueMutOf[string](d, &externalDocumentationFields, 0)
 }
 
 func (d *ExternalDocumentationDieMut) URL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, externalDocumentationFields.Get().URL)
+	return diefields.ValueMutOf[string](d, &externalDocumentationFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1676,124 +1469,71 @@ func (*JSONSchemaPropsDieMut) DieFrom(b diebase.DieMutBase[*JSONSchemaProps, *JS
 
 var JSONSchemaPropsBlank = diebase.Blank[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type jSONSchemaPropsFieldsTable struct {
-	ID                     diefields.Field[*JSONSchemaProps, string]
-	Schema                 diefields.Field[*JSONSchemaProps, JSONSchemaURL]
-	Ref                    diefields.Field[*JSONSchemaProps, *string]
-	Description            diefields.Field[*JSONSchemaProps, string]
-	Type                   diefields.Field[*JSONSchemaProps, string]
-	Format                 diefields.Field[*JSONSchemaProps, string]
-	Title                  diefields.Field[*JSONSchemaProps, string]
-	Default                diefields.Field[*JSONSchemaProps, *JSON]
-	Maximum                diefields.Field[*JSONSchemaProps, *float64]
-	ExclusiveMaximum       diefields.Field[*JSONSchemaProps, bool]
-	Minimum                diefields.Field[*JSONSchemaProps, *float64]
-	ExclusiveMinimum       diefields.Field[*JSONSchemaProps, bool]
-	MaxLength              diefields.Field[*JSONSchemaProps, *int64]
-	MinLength              diefields.Field[*JSONSchemaProps, *int64]
-	Pattern                diefields.Field[*JSONSchemaProps, string]
-	MaxItems               diefields.Field[*JSONSchemaProps, *int64]
-	MinItems               diefields.Field[*JSONSchemaProps, *int64]
-	UniqueItems            diefields.Field[*JSONSchemaProps, bool]
-	MultipleOf             diefields.Field[*JSONSchemaProps, *float64]
-	Enum                   diefields.ListField[*JSONSchemaProps, JSON, diefields.Value[JSON], diefields.ValueMut[JSON]]
-	MaxProperties          diefields.Field[*JSONSchemaProps, *int64]
-	MinProperties          diefields.Field[*JSONSchemaProps, *int64]
-	Required               diefields.ListField[*JSONSchemaProps, string, diefields.Value[string], diefields.ValueMut[string]]
-	Items                  diefields.Field[*JSONSchemaProps, *JSONSchemaPropsOrArray]
-	AllOf                  diefields.ListField[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	OneOf                  diefields.ListField[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	AnyOf                  diefields.ListField[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	Not                    diefields.Struct[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	Properties             diefields.Field[*JSONSchemaProps, map[string]JSONSchemaProps]
-	AdditionalProperties   diefields.Field[*JSONSchemaProps, *JSONSchemaPropsOrBool]
-	PatternProperties      diefields.Field[*JSONSchemaProps, map[string]JSONSchemaProps]
-	Dependencies           diefields.MapField[*JSONSchemaProps, string, JSONSchemaPropsOrStringArray]
-	AdditionalItems        diefields.Field[*JSONSchemaProps, *JSONSchemaPropsOrBool]
-	Definitions            diefields.Field[*JSONSchemaProps, JSONSchemaDefinitions]
-	ExternalDocs           diefields.Struct[*JSONSchemaProps, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
-	Example                diefields.Field[*JSONSchemaProps, *JSON]
-	Nullable               diefields.Field[*JSONSchemaProps, bool]
-	XPreserveUnknownFields diefields.Field[*JSONSchemaProps, *bool]
-	XEmbeddedResource      diefields.Field[*JSONSchemaProps, bool]
-	XIntOrString           diefields.Field[*JSONSchemaProps, bool]
-	XListMapKeys           diefields.ListField[*JSONSchemaProps, string, diefields.Value[string], diefields.ValueMut[string]]
-	XListType              diefields.Field[*JSONSchemaProps, *string]
-	XMapType               diefields.Field[*JSONSchemaProps, *string]
-	XValidations           diefields.ListMapField[*JSONSchemaProps, ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut, string]
-}
-
-var jSONSchemaPropsFields = &diefields.Table[*jSONSchemaPropsFieldsTable]{Build: func() (f *jSONSchemaPropsFieldsTable) {
-	f = new(jSONSchemaPropsFieldsTable)
-	_ = annotated
-	f.ID = diefields.NewField[*JSONSchemaProps, string]("id")
-	f.Schema = diefields.NewField[*JSONSchemaProps, JSONSchemaURL]("$schema")
-	f.Ref = diefields.NewField[*JSONSchemaProps, *string]("$ref")
-	f.Description = diefields.NewField[*JSONSchemaProps, string]("description")
-	f.Type = diefields.NewField[*JSONSchemaProps, string]("type")
-	f.Format = diefields.NewField[*JSONSchemaProps, string]("format")
-	f.Title = diefields.NewField[*JSONSchemaProps, string]("title")
-	f.Default = diefields.NewField[*JSONSchemaProps, *JSON]("default")
-	f.Maximum = diefields.NewField[*JSONSchemaProps, *float64]("maximum")
-	f.ExclusiveMaximum = diefields.NewField[*JSONSchemaProps, bool]("exclusiveMaximum")
-	f.Minimum = diefields.NewField[*JSONSchemaProps, *float64]("minimum")
-	f.ExclusiveMinimum = diefields.NewField[*JSONSchemaProps, bool]("exclusiveMinimum")
-	f.MaxLength = diefields.NewField[*JSONSchemaProps, *int64]("maxLength")
-	f.MinLength = diefields.NewField[*JSONSchemaProps, *int64]("minLength")
-	f.Pattern = diefields.NewField[*JSONSchemaProps, string]("pattern")
-	f.MaxItems = diefields.NewField[*JSONSchemaProps, *int64]("maxItems")
-	f.MinItems = diefields.NewField[*JSONSchemaProps, *int64]("minItems")
-	f.UniqueItems = diefields.NewField[*JSONSchemaProps, bool]("uniqueItems")
-	f.MultipleOf = diefields.NewField[*JSONSchemaProps, *float64]("multipleOf")
-	f.Enum = diefields.NewValueList[*JSONSchemaProps, JSON]("enum")
-	f.MaxProperties = diefields.NewField[*JSONSchemaProps, *int64]("maxProperties")
-	f.MinProperties = diefields.NewField[*JSONSchemaProps, *int64]("minProperties")
-	f.Required = diefields.NewValueList[*JSONSchemaProps, string]("required")
-	f.Items = diefields.NewField[*JSONSchemaProps, *JSONSchemaPropsOrArray]("items")
-	f.AllOf = diefields.NewList[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("allOf")
-	f.OneOf = diefields.NewList[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("oneOf")
-	f.AnyOf = diefields.NewList[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("anyOf")
-	f.Not = diefields.NewStruct[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("not")
-	f.Properties = diefields.NewField[*JSONSchemaProps, map[string]JSONSchemaProps]("properties")
-	f.AdditionalProperties = diefields.NewField[*JSONSchemaProps, *JSONSchemaPropsOrBool]("additionalProperties")
-	f.PatternProperties = diefields.NewField[*JSONSchemaProps, map[string]JSONSchemaProps]("patternProperties")
-	f.Dependencies = diefields.NewMap[*JSONSchemaProps, string, JSONSchemaPropsOrStringArray]("dependencies")
-	f.AdditionalItems = diefields.NewField[*JSONSchemaProps, *JSONSchemaPropsOrBool]("additionalItems")
-	f.Definitions = diefields.NewField[*JSONSchemaProps, JSONSchemaDefinitions]("definitions")
-	f.ExternalDocs = diefields.NewStruct[*JSONSchemaProps, *ExternalDocumentationDie, *ExternalDocumentationDieMut]("externalDocs")
-	f.Example = diefields.NewField[*JSONSchemaProps, *JSON]("example")
-	f.Nullable = diefields.NewField[*JSONSchemaProps, bool]("nullable")
-	f.XPreserveUnknownFields = diefields.NewField[*JSONSchemaProps, *bool]("x-kubernetes-preserve-unknown-fields")
-	f.XEmbeddedResource = diefields.NewField[*JSONSchemaProps, bool]("x-kubernetes-embedded-resource")
-	f.XIntOrString = diefields.NewField[*JSONSchemaProps, bool]("x-kubernetes-int-or-string")
-	f.XListMapKeys = diefields.NewValueList[*JSONSchemaProps, string]("x-kubernetes-list-map-keys")
-	f.XListType = diefields.NewField[*JSONSchemaProps, *string]("x-kubernetes-list-type")
-	f.XMapType = diefields.NewField[*JSONSchemaProps, *string]("x-kubernetes-map-type")
-	f.XValidations = diefields.NewListMap[*JSONSchemaProps, ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]("x-kubernetes-validations", func(k string) []any { return []any{k} }, func(e ValidationRule) string { return e.Rule })
-	return
+var jSONSchemaPropsFields = diefields.Table{Of: (*JSONSchemaProps)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "id", Type: (*string)(nil)},
+	{Wire: "$schema", Type: (*JSONSchemaURL)(nil)},
+	{Wire: "$ref", Type: (**string)(nil)},
+	{Wire: "description", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "format", Type: (*string)(nil)},
+	{Wire: "title", Type: (*string)(nil)},
+	{Wire: "default", Type: (**JSON)(nil)},
+	{Wire: "maximum", Type: (**float64)(nil)},
+	{Wire: "exclusiveMaximum", Type: (*bool)(nil)},
+	{Wire: "minimum", Type: (**float64)(nil)},
+	{Wire: "exclusiveMinimum", Type: (*bool)(nil)},
+	{Wire: "maxLength", Type: (**int64)(nil)},
+	{Wire: "minLength", Type: (**int64)(nil)},
+	{Wire: "pattern", Type: (*string)(nil)},
+	{Wire: "maxItems", Type: (**int64)(nil)},
+	{Wire: "minItems", Type: (**int64)(nil)},
+	{Wire: "uniqueItems", Type: (*bool)(nil)},
+	{Wire: "multipleOf", Type: (**float64)(nil)},
+	{Wire: "enum", Kind: diefields.Items, Type: (*JSON)(nil)},
+	{Wire: "maxProperties", Type: (**int64)(nil)},
+	{Wire: "minProperties", Type: (**int64)(nil)},
+	{Wire: "required", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "items", Type: (**JSONSchemaPropsOrArray)(nil)},
+	{Wire: "allOf", Kind: diefields.Items, Type: (*JSONSchemaProps)(nil), Die: (*JSONSchemaPropsDie)(nil), DieMut: (*JSONSchemaPropsDieMut)(nil)},
+	{Wire: "oneOf", Kind: diefields.Items, Type: (*JSONSchemaProps)(nil), Die: (*JSONSchemaPropsDie)(nil), DieMut: (*JSONSchemaPropsDieMut)(nil)},
+	{Wire: "anyOf", Kind: diefields.Items, Type: (*JSONSchemaProps)(nil), Die: (*JSONSchemaPropsDie)(nil), DieMut: (*JSONSchemaPropsDieMut)(nil)},
+	{Wire: "not", Kind: diefields.Struct, Die: (*JSONSchemaPropsDie)(nil), DieMut: (*JSONSchemaPropsDieMut)(nil)},
+	{Wire: "properties", Type: (*map[string]JSONSchemaProps)(nil)},
+	{Wire: "additionalProperties", Type: (**JSONSchemaPropsOrBool)(nil)},
+	{Wire: "patternProperties", Type: (*map[string]JSONSchemaProps)(nil)},
+	{Wire: "dependencies", Kind: diefields.Entries, Type: (*map[string]JSONSchemaPropsOrStringArray)(nil)},
+	{Wire: "additionalItems", Type: (**JSONSchemaPropsOrBool)(nil)},
+	{Wire: "definitions", Type: (*JSONSchemaDefinitions)(nil)},
+	{Wire: "externalDocs", Kind: diefields.Struct, Die: (*ExternalDocumentationDie)(nil), DieMut: (*ExternalDocumentationDieMut)(nil)},
+	{Wire: "example", Type: (**JSON)(nil)},
+	{Wire: "nullable", Type: (*bool)(nil)},
+	{Wire: "x-kubernetes-preserve-unknown-fields", Type: (**bool)(nil)},
+	{Wire: "x-kubernetes-embedded-resource", Type: (*bool)(nil)},
+	{Wire: "x-kubernetes-int-or-string", Type: (*bool)(nil)},
+	{Wire: "x-kubernetes-list-map-keys", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "x-kubernetes-list-type", Type: (**string)(nil)},
+	{Wire: "x-kubernetes-map-type", Type: (**string)(nil)},
+	{Wire: "x-kubernetes-validations", Kind: diefields.KeyedBy, Type: (*ValidationRule)(nil), Die: (*ValidationRuleDie)(nil), DieMut: (*ValidationRuleDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ValidationRule) string { return e.Rule }},
 }}
 
 func (d *JSONSchemaPropsDie) ID() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().ID)
+	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 0)
 }
 
 func (d *JSONSchemaPropsDie) Schema() diefields.Value[JSONSchemaURL] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Schema)
+	return diefields.ValueOf[JSONSchemaURL](d, &jSONSchemaPropsFields, 1)
 }
 
 func (d *JSONSchemaPropsDie) Ref() diefields.Optional[string] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().Ref)
+	return diefields.OptionalOf[string](d, &jSONSchemaPropsFields, 2)
 }
 
 func (d *JSONSchemaPropsDie) Description() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Description)
+	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 3)
 }
 
 func (d *JSONSchemaPropsDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Type)
+	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 4)
 }
 
 // format is an OpenAPI v3 format string. Unknown formats are ignored. The following formats are validated:
@@ -1823,134 +1563,134 @@ func (d *JSONSchemaPropsDie) Type() diefields.Value[string] {
 // - duration: a duration string like "22 ns" as parsed by Golang time.ParseDuration or compatible with Scala duration format
 // - datetime: a date time string like "2014-12-15T19:30:20.000Z" as defined by date-time in RFC3339.
 func (d *JSONSchemaPropsDie) Format() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Format)
+	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 5)
 }
 
 func (d *JSONSchemaPropsDie) Title() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Title)
+	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 6)
 }
 
 // default is a default value for undefined object fields.
 // Defaulting is a beta feature under the CustomResourceDefaulting feature gate.
 // Defaulting requires spec.preserveUnknownFields to be false.
 func (d *JSONSchemaPropsDie) Default() diefields.Optional[JSON] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().Default)
+	return diefields.OptionalOf[JSON](d, &jSONSchemaPropsFields, 7)
 }
 
 func (d *JSONSchemaPropsDie) Maximum() diefields.Optional[float64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().Maximum)
+	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 8)
 }
 
 func (d *JSONSchemaPropsDie) ExclusiveMaximum() diefields.Value[bool] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().ExclusiveMaximum)
+	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 9)
 }
 
 func (d *JSONSchemaPropsDie) Minimum() diefields.Optional[float64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().Minimum)
+	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 10)
 }
 
 func (d *JSONSchemaPropsDie) ExclusiveMinimum() diefields.Value[bool] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().ExclusiveMinimum)
+	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 11)
 }
 
 func (d *JSONSchemaPropsDie) MaxLength() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MaxLength)
+	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 12)
 }
 
 func (d *JSONSchemaPropsDie) MinLength() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MinLength)
+	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 13)
 }
 
 func (d *JSONSchemaPropsDie) Pattern() diefields.Value[string] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Pattern)
+	return diefields.ValueOf[string](d, &jSONSchemaPropsFields, 14)
 }
 
 func (d *JSONSchemaPropsDie) MaxItems() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MaxItems)
+	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 15)
 }
 
 func (d *JSONSchemaPropsDie) MinItems() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MinItems)
+	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 16)
 }
 
 func (d *JSONSchemaPropsDie) UniqueItems() diefields.Value[bool] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().UniqueItems)
+	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 17)
 }
 
 func (d *JSONSchemaPropsDie) MultipleOf() diefields.Optional[float64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MultipleOf)
+	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 18)
 }
 
 func (d *JSONSchemaPropsDie) Enum() *diefields.List[JSON, diefields.Value[JSON]] {
-	return diefields.ListOf(d, jSONSchemaPropsFields.Get().Enum)
+	return diefields.ValueListOf[JSON](d, &jSONSchemaPropsFields, 19)
 }
 
 func (d *JSONSchemaPropsDie) MaxProperties() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MaxProperties)
+	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 20)
 }
 
 func (d *JSONSchemaPropsDie) MinProperties() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().MinProperties)
+	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 21)
 }
 
 func (d *JSONSchemaPropsDie) Required() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, jSONSchemaPropsFields.Get().Required)
+	return diefields.ValueListOf[string](d, &jSONSchemaPropsFields, 22)
 }
 
 func (d *JSONSchemaPropsDie) Items() diefields.Optional[JSONSchemaPropsOrArray] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().Items)
+	return diefields.OptionalOf[JSONSchemaPropsOrArray](d, &jSONSchemaPropsFields, 23)
 }
 
 func (d *JSONSchemaPropsDie) AllOf() *diefields.List[JSONSchemaProps, *JSONSchemaPropsDie] {
-	return diefields.ListOf(d, jSONSchemaPropsFields.Get().AllOf)
+	return diefields.ListOf[JSONSchemaProps, *JSONSchemaPropsDie](d, &jSONSchemaPropsFields, 24)
 }
 
 func (d *JSONSchemaPropsDie) OneOf() *diefields.List[JSONSchemaProps, *JSONSchemaPropsDie] {
-	return diefields.ListOf(d, jSONSchemaPropsFields.Get().OneOf)
+	return diefields.ListOf[JSONSchemaProps, *JSONSchemaPropsDie](d, &jSONSchemaPropsFields, 25)
 }
 
 func (d *JSONSchemaPropsDie) AnyOf() *diefields.List[JSONSchemaProps, *JSONSchemaPropsDie] {
-	return diefields.ListOf(d, jSONSchemaPropsFields.Get().AnyOf)
+	return diefields.ListOf[JSONSchemaProps, *JSONSchemaPropsDie](d, &jSONSchemaPropsFields, 26)
 }
 
 func (d *JSONSchemaPropsDie) Not() *JSONSchemaPropsDie {
-	return diefields.Child(d, jSONSchemaPropsFields.Get().Not)
+	return diefields.Child(d, &jSONSchemaPropsFields, 27).(*JSONSchemaPropsDie)
 }
 
 func (d *JSONSchemaPropsDie) Properties() diefields.Value[map[string]JSONSchemaProps] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Properties)
+	return diefields.ValueOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 28)
 }
 
 func (d *JSONSchemaPropsDie) AdditionalProperties() diefields.Optional[JSONSchemaPropsOrBool] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().AdditionalProperties)
+	return diefields.OptionalOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 29)
 }
 
 func (d *JSONSchemaPropsDie) PatternProperties() diefields.Value[map[string]JSONSchemaProps] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().PatternProperties)
+	return diefields.ValueOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 30)
 }
 
 func (d *JSONSchemaPropsDie) Dependencies() *diefields.Map[string, JSONSchemaPropsOrStringArray] {
-	return diefields.MapOf(d, jSONSchemaPropsFields.Get().Dependencies)
+	return diefields.MapOf[string, JSONSchemaPropsOrStringArray](d, &jSONSchemaPropsFields, 31)
 }
 
 func (d *JSONSchemaPropsDie) AdditionalItems() diefields.Optional[JSONSchemaPropsOrBool] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().AdditionalItems)
+	return diefields.OptionalOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 32)
 }
 
 func (d *JSONSchemaPropsDie) Definitions() diefields.Value[JSONSchemaDefinitions] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Definitions)
+	return diefields.ValueOf[JSONSchemaDefinitions](d, &jSONSchemaPropsFields, 33)
 }
 
 func (d *JSONSchemaPropsDie) ExternalDocs() *ExternalDocumentationDie {
-	return diefields.Child(d, jSONSchemaPropsFields.Get().ExternalDocs)
+	return diefields.Child(d, &jSONSchemaPropsFields, 34).(*ExternalDocumentationDie)
 }
 
 func (d *JSONSchemaPropsDie) Example() diefields.Optional[JSON] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().Example)
+	return diefields.OptionalOf[JSON](d, &jSONSchemaPropsFields, 35)
 }
 
 func (d *JSONSchemaPropsDie) Nullable() diefields.Value[bool] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().Nullable)
+	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 36)
 }
 
 // x-kubernetes-preserve-unknown-fields stops the API server
@@ -1960,7 +1700,7 @@ func (d *JSONSchemaPropsDie) Nullable() diefields.Value[bool] {
 // properties or additionalProperties are specified in the schema.
 // This can either be true or undefined. False is forbidden.
 func (d *JSONSchemaPropsDie) XPreserveUnknownFields() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().XPreserveUnknownFields)
+	return diefields.OptionalOf[bool](d, &jSONSchemaPropsFields, 37)
 }
 
 // x-kubernetes-embedded-resource defines that the value is an
@@ -1971,7 +1711,7 @@ func (d *JSONSchemaPropsDie) XPreserveUnknownFields() diefields.Optional[bool] {
 // is allowed to be true, but does not have to be if the object
 // is fully specified (up to kind, apiVersion, metadata).
 func (d *JSONSchemaPropsDie) XEmbeddedResource() diefields.Value[bool] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().XEmbeddedResource)
+	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 38)
 }
 
 // x-kubernetes-int-or-string specifies that this value is
@@ -1989,7 +1729,7 @@ func (d *JSONSchemaPropsDie) XEmbeddedResource() diefields.Value[bool] {
 //   - type: string
 //   - ... zero or more
 func (d *JSONSchemaPropsDie) XIntOrString() diefields.Value[bool] {
-	return diefields.ValueOf(d, jSONSchemaPropsFields.Get().XIntOrString)
+	return diefields.ValueOf[bool](d, &jSONSchemaPropsFields, 39)
 }
 
 // x-kubernetes-list-map-keys annotates an array with the x-kubernetes-list-type `map` by specifying the keys used
@@ -2002,7 +1742,7 @@ func (d *JSONSchemaPropsDie) XIntOrString() diefields.Value[bool] {
 // The properties specified must either be required or have a default value,
 // to ensure those properties are present for all list items.
 func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, jSONSchemaPropsFields.Get().XListMapKeys)
+	return diefields.ValueListOf[string](d, &jSONSchemaPropsFields, 40)
 }
 
 // x-kubernetes-list-type annotates an array to further describe its topology.
@@ -2022,7 +1762,7 @@ func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.List[string, diefields.Va
 //
 // Defaults to atomic for arrays.
 func (d *JSONSchemaPropsDie) XListType() diefields.Optional[string] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().XListType)
+	return diefields.OptionalOf[string](d, &jSONSchemaPropsFields, 41)
 }
 
 // x-kubernetes-map-type annotates an object to further describe its topology.
@@ -2035,32 +1775,32 @@ func (d *JSONSchemaPropsDie) XListType() diefields.Optional[string] {
 //  2. `atomic`: the list is treated as a single entity, like a scalar.
 //     Atomic maps will be entirely replaced when updated.
 func (d *JSONSchemaPropsDie) XMapType() diefields.Optional[string] {
-	return diefields.OptionalOf(d, jSONSchemaPropsFields.Get().XMapType)
+	return diefields.OptionalOf[string](d, &jSONSchemaPropsFields, 42)
 }
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
 func (d *JSONSchemaPropsDie) XValidations() *ValidationRuleListMap {
-	return diefields.ListMapOf(d, jSONSchemaPropsFields.Get().XValidations)
+	return diefields.ListMapOf[ValidationRule, *ValidationRuleDie, string](d, &jSONSchemaPropsFields, 43)
 }
 
 func (d *JSONSchemaPropsDieMut) ID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().ID)
+	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 0)
 }
 
 func (d *JSONSchemaPropsDieMut) Schema() diefields.ValueMut[JSONSchemaURL] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Schema)
+	return diefields.ValueMutOf[JSONSchemaURL](d, &jSONSchemaPropsFields, 1)
 }
 
 func (d *JSONSchemaPropsDieMut) Ref() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().Ref)
+	return diefields.OptionalMutOf[string](d, &jSONSchemaPropsFields, 2)
 }
 
 func (d *JSONSchemaPropsDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Description)
+	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 3)
 }
 
 func (d *JSONSchemaPropsDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 4)
 }
 
 // format is an OpenAPI v3 format string. Unknown formats are ignored. The following formats are validated:
@@ -2090,134 +1830,134 @@ func (d *JSONSchemaPropsDieMut) Type() diefields.ValueMut[string] {
 // - duration: a duration string like "22 ns" as parsed by Golang time.ParseDuration or compatible with Scala duration format
 // - datetime: a date time string like "2014-12-15T19:30:20.000Z" as defined by date-time in RFC3339.
 func (d *JSONSchemaPropsDieMut) Format() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Format)
+	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 5)
 }
 
 func (d *JSONSchemaPropsDieMut) Title() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Title)
+	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 6)
 }
 
 // default is a default value for undefined object fields.
 // Defaulting is a beta feature under the CustomResourceDefaulting feature gate.
 // Defaulting requires spec.preserveUnknownFields to be false.
 func (d *JSONSchemaPropsDieMut) Default() diefields.OptionalMut[JSON] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().Default)
+	return diefields.OptionalMutOf[JSON](d, &jSONSchemaPropsFields, 7)
 }
 
 func (d *JSONSchemaPropsDieMut) Maximum() diefields.OptionalMut[float64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().Maximum)
+	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 8)
 }
 
 func (d *JSONSchemaPropsDieMut) ExclusiveMaximum() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().ExclusiveMaximum)
+	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 9)
 }
 
 func (d *JSONSchemaPropsDieMut) Minimum() diefields.OptionalMut[float64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().Minimum)
+	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 10)
 }
 
 func (d *JSONSchemaPropsDieMut) ExclusiveMinimum() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().ExclusiveMinimum)
+	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 11)
 }
 
 func (d *JSONSchemaPropsDieMut) MaxLength() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MaxLength)
+	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 12)
 }
 
 func (d *JSONSchemaPropsDieMut) MinLength() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MinLength)
+	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 13)
 }
 
 func (d *JSONSchemaPropsDieMut) Pattern() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Pattern)
+	return diefields.ValueMutOf[string](d, &jSONSchemaPropsFields, 14)
 }
 
 func (d *JSONSchemaPropsDieMut) MaxItems() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MaxItems)
+	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 15)
 }
 
 func (d *JSONSchemaPropsDieMut) MinItems() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MinItems)
+	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 16)
 }
 
 func (d *JSONSchemaPropsDieMut) UniqueItems() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().UniqueItems)
+	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 17)
 }
 
 func (d *JSONSchemaPropsDieMut) MultipleOf() diefields.OptionalMut[float64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MultipleOf)
+	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 18)
 }
 
 func (d *JSONSchemaPropsDieMut) Enum() *diefields.ListMut[JSON, diefields.Value[JSON], diefields.ValueMut[JSON]] {
-	return diefields.ListMutOf(d, jSONSchemaPropsFields.Get().Enum)
+	return diefields.ValueListMutOf[JSON](d, &jSONSchemaPropsFields, 19)
 }
 
 func (d *JSONSchemaPropsDieMut) MaxProperties() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MaxProperties)
+	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 20)
 }
 
 func (d *JSONSchemaPropsDieMut) MinProperties() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().MinProperties)
+	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 21)
 }
 
 func (d *JSONSchemaPropsDieMut) Required() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, jSONSchemaPropsFields.Get().Required)
+	return diefields.ValueListMutOf[string](d, &jSONSchemaPropsFields, 22)
 }
 
 func (d *JSONSchemaPropsDieMut) Items() diefields.OptionalMut[JSONSchemaPropsOrArray] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().Items)
+	return diefields.OptionalMutOf[JSONSchemaPropsOrArray](d, &jSONSchemaPropsFields, 23)
 }
 
 func (d *JSONSchemaPropsDieMut) AllOf() *diefields.ListMut[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut] {
-	return diefields.ListMutOf(d, jSONSchemaPropsFields.Get().AllOf)
+	return diefields.ListMutOf[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut](d, &jSONSchemaPropsFields, 24)
 }
 
 func (d *JSONSchemaPropsDieMut) OneOf() *diefields.ListMut[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut] {
-	return diefields.ListMutOf(d, jSONSchemaPropsFields.Get().OneOf)
+	return diefields.ListMutOf[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut](d, &jSONSchemaPropsFields, 25)
 }
 
 func (d *JSONSchemaPropsDieMut) AnyOf() *diefields.ListMut[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut] {
-	return diefields.ListMutOf(d, jSONSchemaPropsFields.Get().AnyOf)
+	return diefields.ListMutOf[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut](d, &jSONSchemaPropsFields, 26)
 }
 
 func (d *JSONSchemaPropsDieMut) Not() *JSONSchemaPropsDieMut {
-	return diefields.ChildMut(d, jSONSchemaPropsFields.Get().Not)
+	return diefields.ChildMut(d, &jSONSchemaPropsFields, 27).(*JSONSchemaPropsDieMut)
 }
 
 func (d *JSONSchemaPropsDieMut) Properties() diefields.ValueMut[map[string]JSONSchemaProps] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Properties)
+	return diefields.ValueMutOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 28)
 }
 
 func (d *JSONSchemaPropsDieMut) AdditionalProperties() diefields.OptionalMut[JSONSchemaPropsOrBool] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().AdditionalProperties)
+	return diefields.OptionalMutOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 29)
 }
 
 func (d *JSONSchemaPropsDieMut) PatternProperties() diefields.ValueMut[map[string]JSONSchemaProps] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().PatternProperties)
+	return diefields.ValueMutOf[map[string]JSONSchemaProps](d, &jSONSchemaPropsFields, 30)
 }
 
 func (d *JSONSchemaPropsDieMut) Dependencies() *diefields.MapMut[string, JSONSchemaPropsOrStringArray] {
-	return diefields.MapMutOf(d, jSONSchemaPropsFields.Get().Dependencies)
+	return diefields.MapMutOf[string, JSONSchemaPropsOrStringArray](d, &jSONSchemaPropsFields, 31)
 }
 
 func (d *JSONSchemaPropsDieMut) AdditionalItems() diefields.OptionalMut[JSONSchemaPropsOrBool] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().AdditionalItems)
+	return diefields.OptionalMutOf[JSONSchemaPropsOrBool](d, &jSONSchemaPropsFields, 32)
 }
 
 func (d *JSONSchemaPropsDieMut) Definitions() diefields.ValueMut[JSONSchemaDefinitions] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Definitions)
+	return diefields.ValueMutOf[JSONSchemaDefinitions](d, &jSONSchemaPropsFields, 33)
 }
 
 func (d *JSONSchemaPropsDieMut) ExternalDocs() *ExternalDocumentationDieMut {
-	return diefields.ChildMut(d, jSONSchemaPropsFields.Get().ExternalDocs)
+	return diefields.ChildMut(d, &jSONSchemaPropsFields, 34).(*ExternalDocumentationDieMut)
 }
 
 func (d *JSONSchemaPropsDieMut) Example() diefields.OptionalMut[JSON] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().Example)
+	return diefields.OptionalMutOf[JSON](d, &jSONSchemaPropsFields, 35)
 }
 
 func (d *JSONSchemaPropsDieMut) Nullable() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().Nullable)
+	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 36)
 }
 
 // x-kubernetes-preserve-unknown-fields stops the API server
@@ -2227,7 +1967,7 @@ func (d *JSONSchemaPropsDieMut) Nullable() diefields.ValueMut[bool] {
 // properties or additionalProperties are specified in the schema.
 // This can either be true or undefined. False is forbidden.
 func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().XPreserveUnknownFields)
+	return diefields.OptionalMutOf[bool](d, &jSONSchemaPropsFields, 37)
 }
 
 // x-kubernetes-embedded-resource defines that the value is an
@@ -2238,7 +1978,7 @@ func (d *JSONSchemaPropsDieMut) XPreserveUnknownFields() diefields.OptionalMut[b
 // is allowed to be true, but does not have to be if the object
 // is fully specified (up to kind, apiVersion, metadata).
 func (d *JSONSchemaPropsDieMut) XEmbeddedResource() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().XEmbeddedResource)
+	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 38)
 }
 
 // x-kubernetes-int-or-string specifies that this value is
@@ -2256,7 +1996,7 @@ func (d *JSONSchemaPropsDieMut) XEmbeddedResource() diefields.ValueMut[bool] {
 //   - type: string
 //   - ... zero or more
 func (d *JSONSchemaPropsDieMut) XIntOrString() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, jSONSchemaPropsFields.Get().XIntOrString)
+	return diefields.ValueMutOf[bool](d, &jSONSchemaPropsFields, 39)
 }
 
 // x-kubernetes-list-map-keys annotates an array with the x-kubernetes-list-type `map` by specifying the keys used
@@ -2269,7 +2009,7 @@ func (d *JSONSchemaPropsDieMut) XIntOrString() diefields.ValueMut[bool] {
 // The properties specified must either be required or have a default value,
 // to ensure those properties are present for all list items.
 func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, jSONSchemaPropsFields.Get().XListMapKeys)
+	return diefields.ValueListMutOf[string](d, &jSONSchemaPropsFields, 40)
 }
 
 // x-kubernetes-list-type annotates an array to further describe its topology.
@@ -2289,7 +2029,7 @@ func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.ListMut[string, diefie
 //
 // Defaults to atomic for arrays.
 func (d *JSONSchemaPropsDieMut) XListType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().XListType)
+	return diefields.OptionalMutOf[string](d, &jSONSchemaPropsFields, 41)
 }
 
 // x-kubernetes-map-type annotates an object to further describe its topology.
@@ -2302,12 +2042,12 @@ func (d *JSONSchemaPropsDieMut) XListType() diefields.OptionalMut[string] {
 //  2. `atomic`: the list is treated as a single entity, like a scalar.
 //     Atomic maps will be entirely replaced when updated.
 func (d *JSONSchemaPropsDieMut) XMapType() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, jSONSchemaPropsFields.Get().XMapType)
+	return diefields.OptionalMutOf[string](d, &jSONSchemaPropsFields, 42)
 }
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
 func (d *JSONSchemaPropsDieMut) XValidations() *ValidationRuleListMapMut {
-	return diefields.ListMapMutOf(d, jSONSchemaPropsFields.Get().XValidations)
+	return diefields.ListMapMutOf[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut, string](d, &jSONSchemaPropsFields, 43)
 }
 
 // +kubebuilder:object:generate=false
@@ -2339,18 +2079,8 @@ func (*SelectableFieldDieMut) DieFrom(b diebase.DieMutBase[*SelectableField, *Se
 
 var SelectableFieldBlank = diebase.Blank[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selectableFieldFieldsTable struct {
-	JSONPath diefields.Field[*SelectableField, string]
-}
-
-var selectableFieldFields = &diefields.Table[*selectableFieldFieldsTable]{Build: func() (f *selectableFieldFieldsTable) {
-	f = new(selectableFieldFieldsTable)
-	_ = annotated
-	f.JSONPath = diefields.NewField[*SelectableField, string]("jsonPath")
-	return
+var selectableFieldFields = diefields.Table{Of: (*SelectableField)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "jsonPath", Type: (*string)(nil)},
 }}
 
 // jsonPath is a simple JSON path which is evaluated against each custom resource to produce a
@@ -2362,7 +2092,7 @@ var selectableFieldFields = &diefields.Table[*selectableFieldFieldsTable]{Build:
 // Must not point to metdata fields.
 // Required.
 func (d *SelectableFieldDie) JSONPath() diefields.Value[string] {
-	return diefields.ValueOf(d, selectableFieldFields.Get().JSONPath)
+	return diefields.ValueOf[string](d, &selectableFieldFields, 0)
 }
 
 // jsonPath is a simple JSON path which is evaluated against each custom resource to produce a
@@ -2374,7 +2104,7 @@ func (d *SelectableFieldDie) JSONPath() diefields.Value[string] {
 // Must not point to metdata fields.
 // Required.
 func (d *SelectableFieldDieMut) JSONPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selectableFieldFields.Get().JSONPath)
+	return diefields.ValueMutOf[string](d, &selectableFieldFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -2406,72 +2136,59 @@ func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *
 
 var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[*ServiceReference, string]
-	Name      diefields.Field[*ServiceReference, string]
-	Path      diefields.Field[*ServiceReference, *string]
-	Port      diefields.Field[*ServiceReference, *int32]
-}
-
-var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
-	f = new(serviceReferenceFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[*ServiceReference, string]("name")
-	f.Path = diefields.NewField[*ServiceReference, *string]("path")
-	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
-	return
+var serviceReferenceFields = diefields.Table{Of: (*ServiceReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "path", Type: (**string)(nil)},
+	{Wire: "port", Type: (**int32)(nil)},
 }}
 
 // namespace is the namespace of the service.
 // Required
 func (d *ServiceReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &serviceReferenceFields, 0)
 }
 
 // name is the name of the service.
 // Required
 func (d *ServiceReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &serviceReferenceFields, 1)
 }
 
 // path is an optional URL path at which the webhook will be contacted.
 func (d *ServiceReferenceDie) Path() diefields.Optional[string] {
-	return diefields.OptionalOf(d, serviceReferenceFields.Get().Path)
+	return diefields.OptionalOf[string](d, &serviceReferenceFields, 2)
 }
 
 // port is an optional service port at which the webhook will be contacted.
 // `port` should be a valid port number (1-65535, inclusive).
 // Defaults to 443 for backward compatibility.
 func (d *ServiceReferenceDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, serviceReferenceFields.Get().Port)
+	return diefields.OptionalOf[int32](d, &serviceReferenceFields, 3)
 }
 
 // namespace is the namespace of the service.
 // Required
 func (d *ServiceReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 0)
 }
 
 // name is the name of the service.
 // Required
 func (d *ServiceReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &serviceReferenceFields, 1)
 }
 
 // path is an optional URL path at which the webhook will be contacted.
 func (d *ServiceReferenceDieMut) Path() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, serviceReferenceFields.Get().Path)
+	return diefields.OptionalMutOf[string](d, &serviceReferenceFields, 2)
 }
 
 // port is an optional service port at which the webhook will be contacted.
 // `port` should be a valid port number (1-65535, inclusive).
 // Defaults to 443 for backward compatibility.
 func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, serviceReferenceFields.Get().Port)
+	return diefields.OptionalMutOf[int32](d, &serviceReferenceFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2503,28 +2220,13 @@ func (*ValidationRuleDieMut) DieFrom(b diebase.DieMutBase[*ValidationRule, *Vali
 
 var ValidationRuleBlank = diebase.Blank[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type validationRuleFieldsTable struct {
-	Rule              diefields.Field[*ValidationRule, string]
-	Message           diefields.Field[*ValidationRule, string]
-	MessageExpression diefields.Field[*ValidationRule, string]
-	Reason            diefields.Field[*ValidationRule, *FieldValueErrorReason]
-	FieldPath         diefields.Field[*ValidationRule, string]
-	OptionalOldSelf   diefields.Field[*ValidationRule, *bool]
-}
-
-var validationRuleFields = &diefields.Table[*validationRuleFieldsTable]{Build: func() (f *validationRuleFieldsTable) {
-	f = new(validationRuleFieldsTable)
-	_ = annotated
-	f.Rule = diefields.NewField[*ValidationRule, string]("rule")
-	f.Message = diefields.NewField[*ValidationRule, string]("message")
-	f.MessageExpression = diefields.NewField[*ValidationRule, string]("messageExpression")
-	f.Reason = diefields.NewField[*ValidationRule, *FieldValueErrorReason]("reason")
-	f.FieldPath = diefields.NewField[*ValidationRule, string]("fieldPath")
-	f.OptionalOldSelf = diefields.NewField[*ValidationRule, *bool]("optionalOldSelf")
-	return
+var validationRuleFields = diefields.Table{Of: (*ValidationRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "rule", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "messageExpression", Type: (*string)(nil)},
+	{Wire: "reason", Type: (**FieldValueErrorReason)(nil)},
+	{Wire: "fieldPath", Type: (*string)(nil)},
+	{Wire: "optionalOldSelf", Type: (**bool)(nil)},
 }}
 
 // Rule represents the expression which will be evaluated by CEL.
@@ -2596,7 +2298,7 @@ var validationRuleFields = &diefields.Table[*validationRuleFieldsTable]{Build: f
 // skipped if an old value could not be found. You can opt a transition
 // rule into unconditional evaluation by setting `optionalOldSelf` to true.
 func (d *ValidationRuleDie) Rule() diefields.Value[string] {
-	return diefields.ValueOf(d, validationRuleFields.Get().Rule)
+	return diefields.ValueOf[string](d, &validationRuleFields, 0)
 }
 
 // Message represents the message displayed when validation fails. The message is required if the Rule contains
@@ -2604,7 +2306,7 @@ func (d *ValidationRuleDie) Rule() diefields.Value[string] {
 // If unset, the message is "failed rule: {Rule}".
 // e.g. "must be a URL with the host matching spec.host"
 func (d *ValidationRuleDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, validationRuleFields.Get().Message)
+	return diefields.ValueOf[string](d, &validationRuleFields, 1)
 }
 
 // MessageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -2618,7 +2320,7 @@ func (d *ValidationRuleDie) Message() diefields.Value[string] {
 // Example:
 // "x must be less than max ("+string(self.max)+")"
 func (d *ValidationRuleDie) MessageExpression() diefields.Value[string] {
-	return diefields.ValueOf(d, validationRuleFields.Get().MessageExpression)
+	return diefields.ValueOf[string](d, &validationRuleFields, 2)
 }
 
 // reason provides a machine-readable validation failure reason that is returned to the caller when a request fails this validation rule.
@@ -2627,7 +2329,7 @@ func (d *ValidationRuleDie) MessageExpression() diefields.Value[string] {
 // If not set, default to use "FieldValueInvalid".
 // All future added reasons must be accepted by clients when reading this value and unknown reasons should be treated as FieldValueInvalid.
 func (d *ValidationRuleDie) Reason() diefields.Optional[FieldValueErrorReason] {
-	return diefields.OptionalOf(d, validationRuleFields.Get().Reason)
+	return diefields.OptionalOf[FieldValueErrorReason](d, &validationRuleFields, 3)
 }
 
 // fieldPath represents the field path returned when the validation fails.
@@ -2640,7 +2342,7 @@ func (d *ValidationRuleDie) Reason() diefields.Optional[FieldValueErrorReason] {
 // For field name which contains special characters, use `['specialName']` to refer the field name.
 // e.g. for attribute `foo.34$` appears in a list `testList`, the fieldPath could be set to `.testList['foo.34$']`
 func (d *ValidationRuleDie) FieldPath() diefields.Value[string] {
-	return diefields.ValueOf(d, validationRuleFields.Get().FieldPath)
+	return diefields.ValueOf[string](d, &validationRuleFields, 4)
 }
 
 // optionalOldSelf is used to opt a transition rule into evaluation
@@ -2657,7 +2359,7 @@ func (d *ValidationRuleDie) FieldPath() diefields.Value[string] {
 //
 // May not be set unless `oldSelf` is used in `rule`.
 func (d *ValidationRuleDie) OptionalOldSelf() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, validationRuleFields.Get().OptionalOldSelf)
+	return diefields.OptionalOf[bool](d, &validationRuleFields, 5)
 }
 
 // Rule represents the expression which will be evaluated by CEL.
@@ -2729,7 +2431,7 @@ func (d *ValidationRuleDie) OptionalOldSelf() diefields.Optional[bool] {
 // skipped if an old value could not be found. You can opt a transition
 // rule into unconditional evaluation by setting `optionalOldSelf` to true.
 func (d *ValidationRuleDieMut) Rule() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationRuleFields.Get().Rule)
+	return diefields.ValueMutOf[string](d, &validationRuleFields, 0)
 }
 
 // Message represents the message displayed when validation fails. The message is required if the Rule contains
@@ -2737,7 +2439,7 @@ func (d *ValidationRuleDieMut) Rule() diefields.ValueMut[string] {
 // If unset, the message is "failed rule: {Rule}".
 // e.g. "must be a URL with the host matching spec.host"
 func (d *ValidationRuleDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationRuleFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &validationRuleFields, 1)
 }
 
 // MessageExpression declares a CEL expression that evaluates to the validation failure message that is returned when this rule fails.
@@ -2751,7 +2453,7 @@ func (d *ValidationRuleDieMut) Message() diefields.ValueMut[string] {
 // Example:
 // "x must be less than max ("+string(self.max)+")"
 func (d *ValidationRuleDieMut) MessageExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationRuleFields.Get().MessageExpression)
+	return diefields.ValueMutOf[string](d, &validationRuleFields, 2)
 }
 
 // reason provides a machine-readable validation failure reason that is returned to the caller when a request fails this validation rule.
@@ -2760,7 +2462,7 @@ func (d *ValidationRuleDieMut) MessageExpression() diefields.ValueMut[string] {
 // If not set, default to use "FieldValueInvalid".
 // All future added reasons must be accepted by clients when reading this value and unknown reasons should be treated as FieldValueInvalid.
 func (d *ValidationRuleDieMut) Reason() diefields.OptionalMut[FieldValueErrorReason] {
-	return diefields.OptionalMutOf(d, validationRuleFields.Get().Reason)
+	return diefields.OptionalMutOf[FieldValueErrorReason](d, &validationRuleFields, 3)
 }
 
 // fieldPath represents the field path returned when the validation fails.
@@ -2773,7 +2475,7 @@ func (d *ValidationRuleDieMut) Reason() diefields.OptionalMut[FieldValueErrorRea
 // For field name which contains special characters, use `['specialName']` to refer the field name.
 // e.g. for attribute `foo.34$` appears in a list `testList`, the fieldPath could be set to `.testList['foo.34$']`
 func (d *ValidationRuleDieMut) FieldPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, validationRuleFields.Get().FieldPath)
+	return diefields.ValueMutOf[string](d, &validationRuleFields, 4)
 }
 
 // optionalOldSelf is used to opt a transition rule into evaluation
@@ -2790,7 +2492,7 @@ func (d *ValidationRuleDieMut) FieldPath() diefields.ValueMut[string] {
 //
 // May not be set unless `oldSelf` is used in `rule`.
 func (d *ValidationRuleDieMut) OptionalOldSelf() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, validationRuleFields.Get().OptionalOldSelf)
+	return diefields.OptionalMutOf[bool](d, &validationRuleFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -2822,22 +2524,10 @@ func (*WebhookClientConfigDieMut) DieFrom(b diebase.DieMutBase[*WebhookClientCon
 
 var WebhookClientConfigBlank = diebase.Blank[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type webhookClientConfigFieldsTable struct {
-	URL      diefields.Field[*WebhookClientConfig, *string]
-	Service  diefields.Struct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	CABundle diefields.Field[*WebhookClientConfig, []byte]
-}
-
-var webhookClientConfigFields = &diefields.Table[*webhookClientConfigFieldsTable]{Build: func() (f *webhookClientConfigFieldsTable) {
-	f = new(webhookClientConfigFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*WebhookClientConfig, *string]("url")
-	f.Service = diefields.NewStruct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.CABundle = diefields.NewField[*WebhookClientConfig, []byte]("caBundle")
-	return
+var webhookClientConfigFields = diefields.Table{Of: (*WebhookClientConfig)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (**string)(nil)},
+	{Wire: "service", Kind: diefields.Struct, Die: (*ServiceReferenceDie)(nil), DieMut: (*ServiceReferenceDieMut)(nil)},
+	{Wire: "caBundle", Type: (*[]byte)(nil)},
 }}
 
 // url gives the location of the webhook, in standard URL form
@@ -2866,7 +2556,7 @@ var webhookClientConfigFields = &diefields.Table[*webhookClientConfigFieldsTable
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
 func (d *WebhookClientConfigDie) URL() diefields.Optional[string] {
-	return diefields.OptionalOf(d, webhookClientConfigFields.Get().URL)
+	return diefields.OptionalOf[string](d, &webhookClientConfigFields, 0)
 }
 
 // service is a reference to the service for this webhook. Either
@@ -2874,13 +2564,13 @@ func (d *WebhookClientConfigDie) URL() diefields.Optional[string] {
 //
 // If the webhook is running within the cluster, then you should use `service`.
 func (d *WebhookClientConfigDie) Service() *ServiceReferenceDie {
-	return diefields.Child(d, webhookClientConfigFields.Get().Service)
+	return diefields.Child(d, &webhookClientConfigFields, 1).(*ServiceReferenceDie)
 }
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
 func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
-	return diefields.ValueOf(d, webhookClientConfigFields.Get().CABundle)
+	return diefields.ValueOf[[]byte](d, &webhookClientConfigFields, 2)
 }
 
 // url gives the location of the webhook, in standard URL form
@@ -2909,7 +2599,7 @@ func (d *WebhookClientConfigDie) CABundle() diefields.Value[[]byte] {
 // allowed. Fragments ("#...") and query parameters ("?...") are not
 // allowed, either.
 func (d *WebhookClientConfigDieMut) URL() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, webhookClientConfigFields.Get().URL)
+	return diefields.OptionalMutOf[string](d, &webhookClientConfigFields, 0)
 }
 
 // service is a reference to the service for this webhook. Either
@@ -2917,13 +2607,13 @@ func (d *WebhookClientConfigDieMut) URL() diefields.OptionalMut[string] {
 //
 // If the webhook is running within the cluster, then you should use `service`.
 func (d *WebhookClientConfigDieMut) Service() *ServiceReferenceDieMut {
-	return diefields.ChildMut(d, webhookClientConfigFields.Get().Service)
+	return diefields.ChildMut(d, &webhookClientConfigFields, 1).(*ServiceReferenceDieMut)
 }
 
 // caBundle is a PEM encoded CA bundle which will be used to validate the webhook's server certificate.
 // If unspecified, system trust roots on the apiserver are used.
 func (d *WebhookClientConfigDieMut) CABundle() diefields.ValueMut[[]byte] {
-	return diefields.ValueMutOf(d, webhookClientConfigFields.Get().CABundle)
+	return diefields.ValueMutOf[[]byte](d, &webhookClientConfigFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2955,25 +2645,14 @@ func (*WebhookConversionDieMut) DieFrom(b diebase.DieMutBase[*WebhookConversion,
 
 var WebhookConversionBlank = diebase.Blank[WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type webhookConversionFieldsTable struct {
-	ClientConfig             diefields.Struct[*WebhookConversion, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
-	ConversionReviewVersions diefields.ListField[*WebhookConversion, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var webhookConversionFields = &diefields.Table[*webhookConversionFieldsTable]{Build: func() (f *webhookConversionFieldsTable) {
-	f = new(webhookConversionFieldsTable)
-	_ = annotated
-	f.ClientConfig = diefields.NewStruct[*WebhookConversion, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
-	f.ConversionReviewVersions = diefields.NewValueList[*WebhookConversion, string]("conversionReviewVersions")
-	return
+var webhookConversionFields = diefields.Table{Of: (*WebhookConversion)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "clientConfig", Kind: diefields.Struct, Die: (*WebhookClientConfigDie)(nil), DieMut: (*WebhookClientConfigDieMut)(nil)},
+	{Wire: "conversionReviewVersions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // clientConfig is the instructions for how to call the webhook if strategy is `Webhook`.
 func (d *WebhookConversionDie) ClientConfig() *WebhookClientConfigDie {
-	return diefields.Child(d, webhookConversionFields.Get().ClientConfig)
+	return diefields.Child(d, &webhookConversionFields, 0).(*WebhookClientConfigDie)
 }
 
 // conversionReviewVersions is an ordered list of preferred `ConversionReview`
@@ -2983,12 +2662,12 @@ func (d *WebhookConversionDie) ClientConfig() *WebhookClientConfigDie {
 // If a persisted Webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail.
 func (d *WebhookConversionDie) ConversionReviewVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, webhookConversionFields.Get().ConversionReviewVersions)
+	return diefields.ValueListOf[string](d, &webhookConversionFields, 1)
 }
 
 // clientConfig is the instructions for how to call the webhook if strategy is `Webhook`.
 func (d *WebhookConversionDieMut) ClientConfig() *WebhookClientConfigDieMut {
-	return diefields.ChildMut(d, webhookConversionFields.Get().ClientConfig)
+	return diefields.ChildMut(d, &webhookConversionFields, 0).(*WebhookClientConfigDieMut)
 }
 
 // conversionReviewVersions is an ordered list of preferred `ConversionReview`
@@ -2998,7 +2677,7 @@ func (d *WebhookConversionDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // If a persisted Webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail.
 func (d *WebhookConversionDieMut) ConversionReviewVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, webhookConversionFields.Get().ConversionReviewVersions)
+	return diefields.ValueListMutOf[string](d, &webhookConversionFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -3114,27 +2793,27 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1",
 	},
 	Tables: func() {
-		conversionRequestFields.Get()
-		conversionResponseFields.Get()
-		conversionReviewFields.Get()
-		customResourceColumnDefinitionFields.Get()
-		customResourceConversionFields.Get()
-		customResourceDefinitionFields.Get()
-		customResourceDefinitionConditionFields.Get()
-		customResourceDefinitionNamesFields.Get()
-		customResourceDefinitionSpecFields.Get()
-		customResourceDefinitionStatusFields.Get()
-		customResourceDefinitionVersionFields.Get()
-		customResourceSubresourceScaleFields.Get()
-		customResourceSubresourceStatusFields.Get()
-		customResourceSubresourcesFields.Get()
-		customResourceValidationFields.Get()
-		externalDocumentationFields.Get()
-		jSONSchemaPropsFields.Get()
-		selectableFieldFields.Get()
-		serviceReferenceFields.Get()
-		validationRuleFields.Get()
-		webhookClientConfigFields.Get()
-		webhookConversionFields.Get()
+		conversionRequestFields.Build()
+		conversionResponseFields.Build()
+		conversionReviewFields.Build()
+		customResourceColumnDefinitionFields.Build()
+		customResourceConversionFields.Build()
+		customResourceDefinitionFields.Build()
+		customResourceDefinitionConditionFields.Build()
+		customResourceDefinitionNamesFields.Build()
+		customResourceDefinitionSpecFields.Build()
+		customResourceDefinitionStatusFields.Build()
+		customResourceDefinitionVersionFields.Build()
+		customResourceSubresourceScaleFields.Build()
+		customResourceSubresourceStatusFields.Build()
+		customResourceSubresourcesFields.Build()
+		customResourceValidationFields.Build()
+		externalDocumentationFields.Build()
+		jSONSchemaPropsFields.Build()
+		selectableFieldFields.Build()
+		serviceReferenceFields.Build()
+		validationRuleFields.Build()
+		webhookClientConfigFields.Build()
+		webhookConversionFields.Build()
 	},
 })

@@ -59,35 +59,25 @@ func (*WorkloadDieMut) DieFrom(b diebase.DieMutBase[*Workload, *WorkloadDie, *Wo
 
 var WorkloadBlank = diebase.Blank[Workload, *WorkloadDie, *WorkloadDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadFieldsTable struct {
-	Metadata diefields.Struct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Template diefields.Struct[*Workload, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
-}
-
-var workloadFields = &diefields.Table[*workloadFieldsTable]{Build: func() (f *workloadFieldsTable) {
-	f = new(workloadFieldsTable)
-	f.Metadata = diefields.NewStruct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Template = diefields.NewStruct[*Workload, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
-	return
+var workloadFields = diefields.Table{Of: (*Workload)(nil), Fields: []diefields.Decl{
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 }}
 
 func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, workloadFields.Get().Metadata)
+	return diefields.Child(d, &workloadFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *WorkloadDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, workloadFields.Get().Template)
+	return diefields.Child(d, &workloadFields, 1).(*diecorev1.PodTemplateSpecDie)
 }
 
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, workloadFields.Get().Metadata)
+	return diefields.ChildMut(d, &workloadFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *WorkloadDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, workloadFields.Get().Template)
+	return diefields.ChildMut(d, &workloadFields, 1).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -103,6 +93,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/course/workload",
 	},
 	Tables: func() {
-		workloadFields.Get()
+		workloadFields.Build()
 	},
 })

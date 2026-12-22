@@ -70,72 +70,59 @@ func (*ContainerResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*Contai
 
 var ContainerResourceMetricSourceBlank = diebase.Blank[ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type containerResourceMetricSourceFieldsTable struct {
-	Name                     diefields.Field[*ContainerResourceMetricSource, diecorev1.ResourceName]
-	TargetAverageUtilization diefields.Field[*ContainerResourceMetricSource, *int32]
-	TargetAverageValue       diefields.Field[*ContainerResourceMetricSource, *resource.Quantity]
-	Container                diefields.Field[*ContainerResourceMetricSource, string]
-}
-
-var containerResourceMetricSourceFields = &diefields.Table[*containerResourceMetricSourceFieldsTable]{Build: func() (f *containerResourceMetricSourceFieldsTable) {
-	f = new(containerResourceMetricSourceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ContainerResourceMetricSource, diecorev1.ResourceName]("name")
-	f.TargetAverageUtilization = diefields.NewField[*ContainerResourceMetricSource, *int32]("targetAverageUtilization")
-	f.TargetAverageValue = diefields.NewField[*ContainerResourceMetricSource, *resource.Quantity]("targetAverageValue")
-	f.Container = diefields.NewField[*ContainerResourceMetricSource, string]("container")
-	return
+var containerResourceMetricSourceFields = diefields.Table{Of: (*ContainerResourceMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "targetAverageUtilization", Type: (**int32)(nil)},
+	{Wire: "targetAverageValue", Type: (**resource.Quantity)(nil)},
+	{Wire: "container", Type: (*string)(nil)},
 }}
 
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricSourceDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, containerResourceMetricSourceFields.Get().Name)
+	return diefields.ValueOf[diecorev1.ResourceName](d, &containerResourceMetricSourceFields, 0)
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 func (d *ContainerResourceMetricSourceDie) TargetAverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, containerResourceMetricSourceFields.Get().TargetAverageUtilization)
+	return diefields.OptionalOf[int32](d, &containerResourceMetricSourceFields, 1)
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 func (d *ContainerResourceMetricSourceDie) TargetAverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, containerResourceMetricSourceFields.Get().TargetAverageValue)
+	return diefields.OptionalOf[resource.Quantity](d, &containerResourceMetricSourceFields, 2)
 }
 
 // container is the name of the container in the pods of the scaling target.
 func (d *ContainerResourceMetricSourceDie) Container() diefields.Value[string] {
-	return diefields.ValueOf(d, containerResourceMetricSourceFields.Get().Container)
+	return diefields.ValueOf[string](d, &containerResourceMetricSourceFields, 3)
 }
 
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricSourceDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, containerResourceMetricSourceFields.Get().Name)
+	return diefields.ValueMutOf[diecorev1.ResourceName](d, &containerResourceMetricSourceFields, 0)
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 func (d *ContainerResourceMetricSourceDieMut) TargetAverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, containerResourceMetricSourceFields.Get().TargetAverageUtilization)
+	return diefields.OptionalMutOf[int32](d, &containerResourceMetricSourceFields, 1)
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 func (d *ContainerResourceMetricSourceDieMut) TargetAverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, containerResourceMetricSourceFields.Get().TargetAverageValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &containerResourceMetricSourceFields, 2)
 }
 
 // container is the name of the container in the pods of the scaling target.
 func (d *ContainerResourceMetricSourceDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerResourceMetricSourceFields.Get().Container)
+	return diefields.ValueMutOf[string](d, &containerResourceMetricSourceFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -171,29 +158,16 @@ func (*ContainerResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*Contai
 
 var ContainerResourceMetricStatusBlank = diebase.Blank[ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type containerResourceMetricStatusFieldsTable struct {
-	Name                      diefields.Field[*ContainerResourceMetricStatus, diecorev1.ResourceName]
-	CurrentAverageUtilization diefields.Field[*ContainerResourceMetricStatus, *int32]
-	CurrentAverageValue       diefields.Field[*ContainerResourceMetricStatus, resource.Quantity]
-	Container                 diefields.Field[*ContainerResourceMetricStatus, string]
-}
-
-var containerResourceMetricStatusFields = &diefields.Table[*containerResourceMetricStatusFieldsTable]{Build: func() (f *containerResourceMetricStatusFieldsTable) {
-	f = new(containerResourceMetricStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ContainerResourceMetricStatus, diecorev1.ResourceName]("name")
-	f.CurrentAverageUtilization = diefields.NewField[*ContainerResourceMetricStatus, *int32]("currentAverageUtilization")
-	f.CurrentAverageValue = diefields.NewField[*ContainerResourceMetricStatus, resource.Quantity]("currentAverageValue")
-	f.Container = diefields.NewField[*ContainerResourceMetricStatus, string]("container")
-	return
+var containerResourceMetricStatusFields = diefields.Table{Of: (*ContainerResourceMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "currentAverageUtilization", Type: (**int32)(nil)},
+	{Wire: "currentAverageValue", Type: (*resource.Quantity)(nil)},
+	{Wire: "container", Type: (*string)(nil)},
 }}
 
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, containerResourceMetricStatusFields.Get().Name)
+	return diefields.ValueOf[diecorev1.ResourceName](d, &containerResourceMetricStatusFields, 0)
 }
 
 // currentAverageUtilization is the current value of the average of the
@@ -202,7 +176,7 @@ func (d *ContainerResourceMetricStatusDie) Name() diefields.Value[diecorev1.Reso
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
 func (d *ContainerResourceMetricStatusDie) CurrentAverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, containerResourceMetricStatusFields.Get().CurrentAverageUtilization)
+	return diefields.OptionalOf[int32](d, &containerResourceMetricStatusFields, 1)
 }
 
 // currentAverageValue is the current value of the average of the
@@ -210,17 +184,17 @@ func (d *ContainerResourceMetricStatusDie) CurrentAverageUtilization() diefields
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
 func (d *ContainerResourceMetricStatusDie) CurrentAverageValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, containerResourceMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.ValueOf[resource.Quantity](d, &containerResourceMetricStatusFields, 2)
 }
 
 // container is the name of the container in the pods of the scaling taget
 func (d *ContainerResourceMetricStatusDie) Container() diefields.Value[string] {
-	return diefields.ValueOf(d, containerResourceMetricStatusFields.Get().Container)
+	return diefields.ValueOf[string](d, &containerResourceMetricStatusFields, 3)
 }
 
 // name is the name of the resource in question.
 func (d *ContainerResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, containerResourceMetricStatusFields.Get().Name)
+	return diefields.ValueMutOf[diecorev1.ResourceName](d, &containerResourceMetricStatusFields, 0)
 }
 
 // currentAverageUtilization is the current value of the average of the
@@ -229,7 +203,7 @@ func (d *ContainerResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
 func (d *ContainerResourceMetricStatusDieMut) CurrentAverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, containerResourceMetricStatusFields.Get().CurrentAverageUtilization)
+	return diefields.OptionalMutOf[int32](d, &containerResourceMetricStatusFields, 1)
 }
 
 // currentAverageValue is the current value of the average of the
@@ -237,12 +211,12 @@ func (d *ContainerResourceMetricStatusDieMut) CurrentAverageUtilization() diefie
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
 func (d *ContainerResourceMetricStatusDieMut) CurrentAverageValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, containerResourceMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &containerResourceMetricStatusFields, 2)
 }
 
 // container is the name of the container in the pods of the scaling taget
 func (d *ContainerResourceMetricStatusDieMut) Container() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, containerResourceMetricStatusFields.Get().Container)
+	return diefields.ValueMutOf[string](d, &containerResourceMetricStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -274,52 +248,40 @@ func (*CrossVersionObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[*CrossVer
 
 var CrossVersionObjectReferenceBlank = diebase.Blank[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type crossVersionObjectReferenceFieldsTable struct {
-	Kind       diefields.Field[*CrossVersionObjectReference, string]
-	Name       diefields.Field[*CrossVersionObjectReference, string]
-	APIVersion diefields.Field[*CrossVersionObjectReference, string]
-}
-
-var crossVersionObjectReferenceFields = &diefields.Table[*crossVersionObjectReferenceFieldsTable]{Build: func() (f *crossVersionObjectReferenceFieldsTable) {
-	f = new(crossVersionObjectReferenceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CrossVersionObjectReference, string]("kind")
-	f.Name = diefields.NewField[*CrossVersionObjectReference, string]("name")
-	f.APIVersion = diefields.NewField[*CrossVersionObjectReference, string]("apiVersion")
-	return
+var crossVersionObjectReferenceFields = diefields.Table{Of: (*CrossVersionObjectReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
 }}
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CrossVersionObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, crossVersionObjectReferenceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &crossVersionObjectReferenceFields, 0)
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 func (d *CrossVersionObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, crossVersionObjectReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &crossVersionObjectReferenceFields, 1)
 }
 
 // apiVersion is the API version of the referent
 func (d *CrossVersionObjectReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, crossVersionObjectReferenceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &crossVersionObjectReferenceFields, 2)
 }
 
 // kind is the kind of the referent; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CrossVersionObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, crossVersionObjectReferenceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &crossVersionObjectReferenceFields, 0)
 }
 
 // name is the name of the referent; More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
 func (d *CrossVersionObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, crossVersionObjectReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &crossVersionObjectReferenceFields, 1)
 }
 
 // apiVersion is the API version of the referent
 func (d *CrossVersionObjectReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, crossVersionObjectReferenceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &crossVersionObjectReferenceFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -353,70 +315,57 @@ func (*ExternalMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ExternalMetricS
 
 var ExternalMetricSourceBlank = diebase.Blank[ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type externalMetricSourceFieldsTable struct {
-	MetricName         diefields.Field[*ExternalMetricSource, string]
-	MetricSelector     diefields.Struct[*ExternalMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	TargetValue        diefields.Field[*ExternalMetricSource, *resource.Quantity]
-	TargetAverageValue diefields.Field[*ExternalMetricSource, *resource.Quantity]
-}
-
-var externalMetricSourceFields = &diefields.Table[*externalMetricSourceFieldsTable]{Build: func() (f *externalMetricSourceFieldsTable) {
-	f = new(externalMetricSourceFieldsTable)
-	_ = annotated
-	f.MetricName = diefields.NewField[*ExternalMetricSource, string]("metricName")
-	f.MetricSelector = diefields.NewStruct[*ExternalMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("metricSelector")
-	f.TargetValue = diefields.NewField[*ExternalMetricSource, *resource.Quantity]("targetValue")
-	f.TargetAverageValue = diefields.NewField[*ExternalMetricSource, *resource.Quantity]("targetAverageValue")
-	return
+var externalMetricSourceFields = diefields.Table{Of: (*ExternalMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metricName", Type: (*string)(nil)},
+	{Wire: "metricSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "targetValue", Type: (**resource.Quantity)(nil)},
+	{Wire: "targetAverageValue", Type: (**resource.Quantity)(nil)},
 }}
 
 // metricName is the name of the metric in question.
 func (d *ExternalMetricSourceDie) MetricName() diefields.Value[string] {
-	return diefields.ValueOf(d, externalMetricSourceFields.Get().MetricName)
+	return diefields.ValueOf[string](d, &externalMetricSourceFields, 0)
 }
 
 // metricSelector is used to identify a specific time series
 // within a given metric.
 func (d *ExternalMetricSourceDie) MetricSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, externalMetricSourceFields.Get().MetricSelector)
+	return diefields.Child(d, &externalMetricSourceFields, 1).(*diemetav1.LabelSelectorDie)
 }
 
 // targetValue is the target value of the metric (as a quantity).
 // Mutually exclusive with TargetAverageValue.
 func (d *ExternalMetricSourceDie) TargetValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, externalMetricSourceFields.Get().TargetValue)
+	return diefields.OptionalOf[resource.Quantity](d, &externalMetricSourceFields, 2)
 }
 
 // targetAverageValue is the target per-pod value of global metric (as a quantity).
 // Mutually exclusive with TargetValue.
 func (d *ExternalMetricSourceDie) TargetAverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, externalMetricSourceFields.Get().TargetAverageValue)
+	return diefields.OptionalOf[resource.Quantity](d, &externalMetricSourceFields, 3)
 }
 
 // metricName is the name of the metric in question.
 func (d *ExternalMetricSourceDieMut) MetricName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, externalMetricSourceFields.Get().MetricName)
+	return diefields.ValueMutOf[string](d, &externalMetricSourceFields, 0)
 }
 
 // metricSelector is used to identify a specific time series
 // within a given metric.
 func (d *ExternalMetricSourceDieMut) MetricSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, externalMetricSourceFields.Get().MetricSelector)
+	return diefields.ChildMut(d, &externalMetricSourceFields, 1).(*diemetav1.LabelSelectorDieMut)
 }
 
 // targetValue is the target value of the metric (as a quantity).
 // Mutually exclusive with TargetAverageValue.
 func (d *ExternalMetricSourceDieMut) TargetValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, externalMetricSourceFields.Get().TargetValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &externalMetricSourceFields, 2)
 }
 
 // targetAverageValue is the target per-pod value of global metric (as a quantity).
 // Mutually exclusive with TargetValue.
 func (d *ExternalMetricSourceDieMut) TargetAverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, externalMetricSourceFields.Get().TargetAverageValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &externalMetricSourceFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -449,68 +398,55 @@ func (*ExternalMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ExternalMetricS
 
 var ExternalMetricStatusBlank = diebase.Blank[ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type externalMetricStatusFieldsTable struct {
-	MetricName          diefields.Field[*ExternalMetricStatus, string]
-	MetricSelector      diefields.Struct[*ExternalMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	CurrentValue        diefields.Field[*ExternalMetricStatus, resource.Quantity]
-	CurrentAverageValue diefields.Field[*ExternalMetricStatus, *resource.Quantity]
-}
-
-var externalMetricStatusFields = &diefields.Table[*externalMetricStatusFieldsTable]{Build: func() (f *externalMetricStatusFieldsTable) {
-	f = new(externalMetricStatusFieldsTable)
-	_ = annotated
-	f.MetricName = diefields.NewField[*ExternalMetricStatus, string]("metricName")
-	f.MetricSelector = diefields.NewStruct[*ExternalMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("metricSelector")
-	f.CurrentValue = diefields.NewField[*ExternalMetricStatus, resource.Quantity]("currentValue")
-	f.CurrentAverageValue = diefields.NewField[*ExternalMetricStatus, *resource.Quantity]("currentAverageValue")
-	return
+var externalMetricStatusFields = diefields.Table{Of: (*ExternalMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metricName", Type: (*string)(nil)},
+	{Wire: "metricSelector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "currentValue", Type: (*resource.Quantity)(nil)},
+	{Wire: "currentAverageValue", Type: (**resource.Quantity)(nil)},
 }}
 
 // metricName is the name of a metric used for autoscaling in
 // metric system.
 func (d *ExternalMetricStatusDie) MetricName() diefields.Value[string] {
-	return diefields.ValueOf(d, externalMetricStatusFields.Get().MetricName)
+	return diefields.ValueOf[string](d, &externalMetricStatusFields, 0)
 }
 
 // metricSelector is used to identify a specific time series
 // within a given metric.
 func (d *ExternalMetricStatusDie) MetricSelector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, externalMetricStatusFields.Get().MetricSelector)
+	return diefields.Child(d, &externalMetricStatusFields, 1).(*diemetav1.LabelSelectorDie)
 }
 
 // currentValue is the current value of the metric (as a quantity)
 func (d *ExternalMetricStatusDie) CurrentValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, externalMetricStatusFields.Get().CurrentValue)
+	return diefields.ValueOf[resource.Quantity](d, &externalMetricStatusFields, 2)
 }
 
 // currentAverageValue is the current value of metric averaged over autoscaled pods.
 func (d *ExternalMetricStatusDie) CurrentAverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, externalMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.OptionalOf[resource.Quantity](d, &externalMetricStatusFields, 3)
 }
 
 // metricName is the name of a metric used for autoscaling in
 // metric system.
 func (d *ExternalMetricStatusDieMut) MetricName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, externalMetricStatusFields.Get().MetricName)
+	return diefields.ValueMutOf[string](d, &externalMetricStatusFields, 0)
 }
 
 // metricSelector is used to identify a specific time series
 // within a given metric.
 func (d *ExternalMetricStatusDieMut) MetricSelector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, externalMetricStatusFields.Get().MetricSelector)
+	return diefields.ChildMut(d, &externalMetricStatusFields, 1).(*diemetav1.LabelSelectorDieMut)
 }
 
 // currentValue is the current value of the metric (as a quantity)
 func (d *ExternalMetricStatusDieMut) CurrentValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, externalMetricStatusFields.Get().CurrentValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &externalMetricStatusFields, 2)
 }
 
 // currentAverageValue is the current value of metric averaged over autoscaled pods.
 func (d *ExternalMetricStatusDieMut) CurrentAverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, externalMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &externalMetricStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -542,26 +478,12 @@ func (*HorizontalPodAutoscalerDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPo
 
 var HorizontalPodAutoscalerBlank = diebase.BlankOf[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut](HorizontalPodAutoscaler{TypeMeta: metav1.TypeMeta{APIVersion: "autoscaling/v1", Kind: "HorizontalPodAutoscaler"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerFieldsTable struct {
-	Kind       diefields.Field[*HorizontalPodAutoscaler, string]
-	APIVersion diefields.Field[*HorizontalPodAutoscaler, string]
-	Metadata   diefields.Struct[*HorizontalPodAutoscaler, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
-	Status     diefields.Struct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
-}
-
-var horizontalPodAutoscalerFields = &diefields.Table[*horizontalPodAutoscalerFieldsTable]{Build: func() (f *horizontalPodAutoscalerFieldsTable) {
-	f = new(horizontalPodAutoscalerFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*HorizontalPodAutoscaler, string]("kind")
-	f.APIVersion = diefields.NewField[*HorizontalPodAutoscaler, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*HorizontalPodAutoscaler, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]("status")
-	return
+var horizontalPodAutoscalerFields = diefields.Table{Of: (*HorizontalPodAutoscaler)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*HorizontalPodAutoscalerSpecDie)(nil), DieMut: (*HorizontalPodAutoscalerSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*HorizontalPodAutoscalerStatusDie)(nil), DieMut: (*HorizontalPodAutoscalerStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -570,7 +492,7 @@ var horizontalPodAutoscalerFields = &diefields.Table[*horizontalPodAutoscalerFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *HorizontalPodAutoscalerDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerFields.Get().Kind)
+	return diefields.ValueOf[string](d, &horizontalPodAutoscalerFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -578,22 +500,22 @@ func (d *HorizontalPodAutoscalerDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *HorizontalPodAutoscalerDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &horizontalPodAutoscalerFields, 1)
 }
 
 // metadata is the standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *HorizontalPodAutoscalerDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, horizontalPodAutoscalerFields.Get().Metadata)
+	return diefields.Child(d, &horizontalPodAutoscalerFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the behaviour of autoscaler. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *HorizontalPodAutoscalerDie) Spec() *HorizontalPodAutoscalerSpecDie {
-	return diefields.Child(d, horizontalPodAutoscalerFields.Get().Spec)
+	return diefields.Child(d, &horizontalPodAutoscalerFields, 3).(*HorizontalPodAutoscalerSpecDie)
 }
 
 // status is the current information about the autoscaler.
 func (d *HorizontalPodAutoscalerDie) Status() *HorizontalPodAutoscalerStatusDie {
-	return diefields.Child(d, horizontalPodAutoscalerFields.Get().Status)
+	return diefields.Child(d, &horizontalPodAutoscalerFields, 4).(*HorizontalPodAutoscalerStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -602,7 +524,7 @@ func (d *HorizontalPodAutoscalerDie) Status() *HorizontalPodAutoscalerStatusDie 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *HorizontalPodAutoscalerDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -610,22 +532,22 @@ func (d *HorizontalPodAutoscalerDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *HorizontalPodAutoscalerDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerFields, 1)
 }
 
 // metadata is the standard object metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *HorizontalPodAutoscalerDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerFields.Get().Metadata)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the behaviour of autoscaler. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
 func (d *HorizontalPodAutoscalerDieMut) Spec() *HorizontalPodAutoscalerSpecDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerFields.Get().Spec)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerFields, 3).(*HorizontalPodAutoscalerSpecDieMut)
 }
 
 // status is the current information about the autoscaler.
 func (d *HorizontalPodAutoscalerDieMut) Status() *HorizontalPodAutoscalerStatusDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerFields.Get().Status)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerFields, 4).(*HorizontalPodAutoscalerStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -658,96 +580,81 @@ func (*HorizontalPodAutoscalerConditionDieMut) DieFrom(b diebase.DieMutBase[*Hor
 
 var HorizontalPodAutoscalerConditionBlank = diebase.Blank[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerConditionFieldsTable struct {
-	Type               diefields.Field[*HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]
-	Status             diefields.Field[*HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]
-	LastTransitionTime diefields.Field[*HorizontalPodAutoscalerCondition, diemetav1.Time]
-	Reason             diefields.Field[*HorizontalPodAutoscalerCondition, string]
-	Message            diefields.Field[*HorizontalPodAutoscalerCondition, string]
-	ObservedGeneration diefields.Field[*HorizontalPodAutoscalerCondition, *int64]
-}
-
-var horizontalPodAutoscalerConditionFields = &diefields.Table[*horizontalPodAutoscalerConditionFieldsTable]{Build: func() (f *horizontalPodAutoscalerConditionFieldsTable) {
-	f = new(horizontalPodAutoscalerConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]("type")
-	f.Status = diefields.NewField[*HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*HorizontalPodAutoscalerCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*HorizontalPodAutoscalerCondition, string]("reason")
-	f.Message = diefields.NewField[*HorizontalPodAutoscalerCondition, string]("message")
-	f.ObservedGeneration = diefields.NewField[*HorizontalPodAutoscalerCondition, *int64]("observedGeneration")
-	return
+var horizontalPodAutoscalerConditionFields = diefields.Table{Of: (*HorizontalPodAutoscalerCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*HorizontalPodAutoscalerConditionType)(nil)},
+	{Wire: "status", Type: (*diecorev1.ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
 }}
 
 // type describes the current condition
 func (d *HorizontalPodAutoscalerConditionDie) Type() diefields.Value[HorizontalPodAutoscalerConditionType] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Type)
+	return diefields.ValueOf[HorizontalPodAutoscalerConditionType](d, &horizontalPodAutoscalerConditionFields, 0)
 }
 
 // status is the status of the condition, one of True, False, Unknown.
 func (d *HorizontalPodAutoscalerConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Status)
+	return diefields.ValueOf[diecorev1.ConditionStatus](d, &horizontalPodAutoscalerConditionFields, 1)
 }
 
 // lastTransitionTime is the last time the condition transitioned from
 // one status to another
 func (d *HorizontalPodAutoscalerConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &horizontalPodAutoscalerConditionFields, 2)
 }
 
 // reason is the reason for the condition's last transition.
 func (d *HorizontalPodAutoscalerConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &horizontalPodAutoscalerConditionFields, 3)
 }
 
 // message is a human-readable explanation containing details about
 // the transition
 func (d *HorizontalPodAutoscalerConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &horizontalPodAutoscalerConditionFields, 4)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
 func (d *HorizontalPodAutoscalerConditionDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerConditionFields.Get().ObservedGeneration)
+	return diefields.OptionalOf[int64](d, &horizontalPodAutoscalerConditionFields, 5)
 }
 
 // type describes the current condition
 func (d *HorizontalPodAutoscalerConditionDieMut) Type() diefields.ValueMut[HorizontalPodAutoscalerConditionType] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Type)
+	return diefields.ValueMutOf[HorizontalPodAutoscalerConditionType](d, &horizontalPodAutoscalerConditionFields, 0)
 }
 
 // status is the status of the condition, one of True, False, Unknown.
 func (d *HorizontalPodAutoscalerConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Status)
+	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &horizontalPodAutoscalerConditionFields, 1)
 }
 
 // lastTransitionTime is the last time the condition transitioned from
 // one status to another
 func (d *HorizontalPodAutoscalerConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &horizontalPodAutoscalerConditionFields, 2)
 }
 
 // reason is the reason for the condition's last transition.
 func (d *HorizontalPodAutoscalerConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerConditionFields, 3)
 }
 
 // message is a human-readable explanation containing details about
 // the transition
 func (d *HorizontalPodAutoscalerConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &horizontalPodAutoscalerConditionFields, 4)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
 func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerConditionFields.Get().ObservedGeneration)
+	return diefields.OptionalMutOf[int64](d, &horizontalPodAutoscalerConditionFields, 5)
 }
 
 // list of horizontal pod autoscaler objects.
@@ -801,30 +708,17 @@ func (*HorizontalPodAutoscalerSpecDieMut) DieFrom(b diebase.DieMutBase[*Horizont
 
 var HorizontalPodAutoscalerSpecBlank = diebase.Blank[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerSpecFieldsTable struct {
-	ScaleTargetRef                 diefields.Struct[*HorizontalPodAutoscalerSpec, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MinReplicas                    diefields.Field[*HorizontalPodAutoscalerSpec, *int32]
-	MaxReplicas                    diefields.Field[*HorizontalPodAutoscalerSpec, int32]
-	TargetCPUUtilizationPercentage diefields.Field[*HorizontalPodAutoscalerSpec, *int32]
-}
-
-var horizontalPodAutoscalerSpecFields = &diefields.Table[*horizontalPodAutoscalerSpecFieldsTable]{Build: func() (f *horizontalPodAutoscalerSpecFieldsTable) {
-	f = new(horizontalPodAutoscalerSpecFieldsTable)
-	_ = annotated
-	f.ScaleTargetRef = diefields.NewStruct[*HorizontalPodAutoscalerSpec, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("scaleTargetRef")
-	f.MinReplicas = diefields.NewField[*HorizontalPodAutoscalerSpec, *int32]("minReplicas")
-	f.MaxReplicas = diefields.NewField[*HorizontalPodAutoscalerSpec, int32]("maxReplicas")
-	f.TargetCPUUtilizationPercentage = diefields.NewField[*HorizontalPodAutoscalerSpec, *int32]("targetCPUUtilizationPercentage")
-	return
+var horizontalPodAutoscalerSpecFields = diefields.Table{Of: (*HorizontalPodAutoscalerSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "scaleTargetRef", Kind: diefields.Struct, Die: (*CrossVersionObjectReferenceDie)(nil), DieMut: (*CrossVersionObjectReferenceDieMut)(nil)},
+	{Wire: "minReplicas", Type: (**int32)(nil)},
+	{Wire: "maxReplicas", Type: (*int32)(nil)},
+	{Wire: "targetCPUUtilizationPercentage", Type: (**int32)(nil)},
 }}
 
 // scaleTargetRef is the reference to scaled resource; horizontal pod autoscaler will learn the current resource consumption
 // and will set the desired number of pods by using its Scale subresource.
 func (d *HorizontalPodAutoscalerSpecDie) ScaleTargetRef() *CrossVersionObjectReferenceDie {
-	return diefields.Child(d, horizontalPodAutoscalerSpecFields.Get().ScaleTargetRef)
+	return diefields.Child(d, &horizontalPodAutoscalerSpecFields, 0).(*CrossVersionObjectReferenceDie)
 }
 
 // minReplicas is the lower limit for the number of replicas to which the autoscaler
@@ -833,24 +727,24 @@ func (d *HorizontalPodAutoscalerSpecDie) ScaleTargetRef() *CrossVersionObjectRef
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
 func (d *HorizontalPodAutoscalerSpecDie) MinReplicas() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerSpecFields.Get().MinReplicas)
+	return diefields.OptionalOf[int32](d, &horizontalPodAutoscalerSpecFields, 1)
 }
 
 // maxReplicas is the upper limit for the number of pods that can be set by the autoscaler; cannot be smaller than MinReplicas.
 func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerSpecFields.Get().MaxReplicas)
+	return diefields.ValueOf[int32](d, &horizontalPodAutoscalerSpecFields, 2)
 }
 
 // targetCPUUtilizationPercentage is the target average CPU utilization (represented as a percentage of requested CPU) over all the pods;
 // if not specified the default autoscaling policy will be used.
 func (d *HorizontalPodAutoscalerSpecDie) TargetCPUUtilizationPercentage() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerSpecFields.Get().TargetCPUUtilizationPercentage)
+	return diefields.OptionalOf[int32](d, &horizontalPodAutoscalerSpecFields, 3)
 }
 
 // scaleTargetRef is the reference to scaled resource; horizontal pod autoscaler will learn the current resource consumption
 // and will set the desired number of pods by using its Scale subresource.
 func (d *HorizontalPodAutoscalerSpecDieMut) ScaleTargetRef() *CrossVersionObjectReferenceDieMut {
-	return diefields.ChildMut(d, horizontalPodAutoscalerSpecFields.Get().ScaleTargetRef)
+	return diefields.ChildMut(d, &horizontalPodAutoscalerSpecFields, 0).(*CrossVersionObjectReferenceDieMut)
 }
 
 // minReplicas is the lower limit for the number of replicas to which the autoscaler
@@ -859,18 +753,18 @@ func (d *HorizontalPodAutoscalerSpecDieMut) ScaleTargetRef() *CrossVersionObject
 // metric is configured.  Scaling is active as long as at least one metric value is
 // available.
 func (d *HorizontalPodAutoscalerSpecDieMut) MinReplicas() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerSpecFields.Get().MinReplicas)
+	return diefields.OptionalMutOf[int32](d, &horizontalPodAutoscalerSpecFields, 1)
 }
 
 // maxReplicas is the upper limit for the number of pods that can be set by the autoscaler; cannot be smaller than MinReplicas.
 func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerSpecFields.Get().MaxReplicas)
+	return diefields.ValueMutOf[int32](d, &horizontalPodAutoscalerSpecFields, 2)
 }
 
 // targetCPUUtilizationPercentage is the target average CPU utilization (represented as a percentage of requested CPU) over all the pods;
 // if not specified the default autoscaling policy will be used.
 func (d *HorizontalPodAutoscalerSpecDieMut) TargetCPUUtilizationPercentage() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerSpecFields.Get().TargetCPUUtilizationPercentage)
+	return diefields.OptionalMutOf[int32](d, &horizontalPodAutoscalerSpecFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -902,80 +796,66 @@ func (*HorizontalPodAutoscalerStatusDieMut) DieFrom(b diebase.DieMutBase[*Horizo
 
 var HorizontalPodAutoscalerStatusBlank = diebase.Blank[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type horizontalPodAutoscalerStatusFieldsTable struct {
-	ObservedGeneration              diefields.Field[*HorizontalPodAutoscalerStatus, *int64]
-	LastScaleTime                   diefields.Field[*HorizontalPodAutoscalerStatus, *diemetav1.Time]
-	CurrentReplicas                 diefields.Field[*HorizontalPodAutoscalerStatus, int32]
-	DesiredReplicas                 diefields.Field[*HorizontalPodAutoscalerStatus, int32]
-	CurrentCPUUtilizationPercentage diefields.Field[*HorizontalPodAutoscalerStatus, *int32]
-}
-
-var horizontalPodAutoscalerStatusFields = &diefields.Table[*horizontalPodAutoscalerStatusFieldsTable]{Build: func() (f *horizontalPodAutoscalerStatusFieldsTable) {
-	f = new(horizontalPodAutoscalerStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*HorizontalPodAutoscalerStatus, *int64]("observedGeneration")
-	f.LastScaleTime = diefields.NewField[*HorizontalPodAutoscalerStatus, *diemetav1.Time]("lastScaleTime")
-	f.CurrentReplicas = diefields.NewField[*HorizontalPodAutoscalerStatus, int32]("currentReplicas")
-	f.DesiredReplicas = diefields.NewField[*HorizontalPodAutoscalerStatus, int32]("desiredReplicas")
-	f.CurrentCPUUtilizationPercentage = diefields.NewField[*HorizontalPodAutoscalerStatus, *int32]("currentCPUUtilizationPercentage")
-	return
+var horizontalPodAutoscalerStatusFields = diefields.Table{Of: (*HorizontalPodAutoscalerStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (**int64)(nil)},
+	{Wire: "lastScaleTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "currentReplicas", Type: (*int32)(nil)},
+	{Wire: "desiredReplicas", Type: (*int32)(nil)},
+	{Wire: "currentCPUUtilizationPercentage", Type: (**int32)(nil)},
 }}
 
 // observedGeneration is the most recent generation observed by this autoscaler.
 func (d *HorizontalPodAutoscalerStatusDie) ObservedGeneration() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerStatusFields.Get().ObservedGeneration)
+	return diefields.OptionalOf[int64](d, &horizontalPodAutoscalerStatusFields, 0)
 }
 
 // lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods;
 // used by the autoscaler to control how often the number of pods is changed.
 func (d *HorizontalPodAutoscalerStatusDie) LastScaleTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerStatusFields.Get().LastScaleTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &horizontalPodAutoscalerStatusFields, 1)
 }
 
 // currentReplicas is the current number of replicas of pods managed by this autoscaler.
 func (d *HorizontalPodAutoscalerStatusDie) CurrentReplicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentReplicas)
+	return diefields.ValueOf[int32](d, &horizontalPodAutoscalerStatusFields, 2)
 }
 
 // desiredReplicas is the  desired number of replicas of pods managed by this autoscaler.
 func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, horizontalPodAutoscalerStatusFields.Get().DesiredReplicas)
+	return diefields.ValueOf[int32](d, &horizontalPodAutoscalerStatusFields, 3)
 }
 
 // currentCPUUtilizationPercentage is the current average CPU utilization over all pods, represented as a percentage of requested CPU,
 // e.g. 70 means that an average pod is using now 70% of its requested CPU.
 func (d *HorizontalPodAutoscalerStatusDie) CurrentCPUUtilizationPercentage() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentCPUUtilizationPercentage)
+	return diefields.OptionalOf[int32](d, &horizontalPodAutoscalerStatusFields, 4)
 }
 
 // observedGeneration is the most recent generation observed by this autoscaler.
 func (d *HorizontalPodAutoscalerStatusDieMut) ObservedGeneration() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerStatusFields.Get().ObservedGeneration)
+	return diefields.OptionalMutOf[int64](d, &horizontalPodAutoscalerStatusFields, 0)
 }
 
 // lastScaleTime is the last time the HorizontalPodAutoscaler scaled the number of pods;
 // used by the autoscaler to control how often the number of pods is changed.
 func (d *HorizontalPodAutoscalerStatusDieMut) LastScaleTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerStatusFields.Get().LastScaleTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &horizontalPodAutoscalerStatusFields, 1)
 }
 
 // currentReplicas is the current number of replicas of pods managed by this autoscaler.
 func (d *HorizontalPodAutoscalerStatusDieMut) CurrentReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentReplicas)
+	return diefields.ValueMutOf[int32](d, &horizontalPodAutoscalerStatusFields, 2)
 }
 
 // desiredReplicas is the  desired number of replicas of pods managed by this autoscaler.
 func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, horizontalPodAutoscalerStatusFields.Get().DesiredReplicas)
+	return diefields.ValueMutOf[int32](d, &horizontalPodAutoscalerStatusFields, 3)
 }
 
 // currentCPUUtilizationPercentage is the current average CPU utilization over all pods, represented as a percentage of requested CPU,
 // e.g. 70 means that an average pod is using now 70% of its requested CPU.
 func (d *HorizontalPodAutoscalerStatusDieMut) CurrentCPUUtilizationPercentage() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, horizontalPodAutoscalerStatusFields.Get().CurrentCPUUtilizationPercentage)
+	return diefields.OptionalMutOf[int32](d, &horizontalPodAutoscalerStatusFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -1008,47 +888,32 @@ func (*MetricSpecDieMut) DieFrom(b diebase.DieMutBase[*MetricSpec, *MetricSpecDi
 
 var MetricSpecBlank = diebase.Blank[MetricSpec, *MetricSpecDie, *MetricSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type metricSpecFieldsTable struct {
-	Type              diefields.Field[*MetricSpec, MetricSourceType]
-	Object            diefields.Struct[*MetricSpec, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
-	Pods              diefields.Struct[*MetricSpec, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
-	Resource          diefields.Struct[*MetricSpec, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
-	ContainerResource diefields.Struct[*MetricSpec, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
-	External          diefields.Struct[*MetricSpec, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
-}
-
-var metricSpecFields = &diefields.Table[*metricSpecFieldsTable]{Build: func() (f *metricSpecFieldsTable) {
-	f = new(metricSpecFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*MetricSpec, MetricSourceType]("type")
-	f.Object = diefields.NewStruct[*MetricSpec, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]("object")
-	f.Pods = diefields.NewStruct[*MetricSpec, *PodsMetricSourceDie, *PodsMetricSourceDieMut]("pods")
-	f.Resource = diefields.NewStruct[*MetricSpec, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]("resource")
-	f.ContainerResource = diefields.NewStruct[*MetricSpec, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]("containerResource")
-	f.External = diefields.NewStruct[*MetricSpec, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]("external")
-	return
+var metricSpecFields = diefields.Table{Of: (*MetricSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*MetricSourceType)(nil)},
+	{Wire: "object", Kind: diefields.Struct, Die: (*ObjectMetricSourceDie)(nil), DieMut: (*ObjectMetricSourceDieMut)(nil)},
+	{Wire: "pods", Kind: diefields.Struct, Die: (*PodsMetricSourceDie)(nil), DieMut: (*PodsMetricSourceDieMut)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*ResourceMetricSourceDie)(nil), DieMut: (*ResourceMetricSourceDieMut)(nil)},
+	{Wire: "containerResource", Kind: diefields.Struct, Die: (*ContainerResourceMetricSourceDie)(nil), DieMut: (*ContainerResourceMetricSourceDieMut)(nil)},
+	{Wire: "external", Kind: diefields.Struct, Die: (*ExternalMetricSourceDie)(nil), DieMut: (*ExternalMetricSourceDieMut)(nil)},
 }}
 
 // type is the type of metric source.  It should be one of "ContainerResource",
 // "External", "Object", "Pods" or "Resource", each mapping to a matching field in the object.
 func (d *MetricSpecDie) Type() diefields.Value[MetricSourceType] {
-	return diefields.ValueOf(d, metricSpecFields.Get().Type)
+	return diefields.ValueOf[MetricSourceType](d, &metricSpecFields, 0)
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricSpecDie) Object() *ObjectMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().Object)
+	return diefields.Child(d, &metricSpecFields, 1).(*ObjectMetricSourceDie)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricSpecDie) Pods() *PodsMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().Pods)
+	return diefields.Child(d, &metricSpecFields, 2).(*PodsMetricSourceDie)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1057,7 +922,7 @@ func (d *MetricSpecDie) Pods() *PodsMetricSourceDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDie) Resource() *ResourceMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().Resource)
+	return diefields.Child(d, &metricSpecFields, 3).(*ResourceMetricSourceDie)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1066,7 +931,7 @@ func (d *MetricSpecDie) Resource() *ResourceMetricSourceDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDie) ContainerResource() *ContainerResourceMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().ContainerResource)
+	return diefields.Child(d, &metricSpecFields, 4).(*ContainerResourceMetricSourceDie)
 }
 
 // external refers to a global metric that is not associated
@@ -1075,26 +940,26 @@ func (d *MetricSpecDie) ContainerResource() *ContainerResourceMetricSourceDie {
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricSpecDie) External() *ExternalMetricSourceDie {
-	return diefields.Child(d, metricSpecFields.Get().External)
+	return diefields.Child(d, &metricSpecFields, 5).(*ExternalMetricSourceDie)
 }
 
 // type is the type of metric source.  It should be one of "ContainerResource",
 // "External", "Object", "Pods" or "Resource", each mapping to a matching field in the object.
 func (d *MetricSpecDieMut) Type() diefields.ValueMut[MetricSourceType] {
-	return diefields.ValueMutOf(d, metricSpecFields.Get().Type)
+	return diefields.ValueMutOf[MetricSourceType](d, &metricSpecFields, 0)
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricSpecDieMut) Object() *ObjectMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().Object)
+	return diefields.ChildMut(d, &metricSpecFields, 1).(*ObjectMetricSourceDieMut)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricSpecDieMut) Pods() *PodsMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().Pods)
+	return diefields.ChildMut(d, &metricSpecFields, 2).(*PodsMetricSourceDieMut)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1103,7 +968,7 @@ func (d *MetricSpecDieMut) Pods() *PodsMetricSourceDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDieMut) Resource() *ResourceMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().Resource)
+	return diefields.ChildMut(d, &metricSpecFields, 3).(*ResourceMetricSourceDieMut)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1112,7 +977,7 @@ func (d *MetricSpecDieMut) Resource() *ResourceMetricSourceDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricSpecDieMut) ContainerResource() *ContainerResourceMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().ContainerResource)
+	return diefields.ChildMut(d, &metricSpecFields, 4).(*ContainerResourceMetricSourceDieMut)
 }
 
 // external refers to a global metric that is not associated
@@ -1121,7 +986,7 @@ func (d *MetricSpecDieMut) ContainerResource() *ContainerResourceMetricSourceDie
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricSpecDieMut) External() *ExternalMetricSourceDieMut {
-	return diefields.ChildMut(d, metricSpecFields.Get().External)
+	return diefields.ChildMut(d, &metricSpecFields, 5).(*ExternalMetricSourceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1153,47 +1018,32 @@ func (*MetricStatusDieMut) DieFrom(b diebase.DieMutBase[*MetricStatus, *MetricSt
 
 var MetricStatusBlank = diebase.Blank[MetricStatus, *MetricStatusDie, *MetricStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type metricStatusFieldsTable struct {
-	Type              diefields.Field[*MetricStatus, MetricSourceType]
-	Object            diefields.Struct[*MetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
-	Pods              diefields.Struct[*MetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
-	Resource          diefields.Struct[*MetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
-	ContainerResource diefields.Struct[*MetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
-	External          diefields.Struct[*MetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
-}
-
-var metricStatusFields = &diefields.Table[*metricStatusFieldsTable]{Build: func() (f *metricStatusFieldsTable) {
-	f = new(metricStatusFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*MetricStatus, MetricSourceType]("type")
-	f.Object = diefields.NewStruct[*MetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]("object")
-	f.Pods = diefields.NewStruct[*MetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]("pods")
-	f.Resource = diefields.NewStruct[*MetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]("resource")
-	f.ContainerResource = diefields.NewStruct[*MetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]("containerResource")
-	f.External = diefields.NewStruct[*MetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]("external")
-	return
+var metricStatusFields = diefields.Table{Of: (*MetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*MetricSourceType)(nil)},
+	{Wire: "object", Kind: diefields.Struct, Die: (*ObjectMetricStatusDie)(nil), DieMut: (*ObjectMetricStatusDieMut)(nil)},
+	{Wire: "pods", Kind: diefields.Struct, Die: (*PodsMetricStatusDie)(nil), DieMut: (*PodsMetricStatusDieMut)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*ResourceMetricStatusDie)(nil), DieMut: (*ResourceMetricStatusDieMut)(nil)},
+	{Wire: "containerResource", Kind: diefields.Struct, Die: (*ContainerResourceMetricStatusDie)(nil), DieMut: (*ContainerResourceMetricStatusDieMut)(nil)},
+	{Wire: "external", Kind: diefields.Struct, Die: (*ExternalMetricStatusDie)(nil), DieMut: (*ExternalMetricStatusDieMut)(nil)},
 }}
 
 // type is the type of metric source.  It should be one of "ContainerResource",
 // "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
 func (d *MetricStatusDie) Type() diefields.Value[MetricSourceType] {
-	return diefields.ValueOf(d, metricStatusFields.Get().Type)
+	return diefields.ValueOf[MetricSourceType](d, &metricStatusFields, 0)
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricStatusDie) Object() *ObjectMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().Object)
+	return diefields.Child(d, &metricStatusFields, 1).(*ObjectMetricStatusDie)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricStatusDie) Pods() *PodsMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().Pods)
+	return diefields.Child(d, &metricStatusFields, 2).(*PodsMetricStatusDie)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1202,7 +1052,7 @@ func (d *MetricStatusDie) Pods() *PodsMetricStatusDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDie) Resource() *ResourceMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().Resource)
+	return diefields.Child(d, &metricStatusFields, 3).(*ResourceMetricStatusDie)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1211,7 +1061,7 @@ func (d *MetricStatusDie) Resource() *ResourceMetricStatusDie {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDie) ContainerResource() *ContainerResourceMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().ContainerResource)
+	return diefields.Child(d, &metricStatusFields, 4).(*ContainerResourceMetricStatusDie)
 }
 
 // external refers to a global metric that is not associated
@@ -1220,26 +1070,26 @@ func (d *MetricStatusDie) ContainerResource() *ContainerResourceMetricStatusDie 
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricStatusDie) External() *ExternalMetricStatusDie {
-	return diefields.Child(d, metricStatusFields.Get().External)
+	return diefields.Child(d, &metricStatusFields, 5).(*ExternalMetricStatusDie)
 }
 
 // type is the type of metric source.  It should be one of "ContainerResource",
 // "External", "Object", "Pods" or "Resource", each corresponds to a matching field in the object.
 func (d *MetricStatusDieMut) Type() diefields.ValueMut[MetricSourceType] {
-	return diefields.ValueMutOf(d, metricStatusFields.Get().Type)
+	return diefields.ValueMutOf[MetricSourceType](d, &metricStatusFields, 0)
 }
 
 // object refers to a metric describing a single kubernetes object
 // (for example, hits-per-second on an Ingress object).
 func (d *MetricStatusDieMut) Object() *ObjectMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().Object)
+	return diefields.ChildMut(d, &metricStatusFields, 1).(*ObjectMetricStatusDieMut)
 }
 
 // pods refers to a metric describing each pod in the current scale target
 // (for example, transactions-processed-per-second).  The values will be
 // averaged together before being compared to the target value.
 func (d *MetricStatusDieMut) Pods() *PodsMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().Pods)
+	return diefields.ChildMut(d, &metricStatusFields, 2).(*PodsMetricStatusDieMut)
 }
 
 // resource refers to a resource metric (such as those specified in
@@ -1248,7 +1098,7 @@ func (d *MetricStatusDieMut) Pods() *PodsMetricStatusDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDieMut) Resource() *ResourceMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().Resource)
+	return diefields.ChildMut(d, &metricStatusFields, 3).(*ResourceMetricStatusDieMut)
 }
 
 // containerResource refers to a resource metric (such as those specified in
@@ -1257,7 +1107,7 @@ func (d *MetricStatusDieMut) Resource() *ResourceMetricStatusDieMut {
 // Kubernetes, and have special scaling options on top of those available
 // to normal per-pod metrics using the "pods" source.
 func (d *MetricStatusDieMut) ContainerResource() *ContainerResourceMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().ContainerResource)
+	return diefields.ChildMut(d, &metricStatusFields, 4).(*ContainerResourceMetricStatusDieMut)
 }
 
 // external refers to a global metric that is not associated
@@ -1266,7 +1116,7 @@ func (d *MetricStatusDieMut) ContainerResource() *ContainerResourceMetricStatusD
 // (for example length of queue in cloud messaging service, or
 // QPS from loadbalancer running outside of cluster).
 func (d *MetricStatusDieMut) External() *ExternalMetricStatusDieMut {
-	return diefields.ChildMut(d, metricStatusFields.Get().External)
+	return diefields.ChildMut(d, &metricStatusFields, 5).(*ExternalMetricStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1299,82 +1149,68 @@ func (*ObjectMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ObjectMetricSourc
 
 var ObjectMetricSourceBlank = diebase.Blank[ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type objectMetricSourceFieldsTable struct {
-	Target       diefields.Struct[*ObjectMetricSource, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MetricName   diefields.Field[*ObjectMetricSource, string]
-	TargetValue  diefields.Field[*ObjectMetricSource, resource.Quantity]
-	Selector     diefields.Struct[*ObjectMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	AverageValue diefields.Field[*ObjectMetricSource, *resource.Quantity]
-}
-
-var objectMetricSourceFields = &diefields.Table[*objectMetricSourceFieldsTable]{Build: func() (f *objectMetricSourceFieldsTable) {
-	f = new(objectMetricSourceFieldsTable)
-	_ = annotated
-	f.Target = diefields.NewStruct[*ObjectMetricSource, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("target")
-	f.MetricName = diefields.NewField[*ObjectMetricSource, string]("metricName")
-	f.TargetValue = diefields.NewField[*ObjectMetricSource, resource.Quantity]("targetValue")
-	f.Selector = diefields.NewStruct[*ObjectMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.AverageValue = diefields.NewField[*ObjectMetricSource, *resource.Quantity]("averageValue")
-	return
+var objectMetricSourceFields = diefields.Table{Of: (*ObjectMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "target", Kind: diefields.Struct, Die: (*CrossVersionObjectReferenceDie)(nil), DieMut: (*CrossVersionObjectReferenceDieMut)(nil)},
+	{Wire: "metricName", Type: (*string)(nil)},
+	{Wire: "targetValue", Type: (*resource.Quantity)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "averageValue", Type: (**resource.Quantity)(nil)},
 }}
 
 // target is the described Kubernetes object.
 func (d *ObjectMetricSourceDie) Target() *CrossVersionObjectReferenceDie {
-	return diefields.Child(d, objectMetricSourceFields.Get().Target)
+	return diefields.Child(d, &objectMetricSourceFields, 0).(*CrossVersionObjectReferenceDie)
 }
 
 // metricName is the name of the metric in question.
 func (d *ObjectMetricSourceDie) MetricName() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetricSourceFields.Get().MetricName)
+	return diefields.ValueOf[string](d, &objectMetricSourceFields, 1)
 }
 
 // targetValue is the target value of the metric (as a quantity).
 func (d *ObjectMetricSourceDie) TargetValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, objectMetricSourceFields.Get().TargetValue)
+	return diefields.ValueOf[resource.Quantity](d, &objectMetricSourceFields, 2)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric.
 // When set, it is passed as an additional parameter to the metrics server for more specific metrics scoping
 // When unset, just the metricName will be used to gather metrics.
 func (d *ObjectMetricSourceDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, objectMetricSourceFields.Get().Selector)
+	return diefields.Child(d, &objectMetricSourceFields, 3).(*diemetav1.LabelSelectorDie)
 }
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *ObjectMetricSourceDie) AverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, objectMetricSourceFields.Get().AverageValue)
+	return diefields.OptionalOf[resource.Quantity](d, &objectMetricSourceFields, 4)
 }
 
 // target is the described Kubernetes object.
 func (d *ObjectMetricSourceDieMut) Target() *CrossVersionObjectReferenceDieMut {
-	return diefields.ChildMut(d, objectMetricSourceFields.Get().Target)
+	return diefields.ChildMut(d, &objectMetricSourceFields, 0).(*CrossVersionObjectReferenceDieMut)
 }
 
 // metricName is the name of the metric in question.
 func (d *ObjectMetricSourceDieMut) MetricName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetricSourceFields.Get().MetricName)
+	return diefields.ValueMutOf[string](d, &objectMetricSourceFields, 1)
 }
 
 // targetValue is the target value of the metric (as a quantity).
 func (d *ObjectMetricSourceDieMut) TargetValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, objectMetricSourceFields.Get().TargetValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &objectMetricSourceFields, 2)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric.
 // When set, it is passed as an additional parameter to the metrics server for more specific metrics scoping
 // When unset, just the metricName will be used to gather metrics.
 func (d *ObjectMetricSourceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, objectMetricSourceFields.Get().Selector)
+	return diefields.ChildMut(d, &objectMetricSourceFields, 3).(*diemetav1.LabelSelectorDieMut)
 }
 
 // averageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *ObjectMetricSourceDieMut) AverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, objectMetricSourceFields.Get().AverageValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &objectMetricSourceFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -1407,82 +1243,68 @@ func (*ObjectMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ObjectMetricStatu
 
 var ObjectMetricStatusBlank = diebase.Blank[ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type objectMetricStatusFieldsTable struct {
-	Target       diefields.Struct[*ObjectMetricStatus, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MetricName   diefields.Field[*ObjectMetricStatus, string]
-	CurrentValue diefields.Field[*ObjectMetricStatus, resource.Quantity]
-	Selector     diefields.Struct[*ObjectMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	AverageValue diefields.Field[*ObjectMetricStatus, *resource.Quantity]
-}
-
-var objectMetricStatusFields = &diefields.Table[*objectMetricStatusFieldsTable]{Build: func() (f *objectMetricStatusFieldsTable) {
-	f = new(objectMetricStatusFieldsTable)
-	_ = annotated
-	f.Target = diefields.NewStruct[*ObjectMetricStatus, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("target")
-	f.MetricName = diefields.NewField[*ObjectMetricStatus, string]("metricName")
-	f.CurrentValue = diefields.NewField[*ObjectMetricStatus, resource.Quantity]("currentValue")
-	f.Selector = diefields.NewStruct[*ObjectMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.AverageValue = diefields.NewField[*ObjectMetricStatus, *resource.Quantity]("averageValue")
-	return
+var objectMetricStatusFields = diefields.Table{Of: (*ObjectMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "target", Kind: diefields.Struct, Die: (*CrossVersionObjectReferenceDie)(nil), DieMut: (*CrossVersionObjectReferenceDieMut)(nil)},
+	{Wire: "metricName", Type: (*string)(nil)},
+	{Wire: "currentValue", Type: (*resource.Quantity)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
+	{Wire: "averageValue", Type: (**resource.Quantity)(nil)},
 }}
 
 // target is the described Kubernetes object.
 func (d *ObjectMetricStatusDie) Target() *CrossVersionObjectReferenceDie {
-	return diefields.Child(d, objectMetricStatusFields.Get().Target)
+	return diefields.Child(d, &objectMetricStatusFields, 0).(*CrossVersionObjectReferenceDie)
 }
 
 // metricName is the name of the metric in question.
 func (d *ObjectMetricStatusDie) MetricName() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetricStatusFields.Get().MetricName)
+	return diefields.ValueOf[string](d, &objectMetricStatusFields, 1)
 }
 
 // currentValue is the current value of the metric (as a quantity).
 func (d *ObjectMetricStatusDie) CurrentValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, objectMetricStatusFields.Get().CurrentValue)
+	return diefields.ValueOf[resource.Quantity](d, &objectMetricStatusFields, 2)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set in the ObjectMetricSource, it is passed as an additional parameter to the metrics server for more specific metrics scoping.
 // When unset, just the metricName will be used to gather metrics.
 func (d *ObjectMetricStatusDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, objectMetricStatusFields.Get().Selector)
+	return diefields.Child(d, &objectMetricStatusFields, 3).(*diemetav1.LabelSelectorDie)
 }
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *ObjectMetricStatusDie) AverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, objectMetricStatusFields.Get().AverageValue)
+	return diefields.OptionalOf[resource.Quantity](d, &objectMetricStatusFields, 4)
 }
 
 // target is the described Kubernetes object.
 func (d *ObjectMetricStatusDieMut) Target() *CrossVersionObjectReferenceDieMut {
-	return diefields.ChildMut(d, objectMetricStatusFields.Get().Target)
+	return diefields.ChildMut(d, &objectMetricStatusFields, 0).(*CrossVersionObjectReferenceDieMut)
 }
 
 // metricName is the name of the metric in question.
 func (d *ObjectMetricStatusDieMut) MetricName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetricStatusFields.Get().MetricName)
+	return diefields.ValueMutOf[string](d, &objectMetricStatusFields, 1)
 }
 
 // currentValue is the current value of the metric (as a quantity).
 func (d *ObjectMetricStatusDieMut) CurrentValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, objectMetricStatusFields.Get().CurrentValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &objectMetricStatusFields, 2)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set in the ObjectMetricSource, it is passed as an additional parameter to the metrics server for more specific metrics scoping.
 // When unset, just the metricName will be used to gather metrics.
 func (d *ObjectMetricStatusDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, objectMetricStatusFields.Get().Selector)
+	return diefields.ChildMut(d, &objectMetricStatusFields, 3).(*diemetav1.LabelSelectorDieMut)
 }
 
 // averageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *ObjectMetricStatusDieMut) AverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, objectMetricStatusFields.Get().AverageValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &objectMetricStatusFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -1517,58 +1339,46 @@ func (*PodsMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*PodsMetricSource, *
 
 var PodsMetricSourceBlank = diebase.Blank[PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podsMetricSourceFieldsTable struct {
-	MetricName         diefields.Field[*PodsMetricSource, string]
-	TargetAverageValue diefields.Field[*PodsMetricSource, resource.Quantity]
-	Selector           diefields.Struct[*PodsMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-}
-
-var podsMetricSourceFields = &diefields.Table[*podsMetricSourceFieldsTable]{Build: func() (f *podsMetricSourceFieldsTable) {
-	f = new(podsMetricSourceFieldsTable)
-	_ = annotated
-	f.MetricName = diefields.NewField[*PodsMetricSource, string]("metricName")
-	f.TargetAverageValue = diefields.NewField[*PodsMetricSource, resource.Quantity]("targetAverageValue")
-	f.Selector = diefields.NewStruct[*PodsMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	return
+var podsMetricSourceFields = diefields.Table{Of: (*PodsMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metricName", Type: (*string)(nil)},
+	{Wire: "targetAverageValue", Type: (*resource.Quantity)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // metricName is the name of the metric in question
 func (d *PodsMetricSourceDie) MetricName() diefields.Value[string] {
-	return diefields.ValueOf(d, podsMetricSourceFields.Get().MetricName)
+	return diefields.ValueOf[string](d, &podsMetricSourceFields, 0)
 }
 
 // targetAverageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *PodsMetricSourceDie) TargetAverageValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, podsMetricSourceFields.Get().TargetAverageValue)
+	return diefields.ValueOf[resource.Quantity](d, &podsMetricSourceFields, 1)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set, it is passed as an additional parameter to the metrics server for more specific metrics scoping
 // When unset, just the metricName will be used to gather metrics.
 func (d *PodsMetricSourceDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, podsMetricSourceFields.Get().Selector)
+	return diefields.Child(d, &podsMetricSourceFields, 2).(*diemetav1.LabelSelectorDie)
 }
 
 // metricName is the name of the metric in question
 func (d *PodsMetricSourceDieMut) MetricName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podsMetricSourceFields.Get().MetricName)
+	return diefields.ValueMutOf[string](d, &podsMetricSourceFields, 0)
 }
 
 // targetAverageValue is the target value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *PodsMetricSourceDieMut) TargetAverageValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, podsMetricSourceFields.Get().TargetAverageValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &podsMetricSourceFields, 1)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set, it is passed as an additional parameter to the metrics server for more specific metrics scoping
 // When unset, just the metricName will be used to gather metrics.
 func (d *PodsMetricSourceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, podsMetricSourceFields.Get().Selector)
+	return diefields.ChildMut(d, &podsMetricSourceFields, 2).(*diemetav1.LabelSelectorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1601,58 +1411,46 @@ func (*PodsMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*PodsMetricStatus, *
 
 var PodsMetricStatusBlank = diebase.Blank[PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podsMetricStatusFieldsTable struct {
-	MetricName          diefields.Field[*PodsMetricStatus, string]
-	CurrentAverageValue diefields.Field[*PodsMetricStatus, resource.Quantity]
-	Selector            diefields.Struct[*PodsMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-}
-
-var podsMetricStatusFields = &diefields.Table[*podsMetricStatusFieldsTable]{Build: func() (f *podsMetricStatusFieldsTable) {
-	f = new(podsMetricStatusFieldsTable)
-	_ = annotated
-	f.MetricName = diefields.NewField[*PodsMetricStatus, string]("metricName")
-	f.CurrentAverageValue = diefields.NewField[*PodsMetricStatus, resource.Quantity]("currentAverageValue")
-	f.Selector = diefields.NewStruct[*PodsMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	return
+var podsMetricStatusFields = diefields.Table{Of: (*PodsMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metricName", Type: (*string)(nil)},
+	{Wire: "currentAverageValue", Type: (*resource.Quantity)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // metricName is the name of the metric in question
 func (d *PodsMetricStatusDie) MetricName() diefields.Value[string] {
-	return diefields.ValueOf(d, podsMetricStatusFields.Get().MetricName)
+	return diefields.ValueOf[string](d, &podsMetricStatusFields, 0)
 }
 
 // currentAverageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *PodsMetricStatusDie) CurrentAverageValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, podsMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.ValueOf[resource.Quantity](d, &podsMetricStatusFields, 1)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set in the PodsMetricSource, it is passed as an additional parameter to the metrics server for more specific metrics scoping.
 // When unset, just the metricName will be used to gather metrics.
 func (d *PodsMetricStatusDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, podsMetricStatusFields.Get().Selector)
+	return diefields.Child(d, &podsMetricStatusFields, 2).(*diemetav1.LabelSelectorDie)
 }
 
 // metricName is the name of the metric in question
 func (d *PodsMetricStatusDieMut) MetricName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podsMetricStatusFields.Get().MetricName)
+	return diefields.ValueMutOf[string](d, &podsMetricStatusFields, 0)
 }
 
 // currentAverageValue is the current value of the average of the
 // metric across all relevant pods (as a quantity)
 func (d *PodsMetricStatusDieMut) CurrentAverageValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, podsMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &podsMetricStatusFields, 1)
 }
 
 // selector is the string-encoded form of a standard kubernetes label selector for the given metric
 // When set in the PodsMetricSource, it is passed as an additional parameter to the metrics server for more specific metrics scoping.
 // When unset, just the metricName will be used to gather metrics.
 func (d *PodsMetricStatusDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, podsMetricStatusFields.Get().Selector)
+	return diefields.ChildMut(d, &podsMetricStatusFields, 2).(*diemetav1.LabelSelectorDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1690,60 +1488,48 @@ func (*ResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ResourceMetricS
 
 var ResourceMetricSourceBlank = diebase.Blank[ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceMetricSourceFieldsTable struct {
-	Name                     diefields.Field[*ResourceMetricSource, diecorev1.ResourceName]
-	TargetAverageUtilization diefields.Field[*ResourceMetricSource, *int32]
-	TargetAverageValue       diefields.Field[*ResourceMetricSource, *resource.Quantity]
-}
-
-var resourceMetricSourceFields = &diefields.Table[*resourceMetricSourceFieldsTable]{Build: func() (f *resourceMetricSourceFieldsTable) {
-	f = new(resourceMetricSourceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResourceMetricSource, diecorev1.ResourceName]("name")
-	f.TargetAverageUtilization = diefields.NewField[*ResourceMetricSource, *int32]("targetAverageUtilization")
-	f.TargetAverageValue = diefields.NewField[*ResourceMetricSource, *resource.Quantity]("targetAverageValue")
-	return
+var resourceMetricSourceFields = diefields.Table{Of: (*ResourceMetricSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "targetAverageUtilization", Type: (**int32)(nil)},
+	{Wire: "targetAverageValue", Type: (**resource.Quantity)(nil)},
 }}
 
 // name is the name of the resource in question.
 func (d *ResourceMetricSourceDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, resourceMetricSourceFields.Get().Name)
+	return diefields.ValueOf[diecorev1.ResourceName](d, &resourceMetricSourceFields, 0)
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 func (d *ResourceMetricSourceDie) TargetAverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, resourceMetricSourceFields.Get().TargetAverageUtilization)
+	return diefields.OptionalOf[int32](d, &resourceMetricSourceFields, 1)
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 func (d *ResourceMetricSourceDie) TargetAverageValue() diefields.Optional[resource.Quantity] {
-	return diefields.OptionalOf(d, resourceMetricSourceFields.Get().TargetAverageValue)
+	return diefields.OptionalOf[resource.Quantity](d, &resourceMetricSourceFields, 2)
 }
 
 // name is the name of the resource in question.
 func (d *ResourceMetricSourceDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, resourceMetricSourceFields.Get().Name)
+	return diefields.ValueMutOf[diecorev1.ResourceName](d, &resourceMetricSourceFields, 0)
 }
 
 // targetAverageUtilization is the target value of the average of the
 // resource metric across all relevant pods, represented as a percentage of
 // the requested value of the resource for the pods.
 func (d *ResourceMetricSourceDieMut) TargetAverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, resourceMetricSourceFields.Get().TargetAverageUtilization)
+	return diefields.OptionalMutOf[int32](d, &resourceMetricSourceFields, 1)
 }
 
 // targetAverageValue is the target value of the average of the
 // resource metric across all relevant pods, as a raw value (instead of as
 // a percentage of the request), similar to the "pods" metric source type.
 func (d *ResourceMetricSourceDieMut) TargetAverageValue() diefields.OptionalMut[resource.Quantity] {
-	return diefields.OptionalMutOf(d, resourceMetricSourceFields.Get().TargetAverageValue)
+	return diefields.OptionalMutOf[resource.Quantity](d, &resourceMetricSourceFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1779,27 +1565,15 @@ func (*ResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourceMetricS
 
 var ResourceMetricStatusBlank = diebase.Blank[ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourceMetricStatusFieldsTable struct {
-	Name                      diefields.Field[*ResourceMetricStatus, diecorev1.ResourceName]
-	CurrentAverageUtilization diefields.Field[*ResourceMetricStatus, *int32]
-	CurrentAverageValue       diefields.Field[*ResourceMetricStatus, resource.Quantity]
-}
-
-var resourceMetricStatusFields = &diefields.Table[*resourceMetricStatusFieldsTable]{Build: func() (f *resourceMetricStatusFieldsTable) {
-	f = new(resourceMetricStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ResourceMetricStatus, diecorev1.ResourceName]("name")
-	f.CurrentAverageUtilization = diefields.NewField[*ResourceMetricStatus, *int32]("currentAverageUtilization")
-	f.CurrentAverageValue = diefields.NewField[*ResourceMetricStatus, resource.Quantity]("currentAverageValue")
-	return
+var resourceMetricStatusFields = diefields.Table{Of: (*ResourceMetricStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*diecorev1.ResourceName)(nil)},
+	{Wire: "currentAverageUtilization", Type: (**int32)(nil)},
+	{Wire: "currentAverageValue", Type: (*resource.Quantity)(nil)},
 }}
 
 // name is the name of the resource in question.
 func (d *ResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName] {
-	return diefields.ValueOf(d, resourceMetricStatusFields.Get().Name)
+	return diefields.ValueOf[diecorev1.ResourceName](d, &resourceMetricStatusFields, 0)
 }
 
 // currentAverageUtilization is the current value of the average of the
@@ -1808,7 +1582,7 @@ func (d *ResourceMetricStatusDie) Name() diefields.Value[diecorev1.ResourceName]
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
 func (d *ResourceMetricStatusDie) CurrentAverageUtilization() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, resourceMetricStatusFields.Get().CurrentAverageUtilization)
+	return diefields.OptionalOf[int32](d, &resourceMetricStatusFields, 1)
 }
 
 // currentAverageValue is the current value of the average of the
@@ -1816,12 +1590,12 @@ func (d *ResourceMetricStatusDie) CurrentAverageUtilization() diefields.Optional
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
 func (d *ResourceMetricStatusDie) CurrentAverageValue() diefields.Value[resource.Quantity] {
-	return diefields.ValueOf(d, resourceMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.ValueOf[resource.Quantity](d, &resourceMetricStatusFields, 2)
 }
 
 // name is the name of the resource in question.
 func (d *ResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.ResourceName] {
-	return diefields.ValueMutOf(d, resourceMetricStatusFields.Get().Name)
+	return diefields.ValueMutOf[diecorev1.ResourceName](d, &resourceMetricStatusFields, 0)
 }
 
 // currentAverageUtilization is the current value of the average of the
@@ -1830,7 +1604,7 @@ func (d *ResourceMetricStatusDieMut) Name() diefields.ValueMut[diecorev1.Resourc
 // present if `targetAverageValue` was set in the corresponding metric
 // specification.
 func (d *ResourceMetricStatusDieMut) CurrentAverageUtilization() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, resourceMetricStatusFields.Get().CurrentAverageUtilization)
+	return diefields.OptionalMutOf[int32](d, &resourceMetricStatusFields, 1)
 }
 
 // currentAverageValue is the current value of the average of the
@@ -1838,7 +1612,7 @@ func (d *ResourceMetricStatusDieMut) CurrentAverageUtilization() diefields.Optio
 // a percentage of the request), similar to the "pods" metric source type.
 // It will always be set, regardless of the corresponding metric specification.
 func (d *ResourceMetricStatusDieMut) CurrentAverageValue() diefields.ValueMut[resource.Quantity] {
-	return diefields.ValueMutOf(d, resourceMetricStatusFields.Get().CurrentAverageValue)
+	return diefields.ValueMutOf[resource.Quantity](d, &resourceMetricStatusFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1870,26 +1644,12 @@ func (*ScaleDieMut) DieFrom(b diebase.DieMutBase[*Scale, *ScaleDie, *ScaleDieMut
 
 var ScaleBlank = diebase.BlankOf[Scale, *ScaleDie, *ScaleDieMut](Scale{TypeMeta: metav1.TypeMeta{APIVersion: "autoscaling/v1", Kind: "Scale"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type scaleFieldsTable struct {
-	Kind       diefields.Field[*Scale, string]
-	APIVersion diefields.Field[*Scale, string]
-	Metadata   diefields.Struct[*Scale, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Scale, *ScaleSpecDie, *ScaleSpecDieMut]
-	Status     diefields.Struct[*Scale, *ScaleStatusDie, *ScaleStatusDieMut]
-}
-
-var scaleFields = &diefields.Table[*scaleFieldsTable]{Build: func() (f *scaleFieldsTable) {
-	f = new(scaleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Scale, string]("kind")
-	f.APIVersion = diefields.NewField[*Scale, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Scale, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Scale, *ScaleSpecDie, *ScaleSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Scale, *ScaleStatusDie, *ScaleStatusDieMut]("status")
-	return
+var scaleFields = diefields.Table{Of: (*Scale)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ScaleSpecDie)(nil), DieMut: (*ScaleSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ScaleStatusDie)(nil), DieMut: (*ScaleStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1898,7 +1658,7 @@ var scaleFields = &diefields.Table[*scaleFieldsTable]{Build: func() (f *scaleFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ScaleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, scaleFields.Get().Kind)
+	return diefields.ValueOf[string](d, &scaleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1906,19 +1666,21 @@ func (d *ScaleDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ScaleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, scaleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &scaleFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ScaleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, scaleFields.Get().Metadata)
+	return diefields.Child(d, &scaleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
-func (d *ScaleDie) Spec() *ScaleSpecDie { return diefields.Child(d, scaleFields.Get().Spec) }
+func (d *ScaleDie) Spec() *ScaleSpecDie { return diefields.Child(d, &scaleFields, 3).(*ScaleSpecDie) }
 
 // status is the current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
-func (d *ScaleDie) Status() *ScaleStatusDie { return diefields.Child(d, scaleFields.Get().Status) }
+func (d *ScaleDie) Status() *ScaleStatusDie {
+	return diefields.Child(d, &scaleFields, 4).(*ScaleStatusDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -1926,7 +1688,7 @@ func (d *ScaleDie) Status() *ScaleStatusDie { return diefields.Child(d, scaleFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ScaleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, scaleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &scaleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1934,20 +1696,22 @@ func (d *ScaleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ScaleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, scaleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &scaleFields, 1)
 }
 
 // metadata is the standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.
 func (d *ScaleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, scaleFields.Get().Metadata)
+	return diefields.ChildMut(d, &scaleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the behavior of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.
-func (d *ScaleDieMut) Spec() *ScaleSpecDieMut { return diefields.ChildMut(d, scaleFields.Get().Spec) }
+func (d *ScaleDieMut) Spec() *ScaleSpecDieMut {
+	return diefields.ChildMut(d, &scaleFields, 3).(*ScaleSpecDieMut)
+}
 
 // status is the current status of the scale. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status. Read-only.
 func (d *ScaleDieMut) Status() *ScaleStatusDieMut {
-	return diefields.ChildMut(d, scaleFields.Get().Status)
+	return diefields.ChildMut(d, &scaleFields, 4).(*ScaleStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1979,28 +1743,18 @@ func (*ScaleSpecDieMut) DieFrom(b diebase.DieMutBase[*ScaleSpec, *ScaleSpecDie, 
 
 var ScaleSpecBlank = diebase.Blank[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type scaleSpecFieldsTable struct {
-	Replicas diefields.Field[*ScaleSpec, int32]
-}
-
-var scaleSpecFields = &diefields.Table[*scaleSpecFieldsTable]{Build: func() (f *scaleSpecFieldsTable) {
-	f = new(scaleSpecFieldsTable)
-	_ = annotated
-	f.Replicas = diefields.NewField[*ScaleSpec, int32]("replicas")
-	return
+var scaleSpecFields = diefields.Table{Of: (*ScaleSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "replicas", Type: (*int32)(nil)},
 }}
 
 // replicas is the desired number of instances for the scaled object.
 func (d *ScaleSpecDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, scaleSpecFields.Get().Replicas)
+	return diefields.ValueOf[int32](d, &scaleSpecFields, 0)
 }
 
 // replicas is the desired number of instances for the scaled object.
 func (d *ScaleSpecDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, scaleSpecFields.Get().Replicas)
+	return diefields.ValueMutOf[int32](d, &scaleSpecFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -2032,25 +1786,14 @@ func (*ScaleStatusDieMut) DieFrom(b diebase.DieMutBase[*ScaleStatus, *ScaleStatu
 
 var ScaleStatusBlank = diebase.Blank[ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type scaleStatusFieldsTable struct {
-	Replicas diefields.Field[*ScaleStatus, int32]
-	Selector diefields.Field[*ScaleStatus, string]
-}
-
-var scaleStatusFields = &diefields.Table[*scaleStatusFieldsTable]{Build: func() (f *scaleStatusFieldsTable) {
-	f = new(scaleStatusFieldsTable)
-	_ = annotated
-	f.Replicas = diefields.NewField[*ScaleStatus, int32]("replicas")
-	f.Selector = diefields.NewField[*ScaleStatus, string]("selector")
-	return
+var scaleStatusFields = diefields.Table{Of: (*ScaleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "replicas", Type: (*int32)(nil)},
+	{Wire: "selector", Type: (*string)(nil)},
 }}
 
 // replicas is the actual number of observed instances of the scaled object.
 func (d *ScaleStatusDie) Replicas() diefields.Value[int32] {
-	return diefields.ValueOf(d, scaleStatusFields.Get().Replicas)
+	return diefields.ValueOf[int32](d, &scaleStatusFields, 0)
 }
 
 // selector is the label query over pods that should match the replicas count. This is same
@@ -2058,12 +1801,12 @@ func (d *ScaleStatusDie) Replicas() diefields.Value[int32] {
 // by clients. The string will be in the same format as the query-param syntax.
 // More info about label selectors: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
 func (d *ScaleStatusDie) Selector() diefields.Value[string] {
-	return diefields.ValueOf(d, scaleStatusFields.Get().Selector)
+	return diefields.ValueOf[string](d, &scaleStatusFields, 1)
 }
 
 // replicas is the actual number of observed instances of the scaled object.
 func (d *ScaleStatusDieMut) Replicas() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, scaleStatusFields.Get().Replicas)
+	return diefields.ValueMutOf[int32](d, &scaleStatusFields, 0)
 }
 
 // selector is the label query over pods that should match the replicas count. This is same
@@ -2071,7 +1814,7 @@ func (d *ScaleStatusDieMut) Replicas() diefields.ValueMut[int32] {
 // by clients. The string will be in the same format as the query-param syntax.
 // More info about label selectors: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
 func (d *ScaleStatusDieMut) Selector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, scaleStatusFields.Get().Selector)
+	return diefields.ValueMutOf[string](d, &scaleStatusFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2197,25 +1940,25 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/autoscaling/v1",
 	},
 	Tables: func() {
-		containerResourceMetricSourceFields.Get()
-		containerResourceMetricStatusFields.Get()
-		crossVersionObjectReferenceFields.Get()
-		externalMetricSourceFields.Get()
-		externalMetricStatusFields.Get()
-		horizontalPodAutoscalerFields.Get()
-		horizontalPodAutoscalerConditionFields.Get()
-		horizontalPodAutoscalerSpecFields.Get()
-		horizontalPodAutoscalerStatusFields.Get()
-		metricSpecFields.Get()
-		metricStatusFields.Get()
-		objectMetricSourceFields.Get()
-		objectMetricStatusFields.Get()
-		podsMetricSourceFields.Get()
-		podsMetricStatusFields.Get()
-		resourceMetricSourceFields.Get()
-		resourceMetricStatusFields.Get()
-		scaleFields.Get()
-		scaleSpecFields.Get()
-		scaleStatusFields.Get()
+		containerResourceMetricSourceFields.Build()
+		containerResourceMetricStatusFields.Build()
+		crossVersionObjectReferenceFields.Build()
+		externalMetricSourceFields.Build()
+		externalMetricStatusFields.Build()
+		horizontalPodAutoscalerFields.Build()
+		horizontalPodAutoscalerConditionFields.Build()
+		horizontalPodAutoscalerSpecFields.Build()
+		horizontalPodAutoscalerStatusFields.Build()
+		metricSpecFields.Build()
+		metricStatusFields.Build()
+		objectMetricSourceFields.Build()
+		objectMetricStatusFields.Build()
+		podsMetricSourceFields.Build()
+		podsMetricStatusFields.Build()
+		resourceMetricSourceFields.Build()
+		resourceMetricStatusFields.Build()
+		scaleFields.Build()
+		scaleSpecFields.Build()
+		scaleStatusFields.Build()
 	},
 })

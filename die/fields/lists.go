@@ -32,68 +32,48 @@ import (
 // appends and removes them. Each write is of the whole list, so patches are
 // as they were.
 
-// ListField is a list field of the value P points to, other than a list map, of E elements, whose
-// handles are ED and EDM: dies of E where E has them, and [Value] and
-// [ValueMut] where it doesn't.
-type ListField[P, E, ED, EDM any] struct {
-	fd      *core.FieldDesc
-	wrap    func(h *core.Holder, list base.Path, i int) ED
-	wrapMut func(h *core.Holder, list base.Path, i int) EDM
-}
-
-// NewList declares a list field of the value P points to whose E elements
-// have dies, ED and EDM.
-func NewList[P, E, ED, EDM any](wire string) ListField[P, E, ED, EDM] {
-	fd := listField(elem[P](), reflect.TypeFor[E](), wire)
-	// for code that walks dies by their fields, such as validation
-	fd.Dies = childDies[ED, EDM]
-	return ListField[P, E, ED, EDM]{
-		fd: fd,
-		wrap: func(h *core.Holder, list base.Path, i int) ED {
-			return dies.Wrap[ED](h, core.ChildPath(list, core.IndexStep(i)))
-		},
-		wrapMut: func(h *core.Holder, list base.Path, i int) EDM {
-			return dies.Wrap[EDM](h, core.ChildPath(list, core.IndexStep(i)))
-		},
-	}
-}
-
-// NewValueList declares a list field of the value P points to whose E
-// elements have no dies, such as strings, whose handles are [Value] and
-// [ValueMut].
-func NewValueList[P, E any](wire string) ListField[P, E, Value[E], ValueMut[E]] {
-	return ListField[P, E, Value[E], ValueMut[E]]{
-		fd:   listField(elem[P](), reflect.TypeFor[E](), wire),
-		wrap: func(h *core.Holder, list base.Path, i int) Value[E] { return Value[E]{elementLeaf(h, list, i)} },
-		wrapMut: func(h *core.Holder, list base.Path, i int) ValueMut[E] {
-			return ValueMut[E]{Value[E]{elementLeaf(h, list, i)}}
-		},
-	}
-}
-
 func elementLeaf(h *core.Holder, list base.Path, i int) leaf {
 	return leaf{h: h, at: list, rel: base.Path{core.IndexStep(i)}}
 }
 
-// listField finds a list field of E elements, of any slice type of them.
-func listField(t, e reflect.Type, wire string) *core.FieldDesc {
-	fd := lookup(t, wire, nil)
-	if fd.Typ.Kind() != reflect.Slice || fd.Typ.Elem() != e {
-		panic(core.Errorf("die: field %q of %s is %s, not a list of %s", wire, t, fd.Typ, e))
-	}
-	return fd
+func elementDie[D any](h *core.Holder, list base.Path, i int) D {
+	return dies.Wrap[D](h, core.ChildPath(list, core.IndexStep(i)))
 }
 
-// ListOf returns the handle of a list field of an immutable die.
-func ListOf[P, E, ED, EDM any](d base.LocatedAsPtr[P], f ListField[P, E, ED, EDM]) *List[E, ED] {
-	h, at := dies.MustStateOf(d)
-	return &List[E, ED]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire)), t: f.fd.Typ, wrap: f.wrap}
+func elementValue[E any](h *core.Holder, list base.Path, i int) Value[E] {
+	return Value[E]{elementLeaf(h, list, i)}
 }
 
-// ListMutOf returns the handle of a list field of a mutable die.
-func ListMutOf[P, E, ED, EDM any](d base.LocatedAsPtr[P], f ListField[P, E, ED, EDM]) *ListMut[E, ED, EDM] {
-	h, at := dies.MustStateOf(d)
-	return &ListMut[E, ED, EDM]{List: List[E, EDM]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire)), t: f.fd.Typ, wrap: f.wrapMut}, readOnly: f.wrap}
+func elementValueMut[E any](h *core.Holder, list base.Path, i int) ValueMut[E] {
+	return ValueMut[E]{Value[E]{elementLeaf(h, list, i)}}
+}
+
+// ListOf returns the handle of a list field of an immutable die, whose
+// elements have dies.
+func ListOf[E, ED any](d any, t *Table, i int) *List[E, ED] {
+	f, h, at := located(d, t, i)
+	return &List[E, ED]{h: h, at: at, t: f.fd.Typ, wrap: elementDie[ED]}
+}
+
+// ListMutOf returns the handle of a list field of a mutable die, whose
+// elements have dies.
+func ListMutOf[E, ED, EDM any](d any, t *Table, i int) *ListMut[E, ED, EDM] {
+	f, h, at := located(d, t, i)
+	return &ListMut[E, ED, EDM]{List: List[E, EDM]{h: h, at: at, t: f.fd.Typ, wrap: elementDie[EDM]}, readOnly: elementDie[ED]}
+}
+
+// ValueListOf returns the handle of a list field of an immutable die, whose
+// elements have no dies, such as strings.
+func ValueListOf[E any](d any, t *Table, i int) *List[E, Value[E]] {
+	f, h, at := located(d, t, i)
+	return &List[E, Value[E]]{h: h, at: at, t: f.fd.Typ, wrap: elementValue[E]}
+}
+
+// ValueListMutOf returns the handle of a list field of a mutable die, whose
+// elements have no dies.
+func ValueListMutOf[E any](d any, t *Table, i int) *ListMut[E, Value[E], ValueMut[E]] {
+	f, h, at := located(d, t, i)
+	return &ListMut[E, Value[E], ValueMut[E]]{List: List[E, ValueMut[E]]{h: h, at: at, t: f.fd.Typ, wrap: elementValueMut[E]}, readOnly: elementValue[E]}
 }
 
 // List is the handle of a list of E elements of an immutable die, other

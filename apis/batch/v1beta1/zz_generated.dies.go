@@ -64,26 +64,12 @@ func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[*CronJob, *CronJobDie, *CronJ
 
 var CronJobBlank = diebase.BlankOf[CronJob, *CronJobDie, *CronJobDieMut](CronJob{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1beta1", Kind: "CronJob"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cronJobFieldsTable struct {
-	Kind       diefields.Field[*CronJob, string]
-	APIVersion diefields.Field[*CronJob, string]
-	Metadata   diefields.Struct[*CronJob, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CronJob, *CronJobSpecDie, *CronJobSpecDieMut]
-	Status     diefields.Struct[*CronJob, *CronJobStatusDie, *CronJobStatusDieMut]
-}
-
-var cronJobFields = &diefields.Table[*cronJobFieldsTable]{Build: func() (f *cronJobFieldsTable) {
-	f = new(cronJobFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CronJob, string]("kind")
-	f.APIVersion = diefields.NewField[*CronJob, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CronJob, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CronJob, *CronJobSpecDie, *CronJobSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*CronJob, *CronJobStatusDie, *CronJobStatusDieMut]("status")
-	return
+var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CronJobSpecDie)(nil), DieMut: (*CronJobSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*CronJobStatusDie)(nil), DieMut: (*CronJobStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -92,7 +78,7 @@ var cronJobFields = &diefields.Table[*cronJobFieldsTable]{Build: func() (f *cron
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CronJobDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, cronJobFields.Get().Kind)
+	return diefields.ValueOf[string](d, &cronJobFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -100,23 +86,25 @@ func (d *CronJobDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CronJobDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, cronJobFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &cronJobFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CronJobDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, cronJobFields.Get().Metadata)
+	return diefields.Child(d, &cronJobFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of a cron job, including the schedule.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *CronJobDie) Spec() *CronJobSpecDie { return diefields.Child(d, cronJobFields.Get().Spec) }
+func (d *CronJobDie) Spec() *CronJobSpecDie {
+	return diefields.Child(d, &cronJobFields, 3).(*CronJobSpecDie)
+}
 
 // status is the current status of a cron job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDie) Status() *CronJobStatusDie {
-	return diefields.Child(d, cronJobFields.Get().Status)
+	return diefields.Child(d, &cronJobFields, 4).(*CronJobStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -125,7 +113,7 @@ func (d *CronJobDie) Status() *CronJobStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CronJobDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cronJobFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &cronJobFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -133,25 +121,25 @@ func (d *CronJobDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CronJobDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cronJobFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &cronJobFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CronJobDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, cronJobFields.Get().Metadata)
+	return diefields.ChildMut(d, &cronJobFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of a cron job, including the schedule.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDieMut) Spec() *CronJobSpecDieMut {
-	return diefields.ChildMut(d, cronJobFields.Get().Spec)
+	return diefields.ChildMut(d, &cronJobFields, 3).(*CronJobSpecDieMut)
 }
 
 // status is the current status of a cron job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *CronJobDieMut) Status() *CronJobStatusDieMut {
-	return diefields.ChildMut(d, cronJobFields.Get().Status)
+	return diefields.ChildMut(d, &cronJobFields, 4).(*CronJobStatusDieMut)
 }
 
 // CronJobList is a collection of cron jobs.
@@ -205,37 +193,20 @@ func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[*CronJobSpec, *CronJobSpe
 
 var CronJobSpecBlank = diebase.Blank[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cronJobSpecFieldsTable struct {
-	Schedule                   diefields.Field[*CronJobSpec, string]
-	TimeZone                   diefields.Field[*CronJobSpec, *string]
-	StartingDeadlineSeconds    diefields.Field[*CronJobSpec, *int64]
-	ConcurrencyPolicy          diefields.Field[*CronJobSpec, ConcurrencyPolicy]
-	Suspend                    diefields.Field[*CronJobSpec, *bool]
-	JobTemplate                diefields.Struct[*CronJobSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
-	SuccessfulJobsHistoryLimit diefields.Field[*CronJobSpec, *int32]
-	FailedJobsHistoryLimit     diefields.Field[*CronJobSpec, *int32]
-}
-
-var cronJobSpecFields = &diefields.Table[*cronJobSpecFieldsTable]{Build: func() (f *cronJobSpecFieldsTable) {
-	f = new(cronJobSpecFieldsTable)
-	_ = annotated
-	f.Schedule = diefields.NewField[*CronJobSpec, string]("schedule")
-	f.TimeZone = diefields.NewField[*CronJobSpec, *string]("timeZone")
-	f.StartingDeadlineSeconds = diefields.NewField[*CronJobSpec, *int64]("startingDeadlineSeconds")
-	f.ConcurrencyPolicy = diefields.NewField[*CronJobSpec, ConcurrencyPolicy]("concurrencyPolicy")
-	f.Suspend = diefields.NewField[*CronJobSpec, *bool]("suspend")
-	f.JobTemplate = diefields.NewStruct[*CronJobSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]("jobTemplate")
-	f.SuccessfulJobsHistoryLimit = diefields.NewField[*CronJobSpec, *int32]("successfulJobsHistoryLimit")
-	f.FailedJobsHistoryLimit = diefields.NewField[*CronJobSpec, *int32]("failedJobsHistoryLimit")
-	return
+var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "schedule", Type: (*string)(nil)},
+	{Wire: "timeZone", Type: (**string)(nil)},
+	{Wire: "startingDeadlineSeconds", Type: (**int64)(nil)},
+	{Wire: "concurrencyPolicy", Type: (*ConcurrencyPolicy)(nil)},
+	{Wire: "suspend", Type: (**bool)(nil)},
+	{Wire: "jobTemplate", Kind: diefields.Struct, Die: (*JobTemplateSpecDie)(nil), DieMut: (*JobTemplateSpecDieMut)(nil)},
+	{Wire: "successfulJobsHistoryLimit", Type: (**int32)(nil)},
+	{Wire: "failedJobsHistoryLimit", Type: (**int32)(nil)},
 }}
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
 func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
-	return diefields.ValueOf(d, cronJobSpecFields.Get().Schedule)
+	return diefields.ValueOf[string](d, &cronJobSpecFields, 0)
 }
 
 // timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -248,13 +219,13 @@ func (d *CronJobSpecDie) Schedule() diefields.Value[string] {
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
 func (d *CronJobSpecDie) TimeZone() diefields.Optional[string] {
-	return diefields.OptionalOf(d, cronJobSpecFields.Get().TimeZone)
+	return diefields.OptionalOf[string](d, &cronJobSpecFields, 1)
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
 func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, cronJobSpecFields.Get().StartingDeadlineSeconds)
+	return diefields.OptionalOf[int64](d, &cronJobSpecFields, 2)
 }
 
 // concurrencyPolicy specifies how to treat concurrent executions of a Job.
@@ -264,37 +235,37 @@ func (d *CronJobSpecDie) StartingDeadlineSeconds() diefields.Optional[int64] {
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
 func (d *CronJobSpecDie) ConcurrencyPolicy() diefields.Value[ConcurrencyPolicy] {
-	return diefields.ValueOf(d, cronJobSpecFields.Get().ConcurrencyPolicy)
+	return diefields.ValueOf[ConcurrencyPolicy](d, &cronJobSpecFields, 3)
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
 func (d *CronJobSpecDie) Suspend() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, cronJobSpecFields.Get().Suspend)
+	return diefields.OptionalOf[bool](d, &cronJobSpecFields, 4)
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
 func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
-	return diefields.Child(d, cronJobSpecFields.Get().JobTemplate)
+	return diefields.Child(d, &cronJobSpecFields, 5).(*JobTemplateSpecDie)
 }
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 3.
 func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, cronJobSpecFields.Get().SuccessfulJobsHistoryLimit)
+	return diefields.OptionalOf[int32](d, &cronJobSpecFields, 6)
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 1.
 func (d *CronJobSpecDie) FailedJobsHistoryLimit() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, cronJobSpecFields.Get().FailedJobsHistoryLimit)
+	return diefields.OptionalOf[int32](d, &cronJobSpecFields, 7)
 }
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
 func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, cronJobSpecFields.Get().Schedule)
+	return diefields.ValueMutOf[string](d, &cronJobSpecFields, 0)
 }
 
 // timeZone is the time zone name for the given schedule, see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones.
@@ -307,13 +278,13 @@ func (d *CronJobSpecDieMut) Schedule() diefields.ValueMut[string] {
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
 func (d *CronJobSpecDieMut) TimeZone() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().TimeZone)
+	return diefields.OptionalMutOf[string](d, &cronJobSpecFields, 1)
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
 func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().StartingDeadlineSeconds)
+	return diefields.OptionalMutOf[int64](d, &cronJobSpecFields, 2)
 }
 
 // concurrencyPolicy specifies how to treat concurrent executions of a Job.
@@ -323,32 +294,32 @@ func (d *CronJobSpecDieMut) StartingDeadlineSeconds() diefields.OptionalMut[int6
 // - "Forbid": forbids concurrent runs, skipping next run if previous run hasn't finished yet;
 // - "Replace": cancels currently running job and replaces it with a new one
 func (d *CronJobSpecDieMut) ConcurrencyPolicy() diefields.ValueMut[ConcurrencyPolicy] {
-	return diefields.ValueMutOf(d, cronJobSpecFields.Get().ConcurrencyPolicy)
+	return diefields.ValueMutOf[ConcurrencyPolicy](d, &cronJobSpecFields, 3)
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
 func (d *CronJobSpecDieMut) Suspend() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().Suspend)
+	return diefields.OptionalMutOf[bool](d, &cronJobSpecFields, 4)
 }
 
 // jobTemplate specifies the job that will be created when executing a CronJob.
 func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
-	return diefields.ChildMut(d, cronJobSpecFields.Get().JobTemplate)
+	return diefields.ChildMut(d, &cronJobSpecFields, 5).(*JobTemplateSpecDieMut)
 }
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 3.
 func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().SuccessfulJobsHistoryLimit)
+	return diefields.OptionalMutOf[int32](d, &cronJobSpecFields, 6)
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain.
 // This is a pointer to distinguish between explicit zero and not specified.
 // Defaults to 1.
 func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, cronJobSpecFields.Get().FailedJobsHistoryLimit)
+	return diefields.OptionalMutOf[int32](d, &cronJobSpecFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -380,52 +351,40 @@ func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[*CronJobStatus, *CronJo
 
 var CronJobStatusBlank = diebase.Blank[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type cronJobStatusFieldsTable struct {
-	Active             diefields.ListField[*CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	LastScheduleTime   diefields.Field[*CronJobStatus, *diemetav1.Time]
-	LastSuccessfulTime diefields.Field[*CronJobStatus, *diemetav1.Time]
-}
-
-var cronJobStatusFields = &diefields.Table[*cronJobStatusFieldsTable]{Build: func() (f *cronJobStatusFieldsTable) {
-	f = new(cronJobStatusFieldsTable)
-	_ = annotated
-	f.Active = diefields.NewList[*CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("active")
-	f.LastScheduleTime = diefields.NewField[*CronJobStatus, *diemetav1.Time]("lastScheduleTime")
-	f.LastSuccessfulTime = diefields.NewField[*CronJobStatus, *diemetav1.Time]("lastSuccessfulTime")
-	return
+var cronJobStatusFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "active", Kind: diefields.Items, Type: (*diecorev1.ObjectReference)(nil), Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "lastScheduleTime", Type: (**diemetav1.Time)(nil)},
+	{Wire: "lastSuccessfulTime", Type: (**diemetav1.Time)(nil)},
 }}
 
 // A list of pointers to currently running jobs.
 func (d *CronJobStatusDie) Active() *diefields.List[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie] {
-	return diefields.ListOf(d, cronJobStatusFields.Get().Active)
+	return diefields.ListOf[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie](d, &cronJobStatusFields, 0)
 }
 
 // Information when was the last time the job was successfully scheduled.
 func (d *CronJobStatusDie) LastScheduleTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, cronJobStatusFields.Get().LastScheduleTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &cronJobStatusFields, 1)
 }
 
 // Information when was the last time the job successfully completed.
 func (d *CronJobStatusDie) LastSuccessfulTime() diefields.Optional[diemetav1.Time] {
-	return diefields.OptionalOf(d, cronJobStatusFields.Get().LastSuccessfulTime)
+	return diefields.OptionalOf[diemetav1.Time](d, &cronJobStatusFields, 2)
 }
 
 // A list of pointers to currently running jobs.
 func (d *CronJobStatusDieMut) Active() *diefields.ListMut[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut] {
-	return diefields.ListMutOf(d, cronJobStatusFields.Get().Active)
+	return diefields.ListMutOf[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut](d, &cronJobStatusFields, 0)
 }
 
 // Information when was the last time the job was successfully scheduled.
 func (d *CronJobStatusDieMut) LastScheduleTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, cronJobStatusFields.Get().LastScheduleTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &cronJobStatusFields, 1)
 }
 
 // Information when was the last time the job successfully completed.
 func (d *CronJobStatusDieMut) LastSuccessfulTime() diefields.OptionalMut[diemetav1.Time] {
-	return diefields.OptionalMutOf(d, cronJobStatusFields.Get().LastSuccessfulTime)
+	return diefields.OptionalMutOf[diemetav1.Time](d, &cronJobStatusFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -457,44 +416,33 @@ func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*JobTemplateSpec, *Jo
 
 var JobTemplateSpecBlank = diebase.Blank[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type jobTemplateSpecFieldsTable struct {
-	Metadata diefields.Struct[*JobTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec     diefields.Struct[*JobTemplateSpec, *diebatchv1.JobSpecDie, *diebatchv1.JobSpecDieMut]
-}
-
-var jobTemplateSpecFields = &diefields.Table[*jobTemplateSpecFieldsTable]{Build: func() (f *jobTemplateSpecFieldsTable) {
-	f = new(jobTemplateSpecFieldsTable)
-	_ = annotated
-	f.Metadata = diefields.NewStruct[*JobTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*JobTemplateSpec, *diebatchv1.JobSpecDie, *diebatchv1.JobSpecDieMut]("spec")
-	return
+var jobTemplateSpecFields = diefields.Table{Of: (*JobTemplateSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*diebatchv1.JobSpecDie)(nil), DieMut: (*diebatchv1.JobSpecDieMut)(nil)},
 }}
 
 // metadata is the standard object's metadata of the jobs created from this template.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobTemplateSpecDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, jobTemplateSpecFields.Get().Metadata)
+	return diefields.Child(d, &jobTemplateSpecFields, 0).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of the job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobTemplateSpecDie) Spec() *diebatchv1.JobSpecDie {
-	return diefields.Child(d, jobTemplateSpecFields.Get().Spec)
+	return diefields.Child(d, &jobTemplateSpecFields, 1).(*diebatchv1.JobSpecDie)
 }
 
 // metadata is the standard object's metadata of the jobs created from this template.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *JobTemplateSpecDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, jobTemplateSpecFields.Get().Metadata)
+	return diefields.ChildMut(d, &jobTemplateSpecFields, 0).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of the job.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *JobTemplateSpecDieMut) Spec() *diebatchv1.JobSpecDieMut {
-	return diefields.ChildMut(d, jobTemplateSpecFields.Get().Spec)
+	return diefields.ChildMut(d, &jobTemplateSpecFields, 1).(*diebatchv1.JobSpecDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -569,9 +517,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/batch/v1beta1",
 	},
 	Tables: func() {
-		cronJobFields.Get()
-		cronJobSpecFields.Get()
-		cronJobStatusFields.Get()
-		jobTemplateSpecFields.Get()
+		cronJobFields.Build()
+		cronJobSpecFields.Build()
+		cronJobStatusFields.Build()
+		jobTemplateSpecFields.Build()
 	},
 })

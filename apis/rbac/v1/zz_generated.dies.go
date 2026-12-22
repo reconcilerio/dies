@@ -62,30 +62,20 @@ func (*AggregationRuleDieMut) DieFrom(b diebase.DieMutBase[*AggregationRule, *Ag
 
 var AggregationRuleBlank = diebase.Blank[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aggregationRuleFieldsTable struct {
-	ClusterRoleSelectors diefields.ListField[*AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-}
-
-var aggregationRuleFields = &diefields.Table[*aggregationRuleFieldsTable]{Build: func() (f *aggregationRuleFieldsTable) {
-	f = new(aggregationRuleFieldsTable)
-	_ = annotated
-	f.ClusterRoleSelectors = diefields.NewList[*AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("clusterRoleSelectors")
-	return
+var aggregationRuleFields = diefields.Table{Of: (*AggregationRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "clusterRoleSelectors", Kind: diefields.Items, Type: (*diemetav1.LabelSelector)(nil), Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
 func (d *AggregationRuleDie) ClusterRoleSelectors() *diefields.List[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie] {
-	return diefields.ListOf(d, aggregationRuleFields.Get().ClusterRoleSelectors)
+	return diefields.ListOf[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie](d, &aggregationRuleFields, 0)
 }
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
 func (d *AggregationRuleDieMut) ClusterRoleSelectors() *diefields.ListMut[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut] {
-	return diefields.ListMutOf(d, aggregationRuleFields.Get().ClusterRoleSelectors)
+	return diefields.ListMutOf[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut](d, &aggregationRuleFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -117,26 +107,12 @@ func (*ClusterRoleDieMut) DieFrom(b diebase.DieMutBase[*ClusterRole, *ClusterRol
 
 var ClusterRoleBlank = diebase.BlankOf[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut](ClusterRole{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1", Kind: "ClusterRole"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterRoleFieldsTable struct {
-	Kind            diefields.Field[*ClusterRole, string]
-	APIVersion      diefields.Field[*ClusterRole, string]
-	Metadata        diefields.Struct[*ClusterRole, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Rules           diefields.ListField[*ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
-	AggregationRule diefields.Struct[*ClusterRole, *AggregationRuleDie, *AggregationRuleDieMut]
-}
-
-var clusterRoleFields = &diefields.Table[*clusterRoleFieldsTable]{Build: func() (f *clusterRoleFieldsTable) {
-	f = new(clusterRoleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterRole, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterRole, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterRole, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Rules = diefields.NewList[*ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
-	f.AggregationRule = diefields.NewStruct[*ClusterRole, *AggregationRuleDie, *AggregationRuleDieMut]("aggregationRule")
-	return
+var clusterRoleFields = diefields.Table{Of: (*ClusterRole)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*PolicyRule)(nil), Die: (*PolicyRuleDie)(nil), DieMut: (*PolicyRuleDieMut)(nil)},
+	{Wire: "aggregationRule", Kind: diefields.Struct, Die: (*AggregationRuleDie)(nil), DieMut: (*AggregationRuleDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -145,7 +121,7 @@ var clusterRoleFields = &diefields.Table[*clusterRoleFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterRoleDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleFields.Get().Kind)
+	return diefields.ValueOf[string](d, &clusterRoleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -153,24 +129,24 @@ func (d *ClusterRoleDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterRoleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &clusterRoleFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterRoleFields.Get().Metadata)
+	return diefields.Child(d, &clusterRoleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // rules holds all the PolicyRules for this ClusterRole
 func (d *ClusterRoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
-	return diefields.ListOf(d, clusterRoleFields.Get().Rules)
+	return diefields.ListOf[PolicyRule, *PolicyRuleDie](d, &clusterRoleFields, 3)
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
 // If AggregationRule is set, then the Rules are controller managed and direct changes to Rules will be
 // stomped by the controller.
 func (d *ClusterRoleDie) AggregationRule() *AggregationRuleDie {
-	return diefields.Child(d, clusterRoleFields.Get().AggregationRule)
+	return diefields.Child(d, &clusterRoleFields, 4).(*AggregationRuleDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -179,7 +155,7 @@ func (d *ClusterRoleDie) AggregationRule() *AggregationRuleDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterRoleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &clusterRoleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -187,24 +163,24 @@ func (d *ClusterRoleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterRoleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &clusterRoleFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterRoleFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterRoleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // rules holds all the PolicyRules for this ClusterRole
 func (d *ClusterRoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut] {
-	return diefields.ListMutOf(d, clusterRoleFields.Get().Rules)
+	return diefields.ListMutOf[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut](d, &clusterRoleFields, 3)
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
 // If AggregationRule is set, then the Rules are controller managed and direct changes to Rules will be
 // stomped by the controller.
 func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
-	return diefields.ChildMut(d, clusterRoleFields.Get().AggregationRule)
+	return diefields.ChildMut(d, &clusterRoleFields, 4).(*AggregationRuleDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -237,26 +213,12 @@ func (*ClusterRoleBindingDieMut) DieFrom(b diebase.DieMutBase[*ClusterRoleBindin
 
 var ClusterRoleBindingBlank = diebase.BlankOf[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut](ClusterRoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1", Kind: "ClusterRoleBinding"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type clusterRoleBindingFieldsTable struct {
-	Kind       diefields.Field[*ClusterRoleBinding, string]
-	APIVersion diefields.Field[*ClusterRoleBinding, string]
-	Metadata   diefields.Struct[*ClusterRoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Subjects   diefields.ListField[*ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]
-	RoleRef    diefields.Struct[*ClusterRoleBinding, *RoleRefDie, *RoleRefDieMut]
-}
-
-var clusterRoleBindingFields = &diefields.Table[*clusterRoleBindingFieldsTable]{Build: func() (f *clusterRoleBindingFieldsTable) {
-	f = new(clusterRoleBindingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ClusterRoleBinding, string]("kind")
-	f.APIVersion = diefields.NewField[*ClusterRoleBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ClusterRoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Subjects = diefields.NewList[*ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.RoleRef = diefields.NewStruct[*ClusterRoleBinding, *RoleRefDie, *RoleRefDieMut]("roleRef")
-	return
+var clusterRoleBindingFields = diefields.Table{Of: (*ClusterRoleBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "subjects", Kind: diefields.Items, Type: (*Subject)(nil), Die: (*SubjectDie)(nil), DieMut: (*SubjectDieMut)(nil)},
+	{Wire: "roleRef", Kind: diefields.Struct, Die: (*RoleRefDie)(nil), DieMut: (*RoleRefDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -265,7 +227,7 @@ var clusterRoleBindingFields = &diefields.Table[*clusterRoleBindingFieldsTable]{
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterRoleBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleBindingFields.Get().Kind)
+	return diefields.ValueOf[string](d, &clusterRoleBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -273,24 +235,24 @@ func (d *ClusterRoleBindingDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterRoleBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, clusterRoleBindingFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &clusterRoleBindingFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, clusterRoleBindingFields.Get().Metadata)
+	return diefields.Child(d, &clusterRoleBindingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // subjects holds references to the objects the role applies to.
 func (d *ClusterRoleBindingDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf(d, clusterRoleBindingFields.Get().Subjects)
+	return diefields.ListOf[Subject, *SubjectDie](d, &clusterRoleBindingFields, 3)
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 // This field is immutable.
 func (d *ClusterRoleBindingDie) RoleRef() *RoleRefDie {
-	return diefields.Child(d, clusterRoleBindingFields.Get().RoleRef)
+	return diefields.Child(d, &clusterRoleBindingFields, 4).(*RoleRefDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -299,7 +261,7 @@ func (d *ClusterRoleBindingDie) RoleRef() *RoleRefDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ClusterRoleBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleBindingFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &clusterRoleBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -307,24 +269,24 @@ func (d *ClusterRoleBindingDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ClusterRoleBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, clusterRoleBindingFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &clusterRoleBindingFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *ClusterRoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, clusterRoleBindingFields.Get().Metadata)
+	return diefields.ChildMut(d, &clusterRoleBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // subjects holds references to the objects the role applies to.
 func (d *ClusterRoleBindingDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf(d, clusterRoleBindingFields.Get().Subjects)
+	return diefields.ListMutOf[Subject, *SubjectDie, *SubjectDieMut](d, &clusterRoleBindingFields, 3)
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 // This field is immutable.
 func (d *ClusterRoleBindingDieMut) RoleRef() *RoleRefDieMut {
-	return diefields.ChildMut(d, clusterRoleBindingFields.Get().RoleRef)
+	return diefields.ChildMut(d, &clusterRoleBindingFields, 4).(*RoleRefDieMut)
 }
 
 // ClusterRoleBindingList is a collection of ClusterRoleBindings
@@ -401,82 +363,68 @@ func (*PolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*PolicyRule, *PolicyRuleDi
 
 var PolicyRuleBlank = diebase.Blank[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type policyRuleFieldsTable struct {
-	Verbs           diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups       diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources       diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ResourceNames   diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var policyRuleFields = &diefields.Table[*policyRuleFieldsTable]{Build: func() (f *policyRuleFieldsTable) {
-	f = new(policyRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*PolicyRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[*PolicyRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[*PolicyRule, string]("resources")
-	f.ResourceNames = diefields.NewValueList[*PolicyRule, string]("resourceNames")
-	f.NonResourceURLs = diefields.NewValueList[*PolicyRule, string]("nonResourceURLs")
-	return
+var policyRuleFields = diefields.Table{Of: (*PolicyRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resourceNames", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
 func (d *PolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &policyRuleFields, 0)
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
 func (d *PolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().APIGroups)
+	return diefields.ValueListOf[string](d, &policyRuleFields, 1)
 }
 
 // resources is a list of resources this rule applies to. '*' represents all resources.
 func (d *PolicyRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().Resources)
+	return diefields.ValueListOf[string](d, &policyRuleFields, 2)
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *PolicyRuleDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().ResourceNames)
+	return diefields.ValueListOf[string](d, &policyRuleFields, 3)
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
 func (d *PolicyRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, policyRuleFields.Get().NonResourceURLs)
+	return diefields.ValueListOf[string](d, &policyRuleFields, 4)
 }
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
 func (d *PolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &policyRuleFields, 0)
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
 func (d *PolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().APIGroups)
+	return diefields.ValueListMutOf[string](d, &policyRuleFields, 1)
 }
 
 // resources is a list of resources this rule applies to. '*' represents all resources.
 func (d *PolicyRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().Resources)
+	return diefields.ValueListMutOf[string](d, &policyRuleFields, 2)
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *PolicyRuleDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().ResourceNames)
+	return diefields.ValueListMutOf[string](d, &policyRuleFields, 3)
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
 func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, policyRuleFields.Get().NonResourceURLs)
+	return diefields.ValueListMutOf[string](d, &policyRuleFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -508,24 +456,11 @@ func (*RoleDieMut) DieFrom(b diebase.DieMutBase[*Role, *RoleDie, *RoleDieMut]) *
 
 var RoleBlank = diebase.BlankOf[Role, *RoleDie, *RoleDieMut](Role{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1", Kind: "Role"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type roleFieldsTable struct {
-	Kind       diefields.Field[*Role, string]
-	APIVersion diefields.Field[*Role, string]
-	Metadata   diefields.Struct[*Role, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Rules      diefields.ListField[*Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
-}
-
-var roleFields = &diefields.Table[*roleFieldsTable]{Build: func() (f *roleFieldsTable) {
-	f = new(roleFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Role, string]("kind")
-	f.APIVersion = diefields.NewField[*Role, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Role, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Rules = diefields.NewList[*Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
-	return
+var roleFields = diefields.Table{Of: (*Role)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*PolicyRule)(nil), Die: (*PolicyRuleDie)(nil), DieMut: (*PolicyRuleDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -533,24 +468,24 @@ var roleFields = &diefields.Table[*roleFieldsTable]{Build: func() (f *roleFields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDie) Kind() diefields.Value[string] { return diefields.ValueOf(d, roleFields.Get().Kind) }
+func (d *RoleDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &roleFields, 0) }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RoleDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, roleFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &roleFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, roleFields.Get().Metadata)
+	return diefields.Child(d, &roleFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // rules holds all the PolicyRules for this Role
 func (d *RoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
-	return diefields.ListOf(d, roleFields.Get().Rules)
+	return diefields.ListOf[PolicyRule, *PolicyRuleDie](d, &roleFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -559,7 +494,7 @@ func (d *RoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RoleDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &roleFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -567,17 +502,17 @@ func (d *RoleDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RoleDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &roleFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, roleFields.Get().Metadata)
+	return diefields.ChildMut(d, &roleFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // rules holds all the PolicyRules for this Role
 func (d *RoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut] {
-	return diefields.ListMutOf(d, roleFields.Get().Rules)
+	return diefields.ListMutOf[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut](d, &roleFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -611,26 +546,12 @@ func (*RoleBindingDieMut) DieFrom(b diebase.DieMutBase[*RoleBinding, *RoleBindin
 
 var RoleBindingBlank = diebase.BlankOf[RoleBinding, *RoleBindingDie, *RoleBindingDieMut](RoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1", Kind: "RoleBinding"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type roleBindingFieldsTable struct {
-	Kind       diefields.Field[*RoleBinding, string]
-	APIVersion diefields.Field[*RoleBinding, string]
-	Metadata   diefields.Struct[*RoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Subjects   diefields.ListField[*RoleBinding, Subject, *SubjectDie, *SubjectDieMut]
-	RoleRef    diefields.Struct[*RoleBinding, *RoleRefDie, *RoleRefDieMut]
-}
-
-var roleBindingFields = &diefields.Table[*roleBindingFieldsTable]{Build: func() (f *roleBindingFieldsTable) {
-	f = new(roleBindingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*RoleBinding, string]("kind")
-	f.APIVersion = diefields.NewField[*RoleBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*RoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Subjects = diefields.NewList[*RoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.RoleRef = diefields.NewStruct[*RoleBinding, *RoleRefDie, *RoleRefDieMut]("roleRef")
-	return
+var roleBindingFields = diefields.Table{Of: (*RoleBinding)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "subjects", Kind: diefields.Items, Type: (*Subject)(nil), Die: (*SubjectDie)(nil), DieMut: (*SubjectDieMut)(nil)},
+	{Wire: "roleRef", Kind: diefields.Struct, Die: (*RoleRefDie)(nil), DieMut: (*RoleRefDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -639,7 +560,7 @@ var roleBindingFields = &diefields.Table[*roleBindingFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RoleBindingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, roleBindingFields.Get().Kind)
+	return diefields.ValueOf[string](d, &roleBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -647,24 +568,24 @@ func (d *RoleBindingDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RoleBindingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, roleBindingFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &roleBindingFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, roleBindingFields.Get().Metadata)
+	return diefields.Child(d, &roleBindingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // subjects holds references to the objects the role applies to.
 func (d *RoleBindingDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf(d, roleBindingFields.Get().Subjects)
+	return diefields.ListOf[Subject, *SubjectDie](d, &roleBindingFields, 3)
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 // This field is immutable.
 func (d *RoleBindingDie) RoleRef() *RoleRefDie {
-	return diefields.Child(d, roleBindingFields.Get().RoleRef)
+	return diefields.Child(d, &roleBindingFields, 4).(*RoleRefDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -673,7 +594,7 @@ func (d *RoleBindingDie) RoleRef() *RoleRefDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RoleBindingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleBindingFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &roleBindingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -681,24 +602,24 @@ func (d *RoleBindingDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RoleBindingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleBindingFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &roleBindingFields, 1)
 }
 
 // metadata is the standard object's metadata.
 func (d *RoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, roleBindingFields.Get().Metadata)
+	return diefields.ChildMut(d, &roleBindingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // subjects holds references to the objects the role applies to.
 func (d *RoleBindingDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf(d, roleBindingFields.Get().Subjects)
+	return diefields.ListMutOf[Subject, *SubjectDie, *SubjectDieMut](d, &roleBindingFields, 3)
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
 // If the RoleRef cannot be resolved, the Authorizer must return an error.
 // This field is immutable.
 func (d *RoleBindingDieMut) RoleRef() *RoleRefDieMut {
-	return diefields.ChildMut(d, roleBindingFields.Get().RoleRef)
+	return diefields.ChildMut(d, &roleBindingFields, 4).(*RoleRefDieMut)
 }
 
 // RoleBindingList is a collection of RoleBindings
@@ -774,52 +695,40 @@ func (*RoleRefDieMut) DieFrom(b diebase.DieMutBase[*RoleRef, *RoleRefDie, *RoleR
 
 var RoleRefBlank = diebase.Blank[RoleRef, *RoleRefDie, *RoleRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type roleRefFieldsTable struct {
-	APIGroup diefields.Field[*RoleRef, string]
-	Kind     diefields.Field[*RoleRef, string]
-	Name     diefields.Field[*RoleRef, string]
-}
-
-var roleRefFields = &diefields.Table[*roleRefFieldsTable]{Build: func() (f *roleRefFieldsTable) {
-	f = new(roleRefFieldsTable)
-	_ = annotated
-	f.APIGroup = diefields.NewField[*RoleRef, string]("apiGroup")
-	f.Kind = diefields.NewField[*RoleRef, string]("kind")
-	f.Name = diefields.NewField[*RoleRef, string]("name")
-	return
+var roleRefFields = diefields.Table{Of: (*RoleRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroup", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // apiGroup is the group for the resource being referenced
 func (d *RoleRefDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf(d, roleRefFields.Get().APIGroup)
+	return diefields.ValueOf[string](d, &roleRefFields, 0)
 }
 
 // kind is the type of resource being referenced
 func (d *RoleRefDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, roleRefFields.Get().Kind)
+	return diefields.ValueOf[string](d, &roleRefFields, 1)
 }
 
 // name is the name of resource being referenced
 func (d *RoleRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, roleRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &roleRefFields, 2)
 }
 
 // apiGroup is the group for the resource being referenced
 func (d *RoleRefDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleRefFields.Get().APIGroup)
+	return diefields.ValueMutOf[string](d, &roleRefFields, 0)
 }
 
 // kind is the type of resource being referenced
 func (d *RoleRefDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleRefFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &roleRefFields, 1)
 }
 
 // name is the name of resource being referenced
 func (d *RoleRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, roleRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &roleRefFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -852,72 +761,59 @@ func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[*Subject, *SubjectDie, *Subje
 
 var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectFieldsTable struct {
-	Kind      diefields.Field[*Subject, string]
-	APIGroup  diefields.Field[*Subject, string]
-	Name      diefields.Field[*Subject, string]
-	Namespace diefields.Field[*Subject, string]
-}
-
-var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subjectFieldsTable) {
-	f = new(subjectFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Subject, string]("kind")
-	f.APIGroup = diefields.NewField[*Subject, string]("apiGroup")
-	f.Name = diefields.NewField[*Subject, string]("name")
-	f.Namespace = diefields.NewField[*Subject, string]("namespace")
-	return
+var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiGroup", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
 }}
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
 func (d *SubjectDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().Kind)
+	return diefields.ValueOf[string](d, &subjectFields, 0)
 }
 
 // apiGroup holds the API group of the referenced subject.
 // Defaults to "" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
 func (d *SubjectDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().APIGroup)
+	return diefields.ValueOf[string](d, &subjectFields, 1)
 }
 
 // name of the object being referenced.
 func (d *SubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().Name)
+	return diefields.ValueOf[string](d, &subjectFields, 2)
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
 func (d *SubjectDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, subjectFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &subjectFields, 3)
 }
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
 func (d *SubjectDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &subjectFields, 0)
 }
 
 // apiGroup holds the API group of the referenced subject.
 // Defaults to "" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
 func (d *SubjectDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().APIGroup)
+	return diefields.ValueMutOf[string](d, &subjectFields, 1)
 }
 
 // name of the object being referenced.
 func (d *SubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &subjectFields, 2)
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
 func (d *SubjectDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &subjectFields, 3)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1037,13 +933,13 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/rbac/v1",
 	},
 	Tables: func() {
-		aggregationRuleFields.Get()
-		clusterRoleFields.Get()
-		clusterRoleBindingFields.Get()
-		policyRuleFields.Get()
-		roleFields.Get()
-		roleBindingFields.Get()
-		roleRefFields.Get()
-		subjectFields.Get()
+		aggregationRuleFields.Build()
+		clusterRoleFields.Build()
+		clusterRoleBindingFields.Build()
+		policyRuleFields.Build()
+		roleFields.Build()
+		roleBindingFields.Build()
+		roleRefFields.Build()
+		subjectFields.Build()
 	},
 })

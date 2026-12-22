@@ -55,26 +55,16 @@ func (*GadgetPartDieMut) DieFrom(b diebase.DieMutBase[*GadgetPart, *GadgetPartDi
 
 var GadgetPartBlank = diebase.Blank[GadgetPart, *GadgetPartDie, *GadgetPartDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gadgetPartFieldsTable struct {
-	Name diefields.Field[*GadgetPart, string]
-}
-
-var gadgetPartFields = &diefields.Table[*gadgetPartFieldsTable]{Build: func() (f *gadgetPartFieldsTable) {
-	f = new(gadgetPartFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*GadgetPart, string]("name")
-	return
+var gadgetPartFields = diefields.Table{Of: (*GadgetPart)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 func (d *GadgetPartDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, gadgetPartFields.Get().Name)
+	return diefields.ValueOf[string](d, &gadgetPartFields, 0)
 }
 
 func (d *GadgetPartDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gadgetPartFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &gadgetPartFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -107,26 +97,16 @@ func (*GadgetSpecDieMut) DieFrom(b diebase.DieMutBase[*GadgetSpec, *GadgetSpecDi
 
 var GadgetSpecBlank = diebase.Blank[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gadgetSpecFieldsTable struct {
-	Parts diefields.ListField[*GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
-}
-
-var gadgetSpecFields = &diefields.Table[*gadgetSpecFieldsTable]{Build: func() (f *gadgetSpecFieldsTable) {
-	f = new(gadgetSpecFieldsTable)
-	_ = annotated
-	f.Parts = diefields.NewList[*GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]("parts")
-	return
+var gadgetSpecFields = diefields.Table{Of: (*GadgetSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "parts", Kind: diefields.Items, Type: (*GadgetPart)(nil), Die: (*GadgetPartDie)(nil), DieMut: (*GadgetPartDieMut)(nil)},
 }}
 
 func (d *GadgetSpecDie) Parts() *diefields.List[GadgetPart, *GadgetPartDie] {
-	return diefields.ListOf(d, gadgetSpecFields.Get().Parts)
+	return diefields.ListOf[GadgetPart, *GadgetPartDie](d, &gadgetSpecFields, 0)
 }
 
 func (d *GadgetSpecDieMut) Parts() *diefields.ListMut[GadgetPart, *GadgetPartDie, *GadgetPartDieMut] {
-	return diefields.ListMutOf(d, gadgetSpecFields.Get().Parts)
+	return diefields.ListMutOf[GadgetPart, *GadgetPartDie, *GadgetPartDieMut](d, &gadgetSpecFields, 0)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -153,7 +133,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/gadget/v1",
 	},
 	Tables: func() {
-		gadgetPartFields.Get()
-		gadgetSpecFields.Get()
+		gadgetPartFields.Build()
+		gadgetSpecFields.Build()
 	},
 })

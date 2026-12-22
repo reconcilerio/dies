@@ -57,44 +57,32 @@ func (*GearDieMut) DieFrom(b diebase.DieMutBase[*Gear, *GearDie, *GearDieMut]) *
 
 var GearBlank = diebase.Blank[Gear, *GearDie, *GearDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gearFieldsTable struct {
-	Name  diefields.Field[*Gear, string]
-	Teeth diefields.Field[*Gear, int32]
-	Ratio diefields.Field[*Gear, string]
-}
-
-var gearFields = &diefields.Table[*gearFieldsTable]{Build: func() (f *gearFieldsTable) {
-	f = new(gearFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*Gear, string]("name")
-	f.Teeth = diefields.NewField[*Gear, int32]("teeth")
-	f.Ratio = diefields.NewField[*Gear, string]("ratio")
-	return
+var gearFields = diefields.Table{Of: (*Gear)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "teeth", Type: (*int32)(nil)},
+	{Wire: "ratio", Type: (*string)(nil)},
 }}
 
-func (d *GearDie) Name() diefields.Value[string] { return diefields.ValueOf(d, gearFields.Get().Name) }
+func (d *GearDie) Name() diefields.Value[string] { return diefields.ValueOf[string](d, &gearFields, 0) }
 
-func (d *GearDie) Teeth() diefields.Value[int32] { return diefields.ValueOf(d, gearFields.Get().Teeth) }
+func (d *GearDie) Teeth() diefields.Value[int32] { return diefields.ValueOf[int32](d, &gearFields, 1) }
 
 // Ratio has no place in v2.
 func (d *GearDie) Ratio() diefields.Value[string] {
-	return diefields.ValueOf(d, gearFields.Get().Ratio)
+	return diefields.ValueOf[string](d, &gearFields, 2)
 }
 
 func (d *GearDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gearFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &gearFields, 0)
 }
 
 func (d *GearDieMut) Teeth() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, gearFields.Get().Teeth)
+	return diefields.ValueMutOf[int32](d, &gearFields, 1)
 }
 
 // Ratio has no place in v2.
 func (d *GearDieMut) Ratio() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, gearFields.Get().Ratio)
+	return diefields.ValueMutOf[string](d, &gearFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -126,26 +114,12 @@ func (*SprocketDieMut) DieFrom(b diebase.DieMutBase[*Sprocket, *SprocketDie, *Sp
 
 var SprocketBlank = diebase.BlankOf[Sprocket, *SprocketDie, *SprocketDieMut](Sprocket{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v1", Kind: "Sprocket"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type sprocketFieldsTable struct {
-	Kind       diefields.Field[*Sprocket, string]
-	APIVersion diefields.Field[*Sprocket, string]
-	Metadata   diefields.Struct[*Sprocket, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Sprocket, *SprocketSpecDie, *SprocketSpecDieMut]
-	Status     diefields.Struct[*Sprocket, *SprocketStatusDie, *SprocketStatusDieMut]
-}
-
-var sprocketFields = &diefields.Table[*sprocketFieldsTable]{Build: func() (f *sprocketFieldsTable) {
-	f = new(sprocketFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Sprocket, string]("kind")
-	f.APIVersion = diefields.NewField[*Sprocket, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Sprocket, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Sprocket, *SprocketSpecDie, *SprocketSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Sprocket, *SprocketStatusDie, *SprocketStatusDieMut]("status")
-	return
+var sprocketFields = diefields.Table{Of: (*Sprocket)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*SprocketSpecDie)(nil), DieMut: (*SprocketSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SprocketStatusDie)(nil), DieMut: (*SprocketStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -154,7 +128,7 @@ var sprocketFields = &diefields.Table[*sprocketFieldsTable]{Build: func() (f *sp
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SprocketDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketFields.Get().Kind)
+	return diefields.ValueOf[string](d, &sprocketFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -162,17 +136,19 @@ func (d *SprocketDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SprocketDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &sprocketFields, 1)
 }
 
 func (d *SprocketDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, sprocketFields.Get().Metadata)
+	return diefields.Child(d, &sprocketFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *SprocketDie) Spec() *SprocketSpecDie { return diefields.Child(d, sprocketFields.Get().Spec) }
+func (d *SprocketDie) Spec() *SprocketSpecDie {
+	return diefields.Child(d, &sprocketFields, 3).(*SprocketSpecDie)
+}
 
 func (d *SprocketDie) Status() *SprocketStatusDie {
-	return diefields.Child(d, sprocketFields.Get().Status)
+	return diefields.Child(d, &sprocketFields, 4).(*SprocketStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -181,7 +157,7 @@ func (d *SprocketDie) Status() *SprocketStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SprocketDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &sprocketFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -189,19 +165,19 @@ func (d *SprocketDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SprocketDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &sprocketFields, 1)
 }
 
 func (d *SprocketDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, sprocketFields.Get().Metadata)
+	return diefields.ChildMut(d, &sprocketFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *SprocketDieMut) Spec() *SprocketSpecDieMut {
-	return diefields.ChildMut(d, sprocketFields.Get().Spec)
+	return diefields.ChildMut(d, &sprocketFields, 3).(*SprocketSpecDieMut)
 }
 
 func (d *SprocketDieMut) Status() *SprocketStatusDieMut {
-	return diefields.ChildMut(d, sprocketFields.Get().Status)
+	return diefields.ChildMut(d, &sprocketFields, 4).(*SprocketStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -231,64 +207,51 @@ func (*SprocketSpecDieMut) DieFrom(b diebase.DieMutBase[*SprocketSpec, *Sprocket
 
 var SprocketSpecBlank = diebase.Blank[SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type sprocketSpecFieldsTable struct {
-	Size      diefields.Field[*SprocketSpec, int32]
-	Image     diefields.Field[*SprocketSpec, string]
-	Lubricant diefields.Field[*SprocketSpec, string]
-	Gears     diefields.ListMapField[*SprocketSpec, Gear, *GearDie, *GearDieMut, string]
-}
-
-var sprocketSpecFields = &diefields.Table[*sprocketSpecFieldsTable]{Build: func() (f *sprocketSpecFieldsTable) {
-	f = new(sprocketSpecFieldsTable)
-	_ = annotated
-	f.Size = diefields.NewField[*SprocketSpec, int32]("size")
-	f.Image = diefields.NewField[*SprocketSpec, string]("image")
-	f.Lubricant = diefields.NewField[*SprocketSpec, string]("lubricant")
-	f.Gears = diefields.NewListMap[*SprocketSpec, Gear, *GearDie, *GearDieMut]("gears", func(k string) []any { return []any{k} }, func(e Gear) string { return e.Name })
-	return
+var sprocketSpecFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "size", Type: (*int32)(nil)},
+	{Wire: "image", Type: (*string)(nil)},
+	{Wire: "lubricant", Type: (*string)(nil)},
+	{Wire: "gears", Kind: diefields.KeyedBy, Type: (*Gear)(nil), Die: (*GearDie)(nil), DieMut: (*GearDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Gear) string { return e.Name }},
 }}
 
 // Size is the number of teeth: v2 calls it teeth.
 func (d *SprocketSpecDie) Size() diefields.Value[int32] {
-	return diefields.ValueOf(d, sprocketSpecFields.Get().Size)
+	return diefields.ValueOf[int32](d, &sprocketSpecFields, 0)
 }
 
 // Image is a reference, repository:tag: v2 splits it.
 func (d *SprocketSpecDie) Image() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketSpecFields.Get().Image)
+	return diefields.ValueOf[string](d, &sprocketSpecFields, 1)
 }
 
 // Lubricant has no place in v2.
 func (d *SprocketSpecDie) Lubricant() diefields.Value[string] {
-	return diefields.ValueOf(d, sprocketSpecFields.Get().Lubricant)
+	return diefields.ValueOf[string](d, &sprocketSpecFields, 2)
 }
 
 // Gears are a list map, whose elements' ratio has no place in v2.
 func (d *SprocketSpecDie) Gears() *GearListMap {
-	return diefields.ListMapOf(d, sprocketSpecFields.Get().Gears)
+	return diefields.ListMapOf[Gear, *GearDie, string](d, &sprocketSpecFields, 3)
 }
 
 // Size is the number of teeth: v2 calls it teeth.
 func (d *SprocketSpecDieMut) Size() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Size)
+	return diefields.ValueMutOf[int32](d, &sprocketSpecFields, 0)
 }
 
 // Image is a reference, repository:tag: v2 splits it.
 func (d *SprocketSpecDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Image)
+	return diefields.ValueMutOf[string](d, &sprocketSpecFields, 1)
 }
 
 // Lubricant has no place in v2.
 func (d *SprocketSpecDieMut) Lubricant() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Lubricant)
+	return diefields.ValueMutOf[string](d, &sprocketSpecFields, 2)
 }
 
 // Gears are a list map, whose elements' ratio has no place in v2.
 func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
-	return diefields.ListMapMutOf(d, sprocketSpecFields.Get().Gears)
+	return diefields.ListMapMutOf[Gear, *GearDie, *GearDieMut, string](d, &sprocketSpecFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -318,26 +281,16 @@ func (*SprocketStatusDieMut) DieFrom(b diebase.DieMutBase[*SprocketStatus, *Spro
 
 var SprocketStatusBlank = diebase.Blank[SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type sprocketStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*SprocketStatus, int64]
-}
-
-var sprocketStatusFields = &diefields.Table[*sprocketStatusFieldsTable]{Build: func() (f *sprocketStatusFieldsTable) {
-	f = new(sprocketStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*SprocketStatus, int64]("observedGeneration")
-	return
+var sprocketStatusFields = diefields.Table{Of: (*SprocketStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
 }}
 
 func (d *SprocketStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, sprocketStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &sprocketStatusFields, 0)
 }
 
 func (d *SprocketStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, sprocketStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &sprocketStatusFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -408,9 +361,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/sprocket/v1",
 	},
 	Tables: func() {
-		gearFields.Get()
-		sprocketFields.Get()
-		sprocketSpecFields.Get()
-		sprocketStatusFields.Get()
+		gearFields.Build()
+		sprocketFields.Build()
+		sprocketSpecFields.Build()
+		sprocketStatusFields.Build()
 	},
 })

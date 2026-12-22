@@ -65,24 +65,11 @@ func (*TemplatedDieMut) DieFrom(b diebase.DieMutBase[*Templated, *TemplatedDie, 
 
 var TemplatedBlank = diebase.BlankOf[Templated, *TemplatedDie, *TemplatedDieMut](Templated{TypeMeta: metav1.TypeMeta{APIVersion: "", Kind: ""}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type templatedFieldsTable struct {
-	Kind       diefields.Field[*Templated, string]
-	APIVersion diefields.Field[*Templated, string]
-	Metadata   diefields.Struct[*Templated, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Templated, *TemplatedSpecDie, *TemplatedSpecDieMut]
-}
-
-var templatedFields = &diefields.Table[*templatedFieldsTable]{Build: func() (f *templatedFieldsTable) {
-	f = new(templatedFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Templated, string]("kind")
-	f.APIVersion = diefields.NewField[*Templated, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Templated, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Templated, *TemplatedSpecDie, *TemplatedSpecDieMut]("spec")
-	return
+var templatedFields = diefields.Table{Of: (*Templated)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*TemplatedSpecDie)(nil), DieMut: (*TemplatedSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -91,7 +78,7 @@ var templatedFields = &diefields.Table[*templatedFieldsTable]{Build: func() (f *
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TemplatedDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, templatedFields.Get().Kind)
+	return diefields.ValueOf[string](d, &templatedFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -99,15 +86,15 @@ func (d *TemplatedDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TemplatedDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, templatedFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &templatedFields, 1)
 }
 
 func (d *TemplatedDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, templatedFields.Get().Metadata)
+	return diefields.Child(d, &templatedFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *TemplatedDie) Spec() *TemplatedSpecDie {
-	return diefields.Child(d, templatedFields.Get().Spec)
+	return diefields.Child(d, &templatedFields, 3).(*TemplatedSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -116,7 +103,7 @@ func (d *TemplatedDie) Spec() *TemplatedSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TemplatedDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, templatedFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &templatedFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -124,15 +111,15 @@ func (d *TemplatedDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TemplatedDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, templatedFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &templatedFields, 1)
 }
 
 func (d *TemplatedDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, templatedFields.Get().Metadata)
+	return diefields.ChildMut(d, &templatedFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *TemplatedDieMut) Spec() *TemplatedSpecDieMut {
-	return diefields.ChildMut(d, templatedFields.Get().Spec)
+	return diefields.ChildMut(d, &templatedFields, 3).(*TemplatedSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -162,28 +149,18 @@ func (*TemplatedSpecDieMut) DieFrom(b diebase.DieMutBase[*TemplatedSpec, *Templa
 
 var TemplatedSpecBlank = diebase.Blank[TemplatedSpec, *TemplatedSpecDie, *TemplatedSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type templatedSpecFieldsTable struct {
-	Template diefields.Struct[*TemplatedSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
-}
-
-var templatedSpecFields = &diefields.Table[*templatedSpecFieldsTable]{Build: func() (f *templatedSpecFieldsTable) {
-	f = new(templatedSpecFieldsTable)
-	_ = annotated
-	f.Template = diefields.NewStruct[*TemplatedSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
-	return
+var templatedSpecFields = diefields.Table{Of: (*TemplatedSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
 }}
 
 // Template for the resource's pods.
 func (d *TemplatedSpecDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, templatedSpecFields.Get().Template)
+	return diefields.Child(d, &templatedSpecFields, 0).(*diecorev1.PodTemplateSpecDie)
 }
 
 // Template for the resource's pods.
 func (d *TemplatedSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, templatedSpecFields.Get().Template)
+	return diefields.ChildMut(d, &templatedSpecFields, 0).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -215,26 +192,12 @@ func (*WidgetDieMut) DieFrom(b diebase.DieMutBase[*Widget, *WidgetDie, *WidgetDi
 
 var WidgetBlank = diebase.BlankOf[Widget, *WidgetDie, *WidgetDieMut](Widget{TypeMeta: metav1.TypeMeta{APIVersion: "example.dev/v1", Kind: "Widget"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type widgetFieldsTable struct {
-	Kind       diefields.Field[*Widget, string]
-	APIVersion diefields.Field[*Widget, string]
-	Metadata   diefields.Struct[*Widget, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Widget, *WidgetSpecDie, *WidgetSpecDieMut]
-	Status     diefields.Struct[*Widget, *WidgetStatusDie, *WidgetStatusDieMut]
-}
-
-var widgetFields = &diefields.Table[*widgetFieldsTable]{Build: func() (f *widgetFieldsTable) {
-	f = new(widgetFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Widget, string]("kind")
-	f.APIVersion = diefields.NewField[*Widget, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Widget, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Widget, *WidgetSpecDie, *WidgetSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Widget, *WidgetStatusDie, *WidgetStatusDieMut]("status")
-	return
+var widgetFields = diefields.Table{Of: (*Widget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*WidgetSpecDie)(nil), DieMut: (*WidgetSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*WidgetStatusDie)(nil), DieMut: (*WidgetStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -243,7 +206,7 @@ var widgetFields = &diefields.Table[*widgetFieldsTable]{Build: func() (f *widget
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *WidgetDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, widgetFields.Get().Kind)
+	return diefields.ValueOf[string](d, &widgetFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -251,16 +214,20 @@ func (d *WidgetDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *WidgetDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, widgetFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &widgetFields, 1)
 }
 
 func (d *WidgetDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, widgetFields.Get().Metadata)
+	return diefields.Child(d, &widgetFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *WidgetDie) Spec() *WidgetSpecDie { return diefields.Child(d, widgetFields.Get().Spec) }
+func (d *WidgetDie) Spec() *WidgetSpecDie {
+	return diefields.Child(d, &widgetFields, 3).(*WidgetSpecDie)
+}
 
-func (d *WidgetDie) Status() *WidgetStatusDie { return diefields.Child(d, widgetFields.Get().Status) }
+func (d *WidgetDie) Status() *WidgetStatusDie {
+	return diefields.Child(d, &widgetFields, 4).(*WidgetStatusDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -268,7 +235,7 @@ func (d *WidgetDie) Status() *WidgetStatusDie { return diefields.Child(d, widget
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *WidgetDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, widgetFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &widgetFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -276,19 +243,19 @@ func (d *WidgetDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *WidgetDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, widgetFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &widgetFields, 1)
 }
 
 func (d *WidgetDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, widgetFields.Get().Metadata)
+	return diefields.ChildMut(d, &widgetFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *WidgetDieMut) Spec() *WidgetSpecDieMut {
-	return diefields.ChildMut(d, widgetFields.Get().Spec)
+	return diefields.ChildMut(d, &widgetFields, 3).(*WidgetSpecDieMut)
 }
 
 func (d *WidgetDieMut) Status() *WidgetStatusDieMut {
-	return diefields.ChildMut(d, widgetFields.Get().Status)
+	return diefields.ChildMut(d, &widgetFields, 4).(*WidgetStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -318,48 +285,36 @@ func (*WidgetGadgetDieMut) DieFrom(b diebase.DieMutBase[*WidgetGadget, *WidgetGa
 
 var WidgetGadgetBlank = diebase.Blank[WidgetGadget, *WidgetGadgetDie, *WidgetGadgetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type widgetGadgetFieldsTable struct {
-	Label      diefields.Field[*WidgetGadget, string]
-	Parts      diefields.ListField[*WidgetGadget, gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut]
-	GadgetSpec diefields.Struct[*WidgetGadget, *gadgetv1.GadgetSpecDie, *gadgetv1.GadgetSpecDieMut]
-}
-
-var widgetGadgetFields = &diefields.Table[*widgetGadgetFieldsTable]{Build: func() (f *widgetGadgetFieldsTable) {
-	f = new(widgetGadgetFieldsTable)
-	_ = annotated
-	f.Label = diefields.NewField[*WidgetGadget, string]("label")
-	f.Parts = diefields.NewList[*WidgetGadget, gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut]("parts")
-	f.GadgetSpec = diefields.NewInlineStruct[*WidgetGadget, *gadgetv1.GadgetSpecDie, *gadgetv1.GadgetSpecDieMut]()
-	return
+var widgetGadgetFields = diefields.Table{Of: (*WidgetGadget)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "label", Type: (*string)(nil)},
+	{Wire: "parts", Kind: diefields.Items, Type: (*gadgetv1.GadgetPart)(nil), Die: (*gadgetv1.GadgetPartDie)(nil), DieMut: (*gadgetv1.GadgetPartDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*gadgetv1.GadgetSpecDie)(nil), DieMut: (*gadgetv1.GadgetSpecDieMut)(nil)},
 }}
 
 func (d *WidgetGadgetDie) Label() diefields.Value[string] {
-	return diefields.ValueOf(d, widgetGadgetFields.Get().Label)
+	return diefields.ValueOf[string](d, &widgetGadgetFields, 0)
 }
 
 func (d *WidgetGadgetDie) Parts() *diefields.List[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie] {
-	return diefields.ListOf(d, widgetGadgetFields.Get().Parts)
+	return diefields.ListOf[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie](d, &widgetGadgetFields, 1)
 }
 
 // GadgetSpec is the GadgetSpec this inlines, whose fields are this one's, on the wire.
 func (d *WidgetGadgetDie) GadgetSpec() *gadgetv1.GadgetSpecDie {
-	return diefields.Child(d, widgetGadgetFields.Get().GadgetSpec)
+	return diefields.Child(d, &widgetGadgetFields, 2).(*gadgetv1.GadgetSpecDie)
 }
 
 func (d *WidgetGadgetDieMut) Label() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, widgetGadgetFields.Get().Label)
+	return diefields.ValueMutOf[string](d, &widgetGadgetFields, 0)
 }
 
 func (d *WidgetGadgetDieMut) Parts() *diefields.ListMut[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut] {
-	return diefields.ListMutOf(d, widgetGadgetFields.Get().Parts)
+	return diefields.ListMutOf[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut](d, &widgetGadgetFields, 1)
 }
 
 // GadgetSpec is the GadgetSpec this inlines, whose fields are this one's, on the wire.
 func (d *WidgetGadgetDieMut) GadgetSpec() *gadgetv1.GadgetSpecDieMut {
-	return diefields.ChildMut(d, widgetGadgetFields.Get().GadgetSpec)
+	return diefields.ChildMut(d, &widgetGadgetFields, 2).(*gadgetv1.GadgetSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -392,42 +347,31 @@ func (*WidgetMatchDieMut) DieFrom(b diebase.DieMutBase[*WidgetMatch, *WidgetMatc
 
 var WidgetMatchBlank = diebase.Blank[WidgetMatch, *WidgetMatchDie, *WidgetMatchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type widgetMatchFieldsTable struct {
-	Exact diefields.Field[*WidgetMatch, bool]
-	Note  diefields.Field[*WidgetMatch, *string]
-}
-
-var widgetMatchFields = &diefields.Table[*widgetMatchFieldsTable]{Build: func() (f *widgetMatchFieldsTable) {
-	f = new(widgetMatchFieldsTable)
-	_ = annotated
-	f.Exact = diefields.NewField[*WidgetMatch, bool]("equal")
-	f.Note = diefields.NewField[*WidgetMatch, *string]("note")
-	return
+var widgetMatchFields = diefields.Table{Of: (*WidgetMatch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "equal", Type: (*bool)(nil)},
+	{Wire: "note", Type: (**string)(nil)},
 }}
 
 func (d *WidgetMatchDie) Exact() diefields.Value[bool] {
-	return diefields.ValueOf(d, widgetMatchFields.Get().Exact)
+	return diefields.ValueOf[bool](d, &widgetMatchFields, 0)
 }
 
 // Note accepts null, so an apply clears it with null, as a custom
 // resource's validation rejects null for fields that don't. Once set, it
 // may not change, as a transition rule says.
 func (d *WidgetMatchDie) Note() diefields.Optional[string] {
-	return diefields.OptionalOf(d, widgetMatchFields.Get().Note)
+	return diefields.OptionalOf[string](d, &widgetMatchFields, 1)
 }
 
 func (d *WidgetMatchDieMut) Exact() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, widgetMatchFields.Get().Exact)
+	return diefields.ValueMutOf[bool](d, &widgetMatchFields, 0)
 }
 
 // Note accepts null, so an apply clears it with null, as a custom
 // resource's validation rejects null for fields that don't. Once set, it
 // may not change, as a transition rule says.
 func (d *WidgetMatchDieMut) Note() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, widgetMatchFields.Get().Note)
+	return diefields.OptionalMutOf[string](d, &widgetMatchFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -457,38 +401,27 @@ func (*WidgetPortDieMut) DieFrom(b diebase.DieMutBase[*WidgetPort, *WidgetPortDi
 
 var WidgetPortBlank = diebase.Blank[WidgetPort, *WidgetPortDie, *WidgetPortDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type widgetPortFieldsTable struct {
-	Name diefields.Field[*WidgetPort, string]
-	Port diefields.Field[*WidgetPort, int32]
-}
-
-var widgetPortFields = &diefields.Table[*widgetPortFieldsTable]{Build: func() (f *widgetPortFieldsTable) {
-	f = new(widgetPortFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*WidgetPort, string]("name")
-	f.Port = diefields.NewField[*WidgetPort, int32]("port")
-	return
+var widgetPortFields = diefields.Table{Of: (*WidgetPort)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "port", Type: (*int32)(nil)},
 }}
 
 func (d *WidgetPortDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, widgetPortFields.Get().Name)
+	return diefields.ValueOf[string](d, &widgetPortFields, 0)
 }
 
 // Port defaults to 80.
 func (d *WidgetPortDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf(d, widgetPortFields.Get().Port)
+	return diefields.ValueOf[int32](d, &widgetPortFields, 1)
 }
 
 func (d *WidgetPortDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, widgetPortFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &widgetPortFields, 0)
 }
 
 // Port defaults to 80.
 func (d *WidgetPortDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, widgetPortFields.Get().Port)
+	return diefields.ValueMutOf[int32](d, &widgetPortFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -518,66 +451,53 @@ func (*WidgetSpecDieMut) DieFrom(b diebase.DieMutBase[*WidgetSpec, *WidgetSpecDi
 
 var WidgetSpecBlank = diebase.Blank[WidgetSpec, *WidgetSpecDie, *WidgetSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type widgetSpecFieldsTable struct {
-	Ports    diefields.ListMapField[*WidgetSpec, WidgetPort, *WidgetPortDie, *WidgetPortDieMut, string]
-	Template diefields.Struct[*WidgetSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
-	Gadget   diefields.Struct[*WidgetSpec, *WidgetGadgetDie, *WidgetGadgetDieMut]
-	Match    diefields.Struct[*WidgetSpec, *WidgetMatchDie, *WidgetMatchDieMut]
-}
-
-var widgetSpecFields = &diefields.Table[*widgetSpecFieldsTable]{Build: func() (f *widgetSpecFieldsTable) {
-	f = new(widgetSpecFieldsTable)
-	_ = annotated
-	f.Ports = diefields.NewListMap[*WidgetSpec, WidgetPort, *WidgetPortDie, *WidgetPortDieMut]("ports", func(k string) []any { return []any{k} }, func(e WidgetPort) string { return e.Name })
-	f.Template = diefields.NewStruct[*WidgetSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
-	f.Gadget = diefields.NewStruct[*WidgetSpec, *WidgetGadgetDie, *WidgetGadgetDieMut]("gadget")
-	f.Match = diefields.NewStruct[*WidgetSpec, *WidgetMatchDie, *WidgetMatchDieMut]("match")
-	return
+var widgetSpecFields = diefields.Table{Of: (*WidgetSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ports", Kind: diefields.KeyedBy, Type: (*WidgetPort)(nil), Die: (*WidgetPortDie)(nil), DieMut: (*WidgetPortDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e WidgetPort) string { return e.Name }},
+	{Wire: "template", Kind: diefields.Struct, Die: (*diecorev1.PodTemplateSpecDie)(nil), DieMut: (*diecorev1.PodTemplateSpecDieMut)(nil)},
+	{Wire: "gadget", Kind: diefields.Struct, Die: (*WidgetGadgetDie)(nil), DieMut: (*WidgetGadgetDieMut)(nil)},
+	{Wire: "match", Kind: diefields.Struct, Die: (*WidgetMatchDie)(nil), DieMut: (*WidgetMatchDieMut)(nil)},
 }}
 
 // Ports exposed by the widget, which may be added but not removed, and
 // not telnet's.
 func (d *WidgetSpecDie) Ports() *WidgetPortListMap {
-	return diefields.ListMapOf(d, widgetSpecFields.Get().Ports)
+	return diefields.ListMapOf[WidgetPort, *WidgetPortDie, string](d, &widgetSpecFields, 0)
 }
 
 // Template for the widget's pods.
 func (d *WidgetSpecDie) Template() *diecorev1.PodTemplateSpecDie {
-	return diefields.Child(d, widgetSpecFields.Get().Template)
+	return diefields.Child(d, &widgetSpecFields, 1).(*diecorev1.PodTemplateSpecDie)
 }
 
 // Gadget embeds a type from another die package.
 func (d *WidgetSpecDie) Gadget() *WidgetGadgetDie {
-	return diefields.Child(d, widgetSpecFields.Get().Gadget)
+	return diefields.Child(d, &widgetSpecFields, 2).(*WidgetGadgetDie)
 }
 
 // Match has a field whose accessor is renamed.
 func (d *WidgetSpecDie) Match() *WidgetMatchDie {
-	return diefields.Child(d, widgetSpecFields.Get().Match)
+	return diefields.Child(d, &widgetSpecFields, 3).(*WidgetMatchDie)
 }
 
 // Ports exposed by the widget, which may be added but not removed, and
 // not telnet's.
 func (d *WidgetSpecDieMut) Ports() *WidgetPortListMapMut {
-	return diefields.ListMapMutOf(d, widgetSpecFields.Get().Ports)
+	return diefields.ListMapMutOf[WidgetPort, *WidgetPortDie, *WidgetPortDieMut, string](d, &widgetSpecFields, 0)
 }
 
 // Template for the widget's pods.
 func (d *WidgetSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
-	return diefields.ChildMut(d, widgetSpecFields.Get().Template)
+	return diefields.ChildMut(d, &widgetSpecFields, 1).(*diecorev1.PodTemplateSpecDieMut)
 }
 
 // Gadget embeds a type from another die package.
 func (d *WidgetSpecDieMut) Gadget() *WidgetGadgetDieMut {
-	return diefields.ChildMut(d, widgetSpecFields.Get().Gadget)
+	return diefields.ChildMut(d, &widgetSpecFields, 2).(*WidgetGadgetDieMut)
 }
 
 // Match has a field whose accessor is renamed.
 func (d *WidgetSpecDieMut) Match() *WidgetMatchDieMut {
-	return diefields.ChildMut(d, widgetSpecFields.Get().Match)
+	return diefields.ChildMut(d, &widgetSpecFields, 3).(*WidgetMatchDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -607,36 +527,25 @@ func (*WidgetStatusDieMut) DieFrom(b diebase.DieMutBase[*WidgetStatus, *WidgetSt
 
 var WidgetStatusBlank = diebase.Blank[WidgetStatus, *WidgetStatusDie, *WidgetStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type widgetStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[*WidgetStatus, int64]
-	Conditions         diefields.ListMapField[*WidgetStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var widgetStatusFields = &diefields.Table[*widgetStatusFieldsTable]{Build: func() (f *widgetStatusFieldsTable) {
-	f = new(widgetStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*WidgetStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewListMap[*WidgetStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var widgetStatusFields = diefields.Table{Of: (*WidgetStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 func (d *WidgetStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, widgetStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &widgetStatusFields, 0)
 }
 
 func (d *WidgetStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, widgetStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &widgetStatusFields, 1)
 }
 
 func (d *WidgetStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, widgetStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &widgetStatusFields, 0)
 }
 
 func (d *WidgetStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, widgetStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &widgetStatusFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -721,13 +630,13 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/widget/v1",
 	},
 	Tables: func() {
-		templatedFields.Get()
-		templatedSpecFields.Get()
-		widgetFields.Get()
-		widgetGadgetFields.Get()
-		widgetMatchFields.Get()
-		widgetPortFields.Get()
-		widgetSpecFields.Get()
-		widgetStatusFields.Get()
+		templatedFields.Build()
+		templatedSpecFields.Build()
+		widgetFields.Build()
+		widgetGadgetFields.Build()
+		widgetMatchFields.Build()
+		widgetPortFields.Build()
+		widgetSpecFields.Build()
+		widgetStatusFields.Build()
 	},
 })

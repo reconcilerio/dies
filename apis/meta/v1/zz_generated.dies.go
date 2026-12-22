@@ -62,28 +62,13 @@ func (*APIGroupDieMut) DieFrom(b diebase.DieMutBase[*APIGroup, *APIGroupDie, *AP
 
 var APIGroupBlank = diebase.Blank[APIGroup, *APIGroupDie, *APIGroupDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIGroupFieldsTable struct {
-	Kind                       diefields.Field[*APIGroup, string]
-	APIVersion                 diefields.Field[*APIGroup, string]
-	Name                       diefields.Field[*APIGroup, string]
-	Versions                   diefields.ListField[*APIGroup, GroupVersionForDiscovery, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut]
-	PreferredVersion           diefields.Struct[*APIGroup, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut]
-	ServerAddressByClientCIDRs diefields.ListField[*APIGroup, ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut]
-}
-
-var aPIGroupFields = &diefields.Table[*aPIGroupFieldsTable]{Build: func() (f *aPIGroupFieldsTable) {
-	f = new(aPIGroupFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIGroup, string]("kind")
-	f.APIVersion = diefields.NewField[*APIGroup, string]("apiVersion")
-	f.Name = diefields.NewField[*APIGroup, string]("name")
-	f.Versions = diefields.NewList[*APIGroup, GroupVersionForDiscovery, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut]("versions")
-	f.PreferredVersion = diefields.NewStruct[*APIGroup, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut]("preferredVersion")
-	f.ServerAddressByClientCIDRs = diefields.NewList[*APIGroup, ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut]("serverAddressByClientCIDRs")
-	return
+var aPIGroupFields = diefields.Table{Of: (*APIGroup)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "versions", Kind: diefields.Items, Type: (*GroupVersionForDiscovery)(nil), Die: (*GroupVersionForDiscoveryDie)(nil), DieMut: (*GroupVersionForDiscoveryDieMut)(nil)},
+	{Wire: "preferredVersion", Kind: diefields.Struct, Die: (*GroupVersionForDiscoveryDie)(nil), DieMut: (*GroupVersionForDiscoveryDieMut)(nil)},
+	{Wire: "serverAddressByClientCIDRs", Kind: diefields.Items, Type: (*ServerAddressByClientCIDR)(nil), Die: (*ServerAddressByClientCIDRDie)(nil), DieMut: (*ServerAddressByClientCIDRDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -92,7 +77,7 @@ var aPIGroupFields = &diefields.Table[*aPIGroupFieldsTable]{Build: func() (f *aP
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIGroupDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIGroupFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -100,23 +85,23 @@ func (d *APIGroupDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIGroupDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &aPIGroupFields, 1)
 }
 
 // name is the name of the group.
 func (d *APIGroupDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupFields.Get().Name)
+	return diefields.ValueOf[string](d, &aPIGroupFields, 2)
 }
 
 // versions are the versions supported in this group.
 func (d *APIGroupDie) Versions() *diefields.List[GroupVersionForDiscovery, *GroupVersionForDiscoveryDie] {
-	return diefields.ListOf(d, aPIGroupFields.Get().Versions)
+	return diefields.ListOf[GroupVersionForDiscovery, *GroupVersionForDiscoveryDie](d, &aPIGroupFields, 3)
 }
 
 // preferredVersion is the version preferred by the API server, which
 // probably is the storage version.
 func (d *APIGroupDie) PreferredVersion() *GroupVersionForDiscoveryDie {
-	return diefields.Child(d, aPIGroupFields.Get().PreferredVersion)
+	return diefields.Child(d, &aPIGroupFields, 4).(*GroupVersionForDiscoveryDie)
 }
 
 // a map of client CIDR to server address that is serving this group.
@@ -127,7 +112,7 @@ func (d *APIGroupDie) PreferredVersion() *GroupVersionForDiscoveryDie {
 // For example: the master will return an internal IP CIDR only, if the client reaches the server using an internal IP.
 // Server looks at X-Forwarded-For header or X-Real-Ip header or request.RemoteAddr (in that order) to get the client IP.
 func (d *APIGroupDie) ServerAddressByClientCIDRs() *diefields.List[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie] {
-	return diefields.ListOf(d, aPIGroupFields.Get().ServerAddressByClientCIDRs)
+	return diefields.ListOf[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie](d, &aPIGroupFields, 5)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -136,7 +121,7 @@ func (d *APIGroupDie) ServerAddressByClientCIDRs() *diefields.List[ServerAddress
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIGroupDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIGroupFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -144,23 +129,23 @@ func (d *APIGroupDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIGroupDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &aPIGroupFields, 1)
 }
 
 // name is the name of the group.
 func (d *APIGroupDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &aPIGroupFields, 2)
 }
 
 // versions are the versions supported in this group.
 func (d *APIGroupDieMut) Versions() *diefields.ListMut[GroupVersionForDiscovery, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut] {
-	return diefields.ListMutOf(d, aPIGroupFields.Get().Versions)
+	return diefields.ListMutOf[GroupVersionForDiscovery, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut](d, &aPIGroupFields, 3)
 }
 
 // preferredVersion is the version preferred by the API server, which
 // probably is the storage version.
 func (d *APIGroupDieMut) PreferredVersion() *GroupVersionForDiscoveryDieMut {
-	return diefields.ChildMut(d, aPIGroupFields.Get().PreferredVersion)
+	return diefields.ChildMut(d, &aPIGroupFields, 4).(*GroupVersionForDiscoveryDieMut)
 }
 
 // a map of client CIDR to server address that is serving this group.
@@ -171,7 +156,7 @@ func (d *APIGroupDieMut) PreferredVersion() *GroupVersionForDiscoveryDieMut {
 // For example: the master will return an internal IP CIDR only, if the client reaches the server using an internal IP.
 // Server looks at X-Forwarded-For header or X-Real-Ip header or request.RemoteAddr (in that order) to get the client IP.
 func (d *APIGroupDieMut) ServerAddressByClientCIDRs() *diefields.ListMut[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut] {
-	return diefields.ListMutOf(d, aPIGroupFields.Get().ServerAddressByClientCIDRs)
+	return diefields.ListMutOf[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut](d, &aPIGroupFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -204,22 +189,10 @@ func (*APIGroupListDieMut) DieFrom(b diebase.DieMutBase[*APIGroupList, *APIGroup
 
 var APIGroupListBlank = diebase.Blank[APIGroupList, *APIGroupListDie, *APIGroupListDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIGroupListFieldsTable struct {
-	Kind       diefields.Field[*APIGroupList, string]
-	APIVersion diefields.Field[*APIGroupList, string]
-	Groups     diefields.ListField[*APIGroupList, APIGroup, *APIGroupDie, *APIGroupDieMut]
-}
-
-var aPIGroupListFields = &diefields.Table[*aPIGroupListFieldsTable]{Build: func() (f *aPIGroupListFieldsTable) {
-	f = new(aPIGroupListFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIGroupList, string]("kind")
-	f.APIVersion = diefields.NewField[*APIGroupList, string]("apiVersion")
-	f.Groups = diefields.NewList[*APIGroupList, APIGroup, *APIGroupDie, *APIGroupDieMut]("groups")
-	return
+var aPIGroupListFields = diefields.Table{Of: (*APIGroupList)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "groups", Kind: diefields.Items, Type: (*APIGroup)(nil), Die: (*APIGroupDie)(nil), DieMut: (*APIGroupDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -228,7 +201,7 @@ var aPIGroupListFields = &diefields.Table[*aPIGroupListFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIGroupListDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupListFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIGroupListFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -236,12 +209,12 @@ func (d *APIGroupListDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIGroupListDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupListFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &aPIGroupListFields, 1)
 }
 
 // groups is a list of APIGroup.
 func (d *APIGroupListDie) Groups() *diefields.List[APIGroup, *APIGroupDie] {
-	return diefields.ListOf(d, aPIGroupListFields.Get().Groups)
+	return diefields.ListOf[APIGroup, *APIGroupDie](d, &aPIGroupListFields, 2)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -250,7 +223,7 @@ func (d *APIGroupListDie) Groups() *diefields.List[APIGroup, *APIGroupDie] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIGroupListDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupListFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIGroupListFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -258,12 +231,12 @@ func (d *APIGroupListDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIGroupListDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupListFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &aPIGroupListFields, 1)
 }
 
 // groups is a list of APIGroup.
 func (d *APIGroupListDieMut) Groups() *diefields.ListMut[APIGroup, *APIGroupDie, *APIGroupDieMut] {
-	return diefields.ListMutOf(d, aPIGroupListFields.Get().Groups)
+	return diefields.ListMutOf[APIGroup, *APIGroupDie, *APIGroupDieMut](d, &aPIGroupListFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -295,86 +268,67 @@ func (*APIResourceDieMut) DieFrom(b diebase.DieMutBase[*APIResource, *APIResourc
 
 var APIResourceBlank = diebase.Blank[APIResource, *APIResourceDie, *APIResourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIResourceFieldsTable struct {
-	Name               diefields.Field[*APIResource, string]
-	SingularName       diefields.Field[*APIResource, string]
-	Namespaced         diefields.Field[*APIResource, bool]
-	Group              diefields.Field[*APIResource, string]
-	Version            diefields.Field[*APIResource, string]
-	Kind               diefields.Field[*APIResource, string]
-	Verbs              diefields.ListField[*APIResource, string, diefields.Value[string], diefields.ValueMut[string]]
-	ShortNames         diefields.ListField[*APIResource, string, diefields.Value[string], diefields.ValueMut[string]]
-	Categories         diefields.ListField[*APIResource, string, diefields.Value[string], diefields.ValueMut[string]]
-	StorageVersionHash diefields.Field[*APIResource, string]
-}
-
-var aPIResourceFields = &diefields.Table[*aPIResourceFieldsTable]{Build: func() (f *aPIResourceFieldsTable) {
-	f = new(aPIResourceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*APIResource, string]("name")
-	f.SingularName = diefields.NewField[*APIResource, string]("singularName")
-	f.Namespaced = diefields.NewField[*APIResource, bool]("namespaced")
-	f.Group = diefields.NewField[*APIResource, string]("group")
-	f.Version = diefields.NewField[*APIResource, string]("version")
-	f.Kind = diefields.NewField[*APIResource, string]("kind")
-	f.Verbs = diefields.NewValueList[*APIResource, string]("verbs")
-	f.ShortNames = diefields.NewValueList[*APIResource, string]("shortNames")
-	f.Categories = diefields.NewValueList[*APIResource, string]("categories")
-	f.StorageVersionHash = diefields.NewField[*APIResource, string]("storageVersionHash")
-	return
+var aPIResourceFields = diefields.Table{Of: (*APIResource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "singularName", Type: (*string)(nil)},
+	{Wire: "namespaced", Type: (*bool)(nil)},
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "shortNames", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "categories", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "storageVersionHash", Type: (*string)(nil)},
 }}
 
 // name is the plural name of the resource.
 func (d *APIResourceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().Name)
+	return diefields.ValueOf[string](d, &aPIResourceFields, 0)
 }
 
 // singularName is the singular name of the resource.  This allows clients to handle plural and singular opaquely.
 // The singularName is more correct for reporting status on a single item and both singular and plural are allowed
 // from the kubectl CLI interface.
 func (d *APIResourceDie) SingularName() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().SingularName)
+	return diefields.ValueOf[string](d, &aPIResourceFields, 1)
 }
 
 // namespaced indicates if a resource is namespaced or not.
 func (d *APIResourceDie) Namespaced() diefields.Value[bool] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().Namespaced)
+	return diefields.ValueOf[bool](d, &aPIResourceFields, 2)
 }
 
 // group is the preferred group of the resource.  Empty implies the group of the containing resource list.
 // For subresources, this may have a different value, for example: Scale".
 func (d *APIResourceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().Group)
+	return diefields.ValueOf[string](d, &aPIResourceFields, 3)
 }
 
 // version is the preferred version of the resource.  Empty implies the version of the containing resource list
 // For subresources, this may have a different value, for example: v1 (while inside a v1beta1 version of the core resource's group)".
 func (d *APIResourceDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().Version)
+	return diefields.ValueOf[string](d, &aPIResourceFields, 4)
 }
 
 // kind is the kind for the resource (e.g. 'Foo' is the kind for a resource 'foo')
 func (d *APIResourceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIResourceFields, 5)
 }
 
 // verbs is a list of supported kube verbs (this includes get, list, watch, create,
 // update, patch, delete, deletecollection, and proxy)
 func (d *APIResourceDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIResourceFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &aPIResourceFields, 6)
 }
 
 // shortNames is a list of suggested short names of the resource.
 func (d *APIResourceDie) ShortNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIResourceFields.Get().ShortNames)
+	return diefields.ValueListOf[string](d, &aPIResourceFields, 7)
 }
 
 // categories is a list of the grouped resources this resource belongs to (e.g. 'all')
 func (d *APIResourceDie) Categories() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIResourceFields.Get().Categories)
+	return diefields.ValueListOf[string](d, &aPIResourceFields, 8)
 }
 
 // The hash value of the storage version, the version this resource is
@@ -385,57 +339,57 @@ func (d *APIResourceDie) Categories() *diefields.List[string, diefields.Value[st
 // StorageVersionHash feature gate is enabled.
 // This field will remain optional even if it graduates.
 func (d *APIResourceDie) StorageVersionHash() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceFields.Get().StorageVersionHash)
+	return diefields.ValueOf[string](d, &aPIResourceFields, 9)
 }
 
 // name is the plural name of the resource.
 func (d *APIResourceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &aPIResourceFields, 0)
 }
 
 // singularName is the singular name of the resource.  This allows clients to handle plural and singular opaquely.
 // The singularName is more correct for reporting status on a single item and both singular and plural are allowed
 // from the kubectl CLI interface.
 func (d *APIResourceDieMut) SingularName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().SingularName)
+	return diefields.ValueMutOf[string](d, &aPIResourceFields, 1)
 }
 
 // namespaced indicates if a resource is namespaced or not.
 func (d *APIResourceDieMut) Namespaced() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().Namespaced)
+	return diefields.ValueMutOf[bool](d, &aPIResourceFields, 2)
 }
 
 // group is the preferred group of the resource.  Empty implies the group of the containing resource list.
 // For subresources, this may have a different value, for example: Scale".
 func (d *APIResourceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &aPIResourceFields, 3)
 }
 
 // version is the preferred version of the resource.  Empty implies the version of the containing resource list
 // For subresources, this may have a different value, for example: v1 (while inside a v1beta1 version of the core resource's group)".
 func (d *APIResourceDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &aPIResourceFields, 4)
 }
 
 // kind is the kind for the resource (e.g. 'Foo' is the kind for a resource 'foo')
 func (d *APIResourceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIResourceFields, 5)
 }
 
 // verbs is a list of supported kube verbs (this includes get, list, watch, create,
 // update, patch, delete, deletecollection, and proxy)
 func (d *APIResourceDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIResourceFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &aPIResourceFields, 6)
 }
 
 // shortNames is a list of suggested short names of the resource.
 func (d *APIResourceDieMut) ShortNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIResourceFields.Get().ShortNames)
+	return diefields.ValueListMutOf[string](d, &aPIResourceFields, 7)
 }
 
 // categories is a list of the grouped resources this resource belongs to (e.g. 'all')
 func (d *APIResourceDieMut) Categories() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIResourceFields.Get().Categories)
+	return diefields.ValueListMutOf[string](d, &aPIResourceFields, 8)
 }
 
 // The hash value of the storage version, the version this resource is
@@ -446,7 +400,7 @@ func (d *APIResourceDieMut) Categories() *diefields.ListMut[string, diefields.Va
 // StorageVersionHash feature gate is enabled.
 // This field will remain optional even if it graduates.
 func (d *APIResourceDieMut) StorageVersionHash() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceFields.Get().StorageVersionHash)
+	return diefields.ValueMutOf[string](d, &aPIResourceFields, 9)
 }
 
 // +kubebuilder:object:generate=false
@@ -480,24 +434,11 @@ func (*APIResourceListDieMut) DieFrom(b diebase.DieMutBase[*APIResourceList, *AP
 
 var APIResourceListBlank = diebase.Blank[APIResourceList, *APIResourceListDie, *APIResourceListDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIResourceListFieldsTable struct {
-	Kind         diefields.Field[*APIResourceList, string]
-	APIVersion   diefields.Field[*APIResourceList, string]
-	GroupVersion diefields.Field[*APIResourceList, string]
-	APIResources diefields.ListField[*APIResourceList, APIResource, *APIResourceDie, *APIResourceDieMut]
-}
-
-var aPIResourceListFields = &diefields.Table[*aPIResourceListFieldsTable]{Build: func() (f *aPIResourceListFieldsTable) {
-	f = new(aPIResourceListFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIResourceList, string]("kind")
-	f.APIVersion = diefields.NewField[*APIResourceList, string]("apiVersion")
-	f.GroupVersion = diefields.NewField[*APIResourceList, string]("groupVersion")
-	f.APIResources = diefields.NewList[*APIResourceList, APIResource, *APIResourceDie, *APIResourceDieMut]("resources")
-	return
+var aPIResourceListFields = diefields.Table{Of: (*APIResourceList)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "groupVersion", Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*APIResource)(nil), Die: (*APIResourceDie)(nil), DieMut: (*APIResourceDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -506,7 +447,7 @@ var aPIResourceListFields = &diefields.Table[*aPIResourceListFieldsTable]{Build:
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIResourceListDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceListFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIResourceListFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -514,17 +455,17 @@ func (d *APIResourceListDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIResourceListDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceListFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &aPIResourceListFields, 1)
 }
 
 // groupVersion is the group and version this APIResourceList is for.
 func (d *APIResourceListDie) GroupVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceListFields.Get().GroupVersion)
+	return diefields.ValueOf[string](d, &aPIResourceListFields, 2)
 }
 
 // resources contains the name of the resources and if they are namespaced.
 func (d *APIResourceListDie) APIResources() *diefields.List[APIResource, *APIResourceDie] {
-	return diefields.ListOf(d, aPIResourceListFields.Get().APIResources)
+	return diefields.ListOf[APIResource, *APIResourceDie](d, &aPIResourceListFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -533,7 +474,7 @@ func (d *APIResourceListDie) APIResources() *diefields.List[APIResource, *APIRes
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIResourceListDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceListFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIResourceListFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -541,17 +482,17 @@ func (d *APIResourceListDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIResourceListDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceListFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &aPIResourceListFields, 1)
 }
 
 // groupVersion is the group and version this APIResourceList is for.
 func (d *APIResourceListDieMut) GroupVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceListFields.Get().GroupVersion)
+	return diefields.ValueMutOf[string](d, &aPIResourceListFields, 2)
 }
 
 // resources contains the name of the resources and if they are namespaced.
 func (d *APIResourceListDieMut) APIResources() *diefields.ListMut[APIResource, *APIResourceDie, *APIResourceDieMut] {
-	return diefields.ListMutOf(d, aPIResourceListFields.Get().APIResources)
+	return diefields.ListMutOf[APIResource, *APIResourceDie, *APIResourceDieMut](d, &aPIResourceListFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -584,24 +525,11 @@ func (*APIVersionsDieMut) DieFrom(b diebase.DieMutBase[*APIVersions, *APIVersion
 
 var APIVersionsBlank = diebase.Blank[APIVersions, *APIVersionsDie, *APIVersionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIVersionsFieldsTable struct {
-	Kind                       diefields.Field[*APIVersions, string]
-	APIVersion                 diefields.Field[*APIVersions, string]
-	Versions                   diefields.ListField[*APIVersions, string, diefields.Value[string], diefields.ValueMut[string]]
-	ServerAddressByClientCIDRs diefields.ListField[*APIVersions, ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut]
-}
-
-var aPIVersionsFields = &diefields.Table[*aPIVersionsFieldsTable]{Build: func() (f *aPIVersionsFieldsTable) {
-	f = new(aPIVersionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIVersions, string]("kind")
-	f.APIVersion = diefields.NewField[*APIVersions, string]("apiVersion")
-	f.Versions = diefields.NewValueList[*APIVersions, string]("versions")
-	f.ServerAddressByClientCIDRs = diefields.NewList[*APIVersions, ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut]("serverAddressByClientCIDRs")
-	return
+var aPIVersionsFields = diefields.Table{Of: (*APIVersions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "versions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "serverAddressByClientCIDRs", Kind: diefields.Items, Type: (*ServerAddressByClientCIDR)(nil), Die: (*ServerAddressByClientCIDRDie)(nil), DieMut: (*ServerAddressByClientCIDRDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -610,7 +538,7 @@ var aPIVersionsFields = &diefields.Table[*aPIVersionsFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIVersionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIVersionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIVersionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -618,12 +546,12 @@ func (d *APIVersionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIVersionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIVersionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &aPIVersionsFields, 1)
 }
 
 // versions are the api versions that are available.
 func (d *APIVersionsDie) Versions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIVersionsFields.Get().Versions)
+	return diefields.ValueListOf[string](d, &aPIVersionsFields, 2)
 }
 
 // a map of client CIDR to server address that is serving this group.
@@ -634,7 +562,7 @@ func (d *APIVersionsDie) Versions() *diefields.List[string, diefields.Value[stri
 // For example: the master will return an internal IP CIDR only, if the client reaches the server using an internal IP.
 // Server looks at X-Forwarded-For header or X-Real-Ip header or request.RemoteAddr (in that order) to get the client IP.
 func (d *APIVersionsDie) ServerAddressByClientCIDRs() *diefields.List[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie] {
-	return diefields.ListOf(d, aPIVersionsFields.Get().ServerAddressByClientCIDRs)
+	return diefields.ListOf[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie](d, &aPIVersionsFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -643,7 +571,7 @@ func (d *APIVersionsDie) ServerAddressByClientCIDRs() *diefields.List[ServerAddr
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIVersionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIVersionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIVersionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -651,12 +579,12 @@ func (d *APIVersionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIVersionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIVersionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &aPIVersionsFields, 1)
 }
 
 // versions are the api versions that are available.
 func (d *APIVersionsDieMut) Versions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIVersionsFields.Get().Versions)
+	return diefields.ValueListMutOf[string](d, &aPIVersionsFields, 2)
 }
 
 // a map of client CIDR to server address that is serving this group.
@@ -667,7 +595,7 @@ func (d *APIVersionsDieMut) Versions() *diefields.ListMut[string, diefields.Valu
 // For example: the master will return an internal IP CIDR only, if the client reaches the server using an internal IP.
 // Server looks at X-Forwarded-For header or X-Real-Ip header or request.RemoteAddr (in that order) to get the client IP.
 func (d *APIVersionsDieMut) ServerAddressByClientCIDRs() *diefields.ListMut[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut] {
-	return diefields.ListMutOf(d, aPIVersionsFields.Get().ServerAddressByClientCIDRs)
+	return diefields.ListMutOf[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut](d, &aPIVersionsFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -702,26 +630,12 @@ func (*ApplyOptionsDieMut) DieFrom(b diebase.DieMutBase[*ApplyOptions, *ApplyOpt
 
 var ApplyOptionsBlank = diebase.Blank[ApplyOptions, *ApplyOptionsDie, *ApplyOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type applyOptionsFieldsTable struct {
-	Kind         diefields.Field[*ApplyOptions, string]
-	APIVersion   diefields.Field[*ApplyOptions, string]
-	DryRun       diefields.ListField[*ApplyOptions, string, diefields.Value[string], diefields.ValueMut[string]]
-	Force        diefields.Field[*ApplyOptions, bool]
-	FieldManager diefields.Field[*ApplyOptions, string]
-}
-
-var applyOptionsFields = &diefields.Table[*applyOptionsFieldsTable]{Build: func() (f *applyOptionsFieldsTable) {
-	f = new(applyOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ApplyOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*ApplyOptions, string]("apiVersion")
-	f.DryRun = diefields.NewValueList[*ApplyOptions, string]("dryRun")
-	f.Force = diefields.NewField[*ApplyOptions, bool]("force")
-	f.FieldManager = diefields.NewField[*ApplyOptions, string]("fieldManager")
-	return
+var applyOptionsFields = diefields.Table{Of: (*ApplyOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "dryRun", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "force", Type: (*bool)(nil)},
+	{Wire: "fieldManager", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -730,7 +644,7 @@ var applyOptionsFields = &diefields.Table[*applyOptionsFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ApplyOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, applyOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &applyOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -738,7 +652,7 @@ func (d *ApplyOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ApplyOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, applyOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &applyOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -747,13 +661,13 @@ func (d *ApplyOptionsDie) APIVersion() diefields.Value[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *ApplyOptionsDie) DryRun() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, applyOptionsFields.Get().DryRun)
+	return diefields.ValueListOf[string](d, &applyOptionsFields, 2)
 }
 
 // Force is going to "force" Apply requests. It means user will
 // re-acquire conflicting fields owned by other people.
 func (d *ApplyOptionsDie) Force() diefields.Value[bool] {
-	return diefields.ValueOf(d, applyOptionsFields.Get().Force)
+	return diefields.ValueOf[bool](d, &applyOptionsFields, 3)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -762,7 +676,7 @@ func (d *ApplyOptionsDie) Force() diefields.Value[bool] {
 // as defined by https://golang.org/pkg/unicode/#IsPrint. This
 // field is required.
 func (d *ApplyOptionsDie) FieldManager() diefields.Value[string] {
-	return diefields.ValueOf(d, applyOptionsFields.Get().FieldManager)
+	return diefields.ValueOf[string](d, &applyOptionsFields, 4)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -771,7 +685,7 @@ func (d *ApplyOptionsDie) FieldManager() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ApplyOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, applyOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &applyOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -779,7 +693,7 @@ func (d *ApplyOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ApplyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, applyOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &applyOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -788,13 +702,13 @@ func (d *ApplyOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *ApplyOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, applyOptionsFields.Get().DryRun)
+	return diefields.ValueListMutOf[string](d, &applyOptionsFields, 2)
 }
 
 // Force is going to "force" Apply requests. It means user will
 // re-acquire conflicting fields owned by other people.
 func (d *ApplyOptionsDieMut) Force() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, applyOptionsFields.Get().Force)
+	return diefields.ValueMutOf[bool](d, &applyOptionsFields, 3)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -803,7 +717,7 @@ func (d *ApplyOptionsDieMut) Force() diefields.ValueMut[bool] {
 // as defined by https://golang.org/pkg/unicode/#IsPrint. This
 // field is required.
 func (d *ApplyOptionsDieMut) FieldManager() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, applyOptionsFields.Get().FieldManager)
+	return diefields.ValueMutOf[string](d, &applyOptionsFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -852,28 +766,13 @@ func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, 
 
 var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionFieldsTable struct {
-	Type               diefields.Field[*Condition, string]
-	Status             diefields.Field[*Condition, ConditionStatus]
-	ObservedGeneration diefields.Field[*Condition, int64]
-	LastTransitionTime diefields.Field[*Condition, Time]
-	Reason             diefields.Field[*Condition, string]
-	Message            diefields.Field[*Condition, string]
-}
-
-var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
-	f = new(conditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*Condition, string]("type")
-	f.Status = diefields.NewField[*Condition, ConditionStatus]("status")
-	f.ObservedGeneration = diefields.NewField[*Condition, int64]("observedGeneration")
-	f.LastTransitionTime = diefields.NewField[*Condition, Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*Condition, string]("reason")
-	f.Message = diefields.NewField[*Condition, string]("message")
-	return
+var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "lastTransitionTime", Type: (*Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type of condition in CamelCase or in foo.example.com/CamelCase.
@@ -882,25 +781,25 @@ var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *
 // useful (see .node.status.conditions), the ability to deconflict is important.
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
 func (d *ConditionDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Type)
+	return diefields.ValueOf[string](d, &conditionFields, 0)
 }
 
 // status of the condition, one of True, False, Unknown.
 func (d *ConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, conditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &conditionFields, 1)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
 func (d *ConditionDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, conditionFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &conditionFields, 2)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 // This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
 func (d *ConditionDie) LastTransitionTime() diefields.Value[Time] {
-	return diefields.ValueOf(d, conditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[Time](d, &conditionFields, 3)
 }
 
 // reason contains a programmatic identifier indicating the reason for the condition's last transition.
@@ -909,13 +808,13 @@ func (d *ConditionDie) LastTransitionTime() diefields.Value[Time] {
 // The value should be a CamelCase string.
 // This field may not be empty.
 func (d *ConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &conditionFields, 4)
 }
 
 // message is a human readable message indicating details about the transition.
 // This may be an empty string.
 func (d *ConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &conditionFields, 5)
 }
 
 // type of condition in CamelCase or in foo.example.com/CamelCase.
@@ -924,25 +823,25 @@ func (d *ConditionDie) Message() diefields.Value[string] {
 // useful (see .node.status.conditions), the ability to deconflict is important.
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
 func (d *ConditionDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &conditionFields, 0)
 }
 
 // status of the condition, one of True, False, Unknown.
 func (d *ConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &conditionFields, 1)
 }
 
 // observedGeneration represents the .metadata.generation that the condition was set based upon.
 // For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
 // with respect to the current state of the instance.
 func (d *ConditionDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, conditionFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &conditionFields, 2)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 // This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
 func (d *ConditionDieMut) LastTransitionTime() diefields.ValueMut[Time] {
-	return diefields.ValueMutOf(d, conditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[Time](d, &conditionFields, 3)
 }
 
 // reason contains a programmatic identifier indicating the reason for the condition's last transition.
@@ -951,13 +850,13 @@ func (d *ConditionDieMut) LastTransitionTime() diefields.ValueMut[Time] {
 // The value should be a CamelCase string.
 // This field may not be empty.
 func (d *ConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &conditionFields, 4)
 }
 
 // message is a human readable message indicating details about the transition.
 // This may be an empty string.
 func (d *ConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &conditionFields, 5)
 }
 
 // IsStale is [ConditionDie.IsStale], shared by +die:shared.
@@ -1037,26 +936,12 @@ func (*CreateOptionsDieMut) DieFrom(b diebase.DieMutBase[*CreateOptions, *Create
 
 var CreateOptionsBlank = diebase.Blank[CreateOptions, *CreateOptionsDie, *CreateOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type createOptionsFieldsTable struct {
-	Kind            diefields.Field[*CreateOptions, string]
-	APIVersion      diefields.Field[*CreateOptions, string]
-	DryRun          diefields.ListField[*CreateOptions, string, diefields.Value[string], diefields.ValueMut[string]]
-	FieldManager    diefields.Field[*CreateOptions, string]
-	FieldValidation diefields.Field[*CreateOptions, string]
-}
-
-var createOptionsFields = &diefields.Table[*createOptionsFieldsTable]{Build: func() (f *createOptionsFieldsTable) {
-	f = new(createOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CreateOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*CreateOptions, string]("apiVersion")
-	f.DryRun = diefields.NewValueList[*CreateOptions, string]("dryRun")
-	f.FieldManager = diefields.NewField[*CreateOptions, string]("fieldManager")
-	f.FieldValidation = diefields.NewField[*CreateOptions, string]("fieldValidation")
-	return
+var createOptionsFields = diefields.Table{Of: (*CreateOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "dryRun", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "fieldManager", Type: (*string)(nil)},
+	{Wire: "fieldValidation", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1065,7 +950,7 @@ var createOptionsFields = &diefields.Table[*createOptionsFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CreateOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, createOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &createOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1073,7 +958,7 @@ func (d *CreateOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CreateOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, createOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &createOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -1082,7 +967,7 @@ func (d *CreateOptionsDie) APIVersion() diefields.Value[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *CreateOptionsDie) DryRun() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, createOptionsFields.Get().DryRun)
+	return diefields.ValueListOf[string](d, &createOptionsFields, 2)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -1090,7 +975,7 @@ func (d *CreateOptionsDie) DryRun() *diefields.List[string, diefields.Value[stri
 // 128 characters long, and only contain printable characters,
 // as defined by https://golang.org/pkg/unicode/#IsPrint.
 func (d *CreateOptionsDie) FieldManager() diefields.Value[string] {
-	return diefields.ValueOf(d, createOptionsFields.Get().FieldManager)
+	return diefields.ValueOf[string](d, &createOptionsFields, 3)
 }
 
 // fieldValidation instructs the server on how to handle
@@ -1110,7 +995,7 @@ func (d *CreateOptionsDie) FieldManager() diefields.Value[string] {
 // duplicate fields are present. The error returned from the server
 // will contain all unknown and duplicate fields encountered.
 func (d *CreateOptionsDie) FieldValidation() diefields.Value[string] {
-	return diefields.ValueOf(d, createOptionsFields.Get().FieldValidation)
+	return diefields.ValueOf[string](d, &createOptionsFields, 4)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1119,7 +1004,7 @@ func (d *CreateOptionsDie) FieldValidation() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CreateOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, createOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &createOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1127,7 +1012,7 @@ func (d *CreateOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CreateOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, createOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &createOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -1136,7 +1021,7 @@ func (d *CreateOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *CreateOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, createOptionsFields.Get().DryRun)
+	return diefields.ValueListMutOf[string](d, &createOptionsFields, 2)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -1144,7 +1029,7 @@ func (d *CreateOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Valu
 // 128 characters long, and only contain printable characters,
 // as defined by https://golang.org/pkg/unicode/#IsPrint.
 func (d *CreateOptionsDieMut) FieldManager() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, createOptionsFields.Get().FieldManager)
+	return diefields.ValueMutOf[string](d, &createOptionsFields, 3)
 }
 
 // fieldValidation instructs the server on how to handle
@@ -1164,7 +1049,7 @@ func (d *CreateOptionsDieMut) FieldManager() diefields.ValueMut[string] {
 // duplicate fields are present. The error returned from the server
 // will contain all unknown and duplicate fields encountered.
 func (d *CreateOptionsDieMut) FieldValidation() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, createOptionsFields.Get().FieldValidation)
+	return diefields.ValueMutOf[string](d, &createOptionsFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -1196,32 +1081,15 @@ func (*DeleteOptionsDieMut) DieFrom(b diebase.DieMutBase[*DeleteOptions, *Delete
 
 var DeleteOptionsBlank = diebase.Blank[DeleteOptions, *DeleteOptionsDie, *DeleteOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type deleteOptionsFieldsTable struct {
-	Kind                                             diefields.Field[*DeleteOptions, string]
-	APIVersion                                       diefields.Field[*DeleteOptions, string]
-	GracePeriodSeconds                               diefields.Field[*DeleteOptions, *int64]
-	Preconditions                                    diefields.Struct[*DeleteOptions, *PreconditionsDie, *PreconditionsDieMut]
-	OrphanDependents                                 diefields.Field[*DeleteOptions, *bool]
-	PropagationPolicy                                diefields.Field[*DeleteOptions, *DeletionPropagation]
-	DryRun                                           diefields.ListField[*DeleteOptions, string, diefields.Value[string], diefields.ValueMut[string]]
-	IgnoreStoreReadErrorWithClusterBreakingPotential diefields.Field[*DeleteOptions, *bool]
-}
-
-var deleteOptionsFields = &diefields.Table[*deleteOptionsFieldsTable]{Build: func() (f *deleteOptionsFieldsTable) {
-	f = new(deleteOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*DeleteOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*DeleteOptions, string]("apiVersion")
-	f.GracePeriodSeconds = diefields.NewField[*DeleteOptions, *int64]("gracePeriodSeconds")
-	f.Preconditions = diefields.NewStruct[*DeleteOptions, *PreconditionsDie, *PreconditionsDieMut]("preconditions")
-	f.OrphanDependents = diefields.NewField[*DeleteOptions, *bool]("orphanDependents")
-	f.PropagationPolicy = diefields.NewField[*DeleteOptions, *DeletionPropagation]("propagationPolicy")
-	f.DryRun = diefields.NewValueList[*DeleteOptions, string]("dryRun")
-	f.IgnoreStoreReadErrorWithClusterBreakingPotential = diefields.NewField[*DeleteOptions, *bool]("ignoreStoreReadErrorWithClusterBreakingPotential")
-	return
+var deleteOptionsFields = diefields.Table{Of: (*DeleteOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "gracePeriodSeconds", Type: (**int64)(nil)},
+	{Wire: "preconditions", Kind: diefields.Struct, Die: (*PreconditionsDie)(nil), DieMut: (*PreconditionsDieMut)(nil)},
+	{Wire: "orphanDependents", Type: (**bool)(nil)},
+	{Wire: "propagationPolicy", Type: (**DeletionPropagation)(nil)},
+	{Wire: "dryRun", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "ignoreStoreReadErrorWithClusterBreakingPotential", Type: (**bool)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1230,7 +1098,7 @@ var deleteOptionsFields = &diefields.Table[*deleteOptionsFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeleteOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, deleteOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &deleteOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1238,7 +1106,7 @@ func (d *DeleteOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeleteOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, deleteOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &deleteOptionsFields, 1)
 }
 
 // The duration in seconds before the object should be deleted. Value must be non-negative integer.
@@ -1246,13 +1114,13 @@ func (d *DeleteOptionsDie) APIVersion() diefields.Value[string] {
 // specified type will be used.
 // Defaults to a per object value if not specified. zero means delete immediately.
 func (d *DeleteOptionsDie) GracePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, deleteOptionsFields.Get().GracePeriodSeconds)
+	return diefields.OptionalOf[int64](d, &deleteOptionsFields, 2)
 }
 
 // Must be fulfilled before a deletion is carried out. If not possible, a 409 Conflict status will be
 // returned.
 func (d *DeleteOptionsDie) Preconditions() *PreconditionsDie {
-	return diefields.Child(d, deleteOptionsFields.Get().Preconditions)
+	return diefields.Child(d, &deleteOptionsFields, 3).(*PreconditionsDie)
 }
 
 // Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7.
@@ -1260,7 +1128,7 @@ func (d *DeleteOptionsDie) Preconditions() *PreconditionsDie {
 // finalizer will be added to/removed from the object's finalizers list.
 // Either this field or PropagationPolicy may be set, but not both.
 func (d *DeleteOptionsDie) OrphanDependents() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deleteOptionsFields.Get().OrphanDependents)
+	return diefields.OptionalOf[bool](d, &deleteOptionsFields, 4)
 }
 
 // Whether and how garbage collection will be performed.
@@ -1272,7 +1140,7 @@ func (d *DeleteOptionsDie) OrphanDependents() diefields.Optional[bool] {
 // 'Foreground' - a cascading policy that deletes all dependents in the
 // foreground.
 func (d *DeleteOptionsDie) PropagationPolicy() diefields.Optional[DeletionPropagation] {
-	return diefields.OptionalOf(d, deleteOptionsFields.Get().PropagationPolicy)
+	return diefields.OptionalOf[DeletionPropagation](d, &deleteOptionsFields, 5)
 }
 
 // When present, indicates that modifications should not be
@@ -1281,7 +1149,7 @@ func (d *DeleteOptionsDie) PropagationPolicy() diefields.Optional[DeletionPropag
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *DeleteOptionsDie) DryRun() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, deleteOptionsFields.Get().DryRun)
+	return diefields.ValueListOf[string](d, &deleteOptionsFields, 6)
 }
 
 // if set to true, it will trigger an unsafe deletion of the resource in
@@ -1297,7 +1165,7 @@ func (d *DeleteOptionsDie) DryRun() *diefields.List[string, diefields.Value[stri
 // deletion flow. Use only if you REALLY know what you are doing.
 // The default value is false, and the user must opt in to enable it
 func (d *DeleteOptionsDie) IgnoreStoreReadErrorWithClusterBreakingPotential() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, deleteOptionsFields.Get().IgnoreStoreReadErrorWithClusterBreakingPotential)
+	return diefields.OptionalOf[bool](d, &deleteOptionsFields, 7)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1306,7 +1174,7 @@ func (d *DeleteOptionsDie) IgnoreStoreReadErrorWithClusterBreakingPotential() di
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *DeleteOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deleteOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &deleteOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1314,7 +1182,7 @@ func (d *DeleteOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *DeleteOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, deleteOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &deleteOptionsFields, 1)
 }
 
 // The duration in seconds before the object should be deleted. Value must be non-negative integer.
@@ -1322,13 +1190,13 @@ func (d *DeleteOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // specified type will be used.
 // Defaults to a per object value if not specified. zero means delete immediately.
 func (d *DeleteOptionsDieMut) GracePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, deleteOptionsFields.Get().GracePeriodSeconds)
+	return diefields.OptionalMutOf[int64](d, &deleteOptionsFields, 2)
 }
 
 // Must be fulfilled before a deletion is carried out. If not possible, a 409 Conflict status will be
 // returned.
 func (d *DeleteOptionsDieMut) Preconditions() *PreconditionsDieMut {
-	return diefields.ChildMut(d, deleteOptionsFields.Get().Preconditions)
+	return diefields.ChildMut(d, &deleteOptionsFields, 3).(*PreconditionsDieMut)
 }
 
 // Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7.
@@ -1336,7 +1204,7 @@ func (d *DeleteOptionsDieMut) Preconditions() *PreconditionsDieMut {
 // finalizer will be added to/removed from the object's finalizers list.
 // Either this field or PropagationPolicy may be set, but not both.
 func (d *DeleteOptionsDieMut) OrphanDependents() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deleteOptionsFields.Get().OrphanDependents)
+	return diefields.OptionalMutOf[bool](d, &deleteOptionsFields, 4)
 }
 
 // Whether and how garbage collection will be performed.
@@ -1348,7 +1216,7 @@ func (d *DeleteOptionsDieMut) OrphanDependents() diefields.OptionalMut[bool] {
 // 'Foreground' - a cascading policy that deletes all dependents in the
 // foreground.
 func (d *DeleteOptionsDieMut) PropagationPolicy() diefields.OptionalMut[DeletionPropagation] {
-	return diefields.OptionalMutOf(d, deleteOptionsFields.Get().PropagationPolicy)
+	return diefields.OptionalMutOf[DeletionPropagation](d, &deleteOptionsFields, 5)
 }
 
 // When present, indicates that modifications should not be
@@ -1357,7 +1225,7 @@ func (d *DeleteOptionsDieMut) PropagationPolicy() diefields.OptionalMut[Deletion
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *DeleteOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, deleteOptionsFields.Get().DryRun)
+	return diefields.ValueListMutOf[string](d, &deleteOptionsFields, 6)
 }
 
 // if set to true, it will trigger an unsafe deletion of the resource in
@@ -1373,7 +1241,7 @@ func (d *DeleteOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Valu
 // deletion flow. Use only if you REALLY know what you are doing.
 // The default value is false, and the user must opt in to enable it
 func (d *DeleteOptionsDieMut) IgnoreStoreReadErrorWithClusterBreakingPotential() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, deleteOptionsFields.Get().IgnoreStoreReadErrorWithClusterBreakingPotential)
+	return diefields.OptionalMutOf[bool](d, &deleteOptionsFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -1406,60 +1274,48 @@ func (*FieldSelectorRequirementDieMut) DieFrom(b diebase.DieMutBase[*FieldSelect
 
 var FieldSelectorRequirementBlank = diebase.Blank[FieldSelectorRequirement, *FieldSelectorRequirementDie, *FieldSelectorRequirementDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type fieldSelectorRequirementFieldsTable struct {
-	Key      diefields.Field[*FieldSelectorRequirement, string]
-	Operator diefields.Field[*FieldSelectorRequirement, FieldSelectorOperator]
-	Values   diefields.ListField[*FieldSelectorRequirement, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var fieldSelectorRequirementFields = &diefields.Table[*fieldSelectorRequirementFieldsTable]{Build: func() (f *fieldSelectorRequirementFieldsTable) {
-	f = new(fieldSelectorRequirementFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*FieldSelectorRequirement, string]("key")
-	f.Operator = diefields.NewField[*FieldSelectorRequirement, FieldSelectorOperator]("operator")
-	f.Values = diefields.NewValueList[*FieldSelectorRequirement, string]("values")
-	return
+var fieldSelectorRequirementFields = diefields.Table{Of: (*FieldSelectorRequirement)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "operator", Type: (*FieldSelectorOperator)(nil)},
+	{Wire: "values", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // key is the field selector key that the requirement applies to.
 func (d *FieldSelectorRequirementDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, fieldSelectorRequirementFields.Get().Key)
+	return diefields.ValueOf[string](d, &fieldSelectorRequirementFields, 0)
 }
 
 // operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist.
 // The list of operators may grow in the future.
 func (d *FieldSelectorRequirementDie) Operator() diefields.Value[FieldSelectorOperator] {
-	return diefields.ValueOf(d, fieldSelectorRequirementFields.Get().Operator)
+	return diefields.ValueOf[FieldSelectorOperator](d, &fieldSelectorRequirementFields, 1)
 }
 
 // values is an array of string values.
 // If the operator is In or NotIn, the values array must be non-empty.
 // If the operator is Exists or DoesNotExist, the values array must be empty.
 func (d *FieldSelectorRequirementDie) Values() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, fieldSelectorRequirementFields.Get().Values)
+	return diefields.ValueListOf[string](d, &fieldSelectorRequirementFields, 2)
 }
 
 // key is the field selector key that the requirement applies to.
 func (d *FieldSelectorRequirementDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, fieldSelectorRequirementFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &fieldSelectorRequirementFields, 0)
 }
 
 // operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists, DoesNotExist.
 // The list of operators may grow in the future.
 func (d *FieldSelectorRequirementDieMut) Operator() diefields.ValueMut[FieldSelectorOperator] {
-	return diefields.ValueMutOf(d, fieldSelectorRequirementFields.Get().Operator)
+	return diefields.ValueMutOf[FieldSelectorOperator](d, &fieldSelectorRequirementFields, 1)
 }
 
 // values is an array of string values.
 // If the operator is In or NotIn, the values array must be non-empty.
 // If the operator is Exists or DoesNotExist, the values array must be empty.
 func (d *FieldSelectorRequirementDieMut) Values() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, fieldSelectorRequirementFields.Get().Values)
+	return diefields.ValueListMutOf[string](d, &fieldSelectorRequirementFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1491,22 +1347,10 @@ func (*GetOptionsDieMut) DieFrom(b diebase.DieMutBase[*GetOptions, *GetOptionsDi
 
 var GetOptionsBlank = diebase.Blank[GetOptions, *GetOptionsDie, *GetOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type getOptionsFieldsTable struct {
-	Kind            diefields.Field[*GetOptions, string]
-	APIVersion      diefields.Field[*GetOptions, string]
-	ResourceVersion diefields.Field[*GetOptions, string]
-}
-
-var getOptionsFields = &diefields.Table[*getOptionsFieldsTable]{Build: func() (f *getOptionsFieldsTable) {
-	f = new(getOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*GetOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*GetOptions, string]("apiVersion")
-	f.ResourceVersion = diefields.NewField[*GetOptions, string]("resourceVersion")
-	return
+var getOptionsFields = diefields.Table{Of: (*GetOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "resourceVersion", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1515,7 +1359,7 @@ var getOptionsFields = &diefields.Table[*getOptionsFieldsTable]{Build: func() (f
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *GetOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, getOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &getOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1523,7 +1367,7 @@ func (d *GetOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *GetOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, getOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &getOptionsFields, 1)
 }
 
 // resourceVersion sets a constraint on what resource versions a request may be served from.
@@ -1532,7 +1376,7 @@ func (d *GetOptionsDie) APIVersion() diefields.Value[string] {
 //
 // Defaults to unset
 func (d *GetOptionsDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, getOptionsFields.Get().ResourceVersion)
+	return diefields.ValueOf[string](d, &getOptionsFields, 2)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1541,7 +1385,7 @@ func (d *GetOptionsDie) ResourceVersion() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *GetOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, getOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &getOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1549,7 +1393,7 @@ func (d *GetOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *GetOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, getOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &getOptionsFields, 1)
 }
 
 // resourceVersion sets a constraint on what resource versions a request may be served from.
@@ -1558,7 +1402,7 @@ func (d *GetOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 //
 // Defaults to unset
 func (d *GetOptionsDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, getOptionsFields.Get().ResourceVersion)
+	return diefields.ValueMutOf[string](d, &getOptionsFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1591,36 +1435,25 @@ func (*GroupKindDieMut) DieFrom(b diebase.DieMutBase[*GroupKind, *GroupKindDie, 
 
 var GroupKindBlank = diebase.Blank[GroupKind, *GroupKindDie, *GroupKindDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type groupKindFieldsTable struct {
-	Group diefields.Field[*GroupKind, string]
-	Kind  diefields.Field[*GroupKind, string]
-}
-
-var groupKindFields = &diefields.Table[*groupKindFieldsTable]{Build: func() (f *groupKindFieldsTable) {
-	f = new(groupKindFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*GroupKind, string]("group")
-	f.Kind = diefields.NewField[*GroupKind, string]("kind")
-	return
+var groupKindFields = diefields.Table{Of: (*GroupKind)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
 }}
 
 func (d *GroupKindDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, groupKindFields.Get().Group)
+	return diefields.ValueOf[string](d, &groupKindFields, 0)
 }
 
 func (d *GroupKindDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, groupKindFields.Get().Kind)
+	return diefields.ValueOf[string](d, &groupKindFields, 1)
 }
 
 func (d *GroupKindDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupKindFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &groupKindFields, 0)
 }
 
 func (d *GroupKindDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupKindFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &groupKindFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1653,36 +1486,25 @@ func (*GroupResourceDieMut) DieFrom(b diebase.DieMutBase[*GroupResource, *GroupR
 
 var GroupResourceBlank = diebase.Blank[GroupResource, *GroupResourceDie, *GroupResourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type groupResourceFieldsTable struct {
-	Group    diefields.Field[*GroupResource, string]
-	Resource diefields.Field[*GroupResource, string]
-}
-
-var groupResourceFields = &diefields.Table[*groupResourceFieldsTable]{Build: func() (f *groupResourceFieldsTable) {
-	f = new(groupResourceFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*GroupResource, string]("group")
-	f.Resource = diefields.NewField[*GroupResource, string]("resource")
-	return
+var groupResourceFields = diefields.Table{Of: (*GroupResource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
 }}
 
 func (d *GroupResourceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, groupResourceFields.Get().Group)
+	return diefields.ValueOf[string](d, &groupResourceFields, 0)
 }
 
 func (d *GroupResourceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, groupResourceFields.Get().Resource)
+	return diefields.ValueOf[string](d, &groupResourceFields, 1)
 }
 
 func (d *GroupResourceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupResourceFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &groupResourceFields, 0)
 }
 
 func (d *GroupResourceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupResourceFields.Get().Resource)
+	return diefields.ValueMutOf[string](d, &groupResourceFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1715,42 +1537,31 @@ func (*GroupVersionForDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*GroupVersio
 
 var GroupVersionForDiscoveryBlank = diebase.Blank[GroupVersionForDiscovery, *GroupVersionForDiscoveryDie, *GroupVersionForDiscoveryDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type groupVersionForDiscoveryFieldsTable struct {
-	GroupVersion diefields.Field[*GroupVersionForDiscovery, string]
-	Version      diefields.Field[*GroupVersionForDiscovery, string]
-}
-
-var groupVersionForDiscoveryFields = &diefields.Table[*groupVersionForDiscoveryFieldsTable]{Build: func() (f *groupVersionForDiscoveryFieldsTable) {
-	f = new(groupVersionForDiscoveryFieldsTable)
-	_ = annotated
-	f.GroupVersion = diefields.NewField[*GroupVersionForDiscovery, string]("groupVersion")
-	f.Version = diefields.NewField[*GroupVersionForDiscovery, string]("version")
-	return
+var groupVersionForDiscoveryFields = diefields.Table{Of: (*GroupVersionForDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "groupVersion", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
 }}
 
 // groupVersion specifies the API group and version in the form "group/version"
 func (d *GroupVersionForDiscoveryDie) GroupVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionForDiscoveryFields.Get().GroupVersion)
+	return diefields.ValueOf[string](d, &groupVersionForDiscoveryFields, 0)
 }
 
 // version specifies the version in the form of "version". This is to save
 // the clients the trouble of splitting the GroupVersion.
 func (d *GroupVersionForDiscoveryDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionForDiscoveryFields.Get().Version)
+	return diefields.ValueOf[string](d, &groupVersionForDiscoveryFields, 1)
 }
 
 // groupVersion specifies the API group and version in the form "group/version"
 func (d *GroupVersionForDiscoveryDieMut) GroupVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionForDiscoveryFields.Get().GroupVersion)
+	return diefields.ValueMutOf[string](d, &groupVersionForDiscoveryFields, 0)
 }
 
 // version specifies the version in the form of "version". This is to save
 // the clients the trouble of splitting the GroupVersion.
 func (d *GroupVersionForDiscoveryDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionForDiscoveryFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &groupVersionForDiscoveryFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1783,46 +1594,34 @@ func (*GroupVersionKindDieMut) DieFrom(b diebase.DieMutBase[*GroupVersionKind, *
 
 var GroupVersionKindBlank = diebase.Blank[GroupVersionKind, *GroupVersionKindDie, *GroupVersionKindDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type groupVersionKindFieldsTable struct {
-	Group   diefields.Field[*GroupVersionKind, string]
-	Version diefields.Field[*GroupVersionKind, string]
-	Kind    diefields.Field[*GroupVersionKind, string]
-}
-
-var groupVersionKindFields = &diefields.Table[*groupVersionKindFieldsTable]{Build: func() (f *groupVersionKindFieldsTable) {
-	f = new(groupVersionKindFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*GroupVersionKind, string]("group")
-	f.Version = diefields.NewField[*GroupVersionKind, string]("version")
-	f.Kind = diefields.NewField[*GroupVersionKind, string]("kind")
-	return
+var groupVersionKindFields = diefields.Table{Of: (*GroupVersionKind)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
 }}
 
 func (d *GroupVersionKindDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionKindFields.Get().Group)
+	return diefields.ValueOf[string](d, &groupVersionKindFields, 0)
 }
 
 func (d *GroupVersionKindDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionKindFields.Get().Version)
+	return diefields.ValueOf[string](d, &groupVersionKindFields, 1)
 }
 
 func (d *GroupVersionKindDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionKindFields.Get().Kind)
+	return diefields.ValueOf[string](d, &groupVersionKindFields, 2)
 }
 
 func (d *GroupVersionKindDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionKindFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &groupVersionKindFields, 0)
 }
 
 func (d *GroupVersionKindDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionKindFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &groupVersionKindFields, 1)
 }
 
 func (d *GroupVersionKindDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionKindFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &groupVersionKindFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1855,46 +1654,34 @@ func (*GroupVersionResourceDieMut) DieFrom(b diebase.DieMutBase[*GroupVersionRes
 
 var GroupVersionResourceBlank = diebase.Blank[GroupVersionResource, *GroupVersionResourceDie, *GroupVersionResourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type groupVersionResourceFieldsTable struct {
-	Group    diefields.Field[*GroupVersionResource, string]
-	Version  diefields.Field[*GroupVersionResource, string]
-	Resource diefields.Field[*GroupVersionResource, string]
-}
-
-var groupVersionResourceFields = &diefields.Table[*groupVersionResourceFieldsTable]{Build: func() (f *groupVersionResourceFieldsTable) {
-	f = new(groupVersionResourceFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*GroupVersionResource, string]("group")
-	f.Version = diefields.NewField[*GroupVersionResource, string]("version")
-	f.Resource = diefields.NewField[*GroupVersionResource, string]("resource")
-	return
+var groupVersionResourceFields = diefields.Table{Of: (*GroupVersionResource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
 }}
 
 func (d *GroupVersionResourceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionResourceFields.Get().Group)
+	return diefields.ValueOf[string](d, &groupVersionResourceFields, 0)
 }
 
 func (d *GroupVersionResourceDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionResourceFields.Get().Version)
+	return diefields.ValueOf[string](d, &groupVersionResourceFields, 1)
 }
 
 func (d *GroupVersionResourceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, groupVersionResourceFields.Get().Resource)
+	return diefields.ValueOf[string](d, &groupVersionResourceFields, 2)
 }
 
 func (d *GroupVersionResourceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionResourceFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &groupVersionResourceFields, 0)
 }
 
 func (d *GroupVersionResourceDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionResourceFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &groupVersionResourceFields, 1)
 }
 
 func (d *GroupVersionResourceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupVersionResourceFields.Get().Resource)
+	return diefields.ValueMutOf[string](d, &groupVersionResourceFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1926,24 +1713,13 @@ func (*InternalEventDieMut) DieFrom(b diebase.DieMutBase[*InternalEvent, *Intern
 
 var InternalEventBlank = diebase.Blank[InternalEvent, *InternalEventDie, *InternalEventDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type internalEventFieldsTable struct {
-	Type   diefields.Field[*InternalEvent, watch.EventType]
-	Object diefields.Field[*InternalEvent, runtime.Object]
-}
-
-var internalEventFields = &diefields.Table[*internalEventFieldsTable]{Build: func() (f *internalEventFieldsTable) {
-	f = new(internalEventFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*InternalEvent, watch.EventType]("Type")
-	f.Object = diefields.NewField[*InternalEvent, runtime.Object]("Object")
-	return
+var internalEventFields = diefields.Table{Of: (*InternalEvent)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "Type", Type: (*watch.EventType)(nil)},
+	{Wire: "Object", Type: (*runtime.Object)(nil)},
 }}
 
 func (d *InternalEventDie) Type() diefields.Value[watch.EventType] {
-	return diefields.ValueOf(d, internalEventFields.Get().Type)
+	return diefields.ValueOf[watch.EventType](d, &internalEventFields, 0)
 }
 
 // Object is:
@@ -1956,11 +1732,11 @@ func (d *InternalEventDie) Type() diefields.Value[watch.EventType] {
 //   - If Type is Error: *api.Status is recommended; other types may make sense
 //     depending on context.
 func (d *InternalEventDie) Object() diefields.Value[runtime.Object] {
-	return diefields.ValueOf(d, internalEventFields.Get().Object)
+	return diefields.ValueOf[runtime.Object](d, &internalEventFields, 1)
 }
 
 func (d *InternalEventDieMut) Type() diefields.ValueMut[watch.EventType] {
-	return diefields.ValueMutOf(d, internalEventFields.Get().Type)
+	return diefields.ValueMutOf[watch.EventType](d, &internalEventFields, 0)
 }
 
 // Object is:
@@ -1973,7 +1749,7 @@ func (d *InternalEventDieMut) Type() diefields.ValueMut[watch.EventType] {
 //   - If Type is Error: *api.Status is recommended; other types may make sense
 //     depending on context.
 func (d *InternalEventDieMut) Object() diefields.ValueMut[runtime.Object] {
-	return diefields.ValueMutOf(d, internalEventFields.Get().Object)
+	return diefields.ValueMutOf[runtime.Object](d, &internalEventFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2007,44 +1783,33 @@ func (*LabelSelectorDieMut) DieFrom(b diebase.DieMutBase[*LabelSelector, *LabelS
 
 var LabelSelectorBlank = diebase.Blank[LabelSelector, *LabelSelectorDie, *LabelSelectorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type labelSelectorFieldsTable struct {
-	MatchLabels      diefields.MapField[*LabelSelector, string, string]
-	MatchExpressions diefields.ListField[*LabelSelector, LabelSelectorRequirement, *LabelSelectorRequirementDie, *LabelSelectorRequirementDieMut]
-}
-
-var labelSelectorFields = &diefields.Table[*labelSelectorFieldsTable]{Build: func() (f *labelSelectorFieldsTable) {
-	f = new(labelSelectorFieldsTable)
-	_ = annotated
-	f.MatchLabels = diefields.NewMap[*LabelSelector, string, string]("matchLabels")
-	f.MatchExpressions = diefields.NewList[*LabelSelector, LabelSelectorRequirement, *LabelSelectorRequirementDie, *LabelSelectorRequirementDieMut]("matchExpressions")
-	return
+var labelSelectorFields = diefields.Table{Of: (*LabelSelector)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "matchLabels", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "matchExpressions", Kind: diefields.Items, Type: (*LabelSelectorRequirement)(nil), Die: (*LabelSelectorRequirementDie)(nil), DieMut: (*LabelSelectorRequirementDieMut)(nil)},
 }}
 
 // matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
 // map is equivalent to an element of matchExpressions, whose key field is "key", the
 // operator is "In", and the values array contains only "value". The requirements are ANDed.
 func (d *LabelSelectorDie) MatchLabels() *diefields.Map[string, string] {
-	return diefields.MapOf(d, labelSelectorFields.Get().MatchLabels)
+	return diefields.MapOf[string, string](d, &labelSelectorFields, 0)
 }
 
 // matchExpressions is a list of label selector requirements. The requirements are ANDed.
 func (d *LabelSelectorDie) MatchExpressions() *diefields.List[LabelSelectorRequirement, *LabelSelectorRequirementDie] {
-	return diefields.ListOf(d, labelSelectorFields.Get().MatchExpressions)
+	return diefields.ListOf[LabelSelectorRequirement, *LabelSelectorRequirementDie](d, &labelSelectorFields, 1)
 }
 
 // matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
 // map is equivalent to an element of matchExpressions, whose key field is "key", the
 // operator is "In", and the values array contains only "value". The requirements are ANDed.
 func (d *LabelSelectorDieMut) MatchLabels() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, labelSelectorFields.Get().MatchLabels)
+	return diefields.MapMutOf[string, string](d, &labelSelectorFields, 0)
 }
 
 // matchExpressions is a list of label selector requirements. The requirements are ANDed.
 func (d *LabelSelectorDieMut) MatchExpressions() *diefields.ListMut[LabelSelectorRequirement, *LabelSelectorRequirementDie, *LabelSelectorRequirementDieMut] {
-	return diefields.ListMutOf(d, labelSelectorFields.Get().MatchExpressions)
+	return diefields.ListMutOf[LabelSelectorRequirement, *LabelSelectorRequirementDie, *LabelSelectorRequirementDieMut](d, &labelSelectorFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2077,33 +1842,21 @@ func (*LabelSelectorRequirementDieMut) DieFrom(b diebase.DieMutBase[*LabelSelect
 
 var LabelSelectorRequirementBlank = diebase.Blank[LabelSelectorRequirement, *LabelSelectorRequirementDie, *LabelSelectorRequirementDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type labelSelectorRequirementFieldsTable struct {
-	Key      diefields.Field[*LabelSelectorRequirement, string]
-	Operator diefields.Field[*LabelSelectorRequirement, LabelSelectorOperator]
-	Values   diefields.ListField[*LabelSelectorRequirement, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var labelSelectorRequirementFields = &diefields.Table[*labelSelectorRequirementFieldsTable]{Build: func() (f *labelSelectorRequirementFieldsTable) {
-	f = new(labelSelectorRequirementFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*LabelSelectorRequirement, string]("key")
-	f.Operator = diefields.NewField[*LabelSelectorRequirement, LabelSelectorOperator]("operator")
-	f.Values = diefields.NewValueList[*LabelSelectorRequirement, string]("values")
-	return
+var labelSelectorRequirementFields = diefields.Table{Of: (*LabelSelectorRequirement)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
+	{Wire: "operator", Type: (*LabelSelectorOperator)(nil)},
+	{Wire: "values", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // key is the label key that the selector applies to.
 func (d *LabelSelectorRequirementDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, labelSelectorRequirementFields.Get().Key)
+	return diefields.ValueOf[string](d, &labelSelectorRequirementFields, 0)
 }
 
 // operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists and DoesNotExist.
 func (d *LabelSelectorRequirementDie) Operator() diefields.Value[LabelSelectorOperator] {
-	return diefields.ValueOf(d, labelSelectorRequirementFields.Get().Operator)
+	return diefields.ValueOf[LabelSelectorOperator](d, &labelSelectorRequirementFields, 1)
 }
 
 // values is an array of string values. If the operator is In or NotIn,
@@ -2111,18 +1864,18 @@ func (d *LabelSelectorRequirementDie) Operator() diefields.Value[LabelSelectorOp
 // the values array must be empty. This array is replaced during a strategic
 // merge patch.
 func (d *LabelSelectorRequirementDie) Values() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, labelSelectorRequirementFields.Get().Values)
+	return diefields.ValueListOf[string](d, &labelSelectorRequirementFields, 2)
 }
 
 // key is the label key that the selector applies to.
 func (d *LabelSelectorRequirementDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, labelSelectorRequirementFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &labelSelectorRequirementFields, 0)
 }
 
 // operator represents a key's relationship to a set of values.
 // Valid operators are In, NotIn, Exists and DoesNotExist.
 func (d *LabelSelectorRequirementDieMut) Operator() diefields.ValueMut[LabelSelectorOperator] {
-	return diefields.ValueMutOf(d, labelSelectorRequirementFields.Get().Operator)
+	return diefields.ValueMutOf[LabelSelectorOperator](d, &labelSelectorRequirementFields, 1)
 }
 
 // values is an array of string values. If the operator is In or NotIn,
@@ -2130,7 +1883,7 @@ func (d *LabelSelectorRequirementDieMut) Operator() diefields.ValueMut[LabelSele
 // the values array must be empty. This array is replaced during a strategic
 // merge patch.
 func (d *LabelSelectorRequirementDieMut) Values() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, labelSelectorRequirementFields.Get().Values)
+	return diefields.ValueListMutOf[string](d, &labelSelectorRequirementFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2160,24 +1913,11 @@ func (*ListDieMut) DieFrom(b diebase.DieMutBase[*List, *ListDie, *ListDieMut]) *
 
 var ListBlank = diebase.Blank[List, *ListDie, *ListDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type listFieldsTable struct {
-	Kind       diefields.Field[*List, string]
-	APIVersion diefields.Field[*List, string]
-	Metadata   diefields.Struct[*List, *ListMetaDie, *ListMetaDieMut]
-	Items      diefields.ListField[*List, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
-}
-
-var listFields = &diefields.Table[*listFieldsTable]{Build: func() (f *listFieldsTable) {
-	f = new(listFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*List, string]("kind")
-	f.APIVersion = diefields.NewField[*List, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*List, *ListMetaDie, *ListMetaDieMut]("metadata")
-	f.Items = diefields.NewValueList[*List, runtime.RawExtension]("items")
-	return
+var listFields = diefields.Table{Of: (*List)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*ListMetaDie)(nil), DieMut: (*ListMetaDieMut)(nil)},
+	{Wire: "items", Kind: diefields.Items, Type: (*runtime.RawExtension)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2185,23 +1925,23 @@ var listFields = &diefields.Table[*listFieldsTable]{Build: func() (f *listFields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ListDie) Kind() diefields.Value[string] { return diefields.ValueOf(d, listFields.Get().Kind) }
+func (d *ListDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &listFields, 0) }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ListDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, listFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &listFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ListDie) Metadata() *ListMetaDie { return diefields.Child(d, listFields.Get().Metadata) }
+func (d *ListDie) Metadata() *ListMetaDie { return diefields.Child(d, &listFields, 2).(*ListMetaDie) }
 
 // List of objects
 func (d *ListDie) Items() *diefields.List[runtime.RawExtension, diefields.Value[runtime.RawExtension]] {
-	return diefields.ListOf(d, listFields.Get().Items)
+	return diefields.ValueListOf[runtime.RawExtension](d, &listFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2210,7 +1950,7 @@ func (d *ListDie) Items() *diefields.List[runtime.RawExtension, diefields.Value[
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ListDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &listFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2218,18 +1958,18 @@ func (d *ListDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ListDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &listFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ListDieMut) Metadata() *ListMetaDieMut {
-	return diefields.ChildMut(d, listFields.Get().Metadata)
+	return diefields.ChildMut(d, &listFields, 2).(*ListMetaDieMut)
 }
 
 // List of objects
 func (d *ListDieMut) Items() *diefields.ListMut[runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]] {
-	return diefields.ListMutOf(d, listFields.Get().Items)
+	return diefields.ValueListMutOf[runtime.RawExtension](d, &listFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2262,31 +2002,17 @@ func (*ListMetaDieMut) DieFrom(b diebase.DieMutBase[*ListMeta, *ListMetaDie, *Li
 
 var ListMetaBlank = diebase.Blank[ListMeta, *ListMetaDie, *ListMetaDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type listMetaFieldsTable struct {
-	SelfLink           diefields.Field[*ListMeta, string]
-	ResourceVersion    diefields.Field[*ListMeta, string]
-	Continue           diefields.Field[*ListMeta, string]
-	RemainingItemCount diefields.Field[*ListMeta, *int64]
-	ShardInfo          diefields.Struct[*ListMeta, *ShardInfoDie, *ShardInfoDieMut]
-}
-
-var listMetaFields = &diefields.Table[*listMetaFieldsTable]{Build: func() (f *listMetaFieldsTable) {
-	f = new(listMetaFieldsTable)
-	_ = annotated
-	f.SelfLink = diefields.NewField[*ListMeta, string]("selfLink")
-	f.ResourceVersion = diefields.NewField[*ListMeta, string]("resourceVersion")
-	f.Continue = diefields.NewField[*ListMeta, string]("continue")
-	f.RemainingItemCount = diefields.NewField[*ListMeta, *int64]("remainingItemCount")
-	f.ShardInfo = diefields.NewStruct[*ListMeta, *ShardInfoDie, *ShardInfoDieMut]("shardInfo")
-	return
+var listMetaFields = diefields.Table{Of: (*ListMeta)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "selfLink", Type: (*string)(nil)},
+	{Wire: "resourceVersion", Type: (*string)(nil)},
+	{Wire: "continue", Type: (*string)(nil)},
+	{Wire: "remainingItemCount", Type: (**int64)(nil)},
+	{Wire: "shardInfo", Kind: diefields.Struct, Die: (*ShardInfoDie)(nil), DieMut: (*ShardInfoDieMut)(nil)},
 }}
 
 // Deprecated: selfLink is a legacy read-only field that is no longer populated by the system.
 func (d *ListMetaDie) SelfLink() diefields.Value[string] {
-	return diefields.ValueOf(d, listMetaFields.Get().SelfLink)
+	return diefields.ValueOf[string](d, &listMetaFields, 0)
 }
 
 // String that identifies the server's internal version of this object that
@@ -2296,7 +2022,7 @@ func (d *ListMetaDie) SelfLink() diefields.Value[string] {
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
 func (d *ListMetaDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, listMetaFields.Get().ResourceVersion)
+	return diefields.ValueOf[string](d, &listMetaFields, 1)
 }
 
 // continue may be set if the user set a limit on the number of items returned, and indicates that
@@ -2307,7 +2033,7 @@ func (d *ListMetaDie) ResourceVersion() diefields.Value[string] {
 // identical to the value in the first response, unless you have received this token from an error
 // message.
 func (d *ListMetaDie) Continue() diefields.Value[string] {
-	return diefields.ValueOf(d, listMetaFields.Get().Continue)
+	return diefields.ValueOf[string](d, &listMetaFields, 2)
 }
 
 // remainingItemCount is the number of subsequent items in the list which are not included in this
@@ -2320,7 +2046,7 @@ func (d *ListMetaDie) Continue() diefields.Value[string] {
 // The intended use of the remainingItemCount is *estimating* the size of a collection. Clients
 // should not rely on the remainingItemCount to be set or to be exact.
 func (d *ListMetaDie) RemainingItemCount() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, listMetaFields.Get().RemainingItemCount)
+	return diefields.OptionalOf[int64](d, &listMetaFields, 3)
 }
 
 // shardInfo is set when the list is a filtered subset of the full collection,
@@ -2331,12 +2057,12 @@ func (d *ListMetaDie) RemainingItemCount() diefields.Optional[int64] {
 //
 // This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListMetaDie) ShardInfo() *ShardInfoDie {
-	return diefields.Child(d, listMetaFields.Get().ShardInfo)
+	return diefields.Child(d, &listMetaFields, 4).(*ShardInfoDie)
 }
 
 // Deprecated: selfLink is a legacy read-only field that is no longer populated by the system.
 func (d *ListMetaDieMut) SelfLink() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listMetaFields.Get().SelfLink)
+	return diefields.ValueMutOf[string](d, &listMetaFields, 0)
 }
 
 // String that identifies the server's internal version of this object that
@@ -2346,7 +2072,7 @@ func (d *ListMetaDieMut) SelfLink() diefields.ValueMut[string] {
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
 func (d *ListMetaDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listMetaFields.Get().ResourceVersion)
+	return diefields.ValueMutOf[string](d, &listMetaFields, 1)
 }
 
 // continue may be set if the user set a limit on the number of items returned, and indicates that
@@ -2357,7 +2083,7 @@ func (d *ListMetaDieMut) ResourceVersion() diefields.ValueMut[string] {
 // identical to the value in the first response, unless you have received this token from an error
 // message.
 func (d *ListMetaDieMut) Continue() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listMetaFields.Get().Continue)
+	return diefields.ValueMutOf[string](d, &listMetaFields, 2)
 }
 
 // remainingItemCount is the number of subsequent items in the list which are not included in this
@@ -2370,7 +2096,7 @@ func (d *ListMetaDieMut) Continue() diefields.ValueMut[string] {
 // The intended use of the remainingItemCount is *estimating* the size of a collection. Clients
 // should not rely on the remainingItemCount to be set or to be exact.
 func (d *ListMetaDieMut) RemainingItemCount() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, listMetaFields.Get().RemainingItemCount)
+	return diefields.OptionalMutOf[int64](d, &listMetaFields, 3)
 }
 
 // shardInfo is set when the list is a filtered subset of the full collection,
@@ -2381,7 +2107,7 @@ func (d *ListMetaDieMut) RemainingItemCount() diefields.OptionalMut[int64] {
 //
 // This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListMetaDieMut) ShardInfo() *ShardInfoDieMut {
-	return diefields.ChildMut(d, listMetaFields.Get().ShardInfo)
+	return diefields.ChildMut(d, &listMetaFields, 4).(*ShardInfoDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2413,42 +2139,20 @@ func (*ListOptionsDieMut) DieFrom(b diebase.DieMutBase[*ListOptions, *ListOption
 
 var ListOptionsBlank = diebase.Blank[ListOptions, *ListOptionsDie, *ListOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type listOptionsFieldsTable struct {
-	Kind                 diefields.Field[*ListOptions, string]
-	APIVersion           diefields.Field[*ListOptions, string]
-	LabelSelector        diefields.Field[*ListOptions, string]
-	FieldSelector        diefields.Field[*ListOptions, string]
-	Watch                diefields.Field[*ListOptions, bool]
-	AllowWatchBookmarks  diefields.Field[*ListOptions, bool]
-	ResourceVersion      diefields.Field[*ListOptions, string]
-	ResourceVersionMatch diefields.Field[*ListOptions, ResourceVersionMatch]
-	TimeoutSeconds       diefields.Field[*ListOptions, *int64]
-	Limit                diefields.Field[*ListOptions, int64]
-	Continue             diefields.Field[*ListOptions, string]
-	SendInitialEvents    diefields.Field[*ListOptions, *bool]
-	ShardSelector        diefields.Field[*ListOptions, string]
-}
-
-var listOptionsFields = &diefields.Table[*listOptionsFieldsTable]{Build: func() (f *listOptionsFieldsTable) {
-	f = new(listOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ListOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*ListOptions, string]("apiVersion")
-	f.LabelSelector = diefields.NewField[*ListOptions, string]("labelSelector")
-	f.FieldSelector = diefields.NewField[*ListOptions, string]("fieldSelector")
-	f.Watch = diefields.NewField[*ListOptions, bool]("watch")
-	f.AllowWatchBookmarks = diefields.NewField[*ListOptions, bool]("allowWatchBookmarks")
-	f.ResourceVersion = diefields.NewField[*ListOptions, string]("resourceVersion")
-	f.ResourceVersionMatch = diefields.NewField[*ListOptions, ResourceVersionMatch]("resourceVersionMatch")
-	f.TimeoutSeconds = diefields.NewField[*ListOptions, *int64]("timeoutSeconds")
-	f.Limit = diefields.NewField[*ListOptions, int64]("limit")
-	f.Continue = diefields.NewField[*ListOptions, string]("continue")
-	f.SendInitialEvents = diefields.NewField[*ListOptions, *bool]("sendInitialEvents")
-	f.ShardSelector = diefields.NewField[*ListOptions, string]("shardSelector")
-	return
+var listOptionsFields = diefields.Table{Of: (*ListOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "labelSelector", Type: (*string)(nil)},
+	{Wire: "fieldSelector", Type: (*string)(nil)},
+	{Wire: "watch", Type: (*bool)(nil)},
+	{Wire: "allowWatchBookmarks", Type: (*bool)(nil)},
+	{Wire: "resourceVersion", Type: (*string)(nil)},
+	{Wire: "resourceVersionMatch", Type: (*ResourceVersionMatch)(nil)},
+	{Wire: "timeoutSeconds", Type: (**int64)(nil)},
+	{Wire: "limit", Type: (*int64)(nil)},
+	{Wire: "continue", Type: (*string)(nil)},
+	{Wire: "sendInitialEvents", Type: (**bool)(nil)},
+	{Wire: "shardSelector", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2457,7 +2161,7 @@ var listOptionsFields = &diefields.Table[*listOptionsFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ListOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &listOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2465,25 +2169,25 @@ func (d *ListOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ListOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &listOptionsFields, 1)
 }
 
 // A selector to restrict the list of returned objects by their labels.
 // Defaults to everything.
 func (d *ListOptionsDie) LabelSelector() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().LabelSelector)
+	return diefields.ValueOf[string](d, &listOptionsFields, 2)
 }
 
 // A selector to restrict the list of returned objects by their fields.
 // Defaults to everything.
 func (d *ListOptionsDie) FieldSelector() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().FieldSelector)
+	return diefields.ValueOf[string](d, &listOptionsFields, 3)
 }
 
 // Watch for changes to the described resources and return them as a stream of
 // add, update, and remove notifications. Specify resourceVersion.
 func (d *ListOptionsDie) Watch() diefields.Value[bool] {
-	return diefields.ValueOf(d, listOptionsFields.Get().Watch)
+	return diefields.ValueOf[bool](d, &listOptionsFields, 4)
 }
 
 // allowWatchBookmarks requests watch events with type "BOOKMARK".
@@ -2493,7 +2197,7 @@ func (d *ListOptionsDie) Watch() diefields.Value[bool] {
 // assume the server will send any BOOKMARK event during a session.
 // If this is not a watch, this field is ignored.
 func (d *ListOptionsDie) AllowWatchBookmarks() diefields.Value[bool] {
-	return diefields.ValueOf(d, listOptionsFields.Get().AllowWatchBookmarks)
+	return diefields.ValueOf[bool](d, &listOptionsFields, 5)
 }
 
 // resourceVersion sets a constraint on what resource versions a request may be served from.
@@ -2502,7 +2206,7 @@ func (d *ListOptionsDie) AllowWatchBookmarks() diefields.Value[bool] {
 //
 // Defaults to unset
 func (d *ListOptionsDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().ResourceVersion)
+	return diefields.ValueOf[string](d, &listOptionsFields, 6)
 }
 
 // resourceVersionMatch determines how resourceVersion is applied to list calls.
@@ -2513,13 +2217,13 @@ func (d *ListOptionsDie) ResourceVersion() diefields.Value[string] {
 //
 // Defaults to unset
 func (d *ListOptionsDie) ResourceVersionMatch() diefields.Value[ResourceVersionMatch] {
-	return diefields.ValueOf(d, listOptionsFields.Get().ResourceVersionMatch)
+	return diefields.ValueOf[ResourceVersionMatch](d, &listOptionsFields, 7)
 }
 
 // Timeout for the list/watch call.
 // This limits the duration of the call, regardless of any activity or inactivity.
 func (d *ListOptionsDie) TimeoutSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, listOptionsFields.Get().TimeoutSeconds)
+	return diefields.OptionalOf[int64](d, &listOptionsFields, 8)
 }
 
 // limit is a maximum number of responses to return for a list call. If more items exist, the
@@ -2539,7 +2243,7 @@ func (d *ListOptionsDie) TimeoutSeconds() diefields.Optional[int64] {
 // updated during a chunked list the version of the object that was present at the time the first list
 // result was calculated is returned.
 func (d *ListOptionsDie) Limit() diefields.Value[int64] {
-	return diefields.ValueOf(d, listOptionsFields.Get().Limit)
+	return diefields.ValueOf[int64](d, &listOptionsFields, 9)
 }
 
 // The continue option should be set when retrieving more results from the server. Since this value is
@@ -2557,7 +2261,7 @@ func (d *ListOptionsDie) Limit() diefields.Value[int64] {
 // This field is not supported when watch is true. Clients may start a watch from the last
 // resourceVersion value returned by the server and not miss any modifications.
 func (d *ListOptionsDie) Continue() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().Continue)
+	return diefields.ValueOf[string](d, &listOptionsFields, 10)
 }
 
 // `sendInitialEvents=true` may be set together with `watch=true`.
@@ -2584,7 +2288,7 @@ func (d *ListOptionsDie) Continue() diefields.Value[string] {
 // Defaults to true if `resourceVersion=""` or `resourceVersion="0"` (for backward
 // compatibility reasons) and to false otherwise.
 func (d *ListOptionsDie) SendInitialEvents() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, listOptionsFields.Get().SendInitialEvents)
+	return diefields.OptionalOf[bool](d, &listOptionsFields, 11)
 }
 
 // shardSelector restricts the list of returned objects using a CEL-based
@@ -2617,7 +2321,7 @@ func (d *ListOptionsDie) SendInitialEvents() diefields.Optional[bool] {
 //
 // This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListOptionsDie) ShardSelector() diefields.Value[string] {
-	return diefields.ValueOf(d, listOptionsFields.Get().ShardSelector)
+	return diefields.ValueOf[string](d, &listOptionsFields, 12)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2626,7 +2330,7 @@ func (d *ListOptionsDie) ShardSelector() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ListOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2634,25 +2338,25 @@ func (d *ListOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ListOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 1)
 }
 
 // A selector to restrict the list of returned objects by their labels.
 // Defaults to everything.
 func (d *ListOptionsDieMut) LabelSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().LabelSelector)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 2)
 }
 
 // A selector to restrict the list of returned objects by their fields.
 // Defaults to everything.
 func (d *ListOptionsDieMut) FieldSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().FieldSelector)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 3)
 }
 
 // Watch for changes to the described resources and return them as a stream of
 // add, update, and remove notifications. Specify resourceVersion.
 func (d *ListOptionsDieMut) Watch() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().Watch)
+	return diefields.ValueMutOf[bool](d, &listOptionsFields, 4)
 }
 
 // allowWatchBookmarks requests watch events with type "BOOKMARK".
@@ -2662,7 +2366,7 @@ func (d *ListOptionsDieMut) Watch() diefields.ValueMut[bool] {
 // assume the server will send any BOOKMARK event during a session.
 // If this is not a watch, this field is ignored.
 func (d *ListOptionsDieMut) AllowWatchBookmarks() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().AllowWatchBookmarks)
+	return diefields.ValueMutOf[bool](d, &listOptionsFields, 5)
 }
 
 // resourceVersion sets a constraint on what resource versions a request may be served from.
@@ -2671,7 +2375,7 @@ func (d *ListOptionsDieMut) AllowWatchBookmarks() diefields.ValueMut[bool] {
 //
 // Defaults to unset
 func (d *ListOptionsDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().ResourceVersion)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 6)
 }
 
 // resourceVersionMatch determines how resourceVersion is applied to list calls.
@@ -2682,13 +2386,13 @@ func (d *ListOptionsDieMut) ResourceVersion() diefields.ValueMut[string] {
 //
 // Defaults to unset
 func (d *ListOptionsDieMut) ResourceVersionMatch() diefields.ValueMut[ResourceVersionMatch] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().ResourceVersionMatch)
+	return diefields.ValueMutOf[ResourceVersionMatch](d, &listOptionsFields, 7)
 }
 
 // Timeout for the list/watch call.
 // This limits the duration of the call, regardless of any activity or inactivity.
 func (d *ListOptionsDieMut) TimeoutSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, listOptionsFields.Get().TimeoutSeconds)
+	return diefields.OptionalMutOf[int64](d, &listOptionsFields, 8)
 }
 
 // limit is a maximum number of responses to return for a list call. If more items exist, the
@@ -2708,7 +2412,7 @@ func (d *ListOptionsDieMut) TimeoutSeconds() diefields.OptionalMut[int64] {
 // updated during a chunked list the version of the object that was present at the time the first list
 // result was calculated is returned.
 func (d *ListOptionsDieMut) Limit() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().Limit)
+	return diefields.ValueMutOf[int64](d, &listOptionsFields, 9)
 }
 
 // The continue option should be set when retrieving more results from the server. Since this value is
@@ -2726,7 +2430,7 @@ func (d *ListOptionsDieMut) Limit() diefields.ValueMut[int64] {
 // This field is not supported when watch is true. Clients may start a watch from the last
 // resourceVersion value returned by the server and not miss any modifications.
 func (d *ListOptionsDieMut) Continue() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().Continue)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 10)
 }
 
 // `sendInitialEvents=true` may be set together with `watch=true`.
@@ -2753,7 +2457,7 @@ func (d *ListOptionsDieMut) Continue() diefields.ValueMut[string] {
 // Defaults to true if `resourceVersion=""` or `resourceVersion="0"` (for backward
 // compatibility reasons) and to false otherwise.
 func (d *ListOptionsDieMut) SendInitialEvents() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, listOptionsFields.Get().SendInitialEvents)
+	return diefields.OptionalMutOf[bool](d, &listOptionsFields, 11)
 }
 
 // shardSelector restricts the list of returned objects using a CEL-based
@@ -2786,7 +2490,7 @@ func (d *ListOptionsDieMut) SendInitialEvents() diefields.OptionalMut[bool] {
 //
 // This is a beta field and is enabled by default via the ShardedListAndWatch feature gate.
 func (d *ListOptionsDieMut) ShardSelector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, listOptionsFields.Get().ShardSelector)
+	return diefields.ValueMutOf[string](d, &listOptionsFields, 12)
 }
 
 // +kubebuilder:object:generate=false
@@ -2819,41 +2523,25 @@ func (*ManagedFieldsEntryDieMut) DieFrom(b diebase.DieMutBase[*ManagedFieldsEntr
 
 var ManagedFieldsEntryBlank = diebase.Blank[ManagedFieldsEntry, *ManagedFieldsEntryDie, *ManagedFieldsEntryDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type managedFieldsEntryFieldsTable struct {
-	Manager     diefields.Field[*ManagedFieldsEntry, string]
-	Operation   diefields.Field[*ManagedFieldsEntry, ManagedFieldsOperationType]
-	APIVersion  diefields.Field[*ManagedFieldsEntry, string]
-	Time        diefields.Field[*ManagedFieldsEntry, *Time]
-	FieldsType  diefields.Field[*ManagedFieldsEntry, string]
-	FieldsV1    diefields.Field[*ManagedFieldsEntry, *FieldsV1]
-	Subresource diefields.Field[*ManagedFieldsEntry, string]
-}
-
-var managedFieldsEntryFields = &diefields.Table[*managedFieldsEntryFieldsTable]{Build: func() (f *managedFieldsEntryFieldsTable) {
-	f = new(managedFieldsEntryFieldsTable)
-	_ = annotated
-	f.Manager = diefields.NewField[*ManagedFieldsEntry, string]("manager")
-	f.Operation = diefields.NewField[*ManagedFieldsEntry, ManagedFieldsOperationType]("operation")
-	f.APIVersion = diefields.NewField[*ManagedFieldsEntry, string]("apiVersion")
-	f.Time = diefields.NewField[*ManagedFieldsEntry, *Time]("time")
-	f.FieldsType = diefields.NewField[*ManagedFieldsEntry, string]("fieldsType")
-	f.FieldsV1 = diefields.NewField[*ManagedFieldsEntry, *FieldsV1]("fieldsV1")
-	f.Subresource = diefields.NewField[*ManagedFieldsEntry, string]("subresource")
-	return
+var managedFieldsEntryFields = diefields.Table{Of: (*ManagedFieldsEntry)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "manager", Type: (*string)(nil)},
+	{Wire: "operation", Type: (*ManagedFieldsOperationType)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "time", Type: (**Time)(nil)},
+	{Wire: "fieldsType", Type: (*string)(nil)},
+	{Wire: "fieldsV1", Type: (**FieldsV1)(nil)},
+	{Wire: "subresource", Type: (*string)(nil)},
 }}
 
 // Manager is an identifier of the workflow managing these fields.
 func (d *ManagedFieldsEntryDie) Manager() diefields.Value[string] {
-	return diefields.ValueOf(d, managedFieldsEntryFields.Get().Manager)
+	return diefields.ValueOf[string](d, &managedFieldsEntryFields, 0)
 }
 
 // Operation is the type of operation which lead to this ManagedFieldsEntry being created.
 // The only valid values for this field are 'Apply' and 'Update'.
 func (d *ManagedFieldsEntryDie) Operation() diefields.Value[ManagedFieldsOperationType] {
-	return diefields.ValueOf(d, managedFieldsEntryFields.Get().Operation)
+	return diefields.ValueOf[ManagedFieldsOperationType](d, &managedFieldsEntryFields, 1)
 }
 
 // APIVersion defines the version of this resource that this field set
@@ -2861,7 +2549,7 @@ func (d *ManagedFieldsEntryDie) Operation() diefields.Value[ManagedFieldsOperati
 // APIVersion field. It is necessary to track the version of a field
 // set because it cannot be automatically converted.
 func (d *ManagedFieldsEntryDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, managedFieldsEntryFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &managedFieldsEntryFields, 2)
 }
 
 // Time is the timestamp of when the ManagedFields entry was added. The
@@ -2870,18 +2558,18 @@ func (d *ManagedFieldsEntryDie) APIVersion() diefields.Value[string] {
 // timestamp does not update when a field is removed from the entry
 // because another manager took it over.
 func (d *ManagedFieldsEntryDie) Time() diefields.Optional[Time] {
-	return diefields.OptionalOf(d, managedFieldsEntryFields.Get().Time)
+	return diefields.OptionalOf[Time](d, &managedFieldsEntryFields, 3)
 }
 
 // FieldsType is the discriminator for the different fields format and version.
 // There is currently only one possible value: "FieldsV1"
 func (d *ManagedFieldsEntryDie) FieldsType() diefields.Value[string] {
-	return diefields.ValueOf(d, managedFieldsEntryFields.Get().FieldsType)
+	return diefields.ValueOf[string](d, &managedFieldsEntryFields, 4)
 }
 
 // FieldsV1 holds the first JSON version format as described in the "FieldsV1" type.
 func (d *ManagedFieldsEntryDie) FieldsV1() diefields.Optional[FieldsV1] {
-	return diefields.OptionalOf(d, managedFieldsEntryFields.Get().FieldsV1)
+	return diefields.OptionalOf[FieldsV1](d, &managedFieldsEntryFields, 5)
 }
 
 // Subresource is the name of the subresource used to update that object, or
@@ -2892,18 +2580,18 @@ func (d *ManagedFieldsEntryDie) FieldsV1() diefields.Optional[FieldsV1] {
 // Note that the APIVersion field is not related to the Subresource field and
 // it always corresponds to the version of the main resource.
 func (d *ManagedFieldsEntryDie) Subresource() diefields.Value[string] {
-	return diefields.ValueOf(d, managedFieldsEntryFields.Get().Subresource)
+	return diefields.ValueOf[string](d, &managedFieldsEntryFields, 6)
 }
 
 // Manager is an identifier of the workflow managing these fields.
 func (d *ManagedFieldsEntryDieMut) Manager() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, managedFieldsEntryFields.Get().Manager)
+	return diefields.ValueMutOf[string](d, &managedFieldsEntryFields, 0)
 }
 
 // Operation is the type of operation which lead to this ManagedFieldsEntry being created.
 // The only valid values for this field are 'Apply' and 'Update'.
 func (d *ManagedFieldsEntryDieMut) Operation() diefields.ValueMut[ManagedFieldsOperationType] {
-	return diefields.ValueMutOf(d, managedFieldsEntryFields.Get().Operation)
+	return diefields.ValueMutOf[ManagedFieldsOperationType](d, &managedFieldsEntryFields, 1)
 }
 
 // APIVersion defines the version of this resource that this field set
@@ -2911,7 +2599,7 @@ func (d *ManagedFieldsEntryDieMut) Operation() diefields.ValueMut[ManagedFieldsO
 // APIVersion field. It is necessary to track the version of a field
 // set because it cannot be automatically converted.
 func (d *ManagedFieldsEntryDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, managedFieldsEntryFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &managedFieldsEntryFields, 2)
 }
 
 // Time is the timestamp of when the ManagedFields entry was added. The
@@ -2920,18 +2608,18 @@ func (d *ManagedFieldsEntryDieMut) APIVersion() diefields.ValueMut[string] {
 // timestamp does not update when a field is removed from the entry
 // because another manager took it over.
 func (d *ManagedFieldsEntryDieMut) Time() diefields.OptionalMut[Time] {
-	return diefields.OptionalMutOf(d, managedFieldsEntryFields.Get().Time)
+	return diefields.OptionalMutOf[Time](d, &managedFieldsEntryFields, 3)
 }
 
 // FieldsType is the discriminator for the different fields format and version.
 // There is currently only one possible value: "FieldsV1"
 func (d *ManagedFieldsEntryDieMut) FieldsType() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, managedFieldsEntryFields.Get().FieldsType)
+	return diefields.ValueMutOf[string](d, &managedFieldsEntryFields, 4)
 }
 
 // FieldsV1 holds the first JSON version format as described in the "FieldsV1" type.
 func (d *ManagedFieldsEntryDieMut) FieldsV1() diefields.OptionalMut[FieldsV1] {
-	return diefields.OptionalMutOf(d, managedFieldsEntryFields.Get().FieldsV1)
+	return diefields.OptionalMutOf[FieldsV1](d, &managedFieldsEntryFields, 5)
 }
 
 // Subresource is the name of the subresource used to update that object, or
@@ -2942,7 +2630,7 @@ func (d *ManagedFieldsEntryDieMut) FieldsV1() diefields.OptionalMut[FieldsV1] {
 // Note that the APIVersion field is not related to the Subresource field and
 // it always corresponds to the version of the main resource.
 func (d *ManagedFieldsEntryDieMut) Subresource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, managedFieldsEntryFields.Get().Subresource)
+	return diefields.ValueMutOf[string](d, &managedFieldsEntryFields, 6)
 }
 
 // +kubebuilder:object:generate=false
@@ -2975,46 +2663,22 @@ func (*ObjectMetaDieMut) DieFrom(b diebase.DieMutBase[*ObjectMeta, *ObjectMetaDi
 
 var ObjectMetaBlank = diebase.Blank[ObjectMeta, *ObjectMetaDie, *ObjectMetaDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type objectMetaFieldsTable struct {
-	Name                       diefields.Field[*ObjectMeta, string]
-	GenerateName               diefields.Field[*ObjectMeta, string]
-	Namespace                  diefields.Field[*ObjectMeta, string]
-	SelfLink                   diefields.Field[*ObjectMeta, string]
-	UID                        diefields.Field[*ObjectMeta, types.UID]
-	ResourceVersion            diefields.Field[*ObjectMeta, string]
-	Generation                 diefields.Field[*ObjectMeta, int64]
-	CreationTimestamp          diefields.Field[*ObjectMeta, Time]
-	DeletionTimestamp          diefields.Field[*ObjectMeta, *Time]
-	DeletionGracePeriodSeconds diefields.Field[*ObjectMeta, *int64]
-	Labels                     diefields.MapField[*ObjectMeta, string, string]
-	Annotations                diefields.MapField[*ObjectMeta, string, string]
-	OwnerReferences            diefields.ListMapField[*ObjectMeta, OwnerReference, *OwnerReferenceDie, *OwnerReferenceDieMut, types.UID]
-	Finalizers                 diefields.ListField[*ObjectMeta, string, diefields.Value[string], diefields.ValueMut[string]]
-	ManagedFields              diefields.ListField[*ObjectMeta, ManagedFieldsEntry, *ManagedFieldsEntryDie, *ManagedFieldsEntryDieMut]
-}
-
-var objectMetaFields = &diefields.Table[*objectMetaFieldsTable]{Build: func() (f *objectMetaFieldsTable) {
-	f = new(objectMetaFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ObjectMeta, string]("name")
-	f.GenerateName = diefields.NewField[*ObjectMeta, string]("generateName")
-	f.Namespace = diefields.NewField[*ObjectMeta, string]("namespace")
-	f.SelfLink = diefields.NewField[*ObjectMeta, string]("selfLink")
-	f.UID = diefields.NewField[*ObjectMeta, types.UID]("uid")
-	f.ResourceVersion = diefields.NewField[*ObjectMeta, string]("resourceVersion")
-	f.Generation = diefields.NewField[*ObjectMeta, int64]("generation")
-	f.CreationTimestamp = diefields.NewField[*ObjectMeta, Time]("creationTimestamp")
-	f.DeletionTimestamp = diefields.NewField[*ObjectMeta, *Time]("deletionTimestamp")
-	f.DeletionGracePeriodSeconds = diefields.NewField[*ObjectMeta, *int64]("deletionGracePeriodSeconds")
-	f.Labels = diefields.NewMap[*ObjectMeta, string, string]("labels")
-	f.Annotations = diefields.NewMap[*ObjectMeta, string, string]("annotations")
-	f.OwnerReferences = diefields.NewListMap[*ObjectMeta, OwnerReference, *OwnerReferenceDie, *OwnerReferenceDieMut]("ownerReferences", func(k types.UID) []any { return []any{k} }, func(e OwnerReference) types.UID { return e.UID })
-	f.Finalizers = diefields.NewValueList[*ObjectMeta, string]("finalizers")
-	f.ManagedFields = diefields.NewList[*ObjectMeta, ManagedFieldsEntry, *ManagedFieldsEntryDie, *ManagedFieldsEntryDieMut]("managedFields")
-	return
+var objectMetaFields = diefields.Table{Of: (*ObjectMeta)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "generateName", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "selfLink", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "resourceVersion", Type: (*string)(nil)},
+	{Wire: "generation", Type: (*int64)(nil)},
+	{Wire: "creationTimestamp", Type: (*Time)(nil)},
+	{Wire: "deletionTimestamp", Type: (**Time)(nil)},
+	{Wire: "deletionGracePeriodSeconds", Type: (**int64)(nil)},
+	{Wire: "labels", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "annotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "ownerReferences", Kind: diefields.KeyedBy, Type: (*OwnerReference)(nil), Die: (*OwnerReferenceDie)(nil), DieMut: (*OwnerReferenceDieMut)(nil), Key: func(k types.UID) []any { return []any{k} }, KeyOf: func(e OwnerReference) types.UID { return e.UID }},
+	{Wire: "finalizers", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "managedFields", Kind: diefields.Items, Type: (*ManagedFieldsEntry)(nil), Die: (*ManagedFieldsEntryDie)(nil), DieMut: (*ManagedFieldsEntryDieMut)(nil)},
 }}
 
 // Name must be unique within a namespace. Is required when creating resources, although
@@ -3024,7 +2688,7 @@ var objectMetaFields = &diefields.Table[*objectMetaFieldsTable]{Build: func() (f
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#names
 func (d *ObjectMetaDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetaFields.Get().Name)
+	return diefields.ValueOf[string](d, &objectMetaFields, 0)
 }
 
 // GenerateName is an optional prefix, used by the server, to generate a unique
@@ -3040,7 +2704,7 @@ func (d *ObjectMetaDie) Name() diefields.Value[string] {
 // Applied only if Name is not specified.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#idempotency
 func (d *ObjectMetaDie) GenerateName() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetaFields.Get().GenerateName)
+	return diefields.ValueOf[string](d, &objectMetaFields, 1)
 }
 
 // Namespace defines the space within which each name must be unique. An empty namespace is
@@ -3052,12 +2716,12 @@ func (d *ObjectMetaDie) GenerateName() diefields.Value[string] {
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces
 func (d *ObjectMetaDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetaFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &objectMetaFields, 2)
 }
 
 // Deprecated: selfLink is a legacy read-only field that is no longer populated by the system.
 func (d *ObjectMetaDie) SelfLink() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetaFields.Get().SelfLink)
+	return diefields.ValueOf[string](d, &objectMetaFields, 3)
 }
 
 // UID is the unique in time and space value for this object. It is typically generated by
@@ -3068,7 +2732,7 @@ func (d *ObjectMetaDie) SelfLink() diefields.Value[string] {
 // Read-only.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#uids
 func (d *ObjectMetaDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, objectMetaFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &objectMetaFields, 4)
 }
 
 // An opaque value that represents the internal version of this object that can
@@ -3082,13 +2746,13 @@ func (d *ObjectMetaDie) UID() diefields.Value[types.UID] {
 // Value must be treated as opaque by clients and .
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
 func (d *ObjectMetaDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, objectMetaFields.Get().ResourceVersion)
+	return diefields.ValueOf[string](d, &objectMetaFields, 5)
 }
 
 // A sequence number representing a specific generation of the desired state.
 // Populated by the system. Read-only.
 func (d *ObjectMetaDie) Generation() diefields.Value[int64] {
-	return diefields.ValueOf(d, objectMetaFields.Get().Generation)
+	return diefields.ValueOf[int64](d, &objectMetaFields, 6)
 }
 
 // CreationTimestamp is a timestamp representing the server time when this object was
@@ -3100,7 +2764,7 @@ func (d *ObjectMetaDie) Generation() diefields.Value[int64] {
 // Null for lists.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ObjectMetaDie) CreationTimestamp() diefields.Value[Time] {
-	return diefields.ValueOf(d, objectMetaFields.Get().CreationTimestamp)
+	return diefields.ValueOf[Time](d, &objectMetaFields, 7)
 }
 
 // DeletionTimestamp is RFC 3339 date and time at which this resource will be deleted. This
@@ -3122,7 +2786,7 @@ func (d *ObjectMetaDie) CreationTimestamp() diefields.Value[Time] {
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ObjectMetaDie) DeletionTimestamp() diefields.Optional[Time] {
-	return diefields.OptionalOf(d, objectMetaFields.Get().DeletionTimestamp)
+	return diefields.OptionalOf[Time](d, &objectMetaFields, 8)
 }
 
 // Number of seconds allowed for this object to gracefully terminate before
@@ -3130,7 +2794,7 @@ func (d *ObjectMetaDie) DeletionTimestamp() diefields.Optional[Time] {
 // May only be shortened.
 // Read-only.
 func (d *ObjectMetaDie) DeletionGracePeriodSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, objectMetaFields.Get().DeletionGracePeriodSeconds)
+	return diefields.OptionalOf[int64](d, &objectMetaFields, 9)
 }
 
 // Map of string keys and values that can be used to organize and categorize
@@ -3138,7 +2802,7 @@ func (d *ObjectMetaDie) DeletionGracePeriodSeconds() diefields.Optional[int64] {
 // and services.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
 func (d *ObjectMetaDie) Labels() *diefields.Map[string, string] {
-	return diefields.MapOf(d, objectMetaFields.Get().Labels)
+	return diefields.MapOf[string, string](d, &objectMetaFields, 10)
 }
 
 // Annotations is an unstructured key value map stored with a resource that may be
@@ -3146,7 +2810,7 @@ func (d *ObjectMetaDie) Labels() *diefields.Map[string, string] {
 // queryable and should be preserved when modifying objects.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
 func (d *ObjectMetaDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf(d, objectMetaFields.Get().Annotations)
+	return diefields.MapOf[string, string](d, &objectMetaFields, 11)
 }
 
 // List of objects depended by this object. If ALL objects in the list have
@@ -3154,7 +2818,7 @@ func (d *ObjectMetaDie) Annotations() *diefields.Map[string, string] {
 // then an entry in this list will point to this controller, with the controller field set to true.
 // There cannot be more than one managing controller.
 func (d *ObjectMetaDie) OwnerReferences() *OwnerReferenceListMap {
-	return diefields.ListMapOf(d, objectMetaFields.Get().OwnerReferences)
+	return diefields.ListMapOf[OwnerReference, *OwnerReferenceDie, types.UID](d, &objectMetaFields, 12)
 }
 
 // Must be empty before the object is deleted from the registry. Each entry
@@ -3171,7 +2835,7 @@ func (d *ObjectMetaDie) OwnerReferences() *OwnerReferenceListMap {
 // Without enforced ordering finalizers are free to order amongst themselves and
 // are not vulnerable to ordering changes in the list.
 func (d *ObjectMetaDie) Finalizers() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, objectMetaFields.Get().Finalizers)
+	return diefields.ValueListOf[string](d, &objectMetaFields, 13)
 }
 
 // ManagedFields maps workflow-id and version to the set of fields
@@ -3182,7 +2846,7 @@ func (d *ObjectMetaDie) Finalizers() *diefields.List[string, diefields.Value[str
 // "ci-cd". The set of fields is always in the version that the
 // workflow used when modifying the object.
 func (d *ObjectMetaDie) ManagedFields() *diefields.List[ManagedFieldsEntry, *ManagedFieldsEntryDie] {
-	return diefields.ListOf(d, objectMetaFields.Get().ManagedFields)
+	return diefields.ListOf[ManagedFieldsEntry, *ManagedFieldsEntryDie](d, &objectMetaFields, 14)
 }
 
 // Name must be unique within a namespace. Is required when creating resources, although
@@ -3192,7 +2856,7 @@ func (d *ObjectMetaDie) ManagedFields() *diefields.List[ManagedFieldsEntry, *Man
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#names
 func (d *ObjectMetaDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &objectMetaFields, 0)
 }
 
 // GenerateName is an optional prefix, used by the server, to generate a unique
@@ -3208,7 +2872,7 @@ func (d *ObjectMetaDieMut) Name() diefields.ValueMut[string] {
 // Applied only if Name is not specified.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#idempotency
 func (d *ObjectMetaDieMut) GenerateName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().GenerateName)
+	return diefields.ValueMutOf[string](d, &objectMetaFields, 1)
 }
 
 // Namespace defines the space within which each name must be unique. An empty namespace is
@@ -3220,12 +2884,12 @@ func (d *ObjectMetaDieMut) GenerateName() diefields.ValueMut[string] {
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces
 func (d *ObjectMetaDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &objectMetaFields, 2)
 }
 
 // Deprecated: selfLink is a legacy read-only field that is no longer populated by the system.
 func (d *ObjectMetaDieMut) SelfLink() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().SelfLink)
+	return diefields.ValueMutOf[string](d, &objectMetaFields, 3)
 }
 
 // UID is the unique in time and space value for this object. It is typically generated by
@@ -3236,7 +2900,7 @@ func (d *ObjectMetaDieMut) SelfLink() diefields.ValueMut[string] {
 // Read-only.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#uids
 func (d *ObjectMetaDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &objectMetaFields, 4)
 }
 
 // An opaque value that represents the internal version of this object that can
@@ -3250,13 +2914,13 @@ func (d *ObjectMetaDieMut) UID() diefields.ValueMut[types.UID] {
 // Value must be treated as opaque by clients and .
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
 func (d *ObjectMetaDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().ResourceVersion)
+	return diefields.ValueMutOf[string](d, &objectMetaFields, 5)
 }
 
 // A sequence number representing a specific generation of the desired state.
 // Populated by the system. Read-only.
 func (d *ObjectMetaDieMut) Generation() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().Generation)
+	return diefields.ValueMutOf[int64](d, &objectMetaFields, 6)
 }
 
 // CreationTimestamp is a timestamp representing the server time when this object was
@@ -3268,7 +2932,7 @@ func (d *ObjectMetaDieMut) Generation() diefields.ValueMut[int64] {
 // Null for lists.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ObjectMetaDieMut) CreationTimestamp() diefields.ValueMut[Time] {
-	return diefields.ValueMutOf(d, objectMetaFields.Get().CreationTimestamp)
+	return diefields.ValueMutOf[Time](d, &objectMetaFields, 7)
 }
 
 // DeletionTimestamp is RFC 3339 date and time at which this resource will be deleted. This
@@ -3290,7 +2954,7 @@ func (d *ObjectMetaDieMut) CreationTimestamp() diefields.ValueMut[Time] {
 // Read-only.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ObjectMetaDieMut) DeletionTimestamp() diefields.OptionalMut[Time] {
-	return diefields.OptionalMutOf(d, objectMetaFields.Get().DeletionTimestamp)
+	return diefields.OptionalMutOf[Time](d, &objectMetaFields, 8)
 }
 
 // Number of seconds allowed for this object to gracefully terminate before
@@ -3298,7 +2962,7 @@ func (d *ObjectMetaDieMut) DeletionTimestamp() diefields.OptionalMut[Time] {
 // May only be shortened.
 // Read-only.
 func (d *ObjectMetaDieMut) DeletionGracePeriodSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, objectMetaFields.Get().DeletionGracePeriodSeconds)
+	return diefields.OptionalMutOf[int64](d, &objectMetaFields, 9)
 }
 
 // Map of string keys and values that can be used to organize and categorize
@@ -3306,7 +2970,7 @@ func (d *ObjectMetaDieMut) DeletionGracePeriodSeconds() diefields.OptionalMut[in
 // and services.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
 func (d *ObjectMetaDieMut) Labels() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, objectMetaFields.Get().Labels)
+	return diefields.MapMutOf[string, string](d, &objectMetaFields, 10)
 }
 
 // Annotations is an unstructured key value map stored with a resource that may be
@@ -3314,7 +2978,7 @@ func (d *ObjectMetaDieMut) Labels() *diefields.MapMut[string, string] {
 // queryable and should be preserved when modifying objects.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
 func (d *ObjectMetaDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, objectMetaFields.Get().Annotations)
+	return diefields.MapMutOf[string, string](d, &objectMetaFields, 11)
 }
 
 // List of objects depended by this object. If ALL objects in the list have
@@ -3322,7 +2986,7 @@ func (d *ObjectMetaDieMut) Annotations() *diefields.MapMut[string, string] {
 // then an entry in this list will point to this controller, with the controller field set to true.
 // There cannot be more than one managing controller.
 func (d *ObjectMetaDieMut) OwnerReferences() *OwnerReferenceListMapMut {
-	return diefields.ListMapMutOf(d, objectMetaFields.Get().OwnerReferences)
+	return diefields.ListMapMutOf[OwnerReference, *OwnerReferenceDie, *OwnerReferenceDieMut, types.UID](d, &objectMetaFields, 12)
 }
 
 // Must be empty before the object is deleted from the registry. Each entry
@@ -3339,7 +3003,7 @@ func (d *ObjectMetaDieMut) OwnerReferences() *OwnerReferenceListMapMut {
 // Without enforced ordering finalizers are free to order amongst themselves and
 // are not vulnerable to ordering changes in the list.
 func (d *ObjectMetaDieMut) Finalizers() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, objectMetaFields.Get().Finalizers)
+	return diefields.ValueListMutOf[string](d, &objectMetaFields, 13)
 }
 
 // ManagedFields maps workflow-id and version to the set of fields
@@ -3350,7 +3014,7 @@ func (d *ObjectMetaDieMut) Finalizers() *diefields.ListMut[string, diefields.Val
 // "ci-cd". The set of fields is always in the version that the
 // workflow used when modifying the object.
 func (d *ObjectMetaDieMut) ManagedFields() *diefields.ListMut[ManagedFieldsEntry, *ManagedFieldsEntryDie, *ManagedFieldsEntryDieMut] {
-	return diefields.ListMutOf(d, objectMetaFields.Get().ManagedFields)
+	return diefields.ListMutOf[ManagedFieldsEntry, *ManagedFieldsEntryDie, *ManagedFieldsEntryDieMut](d, &objectMetaFields, 14)
 }
 
 // +kubebuilder:object:generate=false
@@ -3384,56 +3048,41 @@ func (*OwnerReferenceDieMut) DieFrom(b diebase.DieMutBase[*OwnerReference, *Owne
 
 var OwnerReferenceBlank = diebase.Blank[OwnerReference, *OwnerReferenceDie, *OwnerReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ownerReferenceFieldsTable struct {
-	APIVersion         diefields.Field[*OwnerReference, string]
-	Kind               diefields.Field[*OwnerReference, string]
-	Name               diefields.Field[*OwnerReference, string]
-	UID                diefields.Field[*OwnerReference, types.UID]
-	Controller         diefields.Field[*OwnerReference, *bool]
-	BlockOwnerDeletion diefields.Field[*OwnerReference, *bool]
-}
-
-var ownerReferenceFields = &diefields.Table[*ownerReferenceFieldsTable]{Build: func() (f *ownerReferenceFieldsTable) {
-	f = new(ownerReferenceFieldsTable)
-	_ = annotated
-	f.APIVersion = diefields.NewField[*OwnerReference, string]("apiVersion")
-	f.Kind = diefields.NewField[*OwnerReference, string]("kind")
-	f.Name = diefields.NewField[*OwnerReference, string]("name")
-	f.UID = diefields.NewField[*OwnerReference, types.UID]("uid")
-	f.Controller = diefields.NewField[*OwnerReference, *bool]("controller")
-	f.BlockOwnerDeletion = diefields.NewField[*OwnerReference, *bool]("blockOwnerDeletion")
-	return
+var ownerReferenceFields = diefields.Table{Of: (*OwnerReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "controller", Type: (**bool)(nil)},
+	{Wire: "blockOwnerDeletion", Type: (**bool)(nil)},
 }}
 
 // API version of the referent.
 func (d *OwnerReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ownerReferenceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &ownerReferenceFields, 0)
 }
 
 // Kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *OwnerReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ownerReferenceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &ownerReferenceFields, 1)
 }
 
 // Name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#names
 func (d *OwnerReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, ownerReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &ownerReferenceFields, 2)
 }
 
 // UID of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#uids
 func (d *OwnerReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, ownerReferenceFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &ownerReferenceFields, 3)
 }
 
 // If true, this reference points to the managing controller.
 func (d *OwnerReferenceDie) Controller() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, ownerReferenceFields.Get().Controller)
+	return diefields.OptionalOf[bool](d, &ownerReferenceFields, 4)
 }
 
 // If true, AND if the owner has the "foregroundDeletion" finalizer, then
@@ -3445,35 +3094,35 @@ func (d *OwnerReferenceDie) Controller() diefields.Optional[bool] {
 // To set this field, a user needs "delete" permission of the owner,
 // otherwise 422 (Unprocessable Entity) will be returned.
 func (d *OwnerReferenceDie) BlockOwnerDeletion() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, ownerReferenceFields.Get().BlockOwnerDeletion)
+	return diefields.OptionalOf[bool](d, &ownerReferenceFields, 5)
 }
 
 // API version of the referent.
 func (d *OwnerReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ownerReferenceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &ownerReferenceFields, 0)
 }
 
 // Kind of the referent.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *OwnerReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ownerReferenceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &ownerReferenceFields, 1)
 }
 
 // Name of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#names
 func (d *OwnerReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ownerReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &ownerReferenceFields, 2)
 }
 
 // UID of the referent.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#uids
 func (d *OwnerReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, ownerReferenceFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &ownerReferenceFields, 3)
 }
 
 // If true, this reference points to the managing controller.
 func (d *OwnerReferenceDieMut) Controller() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, ownerReferenceFields.Get().Controller)
+	return diefields.OptionalMutOf[bool](d, &ownerReferenceFields, 4)
 }
 
 // If true, AND if the owner has the "foregroundDeletion" finalizer, then
@@ -3485,7 +3134,7 @@ func (d *OwnerReferenceDieMut) Controller() diefields.OptionalMut[bool] {
 // To set this field, a user needs "delete" permission of the owner,
 // otherwise 422 (Unprocessable Entity) will be returned.
 func (d *OwnerReferenceDieMut) BlockOwnerDeletion() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, ownerReferenceFields.Get().BlockOwnerDeletion)
+	return diefields.OptionalMutOf[bool](d, &ownerReferenceFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -3518,22 +3167,10 @@ func (*PartialObjectMetadataDieMut) DieFrom(b diebase.DieMutBase[*PartialObjectM
 
 var PartialObjectMetadataBlank = diebase.BlankOf[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut](PartialObjectMetadata{TypeMeta: metav1.TypeMeta{APIVersion: "", Kind: ""}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type partialObjectMetadataFieldsTable struct {
-	Kind       diefields.Field[*PartialObjectMetadata, string]
-	APIVersion diefields.Field[*PartialObjectMetadata, string]
-	Metadata   diefields.Struct[*PartialObjectMetadata, *ObjectMetaDie, *ObjectMetaDieMut]
-}
-
-var partialObjectMetadataFields = &diefields.Table[*partialObjectMetadataFieldsTable]{Build: func() (f *partialObjectMetadataFieldsTable) {
-	f = new(partialObjectMetadataFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PartialObjectMetadata, string]("kind")
-	f.APIVersion = diefields.NewField[*PartialObjectMetadata, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PartialObjectMetadata, *ObjectMetaDie, *ObjectMetaDieMut]("metadata")
-	return
+var partialObjectMetadataFields = diefields.Table{Of: (*PartialObjectMetadata)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*ObjectMetaDie)(nil), DieMut: (*ObjectMetaDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3542,7 +3179,7 @@ var partialObjectMetadataFields = &diefields.Table[*partialObjectMetadataFieldsT
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PartialObjectMetadataDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, partialObjectMetadataFields.Get().Kind)
+	return diefields.ValueOf[string](d, &partialObjectMetadataFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3550,13 +3187,13 @@ func (d *PartialObjectMetadataDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PartialObjectMetadataDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, partialObjectMetadataFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &partialObjectMetadataFields, 1)
 }
 
 // Standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PartialObjectMetadataDie) Metadata() *ObjectMetaDie {
-	return diefields.Child(d, partialObjectMetadataFields.Get().Metadata)
+	return diefields.Child(d, &partialObjectMetadataFields, 2).(*ObjectMetaDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3565,7 +3202,7 @@ func (d *PartialObjectMetadataDie) Metadata() *ObjectMetaDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PartialObjectMetadataDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partialObjectMetadataFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &partialObjectMetadataFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3573,13 +3210,13 @@ func (d *PartialObjectMetadataDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PartialObjectMetadataDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partialObjectMetadataFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &partialObjectMetadataFields, 1)
 }
 
 // Standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PartialObjectMetadataDieMut) Metadata() *ObjectMetaDieMut {
-	return diefields.ChildMut(d, partialObjectMetadataFields.Get().Metadata)
+	return diefields.ChildMut(d, &partialObjectMetadataFields, 2).(*ObjectMetaDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3611,24 +3248,11 @@ func (*PartialObjectMetadataListDieMut) DieFrom(b diebase.DieMutBase[*PartialObj
 
 var PartialObjectMetadataListBlank = diebase.Blank[PartialObjectMetadataList, *PartialObjectMetadataListDie, *PartialObjectMetadataListDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type partialObjectMetadataListFieldsTable struct {
-	Kind       diefields.Field[*PartialObjectMetadataList, string]
-	APIVersion diefields.Field[*PartialObjectMetadataList, string]
-	Metadata   diefields.Struct[*PartialObjectMetadataList, *ListMetaDie, *ListMetaDieMut]
-	Items      diefields.ListField[*PartialObjectMetadataList, PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]
-}
-
-var partialObjectMetadataListFields = &diefields.Table[*partialObjectMetadataListFieldsTable]{Build: func() (f *partialObjectMetadataListFieldsTable) {
-	f = new(partialObjectMetadataListFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PartialObjectMetadataList, string]("kind")
-	f.APIVersion = diefields.NewField[*PartialObjectMetadataList, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PartialObjectMetadataList, *ListMetaDie, *ListMetaDieMut]("metadata")
-	f.Items = diefields.NewList[*PartialObjectMetadataList, PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]("items")
-	return
+var partialObjectMetadataListFields = diefields.Table{Of: (*PartialObjectMetadataList)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*ListMetaDie)(nil), DieMut: (*ListMetaDieMut)(nil)},
+	{Wire: "items", Kind: diefields.Items, Type: (*PartialObjectMetadata)(nil), Die: (*PartialObjectMetadataDie)(nil), DieMut: (*PartialObjectMetadataDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3637,7 +3261,7 @@ var partialObjectMetadataListFields = &diefields.Table[*partialObjectMetadataLis
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PartialObjectMetadataListDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, partialObjectMetadataListFields.Get().Kind)
+	return diefields.ValueOf[string](d, &partialObjectMetadataListFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3645,18 +3269,18 @@ func (d *PartialObjectMetadataListDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PartialObjectMetadataListDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, partialObjectMetadataListFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &partialObjectMetadataListFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PartialObjectMetadataListDie) Metadata() *ListMetaDie {
-	return diefields.Child(d, partialObjectMetadataListFields.Get().Metadata)
+	return diefields.Child(d, &partialObjectMetadataListFields, 2).(*ListMetaDie)
 }
 
 // items contains each of the included items.
 func (d *PartialObjectMetadataListDie) Items() *diefields.List[PartialObjectMetadata, *PartialObjectMetadataDie] {
-	return diefields.ListOf(d, partialObjectMetadataListFields.Get().Items)
+	return diefields.ListOf[PartialObjectMetadata, *PartialObjectMetadataDie](d, &partialObjectMetadataListFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3665,7 +3289,7 @@ func (d *PartialObjectMetadataListDie) Items() *diefields.List[PartialObjectMeta
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PartialObjectMetadataListDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partialObjectMetadataListFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &partialObjectMetadataListFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3673,18 +3297,18 @@ func (d *PartialObjectMetadataListDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PartialObjectMetadataListDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, partialObjectMetadataListFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &partialObjectMetadataListFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PartialObjectMetadataListDieMut) Metadata() *ListMetaDieMut {
-	return diefields.ChildMut(d, partialObjectMetadataListFields.Get().Metadata)
+	return diefields.ChildMut(d, &partialObjectMetadataListFields, 2).(*ListMetaDieMut)
 }
 
 // items contains each of the included items.
 func (d *PartialObjectMetadataListDieMut) Items() *diefields.ListMut[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut] {
-	return diefields.ListMutOf(d, partialObjectMetadataListFields.Get().Items)
+	return diefields.ListMutOf[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut](d, &partialObjectMetadataListFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -3716,17 +3340,7 @@ func (*PatchDieMut) DieFrom(b diebase.DieMutBase[*Patch, *PatchDie, *PatchDieMut
 
 var PatchBlank = diebase.Blank[Patch, *PatchDie, *PatchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type patchFieldsTable struct {
-}
-
-var patchFields = &diefields.Table[*patchFieldsTable]{Build: func() (f *patchFieldsTable) {
-	f = new(patchFieldsTable)
-	_ = annotated
-	return
-}}
+var patchFields = diefields.Table{Of: (*Patch)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -3758,28 +3372,13 @@ func (*PatchOptionsDieMut) DieFrom(b diebase.DieMutBase[*PatchOptions, *PatchOpt
 
 var PatchOptionsBlank = diebase.Blank[PatchOptions, *PatchOptionsDie, *PatchOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type patchOptionsFieldsTable struct {
-	Kind            diefields.Field[*PatchOptions, string]
-	APIVersion      diefields.Field[*PatchOptions, string]
-	DryRun          diefields.ListField[*PatchOptions, string, diefields.Value[string], diefields.ValueMut[string]]
-	Force           diefields.Field[*PatchOptions, *bool]
-	FieldManager    diefields.Field[*PatchOptions, string]
-	FieldValidation diefields.Field[*PatchOptions, string]
-}
-
-var patchOptionsFields = &diefields.Table[*patchOptionsFieldsTable]{Build: func() (f *patchOptionsFieldsTable) {
-	f = new(patchOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PatchOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*PatchOptions, string]("apiVersion")
-	f.DryRun = diefields.NewValueList[*PatchOptions, string]("dryRun")
-	f.Force = diefields.NewField[*PatchOptions, *bool]("force")
-	f.FieldManager = diefields.NewField[*PatchOptions, string]("fieldManager")
-	f.FieldValidation = diefields.NewField[*PatchOptions, string]("fieldValidation")
-	return
+var patchOptionsFields = diefields.Table{Of: (*PatchOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "dryRun", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "force", Type: (**bool)(nil)},
+	{Wire: "fieldManager", Type: (*string)(nil)},
+	{Wire: "fieldValidation", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3788,7 +3387,7 @@ var patchOptionsFields = &diefields.Table[*patchOptionsFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PatchOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, patchOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &patchOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3796,7 +3395,7 @@ func (d *PatchOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PatchOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, patchOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &patchOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -3805,14 +3404,14 @@ func (d *PatchOptionsDie) APIVersion() diefields.Value[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *PatchOptionsDie) DryRun() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, patchOptionsFields.Get().DryRun)
+	return diefields.ValueListOf[string](d, &patchOptionsFields, 2)
 }
 
 // Force is going to "force" Apply requests. It means user will
 // re-acquire conflicting fields owned by other people. Force
 // flag must be unset for non-apply patch requests.
 func (d *PatchOptionsDie) Force() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, patchOptionsFields.Get().Force)
+	return diefields.OptionalOf[bool](d, &patchOptionsFields, 3)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -3823,7 +3422,7 @@ func (d *PatchOptionsDie) Force() diefields.Optional[bool] {
 // (application/apply-patch) but optional for non-apply patch
 // types (JsonPatch, MergePatch, StrategicMergePatch).
 func (d *PatchOptionsDie) FieldManager() diefields.Value[string] {
-	return diefields.ValueOf(d, patchOptionsFields.Get().FieldManager)
+	return diefields.ValueOf[string](d, &patchOptionsFields, 4)
 }
 
 // fieldValidation instructs the server on how to handle
@@ -3843,7 +3442,7 @@ func (d *PatchOptionsDie) FieldManager() diefields.Value[string] {
 // duplicate fields are present. The error returned from the server
 // will contain all unknown and duplicate fields encountered.
 func (d *PatchOptionsDie) FieldValidation() diefields.Value[string] {
-	return diefields.ValueOf(d, patchOptionsFields.Get().FieldValidation)
+	return diefields.ValueOf[string](d, &patchOptionsFields, 5)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3852,7 +3451,7 @@ func (d *PatchOptionsDie) FieldValidation() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PatchOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, patchOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &patchOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -3860,7 +3459,7 @@ func (d *PatchOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PatchOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, patchOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &patchOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -3869,14 +3468,14 @@ func (d *PatchOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *PatchOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, patchOptionsFields.Get().DryRun)
+	return diefields.ValueListMutOf[string](d, &patchOptionsFields, 2)
 }
 
 // Force is going to "force" Apply requests. It means user will
 // re-acquire conflicting fields owned by other people. Force
 // flag must be unset for non-apply patch requests.
 func (d *PatchOptionsDieMut) Force() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, patchOptionsFields.Get().Force)
+	return diefields.OptionalMutOf[bool](d, &patchOptionsFields, 3)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -3887,7 +3486,7 @@ func (d *PatchOptionsDieMut) Force() diefields.OptionalMut[bool] {
 // (application/apply-patch) but optional for non-apply patch
 // types (JsonPatch, MergePatch, StrategicMergePatch).
 func (d *PatchOptionsDieMut) FieldManager() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, patchOptionsFields.Get().FieldManager)
+	return diefields.ValueMutOf[string](d, &patchOptionsFields, 4)
 }
 
 // fieldValidation instructs the server on how to handle
@@ -3907,7 +3506,7 @@ func (d *PatchOptionsDieMut) FieldManager() diefields.ValueMut[string] {
 // duplicate fields are present. The error returned from the server
 // will contain all unknown and duplicate fields encountered.
 func (d *PatchOptionsDieMut) FieldValidation() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, patchOptionsFields.Get().FieldValidation)
+	return diefields.ValueMutOf[string](d, &patchOptionsFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -3939,40 +3538,29 @@ func (*PreconditionsDieMut) DieFrom(b diebase.DieMutBase[*Preconditions, *Precon
 
 var PreconditionsBlank = diebase.Blank[Preconditions, *PreconditionsDie, *PreconditionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type preconditionsFieldsTable struct {
-	UID             diefields.Field[*Preconditions, *types.UID]
-	ResourceVersion diefields.Field[*Preconditions, *string]
-}
-
-var preconditionsFields = &diefields.Table[*preconditionsFieldsTable]{Build: func() (f *preconditionsFieldsTable) {
-	f = new(preconditionsFieldsTable)
-	_ = annotated
-	f.UID = diefields.NewField[*Preconditions, *types.UID]("uid")
-	f.ResourceVersion = diefields.NewField[*Preconditions, *string]("resourceVersion")
-	return
+var preconditionsFields = diefields.Table{Of: (*Preconditions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "uid", Type: (**types.UID)(nil)},
+	{Wire: "resourceVersion", Type: (**string)(nil)},
 }}
 
 // Specifies the target UID.
 func (d *PreconditionsDie) UID() diefields.Optional[types.UID] {
-	return diefields.OptionalOf(d, preconditionsFields.Get().UID)
+	return diefields.OptionalOf[types.UID](d, &preconditionsFields, 0)
 }
 
 // Specifies the target ResourceVersion
 func (d *PreconditionsDie) ResourceVersion() diefields.Optional[string] {
-	return diefields.OptionalOf(d, preconditionsFields.Get().ResourceVersion)
+	return diefields.OptionalOf[string](d, &preconditionsFields, 1)
 }
 
 // Specifies the target UID.
 func (d *PreconditionsDieMut) UID() diefields.OptionalMut[types.UID] {
-	return diefields.OptionalMutOf(d, preconditionsFields.Get().UID)
+	return diefields.OptionalMutOf[types.UID](d, &preconditionsFields, 0)
 }
 
 // Specifies the target ResourceVersion
 func (d *PreconditionsDieMut) ResourceVersion() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, preconditionsFields.Get().ResourceVersion)
+	return diefields.OptionalMutOf[string](d, &preconditionsFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -4005,28 +3593,18 @@ func (*RootPathsDieMut) DieFrom(b diebase.DieMutBase[*RootPaths, *RootPathsDie, 
 
 var RootPathsBlank = diebase.Blank[RootPaths, *RootPathsDie, *RootPathsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type rootPathsFieldsTable struct {
-	Paths diefields.ListField[*RootPaths, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var rootPathsFields = &diefields.Table[*rootPathsFieldsTable]{Build: func() (f *rootPathsFieldsTable) {
-	f = new(rootPathsFieldsTable)
-	_ = annotated
-	f.Paths = diefields.NewValueList[*RootPaths, string]("paths")
-	return
+var rootPathsFields = diefields.Table{Of: (*RootPaths)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paths", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // paths are the paths available at root.
 func (d *RootPathsDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, rootPathsFields.Get().Paths)
+	return diefields.ValueListOf[string](d, &rootPathsFields, 0)
 }
 
 // paths are the paths available at root.
 func (d *RootPathsDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, rootPathsFields.Get().Paths)
+	return diefields.ValueListMutOf[string](d, &rootPathsFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -4058,42 +3636,31 @@ func (*ServerAddressByClientCIDRDieMut) DieFrom(b diebase.DieMutBase[*ServerAddr
 
 var ServerAddressByClientCIDRBlank = diebase.Blank[ServerAddressByClientCIDR, *ServerAddressByClientCIDRDie, *ServerAddressByClientCIDRDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serverAddressByClientCIDRFieldsTable struct {
-	ClientCIDR    diefields.Field[*ServerAddressByClientCIDR, string]
-	ServerAddress diefields.Field[*ServerAddressByClientCIDR, string]
-}
-
-var serverAddressByClientCIDRFields = &diefields.Table[*serverAddressByClientCIDRFieldsTable]{Build: func() (f *serverAddressByClientCIDRFieldsTable) {
-	f = new(serverAddressByClientCIDRFieldsTable)
-	_ = annotated
-	f.ClientCIDR = diefields.NewField[*ServerAddressByClientCIDR, string]("clientCIDR")
-	f.ServerAddress = diefields.NewField[*ServerAddressByClientCIDR, string]("serverAddress")
-	return
+var serverAddressByClientCIDRFields = diefields.Table{Of: (*ServerAddressByClientCIDR)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "clientCIDR", Type: (*string)(nil)},
+	{Wire: "serverAddress", Type: (*string)(nil)},
 }}
 
 // The CIDR with which clients can match their IP to figure out the server address that they should use.
 func (d *ServerAddressByClientCIDRDie) ClientCIDR() diefields.Value[string] {
-	return diefields.ValueOf(d, serverAddressByClientCIDRFields.Get().ClientCIDR)
+	return diefields.ValueOf[string](d, &serverAddressByClientCIDRFields, 0)
 }
 
 // Address of this server, suitable for a client that matches the above CIDR.
 // This can be a hostname, hostname:port, IP or IP:port.
 func (d *ServerAddressByClientCIDRDie) ServerAddress() diefields.Value[string] {
-	return diefields.ValueOf(d, serverAddressByClientCIDRFields.Get().ServerAddress)
+	return diefields.ValueOf[string](d, &serverAddressByClientCIDRFields, 1)
 }
 
 // The CIDR with which clients can match their IP to figure out the server address that they should use.
 func (d *ServerAddressByClientCIDRDieMut) ClientCIDR() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serverAddressByClientCIDRFields.Get().ClientCIDR)
+	return diefields.ValueMutOf[string](d, &serverAddressByClientCIDRFields, 0)
 }
 
 // Address of this server, suitable for a client that matches the above CIDR.
 // This can be a hostname, hostname:port, IP or IP:port.
 func (d *ServerAddressByClientCIDRDieMut) ServerAddress() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serverAddressByClientCIDRFields.Get().ServerAddress)
+	return diefields.ValueMutOf[string](d, &serverAddressByClientCIDRFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -4126,30 +3693,20 @@ func (*ShardInfoDieMut) DieFrom(b diebase.DieMutBase[*ShardInfo, *ShardInfoDie, 
 
 var ShardInfoBlank = diebase.Blank[ShardInfo, *ShardInfoDie, *ShardInfoDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type shardInfoFieldsTable struct {
-	Selector diefields.Field[*ShardInfo, string]
-}
-
-var shardInfoFields = &diefields.Table[*shardInfoFieldsTable]{Build: func() (f *shardInfoFieldsTable) {
-	f = new(shardInfoFieldsTable)
-	_ = annotated
-	f.Selector = diefields.NewField[*ShardInfo, string]("selector")
-	return
+var shardInfoFields = diefields.Table{Of: (*ShardInfo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "selector", Type: (*string)(nil)},
 }}
 
 // selector is the shard selector string from the request, echoed back so clients
 // can verify which shard they received and merge responses from multiple shards.
 func (d *ShardInfoDie) Selector() diefields.Value[string] {
-	return diefields.ValueOf(d, shardInfoFields.Get().Selector)
+	return diefields.ValueOf[string](d, &shardInfoFields, 0)
 }
 
 // selector is the shard selector string from the request, echoed back so clients
 // can verify which shard they received and merge responses from multiple shards.
 func (d *ShardInfoDieMut) Selector() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, shardInfoFields.Get().Selector)
+	return diefields.ValueMutOf[string](d, &shardInfoFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -4181,32 +3738,15 @@ func (*StatusDieMut) DieFrom(b diebase.DieMutBase[*Status, *StatusDie, *StatusDi
 
 var StatusBlank = diebase.Blank[Status, *StatusDie, *StatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type statusFieldsTable struct {
-	Kind       diefields.Field[*Status, string]
-	APIVersion diefields.Field[*Status, string]
-	Metadata   diefields.Struct[*Status, *ListMetaDie, *ListMetaDieMut]
-	Status     diefields.Field[*Status, string]
-	Message    diefields.Field[*Status, string]
-	Reason     diefields.Field[*Status, StatusReason]
-	Details    diefields.Struct[*Status, *StatusDetailsDie, *StatusDetailsDieMut]
-	Code       diefields.Field[*Status, int32]
-}
-
-var statusFields = &diefields.Table[*statusFieldsTable]{Build: func() (f *statusFieldsTable) {
-	f = new(statusFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Status, string]("kind")
-	f.APIVersion = diefields.NewField[*Status, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Status, *ListMetaDie, *ListMetaDieMut]("metadata")
-	f.Status = diefields.NewField[*Status, string]("status")
-	f.Message = diefields.NewField[*Status, string]("message")
-	f.Reason = diefields.NewField[*Status, StatusReason]("reason")
-	f.Details = diefields.NewStruct[*Status, *StatusDetailsDie, *StatusDetailsDieMut]("details")
-	f.Code = diefields.NewField[*Status, int32]("code")
-	return
+var statusFields = diefields.Table{Of: (*Status)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*ListMetaDie)(nil), DieMut: (*ListMetaDieMut)(nil)},
+	{Wire: "status", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "reason", Type: (*StatusReason)(nil)},
+	{Wire: "details", Kind: diefields.Struct, Die: (*StatusDetailsDie)(nil), DieMut: (*StatusDetailsDieMut)(nil)},
+	{Wire: "code", Type: (*int32)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4215,7 +3755,7 @@ var statusFields = &diefields.Table[*statusFieldsTable]{Build: func() (f *status
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StatusDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, statusFields.Get().Kind)
+	return diefields.ValueOf[string](d, &statusFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4223,23 +3763,25 @@ func (d *StatusDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *StatusDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, statusFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &statusFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StatusDie) Metadata() *ListMetaDie { return diefields.Child(d, statusFields.Get().Metadata) }
+func (d *StatusDie) Metadata() *ListMetaDie {
+	return diefields.Child(d, &statusFields, 2).(*ListMetaDie)
+}
 
 // Status of the operation.
 // One of: "Success" or "Failure".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *StatusDie) Status() diefields.Value[string] {
-	return diefields.ValueOf(d, statusFields.Get().Status)
+	return diefields.ValueOf[string](d, &statusFields, 3)
 }
 
 // A human-readable description of the status of this operation.
 func (d *StatusDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, statusFields.Get().Message)
+	return diefields.ValueOf[string](d, &statusFields, 4)
 }
 
 // A machine-readable description of why this operation is in the
@@ -4247,7 +3789,7 @@ func (d *StatusDie) Message() diefields.Value[string] {
 // is no information available. A Reason clarifies an HTTP status
 // code but does not override it.
 func (d *StatusDie) Reason() diefields.Value[StatusReason] {
-	return diefields.ValueOf(d, statusFields.Get().Reason)
+	return diefields.ValueOf[StatusReason](d, &statusFields, 5)
 }
 
 // Extended data associated with the reason.  Each reason may define its
@@ -4255,12 +3797,12 @@ func (d *StatusDie) Reason() diefields.Value[StatusReason] {
 // is not guaranteed to conform to any schema except that defined by
 // the reason type.
 func (d *StatusDie) Details() *StatusDetailsDie {
-	return diefields.Child(d, statusFields.Get().Details)
+	return diefields.Child(d, &statusFields, 6).(*StatusDetailsDie)
 }
 
 // Suggested HTTP return code for this status, 0 if not set.
 func (d *StatusDie) Code() diefields.Value[int32] {
-	return diefields.ValueOf(d, statusFields.Get().Code)
+	return diefields.ValueOf[int32](d, &statusFields, 7)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4269,7 +3811,7 @@ func (d *StatusDie) Code() diefields.Value[int32] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StatusDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &statusFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4277,25 +3819,25 @@ func (d *StatusDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *StatusDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &statusFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StatusDieMut) Metadata() *ListMetaDieMut {
-	return diefields.ChildMut(d, statusFields.Get().Metadata)
+	return diefields.ChildMut(d, &statusFields, 2).(*ListMetaDieMut)
 }
 
 // Status of the operation.
 // One of: "Success" or "Failure".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *StatusDieMut) Status() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusFields.Get().Status)
+	return diefields.ValueMutOf[string](d, &statusFields, 3)
 }
 
 // A human-readable description of the status of this operation.
 func (d *StatusDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &statusFields, 4)
 }
 
 // A machine-readable description of why this operation is in the
@@ -4303,7 +3845,7 @@ func (d *StatusDieMut) Message() diefields.ValueMut[string] {
 // is no information available. A Reason clarifies an HTTP status
 // code but does not override it.
 func (d *StatusDieMut) Reason() diefields.ValueMut[StatusReason] {
-	return diefields.ValueMutOf(d, statusFields.Get().Reason)
+	return diefields.ValueMutOf[StatusReason](d, &statusFields, 5)
 }
 
 // Extended data associated with the reason.  Each reason may define its
@@ -4311,12 +3853,12 @@ func (d *StatusDieMut) Reason() diefields.ValueMut[StatusReason] {
 // is not guaranteed to conform to any schema except that defined by
 // the reason type.
 func (d *StatusDieMut) Details() *StatusDetailsDieMut {
-	return diefields.ChildMut(d, statusFields.Get().Details)
+	return diefields.ChildMut(d, &statusFields, 6).(*StatusDetailsDieMut)
 }
 
 // Suggested HTTP return code for this status, 0 if not set.
 func (d *StatusDieMut) Code() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, statusFields.Get().Code)
+	return diefields.ValueMutOf[int32](d, &statusFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -4349,34 +3891,22 @@ func (*StatusCauseDieMut) DieFrom(b diebase.DieMutBase[*StatusCause, *StatusCaus
 
 var StatusCauseBlank = diebase.Blank[StatusCause, *StatusCauseDie, *StatusCauseDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type statusCauseFieldsTable struct {
-	Type    diefields.Field[*StatusCause, CauseType]
-	Message diefields.Field[*StatusCause, string]
-	Field   diefields.Field[*StatusCause, string]
-}
-
-var statusCauseFields = &diefields.Table[*statusCauseFieldsTable]{Build: func() (f *statusCauseFieldsTable) {
-	f = new(statusCauseFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*StatusCause, CauseType]("reason")
-	f.Message = diefields.NewField[*StatusCause, string]("message")
-	f.Field = diefields.NewField[*StatusCause, string]("field")
-	return
+var statusCauseFields = diefields.Table{Of: (*StatusCause)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "reason", Type: (*CauseType)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
+	{Wire: "field", Type: (*string)(nil)},
 }}
 
 // A machine-readable description of the cause of the error. If this value is
 // empty there is no information available.
 func (d *StatusCauseDie) Type() diefields.Value[CauseType] {
-	return diefields.ValueOf(d, statusCauseFields.Get().Type)
+	return diefields.ValueOf[CauseType](d, &statusCauseFields, 0)
 }
 
 // A human-readable description of the cause of the error.  This field may be
 // presented as-is to a reader.
 func (d *StatusCauseDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, statusCauseFields.Get().Message)
+	return diefields.ValueOf[string](d, &statusCauseFields, 1)
 }
 
 // The field of the resource that has caused this error, as named by its JSON
@@ -4390,19 +3920,19 @@ func (d *StatusCauseDie) Message() diefields.Value[string] {
 //	"name" - the field "name" on the current resource
 //	"items[0].name" - the field "name" on the first array entry in "items"
 func (d *StatusCauseDie) Field() diefields.Value[string] {
-	return diefields.ValueOf(d, statusCauseFields.Get().Field)
+	return diefields.ValueOf[string](d, &statusCauseFields, 2)
 }
 
 // A machine-readable description of the cause of the error. If this value is
 // empty there is no information available.
 func (d *StatusCauseDieMut) Type() diefields.ValueMut[CauseType] {
-	return diefields.ValueMutOf(d, statusCauseFields.Get().Type)
+	return diefields.ValueMutOf[CauseType](d, &statusCauseFields, 0)
 }
 
 // A human-readable description of the cause of the error.  This field may be
 // presented as-is to a reader.
 func (d *StatusCauseDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusCauseFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &statusCauseFields, 1)
 }
 
 // The field of the resource that has caused this error, as named by its JSON
@@ -4416,7 +3946,7 @@ func (d *StatusCauseDieMut) Message() diefields.ValueMut[string] {
 //	"name" - the field "name" on the current resource
 //	"items[0].name" - the field "name" on the first array entry in "items"
 func (d *StatusCauseDieMut) Field() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusCauseFields.Get().Field)
+	return diefields.ValueMutOf[string](d, &statusCauseFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -4453,104 +3983,89 @@ func (*StatusDetailsDieMut) DieFrom(b diebase.DieMutBase[*StatusDetails, *Status
 
 var StatusDetailsBlank = diebase.Blank[StatusDetails, *StatusDetailsDie, *StatusDetailsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type statusDetailsFieldsTable struct {
-	Name              diefields.Field[*StatusDetails, string]
-	Group             diefields.Field[*StatusDetails, string]
-	Kind              diefields.Field[*StatusDetails, string]
-	UID               diefields.Field[*StatusDetails, types.UID]
-	Causes            diefields.ListField[*StatusDetails, StatusCause, *StatusCauseDie, *StatusCauseDieMut]
-	RetryAfterSeconds diefields.Field[*StatusDetails, int32]
-}
-
-var statusDetailsFields = &diefields.Table[*statusDetailsFieldsTable]{Build: func() (f *statusDetailsFieldsTable) {
-	f = new(statusDetailsFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*StatusDetails, string]("name")
-	f.Group = diefields.NewField[*StatusDetails, string]("group")
-	f.Kind = diefields.NewField[*StatusDetails, string]("kind")
-	f.UID = diefields.NewField[*StatusDetails, types.UID]("uid")
-	f.Causes = diefields.NewList[*StatusDetails, StatusCause, *StatusCauseDie, *StatusCauseDieMut]("causes")
-	f.RetryAfterSeconds = diefields.NewField[*StatusDetails, int32]("retryAfterSeconds")
-	return
+var statusDetailsFields = diefields.Table{Of: (*StatusDetails)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
+	{Wire: "causes", Kind: diefields.Items, Type: (*StatusCause)(nil), Die: (*StatusCauseDie)(nil), DieMut: (*StatusCauseDieMut)(nil)},
+	{Wire: "retryAfterSeconds", Type: (*int32)(nil)},
 }}
 
 // The name attribute of the resource associated with the status StatusReason
 // (when there is a single name which can be described).
 func (d *StatusDetailsDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, statusDetailsFields.Get().Name)
+	return diefields.ValueOf[string](d, &statusDetailsFields, 0)
 }
 
 // The group attribute of the resource associated with the status StatusReason.
 func (d *StatusDetailsDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, statusDetailsFields.Get().Group)
+	return diefields.ValueOf[string](d, &statusDetailsFields, 1)
 }
 
 // The kind attribute of the resource associated with the status StatusReason.
 // On some operations may differ from the requested resource Kind.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StatusDetailsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, statusDetailsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &statusDetailsFields, 2)
 }
 
 // UID of the resource.
 // (when there is a single resource which can be described).
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#uids
 func (d *StatusDetailsDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, statusDetailsFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &statusDetailsFields, 3)
 }
 
 // The Causes array includes more details associated with the StatusReason
 // failure. Not all StatusReasons may provide detailed causes.
 func (d *StatusDetailsDie) Causes() *diefields.List[StatusCause, *StatusCauseDie] {
-	return diefields.ListOf(d, statusDetailsFields.Get().Causes)
+	return diefields.ListOf[StatusCause, *StatusCauseDie](d, &statusDetailsFields, 4)
 }
 
 // If specified, the time in seconds before the operation should be retried. Some errors may indicate
 // the client must take an alternate action - for those errors this field may indicate how long to wait
 // before taking the alternate action.
 func (d *StatusDetailsDie) RetryAfterSeconds() diefields.Value[int32] {
-	return diefields.ValueOf(d, statusDetailsFields.Get().RetryAfterSeconds)
+	return diefields.ValueOf[int32](d, &statusDetailsFields, 5)
 }
 
 // The name attribute of the resource associated with the status StatusReason
 // (when there is a single name which can be described).
 func (d *StatusDetailsDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusDetailsFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &statusDetailsFields, 0)
 }
 
 // The group attribute of the resource associated with the status StatusReason.
 func (d *StatusDetailsDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusDetailsFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &statusDetailsFields, 1)
 }
 
 // The kind attribute of the resource associated with the status StatusReason.
 // On some operations may differ from the requested resource Kind.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StatusDetailsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, statusDetailsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &statusDetailsFields, 2)
 }
 
 // UID of the resource.
 // (when there is a single resource which can be described).
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names#uids
 func (d *StatusDetailsDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, statusDetailsFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &statusDetailsFields, 3)
 }
 
 // The Causes array includes more details associated with the StatusReason
 // failure. Not all StatusReasons may provide detailed causes.
 func (d *StatusDetailsDieMut) Causes() *diefields.ListMut[StatusCause, *StatusCauseDie, *StatusCauseDieMut] {
-	return diefields.ListMutOf(d, statusDetailsFields.Get().Causes)
+	return diefields.ListMutOf[StatusCause, *StatusCauseDie, *StatusCauseDieMut](d, &statusDetailsFields, 4)
 }
 
 // If specified, the time in seconds before the operation should be retried. Some errors may indicate
 // the client must take an alternate action - for those errors this field may indicate how long to wait
 // before taking the alternate action.
 func (d *StatusDetailsDieMut) RetryAfterSeconds() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, statusDetailsFields.Get().RetryAfterSeconds)
+	return diefields.ValueMutOf[int32](d, &statusDetailsFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -4583,26 +4098,12 @@ func (*TableDieMut) DieFrom(b diebase.DieMutBase[*Table, *TableDie, *TableDieMut
 
 var TableBlank = diebase.Blank[Table, *TableDie, *TableDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tableFieldsTable struct {
-	Kind              diefields.Field[*Table, string]
-	APIVersion        diefields.Field[*Table, string]
-	Metadata          diefields.Struct[*Table, *ListMetaDie, *ListMetaDieMut]
-	ColumnDefinitions diefields.ListField[*Table, TableColumnDefinition, *TableColumnDefinitionDie, *TableColumnDefinitionDieMut]
-	Rows              diefields.ListField[*Table, TableRow, *TableRowDie, *TableRowDieMut]
-}
-
-var tableFields = &diefields.Table[*tableFieldsTable]{Build: func() (f *tableFieldsTable) {
-	f = new(tableFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Table, string]("kind")
-	f.APIVersion = diefields.NewField[*Table, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Table, *ListMetaDie, *ListMetaDieMut]("metadata")
-	f.ColumnDefinitions = diefields.NewList[*Table, TableColumnDefinition, *TableColumnDefinitionDie, *TableColumnDefinitionDieMut]("columnDefinitions")
-	f.Rows = diefields.NewList[*Table, TableRow, *TableRowDie, *TableRowDieMut]("rows")
-	return
+var tableFields = diefields.Table{Of: (*Table)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*ListMetaDie)(nil), DieMut: (*ListMetaDieMut)(nil)},
+	{Wire: "columnDefinitions", Kind: diefields.Items, Type: (*TableColumnDefinition)(nil), Die: (*TableColumnDefinitionDie)(nil), DieMut: (*TableColumnDefinitionDieMut)(nil)},
+	{Wire: "rows", Kind: diefields.Items, Type: (*TableRow)(nil), Die: (*TableRowDie)(nil), DieMut: (*TableRowDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4611,7 +4112,7 @@ var tableFields = &diefields.Table[*tableFieldsTable]{Build: func() (f *tableFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TableDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, tableFields.Get().Kind)
+	return diefields.ValueOf[string](d, &tableFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4619,22 +4120,22 @@ func (d *TableDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TableDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, tableFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &tableFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *TableDie) Metadata() *ListMetaDie { return diefields.Child(d, tableFields.Get().Metadata) }
+func (d *TableDie) Metadata() *ListMetaDie { return diefields.Child(d, &tableFields, 2).(*ListMetaDie) }
 
 // columnDefinitions describes each column in the returned items array. The number of cells per row
 // will always match the number of column definitions.
 func (d *TableDie) ColumnDefinitions() *diefields.List[TableColumnDefinition, *TableColumnDefinitionDie] {
-	return diefields.ListOf(d, tableFields.Get().ColumnDefinitions)
+	return diefields.ListOf[TableColumnDefinition, *TableColumnDefinitionDie](d, &tableFields, 3)
 }
 
 // rows is the list of items in the table.
 func (d *TableDie) Rows() *diefields.List[TableRow, *TableRowDie] {
-	return diefields.ListOf(d, tableFields.Get().Rows)
+	return diefields.ListOf[TableRow, *TableRowDie](d, &tableFields, 4)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4643,7 +4144,7 @@ func (d *TableDie) Rows() *diefields.List[TableRow, *TableRowDie] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TableDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &tableFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4651,24 +4152,24 @@ func (d *TableDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TableDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &tableFields, 1)
 }
 
 // Standard list metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TableDieMut) Metadata() *ListMetaDieMut {
-	return diefields.ChildMut(d, tableFields.Get().Metadata)
+	return diefields.ChildMut(d, &tableFields, 2).(*ListMetaDieMut)
 }
 
 // columnDefinitions describes each column in the returned items array. The number of cells per row
 // will always match the number of column definitions.
 func (d *TableDieMut) ColumnDefinitions() *diefields.ListMut[TableColumnDefinition, *TableColumnDefinitionDie, *TableColumnDefinitionDieMut] {
-	return diefields.ListMutOf(d, tableFields.Get().ColumnDefinitions)
+	return diefields.ListMutOf[TableColumnDefinition, *TableColumnDefinitionDie, *TableColumnDefinitionDieMut](d, &tableFields, 3)
 }
 
 // rows is the list of items in the table.
 func (d *TableDieMut) Rows() *diefields.ListMut[TableRow, *TableRowDie, *TableRowDieMut] {
-	return diefields.ListMutOf(d, tableFields.Get().Rows)
+	return diefields.ListMutOf[TableRow, *TableRowDie, *TableRowDieMut](d, &tableFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -4700,38 +4201,24 @@ func (*TableColumnDefinitionDieMut) DieFrom(b diebase.DieMutBase[*TableColumnDef
 
 var TableColumnDefinitionBlank = diebase.Blank[TableColumnDefinition, *TableColumnDefinitionDie, *TableColumnDefinitionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tableColumnDefinitionFieldsTable struct {
-	Name        diefields.Field[*TableColumnDefinition, string]
-	Type        diefields.Field[*TableColumnDefinition, string]
-	Format      diefields.Field[*TableColumnDefinition, string]
-	Description diefields.Field[*TableColumnDefinition, string]
-	Priority    diefields.Field[*TableColumnDefinition, int32]
-}
-
-var tableColumnDefinitionFields = &diefields.Table[*tableColumnDefinitionFieldsTable]{Build: func() (f *tableColumnDefinitionFieldsTable) {
-	f = new(tableColumnDefinitionFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*TableColumnDefinition, string]("name")
-	f.Type = diefields.NewField[*TableColumnDefinition, string]("type")
-	f.Format = diefields.NewField[*TableColumnDefinition, string]("format")
-	f.Description = diefields.NewField[*TableColumnDefinition, string]("description")
-	f.Priority = diefields.NewField[*TableColumnDefinition, int32]("priority")
-	return
+var tableColumnDefinitionFields = diefields.Table{Of: (*TableColumnDefinition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "format", Type: (*string)(nil)},
+	{Wire: "description", Type: (*string)(nil)},
+	{Wire: "priority", Type: (*int32)(nil)},
 }}
 
 // name is a human readable name for the column.
 func (d *TableColumnDefinitionDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, tableColumnDefinitionFields.Get().Name)
+	return diefields.ValueOf[string](d, &tableColumnDefinitionFields, 0)
 }
 
 // type is an OpenAPI type definition for this column, such as number, integer, string, or
 // array.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for more.
 func (d *TableColumnDefinitionDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, tableColumnDefinitionFields.Get().Type)
+	return diefields.ValueOf[string](d, &tableColumnDefinitionFields, 1)
 }
 
 // format is an optional OpenAPI type modifier for this column. A format modifies the type and
@@ -4740,31 +4227,31 @@ func (d *TableColumnDefinitionDie) Type() diefields.Value[string] {
 // is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for more.
 func (d *TableColumnDefinitionDie) Format() diefields.Value[string] {
-	return diefields.ValueOf(d, tableColumnDefinitionFields.Get().Format)
+	return diefields.ValueOf[string](d, &tableColumnDefinitionFields, 2)
 }
 
 // description is a human readable description of this column.
 func (d *TableColumnDefinitionDie) Description() diefields.Value[string] {
-	return diefields.ValueOf(d, tableColumnDefinitionFields.Get().Description)
+	return diefields.ValueOf[string](d, &tableColumnDefinitionFields, 3)
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a higher priority.
 func (d *TableColumnDefinitionDie) Priority() diefields.Value[int32] {
-	return diefields.ValueOf(d, tableColumnDefinitionFields.Get().Priority)
+	return diefields.ValueOf[int32](d, &tableColumnDefinitionFields, 4)
 }
 
 // name is a human readable name for the column.
 func (d *TableColumnDefinitionDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableColumnDefinitionFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &tableColumnDefinitionFields, 0)
 }
 
 // type is an OpenAPI type definition for this column, such as number, integer, string, or
 // array.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for more.
 func (d *TableColumnDefinitionDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableColumnDefinitionFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &tableColumnDefinitionFields, 1)
 }
 
 // format is an optional OpenAPI type modifier for this column. A format modifies the type and
@@ -4773,19 +4260,19 @@ func (d *TableColumnDefinitionDieMut) Type() diefields.ValueMut[string] {
 // is the resource name.
 // See https://github.com/OAI/OpenAPI-Specification/blob/master/versions/2.0.md#data-types for more.
 func (d *TableColumnDefinitionDieMut) Format() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableColumnDefinitionFields.Get().Format)
+	return diefields.ValueMutOf[string](d, &tableColumnDefinitionFields, 2)
 }
 
 // description is a human readable description of this column.
 func (d *TableColumnDefinitionDieMut) Description() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableColumnDefinitionFields.Get().Description)
+	return diefields.ValueMutOf[string](d, &tableColumnDefinitionFields, 3)
 }
 
 // priority is an integer defining the relative importance of this column compared to others. Lower
 // numbers are considered higher priority. Columns that may be omitted in limited space scenarios
 // should be given a higher priority.
 func (d *TableColumnDefinitionDieMut) Priority() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, tableColumnDefinitionFields.Get().Priority)
+	return diefields.ValueMutOf[int32](d, &tableColumnDefinitionFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -4817,22 +4304,10 @@ func (*TableOptionsDieMut) DieFrom(b diebase.DieMutBase[*TableOptions, *TableOpt
 
 var TableOptionsBlank = diebase.Blank[TableOptions, *TableOptionsDie, *TableOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tableOptionsFieldsTable struct {
-	Kind          diefields.Field[*TableOptions, string]
-	APIVersion    diefields.Field[*TableOptions, string]
-	IncludeObject diefields.Field[*TableOptions, IncludeObjectPolicy]
-}
-
-var tableOptionsFields = &diefields.Table[*tableOptionsFieldsTable]{Build: func() (f *tableOptionsFieldsTable) {
-	f = new(tableOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*TableOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*TableOptions, string]("apiVersion")
-	f.IncludeObject = diefields.NewField[*TableOptions, IncludeObjectPolicy]("includeObject")
-	return
+var tableOptionsFields = diefields.Table{Of: (*TableOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "includeObject", Type: (*IncludeObjectPolicy)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4841,7 +4316,7 @@ var tableOptionsFields = &diefields.Table[*tableOptionsFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TableOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, tableOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &tableOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4849,7 +4324,7 @@ func (d *TableOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TableOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, tableOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &tableOptionsFields, 1)
 }
 
 // includeObject decides whether to include each object along with its columnar information.
@@ -4857,7 +4332,7 @@ func (d *TableOptionsDie) APIVersion() diefields.Value[string] {
 // specifying "Metadata" (the default) will return the object's metadata in the PartialObjectMetadata kind
 // in version v1beta1 of the meta.k8s.io API group.
 func (d *TableOptionsDie) IncludeObject() diefields.Value[IncludeObjectPolicy] {
-	return diefields.ValueOf(d, tableOptionsFields.Get().IncludeObject)
+	return diefields.ValueOf[IncludeObjectPolicy](d, &tableOptionsFields, 2)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4866,7 +4341,7 @@ func (d *TableOptionsDie) IncludeObject() diefields.Value[IncludeObjectPolicy] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TableOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &tableOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -4874,7 +4349,7 @@ func (d *TableOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TableOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &tableOptionsFields, 1)
 }
 
 // includeObject decides whether to include each object along with its columnar information.
@@ -4882,7 +4357,7 @@ func (d *TableOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // specifying "Metadata" (the default) will return the object's metadata in the PartialObjectMetadata kind
 // in version v1beta1 of the meta.k8s.io API group.
 func (d *TableOptionsDieMut) IncludeObject() diefields.ValueMut[IncludeObjectPolicy] {
-	return diefields.ValueMutOf(d, tableOptionsFields.Get().IncludeObject)
+	return diefields.ValueMutOf[IncludeObjectPolicy](d, &tableOptionsFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -4914,29 +4389,17 @@ func (*TableRowDieMut) DieFrom(b diebase.DieMutBase[*TableRow, *TableRowDie, *Ta
 
 var TableRowBlank = diebase.Blank[TableRow, *TableRowDie, *TableRowDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tableRowFieldsTable struct {
-	Cells      diefields.ListField[*TableRow, any, diefields.Value[any], diefields.ValueMut[any]]
-	Conditions diefields.ListField[*TableRow, TableRowCondition, *TableRowConditionDie, *TableRowConditionDieMut]
-	Object     diefields.Field[*TableRow, runtime.RawExtension]
-}
-
-var tableRowFields = &diefields.Table[*tableRowFieldsTable]{Build: func() (f *tableRowFieldsTable) {
-	f = new(tableRowFieldsTable)
-	_ = annotated
-	f.Cells = diefields.NewValueList[*TableRow, any]("cells")
-	f.Conditions = diefields.NewList[*TableRow, TableRowCondition, *TableRowConditionDie, *TableRowConditionDieMut]("conditions")
-	f.Object = diefields.NewField[*TableRow, runtime.RawExtension]("object")
-	return
+var tableRowFields = diefields.Table{Of: (*TableRow)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "cells", Kind: diefields.Items, Type: (*any)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*TableRowCondition)(nil), Die: (*TableRowConditionDie)(nil), DieMut: (*TableRowConditionDieMut)(nil)},
+	{Wire: "object", Type: (*runtime.RawExtension)(nil)},
 }}
 
 // cells will be as wide as the column definitions array and may contain strings, numbers (float64 or
 // int64), booleans, simple maps, lists, or null. See the type field of the column definition for a
 // more detailed description.
 func (d *TableRowDie) Cells() *diefields.List[any, diefields.Value[any]] {
-	return diefields.ListOf(d, tableRowFields.Get().Cells)
+	return diefields.ValueListOf[any](d, &tableRowFields, 0)
 }
 
 // conditions describe additional status of a row that are relevant for a human user. These conditions
@@ -4944,7 +4407,7 @@ func (d *TableRowDie) Cells() *diefields.List[any, diefields.Value[any]] {
 // condition type is 'Completed', for a row that indicates a resource that has run to completion and
 // can be given less visual priority.
 func (d *TableRowDie) Conditions() *diefields.List[TableRowCondition, *TableRowConditionDie] {
-	return diefields.ListOf(d, tableRowFields.Get().Conditions)
+	return diefields.ListOf[TableRowCondition, *TableRowConditionDie](d, &tableRowFields, 1)
 }
 
 // This field contains the requested additional information about each object based on the includeObject
@@ -4954,14 +4417,14 @@ func (d *TableRowDie) Conditions() *diefields.List[TableRowCondition, *TableRowC
 // The media type of the object will always match the enclosing list - if this as a JSON table, these
 // will be JSON encoded objects.
 func (d *TableRowDie) Object() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf(d, tableRowFields.Get().Object)
+	return diefields.ValueOf[runtime.RawExtension](d, &tableRowFields, 2)
 }
 
 // cells will be as wide as the column definitions array and may contain strings, numbers (float64 or
 // int64), booleans, simple maps, lists, or null. See the type field of the column definition for a
 // more detailed description.
 func (d *TableRowDieMut) Cells() *diefields.ListMut[any, diefields.Value[any], diefields.ValueMut[any]] {
-	return diefields.ListMutOf(d, tableRowFields.Get().Cells)
+	return diefields.ValueListMutOf[any](d, &tableRowFields, 0)
 }
 
 // conditions describe additional status of a row that are relevant for a human user. These conditions
@@ -4969,7 +4432,7 @@ func (d *TableRowDieMut) Cells() *diefields.ListMut[any, diefields.Value[any], d
 // condition type is 'Completed', for a row that indicates a resource that has run to completion and
 // can be given less visual priority.
 func (d *TableRowDieMut) Conditions() *diefields.ListMut[TableRowCondition, *TableRowConditionDie, *TableRowConditionDieMut] {
-	return diefields.ListMutOf(d, tableRowFields.Get().Conditions)
+	return diefields.ListMutOf[TableRowCondition, *TableRowConditionDie, *TableRowConditionDieMut](d, &tableRowFields, 1)
 }
 
 // This field contains the requested additional information about each object based on the includeObject
@@ -4979,7 +4442,7 @@ func (d *TableRowDieMut) Conditions() *diefields.ListMut[TableRowCondition, *Tab
 // The media type of the object will always match the enclosing list - if this as a JSON table, these
 // will be JSON encoded objects.
 func (d *TableRowDieMut) Object() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf(d, tableRowFields.Get().Object)
+	return diefields.ValueMutOf[runtime.RawExtension](d, &tableRowFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -5011,24 +4474,11 @@ func (*TableRowConditionDieMut) DieFrom(b diebase.DieMutBase[*TableRowCondition,
 
 var TableRowConditionBlank = diebase.Blank[TableRowCondition, *TableRowConditionDie, *TableRowConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tableRowConditionFieldsTable struct {
-	Type    diefields.Field[*TableRowCondition, RowConditionType]
-	Status  diefields.Field[*TableRowCondition, ConditionStatus]
-	Reason  diefields.Field[*TableRowCondition, string]
-	Message diefields.Field[*TableRowCondition, string]
-}
-
-var tableRowConditionFields = &diefields.Table[*tableRowConditionFieldsTable]{Build: func() (f *tableRowConditionFieldsTable) {
-	f = new(tableRowConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*TableRowCondition, RowConditionType]("type")
-	f.Status = diefields.NewField[*TableRowCondition, ConditionStatus]("status")
-	f.Reason = diefields.NewField[*TableRowCondition, string]("reason")
-	f.Message = diefields.NewField[*TableRowCondition, string]("message")
-	return
+var tableRowConditionFields = diefields.Table{Of: (*TableRowCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*RowConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // Type of row condition. The only defined value is 'Completed' indicating that the
@@ -5036,22 +4486,22 @@ var tableRowConditionFields = &diefields.Table[*tableRowConditionFieldsTable]{Bu
 // priority than other rows. Clients are not required to honor any conditions but should
 // be consistent where possible about handling the conditions.
 func (d *TableRowConditionDie) Type() diefields.Value[RowConditionType] {
-	return diefields.ValueOf(d, tableRowConditionFields.Get().Type)
+	return diefields.ValueOf[RowConditionType](d, &tableRowConditionFields, 0)
 }
 
 // Status of the condition, one of True, False, Unknown.
 func (d *TableRowConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, tableRowConditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &tableRowConditionFields, 1)
 }
 
 // (brief) machine readable reason for the condition's last transition.
 func (d *TableRowConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, tableRowConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &tableRowConditionFields, 2)
 }
 
 // Human readable message indicating details about last transition.
 func (d *TableRowConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, tableRowConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &tableRowConditionFields, 3)
 }
 
 // Type of row condition. The only defined value is 'Completed' indicating that the
@@ -5059,22 +4509,22 @@ func (d *TableRowConditionDie) Message() diefields.Value[string] {
 // priority than other rows. Clients are not required to honor any conditions but should
 // be consistent where possible about handling the conditions.
 func (d *TableRowConditionDieMut) Type() diefields.ValueMut[RowConditionType] {
-	return diefields.ValueMutOf(d, tableRowConditionFields.Get().Type)
+	return diefields.ValueMutOf[RowConditionType](d, &tableRowConditionFields, 0)
 }
 
 // Status of the condition, one of True, False, Unknown.
 func (d *TableRowConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, tableRowConditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &tableRowConditionFields, 1)
 }
 
 // (brief) machine readable reason for the condition's last transition.
 func (d *TableRowConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableRowConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &tableRowConditionFields, 2)
 }
 
 // Human readable message indicating details about last transition.
 func (d *TableRowConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tableRowConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &tableRowConditionFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -5108,27 +4558,16 @@ func (*TimestampDieMut) DieFrom(b diebase.DieMutBase[*Timestamp, *TimestampDie, 
 
 var TimestampBlank = diebase.Blank[Timestamp, *TimestampDie, *TimestampDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type timestampFieldsTable struct {
-	Seconds diefields.Field[*Timestamp, int64]
-	Nanos   diefields.Field[*Timestamp, int32]
-}
-
-var timestampFields = &diefields.Table[*timestampFieldsTable]{Build: func() (f *timestampFieldsTable) {
-	f = new(timestampFieldsTable)
-	_ = annotated
-	f.Seconds = diefields.NewField[*Timestamp, int64]("seconds")
-	f.Nanos = diefields.NewField[*Timestamp, int32]("nanos")
-	return
+var timestampFields = diefields.Table{Of: (*Timestamp)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "seconds", Type: (*int64)(nil)},
+	{Wire: "nanos", Type: (*int32)(nil)},
 }}
 
 // Represents seconds of UTC time since Unix epoch
 // 1970-01-01T00:00:00Z. Must be from 0001-01-01T00:00:00Z to
 // 9999-12-31T23:59:59Z inclusive.
 func (d *TimestampDie) Seconds() diefields.Value[int64] {
-	return diefields.ValueOf(d, timestampFields.Get().Seconds)
+	return diefields.ValueOf[int64](d, &timestampFields, 0)
 }
 
 // Non-negative fractions of a second at nanosecond resolution. Negative
@@ -5136,14 +4575,14 @@ func (d *TimestampDie) Seconds() diefields.Value[int64] {
 // that count forward in time. Must be from 0 to 999,999,999
 // inclusive. This field may be limited in precision depending on context.
 func (d *TimestampDie) Nanos() diefields.Value[int32] {
-	return diefields.ValueOf(d, timestampFields.Get().Nanos)
+	return diefields.ValueOf[int32](d, &timestampFields, 1)
 }
 
 // Represents seconds of UTC time since Unix epoch
 // 1970-01-01T00:00:00Z. Must be from 0001-01-01T00:00:00Z to
 // 9999-12-31T23:59:59Z inclusive.
 func (d *TimestampDieMut) Seconds() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, timestampFields.Get().Seconds)
+	return diefields.ValueMutOf[int64](d, &timestampFields, 0)
 }
 
 // Non-negative fractions of a second at nanosecond resolution. Negative
@@ -5151,7 +4590,7 @@ func (d *TimestampDieMut) Seconds() diefields.ValueMut[int64] {
 // that count forward in time. Must be from 0 to 999,999,999
 // inclusive. This field may be limited in precision depending on context.
 func (d *TimestampDieMut) Nanos() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, timestampFields.Get().Nanos)
+	return diefields.ValueMutOf[int32](d, &timestampFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -5185,20 +4624,9 @@ func (*TypeMetaDieMut) DieFrom(b diebase.DieMutBase[*TypeMeta, *TypeMetaDie, *Ty
 
 var TypeMetaBlank = diebase.Blank[TypeMeta, *TypeMetaDie, *TypeMetaDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type typeMetaFieldsTable struct {
-	Kind       diefields.Field[*TypeMeta, string]
-	APIVersion diefields.Field[*TypeMeta, string]
-}
-
-var typeMetaFields = &diefields.Table[*typeMetaFieldsTable]{Build: func() (f *typeMetaFieldsTable) {
-	f = new(typeMetaFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*TypeMeta, string]("kind")
-	f.APIVersion = diefields.NewField[*TypeMeta, string]("apiVersion")
-	return
+var typeMetaFields = diefields.Table{Of: (*TypeMeta)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5207,7 +4635,7 @@ var typeMetaFields = &diefields.Table[*typeMetaFieldsTable]{Build: func() (f *ty
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TypeMetaDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, typeMetaFields.Get().Kind)
+	return diefields.ValueOf[string](d, &typeMetaFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5215,7 +4643,7 @@ func (d *TypeMetaDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TypeMetaDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, typeMetaFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &typeMetaFields, 1)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5224,7 +4652,7 @@ func (d *TypeMetaDie) APIVersion() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TypeMetaDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, typeMetaFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &typeMetaFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5232,7 +4660,7 @@ func (d *TypeMetaDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TypeMetaDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, typeMetaFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &typeMetaFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -5265,26 +4693,12 @@ func (*UpdateOptionsDieMut) DieFrom(b diebase.DieMutBase[*UpdateOptions, *Update
 
 var UpdateOptionsBlank = diebase.Blank[UpdateOptions, *UpdateOptionsDie, *UpdateOptionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type updateOptionsFieldsTable struct {
-	Kind            diefields.Field[*UpdateOptions, string]
-	APIVersion      diefields.Field[*UpdateOptions, string]
-	DryRun          diefields.ListField[*UpdateOptions, string, diefields.Value[string], diefields.ValueMut[string]]
-	FieldManager    diefields.Field[*UpdateOptions, string]
-	FieldValidation diefields.Field[*UpdateOptions, string]
-}
-
-var updateOptionsFields = &diefields.Table[*updateOptionsFieldsTable]{Build: func() (f *updateOptionsFieldsTable) {
-	f = new(updateOptionsFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*UpdateOptions, string]("kind")
-	f.APIVersion = diefields.NewField[*UpdateOptions, string]("apiVersion")
-	f.DryRun = diefields.NewValueList[*UpdateOptions, string]("dryRun")
-	f.FieldManager = diefields.NewField[*UpdateOptions, string]("fieldManager")
-	f.FieldValidation = diefields.NewField[*UpdateOptions, string]("fieldValidation")
-	return
+var updateOptionsFields = diefields.Table{Of: (*UpdateOptions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "dryRun", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "fieldManager", Type: (*string)(nil)},
+	{Wire: "fieldValidation", Type: (*string)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5293,7 +4707,7 @@ var updateOptionsFields = &diefields.Table[*updateOptionsFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *UpdateOptionsDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, updateOptionsFields.Get().Kind)
+	return diefields.ValueOf[string](d, &updateOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5301,7 +4715,7 @@ func (d *UpdateOptionsDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *UpdateOptionsDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, updateOptionsFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &updateOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -5310,7 +4724,7 @@ func (d *UpdateOptionsDie) APIVersion() diefields.Value[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *UpdateOptionsDie) DryRun() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, updateOptionsFields.Get().DryRun)
+	return diefields.ValueListOf[string](d, &updateOptionsFields, 2)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -5318,7 +4732,7 @@ func (d *UpdateOptionsDie) DryRun() *diefields.List[string, diefields.Value[stri
 // 128 characters long, and only contain printable characters,
 // as defined by https://golang.org/pkg/unicode/#IsPrint.
 func (d *UpdateOptionsDie) FieldManager() diefields.Value[string] {
-	return diefields.ValueOf(d, updateOptionsFields.Get().FieldManager)
+	return diefields.ValueOf[string](d, &updateOptionsFields, 3)
 }
 
 // fieldValidation instructs the server on how to handle
@@ -5338,7 +4752,7 @@ func (d *UpdateOptionsDie) FieldManager() diefields.Value[string] {
 // duplicate fields are present. The error returned from the server
 // will contain all unknown and duplicate fields encountered.
 func (d *UpdateOptionsDie) FieldValidation() diefields.Value[string] {
-	return diefields.ValueOf(d, updateOptionsFields.Get().FieldValidation)
+	return diefields.ValueOf[string](d, &updateOptionsFields, 4)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -5347,7 +4761,7 @@ func (d *UpdateOptionsDie) FieldValidation() diefields.Value[string] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *UpdateOptionsDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, updateOptionsFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &updateOptionsFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -5355,7 +4769,7 @@ func (d *UpdateOptionsDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *UpdateOptionsDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, updateOptionsFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &updateOptionsFields, 1)
 }
 
 // When present, indicates that modifications should not be
@@ -5364,7 +4778,7 @@ func (d *UpdateOptionsDieMut) APIVersion() diefields.ValueMut[string] {
 // request. Valid values are:
 // - All: all dry run stages will be processed
 func (d *UpdateOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, updateOptionsFields.Get().DryRun)
+	return diefields.ValueListMutOf[string](d, &updateOptionsFields, 2)
 }
 
 // fieldManager is a name associated with the actor or entity
@@ -5372,7 +4786,7 @@ func (d *UpdateOptionsDieMut) DryRun() *diefields.ListMut[string, diefields.Valu
 // 128 characters long, and only contain printable characters,
 // as defined by https://golang.org/pkg/unicode/#IsPrint.
 func (d *UpdateOptionsDieMut) FieldManager() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, updateOptionsFields.Get().FieldManager)
+	return diefields.ValueMutOf[string](d, &updateOptionsFields, 3)
 }
 
 // fieldValidation instructs the server on how to handle
@@ -5392,7 +4806,7 @@ func (d *UpdateOptionsDieMut) FieldManager() diefields.ValueMut[string] {
 // duplicate fields are present. The error returned from the server
 // will contain all unknown and duplicate fields encountered.
 func (d *UpdateOptionsDieMut) FieldValidation() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, updateOptionsFields.Get().FieldValidation)
+	return diefields.ValueMutOf[string](d, &updateOptionsFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -5424,24 +4838,13 @@ func (*WatchEventDieMut) DieFrom(b diebase.DieMutBase[*WatchEvent, *WatchEventDi
 
 var WatchEventBlank = diebase.Blank[WatchEvent, *WatchEventDie, *WatchEventDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type watchEventFieldsTable struct {
-	Type   diefields.Field[*WatchEvent, string]
-	Object diefields.Field[*WatchEvent, runtime.RawExtension]
-}
-
-var watchEventFields = &diefields.Table[*watchEventFieldsTable]{Build: func() (f *watchEventFieldsTable) {
-	f = new(watchEventFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*WatchEvent, string]("type")
-	f.Object = diefields.NewField[*WatchEvent, runtime.RawExtension]("object")
-	return
+var watchEventFields = diefields.Table{Of: (*WatchEvent)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "object", Type: (*runtime.RawExtension)(nil)},
 }}
 
 func (d *WatchEventDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, watchEventFields.Get().Type)
+	return diefields.ValueOf[string](d, &watchEventFields, 0)
 }
 
 // Object is:
@@ -5450,11 +4853,11 @@ func (d *WatchEventDie) Type() diefields.Value[string] {
 //   - If Type is Error: *Status is recommended; other types may make sense
 //     depending on context.
 func (d *WatchEventDie) Object() diefields.Value[runtime.RawExtension] {
-	return diefields.ValueOf(d, watchEventFields.Get().Object)
+	return diefields.ValueOf[runtime.RawExtension](d, &watchEventFields, 1)
 }
 
 func (d *WatchEventDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, watchEventFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &watchEventFields, 0)
 }
 
 // Object is:
@@ -5463,7 +4866,7 @@ func (d *WatchEventDieMut) Type() diefields.ValueMut[string] {
 //   - If Type is Error: *Status is recommended; other types may make sense
 //     depending on context.
 func (d *WatchEventDieMut) Object() diefields.ValueMut[runtime.RawExtension] {
-	return diefields.ValueMutOf(d, watchEventFields.Get().Object)
+	return diefields.ValueMutOf[runtime.RawExtension](d, &watchEventFields, 1)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -5589,50 +4992,50 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/apimachinery/pkg/apis/meta/v1",
 	},
 	Tables: func() {
-		aPIGroupFields.Get()
-		aPIGroupListFields.Get()
-		aPIResourceFields.Get()
-		aPIResourceListFields.Get()
-		aPIVersionsFields.Get()
-		applyOptionsFields.Get()
-		conditionFields.Get()
-		createOptionsFields.Get()
-		deleteOptionsFields.Get()
-		fieldSelectorRequirementFields.Get()
-		getOptionsFields.Get()
-		groupKindFields.Get()
-		groupResourceFields.Get()
-		groupVersionForDiscoveryFields.Get()
-		groupVersionKindFields.Get()
-		groupVersionResourceFields.Get()
-		internalEventFields.Get()
-		labelSelectorFields.Get()
-		labelSelectorRequirementFields.Get()
-		listFields.Get()
-		listMetaFields.Get()
-		listOptionsFields.Get()
-		managedFieldsEntryFields.Get()
-		objectMetaFields.Get()
-		ownerReferenceFields.Get()
-		partialObjectMetadataFields.Get()
-		partialObjectMetadataListFields.Get()
-		patchFields.Get()
-		patchOptionsFields.Get()
-		preconditionsFields.Get()
-		rootPathsFields.Get()
-		serverAddressByClientCIDRFields.Get()
-		shardInfoFields.Get()
-		statusFields.Get()
-		statusCauseFields.Get()
-		statusDetailsFields.Get()
-		tableFields.Get()
-		tableColumnDefinitionFields.Get()
-		tableOptionsFields.Get()
-		tableRowFields.Get()
-		tableRowConditionFields.Get()
-		timestampFields.Get()
-		typeMetaFields.Get()
-		updateOptionsFields.Get()
-		watchEventFields.Get()
+		aPIGroupFields.Build()
+		aPIGroupListFields.Build()
+		aPIResourceFields.Build()
+		aPIResourceListFields.Build()
+		aPIVersionsFields.Build()
+		applyOptionsFields.Build()
+		conditionFields.Build()
+		createOptionsFields.Build()
+		deleteOptionsFields.Build()
+		fieldSelectorRequirementFields.Build()
+		getOptionsFields.Build()
+		groupKindFields.Build()
+		groupResourceFields.Build()
+		groupVersionForDiscoveryFields.Build()
+		groupVersionKindFields.Build()
+		groupVersionResourceFields.Build()
+		internalEventFields.Build()
+		labelSelectorFields.Build()
+		labelSelectorRequirementFields.Build()
+		listFields.Build()
+		listMetaFields.Build()
+		listOptionsFields.Build()
+		managedFieldsEntryFields.Build()
+		objectMetaFields.Build()
+		ownerReferenceFields.Build()
+		partialObjectMetadataFields.Build()
+		partialObjectMetadataListFields.Build()
+		patchFields.Build()
+		patchOptionsFields.Build()
+		preconditionsFields.Build()
+		rootPathsFields.Build()
+		serverAddressByClientCIDRFields.Build()
+		shardInfoFields.Build()
+		statusFields.Build()
+		statusCauseFields.Build()
+		statusDetailsFields.Build()
+		tableFields.Build()
+		tableColumnDefinitionFields.Build()
+		tableOptionsFields.Build()
+		tableRowFields.Build()
+		tableRowConditionFields.Build()
+		timestampFields.Build()
+		typeMetaFields.Build()
+		updateOptionsFields.Build()
+		watchEventFields.Build()
 	},
 })

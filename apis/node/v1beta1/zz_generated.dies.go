@@ -64,28 +64,18 @@ func (*OverheadDieMut) DieFrom(b diebase.DieMutBase[*Overhead, *OverheadDie, *Ov
 
 var OverheadBlank = diebase.Blank[Overhead, *OverheadDie, *OverheadDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type overheadFieldsTable struct {
-	PodFixed diefields.MapField[*Overhead, diecorev1.ResourceName, resource.Quantity]
-}
-
-var overheadFields = &diefields.Table[*overheadFieldsTable]{Build: func() (f *overheadFieldsTable) {
-	f = new(overheadFieldsTable)
-	_ = annotated
-	f.PodFixed = diefields.NewMap[*Overhead, diecorev1.ResourceName, resource.Quantity]("podFixed")
-	return
+var overheadFields = diefields.Table{Of: (*Overhead)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "podFixed", Kind: diefields.Entries, Type: (*map[diecorev1.ResourceName]resource.Quantity)(nil)},
 }}
 
 // podFixed represents the fixed resource overhead associated with running a pod.
 func (d *OverheadDie) PodFixed() *diefields.Map[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapOf(d, overheadFields.Get().PodFixed)
+	return diefields.MapOf[diecorev1.ResourceName, resource.Quantity](d, &overheadFields, 0)
 }
 
 // podFixed represents the fixed resource overhead associated with running a pod.
 func (d *OverheadDieMut) PodFixed() *diefields.MapMut[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapMutOf(d, overheadFields.Get().PodFixed)
+	return diefields.MapMutOf[diecorev1.ResourceName, resource.Quantity](d, &overheadFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -123,28 +113,13 @@ func (*RuntimeClassDieMut) DieFrom(b diebase.DieMutBase[*RuntimeClass, *RuntimeC
 
 var RuntimeClassBlank = diebase.BlankOf[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut](RuntimeClass{TypeMeta: metav1.TypeMeta{APIVersion: "node.k8s.io/v1beta1", Kind: "RuntimeClass"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type runtimeClassFieldsTable struct {
-	Kind       diefields.Field[*RuntimeClass, string]
-	APIVersion diefields.Field[*RuntimeClass, string]
-	Metadata   diefields.Struct[*RuntimeClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Handler    diefields.Field[*RuntimeClass, string]
-	Overhead   diefields.Struct[*RuntimeClass, *OverheadDie, *OverheadDieMut]
-	Scheduling diefields.Struct[*RuntimeClass, *SchedulingDie, *SchedulingDieMut]
-}
-
-var runtimeClassFields = &diefields.Table[*runtimeClassFieldsTable]{Build: func() (f *runtimeClassFieldsTable) {
-	f = new(runtimeClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*RuntimeClass, string]("kind")
-	f.APIVersion = diefields.NewField[*RuntimeClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*RuntimeClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Handler = diefields.NewField[*RuntimeClass, string]("handler")
-	f.Overhead = diefields.NewStruct[*RuntimeClass, *OverheadDie, *OverheadDieMut]("overhead")
-	f.Scheduling = diefields.NewStruct[*RuntimeClass, *SchedulingDie, *SchedulingDieMut]("scheduling")
-	return
+var runtimeClassFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "handler", Type: (*string)(nil)},
+	{Wire: "overhead", Kind: diefields.Struct, Die: (*OverheadDie)(nil), DieMut: (*OverheadDieMut)(nil)},
+	{Wire: "scheduling", Kind: diefields.Struct, Die: (*SchedulingDie)(nil), DieMut: (*SchedulingDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -153,7 +128,7 @@ var runtimeClassFields = &diefields.Table[*runtimeClassFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RuntimeClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, runtimeClassFields.Get().Kind)
+	return diefields.ValueOf[string](d, &runtimeClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -161,13 +136,13 @@ func (d *RuntimeClassDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RuntimeClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, runtimeClassFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &runtimeClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, runtimeClassFields.Get().Metadata)
+	return diefields.Child(d, &runtimeClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // handler specifies the underlying runtime and configuration that the CRI
@@ -181,14 +156,14 @@ func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
 // The handler must be lowercase, conform to the DNS Label (RFC 1123) requirements,
 // and is immutable.
 func (d *RuntimeClassDie) Handler() diefields.Value[string] {
-	return diefields.ValueOf(d, runtimeClassFields.Get().Handler)
+	return diefields.ValueOf[string](d, &runtimeClassFields, 3)
 }
 
 // overhead represents the resource overhead associated with running a pod for a
 // given RuntimeClass. For more details, see
 // https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
 func (d *RuntimeClassDie) Overhead() *OverheadDie {
-	return diefields.Child(d, runtimeClassFields.Get().Overhead)
+	return diefields.Child(d, &runtimeClassFields, 4).(*OverheadDie)
 }
 
 // scheduling holds the scheduling constraints to ensure that pods running
@@ -196,7 +171,7 @@ func (d *RuntimeClassDie) Overhead() *OverheadDie {
 // If scheduling is nil, this RuntimeClass is assumed to be supported by all
 // nodes.
 func (d *RuntimeClassDie) Scheduling() *SchedulingDie {
-	return diefields.Child(d, runtimeClassFields.Get().Scheduling)
+	return diefields.Child(d, &runtimeClassFields, 5).(*SchedulingDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -205,7 +180,7 @@ func (d *RuntimeClassDie) Scheduling() *SchedulingDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *RuntimeClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, runtimeClassFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &runtimeClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -213,13 +188,13 @@ func (d *RuntimeClassDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *RuntimeClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, runtimeClassFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &runtimeClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, runtimeClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &runtimeClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // handler specifies the underlying runtime and configuration that the CRI
@@ -233,14 +208,14 @@ func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // The handler must be lowercase, conform to the DNS Label (RFC 1123) requirements,
 // and is immutable.
 func (d *RuntimeClassDieMut) Handler() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, runtimeClassFields.Get().Handler)
+	return diefields.ValueMutOf[string](d, &runtimeClassFields, 3)
 }
 
 // overhead represents the resource overhead associated with running a pod for a
 // given RuntimeClass. For more details, see
 // https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
 func (d *RuntimeClassDieMut) Overhead() *OverheadDieMut {
-	return diefields.ChildMut(d, runtimeClassFields.Get().Overhead)
+	return diefields.ChildMut(d, &runtimeClassFields, 4).(*OverheadDieMut)
 }
 
 // scheduling holds the scheduling constraints to ensure that pods running
@@ -248,7 +223,7 @@ func (d *RuntimeClassDieMut) Overhead() *OverheadDieMut {
 // If scheduling is nil, this RuntimeClass is assumed to be supported by all
 // nodes.
 func (d *RuntimeClassDieMut) Scheduling() *SchedulingDieMut {
-	return diefields.ChildMut(d, runtimeClassFields.Get().Scheduling)
+	return diefields.ChildMut(d, &runtimeClassFields, 5).(*SchedulingDieMut)
 }
 
 // RuntimeClassList is a list of RuntimeClass objects.
@@ -303,20 +278,9 @@ func (*SchedulingDieMut) DieFrom(b diebase.DieMutBase[*Scheduling, *SchedulingDi
 
 var SchedulingBlank = diebase.Blank[Scheduling, *SchedulingDie, *SchedulingDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type schedulingFieldsTable struct {
-	NodeSelector diefields.Field[*Scheduling, map[string]string]
-	Tolerations  diefields.ListField[*Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]
-}
-
-var schedulingFields = &diefields.Table[*schedulingFieldsTable]{Build: func() (f *schedulingFieldsTable) {
-	f = new(schedulingFieldsTable)
-	_ = annotated
-	f.NodeSelector = diefields.NewField[*Scheduling, map[string]string]("nodeSelector")
-	f.Tolerations = diefields.NewList[*Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]("tolerations")
-	return
+var schedulingFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "nodeSelector", Type: (*map[string]string)(nil)},
+	{Wire: "tolerations", Kind: diefields.Items, Type: (*diecorev1.Toleration)(nil), Die: (*diecorev1.TolerationDie)(nil), DieMut: (*diecorev1.TolerationDieMut)(nil)},
 }}
 
 // nodeSelector lists labels that must be present on nodes that support this
@@ -325,14 +289,14 @@ var schedulingFields = &diefields.Table[*schedulingFieldsTable]{Build: func() (f
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
 func (d *SchedulingDie) NodeSelector() diefields.Value[map[string]string] {
-	return diefields.ValueOf(d, schedulingFields.Get().NodeSelector)
+	return diefields.ValueOf[map[string]string](d, &schedulingFields, 0)
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
 func (d *SchedulingDie) Tolerations() *diefields.List[diecorev1.Toleration, *diecorev1.TolerationDie] {
-	return diefields.ListOf(d, schedulingFields.Get().Tolerations)
+	return diefields.ListOf[diecorev1.Toleration, *diecorev1.TolerationDie](d, &schedulingFields, 1)
 }
 
 // nodeSelector lists labels that must be present on nodes that support this
@@ -341,14 +305,14 @@ func (d *SchedulingDie) Tolerations() *diefields.List[diecorev1.Toleration, *die
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
 func (d *SchedulingDieMut) NodeSelector() diefields.ValueMut[map[string]string] {
-	return diefields.ValueMutOf(d, schedulingFields.Get().NodeSelector)
+	return diefields.ValueMutOf[map[string]string](d, &schedulingFields, 0)
 }
 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
 func (d *SchedulingDieMut) Tolerations() *diefields.ListMut[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut] {
-	return diefields.ListMutOf(d, schedulingFields.Get().Tolerations)
+	return diefields.ListMutOf[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut](d, &schedulingFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -416,8 +380,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/node/v1beta1",
 	},
 	Tables: func() {
-		overheadFields.Get()
-		runtimeClassFields.Get()
-		schedulingFields.Get()
+		overheadFields.Build()
+		runtimeClassFields.Build()
+		schedulingFields.Build()
 	},
 })

@@ -62,24 +62,11 @@ func (*LeaseDieMut) DieFrom(b diebase.DieMutBase[*Lease, *LeaseDie, *LeaseDieMut
 
 var LeaseBlank = diebase.BlankOf[Lease, *LeaseDie, *LeaseDieMut](Lease{TypeMeta: metav1.TypeMeta{APIVersion: "coordination.k8s.io/v1", Kind: "Lease"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type leaseFieldsTable struct {
-	Kind       diefields.Field[*Lease, string]
-	APIVersion diefields.Field[*Lease, string]
-	Metadata   diefields.Struct[*Lease, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Lease, *LeaseSpecDie, *LeaseSpecDieMut]
-}
-
-var leaseFields = &diefields.Table[*leaseFieldsTable]{Build: func() (f *leaseFieldsTable) {
-	f = new(leaseFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Lease, string]("kind")
-	f.APIVersion = diefields.NewField[*Lease, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Lease, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Lease, *LeaseSpecDie, *LeaseSpecDieMut]("spec")
-	return
+var leaseFields = diefields.Table{Of: (*Lease)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*LeaseSpecDie)(nil), DieMut: (*LeaseSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -88,7 +75,7 @@ var leaseFields = &diefields.Table[*leaseFieldsTable]{Build: func() (f *leaseFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LeaseDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseFields.Get().Kind)
+	return diefields.ValueOf[string](d, &leaseFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -96,18 +83,18 @@ func (d *LeaseDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LeaseDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, leaseFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &leaseFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LeaseDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, leaseFields.Get().Metadata)
+	return diefields.Child(d, &leaseFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec contains the specification of the Lease.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *LeaseDie) Spec() *LeaseSpecDie { return diefields.Child(d, leaseFields.Get().Spec) }
+func (d *LeaseDie) Spec() *LeaseSpecDie { return diefields.Child(d, &leaseFields, 3).(*LeaseSpecDie) }
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -115,7 +102,7 @@ func (d *LeaseDie) Spec() *LeaseSpecDie { return diefields.Child(d, leaseFields.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *LeaseDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &leaseFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -123,18 +110,20 @@ func (d *LeaseDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *LeaseDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, leaseFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &leaseFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *LeaseDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, leaseFields.Get().Metadata)
+	return diefields.ChildMut(d, &leaseFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec contains the specification of the Lease.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *LeaseDieMut) Spec() *LeaseSpecDieMut { return diefields.ChildMut(d, leaseFields.Get().Spec) }
+func (d *LeaseDieMut) Spec() *LeaseSpecDieMut {
+	return diefields.ChildMut(d, &leaseFields, 3).(*LeaseSpecDieMut)
+}
 
 // LeaseList is a list of Lease objects.
 //
@@ -187,120 +176,104 @@ func (*LeaseSpecDieMut) DieFrom(b diebase.DieMutBase[*LeaseSpec, *LeaseSpecDie, 
 
 var LeaseSpecBlank = diebase.Blank[LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type leaseSpecFieldsTable struct {
-	HolderIdentity       diefields.Field[*LeaseSpec, *string]
-	LeaseDurationSeconds diefields.Field[*LeaseSpec, *int32]
-	AcquireTime          diefields.Field[*LeaseSpec, *diemetav1.MicroTime]
-	RenewTime            diefields.Field[*LeaseSpec, *diemetav1.MicroTime]
-	LeaseTransitions     diefields.Field[*LeaseSpec, *int32]
-	Strategy             diefields.Field[*LeaseSpec, *CoordinatedLeaseStrategy]
-	PreferredHolder      diefields.Field[*LeaseSpec, *string]
-}
-
-var leaseSpecFields = &diefields.Table[*leaseSpecFieldsTable]{Build: func() (f *leaseSpecFieldsTable) {
-	f = new(leaseSpecFieldsTable)
-	_ = annotated
-	f.HolderIdentity = diefields.NewField[*LeaseSpec, *string]("holderIdentity")
-	f.LeaseDurationSeconds = diefields.NewField[*LeaseSpec, *int32]("leaseDurationSeconds")
-	f.AcquireTime = diefields.NewField[*LeaseSpec, *diemetav1.MicroTime]("acquireTime")
-	f.RenewTime = diefields.NewField[*LeaseSpec, *diemetav1.MicroTime]("renewTime")
-	f.LeaseTransitions = diefields.NewField[*LeaseSpec, *int32]("leaseTransitions")
-	f.Strategy = diefields.NewField[*LeaseSpec, *CoordinatedLeaseStrategy]("strategy")
-	f.PreferredHolder = diefields.NewField[*LeaseSpec, *string]("preferredHolder")
-	return
+var leaseSpecFields = diefields.Table{Of: (*LeaseSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "holderIdentity", Type: (**string)(nil)},
+	{Wire: "leaseDurationSeconds", Type: (**int32)(nil)},
+	{Wire: "acquireTime", Type: (**diemetav1.MicroTime)(nil)},
+	{Wire: "renewTime", Type: (**diemetav1.MicroTime)(nil)},
+	{Wire: "leaseTransitions", Type: (**int32)(nil)},
+	{Wire: "strategy", Type: (**CoordinatedLeaseStrategy)(nil)},
+	{Wire: "preferredHolder", Type: (**string)(nil)},
 }}
 
 // holderIdentity contains the identity of the holder of a current lease.
 // If Coordinated Leader Election is used, the holder identity must be
 // equal to the elected LeaseCandidate.metadata.name field.
 func (d *LeaseSpecDie) HolderIdentity() diefields.Optional[string] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().HolderIdentity)
+	return diefields.OptionalOf[string](d, &leaseSpecFields, 0)
 }
 
 // leaseDurationSeconds is a duration that candidates for a lease need
 // to wait to force acquire it. This is measured against the time of last
 // observed renewTime.
 func (d *LeaseSpecDie) LeaseDurationSeconds() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().LeaseDurationSeconds)
+	return diefields.OptionalOf[int32](d, &leaseSpecFields, 1)
 }
 
 // acquireTime is a time when the current lease was acquired.
 func (d *LeaseSpecDie) AcquireTime() diefields.Optional[diemetav1.MicroTime] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().AcquireTime)
+	return diefields.OptionalOf[diemetav1.MicroTime](d, &leaseSpecFields, 2)
 }
 
 // renewTime is a time when the current holder of a lease has last
 // updated the lease.
 func (d *LeaseSpecDie) RenewTime() diefields.Optional[diemetav1.MicroTime] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().RenewTime)
+	return diefields.OptionalOf[diemetav1.MicroTime](d, &leaseSpecFields, 3)
 }
 
 // leaseTransitions is the number of transitions of a lease between
 // holders.
 func (d *LeaseSpecDie) LeaseTransitions() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().LeaseTransitions)
+	return diefields.OptionalOf[int32](d, &leaseSpecFields, 4)
 }
 
 // strategy indicates the strategy for picking the leader for coordinated leader election.
 // If the field is not specified, there is no active coordination for this lease.
 // (Alpha) Using this field requires the CoordinatedLeaderElection feature gate to be enabled.
 func (d *LeaseSpecDie) Strategy() diefields.Optional[CoordinatedLeaseStrategy] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().Strategy)
+	return diefields.OptionalOf[CoordinatedLeaseStrategy](d, &leaseSpecFields, 5)
 }
 
 // preferredHolder signals to a lease holder that the lease has a
 // more optimal holder and should be given up.
 // This field can only be set if Strategy is also set.
 func (d *LeaseSpecDie) PreferredHolder() diefields.Optional[string] {
-	return diefields.OptionalOf(d, leaseSpecFields.Get().PreferredHolder)
+	return diefields.OptionalOf[string](d, &leaseSpecFields, 6)
 }
 
 // holderIdentity contains the identity of the holder of a current lease.
 // If Coordinated Leader Election is used, the holder identity must be
 // equal to the elected LeaseCandidate.metadata.name field.
 func (d *LeaseSpecDieMut) HolderIdentity() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().HolderIdentity)
+	return diefields.OptionalMutOf[string](d, &leaseSpecFields, 0)
 }
 
 // leaseDurationSeconds is a duration that candidates for a lease need
 // to wait to force acquire it. This is measured against the time of last
 // observed renewTime.
 func (d *LeaseSpecDieMut) LeaseDurationSeconds() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().LeaseDurationSeconds)
+	return diefields.OptionalMutOf[int32](d, &leaseSpecFields, 1)
 }
 
 // acquireTime is a time when the current lease was acquired.
 func (d *LeaseSpecDieMut) AcquireTime() diefields.OptionalMut[diemetav1.MicroTime] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().AcquireTime)
+	return diefields.OptionalMutOf[diemetav1.MicroTime](d, &leaseSpecFields, 2)
 }
 
 // renewTime is a time when the current holder of a lease has last
 // updated the lease.
 func (d *LeaseSpecDieMut) RenewTime() diefields.OptionalMut[diemetav1.MicroTime] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().RenewTime)
+	return diefields.OptionalMutOf[diemetav1.MicroTime](d, &leaseSpecFields, 3)
 }
 
 // leaseTransitions is the number of transitions of a lease between
 // holders.
 func (d *LeaseSpecDieMut) LeaseTransitions() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().LeaseTransitions)
+	return diefields.OptionalMutOf[int32](d, &leaseSpecFields, 4)
 }
 
 // strategy indicates the strategy for picking the leader for coordinated leader election.
 // If the field is not specified, there is no active coordination for this lease.
 // (Alpha) Using this field requires the CoordinatedLeaderElection feature gate to be enabled.
 func (d *LeaseSpecDieMut) Strategy() diefields.OptionalMut[CoordinatedLeaseStrategy] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().Strategy)
+	return diefields.OptionalMutOf[CoordinatedLeaseStrategy](d, &leaseSpecFields, 5)
 }
 
 // preferredHolder signals to a lease holder that the lease has a
 // more optimal holder and should be given up.
 // This field can only be set if Strategy is also set.
 func (d *LeaseSpecDieMut) PreferredHolder() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, leaseSpecFields.Get().PreferredHolder)
+	return diefields.OptionalMutOf[string](d, &leaseSpecFields, 6)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -361,7 +334,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/coordination/v1",
 	},
 	Tables: func() {
-		leaseFields.Get()
-		leaseSpecFields.Get()
+		leaseFields.Build()
+		leaseSpecFields.Build()
 	},
 })

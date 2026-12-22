@@ -33,6 +33,13 @@ func Wrap[D any](h *core.Holder, at core.Path) D {
 	return d
 }
 
+// New is [Wrap], of the type t of what a die points to.
+func New(t reflect.Type, h *core.Holder, at core.Path) any {
+	d := reflect.New(t).Interface()
+	core.SetState(d, h, at)
+	return d
+}
+
 // MustStateOf returns a die's state.
 func MustStateOf(d any) (*core.Holder, core.Path) {
 	h, at, ok := core.StateOf(d)

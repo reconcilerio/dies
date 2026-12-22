@@ -54,25 +54,16 @@ func (*VersionSelectionDieMut) DieFrom(b diebase.DieMutBase[*VersionSelection, *
 
 var VersionSelectionBlank = diebase.Blank[VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type versionSelectionFieldsTable struct {
-	Semver diefields.Struct[*VersionSelection, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
-}
-
-var versionSelectionFields = &diefields.Table[*versionSelectionFieldsTable]{Build: func() (f *versionSelectionFieldsTable) {
-	f = new(versionSelectionFieldsTable)
-	f.Semver = diefields.NewStruct[*VersionSelection, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]("semver")
-	return
+var versionSelectionFields = diefields.Table{Of: (*VersionSelection)(nil), Fields: []diefields.Decl{
+	{Wire: "semver", Kind: diefields.Struct, Die: (*VersionSelectionSemverDie)(nil), DieMut: (*VersionSelectionSemverDieMut)(nil)},
 }}
 
 func (d *VersionSelectionDie) Semver() *VersionSelectionSemverDie {
-	return diefields.Child(d, versionSelectionFields.Get().Semver)
+	return diefields.Child(d, &versionSelectionFields, 0).(*VersionSelectionSemverDie)
 }
 
 func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
-	return diefields.ChildMut(d, versionSelectionFields.Get().Semver)
+	return diefields.ChildMut(d, &versionSelectionFields, 0).(*VersionSelectionSemverDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -102,35 +93,25 @@ func (*VersionSelectionSemverDieMut) DieFrom(b diebase.DieMutBase[*VersionSelect
 
 var VersionSelectionSemverBlank = diebase.Blank[VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type versionSelectionSemverFieldsTable struct {
-	Constraints diefields.Field[*VersionSelectionSemver, string]
-	Prereleases diefields.Struct[*VersionSelectionSemver, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
-}
-
-var versionSelectionSemverFields = &diefields.Table[*versionSelectionSemverFieldsTable]{Build: func() (f *versionSelectionSemverFieldsTable) {
-	f = new(versionSelectionSemverFieldsTable)
-	f.Constraints = diefields.NewField[*VersionSelectionSemver, string]("constraints")
-	f.Prereleases = diefields.NewStruct[*VersionSelectionSemver, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]("prereleases")
-	return
+var versionSelectionSemverFields = diefields.Table{Of: (*VersionSelectionSemver)(nil), Fields: []diefields.Decl{
+	{Wire: "constraints", Type: (*string)(nil)},
+	{Wire: "prereleases", Kind: diefields.Struct, Die: (*VersionSelectionSemverPrereleasesDie)(nil), DieMut: (*VersionSelectionSemverPrereleasesDieMut)(nil)},
 }}
 
 func (d *VersionSelectionSemverDie) Constraints() diefields.Value[string] {
-	return diefields.ValueOf(d, versionSelectionSemverFields.Get().Constraints)
+	return diefields.ValueOf[string](d, &versionSelectionSemverFields, 0)
 }
 
 func (d *VersionSelectionSemverDie) Prereleases() *VersionSelectionSemverPrereleasesDie {
-	return diefields.Child(d, versionSelectionSemverFields.Get().Prereleases)
+	return diefields.Child(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDie)
 }
 
 func (d *VersionSelectionSemverDieMut) Constraints() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, versionSelectionSemverFields.Get().Constraints)
+	return diefields.ValueMutOf[string](d, &versionSelectionSemverFields, 0)
 }
 
 func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrereleasesDieMut {
-	return diefields.ChildMut(d, versionSelectionSemverFields.Get().Prereleases)
+	return diefields.ChildMut(d, &versionSelectionSemverFields, 1).(*VersionSelectionSemverPrereleasesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -160,25 +141,16 @@ func (*VersionSelectionSemverPrereleasesDieMut) DieFrom(b diebase.DieMutBase[*Ve
 
 var VersionSelectionSemverPrereleasesBlank = diebase.Blank[VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type versionSelectionSemverPrereleasesFieldsTable struct {
-	Identifiers diefields.ListField[*VersionSelectionSemverPrereleases, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var versionSelectionSemverPrereleasesFields = &diefields.Table[*versionSelectionSemverPrereleasesFieldsTable]{Build: func() (f *versionSelectionSemverPrereleasesFieldsTable) {
-	f = new(versionSelectionSemverPrereleasesFieldsTable)
-	f.Identifiers = diefields.NewValueList[*VersionSelectionSemverPrereleases, string]("identifiers")
-	return
+var versionSelectionSemverPrereleasesFields = diefields.Table{Of: (*VersionSelectionSemverPrereleases)(nil), Fields: []diefields.Decl{
+	{Wire: "identifiers", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, versionSelectionSemverPrereleasesFields.Get().Identifiers)
+	return diefields.ValueListOf[string](d, &versionSelectionSemverPrereleasesFields, 0)
 }
 
 func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, versionSelectionSemverPrereleasesFields.Get().Identifiers)
+	return diefields.ValueListMutOf[string](d, &versionSelectionSemverPrereleasesFields, 0)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -194,8 +166,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/vendir/v1alpha1",
 	},
 	Tables: func() {
-		versionSelectionFields.Get()
-		versionSelectionSemverFields.Get()
-		versionSelectionSemverPrereleasesFields.Get()
+		versionSelectionFields.Build()
+		versionSelectionSemverFields.Build()
+		versionSelectionSemverPrereleasesFields.Build()
 	},
 })

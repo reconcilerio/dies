@@ -62,66 +62,53 @@ func (*BoundObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[*BoundObjectRefe
 
 var BoundObjectReferenceBlank = diebase.Blank[BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type boundObjectReferenceFieldsTable struct {
-	Kind       diefields.Field[*BoundObjectReference, string]
-	APIVersion diefields.Field[*BoundObjectReference, string]
-	Name       diefields.Field[*BoundObjectReference, string]
-	UID        diefields.Field[*BoundObjectReference, types.UID]
-}
-
-var boundObjectReferenceFields = &diefields.Table[*boundObjectReferenceFieldsTable]{Build: func() (f *boundObjectReferenceFieldsTable) {
-	f = new(boundObjectReferenceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*BoundObjectReference, string]("kind")
-	f.APIVersion = diefields.NewField[*BoundObjectReference, string]("apiVersion")
-	f.Name = diefields.NewField[*BoundObjectReference, string]("name")
-	f.UID = diefields.NewField[*BoundObjectReference, types.UID]("uid")
-	return
+var boundObjectReferenceFields = diefields.Table{Of: (*BoundObjectReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*types.UID)(nil)},
 }}
 
 // kind of the referent. Valid kinds are 'Pod', 'Secret', 'Node',
 // 'ValidatingWebhookConfiguration', and 'MutatingWebhookConfiguration'.
 func (d *BoundObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, boundObjectReferenceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &boundObjectReferenceFields, 0)
 }
 
 // apiVersion is API version of the referent.
 func (d *BoundObjectReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, boundObjectReferenceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &boundObjectReferenceFields, 1)
 }
 
 // name of the referent.
 func (d *BoundObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, boundObjectReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &boundObjectReferenceFields, 2)
 }
 
 // uid of the referent.
 func (d *BoundObjectReferenceDie) UID() diefields.Value[types.UID] {
-	return diefields.ValueOf(d, boundObjectReferenceFields.Get().UID)
+	return diefields.ValueOf[types.UID](d, &boundObjectReferenceFields, 3)
 }
 
 // kind of the referent. Valid kinds are 'Pod', 'Secret', 'Node',
 // 'ValidatingWebhookConfiguration', and 'MutatingWebhookConfiguration'.
 func (d *BoundObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, boundObjectReferenceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &boundObjectReferenceFields, 0)
 }
 
 // apiVersion is API version of the referent.
 func (d *BoundObjectReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, boundObjectReferenceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &boundObjectReferenceFields, 1)
 }
 
 // name of the referent.
 func (d *BoundObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, boundObjectReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &boundObjectReferenceFields, 2)
 }
 
 // uid of the referent.
 func (d *BoundObjectReferenceDieMut) UID() diefields.ValueMut[types.UID] {
-	return diefields.ValueMutOf(d, boundObjectReferenceFields.Get().UID)
+	return diefields.ValueMutOf[types.UID](d, &boundObjectReferenceFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -155,24 +142,11 @@ func (*SelfSubjectReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReview,
 
 var SelfSubjectReviewBlank = diebase.BlankOf[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut](SelfSubjectReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1", Kind: "SelfSubjectReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectReviewFieldsTable struct {
-	Kind       diefields.Field[*SelfSubjectReview, string]
-	APIVersion diefields.Field[*SelfSubjectReview, string]
-	Metadata   diefields.Struct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Status     diefields.Struct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
-}
-
-var selfSubjectReviewFields = &diefields.Table[*selfSubjectReviewFieldsTable]{Build: func() (f *selfSubjectReviewFieldsTable) {
-	f = new(selfSubjectReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*SelfSubjectReview, string]("kind")
-	f.APIVersion = diefields.NewField[*SelfSubjectReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Status = diefields.NewStruct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]("status")
-	return
+var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*SelfSubjectReviewStatusDie)(nil), DieMut: (*SelfSubjectReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -181,7 +155,7 @@ var selfSubjectReviewFields = &diefields.Table[*selfSubjectReviewFieldsTable]{Bu
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &selfSubjectReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -189,18 +163,18 @@ func (d *SelfSubjectReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, selfSubjectReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &selfSubjectReviewFields, 1)
 }
 
 // metadata is standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, selfSubjectReviewFields.Get().Metadata)
+	return diefields.Child(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
-	return diefields.Child(d, selfSubjectReviewFields.Get().Status)
+	return diefields.Child(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -209,7 +183,7 @@ func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *SelfSubjectReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &selfSubjectReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -217,18 +191,18 @@ func (d *SelfSubjectReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *SelfSubjectReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, selfSubjectReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &selfSubjectReviewFields, 1)
 }
 
 // metadata is standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *SelfSubjectReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, selfSubjectReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &selfSubjectReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // status is filled in by the server with the user attributes.
 func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
-	return diefields.ChildMut(d, selfSubjectReviewFields.Get().Status)
+	return diefields.ChildMut(d, &selfSubjectReviewFields, 3).(*SelfSubjectReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -260,28 +234,18 @@ func (*SelfSubjectReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectR
 
 var SelfSubjectReviewStatusBlank = diebase.Blank[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type selfSubjectReviewStatusFieldsTable struct {
-	UserInfo diefields.Struct[*SelfSubjectReviewStatus, *UserInfoDie, *UserInfoDieMut]
-}
-
-var selfSubjectReviewStatusFields = &diefields.Table[*selfSubjectReviewStatusFieldsTable]{Build: func() (f *selfSubjectReviewStatusFieldsTable) {
-	f = new(selfSubjectReviewStatusFieldsTable)
-	_ = annotated
-	f.UserInfo = diefields.NewStruct[*SelfSubjectReviewStatus, *UserInfoDie, *UserInfoDieMut]("userInfo")
-	return
+var selfSubjectReviewStatusFields = diefields.Table{Of: (*SelfSubjectReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "userInfo", Kind: diefields.Struct, Die: (*UserInfoDie)(nil), DieMut: (*UserInfoDieMut)(nil)},
 }}
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDie) UserInfo() *UserInfoDie {
-	return diefields.Child(d, selfSubjectReviewStatusFields.Get().UserInfo)
+	return diefields.Child(d, &selfSubjectReviewStatusFields, 0).(*UserInfoDie)
 }
 
 // userInfo is a set of attributes belonging to the user making this request.
 func (d *SelfSubjectReviewStatusDieMut) UserInfo() *UserInfoDieMut {
-	return diefields.ChildMut(d, selfSubjectReviewStatusFields.Get().UserInfo)
+	return diefields.ChildMut(d, &selfSubjectReviewStatusFields, 0).(*UserInfoDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -313,26 +277,12 @@ func (*TokenRequestDieMut) DieFrom(b diebase.DieMutBase[*TokenRequest, *TokenReq
 
 var TokenRequestBlank = diebase.BlankOf[TokenRequest, *TokenRequestDie, *TokenRequestDieMut](TokenRequest{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1", Kind: "TokenRequest"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tokenRequestFieldsTable struct {
-	Kind       diefields.Field[*TokenRequest, string]
-	APIVersion diefields.Field[*TokenRequest, string]
-	Metadata   diefields.Struct[*TokenRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*TokenRequest, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
-	Status     diefields.Struct[*TokenRequest, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
-}
-
-var tokenRequestFields = &diefields.Table[*tokenRequestFieldsTable]{Build: func() (f *tokenRequestFieldsTable) {
-	f = new(tokenRequestFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*TokenRequest, string]("kind")
-	f.APIVersion = diefields.NewField[*TokenRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*TokenRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*TokenRequest, *TokenRequestSpecDie, *TokenRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*TokenRequest, *TokenRequestStatusDie, *TokenRequestStatusDieMut]("status")
-	return
+var tokenRequestFields = diefields.Table{Of: (*TokenRequest)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*TokenRequestSpecDie)(nil), DieMut: (*TokenRequestSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*TokenRequestStatusDie)(nil), DieMut: (*TokenRequestStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -341,7 +291,7 @@ var tokenRequestFields = &diefields.Table[*tokenRequestFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TokenRequestDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenRequestFields.Get().Kind)
+	return diefields.ValueOf[string](d, &tokenRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -349,23 +299,23 @@ func (d *TokenRequestDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TokenRequestDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenRequestFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &tokenRequestFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *TokenRequestDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, tokenRequestFields.Get().Metadata)
+	return diefields.Child(d, &tokenRequestFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated
 func (d *TokenRequestDie) Spec() *TokenRequestSpecDie {
-	return diefields.Child(d, tokenRequestFields.Get().Spec)
+	return diefields.Child(d, &tokenRequestFields, 3).(*TokenRequestSpecDie)
 }
 
 // status is filled in by the server and indicates whether the token can be authenticated.
 func (d *TokenRequestDie) Status() *TokenRequestStatusDie {
-	return diefields.Child(d, tokenRequestFields.Get().Status)
+	return diefields.Child(d, &tokenRequestFields, 4).(*TokenRequestStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -374,7 +324,7 @@ func (d *TokenRequestDie) Status() *TokenRequestStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TokenRequestDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenRequestFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &tokenRequestFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -382,23 +332,23 @@ func (d *TokenRequestDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TokenRequestDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenRequestFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &tokenRequestFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *TokenRequestDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, tokenRequestFields.Get().Metadata)
+	return diefields.ChildMut(d, &tokenRequestFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated
 func (d *TokenRequestDieMut) Spec() *TokenRequestSpecDieMut {
-	return diefields.ChildMut(d, tokenRequestFields.Get().Spec)
+	return diefields.ChildMut(d, &tokenRequestFields, 3).(*TokenRequestSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the token can be authenticated.
 func (d *TokenRequestDieMut) Status() *TokenRequestStatusDieMut {
-	return diefields.ChildMut(d, tokenRequestFields.Get().Status)
+	return diefields.ChildMut(d, &tokenRequestFields, 4).(*TokenRequestStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -430,24 +380,11 @@ func (*TokenRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*TokenRequestSpec, *
 
 var TokenRequestSpecBlank = diebase.Blank[TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tokenRequestSpecFieldsTable struct {
-	Audiences         diefields.ListField[*TokenRequestSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-	ExpirationSeconds diefields.Field[*TokenRequestSpec, *int64]
-	BoundObjectRef    diefields.Struct[*TokenRequestSpec, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
-	Attestations      diefields.MapField[*TokenRequestSpec, string, AttestationValue]
-}
-
-var tokenRequestSpecFields = &diefields.Table[*tokenRequestSpecFieldsTable]{Build: func() (f *tokenRequestSpecFieldsTable) {
-	f = new(tokenRequestSpecFieldsTable)
-	_ = annotated
-	f.Audiences = diefields.NewValueList[*TokenRequestSpec, string]("audiences")
-	f.ExpirationSeconds = diefields.NewField[*TokenRequestSpec, *int64]("expirationSeconds")
-	f.BoundObjectRef = diefields.NewStruct[*TokenRequestSpec, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]("boundObjectRef")
-	f.Attestations = diefields.NewMap[*TokenRequestSpec, string, AttestationValue]("attestations")
-	return
+var tokenRequestSpecFields = diefields.Table{Of: (*TokenRequestSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "audiences", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "expirationSeconds", Type: (**int64)(nil)},
+	{Wire: "boundObjectRef", Kind: diefields.Struct, Die: (*BoundObjectReferenceDie)(nil), DieMut: (*BoundObjectReferenceDieMut)(nil)},
+	{Wire: "attestations", Kind: diefields.Entries, Type: (*map[string]AttestationValue)(nil)},
 }}
 
 // audiences are the intendend audiences of the token. A recipient of a
@@ -457,14 +394,14 @@ var tokenRequestSpecFields = &diefields.Table[*tokenRequestSpecFieldsTable]{Buil
 // against any of the audiences listed but implies a high degree of
 // trust between the target audiences.
 func (d *TokenRequestSpecDie) Audiences() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, tokenRequestSpecFields.Get().Audiences)
+	return diefields.ValueListOf[string](d, &tokenRequestSpecFields, 0)
 }
 
 // expirationSeconds is the requested duration of validity of the request. The
 // token issuer may return a token with a different validity duration so a
 // client needs to check the 'expiration' field in a response.
 func (d *TokenRequestSpecDie) ExpirationSeconds() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, tokenRequestSpecFields.Get().ExpirationSeconds)
+	return diefields.OptionalOf[int64](d, &tokenRequestSpecFields, 1)
 }
 
 // boundObjectRef is a reference to an object that the token will be bound to.
@@ -473,7 +410,7 @@ func (d *TokenRequestSpecDie) ExpirationSeconds() diefields.Optional[int64] {
 // BoundObjectRef, but other audiences may not. Keep ExpirationSeconds
 // small if you want prompt revocation.
 func (d *TokenRequestSpecDie) BoundObjectRef() *BoundObjectReferenceDie {
-	return diefields.Child(d, tokenRequestSpecFields.Get().BoundObjectRef)
+	return diefields.Child(d, &tokenRequestSpecFields, 2).(*BoundObjectReferenceDie)
 }
 
 // attestations is a map of well-known keys to string-slice values.
@@ -482,7 +419,7 @@ func (d *TokenRequestSpecDie) BoundObjectRef() *BoundObjectReferenceDie {
 // the Kubernetes API Server to attest to certain claims. The API Server
 // may perform authorization checks depending on the key of this map.
 func (d *TokenRequestSpecDie) Attestations() *diefields.Map[string, AttestationValue] {
-	return diefields.MapOf(d, tokenRequestSpecFields.Get().Attestations)
+	return diefields.MapOf[string, AttestationValue](d, &tokenRequestSpecFields, 3)
 }
 
 // audiences are the intendend audiences of the token. A recipient of a
@@ -492,14 +429,14 @@ func (d *TokenRequestSpecDie) Attestations() *diefields.Map[string, AttestationV
 // against any of the audiences listed but implies a high degree of
 // trust between the target audiences.
 func (d *TokenRequestSpecDieMut) Audiences() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, tokenRequestSpecFields.Get().Audiences)
+	return diefields.ValueListMutOf[string](d, &tokenRequestSpecFields, 0)
 }
 
 // expirationSeconds is the requested duration of validity of the request. The
 // token issuer may return a token with a different validity duration so a
 // client needs to check the 'expiration' field in a response.
 func (d *TokenRequestSpecDieMut) ExpirationSeconds() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, tokenRequestSpecFields.Get().ExpirationSeconds)
+	return diefields.OptionalMutOf[int64](d, &tokenRequestSpecFields, 1)
 }
 
 // boundObjectRef is a reference to an object that the token will be bound to.
@@ -508,7 +445,7 @@ func (d *TokenRequestSpecDieMut) ExpirationSeconds() diefields.OptionalMut[int64
 // BoundObjectRef, but other audiences may not. Keep ExpirationSeconds
 // small if you want prompt revocation.
 func (d *TokenRequestSpecDieMut) BoundObjectRef() *BoundObjectReferenceDieMut {
-	return diefields.ChildMut(d, tokenRequestSpecFields.Get().BoundObjectRef)
+	return diefields.ChildMut(d, &tokenRequestSpecFields, 2).(*BoundObjectReferenceDieMut)
 }
 
 // attestations is a map of well-known keys to string-slice values.
@@ -517,7 +454,7 @@ func (d *TokenRequestSpecDieMut) BoundObjectRef() *BoundObjectReferenceDieMut {
 // the Kubernetes API Server to attest to certain claims. The API Server
 // may perform authorization checks depending on the key of this map.
 func (d *TokenRequestSpecDieMut) Attestations() *diefields.MapMut[string, AttestationValue] {
-	return diefields.MapMutOf(d, tokenRequestSpecFields.Get().Attestations)
+	return diefields.MapMutOf[string, AttestationValue](d, &tokenRequestSpecFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -549,40 +486,29 @@ func (*TokenRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*TokenRequestStatu
 
 var TokenRequestStatusBlank = diebase.Blank[TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tokenRequestStatusFieldsTable struct {
-	Token               diefields.Field[*TokenRequestStatus, string]
-	ExpirationTimestamp diefields.Field[*TokenRequestStatus, diemetav1.Time]
-}
-
-var tokenRequestStatusFields = &diefields.Table[*tokenRequestStatusFieldsTable]{Build: func() (f *tokenRequestStatusFieldsTable) {
-	f = new(tokenRequestStatusFieldsTable)
-	_ = annotated
-	f.Token = diefields.NewField[*TokenRequestStatus, string]("token")
-	f.ExpirationTimestamp = diefields.NewField[*TokenRequestStatus, diemetav1.Time]("expirationTimestamp")
-	return
+var tokenRequestStatusFields = diefields.Table{Of: (*TokenRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "token", Type: (*string)(nil)},
+	{Wire: "expirationTimestamp", Type: (*diemetav1.Time)(nil)},
 }}
 
 // token is the opaque bearer token.
 func (d *TokenRequestStatusDie) Token() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenRequestStatusFields.Get().Token)
+	return diefields.ValueOf[string](d, &tokenRequestStatusFields, 0)
 }
 
 // expirationTimestamp is the time of expiration of the returned token.
 func (d *TokenRequestStatusDie) ExpirationTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, tokenRequestStatusFields.Get().ExpirationTimestamp)
+	return diefields.ValueOf[diemetav1.Time](d, &tokenRequestStatusFields, 1)
 }
 
 // token is the opaque bearer token.
 func (d *TokenRequestStatusDieMut) Token() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenRequestStatusFields.Get().Token)
+	return diefields.ValueMutOf[string](d, &tokenRequestStatusFields, 0)
 }
 
 // expirationTimestamp is the time of expiration of the returned token.
 func (d *TokenRequestStatusDieMut) ExpirationTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, tokenRequestStatusFields.Get().ExpirationTimestamp)
+	return diefields.ValueMutOf[diemetav1.Time](d, &tokenRequestStatusFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -616,26 +542,12 @@ func (*TokenReviewDieMut) DieFrom(b diebase.DieMutBase[*TokenReview, *TokenRevie
 
 var TokenReviewBlank = diebase.BlankOf[TokenReview, *TokenReviewDie, *TokenReviewDieMut](TokenReview{TypeMeta: metav1.TypeMeta{APIVersion: "authentication.k8s.io/v1", Kind: "TokenReview"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tokenReviewFieldsTable struct {
-	Kind       diefields.Field[*TokenReview, string]
-	APIVersion diefields.Field[*TokenReview, string]
-	Metadata   diefields.Struct[*TokenReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*TokenReview, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
-	Status     diefields.Struct[*TokenReview, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
-}
-
-var tokenReviewFields = &diefields.Table[*tokenReviewFieldsTable]{Build: func() (f *tokenReviewFieldsTable) {
-	f = new(tokenReviewFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*TokenReview, string]("kind")
-	f.APIVersion = diefields.NewField[*TokenReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*TokenReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*TokenReview, *TokenReviewSpecDie, *TokenReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*TokenReview, *TokenReviewStatusDie, *TokenReviewStatusDieMut]("status")
-	return
+var tokenReviewFields = diefields.Table{Of: (*TokenReview)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*TokenReviewSpecDie)(nil), DieMut: (*TokenReviewSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*TokenReviewStatusDie)(nil), DieMut: (*TokenReviewStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -644,7 +556,7 @@ var tokenReviewFields = &diefields.Table[*tokenReviewFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TokenReviewDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenReviewFields.Get().Kind)
+	return diefields.ValueOf[string](d, &tokenReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -652,23 +564,23 @@ func (d *TokenReviewDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TokenReviewDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenReviewFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &tokenReviewFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *TokenReviewDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, tokenReviewFields.Get().Metadata)
+	return diefields.Child(d, &tokenReviewFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec holds information about the request being evaluated
 func (d *TokenReviewDie) Spec() *TokenReviewSpecDie {
-	return diefields.Child(d, tokenReviewFields.Get().Spec)
+	return diefields.Child(d, &tokenReviewFields, 3).(*TokenReviewSpecDie)
 }
 
 // status is filled in by the server and indicates whether the request can be authenticated.
 func (d *TokenReviewDie) Status() *TokenReviewStatusDie {
-	return diefields.Child(d, tokenReviewFields.Get().Status)
+	return diefields.Child(d, &tokenReviewFields, 4).(*TokenReviewStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -677,7 +589,7 @@ func (d *TokenReviewDie) Status() *TokenReviewStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *TokenReviewDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenReviewFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &tokenReviewFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -685,23 +597,23 @@ func (d *TokenReviewDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *TokenReviewDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenReviewFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &tokenReviewFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *TokenReviewDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, tokenReviewFields.Get().Metadata)
+	return diefields.ChildMut(d, &tokenReviewFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec holds information about the request being evaluated
 func (d *TokenReviewDieMut) Spec() *TokenReviewSpecDieMut {
-	return diefields.ChildMut(d, tokenReviewFields.Get().Spec)
+	return diefields.ChildMut(d, &tokenReviewFields, 3).(*TokenReviewSpecDieMut)
 }
 
 // status is filled in by the server and indicates whether the request can be authenticated.
 func (d *TokenReviewDieMut) Status() *TokenReviewStatusDieMut {
-	return diefields.ChildMut(d, tokenReviewFields.Get().Status)
+	return diefields.ChildMut(d, &tokenReviewFields, 4).(*TokenReviewStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -733,25 +645,14 @@ func (*TokenReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*TokenReviewSpec, *To
 
 var TokenReviewSpecBlank = diebase.Blank[TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tokenReviewSpecFieldsTable struct {
-	Token     diefields.Field[*TokenReviewSpec, string]
-	Audiences diefields.ListField[*TokenReviewSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var tokenReviewSpecFields = &diefields.Table[*tokenReviewSpecFieldsTable]{Build: func() (f *tokenReviewSpecFieldsTable) {
-	f = new(tokenReviewSpecFieldsTable)
-	_ = annotated
-	f.Token = diefields.NewField[*TokenReviewSpec, string]("token")
-	f.Audiences = diefields.NewValueList[*TokenReviewSpec, string]("audiences")
-	return
+var tokenReviewSpecFields = diefields.Table{Of: (*TokenReviewSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "token", Type: (*string)(nil)},
+	{Wire: "audiences", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // token is the opaque bearer token.
 func (d *TokenReviewSpecDie) Token() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenReviewSpecFields.Get().Token)
+	return diefields.ValueOf[string](d, &tokenReviewSpecFields, 0)
 }
 
 // audiences is a list of the identifiers that the resource server presented
@@ -760,12 +661,12 @@ func (d *TokenReviewSpecDie) Token() diefields.Value[string] {
 // this list. If no audiences are provided, the audience will default to the
 // audience of the Kubernetes apiserver.
 func (d *TokenReviewSpecDie) Audiences() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, tokenReviewSpecFields.Get().Audiences)
+	return diefields.ValueListOf[string](d, &tokenReviewSpecFields, 1)
 }
 
 // token is the opaque bearer token.
 func (d *TokenReviewSpecDieMut) Token() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenReviewSpecFields.Get().Token)
+	return diefields.ValueMutOf[string](d, &tokenReviewSpecFields, 0)
 }
 
 // audiences is a list of the identifiers that the resource server presented
@@ -774,7 +675,7 @@ func (d *TokenReviewSpecDieMut) Token() diefields.ValueMut[string] {
 // this list. If no audiences are provided, the audience will default to the
 // audience of the Kubernetes apiserver.
 func (d *TokenReviewSpecDieMut) Audiences() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, tokenReviewSpecFields.Get().Audiences)
+	return diefields.ValueListMutOf[string](d, &tokenReviewSpecFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -806,34 +707,21 @@ func (*TokenReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*TokenReviewStatus,
 
 var TokenReviewStatusBlank = diebase.Blank[TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type tokenReviewStatusFieldsTable struct {
-	Authenticated diefields.Field[*TokenReviewStatus, bool]
-	User          diefields.Struct[*TokenReviewStatus, *UserInfoDie, *UserInfoDieMut]
-	Audiences     diefields.ListField[*TokenReviewStatus, string, diefields.Value[string], diefields.ValueMut[string]]
-	Error         diefields.Field[*TokenReviewStatus, string]
-}
-
-var tokenReviewStatusFields = &diefields.Table[*tokenReviewStatusFieldsTable]{Build: func() (f *tokenReviewStatusFieldsTable) {
-	f = new(tokenReviewStatusFieldsTable)
-	_ = annotated
-	f.Authenticated = diefields.NewField[*TokenReviewStatus, bool]("authenticated")
-	f.User = diefields.NewStruct[*TokenReviewStatus, *UserInfoDie, *UserInfoDieMut]("user")
-	f.Audiences = diefields.NewValueList[*TokenReviewStatus, string]("audiences")
-	f.Error = diefields.NewField[*TokenReviewStatus, string]("error")
-	return
+var tokenReviewStatusFields = diefields.Table{Of: (*TokenReviewStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "authenticated", Type: (*bool)(nil)},
+	{Wire: "user", Kind: diefields.Struct, Die: (*UserInfoDie)(nil), DieMut: (*UserInfoDieMut)(nil)},
+	{Wire: "audiences", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "error", Type: (*string)(nil)},
 }}
 
 // authenticated indicates that the token was associated with a known user.
 func (d *TokenReviewStatusDie) Authenticated() diefields.Value[bool] {
-	return diefields.ValueOf(d, tokenReviewStatusFields.Get().Authenticated)
+	return diefields.ValueOf[bool](d, &tokenReviewStatusFields, 0)
 }
 
 // user is the UserInfo associated with the provided token.
 func (d *TokenReviewStatusDie) User() *UserInfoDie {
-	return diefields.Child(d, tokenReviewStatusFields.Get().User)
+	return diefields.Child(d, &tokenReviewStatusFields, 1).(*UserInfoDie)
 }
 
 // audiences are audience identifiers chosen by the authenticator that are
@@ -846,22 +734,22 @@ func (d *TokenReviewStatusDie) User() *UserInfoDie {
 // status.audience field where status.authenticated is "true", the token is
 // valid against the audience of the Kubernetes API server.
 func (d *TokenReviewStatusDie) Audiences() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, tokenReviewStatusFields.Get().Audiences)
+	return diefields.ValueListOf[string](d, &tokenReviewStatusFields, 2)
 }
 
 // error indicates that the token couldn't be checked
 func (d *TokenReviewStatusDie) Error() diefields.Value[string] {
-	return diefields.ValueOf(d, tokenReviewStatusFields.Get().Error)
+	return diefields.ValueOf[string](d, &tokenReviewStatusFields, 3)
 }
 
 // authenticated indicates that the token was associated with a known user.
 func (d *TokenReviewStatusDieMut) Authenticated() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, tokenReviewStatusFields.Get().Authenticated)
+	return diefields.ValueMutOf[bool](d, &tokenReviewStatusFields, 0)
 }
 
 // user is the UserInfo associated with the provided token.
 func (d *TokenReviewStatusDieMut) User() *UserInfoDieMut {
-	return diefields.ChildMut(d, tokenReviewStatusFields.Get().User)
+	return diefields.ChildMut(d, &tokenReviewStatusFields, 1).(*UserInfoDieMut)
 }
 
 // audiences are audience identifiers chosen by the authenticator that are
@@ -874,12 +762,12 @@ func (d *TokenReviewStatusDieMut) User() *UserInfoDieMut {
 // status.audience field where status.authenticated is "true", the token is
 // valid against the audience of the Kubernetes API server.
 func (d *TokenReviewStatusDieMut) Audiences() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, tokenReviewStatusFields.Get().Audiences)
+	return diefields.ValueListMutOf[string](d, &tokenReviewStatusFields, 2)
 }
 
 // error indicates that the token couldn't be checked
 func (d *TokenReviewStatusDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, tokenReviewStatusFields.Get().Error)
+	return diefields.ValueMutOf[string](d, &tokenReviewStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -912,68 +800,55 @@ func (*UserInfoDieMut) DieFrom(b diebase.DieMutBase[*UserInfo, *UserInfoDie, *Us
 
 var UserInfoBlank = diebase.Blank[UserInfo, *UserInfoDie, *UserInfoDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type userInfoFieldsTable struct {
-	Username diefields.Field[*UserInfo, string]
-	UID      diefields.Field[*UserInfo, string]
-	Groups   diefields.ListField[*UserInfo, string, diefields.Value[string], diefields.ValueMut[string]]
-	Extra    diefields.MapField[*UserInfo, string, ExtraValue]
-}
-
-var userInfoFields = &diefields.Table[*userInfoFieldsTable]{Build: func() (f *userInfoFieldsTable) {
-	f = new(userInfoFieldsTable)
-	_ = annotated
-	f.Username = diefields.NewField[*UserInfo, string]("username")
-	f.UID = diefields.NewField[*UserInfo, string]("uid")
-	f.Groups = diefields.NewValueList[*UserInfo, string]("groups")
-	f.Extra = diefields.NewMap[*UserInfo, string, ExtraValue]("extra")
-	return
+var userInfoFields = diefields.Table{Of: (*UserInfo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "username", Type: (*string)(nil)},
+	{Wire: "uid", Type: (*string)(nil)},
+	{Wire: "groups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "extra", Kind: diefields.Entries, Type: (*map[string]ExtraValue)(nil)},
 }}
 
 // username is the name that uniquely identifies this user among all active users.
 func (d *UserInfoDie) Username() diefields.Value[string] {
-	return diefields.ValueOf(d, userInfoFields.Get().Username)
+	return diefields.ValueOf[string](d, &userInfoFields, 0)
 }
 
 // uid is a unique value that identifies this user across time. If this user is
 // deleted and another user by the same name is added, they will have
 // different UIDs.
 func (d *UserInfoDie) UID() diefields.Value[string] {
-	return diefields.ValueOf(d, userInfoFields.Get().UID)
+	return diefields.ValueOf[string](d, &userInfoFields, 1)
 }
 
 // groups is the names of groups this user is a part of.
 func (d *UserInfoDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, userInfoFields.Get().Groups)
+	return diefields.ValueListOf[string](d, &userInfoFields, 2)
 }
 
 // extra is any additional information provided by the authenticator.
 func (d *UserInfoDie) Extra() *diefields.Map[string, ExtraValue] {
-	return diefields.MapOf(d, userInfoFields.Get().Extra)
+	return diefields.MapOf[string, ExtraValue](d, &userInfoFields, 3)
 }
 
 // username is the name that uniquely identifies this user among all active users.
 func (d *UserInfoDieMut) Username() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, userInfoFields.Get().Username)
+	return diefields.ValueMutOf[string](d, &userInfoFields, 0)
 }
 
 // uid is a unique value that identifies this user across time. If this user is
 // deleted and another user by the same name is added, they will have
 // different UIDs.
 func (d *UserInfoDieMut) UID() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, userInfoFields.Get().UID)
+	return diefields.ValueMutOf[string](d, &userInfoFields, 1)
 }
 
 // groups is the names of groups this user is a part of.
 func (d *UserInfoDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, userInfoFields.Get().Groups)
+	return diefields.ValueListMutOf[string](d, &userInfoFields, 2)
 }
 
 // extra is any additional information provided by the authenticator.
 func (d *UserInfoDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
-	return diefields.MapMutOf(d, userInfoFields.Get().Extra)
+	return diefields.MapMutOf[string, ExtraValue](d, &userInfoFields, 3)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1060,15 +935,15 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authentication/v1",
 	},
 	Tables: func() {
-		boundObjectReferenceFields.Get()
-		selfSubjectReviewFields.Get()
-		selfSubjectReviewStatusFields.Get()
-		tokenRequestFields.Get()
-		tokenRequestSpecFields.Get()
-		tokenRequestStatusFields.Get()
-		tokenReviewFields.Get()
-		tokenReviewSpecFields.Get()
-		tokenReviewStatusFields.Get()
-		userInfoFields.Get()
+		boundObjectReferenceFields.Build()
+		selfSubjectReviewFields.Build()
+		selfSubjectReviewStatusFields.Build()
+		tokenRequestFields.Build()
+		tokenRequestSpecFields.Build()
+		tokenRequestStatusFields.Build()
+		tokenReviewFields.Build()
+		tokenReviewSpecFields.Build()
+		tokenReviewStatusFields.Build()
+		userInfoFields.Build()
 	},
 })

@@ -61,24 +61,11 @@ func (*BookingDieMut) DieFrom(b diebase.DieMutBase[*Booking, *BookingDie, *Booki
 
 var BookingBlank = diebase.BlankOf[Booking, *BookingDie, *BookingDieMut](Booking{TypeMeta: metav1.TypeMeta{APIVersion: "kitchen.example.dev/v1", Kind: "Booking"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type bookingFieldsTable struct {
-	Kind       diefields.Field[*Booking, string]
-	APIVersion diefields.Field[*Booking, string]
-	Metadata   diefields.Struct[*Booking, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Booking, *BookingSpecDie, *BookingSpecDieMut]
-}
-
-var bookingFields = &diefields.Table[*bookingFieldsTable]{Build: func() (f *bookingFieldsTable) {
-	f = new(bookingFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Booking, string]("kind")
-	f.APIVersion = diefields.NewField[*Booking, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Booking, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Booking, *BookingSpecDie, *BookingSpecDieMut]("spec")
-	return
+var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*BookingSpecDie)(nil), DieMut: (*BookingSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -87,7 +74,7 @@ var bookingFields = &diefields.Table[*bookingFieldsTable]{Build: func() (f *book
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *BookingDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingFields.Get().Kind)
+	return diefields.ValueOf[string](d, &bookingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -95,14 +82,16 @@ func (d *BookingDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *BookingDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &bookingFields, 1)
 }
 
 func (d *BookingDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, bookingFields.Get().Metadata)
+	return diefields.Child(d, &bookingFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *BookingDie) Spec() *BookingSpecDie { return diefields.Child(d, bookingFields.Get().Spec) }
+func (d *BookingDie) Spec() *BookingSpecDie {
+	return diefields.Child(d, &bookingFields, 3).(*BookingSpecDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -110,7 +99,7 @@ func (d *BookingDie) Spec() *BookingSpecDie { return diefields.Child(d, bookingF
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *BookingDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &bookingFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -118,15 +107,15 @@ func (d *BookingDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *BookingDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &bookingFields, 1)
 }
 
 func (d *BookingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, bookingFields.Get().Metadata)
+	return diefields.ChildMut(d, &bookingFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *BookingDieMut) Spec() *BookingSpecDieMut {
-	return diefields.ChildMut(d, bookingFields.Get().Spec)
+	return diefields.ChildMut(d, &bookingFields, 3).(*BookingSpecDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -158,66 +147,53 @@ func (*BookingSpecDieMut) DieFrom(b diebase.DieMutBase[*BookingSpec, *BookingSpe
 
 var BookingSpecBlank = diebase.Blank[BookingSpec, *BookingSpecDie, *BookingSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type bookingSpecFieldsTable struct {
-	Guests   diefields.Field[*BookingSpec, int32]
-	Table    diefields.Field[*BookingSpec, string]
-	Seating  diefields.Field[*BookingSpec, string]
-	Requests diefields.ListField[*BookingSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var bookingSpecFields = &diefields.Table[*bookingSpecFieldsTable]{Build: func() (f *bookingSpecFieldsTable) {
-	f = new(bookingSpecFieldsTable)
-	_ = annotated
-	f.Guests = diefields.NewField[*BookingSpec, int32]("guests")
-	f.Table = diefields.NewField[*BookingSpec, string]("table")
-	f.Seating = diefields.NewField[*BookingSpec, string]("seating")
-	f.Requests = diefields.NewValueList[*BookingSpec, string]("requests")
-	return
+var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "guests", Type: (*int32)(nil)},
+	{Wire: "table", Type: (*string)(nil)},
+	{Wire: "seating", Type: (*string)(nil)},
+	{Wire: "requests", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // Guests is how many are coming: at least 1, and at most 12.
 func (d *BookingSpecDie) Guests() diefields.Value[int32] {
-	return diefields.ValueOf(d, bookingSpecFields.Get().Guests)
+	return diefields.ValueOf[int32](d, &bookingSpecFields, 0)
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
 func (d *BookingSpecDie) Table() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingSpecFields.Get().Table)
+	return diefields.ValueOf[string](d, &bookingSpecFields, 1)
 }
 
 // Seating is indoor or outdoor.
 func (d *BookingSpecDie) Seating() diefields.Value[string] {
-	return diefields.ValueOf(d, bookingSpecFields.Get().Seating)
+	return diefields.ValueOf[string](d, &bookingSpecFields, 2)
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
 func (d *BookingSpecDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, bookingSpecFields.Get().Requests)
+	return diefields.ValueListOf[string](d, &bookingSpecFields, 3)
 }
 
 // Guests is how many are coming: at least 1, and at most 12.
 func (d *BookingSpecDieMut) Guests() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, bookingSpecFields.Get().Guests)
+	return diefields.ValueMutOf[int32](d, &bookingSpecFields, 0)
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
 func (d *BookingSpecDieMut) Table() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingSpecFields.Get().Table)
+	return diefields.ValueMutOf[string](d, &bookingSpecFields, 1)
 }
 
 // Seating is indoor or outdoor.
 func (d *BookingSpecDieMut) Seating() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, bookingSpecFields.Get().Seating)
+	return diefields.ValueMutOf[string](d, &bookingSpecFields, 2)
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
 func (d *BookingSpecDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, bookingSpecFields.Get().Requests)
+	return diefields.ValueListMutOf[string](d, &bookingSpecFields, 3)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -280,7 +256,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/tutorials/lessons/18-markers/solution",
 	},
 	Tables: func() {
-		bookingFields.Get()
-		bookingSpecFields.Get()
+		bookingFields.Build()
+		bookingSpecFields.Build()
 	},
 })

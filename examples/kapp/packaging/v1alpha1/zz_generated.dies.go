@@ -66,26 +66,12 @@ func (*PackageInstallDieMut) DieFrom(b diebase.DieMutBase[*PackageInstall, *Pack
 
 var PackageInstallBlank = diebase.BlankOf[PackageInstall, *PackageInstallDie, *PackageInstallDieMut](PackageInstall{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageInstall"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageInstallFieldsTable struct {
-	Kind       diefields.Field[*PackageInstall, string]
-	APIVersion diefields.Field[*PackageInstall, string]
-	Metadata   diefields.Struct[*PackageInstall, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PackageInstall, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
-	Status     diefields.Struct[*PackageInstall, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
-}
-
-var packageInstallFields = &diefields.Table[*packageInstallFieldsTable]{Build: func() (f *packageInstallFieldsTable) {
-	f = new(packageInstallFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PackageInstall, string]("kind")
-	f.APIVersion = diefields.NewField[*PackageInstall, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PackageInstall, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PackageInstall, *PackageInstallSpecDie, *PackageInstallSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PackageInstall, *PackageInstallStatusDie, *PackageInstallStatusDieMut]("status")
-	return
+var packageInstallFields = diefields.Table{Of: (*PackageInstall)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PackageInstallSpecDie)(nil), DieMut: (*PackageInstallSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PackageInstallStatusDie)(nil), DieMut: (*PackageInstallStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -94,7 +80,7 @@ var packageInstallFields = &diefields.Table[*packageInstallFieldsTable]{Build: f
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageInstallDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallFields.Get().Kind)
+	return diefields.ValueOf[string](d, &packageInstallFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -102,20 +88,20 @@ func (d *PackageInstallDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageInstallDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &packageInstallFields, 1)
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageInstallDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, packageInstallFields.Get().Metadata)
+	return diefields.Child(d, &packageInstallFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *PackageInstallDie) Spec() *PackageInstallSpecDie {
-	return diefields.Child(d, packageInstallFields.Get().Spec)
+	return diefields.Child(d, &packageInstallFields, 3).(*PackageInstallSpecDie)
 }
 
 func (d *PackageInstallDie) Status() *PackageInstallStatusDie {
-	return diefields.Child(d, packageInstallFields.Get().Status)
+	return diefields.Child(d, &packageInstallFields, 4).(*PackageInstallStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -124,7 +110,7 @@ func (d *PackageInstallDie) Status() *PackageInstallStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageInstallDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &packageInstallFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -132,20 +118,20 @@ func (d *PackageInstallDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageInstallDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &packageInstallFields, 1)
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageInstallDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, packageInstallFields.Get().Metadata)
+	return diefields.ChildMut(d, &packageInstallFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *PackageInstallDieMut) Spec() *PackageInstallSpecDieMut {
-	return diefields.ChildMut(d, packageInstallFields.Get().Spec)
+	return diefields.ChildMut(d, &packageInstallFields, 3).(*PackageInstallSpecDieMut)
 }
 
 func (d *PackageInstallDieMut) Status() *PackageInstallStatusDieMut {
-	return diefields.ChildMut(d, packageInstallFields.Get().Status)
+	return diefields.ChildMut(d, &packageInstallFields, 4).(*PackageInstallStatusDieMut)
 }
 
 // PackageInstallListDie is the PackageInstallList of immutable dies, PackageInstallDie.
@@ -193,140 +179,122 @@ func (*PackageInstallSpecDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallSpe
 
 var PackageInstallSpecBlank = diebase.Blank[PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageInstallSpecFieldsTable struct {
-	ServiceAccountName diefields.Field[*PackageInstallSpec, string]
-	Cluster            diefields.Struct[*PackageInstallSpec, *kappctrlv1alpha1.AppClusterDie, *kappctrlv1alpha1.AppClusterDieMut]
-	PackageRef         diefields.Struct[*PackageInstallSpec, *PackageRefDie, *PackageRefDieMut]
-	Values             diefields.ListField[*PackageInstallSpec, PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
-	Paused             diefields.Field[*PackageInstallSpec, bool]
-	Canceled           diefields.Field[*PackageInstallSpec, bool]
-	SyncPeriod         diefields.Field[*PackageInstallSpec, *diemetav1.Duration]
-	NoopDelete         diefields.Field[*PackageInstallSpec, bool]
-	DefaultNamespace   diefields.Field[*PackageInstallSpec, string]
-}
-
-var packageInstallSpecFields = &diefields.Table[*packageInstallSpecFieldsTable]{Build: func() (f *packageInstallSpecFieldsTable) {
-	f = new(packageInstallSpecFieldsTable)
-	_ = annotated
-	f.ServiceAccountName = diefields.NewField[*PackageInstallSpec, string]("serviceAccountName")
-	f.Cluster = diefields.NewStruct[*PackageInstallSpec, *kappctrlv1alpha1.AppClusterDie, *kappctrlv1alpha1.AppClusterDieMut]("cluster")
-	f.PackageRef = diefields.NewStruct[*PackageInstallSpec, *PackageRefDie, *PackageRefDieMut]("packageRef")
-	f.Values = diefields.NewList[*PackageInstallSpec, PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]("values")
-	f.Paused = diefields.NewField[*PackageInstallSpec, bool]("paused")
-	f.Canceled = diefields.NewField[*PackageInstallSpec, bool]("canceled")
-	f.SyncPeriod = diefields.NewField[*PackageInstallSpec, *diemetav1.Duration]("syncPeriod")
-	f.NoopDelete = diefields.NewField[*PackageInstallSpec, bool]("noopDelete")
-	f.DefaultNamespace = diefields.NewField[*PackageInstallSpec, string]("defaultNamespace")
-	return
+var packageInstallSpecFields = diefields.Table{Of: (*PackageInstallSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "serviceAccountName", Type: (*string)(nil)},
+	{Wire: "cluster", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppClusterDie)(nil), DieMut: (*kappctrlv1alpha1.AppClusterDieMut)(nil)},
+	{Wire: "packageRef", Kind: diefields.Struct, Die: (*PackageRefDie)(nil), DieMut: (*PackageRefDieMut)(nil)},
+	{Wire: "values", Kind: diefields.Items, Type: (*PackageInstallValues)(nil), Die: (*PackageInstallValuesDie)(nil), DieMut: (*PackageInstallValuesDieMut)(nil)},
+	{Wire: "paused", Type: (*bool)(nil)},
+	{Wire: "canceled", Type: (*bool)(nil)},
+	{Wire: "syncPeriod", Type: (**diemetav1.Duration)(nil)},
+	{Wire: "noopDelete", Type: (*bool)(nil)},
+	{Wire: "defaultNamespace", Type: (*string)(nil)},
 }}
 
 // Specifies service account that will be used to install underlying package contents
 func (d *PackageInstallSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallSpecFields.Get().ServiceAccountName)
+	return diefields.ValueOf[string](d, &packageInstallSpecFields, 0)
 }
 
 // Specifies that Package should be deployed to destination cluster;
 // by default, cluster is same as where this resource resides (optional)
 func (d *PackageInstallSpecDie) Cluster() *kappctrlv1alpha1.AppClusterDie {
-	return diefields.Child(d, packageInstallSpecFields.Get().Cluster)
+	return diefields.Child(d, &packageInstallSpecFields, 1).(*kappctrlv1alpha1.AppClusterDie)
 }
 
 // Specifies the name of the package to install (required)
 func (d *PackageInstallSpecDie) PackageRef() *PackageRefDie {
-	return diefields.Child(d, packageInstallSpecFields.Get().PackageRef)
+	return diefields.Child(d, &packageInstallSpecFields, 2).(*PackageRefDie)
 }
 
 // Values to be included in package's templating step
 // (currently only included in the first templating step) (optional)
 func (d *PackageInstallSpecDie) Values() *diefields.List[PackageInstallValues, *PackageInstallValuesDie] {
-	return diefields.ListOf(d, packageInstallSpecFields.Get().Values)
+	return diefields.ListOf[PackageInstallValues, *PackageInstallValuesDie](d, &packageInstallSpecFields, 3)
 }
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
 func (d *PackageInstallSpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf(d, packageInstallSpecFields.Get().Paused)
+	return diefields.ValueOf[bool](d, &packageInstallSpecFields, 4)
 }
 
 // Canceled when set to true will stop all active changes
 func (d *PackageInstallSpecDie) Canceled() diefields.Value[bool] {
-	return diefields.ValueOf(d, packageInstallSpecFields.Get().Canceled)
+	return diefields.ValueOf[bool](d, &packageInstallSpecFields, 5)
 }
 
 // Controls frequency of App reconciliation in time + unit
 // format. Always >= 30s. If value below 30s is specified,
 // 30s will be used.
 func (d *PackageInstallSpecDie) SyncPeriod() diefields.Optional[diemetav1.Duration] {
-	return diefields.OptionalOf(d, packageInstallSpecFields.Get().SyncPeriod)
+	return diefields.OptionalOf[diemetav1.Duration](d, &packageInstallSpecFields, 6)
 }
 
 // When NoopDelete set to true, PackageInstall deletion
 // should delete PackageInstall/App CR but preserve App's
 // associated resources.
 func (d *PackageInstallSpecDie) NoopDelete() diefields.Value[bool] {
-	return diefields.ValueOf(d, packageInstallSpecFields.Get().NoopDelete)
+	return diefields.ValueOf[bool](d, &packageInstallSpecFields, 7)
 }
 
 // Specifies the default namespace to install the Package resources, by default this is
 // same as the PackageInstall namespace (optional; v0.48.0+)
 func (d *PackageInstallSpecDie) DefaultNamespace() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallSpecFields.Get().DefaultNamespace)
+	return diefields.ValueOf[string](d, &packageInstallSpecFields, 8)
 }
 
 // Specifies service account that will be used to install underlying package contents
 func (d *PackageInstallSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallSpecFields.Get().ServiceAccountName)
+	return diefields.ValueMutOf[string](d, &packageInstallSpecFields, 0)
 }
 
 // Specifies that Package should be deployed to destination cluster;
 // by default, cluster is same as where this resource resides (optional)
 func (d *PackageInstallSpecDieMut) Cluster() *kappctrlv1alpha1.AppClusterDieMut {
-	return diefields.ChildMut(d, packageInstallSpecFields.Get().Cluster)
+	return diefields.ChildMut(d, &packageInstallSpecFields, 1).(*kappctrlv1alpha1.AppClusterDieMut)
 }
 
 // Specifies the name of the package to install (required)
 func (d *PackageInstallSpecDieMut) PackageRef() *PackageRefDieMut {
-	return diefields.ChildMut(d, packageInstallSpecFields.Get().PackageRef)
+	return diefields.ChildMut(d, &packageInstallSpecFields, 2).(*PackageRefDieMut)
 }
 
 // Values to be included in package's templating step
 // (currently only included in the first templating step) (optional)
 func (d *PackageInstallSpecDieMut) Values() *diefields.ListMut[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut] {
-	return diefields.ListMutOf(d, packageInstallSpecFields.Get().Values)
+	return diefields.ListMutOf[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut](d, &packageInstallSpecFields, 3)
 }
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
 func (d *PackageInstallSpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, packageInstallSpecFields.Get().Paused)
+	return diefields.ValueMutOf[bool](d, &packageInstallSpecFields, 4)
 }
 
 // Canceled when set to true will stop all active changes
 func (d *PackageInstallSpecDieMut) Canceled() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, packageInstallSpecFields.Get().Canceled)
+	return diefields.ValueMutOf[bool](d, &packageInstallSpecFields, 5)
 }
 
 // Controls frequency of App reconciliation in time + unit
 // format. Always >= 30s. If value below 30s is specified,
 // 30s will be used.
 func (d *PackageInstallSpecDieMut) SyncPeriod() diefields.OptionalMut[diemetav1.Duration] {
-	return diefields.OptionalMutOf(d, packageInstallSpecFields.Get().SyncPeriod)
+	return diefields.OptionalMutOf[diemetav1.Duration](d, &packageInstallSpecFields, 6)
 }
 
 // When NoopDelete set to true, PackageInstall deletion
 // should delete PackageInstall/App CR but preserve App's
 // associated resources.
 func (d *PackageInstallSpecDieMut) NoopDelete() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, packageInstallSpecFields.Get().NoopDelete)
+	return diefields.ValueMutOf[bool](d, &packageInstallSpecFields, 7)
 }
 
 // Specifies the default namespace to install the Package resources, by default this is
 // same as the PackageInstall namespace (optional; v0.48.0+)
 func (d *PackageInstallSpecDieMut) DefaultNamespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallSpecFields.Get().DefaultNamespace)
+	return diefields.ValueMutOf[string](d, &packageInstallSpecFields, 8)
 }
 
 // +kubebuilder:object:generate=false
@@ -356,100 +324,84 @@ func (*PackageInstallStatusDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallS
 
 var PackageInstallStatusBlank = diebase.Blank[PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageInstallStatusFieldsTable struct {
-	ObservedGeneration   diefields.Field[*PackageInstallStatus, int64]
-	Conditions           diefields.ListField[*PackageInstallStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
-	FriendlyDescription  diefields.Field[*PackageInstallStatus, string]
-	UsefulErrorMessage   diefields.Field[*PackageInstallStatus, string]
-	Version              diefields.Field[*PackageInstallStatus, string]
-	LastAttemptedVersion diefields.Field[*PackageInstallStatus, string]
-	GenericStatus        diefields.Struct[*PackageInstallStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
-}
-
-var packageInstallStatusFields = &diefields.Table[*packageInstallStatusFieldsTable]{Build: func() (f *packageInstallStatusFieldsTable) {
-	f = new(packageInstallStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*PackageInstallStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*PackageInstallStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[*PackageInstallStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[*PackageInstallStatus, string]("usefulErrorMessage")
-	f.Version = diefields.NewField[*PackageInstallStatus, string]("version")
-	f.LastAttemptedVersion = diefields.NewField[*PackageInstallStatus, string]("lastAttemptedVersion")
-	f.GenericStatus = diefields.NewInlineStruct[*PackageInstallStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
-	return
+var packageInstallStatusFields = diefields.Table{Of: (*PackageInstallStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*kappctrlv1alpha1.Condition)(nil), Die: (*kappctrlv1alpha1.ConditionDie)(nil), DieMut: (*kappctrlv1alpha1.ConditionDieMut)(nil)},
+	{Wire: "friendlyDescription", Type: (*string)(nil)},
+	{Wire: "usefulErrorMessage", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "lastAttemptedVersion", Type: (*string)(nil)},
+	{Kind: diefields.Inline, Die: (*kappctrlv1alpha1.GenericStatusDie)(nil), DieMut: (*kappctrlv1alpha1.GenericStatusDieMut)(nil)},
 }}
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *PackageInstallStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, packageInstallStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &packageInstallStatusFields, 0)
 }
 
 func (d *PackageInstallStatusDie) Conditions() *diefields.List[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie] {
-	return diefields.ListOf(d, packageInstallStatusFields.Get().Conditions)
+	return diefields.ListOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie](d, &packageInstallStatusFields, 1)
 }
 
 func (d *PackageInstallStatusDie) FriendlyDescription() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallStatusFields.Get().FriendlyDescription)
+	return diefields.ValueOf[string](d, &packageInstallStatusFields, 2)
 }
 
 func (d *PackageInstallStatusDie) UsefulErrorMessage() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueOf[string](d, &packageInstallStatusFields, 3)
 }
 
 // TODO this is desired resolved version (not actually deployed)
 func (d *PackageInstallStatusDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallStatusFields.Get().Version)
+	return diefields.ValueOf[string](d, &packageInstallStatusFields, 4)
 }
 
 // LastAttemptedVersion specifies what version was last attempted to be installed.
 // It does _not_ indicate it was successfully installed.
 func (d *PackageInstallStatusDie) LastAttemptedVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallStatusFields.Get().LastAttemptedVersion)
+	return diefields.ValueOf[string](d, &packageInstallStatusFields, 5)
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageInstallStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatusDie {
-	return diefields.Child(d, packageInstallStatusFields.Get().GenericStatus)
+	return diefields.Child(d, &packageInstallStatusFields, 6).(*kappctrlv1alpha1.GenericStatusDie)
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *PackageInstallStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, packageInstallStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &packageInstallStatusFields, 0)
 }
 
 func (d *PackageInstallStatusDieMut) Conditions() *diefields.ListMut[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut] {
-	return diefields.ListMutOf(d, packageInstallStatusFields.Get().Conditions)
+	return diefields.ListMutOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut](d, &packageInstallStatusFields, 1)
 }
 
 func (d *PackageInstallStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallStatusFields.Get().FriendlyDescription)
+	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 2)
 }
 
 func (d *PackageInstallStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 3)
 }
 
 // TODO this is desired resolved version (not actually deployed)
 func (d *PackageInstallStatusDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallStatusFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 4)
 }
 
 // LastAttemptedVersion specifies what version was last attempted to be installed.
 // It does _not_ indicate it was successfully installed.
 func (d *PackageInstallStatusDieMut) LastAttemptedVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallStatusFields.Get().LastAttemptedVersion)
+	return diefields.ValueMutOf[string](d, &packageInstallStatusFields, 5)
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageInstallStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericStatusDieMut {
-	return diefields.ChildMut(d, packageInstallStatusFields.Get().GenericStatus)
+	return diefields.ChildMut(d, &packageInstallStatusFields, 6).(*kappctrlv1alpha1.GenericStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -479,26 +431,16 @@ func (*PackageInstallValuesDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallV
 
 var PackageInstallValuesBlank = diebase.Blank[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageInstallValuesFieldsTable struct {
-	SecretRef diefields.Struct[*PackageInstallValues, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
-}
-
-var packageInstallValuesFields = &diefields.Table[*packageInstallValuesFieldsTable]{Build: func() (f *packageInstallValuesFieldsTable) {
-	f = new(packageInstallValuesFieldsTable)
-	_ = annotated
-	f.SecretRef = diefields.NewStruct[*PackageInstallValues, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]("secretRef")
-	return
+var packageInstallValuesFields = diefields.Table{Of: (*PackageInstallValues)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*PackageInstallValuesSecretRefDie)(nil), DieMut: (*PackageInstallValuesSecretRefDieMut)(nil)},
 }}
 
 func (d *PackageInstallValuesDie) SecretRef() *PackageInstallValuesSecretRefDie {
-	return diefields.Child(d, packageInstallValuesFields.Get().SecretRef)
+	return diefields.Child(d, &packageInstallValuesFields, 0).(*PackageInstallValuesSecretRefDie)
 }
 
 func (d *PackageInstallValuesDieMut) SecretRef() *PackageInstallValuesSecretRefDieMut {
-	return diefields.ChildMut(d, packageInstallValuesFields.Get().SecretRef)
+	return diefields.ChildMut(d, &packageInstallValuesFields, 0).(*PackageInstallValuesSecretRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -528,36 +470,25 @@ func (*PackageInstallValuesSecretRefDieMut) DieFrom(b diebase.DieMutBase[*Packag
 
 var PackageInstallValuesSecretRefBlank = diebase.Blank[PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageInstallValuesSecretRefFieldsTable struct {
-	Name diefields.Field[*PackageInstallValuesSecretRef, string]
-	Key  diefields.Field[*PackageInstallValuesSecretRef, string]
-}
-
-var packageInstallValuesSecretRefFields = &diefields.Table[*packageInstallValuesSecretRefFieldsTable]{Build: func() (f *packageInstallValuesSecretRefFieldsTable) {
-	f = new(packageInstallValuesSecretRefFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*PackageInstallValuesSecretRef, string]("name")
-	f.Key = diefields.NewField[*PackageInstallValuesSecretRef, string]("key")
-	return
+var packageInstallValuesSecretRefFields = diefields.Table{Of: (*PackageInstallValuesSecretRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "key", Type: (*string)(nil)},
 }}
 
 func (d *PackageInstallValuesSecretRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallValuesSecretRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &packageInstallValuesSecretRefFields, 0)
 }
 
 func (d *PackageInstallValuesSecretRefDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, packageInstallValuesSecretRefFields.Get().Key)
+	return diefields.ValueOf[string](d, &packageInstallValuesSecretRefFields, 1)
 }
 
 func (d *PackageInstallValuesSecretRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallValuesSecretRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &packageInstallValuesSecretRefFields, 0)
 }
 
 func (d *PackageInstallValuesSecretRefDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageInstallValuesSecretRefFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &packageInstallValuesSecretRefFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -587,36 +518,25 @@ func (*PackageRefDieMut) DieFrom(b diebase.DieMutBase[*PackageRef, *PackageRefDi
 
 var PackageRefBlank = diebase.Blank[PackageRef, *PackageRefDie, *PackageRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageRefFieldsTable struct {
-	RefName          diefields.Field[*PackageRef, string]
-	VersionSelection diefields.Struct[*PackageRef, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]
-}
-
-var packageRefFields = &diefields.Table[*packageRefFieldsTable]{Build: func() (f *packageRefFieldsTable) {
-	f = new(packageRefFieldsTable)
-	_ = annotated
-	f.RefName = diefields.NewField[*PackageRef, string]("refName")
-	f.VersionSelection = diefields.NewStruct[*PackageRef, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]("versionSelection")
-	return
+var packageRefFields = diefields.Table{Of: (*PackageRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "refName", Type: (*string)(nil)},
+	{Wire: "versionSelection", Kind: diefields.Struct, Die: (*vendirv1alpha1.VersionSelectionSemverDie)(nil), DieMut: (*vendirv1alpha1.VersionSelectionSemverDieMut)(nil)},
 }}
 
 func (d *PackageRefDie) RefName() diefields.Value[string] {
-	return diefields.ValueOf(d, packageRefFields.Get().RefName)
+	return diefields.ValueOf[string](d, &packageRefFields, 0)
 }
 
 func (d *PackageRefDie) VersionSelection() *vendirv1alpha1.VersionSelectionSemverDie {
-	return diefields.Child(d, packageRefFields.Get().VersionSelection)
+	return diefields.Child(d, &packageRefFields, 1).(*vendirv1alpha1.VersionSelectionSemverDie)
 }
 
 func (d *PackageRefDieMut) RefName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageRefFields.Get().RefName)
+	return diefields.ValueMutOf[string](d, &packageRefFields, 0)
 }
 
 func (d *PackageRefDieMut) VersionSelection() *vendirv1alpha1.VersionSelectionSemverDieMut {
-	return diefields.ChildMut(d, packageRefFields.Get().VersionSelection)
+	return diefields.ChildMut(d, &packageRefFields, 1).(*vendirv1alpha1.VersionSelectionSemverDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -649,26 +569,12 @@ func (*PackageRepositoryDieMut) DieFrom(b diebase.DieMutBase[*PackageRepository,
 
 var PackageRepositoryBlank = diebase.BlankOf[PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut](PackageRepository{TypeMeta: metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageRepository"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageRepositoryFieldsTable struct {
-	Kind       diefields.Field[*PackageRepository, string]
-	APIVersion diefields.Field[*PackageRepository, string]
-	Metadata   diefields.Struct[*PackageRepository, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PackageRepository, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
-	Status     diefields.Struct[*PackageRepository, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
-}
-
-var packageRepositoryFields = &diefields.Table[*packageRepositoryFieldsTable]{Build: func() (f *packageRepositoryFieldsTable) {
-	f = new(packageRepositoryFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PackageRepository, string]("kind")
-	f.APIVersion = diefields.NewField[*PackageRepository, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PackageRepository, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PackageRepository, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PackageRepository, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]("status")
-	return
+var packageRepositoryFields = diefields.Table{Of: (*PackageRepository)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PackageRepositorySpecDie)(nil), DieMut: (*PackageRepositorySpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PackageRepositoryStatusDie)(nil), DieMut: (*PackageRepositoryStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -677,7 +583,7 @@ var packageRepositoryFields = &diefields.Table[*packageRepositoryFieldsTable]{Bu
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageRepositoryDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, packageRepositoryFields.Get().Kind)
+	return diefields.ValueOf[string](d, &packageRepositoryFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -685,20 +591,20 @@ func (d *PackageRepositoryDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageRepositoryDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, packageRepositoryFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &packageRepositoryFields, 1)
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageRepositoryDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, packageRepositoryFields.Get().Metadata)
+	return diefields.Child(d, &packageRepositoryFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 func (d *PackageRepositoryDie) Spec() *PackageRepositorySpecDie {
-	return diefields.Child(d, packageRepositoryFields.Get().Spec)
+	return diefields.Child(d, &packageRepositoryFields, 3).(*PackageRepositorySpecDie)
 }
 
 func (d *PackageRepositoryDie) Status() *PackageRepositoryStatusDie {
-	return diefields.Child(d, packageRepositoryFields.Get().Status)
+	return diefields.Child(d, &packageRepositoryFields, 4).(*PackageRepositoryStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -707,7 +613,7 @@ func (d *PackageRepositoryDie) Status() *PackageRepositoryStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PackageRepositoryDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageRepositoryFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &packageRepositoryFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -715,20 +621,20 @@ func (d *PackageRepositoryDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PackageRepositoryDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageRepositoryFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &packageRepositoryFields, 1)
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *PackageRepositoryDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, packageRepositoryFields.Get().Metadata)
+	return diefields.ChildMut(d, &packageRepositoryFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 func (d *PackageRepositoryDieMut) Spec() *PackageRepositorySpecDieMut {
-	return diefields.ChildMut(d, packageRepositoryFields.Get().Spec)
+	return diefields.ChildMut(d, &packageRepositoryFields, 3).(*PackageRepositorySpecDieMut)
 }
 
 func (d *PackageRepositoryDieMut) Status() *PackageRepositoryStatusDieMut {
-	return diefields.ChildMut(d, packageRepositoryFields.Get().Status)
+	return diefields.ChildMut(d, &packageRepositoryFields, 4).(*PackageRepositoryStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -758,78 +664,64 @@ func (*PackageRepositoryFetchDieMut) DieFrom(b diebase.DieMutBase[*PackageReposi
 
 var PackageRepositoryFetchBlank = diebase.Blank[PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageRepositoryFetchFieldsTable struct {
-	Image        diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImageDie, *kappctrlv1alpha1.AppFetchImageDieMut]
-	HTTP         diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchHTTPDie, *kappctrlv1alpha1.AppFetchHTTPDieMut]
-	Git          diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchGitDie, *kappctrlv1alpha1.AppFetchGitDieMut]
-	ImgpkgBundle diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImgpkgBundleDie, *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut]
-	Inline       diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchInlineDie, *kappctrlv1alpha1.AppFetchInlineDieMut]
-}
-
-var packageRepositoryFetchFields = &diefields.Table[*packageRepositoryFetchFieldsTable]{Build: func() (f *packageRepositoryFetchFieldsTable) {
-	f = new(packageRepositoryFetchFieldsTable)
-	_ = annotated
-	f.Image = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImageDie, *kappctrlv1alpha1.AppFetchImageDieMut]("image")
-	f.HTTP = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchHTTPDie, *kappctrlv1alpha1.AppFetchHTTPDieMut]("http")
-	f.Git = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchGitDie, *kappctrlv1alpha1.AppFetchGitDieMut]("git")
-	f.ImgpkgBundle = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImgpkgBundleDie, *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut]("imgpkgBundle")
-	f.Inline = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchInlineDie, *kappctrlv1alpha1.AppFetchInlineDieMut]("inline")
-	return
+var packageRepositoryFetchFields = diefields.Table{Of: (*PackageRepositoryFetch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "image", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchImageDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchImageDieMut)(nil)},
+	{Wire: "http", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchHTTPDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchHTTPDieMut)(nil)},
+	{Wire: "git", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchGitDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchGitDieMut)(nil)},
+	{Wire: "imgpkgBundle", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchImgpkgBundleDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchImgpkgBundleDieMut)(nil)},
+	{Wire: "inline", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppFetchInlineDie)(nil), DieMut: (*kappctrlv1alpha1.AppFetchInlineDieMut)(nil)},
 }}
 
 // Image url; unqualified, tagged, or
 // digest references supported (required)
 func (d *PackageRepositoryFetchDie) Image() *kappctrlv1alpha1.AppFetchImageDie {
-	return diefields.Child(d, packageRepositoryFetchFields.Get().Image)
+	return diefields.Child(d, &packageRepositoryFetchFields, 0).(*kappctrlv1alpha1.AppFetchImageDie)
 }
 
 // Uses http library to fetch file containing packages
 func (d *PackageRepositoryFetchDie) HTTP() *kappctrlv1alpha1.AppFetchHTTPDie {
-	return diefields.Child(d, packageRepositoryFetchFields.Get().HTTP)
+	return diefields.Child(d, &packageRepositoryFetchFields, 1).(*kappctrlv1alpha1.AppFetchHTTPDie)
 }
 
 // Uses git to clone repository containing package list
 func (d *PackageRepositoryFetchDie) Git() *kappctrlv1alpha1.AppFetchGitDie {
-	return diefields.Child(d, packageRepositoryFetchFields.Get().Git)
+	return diefields.Child(d, &packageRepositoryFetchFields, 2).(*kappctrlv1alpha1.AppFetchGitDie)
 }
 
 // Pulls imgpkg bundle from Docker/OCI registry
 func (d *PackageRepositoryFetchDie) ImgpkgBundle() *kappctrlv1alpha1.AppFetchImgpkgBundleDie {
-	return diefields.Child(d, packageRepositoryFetchFields.Get().ImgpkgBundle)
+	return diefields.Child(d, &packageRepositoryFetchFields, 3).(*kappctrlv1alpha1.AppFetchImgpkgBundleDie)
 }
 
 // Pull content from within this resource; or other resources in the cluster
 func (d *PackageRepositoryFetchDie) Inline() *kappctrlv1alpha1.AppFetchInlineDie {
-	return diefields.Child(d, packageRepositoryFetchFields.Get().Inline)
+	return diefields.Child(d, &packageRepositoryFetchFields, 4).(*kappctrlv1alpha1.AppFetchInlineDie)
 }
 
 // Image url; unqualified, tagged, or
 // digest references supported (required)
 func (d *PackageRepositoryFetchDieMut) Image() *kappctrlv1alpha1.AppFetchImageDieMut {
-	return diefields.ChildMut(d, packageRepositoryFetchFields.Get().Image)
+	return diefields.ChildMut(d, &packageRepositoryFetchFields, 0).(*kappctrlv1alpha1.AppFetchImageDieMut)
 }
 
 // Uses http library to fetch file containing packages
 func (d *PackageRepositoryFetchDieMut) HTTP() *kappctrlv1alpha1.AppFetchHTTPDieMut {
-	return diefields.ChildMut(d, packageRepositoryFetchFields.Get().HTTP)
+	return diefields.ChildMut(d, &packageRepositoryFetchFields, 1).(*kappctrlv1alpha1.AppFetchHTTPDieMut)
 }
 
 // Uses git to clone repository containing package list
 func (d *PackageRepositoryFetchDieMut) Git() *kappctrlv1alpha1.AppFetchGitDieMut {
-	return diefields.ChildMut(d, packageRepositoryFetchFields.Get().Git)
+	return diefields.ChildMut(d, &packageRepositoryFetchFields, 2).(*kappctrlv1alpha1.AppFetchGitDieMut)
 }
 
 // Pulls imgpkg bundle from Docker/OCI registry
 func (d *PackageRepositoryFetchDieMut) ImgpkgBundle() *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut {
-	return diefields.ChildMut(d, packageRepositoryFetchFields.Get().ImgpkgBundle)
+	return diefields.ChildMut(d, &packageRepositoryFetchFields, 3).(*kappctrlv1alpha1.AppFetchImgpkgBundleDieMut)
 }
 
 // Pull content from within this resource; or other resources in the cluster
 func (d *PackageRepositoryFetchDieMut) Inline() *kappctrlv1alpha1.AppFetchInlineDieMut {
-	return diefields.ChildMut(d, packageRepositoryFetchFields.Get().Inline)
+	return diefields.ChildMut(d, &packageRepositoryFetchFields, 4).(*kappctrlv1alpha1.AppFetchInlineDieMut)
 }
 
 // PackageRepositoryListDie is the PackageRepositoryList of immutable dies, PackageRepositoryDie.
@@ -877,52 +769,40 @@ func (*PackageRepositorySpecDieMut) DieFrom(b diebase.DieMutBase[*PackageReposit
 
 var PackageRepositorySpecBlank = diebase.Blank[PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageRepositorySpecFieldsTable struct {
-	Paused     diefields.Field[*PackageRepositorySpec, bool]
-	SyncPeriod diefields.Field[*PackageRepositorySpec, *diemetav1.Duration]
-	Fetch      diefields.Struct[*PackageRepositorySpec, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
-}
-
-var packageRepositorySpecFields = &diefields.Table[*packageRepositorySpecFieldsTable]{Build: func() (f *packageRepositorySpecFieldsTable) {
-	f = new(packageRepositorySpecFieldsTable)
-	_ = annotated
-	f.Paused = diefields.NewField[*PackageRepositorySpec, bool]("paused")
-	f.SyncPeriod = diefields.NewField[*PackageRepositorySpec, *diemetav1.Duration]("syncPeriod")
-	f.Fetch = diefields.NewStruct[*PackageRepositorySpec, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]("fetch")
-	return
+var packageRepositorySpecFields = diefields.Table{Of: (*PackageRepositorySpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paused", Type: (*bool)(nil)},
+	{Wire: "syncPeriod", Type: (**diemetav1.Duration)(nil)},
+	{Wire: "fetch", Kind: diefields.Struct, Die: (*PackageRepositoryFetchDie)(nil), DieMut: (*PackageRepositoryFetchDieMut)(nil)},
 }}
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
 func (d *PackageRepositorySpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf(d, packageRepositorySpecFields.Get().Paused)
+	return diefields.ValueOf[bool](d, &packageRepositorySpecFields, 0)
 }
 
 // Controls frequency of PackageRepository reconciliation
 func (d *PackageRepositorySpecDie) SyncPeriod() diefields.Optional[diemetav1.Duration] {
-	return diefields.OptionalOf(d, packageRepositorySpecFields.Get().SyncPeriod)
+	return diefields.OptionalOf[diemetav1.Duration](d, &packageRepositorySpecFields, 1)
 }
 
 func (d *PackageRepositorySpecDie) Fetch() *PackageRepositoryFetchDie {
-	return diefields.Child(d, packageRepositorySpecFields.Get().Fetch)
+	return diefields.Child(d, &packageRepositorySpecFields, 2).(*PackageRepositoryFetchDie)
 }
 
 // Paused when set to true will ignore all pending changes,
 // once it set back to false, pending changes will be applied
 func (d *PackageRepositorySpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, packageRepositorySpecFields.Get().Paused)
+	return diefields.ValueMutOf[bool](d, &packageRepositorySpecFields, 0)
 }
 
 // Controls frequency of PackageRepository reconciliation
 func (d *PackageRepositorySpecDieMut) SyncPeriod() diefields.OptionalMut[diemetav1.Duration] {
-	return diefields.OptionalMutOf(d, packageRepositorySpecFields.Get().SyncPeriod)
+	return diefields.OptionalMutOf[diemetav1.Duration](d, &packageRepositorySpecFields, 1)
 }
 
 func (d *PackageRepositorySpecDieMut) Fetch() *PackageRepositoryFetchDieMut {
-	return diefields.ChildMut(d, packageRepositorySpecFields.Get().Fetch)
+	return diefields.ChildMut(d, &packageRepositorySpecFields, 2).(*PackageRepositoryFetchDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -952,124 +832,105 @@ func (*PackageRepositoryStatusDieMut) DieFrom(b diebase.DieMutBase[*PackageRepos
 
 var PackageRepositoryStatusBlank = diebase.Blank[PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type packageRepositoryStatusFieldsTable struct {
-	Fetch                         diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusFetchDie, *kappctrlv1alpha1.AppStatusFetchDieMut]
-	Template                      diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusTemplateDie, *kappctrlv1alpha1.AppStatusTemplateDieMut]
-	Deploy                        diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusDeployDie, *kappctrlv1alpha1.AppStatusDeployDieMut]
-	ConsecutiveReconcileSuccesses diefields.Field[*PackageRepositoryStatus, int]
-	ConsecutiveReconcileFailures  diefields.Field[*PackageRepositoryStatus, int]
-	ObservedGeneration            diefields.Field[*PackageRepositoryStatus, int64]
-	Conditions                    diefields.ListField[*PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
-	FriendlyDescription           diefields.Field[*PackageRepositoryStatus, string]
-	UsefulErrorMessage            diefields.Field[*PackageRepositoryStatus, string]
-	GenericStatus                 diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
-}
-
-var packageRepositoryStatusFields = &diefields.Table[*packageRepositoryStatusFieldsTable]{Build: func() (f *packageRepositoryStatusFieldsTable) {
-	f = new(packageRepositoryStatusFieldsTable)
-	_ = annotated
-	f.Fetch = diefields.NewStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusFetchDie, *kappctrlv1alpha1.AppStatusFetchDieMut]("fetch")
-	f.Template = diefields.NewStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusTemplateDie, *kappctrlv1alpha1.AppStatusTemplateDieMut]("template")
-	f.Deploy = diefields.NewStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusDeployDie, *kappctrlv1alpha1.AppStatusDeployDieMut]("deploy")
-	f.ConsecutiveReconcileSuccesses = diefields.NewField[*PackageRepositoryStatus, int]("consecutiveReconcileSuccesses")
-	f.ConsecutiveReconcileFailures = diefields.NewField[*PackageRepositoryStatus, int]("consecutiveReconcileFailures")
-	f.ObservedGeneration = diefields.NewField[*PackageRepositoryStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[*PackageRepositoryStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[*PackageRepositoryStatus, string]("usefulErrorMessage")
-	f.GenericStatus = diefields.NewInlineStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
-	return
+var packageRepositoryStatusFields = diefields.Table{Of: (*PackageRepositoryStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "fetch", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusFetchDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusFetchDieMut)(nil)},
+	{Wire: "template", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusTemplateDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusTemplateDieMut)(nil)},
+	{Wire: "deploy", Kind: diefields.Struct, Die: (*kappctrlv1alpha1.AppStatusDeployDie)(nil), DieMut: (*kappctrlv1alpha1.AppStatusDeployDieMut)(nil)},
+	{Wire: "consecutiveReconcileSuccesses", Type: (*int)(nil)},
+	{Wire: "consecutiveReconcileFailures", Type: (*int)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*kappctrlv1alpha1.Condition)(nil), Die: (*kappctrlv1alpha1.ConditionDie)(nil), DieMut: (*kappctrlv1alpha1.ConditionDieMut)(nil)},
+	{Wire: "friendlyDescription", Type: (*string)(nil)},
+	{Wire: "usefulErrorMessage", Type: (*string)(nil)},
+	{Kind: diefields.Inline, Die: (*kappctrlv1alpha1.GenericStatusDie)(nil), DieMut: (*kappctrlv1alpha1.GenericStatusDieMut)(nil)},
 }}
 
 func (d *PackageRepositoryStatusDie) Fetch() *kappctrlv1alpha1.AppStatusFetchDie {
-	return diefields.Child(d, packageRepositoryStatusFields.Get().Fetch)
+	return diefields.Child(d, &packageRepositoryStatusFields, 0).(*kappctrlv1alpha1.AppStatusFetchDie)
 }
 
 func (d *PackageRepositoryStatusDie) Template() *kappctrlv1alpha1.AppStatusTemplateDie {
-	return diefields.Child(d, packageRepositoryStatusFields.Get().Template)
+	return diefields.Child(d, &packageRepositoryStatusFields, 1).(*kappctrlv1alpha1.AppStatusTemplateDie)
 }
 
 func (d *PackageRepositoryStatusDie) Deploy() *kappctrlv1alpha1.AppStatusDeployDie {
-	return diefields.Child(d, packageRepositoryStatusFields.Get().Deploy)
+	return diefields.Child(d, &packageRepositoryStatusFields, 2).(*kappctrlv1alpha1.AppStatusDeployDie)
 }
 
 func (d *PackageRepositoryStatusDie) ConsecutiveReconcileSuccesses() diefields.Value[int] {
-	return diefields.ValueOf(d, packageRepositoryStatusFields.Get().ConsecutiveReconcileSuccesses)
+	return diefields.ValueOf[int](d, &packageRepositoryStatusFields, 3)
 }
 
 func (d *PackageRepositoryStatusDie) ConsecutiveReconcileFailures() diefields.Value[int] {
-	return diefields.ValueOf(d, packageRepositoryStatusFields.Get().ConsecutiveReconcileFailures)
+	return diefields.ValueOf[int](d, &packageRepositoryStatusFields, 4)
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *PackageRepositoryStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, packageRepositoryStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &packageRepositoryStatusFields, 5)
 }
 
 func (d *PackageRepositoryStatusDie) Conditions() *diefields.List[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie] {
-	return diefields.ListOf(d, packageRepositoryStatusFields.Get().Conditions)
+	return diefields.ListOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie](d, &packageRepositoryStatusFields, 6)
 }
 
 func (d *PackageRepositoryStatusDie) FriendlyDescription() diefields.Value[string] {
-	return diefields.ValueOf(d, packageRepositoryStatusFields.Get().FriendlyDescription)
+	return diefields.ValueOf[string](d, &packageRepositoryStatusFields, 7)
 }
 
 func (d *PackageRepositoryStatusDie) UsefulErrorMessage() diefields.Value[string] {
-	return diefields.ValueOf(d, packageRepositoryStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueOf[string](d, &packageRepositoryStatusFields, 8)
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageRepositoryStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatusDie {
-	return diefields.Child(d, packageRepositoryStatusFields.Get().GenericStatus)
+	return diefields.Child(d, &packageRepositoryStatusFields, 9).(*kappctrlv1alpha1.GenericStatusDie)
 }
 
 func (d *PackageRepositoryStatusDieMut) Fetch() *kappctrlv1alpha1.AppStatusFetchDieMut {
-	return diefields.ChildMut(d, packageRepositoryStatusFields.Get().Fetch)
+	return diefields.ChildMut(d, &packageRepositoryStatusFields, 0).(*kappctrlv1alpha1.AppStatusFetchDieMut)
 }
 
 func (d *PackageRepositoryStatusDieMut) Template() *kappctrlv1alpha1.AppStatusTemplateDieMut {
-	return diefields.ChildMut(d, packageRepositoryStatusFields.Get().Template)
+	return diefields.ChildMut(d, &packageRepositoryStatusFields, 1).(*kappctrlv1alpha1.AppStatusTemplateDieMut)
 }
 
 func (d *PackageRepositoryStatusDieMut) Deploy() *kappctrlv1alpha1.AppStatusDeployDieMut {
-	return diefields.ChildMut(d, packageRepositoryStatusFields.Get().Deploy)
+	return diefields.ChildMut(d, &packageRepositoryStatusFields, 2).(*kappctrlv1alpha1.AppStatusDeployDieMut)
 }
 
 func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileSuccesses() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, packageRepositoryStatusFields.Get().ConsecutiveReconcileSuccesses)
+	return diefields.ValueMutOf[int](d, &packageRepositoryStatusFields, 3)
 }
 
 func (d *PackageRepositoryStatusDieMut) ConsecutiveReconcileFailures() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, packageRepositoryStatusFields.Get().ConsecutiveReconcileFailures)
+	return diefields.ValueMutOf[int](d, &packageRepositoryStatusFields, 4)
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *PackageRepositoryStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, packageRepositoryStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &packageRepositoryStatusFields, 5)
 }
 
 func (d *PackageRepositoryStatusDieMut) Conditions() *diefields.ListMut[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut] {
-	return diefields.ListMutOf(d, packageRepositoryStatusFields.Get().Conditions)
+	return diefields.ListMutOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut](d, &packageRepositoryStatusFields, 6)
 }
 
 func (d *PackageRepositoryStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageRepositoryStatusFields.Get().FriendlyDescription)
+	return diefields.ValueMutOf[string](d, &packageRepositoryStatusFields, 7)
 }
 
 func (d *PackageRepositoryStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, packageRepositoryStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueMutOf[string](d, &packageRepositoryStatusFields, 8)
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *PackageRepositoryStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericStatusDieMut {
-	return diefields.ChildMut(d, packageRepositoryStatusFields.Get().GenericStatus)
+	return diefields.ChildMut(d, &packageRepositoryStatusFields, 9).(*kappctrlv1alpha1.GenericStatusDieMut)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1152,15 +1013,15 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/packaging/v1alpha1",
 	},
 	Tables: func() {
-		packageInstallFields.Get()
-		packageInstallSpecFields.Get()
-		packageInstallStatusFields.Get()
-		packageInstallValuesFields.Get()
-		packageInstallValuesSecretRefFields.Get()
-		packageRefFields.Get()
-		packageRepositoryFields.Get()
-		packageRepositoryFetchFields.Get()
-		packageRepositorySpecFields.Get()
-		packageRepositoryStatusFields.Get()
+		packageInstallFields.Build()
+		packageInstallSpecFields.Build()
+		packageInstallStatusFields.Build()
+		packageInstallValuesFields.Build()
+		packageInstallValuesSecretRefFields.Build()
+		packageRefFields.Build()
+		packageRepositoryFields.Build()
+		packageRepositoryFetchFields.Build()
+		packageRepositorySpecFields.Build()
+		packageRepositoryStatusFields.Build()
 	},
 })

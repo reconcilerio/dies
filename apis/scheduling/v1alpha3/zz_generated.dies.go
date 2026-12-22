@@ -63,17 +63,7 @@ func (*AllCompositeDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*AllCompos
 
 var AllCompositeDisruptionModeBlank = diebase.Blank[AllCompositeDisruptionMode, *AllCompositeDisruptionModeDie, *AllCompositeDisruptionModeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type allCompositeDisruptionModeFieldsTable struct {
-}
-
-var allCompositeDisruptionModeFields = &diefields.Table[*allCompositeDisruptionModeFieldsTable]{Build: func() (f *allCompositeDisruptionModeFieldsTable) {
-	f = new(allCompositeDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+var allCompositeDisruptionModeFields = diefields.Table{Of: (*AllCompositeDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -104,17 +94,7 @@ func (*AllDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*AllDisruptionMode,
 
 var AllDisruptionModeBlank = diebase.Blank[AllDisruptionMode, *AllDisruptionModeDie, *AllDisruptionModeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type allDisruptionModeFieldsTable struct {
-}
-
-var allDisruptionModeFields = &diefields.Table[*allDisruptionModeFieldsTable]{Build: func() (f *allDisruptionModeFieldsTable) {
-	f = new(allDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+var allDisruptionModeFields = diefields.Table{Of: (*AllDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -146,17 +126,7 @@ func (*BasicSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*BasicSchedulin
 
 var BasicSchedulingPolicyBlank = diebase.Blank[BasicSchedulingPolicy, *BasicSchedulingPolicyDie, *BasicSchedulingPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type basicSchedulingPolicyFieldsTable struct {
-}
-
-var basicSchedulingPolicyFields = &diefields.Table[*basicSchedulingPolicyFieldsTable]{Build: func() (f *basicSchedulingPolicyFieldsTable) {
-	f = new(basicSchedulingPolicyFieldsTable)
-	_ = annotated
-	return
-}}
+var basicSchedulingPolicyFields = diefields.Table{Of: (*BasicSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -188,17 +158,7 @@ func (*CompositeBasicSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*Compo
 
 var CompositeBasicSchedulingPolicyBlank = diebase.Blank[CompositeBasicSchedulingPolicy, *CompositeBasicSchedulingPolicyDie, *CompositeBasicSchedulingPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositeBasicSchedulingPolicyFieldsTable struct {
-}
-
-var compositeBasicSchedulingPolicyFields = &diefields.Table[*compositeBasicSchedulingPolicyFieldsTable]{Build: func() (f *compositeBasicSchedulingPolicyFieldsTable) {
-	f = new(compositeBasicSchedulingPolicyFieldsTable)
-	_ = annotated
-	return
-}}
+var compositeBasicSchedulingPolicyFields = diefields.Table{Of: (*CompositeBasicSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -230,40 +190,29 @@ func (*CompositeDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*CompositeDis
 
 var CompositeDisruptionModeBlank = diebase.Blank[CompositeDisruptionMode, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositeDisruptionModeFieldsTable struct {
-	Single diefields.Struct[*CompositeDisruptionMode, *SingleCompositeDisruptionModeDie, *SingleCompositeDisruptionModeDieMut]
-	All    diefields.Struct[*CompositeDisruptionMode, *AllCompositeDisruptionModeDie, *AllCompositeDisruptionModeDieMut]
-}
-
-var compositeDisruptionModeFields = &diefields.Table[*compositeDisruptionModeFieldsTable]{Build: func() (f *compositeDisruptionModeFieldsTable) {
-	f = new(compositeDisruptionModeFieldsTable)
-	_ = annotated
-	f.Single = diefields.NewStruct[*CompositeDisruptionMode, *SingleCompositeDisruptionModeDie, *SingleCompositeDisruptionModeDieMut]("single")
-	f.All = diefields.NewStruct[*CompositeDisruptionMode, *AllCompositeDisruptionModeDie, *AllCompositeDisruptionModeDieMut]("all")
-	return
+var compositeDisruptionModeFields = diefields.Table{Of: (*CompositeDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "single", Kind: diefields.Struct, Die: (*SingleCompositeDisruptionModeDie)(nil), DieMut: (*SingleCompositeDisruptionModeDieMut)(nil)},
+	{Wire: "all", Kind: diefields.Struct, Die: (*AllCompositeDisruptionModeDie)(nil), DieMut: (*AllCompositeDisruptionModeDieMut)(nil)},
 }}
 
 // single specifies that children groups can be disrupted independently from each other.
 func (d *CompositeDisruptionModeDie) Single() *SingleCompositeDisruptionModeDie {
-	return diefields.Child(d, compositeDisruptionModeFields.Get().Single)
+	return diefields.Child(d, &compositeDisruptionModeFields, 0).(*SingleCompositeDisruptionModeDie)
 }
 
 // all specifies that all children groups can only be disrupted together.
 func (d *CompositeDisruptionModeDie) All() *AllCompositeDisruptionModeDie {
-	return diefields.Child(d, compositeDisruptionModeFields.Get().All)
+	return diefields.Child(d, &compositeDisruptionModeFields, 1).(*AllCompositeDisruptionModeDie)
 }
 
 // single specifies that children groups can be disrupted independently from each other.
 func (d *CompositeDisruptionModeDieMut) Single() *SingleCompositeDisruptionModeDieMut {
-	return diefields.ChildMut(d, compositeDisruptionModeFields.Get().Single)
+	return diefields.ChildMut(d, &compositeDisruptionModeFields, 0).(*SingleCompositeDisruptionModeDieMut)
 }
 
 // all specifies that all children groups can only be disrupted together.
 func (d *CompositeDisruptionModeDieMut) All() *AllCompositeDisruptionModeDieMut {
-	return diefields.ChildMut(d, compositeDisruptionModeFields.Get().All)
+	return diefields.ChildMut(d, &compositeDisruptionModeFields, 1).(*AllCompositeDisruptionModeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -296,18 +245,8 @@ func (*CompositeGangSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*Compos
 
 var CompositeGangSchedulingPolicyBlank = diebase.Blank[CompositeGangSchedulingPolicy, *CompositeGangSchedulingPolicyDie, *CompositeGangSchedulingPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositeGangSchedulingPolicyFieldsTable struct {
-	MinGroupCount diefields.Field[*CompositeGangSchedulingPolicy, int32]
-}
-
-var compositeGangSchedulingPolicyFields = &diefields.Table[*compositeGangSchedulingPolicyFieldsTable]{Build: func() (f *compositeGangSchedulingPolicyFieldsTable) {
-	f = new(compositeGangSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.MinGroupCount = diefields.NewField[*CompositeGangSchedulingPolicy, int32]("minGroupCount")
-	return
+var compositeGangSchedulingPolicyFields = diefields.Table{Of: (*CompositeGangSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "minGroupCount", Type: (*int32)(nil)},
 }}
 
 // minGroupCount is the minimum number of child groups that must be schedulable
@@ -322,7 +261,7 @@ var compositeGangSchedulingPolicyFields = &diefields.Table[*compositeGangSchedul
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
 func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() diefields.Value[int32] {
-	return diefields.ValueOf(d, compositeGangSchedulingPolicyFields.Get().MinGroupCount)
+	return diefields.ValueOf[int32](d, &compositeGangSchedulingPolicyFields, 0)
 }
 
 // minGroupCount is the minimum number of child groups that must be schedulable
@@ -337,7 +276,7 @@ func (d *CompositeGangSchedulingPolicyDie) MinGroupCount() diefields.Value[int32
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
 func (d *CompositeGangSchedulingPolicyDieMut) MinGroupCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, compositeGangSchedulingPolicyFields.Get().MinGroupCount)
+	return diefields.ValueMutOf[int32](d, &compositeGangSchedulingPolicyFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -372,26 +311,12 @@ func (*CompositePodGroupDieMut) DieFrom(b diebase.DieMutBase[*CompositePodGroup,
 
 var CompositePodGroupBlank = diebase.BlankOf[CompositePodGroup, *CompositePodGroupDie, *CompositePodGroupDieMut](CompositePodGroup{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1alpha3", Kind: "CompositePodGroup"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositePodGroupFieldsTable struct {
-	Kind       diefields.Field[*CompositePodGroup, string]
-	APIVersion diefields.Field[*CompositePodGroup, string]
-	Metadata   diefields.Struct[*CompositePodGroup, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*CompositePodGroup, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]
-	Status     diefields.Struct[*CompositePodGroup, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]
-}
-
-var compositePodGroupFields = &diefields.Table[*compositePodGroupFieldsTable]{Build: func() (f *compositePodGroupFieldsTable) {
-	f = new(compositePodGroupFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*CompositePodGroup, string]("kind")
-	f.APIVersion = diefields.NewField[*CompositePodGroup, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*CompositePodGroup, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*CompositePodGroup, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*CompositePodGroup, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]("status")
-	return
+var compositePodGroupFields = diefields.Table{Of: (*CompositePodGroup)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*CompositePodGroupSpecDie)(nil), DieMut: (*CompositePodGroupSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*CompositePodGroupStatusDie)(nil), DieMut: (*CompositePodGroupStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -400,7 +325,7 @@ var compositePodGroupFields = &diefields.Table[*compositePodGroupFieldsTable]{Bu
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CompositePodGroupDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, compositePodGroupFields.Get().Kind)
+	return diefields.ValueOf[string](d, &compositePodGroupFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -408,23 +333,23 @@ func (d *CompositePodGroupDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CompositePodGroupDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, compositePodGroupFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &compositePodGroupFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CompositePodGroupDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, compositePodGroupFields.Get().Metadata)
+	return diefields.Child(d, &compositePodGroupFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired state of the CompositePodGroup.
 func (d *CompositePodGroupDie) Spec() *CompositePodGroupSpecDie {
-	return diefields.Child(d, compositePodGroupFields.Get().Spec)
+	return diefields.Child(d, &compositePodGroupFields, 3).(*CompositePodGroupSpecDie)
 }
 
 // status represents the current observed state of the CompositePodGroup.
 func (d *CompositePodGroupDie) Status() *CompositePodGroupStatusDie {
-	return diefields.Child(d, compositePodGroupFields.Get().Status)
+	return diefields.Child(d, &compositePodGroupFields, 4).(*CompositePodGroupStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -433,7 +358,7 @@ func (d *CompositePodGroupDie) Status() *CompositePodGroupStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *CompositePodGroupDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, compositePodGroupFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &compositePodGroupFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -441,23 +366,23 @@ func (d *CompositePodGroupDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *CompositePodGroupDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, compositePodGroupFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &compositePodGroupFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *CompositePodGroupDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, compositePodGroupFields.Get().Metadata)
+	return diefields.ChildMut(d, &compositePodGroupFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired state of the CompositePodGroup.
 func (d *CompositePodGroupDieMut) Spec() *CompositePodGroupSpecDieMut {
-	return diefields.ChildMut(d, compositePodGroupFields.Get().Spec)
+	return diefields.ChildMut(d, &compositePodGroupFields, 3).(*CompositePodGroupSpecDieMut)
 }
 
 // status represents the current observed state of the CompositePodGroup.
 func (d *CompositePodGroupDieMut) Status() *CompositePodGroupStatusDieMut {
-	return diefields.ChildMut(d, compositePodGroupFields.Get().Status)
+	return diefields.ChildMut(d, &compositePodGroupFields, 4).(*CompositePodGroupStatusDieMut)
 }
 
 // CompositePodGroupList contains a list of CompositePodGroup resources.
@@ -511,30 +436,20 @@ func (*CompositePodGroupSchedulingConstraintsDieMut) DieFrom(b diebase.DieMutBas
 
 var CompositePodGroupSchedulingConstraintsBlank = diebase.Blank[CompositePodGroupSchedulingConstraints, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositePodGroupSchedulingConstraintsFieldsTable struct {
-	Topology diefields.ListField[*CompositePodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]
-}
-
-var compositePodGroupSchedulingConstraintsFields = &diefields.Table[*compositePodGroupSchedulingConstraintsFieldsTable]{Build: func() (f *compositePodGroupSchedulingConstraintsFieldsTable) {
-	f = new(compositePodGroupSchedulingConstraintsFieldsTable)
-	_ = annotated
-	f.Topology = diefields.NewList[*CompositePodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]("topology")
-	return
+var compositePodGroupSchedulingConstraintsFields = diefields.Table{Of: (*CompositePodGroupSchedulingConstraints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "topology", Kind: diefields.Items, Type: (*TopologyConstraint)(nil), Die: (*TopologyConstraintDie)(nil), DieMut: (*TopologyConstraintDieMut)(nil)},
 }}
 
 // topology defines the topology constraints for the composite pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
 func (d *CompositePodGroupSchedulingConstraintsDie) Topology() *diefields.List[TopologyConstraint, *TopologyConstraintDie] {
-	return diefields.ListOf(d, compositePodGroupSchedulingConstraintsFields.Get().Topology)
+	return diefields.ListOf[TopologyConstraint, *TopologyConstraintDie](d, &compositePodGroupSchedulingConstraintsFields, 0)
 }
 
 // topology defines the topology constraints for the composite pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
 func (d *CompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut] {
-	return diefields.ListMutOf(d, compositePodGroupSchedulingConstraintsFields.Get().Topology)
+	return diefields.ListMutOf[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut](d, &compositePodGroupSchedulingConstraintsFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -570,26 +485,15 @@ func (*CompositePodGroupSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*Co
 
 var CompositePodGroupSchedulingPolicyBlank = diebase.Blank[CompositePodGroupSchedulingPolicy, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositePodGroupSchedulingPolicyFieldsTable struct {
-	Basic diefields.Struct[*CompositePodGroupSchedulingPolicy, *CompositeBasicSchedulingPolicyDie, *CompositeBasicSchedulingPolicyDieMut]
-	Gang  diefields.Struct[*CompositePodGroupSchedulingPolicy, *CompositeGangSchedulingPolicyDie, *CompositeGangSchedulingPolicyDieMut]
-}
-
-var compositePodGroupSchedulingPolicyFields = &diefields.Table[*compositePodGroupSchedulingPolicyFieldsTable]{Build: func() (f *compositePodGroupSchedulingPolicyFieldsTable) {
-	f = new(compositePodGroupSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.Basic = diefields.NewStruct[*CompositePodGroupSchedulingPolicy, *CompositeBasicSchedulingPolicyDie, *CompositeBasicSchedulingPolicyDieMut]("basic")
-	f.Gang = diefields.NewStruct[*CompositePodGroupSchedulingPolicy, *CompositeGangSchedulingPolicyDie, *CompositeGangSchedulingPolicyDieMut]("gang")
-	return
+var compositePodGroupSchedulingPolicyFields = diefields.Table{Of: (*CompositePodGroupSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "basic", Kind: diefields.Struct, Die: (*CompositeBasicSchedulingPolicyDie)(nil), DieMut: (*CompositeBasicSchedulingPolicyDieMut)(nil)},
+	{Wire: "gang", Kind: diefields.Struct, Die: (*CompositeGangSchedulingPolicyDie)(nil), DieMut: (*CompositeGangSchedulingPolicyDieMut)(nil)},
 }}
 
 // basic specifies that the groups of this composite group should be scheduled independently.
 // Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *CompositePodGroupSchedulingPolicyDie) Basic() *CompositeBasicSchedulingPolicyDie {
-	return diefields.Child(d, compositePodGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.Child(d, &compositePodGroupSchedulingPolicyFields, 0).(*CompositeBasicSchedulingPolicyDie)
 }
 
 // gang specifies that the groups of this composite group should be scheduled using
@@ -597,13 +501,13 @@ func (d *CompositePodGroupSchedulingPolicyDie) Basic() *CompositeBasicScheduling
 // opts this group to gang scheduling; this field cannot be set or unset afterward.
 // The minGroupCount field within Gang scheduling policy remains mutable after group creation.
 func (d *CompositePodGroupSchedulingPolicyDie) Gang() *CompositeGangSchedulingPolicyDie {
-	return diefields.Child(d, compositePodGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.Child(d, &compositePodGroupSchedulingPolicyFields, 1).(*CompositeGangSchedulingPolicyDie)
 }
 
 // basic specifies that the groups of this composite group should be scheduled independently.
 // Setting this field at group creation time opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *CompositePodGroupSchedulingPolicyDieMut) Basic() *CompositeBasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, compositePodGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.ChildMut(d, &compositePodGroupSchedulingPolicyFields, 0).(*CompositeBasicSchedulingPolicyDieMut)
 }
 
 // gang specifies that the groups of this composite group should be scheduled using
@@ -611,7 +515,7 @@ func (d *CompositePodGroupSchedulingPolicyDieMut) Basic() *CompositeBasicSchedul
 // opts this group to gang scheduling; this field cannot be set or unset afterward.
 // The minGroupCount field within Gang scheduling policy remains mutable after group creation.
 func (d *CompositePodGroupSchedulingPolicyDieMut) Gang() *CompositeGangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, compositePodGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.ChildMut(d, &compositePodGroupSchedulingPolicyFields, 1).(*CompositeGangSchedulingPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -643,32 +547,15 @@ func (*CompositePodGroupSpecDieMut) DieFrom(b diebase.DieMutBase[*CompositePodGr
 
 var CompositePodGroupSpecBlank = diebase.Blank[CompositePodGroupSpec, *CompositePodGroupSpecDie, *CompositePodGroupSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositePodGroupSpecFieldsTable struct {
-	ParentCompositePodGroupName diefields.Field[*CompositePodGroupSpec, *string]
-	WorkloadRef                 diefields.Struct[*CompositePodGroupSpec, *WorkloadReferenceDie, *WorkloadReferenceDieMut]
-	SchedulingPolicy            diefields.Struct[*CompositePodGroupSpec, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]
-	SchedulingConstraints       diefields.Struct[*CompositePodGroupSpec, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]
-	DisruptionMode              diefields.Struct[*CompositePodGroupSpec, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]
-	PriorityClassName           diefields.Field[*CompositePodGroupSpec, string]
-	Priority                    diefields.Field[*CompositePodGroupSpec, *int32]
-	PreemptionPolicy            diefields.Field[*CompositePodGroupSpec, *PreemptionPolicy]
-}
-
-var compositePodGroupSpecFields = &diefields.Table[*compositePodGroupSpecFieldsTable]{Build: func() (f *compositePodGroupSpecFieldsTable) {
-	f = new(compositePodGroupSpecFieldsTable)
-	_ = annotated
-	f.ParentCompositePodGroupName = diefields.NewField[*CompositePodGroupSpec, *string]("parentCompositePodGroupName")
-	f.WorkloadRef = diefields.NewStruct[*CompositePodGroupSpec, *WorkloadReferenceDie, *WorkloadReferenceDieMut]("workloadRef")
-	f.SchedulingPolicy = diefields.NewStruct[*CompositePodGroupSpec, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]("schedulingPolicy")
-	f.SchedulingConstraints = diefields.NewStruct[*CompositePodGroupSpec, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
-	f.DisruptionMode = diefields.NewStruct[*CompositePodGroupSpec, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]("disruptionMode")
-	f.PriorityClassName = diefields.NewField[*CompositePodGroupSpec, string]("priorityClassName")
-	f.Priority = diefields.NewField[*CompositePodGroupSpec, *int32]("priority")
-	f.PreemptionPolicy = diefields.NewField[*CompositePodGroupSpec, *PreemptionPolicy]("preemptionPolicy")
-	return
+var compositePodGroupSpecFields = diefields.Table{Of: (*CompositePodGroupSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "parentCompositePodGroupName", Type: (**string)(nil)},
+	{Wire: "workloadRef", Kind: diefields.Struct, Die: (*WorkloadReferenceDie)(nil), DieMut: (*WorkloadReferenceDieMut)(nil)},
+	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*CompositePodGroupSchedulingPolicyDie)(nil), DieMut: (*CompositePodGroupSchedulingPolicyDieMut)(nil)},
+	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*CompositePodGroupSchedulingConstraintsDie)(nil), DieMut: (*CompositePodGroupSchedulingConstraintsDieMut)(nil)},
+	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*CompositeDisruptionModeDie)(nil), DieMut: (*CompositeDisruptionModeDieMut)(nil)},
+	{Wire: "priorityClassName", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "preemptionPolicy", Type: (**PreemptionPolicy)(nil)},
 }}
 
 // parentCompositePodGroupName contains the name of the parent composite pod group
@@ -676,7 +563,7 @@ var compositePodGroupSpecFields = &diefields.Table[*compositePodGroupSpecFieldsT
 // If it's nil, then this composite pod group is a root of a workload's hierarchy.
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) ParentCompositePodGroupName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().ParentCompositePodGroupName)
+	return diefields.OptionalOf[string](d, &compositePodGroupSpecFields, 0)
 }
 
 // workloadRef references an optional CompositePodGroup template within the
@@ -684,20 +571,20 @@ func (d *CompositePodGroupSpecDie) ParentCompositePodGroupName() diefields.Optio
 // This field is required.
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) WorkloadRef() *WorkloadReferenceDie {
-	return diefields.Child(d, compositePodGroupSpecFields.Get().WorkloadRef)
+	return diefields.Child(d, &compositePodGroupSpecFields, 1).(*WorkloadReferenceDie)
 }
 
 // schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
 // Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
 func (d *CompositePodGroupSpecDie) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDie {
-	return diefields.Child(d, compositePodGroupSpecFields.Get().SchedulingPolicy)
+	return diefields.Child(d, &compositePodGroupSpecFields, 2).(*CompositePodGroupSchedulingPolicyDie)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroup.
 // Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) SchedulingConstraints() *CompositePodGroupSchedulingConstraintsDie {
-	return diefields.Child(d, compositePodGroupSpecFields.Get().SchedulingConstraints)
+	return diefields.Child(d, &compositePodGroupSpecFields, 3).(*CompositePodGroupSchedulingConstraintsDie)
 }
 
 // disruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
@@ -705,7 +592,7 @@ func (d *CompositePodGroupSpecDie) SchedulingConstraints() *CompositePodGroupSch
 // One of Single, All. Defaults to Single if unset.
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) DisruptionMode() *CompositeDisruptionModeDie {
-	return diefields.Child(d, compositePodGroupSpecFields.Get().DisruptionMode)
+	return diefields.Child(d, &compositePodGroupSpecFields, 4).(*CompositeDisruptionModeDie)
 }
 
 // priorityClassName defines the priority that should be considered when scheduling this CompositePodGroup.
@@ -715,7 +602,7 @@ func (d *CompositePodGroupSpecDie) DisruptionMode() *CompositeDisruptionModeDie 
 // priority class if it exists. Otherwise, the composite pod group's priority will be zero).
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, compositePodGroupSpecFields.Get().PriorityClassName)
+	return diefields.ValueOf[string](d, &compositePodGroupSpecFields, 5)
 }
 
 // priority is the value of priority of this composite pod group. Various system components
@@ -725,7 +612,7 @@ func (d *CompositePodGroupSpecDie) PriorityClassName() diefields.Value[string] {
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().Priority)
+	return diefields.OptionalOf[int32](d, &compositePodGroupSpecFields, 6)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -734,7 +621,7 @@ func (d *CompositePodGroupSpecDie) Priority() diefields.Optional[int32] {
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
 func (d *CompositePodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf(d, compositePodGroupSpecFields.Get().PreemptionPolicy)
+	return diefields.OptionalOf[PreemptionPolicy](d, &compositePodGroupSpecFields, 7)
 }
 
 // parentCompositePodGroupName contains the name of the parent composite pod group
@@ -742,7 +629,7 @@ func (d *CompositePodGroupSpecDie) PreemptionPolicy() diefields.Optional[Preempt
 // If it's nil, then this composite pod group is a root of a workload's hierarchy.
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) ParentCompositePodGroupName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().ParentCompositePodGroupName)
+	return diefields.OptionalMutOf[string](d, &compositePodGroupSpecFields, 0)
 }
 
 // workloadRef references an optional CompositePodGroup template within the
@@ -750,20 +637,20 @@ func (d *CompositePodGroupSpecDieMut) ParentCompositePodGroupName() diefields.Op
 // This field is required.
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) WorkloadRef() *WorkloadReferenceDieMut {
-	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().WorkloadRef)
+	return diefields.ChildMut(d, &compositePodGroupSpecFields, 1).(*WorkloadReferenceDieMut)
 }
 
 // schedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
 // Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
 func (d *CompositePodGroupSpecDieMut) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().SchedulingPolicy)
+	return diefields.ChildMut(d, &compositePodGroupSpecFields, 2).(*CompositePodGroupSchedulingPolicyDieMut)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroup.
 // Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) SchedulingConstraints() *CompositePodGroupSchedulingConstraintsDieMut {
-	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().SchedulingConstraints)
+	return diefields.ChildMut(d, &compositePodGroupSpecFields, 3).(*CompositePodGroupSchedulingConstraintsDieMut)
 }
 
 // disruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
@@ -771,7 +658,7 @@ func (d *CompositePodGroupSpecDieMut) SchedulingConstraints() *CompositePodGroup
 // One of Single, All. Defaults to Single if unset.
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) DisruptionMode() *CompositeDisruptionModeDieMut {
-	return diefields.ChildMut(d, compositePodGroupSpecFields.Get().DisruptionMode)
+	return diefields.ChildMut(d, &compositePodGroupSpecFields, 4).(*CompositeDisruptionModeDieMut)
 }
 
 // priorityClassName defines the priority that should be considered when scheduling this CompositePodGroup.
@@ -781,7 +668,7 @@ func (d *CompositePodGroupSpecDieMut) DisruptionMode() *CompositeDisruptionModeD
 // priority class if it exists. Otherwise, the composite pod group's priority will be zero).
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, compositePodGroupSpecFields.Get().PriorityClassName)
+	return diefields.ValueMutOf[string](d, &compositePodGroupSpecFields, 5)
 }
 
 // priority is the value of priority of this composite pod group. Various system components
@@ -791,7 +678,7 @@ func (d *CompositePodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[str
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().Priority)
+	return diefields.OptionalMutOf[int32](d, &compositePodGroupSpecFields, 6)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -800,7 +687,7 @@ func (d *CompositePodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
 func (d *CompositePodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf(d, compositePodGroupSpecFields.Get().PreemptionPolicy)
+	return diefields.OptionalMutOf[PreemptionPolicy](d, &compositePodGroupSpecFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -832,18 +719,8 @@ func (*CompositePodGroupStatusDieMut) DieFrom(b diebase.DieMutBase[*CompositePod
 
 var CompositePodGroupStatusBlank = diebase.Blank[CompositePodGroupStatus, *CompositePodGroupStatusDie, *CompositePodGroupStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositePodGroupStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*CompositePodGroupStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var compositePodGroupStatusFields = &diefields.Table[*compositePodGroupStatusFieldsTable]{Build: func() (f *compositePodGroupStatusFieldsTable) {
-	f = new(compositePodGroupStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*CompositePodGroupStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var compositePodGroupStatusFields = diefields.Table{Of: (*CompositePodGroupStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 // conditions represent the latest observations of the CompositePodGroup's state.
@@ -870,7 +747,7 @@ var compositePodGroupStatusFields = &diefields.Table[*compositePodGroupStatusFie
 //   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, compositePodGroupStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &compositePodGroupStatusFields, 0)
 }
 
 // conditions represent the latest observations of the CompositePodGroup's state.
@@ -897,7 +774,7 @@ func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
 //   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *CompositePodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, compositePodGroupStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &compositePodGroupStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -929,65 +806,47 @@ func (*CompositePodGroupTemplateDieMut) DieFrom(b diebase.DieMutBase[*CompositeP
 
 var CompositePodGroupTemplateBlank = diebase.Blank[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type compositePodGroupTemplateFieldsTable struct {
-	Name                       diefields.Field[*CompositePodGroupTemplate, string]
-	SchedulingPolicy           diefields.Struct[*CompositePodGroupTemplate, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]
-	SchedulingConstraints      diefields.Struct[*CompositePodGroupTemplate, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]
-	DisruptionMode             diefields.Struct[*CompositePodGroupTemplate, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]
-	PriorityClassName          diefields.Field[*CompositePodGroupTemplate, string]
-	Priority                   diefields.Field[*CompositePodGroupTemplate, *int32]
-	PreemptionPolicy           diefields.Field[*CompositePodGroupTemplate, *PreemptionPolicy]
-	PodGroupTemplates          diefields.ListMapField[*CompositePodGroupTemplate, PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string]
-	CompositePodGroupTemplates diefields.ListMapField[*CompositePodGroupTemplate, CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string]
-}
-
-var compositePodGroupTemplateFields = &diefields.Table[*compositePodGroupTemplateFieldsTable]{Build: func() (f *compositePodGroupTemplateFieldsTable) {
-	f = new(compositePodGroupTemplateFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*CompositePodGroupTemplate, string]("name")
-	f.SchedulingPolicy = diefields.NewStruct[*CompositePodGroupTemplate, *CompositePodGroupSchedulingPolicyDie, *CompositePodGroupSchedulingPolicyDieMut]("schedulingPolicy")
-	f.SchedulingConstraints = diefields.NewStruct[*CompositePodGroupTemplate, *CompositePodGroupSchedulingConstraintsDie, *CompositePodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
-	f.DisruptionMode = diefields.NewStruct[*CompositePodGroupTemplate, *CompositeDisruptionModeDie, *CompositeDisruptionModeDieMut]("disruptionMode")
-	f.PriorityClassName = diefields.NewField[*CompositePodGroupTemplate, string]("priorityClassName")
-	f.Priority = diefields.NewField[*CompositePodGroupTemplate, *int32]("priority")
-	f.PreemptionPolicy = diefields.NewField[*CompositePodGroupTemplate, *PreemptionPolicy]("preemptionPolicy")
-	f.PodGroupTemplates = diefields.NewListMap[*CompositePodGroupTemplate, PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut]("podGroupTemplates", func(k string) []any { return []any{k} }, func(e PodGroupTemplate) string { return e.Name })
-	f.CompositePodGroupTemplates = diefields.NewListMap[*CompositePodGroupTemplate, CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut]("compositePodGroupTemplates", func(k string) []any { return []any{k} }, func(e CompositePodGroupTemplate) string { return e.Name })
-	return
+var compositePodGroupTemplateFields = diefields.Table{Of: (*CompositePodGroupTemplate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*CompositePodGroupSchedulingPolicyDie)(nil), DieMut: (*CompositePodGroupSchedulingPolicyDieMut)(nil)},
+	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*CompositePodGroupSchedulingConstraintsDie)(nil), DieMut: (*CompositePodGroupSchedulingConstraintsDieMut)(nil)},
+	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*CompositeDisruptionModeDie)(nil), DieMut: (*CompositeDisruptionModeDieMut)(nil)},
+	{Wire: "priorityClassName", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "preemptionPolicy", Type: (**PreemptionPolicy)(nil)},
+	{Wire: "podGroupTemplates", Kind: diefields.KeyedBy, Type: (*PodGroupTemplate)(nil), Die: (*PodGroupTemplateDie)(nil), DieMut: (*PodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupTemplate) string { return e.Name }},
+	{Wire: "compositePodGroupTemplates", Kind: diefields.KeyedBy, Type: (*CompositePodGroupTemplate)(nil), Die: (*CompositePodGroupTemplateDie)(nil), DieMut: (*CompositePodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e CompositePodGroupTemplate) string { return e.Name }},
 }}
 
 // name is a unique identifier for the CompositePodGroupTemplate within the Workload.
 // It must be a DNS label. This field is required.
 func (d *CompositePodGroupTemplateDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, compositePodGroupTemplateFields.Get().Name)
+	return diefields.ValueOf[string](d, &compositePodGroupTemplateFields, 0)
 }
 
 // schedulingPolicy defines the scheduling policy for this template.
 func (d *CompositePodGroupTemplateDie) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDie {
-	return diefields.Child(d, compositePodGroupTemplateFields.Get().SchedulingPolicy)
+	return diefields.Child(d, &compositePodGroupTemplateFields, 1).(*CompositePodGroupSchedulingPolicyDie)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroupTemplate.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) SchedulingConstraints() *CompositePodGroupSchedulingConstraintsDie {
-	return diefields.Child(d, compositePodGroupTemplateFields.Get().SchedulingConstraints)
+	return diefields.Child(d, &compositePodGroupTemplateFields, 2).(*CompositePodGroupSchedulingConstraintsDie)
 }
 
 // disruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
 // One of Single, All.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) DisruptionMode() *CompositeDisruptionModeDie {
-	return diefields.Child(d, compositePodGroupTemplateFields.Get().DisruptionMode)
+	return diefields.Child(d, &compositePodGroupTemplateFields, 3).(*CompositeDisruptionModeDie)
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
 // a composite pod group created from this template.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, compositePodGroupTemplateFields.Get().PriorityClassName)
+	return diefields.ValueOf[string](d, &compositePodGroupTemplateFields, 4)
 }
 
 // priority is the value of priority of composite pod groups created from this template.
@@ -995,59 +854,59 @@ func (d *CompositePodGroupTemplateDie) PriorityClassName() diefields.Value[strin
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, compositePodGroupTemplateFields.Get().Priority)
+	return diefields.OptionalOf[int32](d, &compositePodGroupTemplateFields, 5)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf(d, compositePodGroupTemplateFields.Get().PreemptionPolicy)
+	return diefields.OptionalOf[PreemptionPolicy](d, &compositePodGroupTemplateFields, 6)
 }
 
 // podGroupTemplates is the list of templates for children PodGroups.
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDie) PodGroupTemplates() *PodGroupTemplateListMap {
-	return diefields.ListMapOf(d, compositePodGroupTemplateFields.Get().PodGroupTemplates)
+	return diefields.ListMapOf[PodGroupTemplate, *PodGroupTemplateDie, string](d, &compositePodGroupTemplateFields, 7)
 }
 
 // compositePodGroupTemplates is the list of templates for children CompositePodGroups.
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDie) CompositePodGroupTemplates() *CompositePodGroupTemplateListMap {
-	return diefields.ListMapOf(d, compositePodGroupTemplateFields.Get().CompositePodGroupTemplates)
+	return diefields.ListMapOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, string](d, &compositePodGroupTemplateFields, 8)
 }
 
 // name is a unique identifier for the CompositePodGroupTemplate within the Workload.
 // It must be a DNS label. This field is required.
 func (d *CompositePodGroupTemplateDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, compositePodGroupTemplateFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &compositePodGroupTemplateFields, 0)
 }
 
 // schedulingPolicy defines the scheduling policy for this template.
 func (d *CompositePodGroupTemplateDieMut) SchedulingPolicy() *CompositePodGroupSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, compositePodGroupTemplateFields.Get().SchedulingPolicy)
+	return diefields.ChildMut(d, &compositePodGroupTemplateFields, 1).(*CompositePodGroupSchedulingPolicyDieMut)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this CompositePodGroupTemplate.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) SchedulingConstraints() *CompositePodGroupSchedulingConstraintsDieMut {
-	return diefields.ChildMut(d, compositePodGroupTemplateFields.Get().SchedulingConstraints)
+	return diefields.ChildMut(d, &compositePodGroupTemplateFields, 2).(*CompositePodGroupSchedulingConstraintsDieMut)
 }
 
 // disruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
 // One of Single, All.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) DisruptionMode() *CompositeDisruptionModeDieMut {
-	return diefields.ChildMut(d, compositePodGroupTemplateFields.Get().DisruptionMode)
+	return diefields.ChildMut(d, &compositePodGroupTemplateFields, 3).(*CompositeDisruptionModeDieMut)
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
 // a composite pod group created from this template.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, compositePodGroupTemplateFields.Get().PriorityClassName)
+	return diefields.ValueMutOf[string](d, &compositePodGroupTemplateFields, 4)
 }
 
 // priority is the value of priority of composite pod groups created from this template.
@@ -1055,28 +914,28 @@ func (d *CompositePodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, compositePodGroupTemplateFields.Get().Priority)
+	return diefields.OptionalMutOf[int32](d, &compositePodGroupTemplateFields, 5)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
 func (d *CompositePodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf(d, compositePodGroupTemplateFields.Get().PreemptionPolicy)
+	return diefields.OptionalMutOf[PreemptionPolicy](d, &compositePodGroupTemplateFields, 6)
 }
 
 // podGroupTemplates is the list of templates for children PodGroups.
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf(d, compositePodGroupTemplateFields.Get().PodGroupTemplates)
+	return diefields.ListMapMutOf[PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string](d, &compositePodGroupTemplateFields, 7)
 }
 
 // compositePodGroupTemplates is the list of templates for children CompositePodGroups.
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDieMut) CompositePodGroupTemplates() *CompositePodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf(d, compositePodGroupTemplateFields.Get().CompositePodGroupTemplates)
+	return diefields.ListMapMutOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string](d, &compositePodGroupTemplateFields, 8)
 }
 
 // +kubebuilder:object:generate=false
@@ -1109,40 +968,29 @@ func (*DisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*DisruptionMode, *Disr
 
 var DisruptionModeBlank = diebase.Blank[DisruptionMode, *DisruptionModeDie, *DisruptionModeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type disruptionModeFieldsTable struct {
-	Single diefields.Struct[*DisruptionMode, *SingleDisruptionModeDie, *SingleDisruptionModeDieMut]
-	All    diefields.Struct[*DisruptionMode, *AllDisruptionModeDie, *AllDisruptionModeDieMut]
-}
-
-var disruptionModeFields = &diefields.Table[*disruptionModeFieldsTable]{Build: func() (f *disruptionModeFieldsTable) {
-	f = new(disruptionModeFieldsTable)
-	_ = annotated
-	f.Single = diefields.NewStruct[*DisruptionMode, *SingleDisruptionModeDie, *SingleDisruptionModeDieMut]("single")
-	f.All = diefields.NewStruct[*DisruptionMode, *AllDisruptionModeDie, *AllDisruptionModeDieMut]("all")
-	return
+var disruptionModeFields = diefields.Table{Of: (*DisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "single", Kind: diefields.Struct, Die: (*SingleDisruptionModeDie)(nil), DieMut: (*SingleDisruptionModeDieMut)(nil)},
+	{Wire: "all", Kind: diefields.Struct, Die: (*AllDisruptionModeDie)(nil), DieMut: (*AllDisruptionModeDieMut)(nil)},
 }}
 
 // single specifies that children can be disrupted independently from each other.
 func (d *DisruptionModeDie) Single() *SingleDisruptionModeDie {
-	return diefields.Child(d, disruptionModeFields.Get().Single)
+	return diefields.Child(d, &disruptionModeFields, 0).(*SingleDisruptionModeDie)
 }
 
 // all specifies that all children can only be disrupted together.
 func (d *DisruptionModeDie) All() *AllDisruptionModeDie {
-	return diefields.Child(d, disruptionModeFields.Get().All)
+	return diefields.Child(d, &disruptionModeFields, 1).(*AllDisruptionModeDie)
 }
 
 // single specifies that children can be disrupted independently from each other.
 func (d *DisruptionModeDieMut) Single() *SingleDisruptionModeDieMut {
-	return diefields.ChildMut(d, disruptionModeFields.Get().Single)
+	return diefields.ChildMut(d, &disruptionModeFields, 0).(*SingleDisruptionModeDieMut)
 }
 
 // all specifies that all children can only be disrupted together.
 func (d *DisruptionModeDieMut) All() *AllDisruptionModeDieMut {
-	return diefields.ChildMut(d, disruptionModeFields.Get().All)
+	return diefields.ChildMut(d, &disruptionModeFields, 1).(*AllDisruptionModeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1174,18 +1022,8 @@ func (*GangSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*GangSchedulingP
 
 var GangSchedulingPolicyBlank = diebase.Blank[GangSchedulingPolicy, *GangSchedulingPolicyDie, *GangSchedulingPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type gangSchedulingPolicyFieldsTable struct {
-	MinCount diefields.Field[*GangSchedulingPolicy, int32]
-}
-
-var gangSchedulingPolicyFields = &diefields.Table[*gangSchedulingPolicyFieldsTable]{Build: func() (f *gangSchedulingPolicyFieldsTable) {
-	f = new(gangSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.MinCount = diefields.NewField[*GangSchedulingPolicy, int32]("minCount")
-	return
+var gangSchedulingPolicyFields = diefields.Table{Of: (*GangSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "minCount", Type: (*int32)(nil)},
 }}
 
 // minCount is the minimum number of pods that must be schedulable or scheduled
@@ -1200,7 +1038,7 @@ var gangSchedulingPolicyFields = &diefields.Table[*gangSchedulingPolicyFieldsTab
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
 func (d *GangSchedulingPolicyDie) MinCount() diefields.Value[int32] {
-	return diefields.ValueOf(d, gangSchedulingPolicyFields.Get().MinCount)
+	return diefields.ValueOf[int32](d, &gangSchedulingPolicyFields, 0)
 }
 
 // minCount is the minimum number of pods that must be schedulable or scheduled
@@ -1215,7 +1053,7 @@ func (d *GangSchedulingPolicyDie) MinCount() diefields.Value[int32] {
 // modifications to this field do not affect already-scheduled pods, applying
 // only to those evaluated in future cycles.
 func (d *GangSchedulingPolicyDieMut) MinCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, gangSchedulingPolicyFields.Get().MinCount)
+	return diefields.ValueMutOf[int32](d, &gangSchedulingPolicyFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1250,26 +1088,12 @@ func (*PodGroupDieMut) DieFrom(b diebase.DieMutBase[*PodGroup, *PodGroupDie, *Po
 
 var PodGroupBlank = diebase.BlankOf[PodGroup, *PodGroupDie, *PodGroupDieMut](PodGroup{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1alpha3", Kind: "PodGroup"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupFieldsTable struct {
-	Kind       diefields.Field[*PodGroup, string]
-	APIVersion diefields.Field[*PodGroup, string]
-	Metadata   diefields.Struct[*PodGroup, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PodGroup, *PodGroupSpecDie, *PodGroupSpecDieMut]
-	Status     diefields.Struct[*PodGroup, *PodGroupStatusDie, *PodGroupStatusDieMut]
-}
-
-var podGroupFields = &diefields.Table[*podGroupFieldsTable]{Build: func() (f *podGroupFieldsTable) {
-	f = new(podGroupFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PodGroup, string]("kind")
-	f.APIVersion = diefields.NewField[*PodGroup, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PodGroup, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PodGroup, *PodGroupSpecDie, *PodGroupSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PodGroup, *PodGroupStatusDie, *PodGroupStatusDieMut]("status")
-	return
+var podGroupFields = diefields.Table{Of: (*PodGroup)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PodGroupSpecDie)(nil), DieMut: (*PodGroupSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PodGroupStatusDie)(nil), DieMut: (*PodGroupStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1278,7 +1102,7 @@ var podGroupFields = &diefields.Table[*podGroupFieldsTable]{Build: func() (f *po
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PodGroupDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupFields.Get().Kind)
+	return diefields.ValueOf[string](d, &podGroupFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1286,21 +1110,23 @@ func (d *PodGroupDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PodGroupDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &podGroupFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodGroupDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, podGroupFields.Get().Metadata)
+	return diefields.Child(d, &podGroupFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired state of the PodGroup.
-func (d *PodGroupDie) Spec() *PodGroupSpecDie { return diefields.Child(d, podGroupFields.Get().Spec) }
+func (d *PodGroupDie) Spec() *PodGroupSpecDie {
+	return diefields.Child(d, &podGroupFields, 3).(*PodGroupSpecDie)
+}
 
 // status represents the current observed state of the PodGroup.
 func (d *PodGroupDie) Status() *PodGroupStatusDie {
-	return diefields.Child(d, podGroupFields.Get().Status)
+	return diefields.Child(d, &podGroupFields, 4).(*PodGroupStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1309,7 +1135,7 @@ func (d *PodGroupDie) Status() *PodGroupStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PodGroupDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &podGroupFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1317,23 +1143,23 @@ func (d *PodGroupDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PodGroupDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &podGroupFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PodGroupDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, podGroupFields.Get().Metadata)
+	return diefields.ChildMut(d, &podGroupFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired state of the PodGroup.
 func (d *PodGroupDieMut) Spec() *PodGroupSpecDieMut {
-	return diefields.ChildMut(d, podGroupFields.Get().Spec)
+	return diefields.ChildMut(d, &podGroupFields, 3).(*PodGroupSpecDieMut)
 }
 
 // status represents the current observed state of the PodGroup.
 func (d *PodGroupDieMut) Status() *PodGroupStatusDieMut {
-	return diefields.ChildMut(d, podGroupFields.Get().Status)
+	return diefields.ChildMut(d, &podGroupFields, 4).(*PodGroupStatusDieMut)
 }
 
 // PodGroupList contains a list of PodGroup resources.
@@ -1394,28 +1220,16 @@ func (*PodGroupResourceClaimDieMut) DieFrom(b diebase.DieMutBase[*PodGroupResour
 
 var PodGroupResourceClaimBlank = diebase.Blank[PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupResourceClaimFieldsTable struct {
-	Name                      diefields.Field[*PodGroupResourceClaim, string]
-	ResourceClaimName         diefields.Field[*PodGroupResourceClaim, *string]
-	ResourceClaimTemplateName diefields.Field[*PodGroupResourceClaim, *string]
-}
-
-var podGroupResourceClaimFields = &diefields.Table[*podGroupResourceClaimFieldsTable]{Build: func() (f *podGroupResourceClaimFieldsTable) {
-	f = new(podGroupResourceClaimFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*PodGroupResourceClaim, string]("name")
-	f.ResourceClaimName = diefields.NewField[*PodGroupResourceClaim, *string]("resourceClaimName")
-	f.ResourceClaimTemplateName = diefields.NewField[*PodGroupResourceClaim, *string]("resourceClaimTemplateName")
-	return
+var podGroupResourceClaimFields = diefields.Table{Of: (*PodGroupResourceClaim)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "resourceClaimName", Type: (**string)(nil)},
+	{Wire: "resourceClaimTemplateName", Type: (**string)(nil)},
 }}
 
 // name uniquely identifies this resource claim inside the PodGroup.
 // This must be a DNS_LABEL.
 func (d *PodGroupResourceClaimDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupResourceClaimFields.Get().Name)
+	return diefields.ValueOf[string](d, &podGroupResourceClaimFields, 0)
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
@@ -1425,7 +1239,7 @@ func (d *PodGroupResourceClaimDie) Name() diefields.Value[string] {
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
 func (d *PodGroupResourceClaimDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, podGroupResourceClaimFields.Get().ResourceClaimName)
+	return diefields.OptionalOf[string](d, &podGroupResourceClaimFields, 1)
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
@@ -1444,13 +1258,13 @@ func (d *PodGroupResourceClaimDie) ResourceClaimName() diefields.Optional[string
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
 func (d *PodGroupResourceClaimDie) ResourceClaimTemplateName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, podGroupResourceClaimFields.Get().ResourceClaimTemplateName)
+	return diefields.OptionalOf[string](d, &podGroupResourceClaimFields, 2)
 }
 
 // name uniquely identifies this resource claim inside the PodGroup.
 // This must be a DNS_LABEL.
 func (d *PodGroupResourceClaimDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupResourceClaimFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &podGroupResourceClaimFields, 0)
 }
 
 // resourceClaimName is the name of a ResourceClaim object in the same
@@ -1460,7 +1274,7 @@ func (d *PodGroupResourceClaimDieMut) Name() diefields.ValueMut[string] {
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
 func (d *PodGroupResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, podGroupResourceClaimFields.Get().ResourceClaimName)
+	return diefields.OptionalMutOf[string](d, &podGroupResourceClaimFields, 1)
 }
 
 // resourceClaimTemplateName is the name of a ResourceClaimTemplate
@@ -1479,7 +1293,7 @@ func (d *PodGroupResourceClaimDieMut) ResourceClaimName() diefields.OptionalMut[
 // Exactly one of ResourceClaimName and ResourceClaimTemplateName must
 // be set.
 func (d *PodGroupResourceClaimDieMut) ResourceClaimTemplateName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, podGroupResourceClaimFields.Get().ResourceClaimTemplateName)
+	return diefields.OptionalMutOf[string](d, &podGroupResourceClaimFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1513,27 +1327,16 @@ func (*PodGroupResourceClaimStatusDieMut) DieFrom(b diebase.DieMutBase[*PodGroup
 
 var PodGroupResourceClaimStatusBlank = diebase.Blank[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, *PodGroupResourceClaimStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupResourceClaimStatusFieldsTable struct {
-	Name              diefields.Field[*PodGroupResourceClaimStatus, string]
-	ResourceClaimName diefields.Field[*PodGroupResourceClaimStatus, *string]
-}
-
-var podGroupResourceClaimStatusFields = &diefields.Table[*podGroupResourceClaimStatusFieldsTable]{Build: func() (f *podGroupResourceClaimStatusFieldsTable) {
-	f = new(podGroupResourceClaimStatusFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*PodGroupResourceClaimStatus, string]("name")
-	f.ResourceClaimName = diefields.NewField[*PodGroupResourceClaimStatus, *string]("resourceClaimName")
-	return
+var podGroupResourceClaimStatusFields = diefields.Table{Of: (*PodGroupResourceClaimStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "resourceClaimName", Type: (**string)(nil)},
 }}
 
 // name uniquely identifies this resource claim inside the PodGroup. This
 // must match the name of an entry in podgroup.spec.resourceClaims, which
 // implies that the string must be a DNS_LABEL.
 func (d *PodGroupResourceClaimStatusDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupResourceClaimStatusFields.Get().Name)
+	return diefields.ValueOf[string](d, &podGroupResourceClaimStatusFields, 0)
 }
 
 // resourceClaimName is the name of the ResourceClaim that was generated for
@@ -1541,14 +1344,14 @@ func (d *PodGroupResourceClaimStatusDie) Name() diefields.Value[string] {
 // generating a ResourceClaim was not necessary. The
 // podgroup.spec.resourceClaims entry can be ignored in this case.
 func (d *PodGroupResourceClaimStatusDie) ResourceClaimName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, podGroupResourceClaimStatusFields.Get().ResourceClaimName)
+	return diefields.OptionalOf[string](d, &podGroupResourceClaimStatusFields, 1)
 }
 
 // name uniquely identifies this resource claim inside the PodGroup. This
 // must match the name of an entry in podgroup.spec.resourceClaims, which
 // implies that the string must be a DNS_LABEL.
 func (d *PodGroupResourceClaimStatusDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupResourceClaimStatusFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &podGroupResourceClaimStatusFields, 0)
 }
 
 // resourceClaimName is the name of the ResourceClaim that was generated for
@@ -1556,7 +1359,7 @@ func (d *PodGroupResourceClaimStatusDieMut) Name() diefields.ValueMut[string] {
 // generating a ResourceClaim was not necessary. The
 // podgroup.spec.resourceClaims entry can be ignored in this case.
 func (d *PodGroupResourceClaimStatusDieMut) ResourceClaimName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, podGroupResourceClaimStatusFields.Get().ResourceClaimName)
+	return diefields.OptionalMutOf[string](d, &podGroupResourceClaimStatusFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1588,30 +1391,20 @@ func (*PodGroupSchedulingConstraintsDieMut) DieFrom(b diebase.DieMutBase[*PodGro
 
 var PodGroupSchedulingConstraintsBlank = diebase.Blank[PodGroupSchedulingConstraints, *PodGroupSchedulingConstraintsDie, *PodGroupSchedulingConstraintsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupSchedulingConstraintsFieldsTable struct {
-	Topology diefields.ListField[*PodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]
-}
-
-var podGroupSchedulingConstraintsFields = &diefields.Table[*podGroupSchedulingConstraintsFieldsTable]{Build: func() (f *podGroupSchedulingConstraintsFieldsTable) {
-	f = new(podGroupSchedulingConstraintsFieldsTable)
-	_ = annotated
-	f.Topology = diefields.NewList[*PodGroupSchedulingConstraints, TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]("topology")
-	return
+var podGroupSchedulingConstraintsFields = diefields.Table{Of: (*PodGroupSchedulingConstraints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "topology", Kind: diefields.Items, Type: (*TopologyConstraint)(nil), Die: (*TopologyConstraintDie)(nil), DieMut: (*TopologyConstraintDieMut)(nil)},
 }}
 
 // topology defines the topology constraints for the pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
 func (d *PodGroupSchedulingConstraintsDie) Topology() *diefields.List[TopologyConstraint, *TopologyConstraintDie] {
-	return diefields.ListOf(d, podGroupSchedulingConstraintsFields.Get().Topology)
+	return diefields.ListOf[TopologyConstraint, *TopologyConstraintDie](d, &podGroupSchedulingConstraintsFields, 0)
 }
 
 // topology defines the topology constraints for the pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
 func (d *PodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut] {
-	return diefields.ListMutOf(d, podGroupSchedulingConstraintsFields.Get().Topology)
+	return diefields.ListMutOf[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut](d, &podGroupSchedulingConstraintsFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1646,27 +1439,16 @@ func (*PodGroupSchedulingPolicyDieMut) DieFrom(b diebase.DieMutBase[*PodGroupSch
 
 var PodGroupSchedulingPolicyBlank = diebase.Blank[PodGroupSchedulingPolicy, *PodGroupSchedulingPolicyDie, *PodGroupSchedulingPolicyDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupSchedulingPolicyFieldsTable struct {
-	Basic diefields.Struct[*PodGroupSchedulingPolicy, *BasicSchedulingPolicyDie, *BasicSchedulingPolicyDieMut]
-	Gang  diefields.Struct[*PodGroupSchedulingPolicy, *GangSchedulingPolicyDie, *GangSchedulingPolicyDieMut]
-}
-
-var podGroupSchedulingPolicyFields = &diefields.Table[*podGroupSchedulingPolicyFieldsTable]{Build: func() (f *podGroupSchedulingPolicyFieldsTable) {
-	f = new(podGroupSchedulingPolicyFieldsTable)
-	_ = annotated
-	f.Basic = diefields.NewStruct[*PodGroupSchedulingPolicy, *BasicSchedulingPolicyDie, *BasicSchedulingPolicyDieMut]("basic")
-	f.Gang = diefields.NewStruct[*PodGroupSchedulingPolicy, *GangSchedulingPolicyDie, *GangSchedulingPolicyDieMut]("gang")
-	return
+var podGroupSchedulingPolicyFields = diefields.Table{Of: (*PodGroupSchedulingPolicy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "basic", Kind: diefields.Struct, Die: (*BasicSchedulingPolicyDie)(nil), DieMut: (*BasicSchedulingPolicyDieMut)(nil)},
+	{Wire: "gang", Kind: diefields.Struct, Die: (*GangSchedulingPolicyDie)(nil), DieMut: (*GangSchedulingPolicyDieMut)(nil)},
 }}
 
 // basic specifies that the pods in this group should be scheduled using
 // standard Kubernetes scheduling behavior. Setting this field at group creation time
 // opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *PodGroupSchedulingPolicyDie) Basic() *BasicSchedulingPolicyDie {
-	return diefields.Child(d, podGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.Child(d, &podGroupSchedulingPolicyFields, 0).(*BasicSchedulingPolicyDie)
 }
 
 // gang specifies that the pods in this group should be scheduled using
@@ -1674,14 +1456,14 @@ func (d *PodGroupSchedulingPolicyDie) Basic() *BasicSchedulingPolicyDie {
 // opts this group to gang scheduling; this field cannot be set or unset afterward.
 // The minCount field within Gang scheduling policy remains mutable after group creation.
 func (d *PodGroupSchedulingPolicyDie) Gang() *GangSchedulingPolicyDie {
-	return diefields.Child(d, podGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.Child(d, &podGroupSchedulingPolicyFields, 1).(*GangSchedulingPolicyDie)
 }
 
 // basic specifies that the pods in this group should be scheduled using
 // standard Kubernetes scheduling behavior. Setting this field at group creation time
 // opts this group to basic scheduling; this field cannot be changed afterward.
 func (d *PodGroupSchedulingPolicyDieMut) Basic() *BasicSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, podGroupSchedulingPolicyFields.Get().Basic)
+	return diefields.ChildMut(d, &podGroupSchedulingPolicyFields, 0).(*BasicSchedulingPolicyDieMut)
 }
 
 // gang specifies that the pods in this group should be scheduled using
@@ -1689,7 +1471,7 @@ func (d *PodGroupSchedulingPolicyDieMut) Basic() *BasicSchedulingPolicyDieMut {
 // opts this group to gang scheduling; this field cannot be set or unset afterward.
 // The minCount field within Gang scheduling policy remains mutable after group creation.
 func (d *PodGroupSchedulingPolicyDieMut) Gang() *GangSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, podGroupSchedulingPolicyFields.Get().Gang)
+	return diefields.ChildMut(d, &podGroupSchedulingPolicyFields, 1).(*GangSchedulingPolicyDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1721,34 +1503,16 @@ func (*PodGroupSpecDieMut) DieFrom(b diebase.DieMutBase[*PodGroupSpec, *PodGroup
 
 var PodGroupSpecBlank = diebase.Blank[PodGroupSpec, *PodGroupSpecDie, *PodGroupSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupSpecFieldsTable struct {
-	ParentCompositePodGroupName diefields.Field[*PodGroupSpec, *string]
-	WorkloadRef                 diefields.Struct[*PodGroupSpec, *WorkloadReferenceDie, *WorkloadReferenceDieMut]
-	SchedulingPolicy            diefields.Struct[*PodGroupSpec, *PodGroupSchedulingPolicyDie, *PodGroupSchedulingPolicyDieMut]
-	SchedulingConstraints       diefields.Struct[*PodGroupSpec, *PodGroupSchedulingConstraintsDie, *PodGroupSchedulingConstraintsDieMut]
-	ResourceClaims              diefields.ListMapField[*PodGroupSpec, PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string]
-	DisruptionMode              diefields.Struct[*PodGroupSpec, *DisruptionModeDie, *DisruptionModeDieMut]
-	PriorityClassName           diefields.Field[*PodGroupSpec, string]
-	Priority                    diefields.Field[*PodGroupSpec, *int32]
-	PreemptionPolicy            diefields.Field[*PodGroupSpec, *PreemptionPolicy]
-}
-
-var podGroupSpecFields = &diefields.Table[*podGroupSpecFieldsTable]{Build: func() (f *podGroupSpecFieldsTable) {
-	f = new(podGroupSpecFieldsTable)
-	_ = annotated
-	f.ParentCompositePodGroupName = diefields.NewField[*PodGroupSpec, *string]("parentCompositePodGroupName")
-	f.WorkloadRef = diefields.NewStruct[*PodGroupSpec, *WorkloadReferenceDie, *WorkloadReferenceDieMut]("workloadRef")
-	f.SchedulingPolicy = diefields.NewStruct[*PodGroupSpec, *PodGroupSchedulingPolicyDie, *PodGroupSchedulingPolicyDieMut]("schedulingPolicy")
-	f.SchedulingConstraints = diefields.NewStruct[*PodGroupSpec, *PodGroupSchedulingConstraintsDie, *PodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
-	f.ResourceClaims = diefields.NewListMap[*PodGroupSpec, PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e PodGroupResourceClaim) string { return e.Name })
-	f.DisruptionMode = diefields.NewStruct[*PodGroupSpec, *DisruptionModeDie, *DisruptionModeDieMut]("disruptionMode")
-	f.PriorityClassName = diefields.NewField[*PodGroupSpec, string]("priorityClassName")
-	f.Priority = diefields.NewField[*PodGroupSpec, *int32]("priority")
-	f.PreemptionPolicy = diefields.NewField[*PodGroupSpec, *PreemptionPolicy]("preemptionPolicy")
-	return
+var podGroupSpecFields = diefields.Table{Of: (*PodGroupSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "parentCompositePodGroupName", Type: (**string)(nil)},
+	{Wire: "workloadRef", Kind: diefields.Struct, Die: (*WorkloadReferenceDie)(nil), DieMut: (*WorkloadReferenceDieMut)(nil)},
+	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*PodGroupSchedulingPolicyDie)(nil), DieMut: (*PodGroupSchedulingPolicyDieMut)(nil)},
+	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*PodGroupSchedulingConstraintsDie)(nil), DieMut: (*PodGroupSchedulingConstraintsDieMut)(nil)},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaim)(nil), Die: (*PodGroupResourceClaimDie)(nil), DieMut: (*PodGroupResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupResourceClaim) string { return e.Name }},
+	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*DisruptionModeDie)(nil), DieMut: (*DisruptionModeDieMut)(nil)},
+	{Wire: "priorityClassName", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "preemptionPolicy", Type: (**PreemptionPolicy)(nil)},
 }}
 
 // parentCompositePodGroupName contains the name of the parent composite pod group
@@ -1757,20 +1521,20 @@ var podGroupSpecFields = &diefields.Table[*podGroupSpecFieldsTable]{Build: func(
 // This field is used only when the CompositePodGroup feature gate is enabled.
 // This field is immutable.
 func (d *PodGroupSpecDie) ParentCompositePodGroupName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, podGroupSpecFields.Get().ParentCompositePodGroupName)
+	return diefields.OptionalOf[string](d, &podGroupSpecFields, 0)
 }
 
 // workloadRef references an optional PodGroup template within the Workload
 // object that was used to create the PodGroup.
 // This field is immutable.
 func (d *PodGroupSpecDie) WorkloadRef() *WorkloadReferenceDie {
-	return diefields.Child(d, podGroupSpecFields.Get().WorkloadRef)
+	return diefields.Child(d, &podGroupSpecFields, 1).(*WorkloadReferenceDie)
 }
 
 // schedulingPolicy defines the scheduling policy for this instance of the PodGroup.
 // Controllers are expected to fill this field by copying it from a PodGroupTemplate.
 func (d *PodGroupSpecDie) SchedulingPolicy() *PodGroupSchedulingPolicyDie {
-	return diefields.Child(d, podGroupSpecFields.Get().SchedulingPolicy)
+	return diefields.Child(d, &podGroupSpecFields, 2).(*PodGroupSchedulingPolicyDie)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this PodGroup.
@@ -1778,7 +1542,7 @@ func (d *PodGroupSpecDie) SchedulingPolicy() *PodGroupSchedulingPolicyDie {
 // This field is immutable.
 // This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.
 func (d *PodGroupSpecDie) SchedulingConstraints() *PodGroupSchedulingConstraintsDie {
-	return diefields.Child(d, podGroupSpecFields.Get().SchedulingConstraints)
+	return diefields.Child(d, &podGroupSpecFields, 3).(*PodGroupSchedulingConstraintsDie)
 }
 
 // resourceClaims defines which ResourceClaims may be shared among Pods in
@@ -1792,7 +1556,7 @@ func (d *PodGroupSpecDie) SchedulingConstraints() *PodGroupSchedulingConstraints
 //
 // This field is immutable.
 func (d *PodGroupSpecDie) ResourceClaims() *PodGroupResourceClaimListMap {
-	return diefields.ListMapOf(d, podGroupSpecFields.Get().ResourceClaims)
+	return diefields.ListMapOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, string](d, &podGroupSpecFields, 4)
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
@@ -1800,7 +1564,7 @@ func (d *PodGroupSpecDie) ResourceClaims() *PodGroupResourceClaimListMap {
 // One of Single, All. Defaults to Single if unset.
 // This field is immutable.
 func (d *PodGroupSpecDie) DisruptionMode() *DisruptionModeDie {
-	return diefields.Child(d, podGroupSpecFields.Get().DisruptionMode)
+	return diefields.Child(d, &podGroupSpecFields, 5).(*DisruptionModeDie)
 }
 
 // priorityClassName defines the priority that should be considered when scheduling this pod group.
@@ -1810,7 +1574,7 @@ func (d *PodGroupSpecDie) DisruptionMode() *DisruptionModeDie {
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
 func (d *PodGroupSpecDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupSpecFields.Get().PriorityClassName)
+	return diefields.ValueOf[string](d, &podGroupSpecFields, 6)
 }
 
 // priority is the value of priority of this pod group. Various system components
@@ -1820,7 +1584,7 @@ func (d *PodGroupSpecDie) PriorityClassName() diefields.Value[string] {
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *PodGroupSpecDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, podGroupSpecFields.Get().Priority)
+	return diefields.OptionalOf[int32](d, &podGroupSpecFields, 7)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -1829,7 +1593,7 @@ func (d *PodGroupSpecDie) Priority() diefields.Optional[int32] {
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
 func (d *PodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf(d, podGroupSpecFields.Get().PreemptionPolicy)
+	return diefields.OptionalOf[PreemptionPolicy](d, &podGroupSpecFields, 8)
 }
 
 // parentCompositePodGroupName contains the name of the parent composite pod group
@@ -1838,20 +1602,20 @@ func (d *PodGroupSpecDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy
 // This field is used only when the CompositePodGroup feature gate is enabled.
 // This field is immutable.
 func (d *PodGroupSpecDieMut) ParentCompositePodGroupName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, podGroupSpecFields.Get().ParentCompositePodGroupName)
+	return diefields.OptionalMutOf[string](d, &podGroupSpecFields, 0)
 }
 
 // workloadRef references an optional PodGroup template within the Workload
 // object that was used to create the PodGroup.
 // This field is immutable.
 func (d *PodGroupSpecDieMut) WorkloadRef() *WorkloadReferenceDieMut {
-	return diefields.ChildMut(d, podGroupSpecFields.Get().WorkloadRef)
+	return diefields.ChildMut(d, &podGroupSpecFields, 1).(*WorkloadReferenceDieMut)
 }
 
 // schedulingPolicy defines the scheduling policy for this instance of the PodGroup.
 // Controllers are expected to fill this field by copying it from a PodGroupTemplate.
 func (d *PodGroupSpecDieMut) SchedulingPolicy() *PodGroupSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, podGroupSpecFields.Get().SchedulingPolicy)
+	return diefields.ChildMut(d, &podGroupSpecFields, 2).(*PodGroupSchedulingPolicyDieMut)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this PodGroup.
@@ -1859,7 +1623,7 @@ func (d *PodGroupSpecDieMut) SchedulingPolicy() *PodGroupSchedulingPolicyDieMut 
 // This field is immutable.
 // This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.
 func (d *PodGroupSpecDieMut) SchedulingConstraints() *PodGroupSchedulingConstraintsDieMut {
-	return diefields.ChildMut(d, podGroupSpecFields.Get().SchedulingConstraints)
+	return diefields.ChildMut(d, &podGroupSpecFields, 3).(*PodGroupSchedulingConstraintsDieMut)
 }
 
 // resourceClaims defines which ResourceClaims may be shared among Pods in
@@ -1873,7 +1637,7 @@ func (d *PodGroupSpecDieMut) SchedulingConstraints() *PodGroupSchedulingConstrai
 //
 // This field is immutable.
 func (d *PodGroupSpecDieMut) ResourceClaims() *PodGroupResourceClaimListMapMut {
-	return diefields.ListMapMutOf(d, podGroupSpecFields.Get().ResourceClaims)
+	return diefields.ListMapMutOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string](d, &podGroupSpecFields, 4)
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
@@ -1881,7 +1645,7 @@ func (d *PodGroupSpecDieMut) ResourceClaims() *PodGroupResourceClaimListMapMut {
 // One of Single, All. Defaults to Single if unset.
 // This field is immutable.
 func (d *PodGroupSpecDieMut) DisruptionMode() *DisruptionModeDieMut {
-	return diefields.ChildMut(d, podGroupSpecFields.Get().DisruptionMode)
+	return diefields.ChildMut(d, &podGroupSpecFields, 5).(*DisruptionModeDieMut)
 }
 
 // priorityClassName defines the priority that should be considered when scheduling this pod group.
@@ -1891,7 +1655,7 @@ func (d *PodGroupSpecDieMut) DisruptionMode() *DisruptionModeDieMut {
 // priority class if it exists. Otherwise, the pod group's priority will be zero).
 // This field is immutable.
 func (d *PodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupSpecFields.Get().PriorityClassName)
+	return diefields.ValueMutOf[string](d, &podGroupSpecFields, 6)
 }
 
 // priority is the value of priority of this pod group. Various system components
@@ -1901,7 +1665,7 @@ func (d *PodGroupSpecDieMut) PriorityClassName() diefields.ValueMut[string] {
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *PodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, podGroupSpecFields.Get().Priority)
+	return diefields.OptionalMutOf[int32](d, &podGroupSpecFields, 7)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
@@ -1910,7 +1674,7 @@ func (d *PodGroupSpecDieMut) Priority() diefields.OptionalMut[int32] {
 // and defaults to PreemptLowerPriority if value is unset in PriorityClass.
 // This field is immutable.
 func (d *PodGroupSpecDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf(d, podGroupSpecFields.Get().PreemptionPolicy)
+	return diefields.OptionalMutOf[PreemptionPolicy](d, &podGroupSpecFields, 8)
 }
 
 // +kubebuilder:object:generate=false
@@ -1942,20 +1706,9 @@ func (*PodGroupStatusDieMut) DieFrom(b diebase.DieMutBase[*PodGroupStatus, *PodG
 
 var PodGroupStatusBlank = diebase.Blank[PodGroupStatus, *PodGroupStatusDie, *PodGroupStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupStatusFieldsTable struct {
-	Conditions            diefields.ListMapField[*PodGroupStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ResourceClaimStatuses diefields.ListMapField[*PodGroupStatus, PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, *PodGroupResourceClaimStatusDieMut, string]
-}
-
-var podGroupStatusFields = &diefields.Table[*podGroupStatusFieldsTable]{Build: func() (f *podGroupStatusFieldsTable) {
-	f = new(podGroupStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*PodGroupStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ResourceClaimStatuses = diefields.NewListMap[*PodGroupStatus, PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, *PodGroupResourceClaimStatusDieMut]("resourceClaimStatuses", func(k string) []any { return []any{k} }, func(e PodGroupResourceClaimStatus) string { return e.Name })
-	return
+var podGroupStatusFields = diefields.Table{Of: (*PodGroupStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "resourceClaimStatuses", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaimStatus)(nil), Die: (*PodGroupResourceClaimStatusDie)(nil), DieMut: (*PodGroupResourceClaimStatusDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupResourceClaimStatus) string { return e.Name }},
 }}
 
 // conditions represent the latest observations of the PodGroup's state.
@@ -1980,12 +1733,12 @@ var podGroupStatusFields = &diefields.Table[*podGroupStatusFieldsTable]{Build: f
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, podGroupStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &podGroupStatusFields, 0)
 }
 
 // resourceClaimStatuses is status of resource claims.
 func (d *PodGroupStatusDie) ResourceClaimStatuses() *PodGroupResourceClaimStatusListMap {
-	return diefields.ListMapOf(d, podGroupStatusFields.Get().ResourceClaimStatuses)
+	return diefields.ListMapOf[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, string](d, &podGroupStatusFields, 1)
 }
 
 // conditions represent the latest observations of the PodGroup's state.
@@ -2010,12 +1763,12 @@ func (d *PodGroupStatusDie) ResourceClaimStatuses() *PodGroupResourceClaimStatus
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, podGroupStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &podGroupStatusFields, 0)
 }
 
 // resourceClaimStatuses is status of resource claims.
 func (d *PodGroupStatusDieMut) ResourceClaimStatuses() *PodGroupResourceClaimStatusListMapMut {
-	return diefields.ListMapMutOf(d, podGroupStatusFields.Get().ResourceClaimStatuses)
+	return diefields.ListMapMutOf[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, *PodGroupResourceClaimStatusDieMut, string](d, &podGroupStatusFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2047,50 +1800,33 @@ func (*PodGroupTemplateDieMut) DieFrom(b diebase.DieMutBase[*PodGroupTemplate, *
 
 var PodGroupTemplateBlank = diebase.Blank[PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type podGroupTemplateFieldsTable struct {
-	Name                  diefields.Field[*PodGroupTemplate, string]
-	SchedulingPolicy      diefields.Struct[*PodGroupTemplate, *PodGroupSchedulingPolicyDie, *PodGroupSchedulingPolicyDieMut]
-	SchedulingConstraints diefields.Struct[*PodGroupTemplate, *PodGroupSchedulingConstraintsDie, *PodGroupSchedulingConstraintsDieMut]
-	ResourceClaims        diefields.ListMapField[*PodGroupTemplate, PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string]
-	DisruptionMode        diefields.Struct[*PodGroupTemplate, *DisruptionModeDie, *DisruptionModeDieMut]
-	PriorityClassName     diefields.Field[*PodGroupTemplate, string]
-	Priority              diefields.Field[*PodGroupTemplate, *int32]
-	PreemptionPolicy      diefields.Field[*PodGroupTemplate, *PreemptionPolicy]
-}
-
-var podGroupTemplateFields = &diefields.Table[*podGroupTemplateFieldsTable]{Build: func() (f *podGroupTemplateFieldsTable) {
-	f = new(podGroupTemplateFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*PodGroupTemplate, string]("name")
-	f.SchedulingPolicy = diefields.NewStruct[*PodGroupTemplate, *PodGroupSchedulingPolicyDie, *PodGroupSchedulingPolicyDieMut]("schedulingPolicy")
-	f.SchedulingConstraints = diefields.NewStruct[*PodGroupTemplate, *PodGroupSchedulingConstraintsDie, *PodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
-	f.ResourceClaims = diefields.NewListMap[*PodGroupTemplate, PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e PodGroupResourceClaim) string { return e.Name })
-	f.DisruptionMode = diefields.NewStruct[*PodGroupTemplate, *DisruptionModeDie, *DisruptionModeDieMut]("disruptionMode")
-	f.PriorityClassName = diefields.NewField[*PodGroupTemplate, string]("priorityClassName")
-	f.Priority = diefields.NewField[*PodGroupTemplate, *int32]("priority")
-	f.PreemptionPolicy = diefields.NewField[*PodGroupTemplate, *PreemptionPolicy]("preemptionPolicy")
-	return
+var podGroupTemplateFields = diefields.Table{Of: (*PodGroupTemplate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*PodGroupSchedulingPolicyDie)(nil), DieMut: (*PodGroupSchedulingPolicyDieMut)(nil)},
+	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*PodGroupSchedulingConstraintsDie)(nil), DieMut: (*PodGroupSchedulingConstraintsDieMut)(nil)},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaim)(nil), Die: (*PodGroupResourceClaimDie)(nil), DieMut: (*PodGroupResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupResourceClaim) string { return e.Name }},
+	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*DisruptionModeDie)(nil), DieMut: (*DisruptionModeDieMut)(nil)},
+	{Wire: "priorityClassName", Type: (*string)(nil)},
+	{Wire: "priority", Type: (**int32)(nil)},
+	{Wire: "preemptionPolicy", Type: (**PreemptionPolicy)(nil)},
 }}
 
 // name is a unique identifier for the PodGroupTemplate within the Workload.
 // It must be a DNS label. This field is immutable.
 func (d *PodGroupTemplateDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupTemplateFields.Get().Name)
+	return diefields.ValueOf[string](d, &podGroupTemplateFields, 0)
 }
 
 // schedulingPolicy defines the scheduling policy for this PodGroupTemplate.
 func (d *PodGroupTemplateDie) SchedulingPolicy() *PodGroupSchedulingPolicyDie {
-	return diefields.Child(d, podGroupTemplateFields.Get().SchedulingPolicy)
+	return diefields.Child(d, &podGroupTemplateFields, 1).(*PodGroupSchedulingPolicyDie)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this PodGroupTemplate.
 // This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.
 // This field is immutable.
 func (d *PodGroupTemplateDie) SchedulingConstraints() *PodGroupSchedulingConstraintsDie {
-	return diefields.Child(d, podGroupTemplateFields.Get().SchedulingConstraints)
+	return diefields.Child(d, &podGroupTemplateFields, 2).(*PodGroupSchedulingConstraintsDie)
 }
 
 // resourceClaims defines which ResourceClaims may be shared among Pods in
@@ -2104,21 +1840,21 @@ func (d *PodGroupTemplateDie) SchedulingConstraints() *PodGroupSchedulingConstra
 //
 // This field is immutable.
 func (d *PodGroupTemplateDie) ResourceClaims() *PodGroupResourceClaimListMap {
-	return diefields.ListMapOf(d, podGroupTemplateFields.Get().ResourceClaims)
+	return diefields.ListMapOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, string](d, &podGroupTemplateFields, 3)
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
 // One of Single, All.
 // This field is immutable.
 func (d *PodGroupTemplateDie) DisruptionMode() *DisruptionModeDie {
-	return diefields.Child(d, podGroupTemplateFields.Get().DisruptionMode)
+	return diefields.Child(d, &podGroupTemplateFields, 4).(*DisruptionModeDie)
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
 // a pod group created from this template.
 // This field is immutable.
 func (d *PodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
-	return diefields.ValueOf(d, podGroupTemplateFields.Get().PriorityClassName)
+	return diefields.ValueOf[string](d, &podGroupTemplateFields, 5)
 }
 
 // priority is the value of priority of pod groups created from this template. Various
@@ -2126,32 +1862,32 @@ func (d *PodGroupTemplateDie) PriorityClassName() diefields.Value[string] {
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *PodGroupTemplateDie) Priority() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, podGroupTemplateFields.Get().Priority)
+	return diefields.OptionalOf[int32](d, &podGroupTemplateFields, 6)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
 func (d *PodGroupTemplateDie) PreemptionPolicy() diefields.Optional[PreemptionPolicy] {
-	return diefields.OptionalOf(d, podGroupTemplateFields.Get().PreemptionPolicy)
+	return diefields.OptionalOf[PreemptionPolicy](d, &podGroupTemplateFields, 7)
 }
 
 // name is a unique identifier for the PodGroupTemplate within the Workload.
 // It must be a DNS label. This field is immutable.
 func (d *PodGroupTemplateDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupTemplateFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &podGroupTemplateFields, 0)
 }
 
 // schedulingPolicy defines the scheduling policy for this PodGroupTemplate.
 func (d *PodGroupTemplateDieMut) SchedulingPolicy() *PodGroupSchedulingPolicyDieMut {
-	return diefields.ChildMut(d, podGroupTemplateFields.Get().SchedulingPolicy)
+	return diefields.ChildMut(d, &podGroupTemplateFields, 1).(*PodGroupSchedulingPolicyDieMut)
 }
 
 // schedulingConstraints defines optional scheduling constraints (e.g. topology) for this PodGroupTemplate.
 // This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) SchedulingConstraints() *PodGroupSchedulingConstraintsDieMut {
-	return diefields.ChildMut(d, podGroupTemplateFields.Get().SchedulingConstraints)
+	return diefields.ChildMut(d, &podGroupTemplateFields, 2).(*PodGroupSchedulingConstraintsDieMut)
 }
 
 // resourceClaims defines which ResourceClaims may be shared among Pods in
@@ -2165,21 +1901,21 @@ func (d *PodGroupTemplateDieMut) SchedulingConstraints() *PodGroupSchedulingCons
 //
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) ResourceClaims() *PodGroupResourceClaimListMapMut {
-	return diefields.ListMapMutOf(d, podGroupTemplateFields.Get().ResourceClaims)
+	return diefields.ListMapMutOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string](d, &podGroupTemplateFields, 3)
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
 // One of Single, All.
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) DisruptionMode() *DisruptionModeDieMut {
-	return diefields.ChildMut(d, podGroupTemplateFields.Get().DisruptionMode)
+	return diefields.ChildMut(d, &podGroupTemplateFields, 4).(*DisruptionModeDieMut)
 }
 
 // priorityClassName indicates the priority that should be considered when scheduling
 // a pod group created from this template.
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, podGroupTemplateFields.Get().PriorityClassName)
+	return diefields.ValueMutOf[string](d, &podGroupTemplateFields, 5)
 }
 
 // priority is the value of priority of pod groups created from this template. Various
@@ -2187,14 +1923,14 @@ func (d *PodGroupTemplateDieMut) PriorityClassName() diefields.ValueMut[string] 
 // The higher the value, the higher the priority.
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) Priority() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, podGroupTemplateFields.Get().Priority)
+	return diefields.OptionalMutOf[int32](d, &podGroupTemplateFields, 6)
 }
 
 // preemptionPolicy is the Policy for preempting pods/podgroups with lower priority.
 // One of Never, PreemptLowerPriority.
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalMut[PreemptionPolicy] {
-	return diefields.OptionalMutOf(d, podGroupTemplateFields.Get().PreemptionPolicy)
+	return diefields.OptionalMutOf[PreemptionPolicy](d, &podGroupTemplateFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -2227,17 +1963,7 @@ func (*SingleCompositeDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*Single
 
 var SingleCompositeDisruptionModeBlank = diebase.Blank[SingleCompositeDisruptionMode, *SingleCompositeDisruptionModeDie, *SingleCompositeDisruptionModeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type singleCompositeDisruptionModeFieldsTable struct {
-}
-
-var singleCompositeDisruptionModeFields = &diefields.Table[*singleCompositeDisruptionModeFieldsTable]{Build: func() (f *singleCompositeDisruptionModeFieldsTable) {
-	f = new(singleCompositeDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+var singleCompositeDisruptionModeFields = diefields.Table{Of: (*SingleCompositeDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2268,17 +1994,7 @@ func (*SingleDisruptionModeDieMut) DieFrom(b diebase.DieMutBase[*SingleDisruptio
 
 var SingleDisruptionModeBlank = diebase.Blank[SingleDisruptionMode, *SingleDisruptionModeDie, *SingleDisruptionModeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type singleDisruptionModeFieldsTable struct {
-}
-
-var singleDisruptionModeFields = &diefields.Table[*singleDisruptionModeFieldsTable]{Build: func() (f *singleDisruptionModeFieldsTable) {
-	f = new(singleDisruptionModeFieldsTable)
-	_ = annotated
-	return
-}}
+var singleDisruptionModeFields = diefields.Table{Of: (*SingleDisruptionMode)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2309,18 +2025,8 @@ func (*TopologyConstraintDieMut) DieFrom(b diebase.DieMutBase[*TopologyConstrain
 
 var TopologyConstraintBlank = diebase.Blank[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type topologyConstraintFieldsTable struct {
-	Key diefields.Field[*TopologyConstraint, string]
-}
-
-var topologyConstraintFields = &diefields.Table[*topologyConstraintFieldsTable]{Build: func() (f *topologyConstraintFieldsTable) {
-	f = new(topologyConstraintFieldsTable)
-	_ = annotated
-	f.Key = diefields.NewField[*TopologyConstraint, string]("key")
-	return
+var topologyConstraintFields = diefields.Table{Of: (*TopologyConstraint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "key", Type: (*string)(nil)},
 }}
 
 // key specifies the key of the node label representing the topology domain.
@@ -2330,7 +2036,7 @@ var topologyConstraintFields = &diefields.Table[*topologyConstraintFieldsTable]{
 // so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
 func (d *TopologyConstraintDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, topologyConstraintFields.Get().Key)
+	return diefields.ValueOf[string](d, &topologyConstraintFields, 0)
 }
 
 // key specifies the key of the node label representing the topology domain.
@@ -2340,7 +2046,7 @@ func (d *TopologyConstraintDie) Key() diefields.Value[string] {
 // so pods within the PodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
 func (d *TopologyConstraintDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, topologyConstraintFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &topologyConstraintFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -2372,22 +2078,10 @@ func (*TypedLocalObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[*TypedLocal
 
 var TypedLocalObjectReferenceBlank = diebase.Blank[TypedLocalObjectReference, *TypedLocalObjectReferenceDie, *TypedLocalObjectReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type typedLocalObjectReferenceFieldsTable struct {
-	APIGroup diefields.Field[*TypedLocalObjectReference, string]
-	Kind     diefields.Field[*TypedLocalObjectReference, string]
-	Name     diefields.Field[*TypedLocalObjectReference, string]
-}
-
-var typedLocalObjectReferenceFields = &diefields.Table[*typedLocalObjectReferenceFieldsTable]{Build: func() (f *typedLocalObjectReferenceFieldsTable) {
-	f = new(typedLocalObjectReferenceFieldsTable)
-	_ = annotated
-	f.APIGroup = diefields.NewField[*TypedLocalObjectReference, string]("apiGroup")
-	f.Kind = diefields.NewField[*TypedLocalObjectReference, string]("kind")
-	f.Name = diefields.NewField[*TypedLocalObjectReference, string]("name")
-	return
+var typedLocalObjectReferenceFields = diefields.Table{Of: (*TypedLocalObjectReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroup", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // apiGroup is the group for the resource being referenced.
@@ -2395,19 +2089,19 @@ var typedLocalObjectReferenceFields = &diefields.Table[*typedLocalObjectReferenc
 // For any other third-party types, setting APIGroup is required.
 // It must be a DNS subdomain.
 func (d *TypedLocalObjectReferenceDie) APIGroup() diefields.Value[string] {
-	return diefields.ValueOf(d, typedLocalObjectReferenceFields.Get().APIGroup)
+	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 0)
 }
 
 // kind is the type of resource being referenced.
 // It must be a path segment name.
 func (d *TypedLocalObjectReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, typedLocalObjectReferenceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 1)
 }
 
 // name is the name of resource being referenced.
 // It must be a path segment name.
 func (d *TypedLocalObjectReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, typedLocalObjectReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &typedLocalObjectReferenceFields, 2)
 }
 
 // apiGroup is the group for the resource being referenced.
@@ -2415,19 +2109,19 @@ func (d *TypedLocalObjectReferenceDie) Name() diefields.Value[string] {
 // For any other third-party types, setting APIGroup is required.
 // It must be a DNS subdomain.
 func (d *TypedLocalObjectReferenceDieMut) APIGroup() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, typedLocalObjectReferenceFields.Get().APIGroup)
+	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 0)
 }
 
 // kind is the type of resource being referenced.
 // It must be a path segment name.
 func (d *TypedLocalObjectReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, typedLocalObjectReferenceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 1)
 }
 
 // name is the name of resource being referenced.
 // It must be a path segment name.
 func (d *TypedLocalObjectReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, typedLocalObjectReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &typedLocalObjectReferenceFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -2462,24 +2156,11 @@ func (*WorkloadDieMut) DieFrom(b diebase.DieMutBase[*Workload, *WorkloadDie, *Wo
 
 var WorkloadBlank = diebase.BlankOf[Workload, *WorkloadDie, *WorkloadDieMut](Workload{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1alpha3", Kind: "Workload"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadFieldsTable struct {
-	Kind       diefields.Field[*Workload, string]
-	APIVersion diefields.Field[*Workload, string]
-	Metadata   diefields.Struct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Workload, *WorkloadSpecDie, *WorkloadSpecDieMut]
-}
-
-var workloadFields = &diefields.Table[*workloadFieldsTable]{Build: func() (f *workloadFieldsTable) {
-	f = new(workloadFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Workload, string]("kind")
-	f.APIVersion = diefields.NewField[*Workload, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Workload, *WorkloadSpecDie, *WorkloadSpecDieMut]("spec")
-	return
+var workloadFields = diefields.Table{Of: (*Workload)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*WorkloadSpecDie)(nil), DieMut: (*WorkloadSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -2488,7 +2169,7 @@ var workloadFields = &diefields.Table[*workloadFieldsTable]{Build: func() (f *wo
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *WorkloadDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadFields.Get().Kind)
+	return diefields.ValueOf[string](d, &workloadFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2496,17 +2177,19 @@ func (d *WorkloadDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *WorkloadDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &workloadFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, workloadFields.Get().Metadata)
+	return diefields.Child(d, &workloadFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec defines the desired behavior of a Workload.
-func (d *WorkloadDie) Spec() *WorkloadSpecDie { return diefields.Child(d, workloadFields.Get().Spec) }
+func (d *WorkloadDie) Spec() *WorkloadSpecDie {
+	return diefields.Child(d, &workloadFields, 3).(*WorkloadSpecDie)
+}
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -2514,7 +2197,7 @@ func (d *WorkloadDie) Spec() *WorkloadSpecDie { return diefields.Child(d, worklo
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *WorkloadDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &workloadFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -2522,18 +2205,18 @@ func (d *WorkloadDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *WorkloadDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &workloadFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, workloadFields.Get().Metadata)
+	return diefields.ChildMut(d, &workloadFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec defines the desired behavior of a Workload.
 func (d *WorkloadDieMut) Spec() *WorkloadSpecDieMut {
-	return diefields.ChildMut(d, workloadFields.Get().Spec)
+	return diefields.ChildMut(d, &workloadFields, 3).(*WorkloadSpecDieMut)
 }
 
 // WorkloadList contains a list of Workload resources.
@@ -2588,20 +2271,9 @@ func (*WorkloadReferenceDieMut) DieFrom(b diebase.DieMutBase[*WorkloadReference,
 
 var WorkloadReferenceBlank = diebase.Blank[WorkloadReference, *WorkloadReferenceDie, *WorkloadReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadReferenceFieldsTable struct {
-	WorkloadName diefields.Field[*WorkloadReference, string]
-	TemplateName diefields.Field[*WorkloadReference, string]
-}
-
-var workloadReferenceFields = &diefields.Table[*workloadReferenceFieldsTable]{Build: func() (f *workloadReferenceFieldsTable) {
-	f = new(workloadReferenceFieldsTable)
-	_ = annotated
-	f.WorkloadName = diefields.NewField[*WorkloadReference, string]("workloadName")
-	f.TemplateName = diefields.NewField[*WorkloadReference, string]("templateName")
-	return
+var workloadReferenceFields = diefields.Table{Of: (*WorkloadReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "workloadName", Type: (*string)(nil)},
+	{Wire: "templateName", Type: (*string)(nil)},
 }}
 
 // workloadName is the name of the Workload object that contains a template
@@ -2609,14 +2281,14 @@ var workloadReferenceFields = &diefields.Table[*workloadReferenceFieldsTable]{Bu
 // be a DNS name.
 // This field is required.
 func (d *WorkloadReferenceDie) WorkloadName() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadReferenceFields.Get().WorkloadName)
+	return diefields.ValueOf[string](d, &workloadReferenceFields, 0)
 }
 
 // templateName is the name of a template within the Workload object that
 // was used to create a pod group. It must be a DNS label.
 // This field is required.
 func (d *WorkloadReferenceDie) TemplateName() diefields.Value[string] {
-	return diefields.ValueOf(d, workloadReferenceFields.Get().TemplateName)
+	return diefields.ValueOf[string](d, &workloadReferenceFields, 1)
 }
 
 // workloadName is the name of the Workload object that contains a template
@@ -2624,14 +2296,14 @@ func (d *WorkloadReferenceDie) TemplateName() diefields.Value[string] {
 // be a DNS name.
 // This field is required.
 func (d *WorkloadReferenceDieMut) WorkloadName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadReferenceFields.Get().WorkloadName)
+	return diefields.ValueMutOf[string](d, &workloadReferenceFields, 0)
 }
 
 // templateName is the name of a template within the Workload object that
 // was used to create a pod group. It must be a DNS label.
 // This field is required.
 func (d *WorkloadReferenceDieMut) TemplateName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, workloadReferenceFields.Get().TemplateName)
+	return diefields.ValueMutOf[string](d, &workloadReferenceFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2663,22 +2335,10 @@ func (*WorkloadSpecDieMut) DieFrom(b diebase.DieMutBase[*WorkloadSpec, *Workload
 
 var WorkloadSpecBlank = diebase.Blank[WorkloadSpec, *WorkloadSpecDie, *WorkloadSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type workloadSpecFieldsTable struct {
-	ControllerRef              diefields.Struct[*WorkloadSpec, *TypedLocalObjectReferenceDie, *TypedLocalObjectReferenceDieMut]
-	PodGroupTemplates          diefields.ListMapField[*WorkloadSpec, PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string]
-	CompositePodGroupTemplates diefields.ListMapField[*WorkloadSpec, CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string]
-}
-
-var workloadSpecFields = &diefields.Table[*workloadSpecFieldsTable]{Build: func() (f *workloadSpecFieldsTable) {
-	f = new(workloadSpecFieldsTable)
-	_ = annotated
-	f.ControllerRef = diefields.NewStruct[*WorkloadSpec, *TypedLocalObjectReferenceDie, *TypedLocalObjectReferenceDieMut]("controllerRef")
-	f.PodGroupTemplates = diefields.NewListMap[*WorkloadSpec, PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut]("podGroupTemplates", func(k string) []any { return []any{k} }, func(e PodGroupTemplate) string { return e.Name })
-	f.CompositePodGroupTemplates = diefields.NewListMap[*WorkloadSpec, CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut]("compositePodGroupTemplates", func(k string) []any { return []any{k} }, func(e CompositePodGroupTemplate) string { return e.Name })
-	return
+var workloadSpecFields = diefields.Table{Of: (*WorkloadSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "controllerRef", Kind: diefields.Struct, Die: (*TypedLocalObjectReferenceDie)(nil), DieMut: (*TypedLocalObjectReferenceDieMut)(nil)},
+	{Wire: "podGroupTemplates", Kind: diefields.KeyedBy, Type: (*PodGroupTemplate)(nil), Die: (*PodGroupTemplateDie)(nil), DieMut: (*PodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupTemplate) string { return e.Name }},
+	{Wire: "compositePodGroupTemplates", Kind: diefields.KeyedBy, Type: (*CompositePodGroupTemplate)(nil), Die: (*CompositePodGroupTemplateDie)(nil), DieMut: (*CompositePodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e CompositePodGroupTemplate) string { return e.Name }},
 }}
 
 // controllerRef is an optional reference to the controlling object, such as a
@@ -2686,7 +2346,7 @@ var workloadSpecFields = &diefields.Table[*workloadSpecFieldsTable]{Build: func(
 // to provide a link back to the original workload definition.
 // This field is immutable.
 func (d *WorkloadSpecDie) ControllerRef() *TypedLocalObjectReferenceDie {
-	return diefields.Child(d, workloadSpecFields.Get().ControllerRef)
+	return diefields.Child(d, &workloadSpecFields, 0).(*TypedLocalObjectReferenceDie)
 }
 
 // podGroupTemplates is the list of templates that make up the Workload.
@@ -2694,7 +2354,7 @@ func (d *WorkloadSpecDie) ControllerRef() *TypedLocalObjectReferenceDie {
 // Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 func (d *WorkloadSpecDie) PodGroupTemplates() *PodGroupTemplateListMap {
-	return diefields.ListMapOf(d, workloadSpecFields.Get().PodGroupTemplates)
+	return diefields.ListMapOf[PodGroupTemplate, *PodGroupTemplateDie, string](d, &workloadSpecFields, 1)
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
@@ -2704,7 +2364,7 @@ func (d *WorkloadSpecDie) PodGroupTemplates() *PodGroupTemplateListMap {
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
 func (d *WorkloadSpecDie) CompositePodGroupTemplates() *CompositePodGroupTemplateListMap {
-	return diefields.ListMapOf(d, workloadSpecFields.Get().CompositePodGroupTemplates)
+	return diefields.ListMapOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, string](d, &workloadSpecFields, 2)
 }
 
 // controllerRef is an optional reference to the controlling object, such as a
@@ -2712,7 +2372,7 @@ func (d *WorkloadSpecDie) CompositePodGroupTemplates() *CompositePodGroupTemplat
 // to provide a link back to the original workload definition.
 // This field is immutable.
 func (d *WorkloadSpecDieMut) ControllerRef() *TypedLocalObjectReferenceDieMut {
-	return diefields.ChildMut(d, workloadSpecFields.Get().ControllerRef)
+	return diefields.ChildMut(d, &workloadSpecFields, 0).(*TypedLocalObjectReferenceDieMut)
 }
 
 // podGroupTemplates is the list of templates that make up the Workload.
@@ -2720,7 +2380,7 @@ func (d *WorkloadSpecDieMut) ControllerRef() *TypedLocalObjectReferenceDieMut {
 // Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 func (d *WorkloadSpecDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf(d, workloadSpecFields.Get().PodGroupTemplates)
+	return diefields.ListMapMutOf[PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string](d, &workloadSpecFields, 1)
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
@@ -2730,7 +2390,7 @@ func (d *WorkloadSpecDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
 func (d *WorkloadSpecDieMut) CompositePodGroupTemplates() *CompositePodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf(d, workloadSpecFields.Get().CompositePodGroupTemplates)
+	return diefields.ListMapMutOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string](d, &workloadSpecFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2947,34 +2607,34 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/scheduling/v1alpha3",
 	},
 	Tables: func() {
-		allCompositeDisruptionModeFields.Get()
-		allDisruptionModeFields.Get()
-		basicSchedulingPolicyFields.Get()
-		compositeBasicSchedulingPolicyFields.Get()
-		compositeDisruptionModeFields.Get()
-		compositeGangSchedulingPolicyFields.Get()
-		compositePodGroupFields.Get()
-		compositePodGroupSchedulingConstraintsFields.Get()
-		compositePodGroupSchedulingPolicyFields.Get()
-		compositePodGroupSpecFields.Get()
-		compositePodGroupStatusFields.Get()
-		compositePodGroupTemplateFields.Get()
-		disruptionModeFields.Get()
-		gangSchedulingPolicyFields.Get()
-		podGroupFields.Get()
-		podGroupResourceClaimFields.Get()
-		podGroupResourceClaimStatusFields.Get()
-		podGroupSchedulingConstraintsFields.Get()
-		podGroupSchedulingPolicyFields.Get()
-		podGroupSpecFields.Get()
-		podGroupStatusFields.Get()
-		podGroupTemplateFields.Get()
-		singleCompositeDisruptionModeFields.Get()
-		singleDisruptionModeFields.Get()
-		topologyConstraintFields.Get()
-		typedLocalObjectReferenceFields.Get()
-		workloadFields.Get()
-		workloadReferenceFields.Get()
-		workloadSpecFields.Get()
+		allCompositeDisruptionModeFields.Build()
+		allDisruptionModeFields.Build()
+		basicSchedulingPolicyFields.Build()
+		compositeBasicSchedulingPolicyFields.Build()
+		compositeDisruptionModeFields.Build()
+		compositeGangSchedulingPolicyFields.Build()
+		compositePodGroupFields.Build()
+		compositePodGroupSchedulingConstraintsFields.Build()
+		compositePodGroupSchedulingPolicyFields.Build()
+		compositePodGroupSpecFields.Build()
+		compositePodGroupStatusFields.Build()
+		compositePodGroupTemplateFields.Build()
+		disruptionModeFields.Build()
+		gangSchedulingPolicyFields.Build()
+		podGroupFields.Build()
+		podGroupResourceClaimFields.Build()
+		podGroupResourceClaimStatusFields.Build()
+		podGroupSchedulingConstraintsFields.Build()
+		podGroupSchedulingPolicyFields.Build()
+		podGroupSpecFields.Build()
+		podGroupStatusFields.Build()
+		podGroupTemplateFields.Build()
+		singleCompositeDisruptionModeFields.Build()
+		singleDisruptionModeFields.Build()
+		topologyConstraintFields.Build()
+		typedLocalObjectReferenceFields.Build()
+		workloadFields.Build()
+		workloadReferenceFields.Build()
+		workloadSpecFields.Build()
 	},
 })

@@ -64,24 +64,11 @@ func (*APIGroupDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIGroupDiscovery,
 
 var APIGroupDiscoveryBlank = diebase.BlankOf[APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut](APIGroupDiscovery{TypeMeta: metav1.TypeMeta{APIVersion: "apidiscovery.k8s.io/v2", Kind: "APIGroupDiscovery"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIGroupDiscoveryFieldsTable struct {
-	Kind       diefields.Field[*APIGroupDiscovery, string]
-	APIVersion diefields.Field[*APIGroupDiscovery, string]
-	Metadata   diefields.Struct[*APIGroupDiscovery, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Versions   diefields.ListMapField[*APIGroupDiscovery, APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut, string]
-}
-
-var aPIGroupDiscoveryFields = &diefields.Table[*aPIGroupDiscoveryFieldsTable]{Build: func() (f *aPIGroupDiscoveryFieldsTable) {
-	f = new(aPIGroupDiscoveryFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*APIGroupDiscovery, string]("kind")
-	f.APIVersion = diefields.NewField[*APIGroupDiscovery, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*APIGroupDiscovery, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Versions = diefields.NewListMap[*APIGroupDiscovery, APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]("versions", func(k string) []any { return []any{k} }, func(e APIVersionDiscovery) string { return e.Version })
-	return
+var aPIGroupDiscoveryFields = diefields.Table{Of: (*APIGroupDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "versions", Kind: diefields.KeyedBy, Type: (*APIVersionDiscovery)(nil), Die: (*APIVersionDiscoveryDie)(nil), DieMut: (*APIVersionDiscoveryDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e APIVersionDiscovery) string { return e.Version }},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -90,7 +77,7 @@ var aPIGroupDiscoveryFields = &diefields.Table[*aPIGroupDiscoveryFieldsTable]{Bu
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIGroupDiscoveryDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupDiscoveryFields.Get().Kind)
+	return diefields.ValueOf[string](d, &aPIGroupDiscoveryFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -98,7 +85,7 @@ func (d *APIGroupDiscoveryDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIGroupDiscoveryDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIGroupDiscoveryFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &aPIGroupDiscoveryFields, 1)
 }
 
 // metadata is standard object's metadata.
@@ -107,13 +94,13 @@ func (d *APIGroupDiscoveryDie) APIVersion() diefields.Value[string] {
 // name is allowed to be "" to represent the legacy, ungroupified resources.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *APIGroupDiscoveryDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, aPIGroupDiscoveryFields.Get().Metadata)
+	return diefields.Child(d, &aPIGroupDiscoveryFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // versions are the versions supported in this group. They are sorted in descending order of preference,
 // with the preferred version being the first entry.
 func (d *APIGroupDiscoveryDie) Versions() *APIVersionDiscoveryListMap {
-	return diefields.ListMapOf(d, aPIGroupDiscoveryFields.Get().Versions)
+	return diefields.ListMapOf[APIVersionDiscovery, *APIVersionDiscoveryDie, string](d, &aPIGroupDiscoveryFields, 3)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -122,7 +109,7 @@ func (d *APIGroupDiscoveryDie) Versions() *APIVersionDiscoveryListMap {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *APIGroupDiscoveryDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupDiscoveryFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &aPIGroupDiscoveryFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -130,7 +117,7 @@ func (d *APIGroupDiscoveryDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *APIGroupDiscoveryDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIGroupDiscoveryFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &aPIGroupDiscoveryFields, 1)
 }
 
 // metadata is standard object's metadata.
@@ -139,13 +126,13 @@ func (d *APIGroupDiscoveryDieMut) APIVersion() diefields.ValueMut[string] {
 // name is allowed to be "" to represent the legacy, ungroupified resources.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *APIGroupDiscoveryDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, aPIGroupDiscoveryFields.Get().Metadata)
+	return diefields.ChildMut(d, &aPIGroupDiscoveryFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // versions are the versions supported in this group. They are sorted in descending order of preference,
 // with the preferred version being the first entry.
 func (d *APIGroupDiscoveryDieMut) Versions() *APIVersionDiscoveryListMapMut {
-	return diefields.ListMapMutOf(d, aPIGroupDiscoveryFields.Get().Versions)
+	return diefields.ListMapMutOf[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut, string](d, &aPIGroupDiscoveryFields, 3)
 }
 
 // APIGroupDiscoveryList is a resource containing a list of APIGroupDiscovery.
@@ -205,32 +192,15 @@ func (*APIResourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIResourceDisc
 
 var APIResourceDiscoveryBlank = diebase.Blank[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIResourceDiscoveryFieldsTable struct {
-	Resource         diefields.Field[*APIResourceDiscovery, string]
-	ResponseKind     diefields.Struct[*APIResourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	Scope            diefields.Field[*APIResourceDiscovery, ResourceScope]
-	SingularResource diefields.Field[*APIResourceDiscovery, string]
-	Verbs            diefields.ListField[*APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-	ShortNames       diefields.ListField[*APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-	Categories       diefields.ListField[*APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-	Subresources     diefields.ListMapField[*APIResourceDiscovery, APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut, string]
-}
-
-var aPIResourceDiscoveryFields = &diefields.Table[*aPIResourceDiscoveryFieldsTable]{Build: func() (f *aPIResourceDiscoveryFieldsTable) {
-	f = new(aPIResourceDiscoveryFieldsTable)
-	_ = annotated
-	f.Resource = diefields.NewField[*APIResourceDiscovery, string]("resource")
-	f.ResponseKind = diefields.NewStruct[*APIResourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("responseKind")
-	f.Scope = diefields.NewField[*APIResourceDiscovery, ResourceScope]("scope")
-	f.SingularResource = diefields.NewField[*APIResourceDiscovery, string]("singularResource")
-	f.Verbs = diefields.NewValueList[*APIResourceDiscovery, string]("verbs")
-	f.ShortNames = diefields.NewValueList[*APIResourceDiscovery, string]("shortNames")
-	f.Categories = diefields.NewValueList[*APIResourceDiscovery, string]("categories")
-	f.Subresources = diefields.NewListMap[*APIResourceDiscovery, APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]("subresources", func(k string) []any { return []any{k} }, func(e APISubresourceDiscovery) string { return e.Subresource })
-	return
+var aPIResourceDiscoveryFields = diefields.Table{Of: (*APIResourceDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resource", Type: (*string)(nil)},
+	{Wire: "responseKind", Kind: diefields.Struct, Die: (*diemetav1.GroupVersionKindDie)(nil), DieMut: (*diemetav1.GroupVersionKindDieMut)(nil)},
+	{Wire: "scope", Type: (*ResourceScope)(nil)},
+	{Wire: "singularResource", Type: (*string)(nil)},
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "shortNames", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "categories", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "subresources", Kind: diefields.KeyedBy, Type: (*APISubresourceDiscovery)(nil), Die: (*APISubresourceDiscoveryDie)(nil), DieMut: (*APISubresourceDiscoveryDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e APISubresourceDiscovery) string { return e.Subresource }},
 }}
 
 // resource is the plural name of the resource.  This is used in the URL path and is the unique identifier
@@ -238,19 +208,19 @@ var aPIResourceDiscoveryFields = &diefields.Table[*aPIResourceDiscoveryFieldsTab
 // Resources with non-empty groups are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>
 // Resources with empty groups are located at /api/v1/<APIResourceDiscovery.Resource>
 func (d *APIResourceDiscoveryDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceDiscoveryFields.Get().Resource)
+	return diefields.ValueOf[string](d, &aPIResourceDiscoveryFields, 0)
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
 // APIs may return other objects types at their discretion, such as error conditions, requests for alternate representations, or other operation specific behavior.
 // This value will be null or empty if an APIService reports subresources but supports no operations on the parent resource
 func (d *APIResourceDiscoveryDie) ResponseKind() *diemetav1.GroupVersionKindDie {
-	return diefields.Child(d, aPIResourceDiscoveryFields.Get().ResponseKind)
+	return diefields.Child(d, &aPIResourceDiscoveryFields, 1).(*diemetav1.GroupVersionKindDie)
 }
 
 // scope indicates the scope of a resource, either Cluster or Namespaced
 func (d *APIResourceDiscoveryDie) Scope() diefields.Value[ResourceScope] {
-	return diefields.ValueOf(d, aPIResourceDiscoveryFields.Get().Scope)
+	return diefields.ValueOf[ResourceScope](d, &aPIResourceDiscoveryFields, 2)
 }
 
 // singularResource is the singular name of the resource.  This allows clients to handle plural and singular opaquely.
@@ -258,30 +228,30 @@ func (d *APIResourceDiscoveryDie) Scope() diefields.Value[ResourceScope] {
 // The command line tool kubectl, for example, allows use of the singular resource name in place of plurals.
 // The singular form of a resource should always be an optional element - when in doubt use the canonical resource name.
 func (d *APIResourceDiscoveryDie) SingularResource() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIResourceDiscoveryFields.Get().SingularResource)
+	return diefields.ValueOf[string](d, &aPIResourceDiscoveryFields, 3)
 }
 
 // verbs is a list of supported API operation types (this includes
 // but is not limited to get, list, watch, create, update, patch,
 // delete, deletecollection, and proxy).
 func (d *APIResourceDiscoveryDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIResourceDiscoveryFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &aPIResourceDiscoveryFields, 4)
 }
 
 // shortNames is a list of suggested short names of the resource.
 func (d *APIResourceDiscoveryDie) ShortNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIResourceDiscoveryFields.Get().ShortNames)
+	return diefields.ValueListOf[string](d, &aPIResourceDiscoveryFields, 5)
 }
 
 // categories is a list of the grouped resources this resource belongs to (e.g. 'all').
 // Clients may use this to simplify acting on multiple resource types at once.
 func (d *APIResourceDiscoveryDie) Categories() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPIResourceDiscoveryFields.Get().Categories)
+	return diefields.ValueListOf[string](d, &aPIResourceDiscoveryFields, 6)
 }
 
 // subresources is a list of subresources provided by this resource. Subresources are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>/name-of-instance/<APIResourceDiscovery.subresources[i].subresource>
 func (d *APIResourceDiscoveryDie) Subresources() *APISubresourceDiscoveryListMap {
-	return diefields.ListMapOf(d, aPIResourceDiscoveryFields.Get().Subresources)
+	return diefields.ListMapOf[APISubresourceDiscovery, *APISubresourceDiscoveryDie, string](d, &aPIResourceDiscoveryFields, 7)
 }
 
 // resource is the plural name of the resource.  This is used in the URL path and is the unique identifier
@@ -289,19 +259,19 @@ func (d *APIResourceDiscoveryDie) Subresources() *APISubresourceDiscoveryListMap
 // Resources with non-empty groups are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>
 // Resources with empty groups are located at /api/v1/<APIResourceDiscovery.Resource>
 func (d *APIResourceDiscoveryDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceDiscoveryFields.Get().Resource)
+	return diefields.ValueMutOf[string](d, &aPIResourceDiscoveryFields, 0)
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
 // APIs may return other objects types at their discretion, such as error conditions, requests for alternate representations, or other operation specific behavior.
 // This value will be null or empty if an APIService reports subresources but supports no operations on the parent resource
 func (d *APIResourceDiscoveryDieMut) ResponseKind() *diemetav1.GroupVersionKindDieMut {
-	return diefields.ChildMut(d, aPIResourceDiscoveryFields.Get().ResponseKind)
+	return diefields.ChildMut(d, &aPIResourceDiscoveryFields, 1).(*diemetav1.GroupVersionKindDieMut)
 }
 
 // scope indicates the scope of a resource, either Cluster or Namespaced
 func (d *APIResourceDiscoveryDieMut) Scope() diefields.ValueMut[ResourceScope] {
-	return diefields.ValueMutOf(d, aPIResourceDiscoveryFields.Get().Scope)
+	return diefields.ValueMutOf[ResourceScope](d, &aPIResourceDiscoveryFields, 2)
 }
 
 // singularResource is the singular name of the resource.  This allows clients to handle plural and singular opaquely.
@@ -309,30 +279,30 @@ func (d *APIResourceDiscoveryDieMut) Scope() diefields.ValueMut[ResourceScope] {
 // The command line tool kubectl, for example, allows use of the singular resource name in place of plurals.
 // The singular form of a resource should always be an optional element - when in doubt use the canonical resource name.
 func (d *APIResourceDiscoveryDieMut) SingularResource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIResourceDiscoveryFields.Get().SingularResource)
+	return diefields.ValueMutOf[string](d, &aPIResourceDiscoveryFields, 3)
 }
 
 // verbs is a list of supported API operation types (this includes
 // but is not limited to get, list, watch, create, update, patch,
 // delete, deletecollection, and proxy).
 func (d *APIResourceDiscoveryDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIResourceDiscoveryFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &aPIResourceDiscoveryFields, 4)
 }
 
 // shortNames is a list of suggested short names of the resource.
 func (d *APIResourceDiscoveryDieMut) ShortNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIResourceDiscoveryFields.Get().ShortNames)
+	return diefields.ValueListMutOf[string](d, &aPIResourceDiscoveryFields, 5)
 }
 
 // categories is a list of the grouped resources this resource belongs to (e.g. 'all').
 // Clients may use this to simplify acting on multiple resource types at once.
 func (d *APIResourceDiscoveryDieMut) Categories() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPIResourceDiscoveryFields.Get().Categories)
+	return diefields.ValueListMutOf[string](d, &aPIResourceDiscoveryFields, 6)
 }
 
 // subresources is a list of subresources provided by this resource. Subresources are located at /apis/<APIGroupDiscovery.objectMeta.name>/<APIVersionDiscovery.version>/<APIResourceDiscovery.Resource>/name-of-instance/<APIResourceDiscovery.subresources[i].subresource>
 func (d *APIResourceDiscoveryDieMut) Subresources() *APISubresourceDiscoveryListMapMut {
-	return diefields.ListMapMutOf(d, aPIResourceDiscoveryFields.Get().Subresources)
+	return diefields.ListMapMutOf[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut, string](d, &aPIResourceDiscoveryFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -364,38 +334,25 @@ func (*APISubresourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APISubresour
 
 var APISubresourceDiscoveryBlank = diebase.Blank[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPISubresourceDiscoveryFieldsTable struct {
-	Subresource   diefields.Field[*APISubresourceDiscovery, string]
-	ResponseKind  diefields.Struct[*APISubresourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	AcceptedTypes diefields.ListMapField[*APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut, GroupVersionKindKey]
-	Verbs         diefields.ListField[*APISubresourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var aPISubresourceDiscoveryFields = &diefields.Table[*aPISubresourceDiscoveryFieldsTable]{Build: func() (f *aPISubresourceDiscoveryFieldsTable) {
-	f = new(aPISubresourceDiscoveryFieldsTable)
-	_ = annotated
-	f.Subresource = diefields.NewField[*APISubresourceDiscovery, string]("subresource")
-	f.ResponseKind = diefields.NewStruct[*APISubresourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("responseKind")
-	f.AcceptedTypes = diefields.NewListMap[*APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("acceptedTypes", func(k GroupVersionKindKey) []any { return []any{k.Group, k.Version, k.Kind} }, func(e diemetav1.GroupVersionKind) GroupVersionKindKey {
+var aPISubresourceDiscoveryFields = diefields.Table{Of: (*APISubresourceDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "subresource", Type: (*string)(nil)},
+	{Wire: "responseKind", Kind: diefields.Struct, Die: (*diemetav1.GroupVersionKindDie)(nil), DieMut: (*diemetav1.GroupVersionKindDieMut)(nil)},
+	{Wire: "acceptedTypes", Kind: diefields.KeyedBy, Type: (*diemetav1.GroupVersionKind)(nil), Die: (*diemetav1.GroupVersionKindDie)(nil), DieMut: (*diemetav1.GroupVersionKindDieMut)(nil), Key: func(k GroupVersionKindKey) []any { return []any{k.Group, k.Version, k.Kind} }, KeyOf: func(e diemetav1.GroupVersionKind) GroupVersionKindKey {
 		return GroupVersionKindKey{Group: e.Group, Version: e.Version, Kind: e.Kind}
-	})
-	f.Verbs = diefields.NewValueList[*APISubresourceDiscovery, string]("verbs")
-	return
+	}},
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // subresource is the name of the subresource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions.
 func (d *APISubresourceDiscoveryDie) Subresource() diefields.Value[string] {
-	return diefields.ValueOf(d, aPISubresourceDiscoveryFields.Get().Subresource)
+	return diefields.ValueOf[string](d, &aPISubresourceDiscoveryFields, 0)
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
 // Some subresources do not return normal resources, these will have null or empty return types.
 func (d *APISubresourceDiscoveryDie) ResponseKind() *diemetav1.GroupVersionKindDie {
-	return diefields.Child(d, aPISubresourceDiscoveryFields.Get().ResponseKind)
+	return diefields.Child(d, &aPISubresourceDiscoveryFields, 1).(*diemetav1.GroupVersionKindDie)
 }
 
 // acceptedTypes describes the kinds that this endpoint accepts.
@@ -403,7 +360,7 @@ func (d *APISubresourceDiscoveryDie) ResponseKind() *diemetav1.GroupVersionKindD
 // custom negotiation schemes. The list may not be exhaustive for
 // all operations.
 func (d *APISubresourceDiscoveryDie) AcceptedTypes() *diefields.ListMap[diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, GroupVersionKindKey] {
-	return diefields.ListMapOf(d, aPISubresourceDiscoveryFields.Get().AcceptedTypes)
+	return diefields.ListMapOf[diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, GroupVersionKindKey](d, &aPISubresourceDiscoveryFields, 2)
 }
 
 // verbs is a list of supported API operation types (this includes
@@ -413,19 +370,19 @@ func (d *APISubresourceDiscoveryDie) AcceptedTypes() *diefields.ListMap[diemetav
 // should expect the behavior of standard verbs to align with
 // Kubernetes interaction conventions.
 func (d *APISubresourceDiscoveryDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, aPISubresourceDiscoveryFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &aPISubresourceDiscoveryFields, 3)
 }
 
 // subresource is the name of the subresource.  This is used in the URL path and is the unique identifier
 // for this resource across all versions.
 func (d *APISubresourceDiscoveryDieMut) Subresource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPISubresourceDiscoveryFields.Get().Subresource)
+	return diefields.ValueMutOf[string](d, &aPISubresourceDiscoveryFields, 0)
 }
 
 // responseKind describes the group, version, and kind of the serialization schema for the object type this endpoint typically returns.
 // Some subresources do not return normal resources, these will have null or empty return types.
 func (d *APISubresourceDiscoveryDieMut) ResponseKind() *diemetav1.GroupVersionKindDieMut {
-	return diefields.ChildMut(d, aPISubresourceDiscoveryFields.Get().ResponseKind)
+	return diefields.ChildMut(d, &aPISubresourceDiscoveryFields, 1).(*diemetav1.GroupVersionKindDieMut)
 }
 
 // acceptedTypes describes the kinds that this endpoint accepts.
@@ -433,7 +390,7 @@ func (d *APISubresourceDiscoveryDieMut) ResponseKind() *diemetav1.GroupVersionKi
 // custom negotiation schemes. The list may not be exhaustive for
 // all operations.
 func (d *APISubresourceDiscoveryDieMut) AcceptedTypes() *diefields.ListMapMut[diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut, GroupVersionKindKey] {
-	return diefields.ListMapMutOf(d, aPISubresourceDiscoveryFields.Get().AcceptedTypes)
+	return diefields.ListMapMutOf[diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut, GroupVersionKindKey](d, &aPISubresourceDiscoveryFields, 2)
 }
 
 // verbs is a list of supported API operation types (this includes
@@ -443,7 +400,7 @@ func (d *APISubresourceDiscoveryDieMut) AcceptedTypes() *diefields.ListMapMut[di
 // should expect the behavior of standard verbs to align with
 // Kubernetes interaction conventions.
 func (d *APISubresourceDiscoveryDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, aPISubresourceDiscoveryFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &aPISubresourceDiscoveryFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -475,32 +432,20 @@ func (*APIVersionDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIVersionDiscov
 
 var APIVersionDiscoveryBlank = diebase.Blank[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type aPIVersionDiscoveryFieldsTable struct {
-	Version   diefields.Field[*APIVersionDiscovery, string]
-	Resources diefields.ListMapField[*APIVersionDiscovery, APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut, string]
-	Freshness diefields.Field[*APIVersionDiscovery, DiscoveryFreshness]
-}
-
-var aPIVersionDiscoveryFields = &diefields.Table[*aPIVersionDiscoveryFieldsTable]{Build: func() (f *aPIVersionDiscoveryFieldsTable) {
-	f = new(aPIVersionDiscoveryFieldsTable)
-	_ = annotated
-	f.Version = diefields.NewField[*APIVersionDiscovery, string]("version")
-	f.Resources = diefields.NewListMap[*APIVersionDiscovery, APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]("resources", func(k string) []any { return []any{k} }, func(e APIResourceDiscovery) string { return e.Resource })
-	f.Freshness = diefields.NewField[*APIVersionDiscovery, DiscoveryFreshness]("freshness")
-	return
+var aPIVersionDiscoveryFields = diefields.Table{Of: (*APIVersionDiscovery)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.KeyedBy, Type: (*APIResourceDiscovery)(nil), Die: (*APIResourceDiscoveryDie)(nil), DieMut: (*APIResourceDiscoveryDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e APIResourceDiscovery) string { return e.Resource }},
+	{Wire: "freshness", Type: (*DiscoveryFreshness)(nil)},
 }}
 
 // version is the name of the version within a group version.
 func (d *APIVersionDiscoveryDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, aPIVersionDiscoveryFields.Get().Version)
+	return diefields.ValueOf[string](d, &aPIVersionDiscoveryFields, 0)
 }
 
 // resources is a list of APIResourceDiscovery objects for the corresponding group version.
 func (d *APIVersionDiscoveryDie) Resources() *APIResourceDiscoveryListMap {
-	return diefields.ListMapOf(d, aPIVersionDiscoveryFields.Get().Resources)
+	return diefields.ListMapOf[APIResourceDiscovery, *APIResourceDiscoveryDie, string](d, &aPIVersionDiscoveryFields, 1)
 }
 
 // freshness marks whether a group version's discovery document is up to date.
@@ -511,17 +456,17 @@ func (d *APIVersionDiscoveryDie) Resources() *APIResourceDiscoveryListMap {
 // version of the discovery information be retrieved before
 // performing an operation should not use the aggregated document
 func (d *APIVersionDiscoveryDie) Freshness() diefields.Value[DiscoveryFreshness] {
-	return diefields.ValueOf(d, aPIVersionDiscoveryFields.Get().Freshness)
+	return diefields.ValueOf[DiscoveryFreshness](d, &aPIVersionDiscoveryFields, 2)
 }
 
 // version is the name of the version within a group version.
 func (d *APIVersionDiscoveryDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, aPIVersionDiscoveryFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &aPIVersionDiscoveryFields, 0)
 }
 
 // resources is a list of APIResourceDiscovery objects for the corresponding group version.
 func (d *APIVersionDiscoveryDieMut) Resources() *APIResourceDiscoveryListMapMut {
-	return diefields.ListMapMutOf(d, aPIVersionDiscoveryFields.Get().Resources)
+	return diefields.ListMapMutOf[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut, string](d, &aPIVersionDiscoveryFields, 1)
 }
 
 // freshness marks whether a group version's discovery document is up to date.
@@ -532,7 +477,7 @@ func (d *APIVersionDiscoveryDieMut) Resources() *APIResourceDiscoveryListMapMut 
 // version of the discovery information be retrieved before
 // performing an operation should not use the aggregated document
 func (d *APIVersionDiscoveryDieMut) Freshness() diefields.ValueMut[DiscoveryFreshness] {
-	return diefields.ValueMutOf(d, aPIVersionDiscoveryFields.Get().Freshness)
+	return diefields.ValueMutOf[DiscoveryFreshness](d, &aPIVersionDiscoveryFields, 2)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -637,9 +582,9 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/apidiscovery/v2",
 	},
 	Tables: func() {
-		aPIGroupDiscoveryFields.Get()
-		aPIResourceDiscoveryFields.Get()
-		aPISubresourceDiscoveryFields.Get()
-		aPIVersionDiscoveryFields.Get()
+		aPIGroupDiscoveryFields.Build()
+		aPIResourceDiscoveryFields.Build()
+		aPISubresourceDiscoveryFields.Build()
+		aPIVersionDiscoveryFields.Build()
 	},
 })

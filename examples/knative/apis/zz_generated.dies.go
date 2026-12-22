@@ -60,94 +60,79 @@ func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, 
 
 var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionFieldsTable struct {
-	Type               diefields.Field[*Condition, ConditionType]
-	Status             diefields.Field[*Condition, diecorev1.ConditionStatus]
-	Severity           diefields.Field[*Condition, ConditionSeverity]
-	LastTransitionTime diefields.Field[*Condition, diemetav1.Time]
-	Reason             diefields.Field[*Condition, string]
-	Message            diefields.Field[*Condition, string]
-}
-
-var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
-	f = new(conditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*Condition, ConditionType]("type")
-	f.Status = diefields.NewField[*Condition, diecorev1.ConditionStatus]("status")
-	f.Severity = diefields.NewField[*Condition, ConditionSeverity]("severity")
-	f.LastTransitionTime = diefields.NewField[*Condition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*Condition, string]("reason")
-	f.Message = diefields.NewField[*Condition, string]("message")
-	return
+var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*ConditionType)(nil)},
+	{Wire: "status", Type: (*diecorev1.ConditionStatus)(nil)},
+	{Wire: "severity", Type: (*ConditionSeverity)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // Type of condition.
 func (d *ConditionDie) Type() diefields.Value[ConditionType] {
-	return diefields.ValueOf(d, conditionFields.Get().Type)
+	return diefields.ValueOf[ConditionType](d, &conditionFields, 0)
 }
 
 // Status of the condition, one of True, False, Unknown.
 func (d *ConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf(d, conditionFields.Get().Status)
+	return diefields.ValueOf[diecorev1.ConditionStatus](d, &conditionFields, 1)
 }
 
 // Severity with which to treat failures of this type of condition.
 // When this is not specified, it defaults to Error.
 func (d *ConditionDie) Severity() diefields.Value[ConditionSeverity] {
-	return diefields.ValueOf(d, conditionFields.Get().Severity)
+	return diefields.ValueOf[ConditionSeverity](d, &conditionFields, 2)
 }
 
 // LastTransitionTime is the last time the condition transitioned from one status to another.
 // We use VolatileTime in place of metav1.Time to exclude this from creating equality.Semantic
 // differences (all other things held constant).
 func (d *ConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, conditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &conditionFields, 3)
 }
 
 // The reason for the condition's last transition.
 func (d *ConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &conditionFields, 4)
 }
 
 // A human readable message indicating details about the transition.
 func (d *ConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &conditionFields, 5)
 }
 
 // Type of condition.
 func (d *ConditionDieMut) Type() diefields.ValueMut[ConditionType] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Type)
+	return diefields.ValueMutOf[ConditionType](d, &conditionFields, 0)
 }
 
 // Status of the condition, one of True, False, Unknown.
 func (d *ConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Status)
+	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &conditionFields, 1)
 }
 
 // Severity with which to treat failures of this type of condition.
 // When this is not specified, it defaults to Error.
 func (d *ConditionDieMut) Severity() diefields.ValueMut[ConditionSeverity] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Severity)
+	return diefields.ValueMutOf[ConditionSeverity](d, &conditionFields, 2)
 }
 
 // LastTransitionTime is the last time the condition transitioned from one status to another.
 // We use VolatileTime in place of metav1.Time to exclude this from creating equality.Semantic
 // differences (all other things held constant).
 func (d *ConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, conditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &conditionFields, 3)
 }
 
 // The reason for the condition's last transition.
 func (d *ConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &conditionFields, 4)
 }
 
 // A human readable message indicating details about the transition.
 func (d *ConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &conditionFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -182,17 +167,7 @@ func (*ConditionSetDieMut) DieFrom(b diebase.DieMutBase[*ConditionSet, *Conditio
 
 var ConditionSetBlank = diebase.Blank[ConditionSet, *ConditionSetDie, *ConditionSetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionSetFieldsTable struct {
-}
-
-var conditionSetFields = &diefields.Table[*conditionSetFieldsTable]{Build: func() (f *conditionSetFieldsTable) {
-	f = new(conditionSetFieldsTable)
-	_ = annotated
-	return
-}}
+var conditionSetFields = diefields.Table{Of: (*ConditionSet)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -226,66 +201,53 @@ func (*FieldErrorDieMut) DieFrom(b diebase.DieMutBase[*FieldError, *FieldErrorDi
 
 var FieldErrorBlank = diebase.Blank[FieldError, *FieldErrorDie, *FieldErrorDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type fieldErrorFieldsTable struct {
-	Message diefields.Field[*FieldError, string]
-	Paths   diefields.ListField[*FieldError, string, diefields.Value[string], diefields.ValueMut[string]]
-	Level   diefields.Field[*FieldError, DiagnosticLevel]
-	Details diefields.Field[*FieldError, string]
-}
-
-var fieldErrorFields = &diefields.Table[*fieldErrorFieldsTable]{Build: func() (f *fieldErrorFieldsTable) {
-	f = new(fieldErrorFieldsTable)
-	_ = annotated
-	f.Message = diefields.NewField[*FieldError, string]("Message")
-	f.Paths = diefields.NewValueList[*FieldError, string]("Paths")
-	f.Level = diefields.NewField[*FieldError, DiagnosticLevel]("Level")
-	f.Details = diefields.NewField[*FieldError, string]("Details")
-	return
+var fieldErrorFields = diefields.Table{Of: (*FieldError)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "Message", Type: (*string)(nil)},
+	{Wire: "Paths", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "Level", Type: (*DiagnosticLevel)(nil)},
+	{Wire: "Details", Type: (*string)(nil)},
 }}
 
 // Message holds the main diagnostic message carried by this FieldError
 func (d *FieldErrorDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, fieldErrorFields.Get().Message)
+	return diefields.ValueOf[string](d, &fieldErrorFields, 0)
 }
 
 // Paths holds a list of paths to which this diagnostic pertains
 func (d *FieldErrorDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, fieldErrorFields.Get().Paths)
+	return diefields.ValueListOf[string](d, &fieldErrorFields, 1)
 }
 
 // Level holds the severity of the diagnostic.
 // If empty, this defaults to ErrorLevel.
 func (d *FieldErrorDie) Level() diefields.Value[DiagnosticLevel] {
-	return diefields.ValueOf(d, fieldErrorFields.Get().Level)
+	return diefields.ValueOf[DiagnosticLevel](d, &fieldErrorFields, 2)
 }
 
 // Details contains an optional longer payload.
 func (d *FieldErrorDie) Details() diefields.Value[string] {
-	return diefields.ValueOf(d, fieldErrorFields.Get().Details)
+	return diefields.ValueOf[string](d, &fieldErrorFields, 3)
 }
 
 // Message holds the main diagnostic message carried by this FieldError
 func (d *FieldErrorDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, fieldErrorFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &fieldErrorFields, 0)
 }
 
 // Paths holds a list of paths to which this diagnostic pertains
 func (d *FieldErrorDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, fieldErrorFields.Get().Paths)
+	return diefields.ValueListMutOf[string](d, &fieldErrorFields, 1)
 }
 
 // Level holds the severity of the diagnostic.
 // If empty, this defaults to ErrorLevel.
 func (d *FieldErrorDieMut) Level() diefields.ValueMut[DiagnosticLevel] {
-	return diefields.ValueMutOf(d, fieldErrorFields.Get().Level)
+	return diefields.ValueMutOf[DiagnosticLevel](d, &fieldErrorFields, 2)
 }
 
 // Details contains an optional longer payload.
 func (d *FieldErrorDieMut) Details() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, fieldErrorFields.Get().Details)
+	return diefields.ValueMutOf[string](d, &fieldErrorFields, 3)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -313,8 +275,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/apis",
 	},
 	Tables: func() {
-		conditionFields.Get()
-		conditionSetFields.Get()
-		fieldErrorFields.Get()
+		conditionFields.Build()
+		conditionSetFields.Build()
+		fieldErrorFields.Build()
 	},
 })

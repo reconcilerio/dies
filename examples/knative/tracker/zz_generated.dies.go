@@ -60,80 +60,66 @@ func (*ReferenceDieMut) DieFrom(b diebase.DieMutBase[*Reference, *ReferenceDie, 
 
 var ReferenceBlank = diebase.Blank[Reference, *ReferenceDie, *ReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type referenceFieldsTable struct {
-	APIVersion diefields.Field[*Reference, string]
-	Kind       diefields.Field[*Reference, string]
-	Namespace  diefields.Field[*Reference, string]
-	Name       diefields.Field[*Reference, string]
-	Selector   diefields.Struct[*Reference, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-}
-
-var referenceFields = &diefields.Table[*referenceFieldsTable]{Build: func() (f *referenceFieldsTable) {
-	f = new(referenceFieldsTable)
-	_ = annotated
-	f.APIVersion = diefields.NewField[*Reference, string]("apiVersion")
-	f.Kind = diefields.NewField[*Reference, string]("kind")
-	f.Namespace = diefields.NewField[*Reference, string]("namespace")
-	f.Name = diefields.NewField[*Reference, string]("name")
-	f.Selector = diefields.NewStruct[*Reference, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	return
+var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "selector", Kind: diefields.Struct, Die: (*diemetav1.LabelSelectorDie)(nil), DieMut: (*diemetav1.LabelSelectorDieMut)(nil)},
 }}
 
 // API version of the referent.
 func (d *ReferenceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &referenceFields, 0)
 }
 
 // Kind of the referent.
 func (d *ReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &referenceFields, 1)
 }
 
 // Namespace of the referent.
 func (d *ReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &referenceFields, 2)
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
 func (d *ReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, referenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &referenceFields, 3)
 }
 
 // Selector of the referents.
 // Mutually exclusive with Name.
 func (d *ReferenceDie) Selector() *diemetav1.LabelSelectorDie {
-	return diefields.Child(d, referenceFields.Get().Selector)
+	return diefields.Child(d, &referenceFields, 4).(*diemetav1.LabelSelectorDie)
 }
 
 // API version of the referent.
 func (d *ReferenceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &referenceFields, 0)
 }
 
 // Kind of the referent.
 func (d *ReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &referenceFields, 1)
 }
 
 // Namespace of the referent.
 func (d *ReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &referenceFields, 2)
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
 func (d *ReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, referenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &referenceFields, 3)
 }
 
 // Selector of the referents.
 // Mutually exclusive with Name.
 func (d *ReferenceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
-	return diefields.ChildMut(d, referenceFields.Get().Selector)
+	return diefields.ChildMut(d, &referenceFields, 4).(*diemetav1.LabelSelectorDieMut)
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -160,6 +146,6 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/tracker",
 	},
 	Tables: func() {
-		referenceFields.Get()
+		referenceFields.Build()
 	},
 })

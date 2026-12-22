@@ -63,26 +63,12 @@ func (*StorageVersionMigrationDieMut) DieFrom(b diebase.DieMutBase[*StorageVersi
 
 var StorageVersionMigrationBlank = diebase.BlankOf[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut](StorageVersionMigration{TypeMeta: metav1.TypeMeta{APIVersion: "storagemigration.k8s.io/v1", Kind: "StorageVersionMigration"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionMigrationFieldsTable struct {
-	Kind       diefields.Field[*StorageVersionMigration, string]
-	APIVersion diefields.Field[*StorageVersionMigration, string]
-	Metadata   diefields.Struct[*StorageVersionMigration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*StorageVersionMigration, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
-	Status     diefields.Struct[*StorageVersionMigration, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
-}
-
-var storageVersionMigrationFields = &diefields.Table[*storageVersionMigrationFieldsTable]{Build: func() (f *storageVersionMigrationFieldsTable) {
-	f = new(storageVersionMigrationFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*StorageVersionMigration, string]("kind")
-	f.APIVersion = diefields.NewField[*StorageVersionMigration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*StorageVersionMigration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*StorageVersionMigration, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*StorageVersionMigration, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]("status")
-	return
+var storageVersionMigrationFields = diefields.Table{Of: (*StorageVersionMigration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*StorageVersionMigrationSpecDie)(nil), DieMut: (*StorageVersionMigrationSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*StorageVersionMigrationStatusDie)(nil), DieMut: (*StorageVersionMigrationStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -91,7 +77,7 @@ var storageVersionMigrationFields = &diefields.Table[*storageVersionMigrationFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StorageVersionMigrationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionMigrationFields.Get().Kind)
+	return diefields.ValueOf[string](d, &storageVersionMigrationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -99,23 +85,23 @@ func (d *StorageVersionMigrationDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *StorageVersionMigrationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionMigrationFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &storageVersionMigrationFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *StorageVersionMigrationDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, storageVersionMigrationFields.Get().Metadata)
+	return diefields.Child(d, &storageVersionMigrationFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the migration.
 func (d *StorageVersionMigrationDie) Spec() *StorageVersionMigrationSpecDie {
-	return diefields.Child(d, storageVersionMigrationFields.Get().Spec)
+	return diefields.Child(d, &storageVersionMigrationFields, 3).(*StorageVersionMigrationSpecDie)
 }
 
 // status is the status of the migration.
 func (d *StorageVersionMigrationDie) Status() *StorageVersionMigrationStatusDie {
-	return diefields.Child(d, storageVersionMigrationFields.Get().Status)
+	return diefields.Child(d, &storageVersionMigrationFields, 4).(*StorageVersionMigrationStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -124,7 +110,7 @@ func (d *StorageVersionMigrationDie) Status() *StorageVersionMigrationStatusDie 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *StorageVersionMigrationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionMigrationFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &storageVersionMigrationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -132,23 +118,23 @@ func (d *StorageVersionMigrationDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *StorageVersionMigrationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionMigrationFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &storageVersionMigrationFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *StorageVersionMigrationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, storageVersionMigrationFields.Get().Metadata)
+	return diefields.ChildMut(d, &storageVersionMigrationFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the migration.
 func (d *StorageVersionMigrationDieMut) Spec() *StorageVersionMigrationSpecDieMut {
-	return diefields.ChildMut(d, storageVersionMigrationFields.Get().Spec)
+	return diefields.ChildMut(d, &storageVersionMigrationFields, 3).(*StorageVersionMigrationSpecDieMut)
 }
 
 // status is the status of the migration.
 func (d *StorageVersionMigrationDieMut) Status() *StorageVersionMigrationStatusDieMut {
-	return diefields.ChildMut(d, storageVersionMigrationFields.Get().Status)
+	return diefields.ChildMut(d, &storageVersionMigrationFields, 4).(*StorageVersionMigrationStatusDieMut)
 }
 
 // StorageVersionMigrationList is a collection of storage version migrations.
@@ -202,32 +188,22 @@ func (*StorageVersionMigrationSpecDieMut) DieFrom(b diebase.DieMutBase[*StorageV
 
 var StorageVersionMigrationSpecBlank = diebase.Blank[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionMigrationSpecFieldsTable struct {
-	Resource diefields.Struct[*StorageVersionMigrationSpec, *diemetav1.GroupResourceDie, *diemetav1.GroupResourceDieMut]
-}
-
-var storageVersionMigrationSpecFields = &diefields.Table[*storageVersionMigrationSpecFieldsTable]{Build: func() (f *storageVersionMigrationSpecFieldsTable) {
-	f = new(storageVersionMigrationSpecFieldsTable)
-	_ = annotated
-	f.Resource = diefields.NewStruct[*StorageVersionMigrationSpec, *diemetav1.GroupResourceDie, *diemetav1.GroupResourceDieMut]("resource")
-	return
+var storageVersionMigrationSpecFields = diefields.Table{Of: (*StorageVersionMigrationSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "resource", Kind: diefields.Struct, Die: (*diemetav1.GroupResourceDie)(nil), DieMut: (*diemetav1.GroupResourceDieMut)(nil)},
 }}
 
 // resource is the resource that is being migrated. The migrator sends requests to
 // the endpoint serving the resource.
 // Immutable.
 func (d *StorageVersionMigrationSpecDie) Resource() *diemetav1.GroupResourceDie {
-	return diefields.Child(d, storageVersionMigrationSpecFields.Get().Resource)
+	return diefields.Child(d, &storageVersionMigrationSpecFields, 0).(*diemetav1.GroupResourceDie)
 }
 
 // resource is the resource that is being migrated. The migrator sends requests to
 // the endpoint serving the resource.
 // Immutable.
 func (d *StorageVersionMigrationSpecDieMut) Resource() *diemetav1.GroupResourceDieMut {
-	return diefields.ChildMut(d, storageVersionMigrationSpecFields.Get().Resource)
+	return diefields.ChildMut(d, &storageVersionMigrationSpecFields, 0).(*diemetav1.GroupResourceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -259,44 +235,33 @@ func (*StorageVersionMigrationStatusDieMut) DieFrom(b diebase.DieMutBase[*Storag
 
 var StorageVersionMigrationStatusBlank = diebase.Blank[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type storageVersionMigrationStatusFieldsTable struct {
-	Conditions      diefields.ListMapField[*StorageVersionMigrationStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ResourceVersion diefields.Field[*StorageVersionMigrationStatus, string]
-}
-
-var storageVersionMigrationStatusFields = &diefields.Table[*storageVersionMigrationStatusFieldsTable]{Build: func() (f *storageVersionMigrationStatusFieldsTable) {
-	f = new(storageVersionMigrationStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*StorageVersionMigrationStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ResourceVersion = diefields.NewField[*StorageVersionMigrationStatus, string]("resourceVersion")
-	return
+var storageVersionMigrationStatusFields = diefields.Table{Of: (*StorageVersionMigrationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "resourceVersion", Type: (*string)(nil)},
 }}
 
 // conditions is the latest available observations of the migration's current state.
 func (d *StorageVersionMigrationStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, storageVersionMigrationStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &storageVersionMigrationStatusFields, 0)
 }
 
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
 // This is the current resource version of given group, version and resource when
 // kube-controller-manager first observes this StorageVersionMigration resource.
 func (d *StorageVersionMigrationStatusDie) ResourceVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, storageVersionMigrationStatusFields.Get().ResourceVersion)
+	return diefields.ValueOf[string](d, &storageVersionMigrationStatusFields, 1)
 }
 
 // conditions is the latest available observations of the migration's current state.
 func (d *StorageVersionMigrationStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, storageVersionMigrationStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &storageVersionMigrationStatusFields, 0)
 }
 
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
 // This is the current resource version of given group, version and resource when
 // kube-controller-manager first observes this StorageVersionMigration resource.
 func (d *StorageVersionMigrationStatusDieMut) ResourceVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, storageVersionMigrationStatusFields.Get().ResourceVersion)
+	return diefields.ValueMutOf[string](d, &storageVersionMigrationStatusFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -367,8 +332,8 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/storagemigration/v1",
 	},
 	Tables: func() {
-		storageVersionMigrationFields.Get()
-		storageVersionMigrationSpecFields.Get()
-		storageVersionMigrationStatusFields.Get()
+		storageVersionMigrationFields.Build()
+		storageVersionMigrationSpecFields.Build()
+		storageVersionMigrationStatusFields.Build()
 	},
 })

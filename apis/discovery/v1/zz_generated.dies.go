@@ -63,32 +63,15 @@ func (*EndpointDieMut) DieFrom(b diebase.DieMutBase[*Endpoint, *EndpointDie, *En
 
 var EndpointBlank = diebase.Blank[Endpoint, *EndpointDie, *EndpointDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type endpointFieldsTable struct {
-	Addresses          diefields.ListField[*Endpoint, string, diefields.Value[string], diefields.ValueMut[string]]
-	Conditions         diefields.Struct[*Endpoint, *EndpointConditionsDie, *EndpointConditionsDieMut]
-	Hostname           diefields.Field[*Endpoint, *string]
-	TargetRef          diefields.Struct[*Endpoint, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	DeprecatedTopology diefields.MapField[*Endpoint, string, string]
-	NodeName           diefields.Field[*Endpoint, *string]
-	Zone               diefields.Field[*Endpoint, *string]
-	Hints              diefields.Struct[*Endpoint, *EndpointHintsDie, *EndpointHintsDieMut]
-}
-
-var endpointFields = &diefields.Table[*endpointFieldsTable]{Build: func() (f *endpointFieldsTable) {
-	f = new(endpointFieldsTable)
-	_ = annotated
-	f.Addresses = diefields.NewValueList[*Endpoint, string]("addresses")
-	f.Conditions = diefields.NewStruct[*Endpoint, *EndpointConditionsDie, *EndpointConditionsDieMut]("conditions")
-	f.Hostname = diefields.NewField[*Endpoint, *string]("hostname")
-	f.TargetRef = diefields.NewStruct[*Endpoint, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("targetRef")
-	f.DeprecatedTopology = diefields.NewMap[*Endpoint, string, string]("deprecatedTopology")
-	f.NodeName = diefields.NewField[*Endpoint, *string]("nodeName")
-	f.Zone = diefields.NewField[*Endpoint, *string]("zone")
-	f.Hints = diefields.NewStruct[*Endpoint, *EndpointHintsDie, *EndpointHintsDieMut]("hints")
-	return
+var endpointFields = diefields.Table{Of: (*Endpoint)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "addresses", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "conditions", Kind: diefields.Struct, Die: (*EndpointConditionsDie)(nil), DieMut: (*EndpointConditionsDieMut)(nil)},
+	{Wire: "hostname", Type: (**string)(nil)},
+	{Wire: "targetRef", Kind: diefields.Struct, Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "deprecatedTopology", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "nodeName", Type: (**string)(nil)},
+	{Wire: "zone", Type: (**string)(nil)},
+	{Wire: "hints", Kind: diefields.Struct, Die: (*EndpointHintsDie)(nil), DieMut: (*EndpointHintsDieMut)(nil)},
 }}
 
 // addresses of this endpoint. For EndpointSlices of addressType "IPv4" or "IPv6",
@@ -98,12 +81,12 @@ var endpointFields = &diefields.Table[*endpointFieldsTable]{Build: func() (f *en
 // controller will always have exactly 1 address. No semantics are defined for
 // additional addresses beyond the first, and kube-proxy does not look at them.
 func (d *EndpointDie) Addresses() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, endpointFields.Get().Addresses)
+	return diefields.ValueListOf[string](d, &endpointFields, 0)
 }
 
 // conditions contains information about the current status of the endpoint.
 func (d *EndpointDie) Conditions() *EndpointConditionsDie {
-	return diefields.Child(d, endpointFields.Get().Conditions)
+	return diefields.Child(d, &endpointFields, 1).(*EndpointConditionsDie)
 }
 
 // hostname of this endpoint. This field may be used by consumers of
@@ -112,13 +95,13 @@ func (d *EndpointDie) Conditions() *EndpointConditionsDie {
 // fungible (e.g. multiple A values in DNS). Must be lowercase and pass DNS
 // Label (RFC 1123) validation.
 func (d *EndpointDie) Hostname() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointFields.Get().Hostname)
+	return diefields.OptionalOf[string](d, &endpointFields, 2)
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
 // endpoint.
 func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, endpointFields.Get().TargetRef)
+	return diefields.Child(d, &endpointFields, 3).(*diecorev1.ObjectReferenceDie)
 }
 
 // deprecatedTopology contains topology information part of the v1beta1
@@ -128,24 +111,24 @@ func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
 // write to it will be silently ignored. Topology information can be found
 // in the zone and nodeName fields instead.
 func (d *EndpointDie) DeprecatedTopology() *diefields.Map[string, string] {
-	return diefields.MapOf(d, endpointFields.Get().DeprecatedTopology)
+	return diefields.MapOf[string, string](d, &endpointFields, 4)
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can
 // be used to determine endpoints local to a Node.
 func (d *EndpointDie) NodeName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointFields.Get().NodeName)
+	return diefields.OptionalOf[string](d, &endpointFields, 5)
 }
 
 // zone is the name of the Zone this endpoint exists in.
 func (d *EndpointDie) Zone() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointFields.Get().Zone)
+	return diefields.OptionalOf[string](d, &endpointFields, 6)
 }
 
 // hints contains information associated with how an endpoint should be
 // consumed.
 func (d *EndpointDie) Hints() *EndpointHintsDie {
-	return diefields.Child(d, endpointFields.Get().Hints)
+	return diefields.Child(d, &endpointFields, 7).(*EndpointHintsDie)
 }
 
 // addresses of this endpoint. For EndpointSlices of addressType "IPv4" or "IPv6",
@@ -155,12 +138,12 @@ func (d *EndpointDie) Hints() *EndpointHintsDie {
 // controller will always have exactly 1 address. No semantics are defined for
 // additional addresses beyond the first, and kube-proxy does not look at them.
 func (d *EndpointDieMut) Addresses() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, endpointFields.Get().Addresses)
+	return diefields.ValueListMutOf[string](d, &endpointFields, 0)
 }
 
 // conditions contains information about the current status of the endpoint.
 func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
-	return diefields.ChildMut(d, endpointFields.Get().Conditions)
+	return diefields.ChildMut(d, &endpointFields, 1).(*EndpointConditionsDieMut)
 }
 
 // hostname of this endpoint. This field may be used by consumers of
@@ -169,13 +152,13 @@ func (d *EndpointDieMut) Conditions() *EndpointConditionsDieMut {
 // fungible (e.g. multiple A values in DNS). Must be lowercase and pass DNS
 // Label (RFC 1123) validation.
 func (d *EndpointDieMut) Hostname() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointFields.Get().Hostname)
+	return diefields.OptionalMutOf[string](d, &endpointFields, 2)
 }
 
 // targetRef is a reference to a Kubernetes object that represents this
 // endpoint.
 func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, endpointFields.Get().TargetRef)
+	return diefields.ChildMut(d, &endpointFields, 3).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // deprecatedTopology contains topology information part of the v1beta1
@@ -185,24 +168,24 @@ func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
 // write to it will be silently ignored. Topology information can be found
 // in the zone and nodeName fields instead.
 func (d *EndpointDieMut) DeprecatedTopology() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, endpointFields.Get().DeprecatedTopology)
+	return diefields.MapMutOf[string, string](d, &endpointFields, 4)
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can
 // be used to determine endpoints local to a Node.
 func (d *EndpointDieMut) NodeName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointFields.Get().NodeName)
+	return diefields.OptionalMutOf[string](d, &endpointFields, 5)
 }
 
 // zone is the name of the Zone this endpoint exists in.
 func (d *EndpointDieMut) Zone() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointFields.Get().Zone)
+	return diefields.OptionalMutOf[string](d, &endpointFields, 6)
 }
 
 // hints contains information associated with how an endpoint should be
 // consumed.
 func (d *EndpointDieMut) Hints() *EndpointHintsDieMut {
-	return diefields.ChildMut(d, endpointFields.Get().Hints)
+	return diefields.ChildMut(d, &endpointFields, 7).(*EndpointHintsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -234,22 +217,10 @@ func (*EndpointConditionsDieMut) DieFrom(b diebase.DieMutBase[*EndpointCondition
 
 var EndpointConditionsBlank = diebase.Blank[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type endpointConditionsFieldsTable struct {
-	Ready       diefields.Field[*EndpointConditions, *bool]
-	Serving     diefields.Field[*EndpointConditions, *bool]
-	Terminating diefields.Field[*EndpointConditions, *bool]
-}
-
-var endpointConditionsFields = &diefields.Table[*endpointConditionsFieldsTable]{Build: func() (f *endpointConditionsFieldsTable) {
-	f = new(endpointConditionsFieldsTable)
-	_ = annotated
-	f.Ready = diefields.NewField[*EndpointConditions, *bool]("ready")
-	f.Serving = diefields.NewField[*EndpointConditions, *bool]("serving")
-	f.Terminating = diefields.NewField[*EndpointConditions, *bool]("terminating")
-	return
+var endpointConditionsFields = diefields.Table{Of: (*EndpointConditions)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ready", Type: (**bool)(nil)},
+	{Wire: "serving", Type: (**bool)(nil)},
+	{Wire: "terminating", Type: (**bool)(nil)},
 }}
 
 // ready indicates that this endpoint is ready to receive traffic,
@@ -259,7 +230,7 @@ var endpointConditionsFields = &diefields.Table[*endpointConditionsFieldsTable]{
 // be overridden in some cases, such as when the associated Service has
 // set the publishNotReadyAddresses flag.
 func (d *EndpointConditionsDie) Ready() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, endpointConditionsFields.Get().Ready)
+	return diefields.OptionalOf[bool](d, &endpointConditionsFields, 0)
 }
 
 // serving indicates that this endpoint is able to receive traffic,
@@ -268,13 +239,13 @@ func (d *EndpointConditionsDie) Ready() diefields.Optional[bool] {
 // as serving if the pod's Ready condition is True. A nil value should be
 // interpreted as "true".
 func (d *EndpointConditionsDie) Serving() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, endpointConditionsFields.Get().Serving)
+	return diefields.OptionalOf[bool](d, &endpointConditionsFields, 1)
 }
 
 // terminating indicates that this endpoint is terminating. A nil value
 // should be interpreted as "false".
 func (d *EndpointConditionsDie) Terminating() diefields.Optional[bool] {
-	return diefields.OptionalOf(d, endpointConditionsFields.Get().Terminating)
+	return diefields.OptionalOf[bool](d, &endpointConditionsFields, 2)
 }
 
 // ready indicates that this endpoint is ready to receive traffic,
@@ -284,7 +255,7 @@ func (d *EndpointConditionsDie) Terminating() diefields.Optional[bool] {
 // be overridden in some cases, such as when the associated Service has
 // set the publishNotReadyAddresses flag.
 func (d *EndpointConditionsDieMut) Ready() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, endpointConditionsFields.Get().Ready)
+	return diefields.OptionalMutOf[bool](d, &endpointConditionsFields, 0)
 }
 
 // serving indicates that this endpoint is able to receive traffic,
@@ -293,13 +264,13 @@ func (d *EndpointConditionsDieMut) Ready() diefields.OptionalMut[bool] {
 // as serving if the pod's Ready condition is True. A nil value should be
 // interpreted as "true".
 func (d *EndpointConditionsDieMut) Serving() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, endpointConditionsFields.Get().Serving)
+	return diefields.OptionalMutOf[bool](d, &endpointConditionsFields, 1)
 }
 
 // terminating indicates that this endpoint is terminating. A nil value
 // should be interpreted as "false".
 func (d *EndpointConditionsDieMut) Terminating() diefields.OptionalMut[bool] {
-	return diefields.OptionalMutOf(d, endpointConditionsFields.Get().Terminating)
+	return diefields.OptionalMutOf[bool](d, &endpointConditionsFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -331,44 +302,33 @@ func (*EndpointHintsDieMut) DieFrom(b diebase.DieMutBase[*EndpointHints, *Endpoi
 
 var EndpointHintsBlank = diebase.Blank[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type endpointHintsFieldsTable struct {
-	ForZones diefields.ListField[*EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]
-	ForNodes diefields.ListField[*EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]
-}
-
-var endpointHintsFields = &diefields.Table[*endpointHintsFieldsTable]{Build: func() (f *endpointHintsFieldsTable) {
-	f = new(endpointHintsFieldsTable)
-	_ = annotated
-	f.ForZones = diefields.NewList[*EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]("forZones")
-	f.ForNodes = diefields.NewList[*EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]("forNodes")
-	return
+var endpointHintsFields = diefields.Table{Of: (*EndpointHints)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "forZones", Kind: diefields.Items, Type: (*ForZone)(nil), Die: (*ForZoneDie)(nil), DieMut: (*ForZoneDieMut)(nil)},
+	{Wire: "forNodes", Kind: diefields.Items, Type: (*ForNode)(nil), Die: (*ForNodeDie)(nil), DieMut: (*ForNodeDieMut)(nil)},
 }}
 
 // forZones indicates the zone(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
 func (d *EndpointHintsDie) ForZones() *diefields.List[ForZone, *ForZoneDie] {
-	return diefields.ListOf(d, endpointHintsFields.Get().ForZones)
+	return diefields.ListOf[ForZone, *ForZoneDie](d, &endpointHintsFields, 0)
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
 func (d *EndpointHintsDie) ForNodes() *diefields.List[ForNode, *ForNodeDie] {
-	return diefields.ListOf(d, endpointHintsFields.Get().ForNodes)
+	return diefields.ListOf[ForNode, *ForNodeDie](d, &endpointHintsFields, 1)
 }
 
 // forZones indicates the zone(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
 func (d *EndpointHintsDieMut) ForZones() *diefields.ListMut[ForZone, *ForZoneDie, *ForZoneDieMut] {
-	return diefields.ListMutOf(d, endpointHintsFields.Get().ForZones)
+	return diefields.ListMutOf[ForZone, *ForZoneDie, *ForZoneDieMut](d, &endpointHintsFields, 0)
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
 func (d *EndpointHintsDieMut) ForNodes() *diefields.ListMut[ForNode, *ForNodeDie, *ForNodeDieMut] {
-	return diefields.ListMutOf(d, endpointHintsFields.Get().ForNodes)
+	return diefields.ListMutOf[ForNode, *ForNodeDie, *ForNodeDieMut](d, &endpointHintsFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -400,24 +360,11 @@ func (*EndpointPortDieMut) DieFrom(b diebase.DieMutBase[*EndpointPort, *Endpoint
 
 var EndpointPortBlank = diebase.Blank[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type endpointPortFieldsTable struct {
-	Name        diefields.Field[*EndpointPort, *string]
-	Protocol    diefields.Field[*EndpointPort, *diecorev1.Protocol]
-	Port        diefields.Field[*EndpointPort, *int32]
-	AppProtocol diefields.Field[*EndpointPort, *string]
-}
-
-var endpointPortFields = &diefields.Table[*endpointPortFieldsTable]{Build: func() (f *endpointPortFieldsTable) {
-	f = new(endpointPortFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*EndpointPort, *string]("name")
-	f.Protocol = diefields.NewField[*EndpointPort, *diecorev1.Protocol]("protocol")
-	f.Port = diefields.NewField[*EndpointPort, *int32]("port")
-	f.AppProtocol = diefields.NewField[*EndpointPort, *string]("appProtocol")
-	return
+var endpointPortFields = diefields.Table{Of: (*EndpointPort)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (**string)(nil)},
+	{Wire: "protocol", Type: (**diecorev1.Protocol)(nil)},
+	{Wire: "port", Type: (**int32)(nil)},
+	{Wire: "appProtocol", Type: (**string)(nil)},
 }}
 
 // name represents the name of this port. All ports in an EndpointSlice must have a unique name.
@@ -428,14 +375,14 @@ var endpointPortFields = &diefields.Table[*endpointPortFieldsTable]{Build: func(
 // * must start and end with an alphanumeric character.
 // Default is empty string.
 func (d *EndpointPortDie) Name() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().Name)
+	return diefields.OptionalOf[string](d, &endpointPortFields, 0)
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
 func (d *EndpointPortDie) Protocol() diefields.Optional[diecorev1.Protocol] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().Protocol)
+	return diefields.OptionalOf[diecorev1.Protocol](d, &endpointPortFields, 1)
 }
 
 // port represents the port number of the endpoint.
@@ -443,7 +390,7 @@ func (d *EndpointPortDie) Protocol() diefields.Optional[diecorev1.Protocol] {
 // to the service's target port. EndpointSlices used for other purposes may have
 // a nil port.
 func (d *EndpointPortDie) Port() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().Port)
+	return diefields.OptionalOf[int32](d, &endpointPortFields, 2)
 }
 
 // The application protocol for this port.
@@ -462,7 +409,7 @@ func (d *EndpointPortDie) Port() diefields.Optional[int32] {
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
 func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
-	return diefields.OptionalOf(d, endpointPortFields.Get().AppProtocol)
+	return diefields.OptionalOf[string](d, &endpointPortFields, 3)
 }
 
 // name represents the name of this port. All ports in an EndpointSlice must have a unique name.
@@ -473,14 +420,14 @@ func (d *EndpointPortDie) AppProtocol() diefields.Optional[string] {
 // * must start and end with an alphanumeric character.
 // Default is empty string.
 func (d *EndpointPortDieMut) Name() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().Name)
+	return diefields.OptionalMutOf[string](d, &endpointPortFields, 0)
 }
 
 // protocol represents the IP protocol for this port.
 // Must be UDP, TCP, or SCTP.
 // Default is TCP.
 func (d *EndpointPortDieMut) Protocol() diefields.OptionalMut[diecorev1.Protocol] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().Protocol)
+	return diefields.OptionalMutOf[diecorev1.Protocol](d, &endpointPortFields, 1)
 }
 
 // port represents the port number of the endpoint.
@@ -488,7 +435,7 @@ func (d *EndpointPortDieMut) Protocol() diefields.OptionalMut[diecorev1.Protocol
 // to the service's target port. EndpointSlices used for other purposes may have
 // a nil port.
 func (d *EndpointPortDieMut) Port() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().Port)
+	return diefields.OptionalMutOf[int32](d, &endpointPortFields, 2)
 }
 
 // The application protocol for this port.
@@ -507,7 +454,7 @@ func (d *EndpointPortDieMut) Port() diefields.OptionalMut[int32] {
 // * Other protocols should use implementation-defined prefixed names such as
 // mycompany.com/my-custom-protocol.
 func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, endpointPortFields.Get().AppProtocol)
+	return diefields.OptionalMutOf[string](d, &endpointPortFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -544,28 +491,13 @@ func (*EndpointSliceDieMut) DieFrom(b diebase.DieMutBase[*EndpointSlice, *Endpoi
 
 var EndpointSliceBlank = diebase.BlankOf[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut](EndpointSlice{TypeMeta: metav1.TypeMeta{APIVersion: "discovery.k8s.io/v1", Kind: "EndpointSlice"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type endpointSliceFieldsTable struct {
-	Kind        diefields.Field[*EndpointSlice, string]
-	APIVersion  diefields.Field[*EndpointSlice, string]
-	Metadata    diefields.Struct[*EndpointSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	AddressType diefields.Field[*EndpointSlice, AddressType]
-	Endpoints   diefields.ListField[*EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]
-	Ports       diefields.ListField[*EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
-}
-
-var endpointSliceFields = &diefields.Table[*endpointSliceFieldsTable]{Build: func() (f *endpointSliceFieldsTable) {
-	f = new(endpointSliceFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*EndpointSlice, string]("kind")
-	f.APIVersion = diefields.NewField[*EndpointSlice, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*EndpointSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.AddressType = diefields.NewField[*EndpointSlice, AddressType]("addressType")
-	f.Endpoints = diefields.NewList[*EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]("endpoints")
-	f.Ports = diefields.NewList[*EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]("ports")
-	return
+var endpointSliceFields = diefields.Table{Of: (*EndpointSlice)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "addressType", Type: (*AddressType)(nil)},
+	{Wire: "endpoints", Kind: diefields.Items, Type: (*Endpoint)(nil), Die: (*EndpointDie)(nil), DieMut: (*EndpointDieMut)(nil)},
+	{Wire: "ports", Kind: diefields.Items, Type: (*EndpointPort)(nil), Die: (*EndpointPortDie)(nil), DieMut: (*EndpointPortDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -574,7 +506,7 @@ var endpointSliceFields = &diefields.Table[*endpointSliceFieldsTable]{Build: fun
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EndpointSliceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, endpointSliceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &endpointSliceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -582,12 +514,12 @@ func (d *EndpointSliceDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EndpointSliceDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, endpointSliceFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &endpointSliceFields, 1)
 }
 
 // Standard object's metadata.
 func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, endpointSliceFields.Get().Metadata)
+	return diefields.Child(d, &endpointSliceFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // addressType specifies the type of address carried by this EndpointSlice.
@@ -601,13 +533,13 @@ func (d *EndpointSliceDie) Metadata() *diemetav1.ObjectMetaDie {
 // slices of addressType "IPv4" and "IPv6". No semantics are defined for
 // the "FQDN" type.
 func (d *EndpointSliceDie) AddressType() diefields.Value[AddressType] {
-	return diefields.ValueOf(d, endpointSliceFields.Get().AddressType)
+	return diefields.ValueOf[AddressType](d, &endpointSliceFields, 3)
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
 func (d *EndpointSliceDie) Endpoints() *diefields.List[Endpoint, *EndpointDie] {
-	return diefields.ListOf(d, endpointSliceFields.Get().Endpoints)
+	return diefields.ListOf[Endpoint, *EndpointDie](d, &endpointSliceFields, 4)
 }
 
 // ports specifies the list of network ports exposed by each endpoint in
@@ -617,7 +549,7 @@ func (d *EndpointSliceDie) Endpoints() *diefields.List[Endpoint, *EndpointDie] {
 // EndpointSlice controller will likewise always have at least 1 port.
 // EndpointSlices used for other purposes may have an empty ports list.
 func (d *EndpointSliceDie) Ports() *diefields.List[EndpointPort, *EndpointPortDie] {
-	return diefields.ListOf(d, endpointSliceFields.Get().Ports)
+	return diefields.ListOf[EndpointPort, *EndpointPortDie](d, &endpointSliceFields, 5)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -626,7 +558,7 @@ func (d *EndpointSliceDie) Ports() *diefields.List[EndpointPort, *EndpointPortDi
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EndpointSliceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, endpointSliceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &endpointSliceFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -634,12 +566,12 @@ func (d *EndpointSliceDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EndpointSliceDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, endpointSliceFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &endpointSliceFields, 1)
 }
 
 // Standard object's metadata.
 func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, endpointSliceFields.Get().Metadata)
+	return diefields.ChildMut(d, &endpointSliceFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // addressType specifies the type of address carried by this EndpointSlice.
@@ -653,13 +585,13 @@ func (d *EndpointSliceDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // slices of addressType "IPv4" and "IPv6". No semantics are defined for
 // the "FQDN" type.
 func (d *EndpointSliceDieMut) AddressType() diefields.ValueMut[AddressType] {
-	return diefields.ValueMutOf(d, endpointSliceFields.Get().AddressType)
+	return diefields.ValueMutOf[AddressType](d, &endpointSliceFields, 3)
 }
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
 func (d *EndpointSliceDieMut) Endpoints() *diefields.ListMut[Endpoint, *EndpointDie, *EndpointDieMut] {
-	return diefields.ListMutOf(d, endpointSliceFields.Get().Endpoints)
+	return diefields.ListMutOf[Endpoint, *EndpointDie, *EndpointDieMut](d, &endpointSliceFields, 4)
 }
 
 // ports specifies the list of network ports exposed by each endpoint in
@@ -669,7 +601,7 @@ func (d *EndpointSliceDieMut) Endpoints() *diefields.ListMut[Endpoint, *Endpoint
 // EndpointSlice controller will likewise always have at least 1 port.
 // EndpointSlices used for other purposes may have an empty ports list.
 func (d *EndpointSliceDieMut) Ports() *diefields.ListMut[EndpointPort, *EndpointPortDie, *EndpointPortDieMut] {
-	return diefields.ListMutOf(d, endpointSliceFields.Get().Ports)
+	return diefields.ListMutOf[EndpointPort, *EndpointPortDie, *EndpointPortDieMut](d, &endpointSliceFields, 5)
 }
 
 // EndpointSliceList represents a list of endpoint slices
@@ -723,28 +655,18 @@ func (*ForNodeDieMut) DieFrom(b diebase.DieMutBase[*ForNode, *ForNodeDie, *ForNo
 
 var ForNodeBlank = diebase.Blank[ForNode, *ForNodeDie, *ForNodeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type forNodeFieldsTable struct {
-	Name diefields.Field[*ForNode, string]
-}
-
-var forNodeFields = &diefields.Table[*forNodeFieldsTable]{Build: func() (f *forNodeFieldsTable) {
-	f = new(forNodeFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ForNode, string]("name")
-	return
+var forNodeFields = diefields.Table{Of: (*ForNode)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name represents the name of the node.
 func (d *ForNodeDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, forNodeFields.Get().Name)
+	return diefields.ValueOf[string](d, &forNodeFields, 0)
 }
 
 // name represents the name of the node.
 func (d *ForNodeDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, forNodeFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &forNodeFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -776,28 +698,18 @@ func (*ForZoneDieMut) DieFrom(b diebase.DieMutBase[*ForZone, *ForZoneDie, *ForZo
 
 var ForZoneBlank = diebase.Blank[ForZone, *ForZoneDie, *ForZoneDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type forZoneFieldsTable struct {
-	Name diefields.Field[*ForZone, string]
-}
-
-var forZoneFields = &diefields.Table[*forZoneFieldsTable]{Build: func() (f *forZoneFieldsTable) {
-	f = new(forZoneFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*ForZone, string]("name")
-	return
+var forZoneFields = diefields.Table{Of: (*ForZone)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name represents the name of the zone.
 func (d *ForZoneDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, forZoneFields.Get().Name)
+	return diefields.ValueOf[string](d, &forZoneFields, 0)
 }
 
 // name represents the name of the zone.
 func (d *ForZoneDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, forZoneFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &forZoneFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -880,12 +792,12 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/discovery/v1",
 	},
 	Tables: func() {
-		endpointFields.Get()
-		endpointConditionsFields.Get()
-		endpointHintsFields.Get()
-		endpointPortFields.Get()
-		endpointSliceFields.Get()
-		forNodeFields.Get()
-		forZoneFields.Get()
+		endpointFields.Build()
+		endpointConditionsFields.Build()
+		endpointHintsFields.Build()
+		endpointPortFields.Build()
+		endpointSliceFields.Build()
+		forNodeFields.Build()
+		forZoneFields.Build()
 	},
 })

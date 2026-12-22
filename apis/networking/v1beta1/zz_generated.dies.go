@@ -65,22 +65,10 @@ func (*HTTPIngressPathDieMut) DieFrom(b diebase.DieMutBase[*HTTPIngressPath, *HT
 
 var HTTPIngressPathBlank = diebase.Blank[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type hTTPIngressPathFieldsTable struct {
-	Path     diefields.Field[*HTTPIngressPath, string]
-	PathType diefields.Field[*HTTPIngressPath, *PathType]
-	Backend  diefields.Struct[*HTTPIngressPath, *IngressBackendDie, *IngressBackendDieMut]
-}
-
-var hTTPIngressPathFields = &diefields.Table[*hTTPIngressPathFieldsTable]{Build: func() (f *hTTPIngressPathFieldsTable) {
-	f = new(hTTPIngressPathFieldsTable)
-	_ = annotated
-	f.Path = diefields.NewField[*HTTPIngressPath, string]("path")
-	f.PathType = diefields.NewField[*HTTPIngressPath, *PathType]("pathType")
-	f.Backend = diefields.NewStruct[*HTTPIngressPath, *IngressBackendDie, *IngressBackendDieMut]("backend")
-	return
+var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "path", Type: (*string)(nil)},
+	{Wire: "pathType", Type: (**PathType)(nil)},
+	{Wire: "backend", Kind: diefields.Struct, Die: (*IngressBackendDie)(nil), DieMut: (*IngressBackendDieMut)(nil)},
 }}
 
 // path is matched against the path of an incoming request. Currently it can
@@ -88,7 +76,7 @@ var hTTPIngressPathFields = &diefields.Table[*hTTPIngressPathFieldsTable]{Build:
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
 func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, hTTPIngressPathFields.Get().Path)
+	return diefields.ValueOf[string](d, &hTTPIngressPathFields, 0)
 }
 
 // pathType determines the interpretation of the path matching. PathType can
@@ -108,13 +96,13 @@ func (d *HTTPIngressPathDie) Path() diefields.Value[string] {
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
 func (d *HTTPIngressPathDie) PathType() diefields.Optional[PathType] {
-	return diefields.OptionalOf(d, hTTPIngressPathFields.Get().PathType)
+	return diefields.OptionalOf[PathType](d, &hTTPIngressPathFields, 1)
 }
 
 // backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
-	return diefields.Child(d, hTTPIngressPathFields.Get().Backend)
+	return diefields.Child(d, &hTTPIngressPathFields, 2).(*IngressBackendDie)
 }
 
 // path is matched against the path of an incoming request. Currently it can
@@ -122,7 +110,7 @@ func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
 func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, hTTPIngressPathFields.Get().Path)
+	return diefields.ValueMutOf[string](d, &hTTPIngressPathFields, 0)
 }
 
 // pathType determines the interpretation of the path matching. PathType can
@@ -142,13 +130,13 @@ func (d *HTTPIngressPathDieMut) Path() diefields.ValueMut[string] {
 // Implementations are required to support all path types.
 // Defaults to ImplementationSpecific.
 func (d *HTTPIngressPathDieMut) PathType() diefields.OptionalMut[PathType] {
-	return diefields.OptionalMutOf(d, hTTPIngressPathFields.Get().PathType)
+	return diefields.OptionalMutOf[PathType](d, &hTTPIngressPathFields, 1)
 }
 
 // backend defines the referenced service endpoint to which the traffic
 // will be forwarded to.
 func (d *HTTPIngressPathDieMut) Backend() *IngressBackendDieMut {
-	return diefields.ChildMut(d, hTTPIngressPathFields.Get().Backend)
+	return diefields.ChildMut(d, &hTTPIngressPathFields, 2).(*IngressBackendDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -184,28 +172,18 @@ func (*HTTPIngressRuleValueDieMut) DieFrom(b diebase.DieMutBase[*HTTPIngressRule
 
 var HTTPIngressRuleValueBlank = diebase.Blank[HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type hTTPIngressRuleValueFieldsTable struct {
-	Paths diefields.ListField[*HTTPIngressRuleValue, HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]
-}
-
-var hTTPIngressRuleValueFields = &diefields.Table[*hTTPIngressRuleValueFieldsTable]{Build: func() (f *hTTPIngressRuleValueFieldsTable) {
-	f = new(hTTPIngressRuleValueFieldsTable)
-	_ = annotated
-	f.Paths = diefields.NewList[*HTTPIngressRuleValue, HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut]("paths")
-	return
+var hTTPIngressRuleValueFields = diefields.Table{Of: (*HTTPIngressRuleValue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paths", Kind: diefields.Items, Type: (*HTTPIngressPath)(nil), Die: (*HTTPIngressPathDie)(nil), DieMut: (*HTTPIngressPathDieMut)(nil)},
 }}
 
 // paths is a collection of paths that map requests to backends.
 func (d *HTTPIngressRuleValueDie) Paths() *diefields.List[HTTPIngressPath, *HTTPIngressPathDie] {
-	return diefields.ListOf(d, hTTPIngressRuleValueFields.Get().Paths)
+	return diefields.ListOf[HTTPIngressPath, *HTTPIngressPathDie](d, &hTTPIngressRuleValueFields, 0)
 }
 
 // paths is a collection of paths that map requests to backends.
 func (d *HTTPIngressRuleValueDieMut) Paths() *diefields.ListMut[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut] {
-	return diefields.ListMutOf(d, hTTPIngressRuleValueFields.Get().Paths)
+	return diefields.ListMutOf[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut](d, &hTTPIngressRuleValueFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -243,24 +221,11 @@ func (*IPAddressDieMut) DieFrom(b diebase.DieMutBase[*IPAddress, *IPAddressDie, 
 
 var IPAddressBlank = diebase.BlankOf[IPAddress, *IPAddressDie, *IPAddressDieMut](IPAddress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IPAddress"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type iPAddressFieldsTable struct {
-	Kind       diefields.Field[*IPAddress, string]
-	APIVersion diefields.Field[*IPAddress, string]
-	Metadata   diefields.Struct[*IPAddress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*IPAddress, *IPAddressSpecDie, *IPAddressSpecDieMut]
-}
-
-var iPAddressFields = &diefields.Table[*iPAddressFieldsTable]{Build: func() (f *iPAddressFieldsTable) {
-	f = new(iPAddressFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*IPAddress, string]("kind")
-	f.APIVersion = diefields.NewField[*IPAddress, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*IPAddress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*IPAddress, *IPAddressSpecDie, *IPAddressSpecDieMut]("spec")
-	return
+var iPAddressFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*IPAddressSpecDie)(nil), DieMut: (*IPAddressSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -269,7 +234,7 @@ var iPAddressFields = &diefields.Table[*iPAddressFieldsTable]{Build: func() (f *
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IPAddressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, iPAddressFields.Get().Kind)
+	return diefields.ValueOf[string](d, &iPAddressFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -277,19 +242,19 @@ func (d *IPAddressDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IPAddressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, iPAddressFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &iPAddressFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IPAddressDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, iPAddressFields.Get().Metadata)
+	return diefields.Child(d, &iPAddressFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the IPAddress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IPAddressDie) Spec() *IPAddressSpecDie {
-	return diefields.Child(d, iPAddressFields.Get().Spec)
+	return diefields.Child(d, &iPAddressFields, 3).(*IPAddressSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -298,7 +263,7 @@ func (d *IPAddressDie) Spec() *IPAddressSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IPAddressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, iPAddressFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &iPAddressFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -306,19 +271,19 @@ func (d *IPAddressDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IPAddressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, iPAddressFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &iPAddressFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IPAddressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, iPAddressFields.Get().Metadata)
+	return diefields.ChildMut(d, &iPAddressFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the IPAddress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IPAddressDieMut) Spec() *IPAddressSpecDieMut {
-	return diefields.ChildMut(d, iPAddressFields.Get().Spec)
+	return diefields.ChildMut(d, &iPAddressFields, 3).(*IPAddressSpecDieMut)
 }
 
 // IPAddressList contains a list of IPAddress.
@@ -372,30 +337,20 @@ func (*IPAddressSpecDieMut) DieFrom(b diebase.DieMutBase[*IPAddressSpec, *IPAddr
 
 var IPAddressSpecBlank = diebase.Blank[IPAddressSpec, *IPAddressSpecDie, *IPAddressSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type iPAddressSpecFieldsTable struct {
-	ParentRef diefields.Struct[*IPAddressSpec, *ParentReferenceDie, *ParentReferenceDieMut]
-}
-
-var iPAddressSpecFields = &diefields.Table[*iPAddressSpecFieldsTable]{Build: func() (f *iPAddressSpecFieldsTable) {
-	f = new(iPAddressSpecFieldsTable)
-	_ = annotated
-	f.ParentRef = diefields.NewStruct[*IPAddressSpec, *ParentReferenceDie, *ParentReferenceDieMut]("parentRef")
-	return
+var iPAddressSpecFields = diefields.Table{Of: (*IPAddressSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "parentRef", Kind: diefields.Struct, Die: (*ParentReferenceDie)(nil), DieMut: (*ParentReferenceDieMut)(nil)},
 }}
 
 // parentRef references the resource that an IPAddress is attached to.
 // An IPAddress must reference a parent object.
 func (d *IPAddressSpecDie) ParentRef() *ParentReferenceDie {
-	return diefields.Child(d, iPAddressSpecFields.Get().ParentRef)
+	return diefields.Child(d, &iPAddressSpecFields, 0).(*ParentReferenceDie)
 }
 
 // parentRef references the resource that an IPAddress is attached to.
 // An IPAddress must reference a parent object.
 func (d *IPAddressSpecDieMut) ParentRef() *ParentReferenceDieMut {
-	return diefields.ChildMut(d, iPAddressSpecFields.Get().ParentRef)
+	return diefields.ChildMut(d, &iPAddressSpecFields, 0).(*ParentReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -430,26 +385,12 @@ func (*IngressDieMut) DieFrom(b diebase.DieMutBase[*Ingress, *IngressDie, *Ingre
 
 var IngressBlank = diebase.BlankOf[Ingress, *IngressDie, *IngressDieMut](Ingress{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "Ingress"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressFieldsTable struct {
-	Kind       diefields.Field[*Ingress, string]
-	APIVersion diefields.Field[*Ingress, string]
-	Metadata   diefields.Struct[*Ingress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*Ingress, *IngressSpecDie, *IngressSpecDieMut]
-	Status     diefields.Struct[*Ingress, *IngressStatusDie, *IngressStatusDieMut]
-}
-
-var ingressFields = &diefields.Table[*ingressFieldsTable]{Build: func() (f *ingressFieldsTable) {
-	f = new(ingressFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Ingress, string]("kind")
-	f.APIVersion = diefields.NewField[*Ingress, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Ingress, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*Ingress, *IngressSpecDie, *IngressSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*Ingress, *IngressStatusDie, *IngressStatusDieMut]("status")
-	return
+var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*IngressSpecDie)(nil), DieMut: (*IngressSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*IngressStatusDie)(nil), DieMut: (*IngressStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -458,7 +399,7 @@ var ingressFields = &diefields.Table[*ingressFieldsTable]{Build: func() (f *ingr
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressFields.Get().Kind)
+	return diefields.ValueOf[string](d, &ingressFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -466,23 +407,25 @@ func (d *IngressDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &ingressFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, ingressFields.Get().Metadata)
+	return diefields.Child(d, &ingressFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
-func (d *IngressDie) Spec() *IngressSpecDie { return diefields.Child(d, ingressFields.Get().Spec) }
+func (d *IngressDie) Spec() *IngressSpecDie {
+	return diefields.Child(d, &ingressFields, 3).(*IngressSpecDie)
+}
 
 // status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDie) Status() *IngressStatusDie {
-	return diefields.Child(d, ingressFields.Get().Status)
+	return diefields.Child(d, &ingressFields, 4).(*IngressStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -491,7 +434,7 @@ func (d *IngressDie) Status() *IngressStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &ingressFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -499,25 +442,25 @@ func (d *IngressDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &ingressFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, ingressFields.Get().Metadata)
+	return diefields.ChildMut(d, &ingressFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Spec() *IngressSpecDieMut {
-	return diefields.ChildMut(d, ingressFields.Get().Spec)
+	return diefields.ChildMut(d, &ingressFields, 3).(*IngressSpecDieMut)
 }
 
 // status is the current state of the Ingress.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressDieMut) Status() *IngressStatusDieMut {
-	return diefields.ChildMut(d, ingressFields.Get().Status)
+	return diefields.ChildMut(d, &ingressFields, 4).(*IngressStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -549,56 +492,44 @@ func (*IngressBackendDieMut) DieFrom(b diebase.DieMutBase[*IngressBackend, *Ingr
 
 var IngressBackendBlank = diebase.Blank[IngressBackend, *IngressBackendDie, *IngressBackendDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressBackendFieldsTable struct {
-	ServiceName diefields.Field[*IngressBackend, string]
-	ServicePort diefields.Field[*IngressBackend, intstr.IntOrString]
-	Resource    diefields.Struct[*IngressBackend, *diecorev1.TypedLocalObjectReferenceDie, *diecorev1.TypedLocalObjectReferenceDieMut]
-}
-
-var ingressBackendFields = &diefields.Table[*ingressBackendFieldsTable]{Build: func() (f *ingressBackendFieldsTable) {
-	f = new(ingressBackendFieldsTable)
-	_ = annotated
-	f.ServiceName = diefields.NewField[*IngressBackend, string]("serviceName")
-	f.ServicePort = diefields.NewField[*IngressBackend, intstr.IntOrString]("servicePort")
-	f.Resource = diefields.NewStruct[*IngressBackend, *diecorev1.TypedLocalObjectReferenceDie, *diecorev1.TypedLocalObjectReferenceDieMut]("resource")
-	return
+var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "serviceName", Type: (*string)(nil)},
+	{Wire: "servicePort", Type: (*intstr.IntOrString)(nil)},
+	{Wire: "resource", Kind: diefields.Struct, Die: (*diecorev1.TypedLocalObjectReferenceDie)(nil), DieMut: (*diecorev1.TypedLocalObjectReferenceDieMut)(nil)},
 }}
 
 // serviceName specifies the name of the referenced service.
 func (d *IngressBackendDie) ServiceName() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressBackendFields.Get().ServiceName)
+	return diefields.ValueOf[string](d, &ingressBackendFields, 0)
 }
 
 // servicePort Specifies the port of the referenced service.
 func (d *IngressBackendDie) ServicePort() diefields.Value[intstr.IntOrString] {
-	return diefields.ValueOf(d, ingressBackendFields.Get().ServicePort)
+	return diefields.ValueOf[intstr.IntOrString](d, &ingressBackendFields, 1)
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
-	return diefields.Child(d, ingressBackendFields.Get().Resource)
+	return diefields.Child(d, &ingressBackendFields, 2).(*diecorev1.TypedLocalObjectReferenceDie)
 }
 
 // serviceName specifies the name of the referenced service.
 func (d *IngressBackendDieMut) ServiceName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressBackendFields.Get().ServiceName)
+	return diefields.ValueMutOf[string](d, &ingressBackendFields, 0)
 }
 
 // servicePort Specifies the port of the referenced service.
 func (d *IngressBackendDieMut) ServicePort() diefields.ValueMut[intstr.IntOrString] {
-	return diefields.ValueMutOf(d, ingressBackendFields.Get().ServicePort)
+	return diefields.ValueMutOf[intstr.IntOrString](d, &ingressBackendFields, 1)
 }
 
 // resource is an ObjectRef to another Kubernetes resource in the namespace
 // of the Ingress object. If resource is specified, serviceName and servicePort
 // must not be specified.
 func (d *IngressBackendDieMut) Resource() *diecorev1.TypedLocalObjectReferenceDieMut {
-	return diefields.ChildMut(d, ingressBackendFields.Get().Resource)
+	return diefields.ChildMut(d, &ingressBackendFields, 2).(*diecorev1.TypedLocalObjectReferenceDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -634,24 +565,11 @@ func (*IngressClassDieMut) DieFrom(b diebase.DieMutBase[*IngressClass, *IngressC
 
 var IngressClassBlank = diebase.BlankOf[IngressClass, *IngressClassDie, *IngressClassDieMut](IngressClass{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "IngressClass"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressClassFieldsTable struct {
-	Kind       diefields.Field[*IngressClass, string]
-	APIVersion diefields.Field[*IngressClass, string]
-	Metadata   diefields.Struct[*IngressClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*IngressClass, *IngressClassSpecDie, *IngressClassSpecDieMut]
-}
-
-var ingressClassFields = &diefields.Table[*ingressClassFieldsTable]{Build: func() (f *ingressClassFieldsTable) {
-	f = new(ingressClassFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*IngressClass, string]("kind")
-	f.APIVersion = diefields.NewField[*IngressClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*IngressClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*IngressClass, *IngressClassSpecDie, *IngressClassSpecDieMut]("spec")
-	return
+var ingressClassFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*IngressClassSpecDie)(nil), DieMut: (*IngressClassSpecDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -660,7 +578,7 @@ var ingressClassFields = &diefields.Table[*ingressClassFieldsTable]{Build: func(
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressClassDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassFields.Get().Kind)
+	return diefields.ValueOf[string](d, &ingressClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -668,19 +586,19 @@ func (d *IngressClassDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressClassDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &ingressClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressClassDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, ingressClassFields.Get().Metadata)
+	return diefields.Child(d, &ingressClassFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the IngressClass.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressClassDie) Spec() *IngressClassSpecDie {
-	return diefields.Child(d, ingressClassFields.Get().Spec)
+	return diefields.Child(d, &ingressClassFields, 3).(*IngressClassSpecDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -689,7 +607,7 @@ func (d *IngressClassDie) Spec() *IngressClassSpecDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *IngressClassDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &ingressClassFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -697,19 +615,19 @@ func (d *IngressClassDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *IngressClassDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &ingressClassFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *IngressClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, ingressClassFields.Get().Metadata)
+	return diefields.ChildMut(d, &ingressClassFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the IngressClass.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *IngressClassDieMut) Spec() *IngressClassSpecDieMut {
-	return diefields.ChildMut(d, ingressClassFields.Get().Spec)
+	return diefields.ChildMut(d, &ingressClassFields, 3).(*IngressClassSpecDieMut)
 }
 
 // IngressClassList is a collection of IngressClasses.
@@ -764,43 +682,29 @@ func (*IngressClassParametersReferenceDieMut) DieFrom(b diebase.DieMutBase[*Ingr
 
 var IngressClassParametersReferenceBlank = diebase.Blank[IngressClassParametersReference, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressClassParametersReferenceFieldsTable struct {
-	APIGroup  diefields.Field[*IngressClassParametersReference, *string]
-	Kind      diefields.Field[*IngressClassParametersReference, string]
-	Name      diefields.Field[*IngressClassParametersReference, string]
-	Scope     diefields.Field[*IngressClassParametersReference, *string]
-	Namespace diefields.Field[*IngressClassParametersReference, *string]
-}
-
-var ingressClassParametersReferenceFields = &diefields.Table[*ingressClassParametersReferenceFieldsTable]{Build: func() (f *ingressClassParametersReferenceFieldsTable) {
-	f = new(ingressClassParametersReferenceFieldsTable)
-	_ = annotated
-	f.APIGroup = diefields.NewField[*IngressClassParametersReference, *string]("apiGroup")
-	f.Kind = diefields.NewField[*IngressClassParametersReference, string]("kind")
-	f.Name = diefields.NewField[*IngressClassParametersReference, string]("name")
-	f.Scope = diefields.NewField[*IngressClassParametersReference, *string]("scope")
-	f.Namespace = diefields.NewField[*IngressClassParametersReference, *string]("namespace")
-	return
+var ingressClassParametersReferenceFields = diefields.Table{Of: (*IngressClassParametersReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "apiGroup", Type: (**string)(nil)},
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "scope", Type: (**string)(nil)},
+	{Wire: "namespace", Type: (**string)(nil)},
 }}
 
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
 func (d *IngressClassParametersReferenceDie) APIGroup() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().APIGroup)
+	return diefields.OptionalOf[string](d, &ingressClassParametersReferenceFields, 0)
 }
 
 // kind is the type of resource being referenced.
 func (d *IngressClassParametersReferenceDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassParametersReferenceFields.Get().Kind)
+	return diefields.ValueOf[string](d, &ingressClassParametersReferenceFields, 1)
 }
 
 // name is the name of resource being referenced.
 func (d *IngressClassParametersReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassParametersReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &ingressClassParametersReferenceFields, 2)
 }
 
 // scope represents if this refers to a cluster or namespace scoped resource.
@@ -808,31 +712,31 @@ func (d *IngressClassParametersReferenceDie) Name() diefields.Value[string] {
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
 func (d *IngressClassParametersReferenceDie) Scope() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().Scope)
+	return diefields.OptionalOf[string](d, &ingressClassParametersReferenceFields, 3)
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
 func (d *IngressClassParametersReferenceDie) Namespace() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressClassParametersReferenceFields.Get().Namespace)
+	return diefields.OptionalOf[string](d, &ingressClassParametersReferenceFields, 4)
 }
 
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
 func (d *IngressClassParametersReferenceDieMut) APIGroup() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().APIGroup)
+	return diefields.OptionalMutOf[string](d, &ingressClassParametersReferenceFields, 0)
 }
 
 // kind is the type of resource being referenced.
 func (d *IngressClassParametersReferenceDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassParametersReferenceFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &ingressClassParametersReferenceFields, 1)
 }
 
 // name is the name of resource being referenced.
 func (d *IngressClassParametersReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassParametersReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &ingressClassParametersReferenceFields, 2)
 }
 
 // scope represents if this refers to a cluster or namespace scoped resource.
@@ -840,14 +744,14 @@ func (d *IngressClassParametersReferenceDieMut) Name() diefields.ValueMut[string
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
 func (d *IngressClassParametersReferenceDieMut) Scope() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().Scope)
+	return diefields.OptionalMutOf[string](d, &ingressClassParametersReferenceFields, 3)
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
 func (d *IngressClassParametersReferenceDieMut) Namespace() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressClassParametersReferenceFields.Get().Namespace)
+	return diefields.OptionalMutOf[string](d, &ingressClassParametersReferenceFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -879,20 +783,9 @@ func (*IngressClassSpecDieMut) DieFrom(b diebase.DieMutBase[*IngressClassSpec, *
 
 var IngressClassSpecBlank = diebase.Blank[IngressClassSpec, *IngressClassSpecDie, *IngressClassSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressClassSpecFieldsTable struct {
-	Controller diefields.Field[*IngressClassSpec, string]
-	Parameters diefields.Struct[*IngressClassSpec, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]
-}
-
-var ingressClassSpecFields = &diefields.Table[*ingressClassSpecFieldsTable]{Build: func() (f *ingressClassSpecFieldsTable) {
-	f = new(ingressClassSpecFieldsTable)
-	_ = annotated
-	f.Controller = diefields.NewField[*IngressClassSpec, string]("controller")
-	f.Parameters = diefields.NewStruct[*IngressClassSpec, *IngressClassParametersReferenceDie, *IngressClassParametersReferenceDieMut]("parameters")
-	return
+var ingressClassSpecFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "controller", Type: (*string)(nil)},
+	{Wire: "parameters", Kind: diefields.Struct, Die: (*IngressClassParametersReferenceDie)(nil), DieMut: (*IngressClassParametersReferenceDieMut)(nil)},
 }}
 
 // controller refers to the name of the controller that should handle this
@@ -902,14 +795,14 @@ var ingressClassSpecFields = &diefields.Table[*ingressClassSpecFieldsTable]{Buil
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
 func (d *IngressClassSpecDie) Controller() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressClassSpecFields.Get().Controller)
+	return diefields.ValueOf[string](d, &ingressClassSpecFields, 0)
 }
 
 // parameters is a link to a custom resource containing additional
 // configuration for the controller. This is optional if the controller does
 // not require extra parameters.
 func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
-	return diefields.Child(d, ingressClassSpecFields.Get().Parameters)
+	return diefields.Child(d, &ingressClassSpecFields, 1).(*IngressClassParametersReferenceDie)
 }
 
 // controller refers to the name of the controller that should handle this
@@ -919,14 +812,14 @@ func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
 func (d *IngressClassSpecDieMut) Controller() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressClassSpecFields.Get().Controller)
+	return diefields.ValueMutOf[string](d, &ingressClassSpecFields, 0)
 }
 
 // parameters is a link to a custom resource containing additional
 // configuration for the controller. This is optional if the controller does
 // not require extra parameters.
 func (d *IngressClassSpecDieMut) Parameters() *IngressClassParametersReferenceDieMut {
-	return diefields.ChildMut(d, ingressClassSpecFields.Get().Parameters)
+	return diefields.ChildMut(d, &ingressClassSpecFields, 1).(*IngressClassParametersReferenceDieMut)
 }
 
 // IngressList is a collection of Ingress.
@@ -980,52 +873,40 @@ func (*IngressLoadBalancerIngressDieMut) DieFrom(b diebase.DieMutBase[*IngressLo
 
 var IngressLoadBalancerIngressBlank = diebase.Blank[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressLoadBalancerIngressFieldsTable struct {
-	IP       diefields.Field[*IngressLoadBalancerIngress, string]
-	Hostname diefields.Field[*IngressLoadBalancerIngress, string]
-	Ports    diefields.ListField[*IngressLoadBalancerIngress, IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]
-}
-
-var ingressLoadBalancerIngressFields = &diefields.Table[*ingressLoadBalancerIngressFieldsTable]{Build: func() (f *ingressLoadBalancerIngressFieldsTable) {
-	f = new(ingressLoadBalancerIngressFieldsTable)
-	_ = annotated
-	f.IP = diefields.NewField[*IngressLoadBalancerIngress, string]("ip")
-	f.Hostname = diefields.NewField[*IngressLoadBalancerIngress, string]("hostname")
-	f.Ports = diefields.NewList[*IngressLoadBalancerIngress, IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]("ports")
-	return
+var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancerIngress)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ip", Type: (*string)(nil)},
+	{Wire: "hostname", Type: (*string)(nil)},
+	{Wire: "ports", Kind: diefields.Items, Type: (*IngressPortStatus)(nil), Die: (*IngressPortStatusDie)(nil), DieMut: (*IngressPortStatusDieMut)(nil)},
 }}
 
 // ip is set for load-balancer ingress points that are IP based.
 func (d *IngressLoadBalancerIngressDie) IP() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressLoadBalancerIngressFields.Get().IP)
+	return diefields.ValueOf[string](d, &ingressLoadBalancerIngressFields, 0)
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
 func (d *IngressLoadBalancerIngressDie) Hostname() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressLoadBalancerIngressFields.Get().Hostname)
+	return diefields.ValueOf[string](d, &ingressLoadBalancerIngressFields, 1)
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
 func (d *IngressLoadBalancerIngressDie) Ports() *diefields.List[IngressPortStatus, *IngressPortStatusDie] {
-	return diefields.ListOf(d, ingressLoadBalancerIngressFields.Get().Ports)
+	return diefields.ListOf[IngressPortStatus, *IngressPortStatusDie](d, &ingressLoadBalancerIngressFields, 2)
 }
 
 // ip is set for load-balancer ingress points that are IP based.
 func (d *IngressLoadBalancerIngressDieMut) IP() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressLoadBalancerIngressFields.Get().IP)
+	return diefields.ValueMutOf[string](d, &ingressLoadBalancerIngressFields, 0)
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
 func (d *IngressLoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressLoadBalancerIngressFields.Get().Hostname)
+	return diefields.ValueMutOf[string](d, &ingressLoadBalancerIngressFields, 1)
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
 func (d *IngressLoadBalancerIngressDieMut) Ports() *diefields.ListMut[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut] {
-	return diefields.ListMutOf(d, ingressLoadBalancerIngressFields.Get().Ports)
+	return diefields.ListMutOf[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut](d, &ingressLoadBalancerIngressFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1057,28 +938,18 @@ func (*IngressLoadBalancerStatusDieMut) DieFrom(b diebase.DieMutBase[*IngressLoa
 
 var IngressLoadBalancerStatusBlank = diebase.Blank[IngressLoadBalancerStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressLoadBalancerStatusFieldsTable struct {
-	Ingress diefields.ListField[*IngressLoadBalancerStatus, IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]
-}
-
-var ingressLoadBalancerStatusFields = &diefields.Table[*ingressLoadBalancerStatusFieldsTable]{Build: func() (f *ingressLoadBalancerStatusFieldsTable) {
-	f = new(ingressLoadBalancerStatusFieldsTable)
-	_ = annotated
-	f.Ingress = diefields.NewList[*IngressLoadBalancerStatus, IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut]("ingress")
-	return
+var ingressLoadBalancerStatusFields = diefields.Table{Of: (*IngressLoadBalancerStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ingress", Kind: diefields.Items, Type: (*IngressLoadBalancerIngress)(nil), Die: (*IngressLoadBalancerIngressDie)(nil), DieMut: (*IngressLoadBalancerIngressDieMut)(nil)},
 }}
 
 // ingress is a list containing ingress points for the load-balancer.
 func (d *IngressLoadBalancerStatusDie) Ingress() *diefields.List[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie] {
-	return diefields.ListOf(d, ingressLoadBalancerStatusFields.Get().Ingress)
+	return diefields.ListOf[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie](d, &ingressLoadBalancerStatusFields, 0)
 }
 
 // ingress is a list containing ingress points for the load-balancer.
 func (d *IngressLoadBalancerStatusDieMut) Ingress() *diefields.ListMut[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut] {
-	return diefields.ListMutOf(d, ingressLoadBalancerStatusFields.Get().Ingress)
+	return diefields.ListMutOf[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut](d, &ingressLoadBalancerStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1110,33 +981,21 @@ func (*IngressPortStatusDieMut) DieFrom(b diebase.DieMutBase[*IngressPortStatus,
 
 var IngressPortStatusBlank = diebase.Blank[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressPortStatusFieldsTable struct {
-	Port     diefields.Field[*IngressPortStatus, int32]
-	Protocol diefields.Field[*IngressPortStatus, diecorev1.Protocol]
-	Error    diefields.Field[*IngressPortStatus, *string]
-}
-
-var ingressPortStatusFields = &diefields.Table[*ingressPortStatusFieldsTable]{Build: func() (f *ingressPortStatusFieldsTable) {
-	f = new(ingressPortStatusFieldsTable)
-	_ = annotated
-	f.Port = diefields.NewField[*IngressPortStatus, int32]("port")
-	f.Protocol = diefields.NewField[*IngressPortStatus, diecorev1.Protocol]("protocol")
-	f.Error = diefields.NewField[*IngressPortStatus, *string]("error")
-	return
+var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "port", Type: (*int32)(nil)},
+	{Wire: "protocol", Type: (*diecorev1.Protocol)(nil)},
+	{Wire: "error", Type: (**string)(nil)},
 }}
 
 // port is the port number of the ingress port.
 func (d *IngressPortStatusDie) Port() diefields.Value[int32] {
-	return diefields.ValueOf(d, ingressPortStatusFields.Get().Port)
+	return diefields.ValueOf[int32](d, &ingressPortStatusFields, 0)
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
-	return diefields.ValueOf(d, ingressPortStatusFields.Get().Protocol)
+	return diefields.ValueOf[diecorev1.Protocol](d, &ingressPortStatusFields, 1)
 }
 
 // error is to record the problem with the service port
@@ -1149,18 +1008,18 @@ func (d *IngressPortStatusDie) Protocol() diefields.Value[diecorev1.Protocol] {
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
 func (d *IngressPortStatusDie) Error() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressPortStatusFields.Get().Error)
+	return diefields.OptionalOf[string](d, &ingressPortStatusFields, 2)
 }
 
 // port is the port number of the ingress port.
 func (d *IngressPortStatusDieMut) Port() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, ingressPortStatusFields.Get().Port)
+	return diefields.ValueMutOf[int32](d, &ingressPortStatusFields, 0)
 }
 
 // protocol is the protocol of the ingress port.
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protocol] {
-	return diefields.ValueMutOf(d, ingressPortStatusFields.Get().Protocol)
+	return diefields.ValueMutOf[diecorev1.Protocol](d, &ingressPortStatusFields, 1)
 }
 
 // error is to record the problem with the service port
@@ -1173,7 +1032,7 @@ func (d *IngressPortStatusDieMut) Protocol() diefields.ValueMut[diecorev1.Protoc
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
 func (d *IngressPortStatusDieMut) Error() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressPortStatusFields.Get().Error)
+	return diefields.OptionalMutOf[string](d, &ingressPortStatusFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1207,22 +1066,10 @@ func (*IngressRuleDieMut) DieFrom(b diebase.DieMutBase[*IngressRule, *IngressRul
 
 var IngressRuleBlank = diebase.Blank[IngressRule, *IngressRuleDie, *IngressRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressRuleFieldsTable struct {
-	Host             diefields.Field[*IngressRule, string]
-	HTTP             diefields.Struct[*IngressRule, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
-	IngressRuleValue diefields.Struct[*IngressRule, *IngressRuleValueDie, *IngressRuleValueDieMut]
-}
-
-var ingressRuleFields = &diefields.Table[*ingressRuleFieldsTable]{Build: func() (f *ingressRuleFieldsTable) {
-	f = new(ingressRuleFieldsTable)
-	_ = annotated
-	f.Host = diefields.NewField[*IngressRule, string]("host")
-	f.HTTP = diefields.NewStruct[*IngressRule, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]("http")
-	f.IngressRuleValue = diefields.NewInlineStruct[*IngressRule, *IngressRuleValueDie, *IngressRuleValueDieMut]()
-	return
+var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "host", Type: (*string)(nil)},
+	{Wire: "http", Kind: diefields.Struct, Die: (*HTTPIngressRuleValueDie)(nil), DieMut: (*HTTPIngressRuleValueDieMut)(nil)},
+	{Kind: diefields.Inline, Die: (*IngressRuleValueDie)(nil), DieMut: (*IngressRuleValueDieMut)(nil)},
 }}
 
 // host is the fully qualified domain name of a network host, as defined by RFC 3986.
@@ -1249,12 +1096,12 @@ var ingressRuleFields = &diefields.Table[*ingressRuleFieldsTable]{Build: func() 
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
 func (d *IngressRuleDie) Host() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressRuleFields.Get().Host)
+	return diefields.ValueOf[string](d, &ingressRuleFields, 0)
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
-	return diefields.Child(d, ingressRuleFields.Get().HTTP)
+	return diefields.Child(d, &ingressRuleFields, 1).(*HTTPIngressRuleValueDie)
 }
 
 // IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
@@ -1264,7 +1111,7 @@ func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
 // default backend, is left to the controller fulfilling the Ingress. Http is
 // currently the only supported IngressRuleValue.
 func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
-	return diefields.Child(d, ingressRuleFields.Get().IngressRuleValue)
+	return diefields.Child(d, &ingressRuleFields, 2).(*IngressRuleValueDie)
 }
 
 // host is the fully qualified domain name of a network host, as defined by RFC 3986.
@@ -1291,12 +1138,12 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
 func (d *IngressRuleDieMut) Host() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressRuleFields.Get().Host)
+	return diefields.ValueMutOf[string](d, &ingressRuleFields, 0)
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
-	return diefields.ChildMut(d, ingressRuleFields.Get().HTTP)
+	return diefields.ChildMut(d, &ingressRuleFields, 1).(*HTTPIngressRuleValueDieMut)
 }
 
 // IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
@@ -1306,7 +1153,7 @@ func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
 // default backend, is left to the controller fulfilling the Ingress. Http is
 // currently the only supported IngressRuleValue.
 func (d *IngressRuleDieMut) IngressRuleValue() *IngressRuleValueDieMut {
-	return diefields.ChildMut(d, ingressRuleFields.Get().IngressRuleValue)
+	return diefields.ChildMut(d, &ingressRuleFields, 2).(*IngressRuleValueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1341,28 +1188,18 @@ func (*IngressRuleValueDieMut) DieFrom(b diebase.DieMutBase[*IngressRuleValue, *
 
 var IngressRuleValueBlank = diebase.Blank[IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressRuleValueFieldsTable struct {
-	HTTP diefields.Struct[*IngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
-}
-
-var ingressRuleValueFields = &diefields.Table[*ingressRuleValueFieldsTable]{Build: func() (f *ingressRuleValueFieldsTable) {
-	f = new(ingressRuleValueFieldsTable)
-	_ = annotated
-	f.HTTP = diefields.NewStruct[*IngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]("http")
-	return
+var ingressRuleValueFields = diefields.Table{Of: (*IngressRuleValue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "http", Kind: diefields.Struct, Die: (*HTTPIngressRuleValueDie)(nil), DieMut: (*HTTPIngressRuleValueDieMut)(nil)},
 }}
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleValueDie) HTTP() *HTTPIngressRuleValueDie {
-	return diefields.Child(d, ingressRuleValueFields.Get().HTTP)
+	return diefields.Child(d, &ingressRuleValueFields, 0).(*HTTPIngressRuleValueDie)
 }
 
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleValueDieMut) HTTP() *HTTPIngressRuleValueDieMut {
-	return diefields.ChildMut(d, ingressRuleValueFields.Get().HTTP)
+	return diefields.ChildMut(d, &ingressRuleValueFields, 0).(*HTTPIngressRuleValueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1394,24 +1231,11 @@ func (*IngressSpecDieMut) DieFrom(b diebase.DieMutBase[*IngressSpec, *IngressSpe
 
 var IngressSpecBlank = diebase.Blank[IngressSpec, *IngressSpecDie, *IngressSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressSpecFieldsTable struct {
-	IngressClassName diefields.Field[*IngressSpec, *string]
-	Backend          diefields.Struct[*IngressSpec, *IngressBackendDie, *IngressBackendDieMut]
-	TLS              diefields.ListField[*IngressSpec, IngressTLS, *IngressTLSDie, *IngressTLSDieMut]
-	Rules            diefields.ListField[*IngressSpec, IngressRule, *IngressRuleDie, *IngressRuleDieMut]
-}
-
-var ingressSpecFields = &diefields.Table[*ingressSpecFieldsTable]{Build: func() (f *ingressSpecFieldsTable) {
-	f = new(ingressSpecFieldsTable)
-	_ = annotated
-	f.IngressClassName = diefields.NewField[*IngressSpec, *string]("ingressClassName")
-	f.Backend = diefields.NewStruct[*IngressSpec, *IngressBackendDie, *IngressBackendDieMut]("backend")
-	f.TLS = diefields.NewList[*IngressSpec, IngressTLS, *IngressTLSDie, *IngressTLSDieMut]("tls")
-	f.Rules = diefields.NewList[*IngressSpec, IngressRule, *IngressRuleDie, *IngressRuleDieMut]("rules")
-	return
+var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ingressClassName", Type: (**string)(nil)},
+	{Wire: "backend", Kind: diefields.Struct, Die: (*IngressBackendDie)(nil), DieMut: (*IngressBackendDieMut)(nil)},
+	{Wire: "tls", Kind: diefields.Items, Type: (*IngressTLS)(nil), Die: (*IngressTLSDie)(nil), DieMut: (*IngressTLSDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*IngressRule)(nil), Die: (*IngressRuleDie)(nil), DieMut: (*IngressRuleDieMut)(nil)},
 }}
 
 // ingressClassName is the name of the IngressClass cluster resource. The
@@ -1425,7 +1249,7 @@ var ingressSpecFields = &diefields.Table[*ingressSpecFieldsTable]{Build: func() 
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
 func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
-	return diefields.OptionalOf(d, ingressSpecFields.Get().IngressClassName)
+	return diefields.OptionalOf[string](d, &ingressSpecFields, 0)
 }
 
 // backend is the default backend capable of servicing requests that don't match any
@@ -1433,7 +1257,7 @@ func (d *IngressSpecDie) IngressClassName() diefields.Optional[string] {
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
 func (d *IngressSpecDie) Backend() *IngressBackendDie {
-	return diefields.Child(d, ingressSpecFields.Get().Backend)
+	return diefields.Child(d, &ingressSpecFields, 1).(*IngressBackendDie)
 }
 
 // tls represents the TLS configuration. Currently the Ingress only supports a
@@ -1442,13 +1266,13 @@ func (d *IngressSpecDie) Backend() *IngressBackendDie {
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
 func (d *IngressSpecDie) TLS() *diefields.List[IngressTLS, *IngressTLSDie] {
-	return diefields.ListOf(d, ingressSpecFields.Get().TLS)
+	return diefields.ListOf[IngressTLS, *IngressTLSDie](d, &ingressSpecFields, 2)
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
 func (d *IngressSpecDie) Rules() *diefields.List[IngressRule, *IngressRuleDie] {
-	return diefields.ListOf(d, ingressSpecFields.Get().Rules)
+	return diefields.ListOf[IngressRule, *IngressRuleDie](d, &ingressSpecFields, 3)
 }
 
 // ingressClassName is the name of the IngressClass cluster resource. The
@@ -1462,7 +1286,7 @@ func (d *IngressSpecDie) Rules() *diefields.List[IngressRule, *IngressRuleDie] {
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
 func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
-	return diefields.OptionalMutOf(d, ingressSpecFields.Get().IngressClassName)
+	return diefields.OptionalMutOf[string](d, &ingressSpecFields, 0)
 }
 
 // backend is the default backend capable of servicing requests that don't match any
@@ -1470,7 +1294,7 @@ func (d *IngressSpecDieMut) IngressClassName() diefields.OptionalMut[string] {
 // is optional to allow the loadbalancer controller or defaulting logic to
 // specify a global default.
 func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
-	return diefields.ChildMut(d, ingressSpecFields.Get().Backend)
+	return diefields.ChildMut(d, &ingressSpecFields, 1).(*IngressBackendDieMut)
 }
 
 // tls represents the TLS configuration. Currently the Ingress only supports a
@@ -1479,13 +1303,13 @@ func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
 func (d *IngressSpecDieMut) TLS() *diefields.ListMut[IngressTLS, *IngressTLSDie, *IngressTLSDieMut] {
-	return diefields.ListMutOf(d, ingressSpecFields.Get().TLS)
+	return diefields.ListMutOf[IngressTLS, *IngressTLSDie, *IngressTLSDieMut](d, &ingressSpecFields, 2)
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
 func (d *IngressSpecDieMut) Rules() *diefields.ListMut[IngressRule, *IngressRuleDie, *IngressRuleDieMut] {
-	return diefields.ListMutOf(d, ingressSpecFields.Get().Rules)
+	return diefields.ListMutOf[IngressRule, *IngressRuleDie, *IngressRuleDieMut](d, &ingressSpecFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1517,28 +1341,18 @@ func (*IngressStatusDieMut) DieFrom(b diebase.DieMutBase[*IngressStatus, *Ingres
 
 var IngressStatusBlank = diebase.Blank[IngressStatus, *IngressStatusDie, *IngressStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressStatusFieldsTable struct {
-	LoadBalancer diefields.Struct[*IngressStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]
-}
-
-var ingressStatusFields = &diefields.Table[*ingressStatusFieldsTable]{Build: func() (f *ingressStatusFieldsTable) {
-	f = new(ingressStatusFieldsTable)
-	_ = annotated
-	f.LoadBalancer = diefields.NewStruct[*IngressStatus, *IngressLoadBalancerStatusDie, *IngressLoadBalancerStatusDieMut]("loadBalancer")
-	return
+var ingressStatusFields = diefields.Table{Of: (*IngressStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "loadBalancer", Kind: diefields.Struct, Die: (*IngressLoadBalancerStatusDie)(nil), DieMut: (*IngressLoadBalancerStatusDieMut)(nil)},
 }}
 
 // loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDie) LoadBalancer() *IngressLoadBalancerStatusDie {
-	return diefields.Child(d, ingressStatusFields.Get().LoadBalancer)
+	return diefields.Child(d, &ingressStatusFields, 0).(*IngressLoadBalancerStatusDie)
 }
 
 // loadBalancer contains the current status of the load-balancer.
 func (d *IngressStatusDieMut) LoadBalancer() *IngressLoadBalancerStatusDieMut {
-	return diefields.ChildMut(d, ingressStatusFields.Get().LoadBalancer)
+	return diefields.ChildMut(d, &ingressStatusFields, 0).(*IngressLoadBalancerStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1570,20 +1384,9 @@ func (*IngressTLSDieMut) DieFrom(b diebase.DieMutBase[*IngressTLS, *IngressTLSDi
 
 var IngressTLSBlank = diebase.Blank[IngressTLS, *IngressTLSDie, *IngressTLSDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type ingressTLSFieldsTable struct {
-	Hosts      diefields.ListField[*IngressTLS, string, diefields.Value[string], diefields.ValueMut[string]]
-	SecretName diefields.Field[*IngressTLS, string]
-}
-
-var ingressTLSFields = &diefields.Table[*ingressTLSFieldsTable]{Build: func() (f *ingressTLSFieldsTable) {
-	f = new(ingressTLSFieldsTable)
-	_ = annotated
-	f.Hosts = diefields.NewValueList[*IngressTLS, string]("hosts")
-	f.SecretName = diefields.NewField[*IngressTLS, string]("secretName")
-	return
+var ingressTLSFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "hosts", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "secretName", Type: (*string)(nil)},
 }}
 
 // hosts is a list of hosts included in the TLS certificate. The values in
@@ -1591,7 +1394,7 @@ var ingressTLSFields = &diefields.Table[*ingressTLSFieldsTable]{Build: func() (f
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
 func (d *IngressTLSDie) Hosts() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, ingressTLSFields.Get().Hosts)
+	return diefields.ValueListOf[string](d, &ingressTLSFields, 0)
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -1600,7 +1403,7 @@ func (d *IngressTLSDie) Hosts() *diefields.List[string, diefields.Value[string]]
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
 func (d *IngressTLSDie) SecretName() diefields.Value[string] {
-	return diefields.ValueOf(d, ingressTLSFields.Get().SecretName)
+	return diefields.ValueOf[string](d, &ingressTLSFields, 1)
 }
 
 // hosts is a list of hosts included in the TLS certificate. The values in
@@ -1608,7 +1411,7 @@ func (d *IngressTLSDie) SecretName() diefields.Value[string] {
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
 func (d *IngressTLSDieMut) Hosts() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, ingressTLSFields.Get().Hosts)
+	return diefields.ValueListMutOf[string](d, &ingressTLSFields, 0)
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -1617,7 +1420,7 @@ func (d *IngressTLSDieMut) Hosts() *diefields.ListMut[string, diefields.Value[st
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
 func (d *IngressTLSDieMut) SecretName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, ingressTLSFields.Get().SecretName)
+	return diefields.ValueMutOf[string](d, &ingressTLSFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1649,64 +1452,51 @@ func (*ParentReferenceDieMut) DieFrom(b diebase.DieMutBase[*ParentReference, *Pa
 
 var ParentReferenceBlank = diebase.Blank[ParentReference, *ParentReferenceDie, *ParentReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type parentReferenceFieldsTable struct {
-	Group     diefields.Field[*ParentReference, string]
-	Resource  diefields.Field[*ParentReference, string]
-	Namespace diefields.Field[*ParentReference, string]
-	Name      diefields.Field[*ParentReference, string]
-}
-
-var parentReferenceFields = &diefields.Table[*parentReferenceFieldsTable]{Build: func() (f *parentReferenceFieldsTable) {
-	f = new(parentReferenceFieldsTable)
-	_ = annotated
-	f.Group = diefields.NewField[*ParentReference, string]("group")
-	f.Resource = diefields.NewField[*ParentReference, string]("resource")
-	f.Namespace = diefields.NewField[*ParentReference, string]("namespace")
-	f.Name = diefields.NewField[*ParentReference, string]("name")
-	return
+var parentReferenceFields = diefields.Table{Of: (*ParentReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "group", Type: (*string)(nil)},
+	{Wire: "resource", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // group is the group of the object being referenced.
 func (d *ParentReferenceDie) Group() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Group)
+	return diefields.ValueOf[string](d, &parentReferenceFields, 0)
 }
 
 // resource is the resource of the object being referenced.
 func (d *ParentReferenceDie) Resource() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Resource)
+	return diefields.ValueOf[string](d, &parentReferenceFields, 1)
 }
 
 // namespace is the namespace of the object being referenced.
 func (d *ParentReferenceDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &parentReferenceFields, 2)
 }
 
 // name is the name of the object being referenced.
 func (d *ParentReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, parentReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &parentReferenceFields, 3)
 }
 
 // group is the group of the object being referenced.
 func (d *ParentReferenceDieMut) Group() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Group)
+	return diefields.ValueMutOf[string](d, &parentReferenceFields, 0)
 }
 
 // resource is the resource of the object being referenced.
 func (d *ParentReferenceDieMut) Resource() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Resource)
+	return diefields.ValueMutOf[string](d, &parentReferenceFields, 1)
 }
 
 // namespace is the namespace of the object being referenced.
 func (d *ParentReferenceDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &parentReferenceFields, 2)
 }
 
 // name is the name of the object being referenced.
 func (d *ParentReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, parentReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &parentReferenceFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1739,26 +1529,12 @@ func (*ServiceCIDRDieMut) DieFrom(b diebase.DieMutBase[*ServiceCIDR, *ServiceCID
 
 var ServiceCIDRBlank = diebase.BlankOf[ServiceCIDR, *ServiceCIDRDie, *ServiceCIDRDieMut](ServiceCIDR{TypeMeta: metav1.TypeMeta{APIVersion: "networking.k8s.io/v1beta1", Kind: "ServiceCIDR"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceCIDRFieldsTable struct {
-	Kind       diefields.Field[*ServiceCIDR, string]
-	APIVersion diefields.Field[*ServiceCIDR, string]
-	Metadata   diefields.Struct[*ServiceCIDR, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*ServiceCIDR, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]
-	Status     diefields.Struct[*ServiceCIDR, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]
-}
-
-var serviceCIDRFields = &diefields.Table[*serviceCIDRFieldsTable]{Build: func() (f *serviceCIDRFieldsTable) {
-	f = new(serviceCIDRFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*ServiceCIDR, string]("kind")
-	f.APIVersion = diefields.NewField[*ServiceCIDR, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*ServiceCIDR, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*ServiceCIDR, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*ServiceCIDR, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]("status")
-	return
+var serviceCIDRFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*ServiceCIDRSpecDie)(nil), DieMut: (*ServiceCIDRSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*ServiceCIDRStatusDie)(nil), DieMut: (*ServiceCIDRStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1767,7 +1543,7 @@ var serviceCIDRFields = &diefields.Table[*serviceCIDRFieldsTable]{Build: func() 
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ServiceCIDRDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceCIDRFields.Get().Kind)
+	return diefields.ValueOf[string](d, &serviceCIDRFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1775,25 +1551,25 @@ func (d *ServiceCIDRDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ServiceCIDRDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceCIDRFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &serviceCIDRFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceCIDRDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, serviceCIDRFields.Get().Metadata)
+	return diefields.Child(d, &serviceCIDRFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the desired state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDie) Spec() *ServiceCIDRSpecDie {
-	return diefields.Child(d, serviceCIDRFields.Get().Spec)
+	return diefields.Child(d, &serviceCIDRFields, 3).(*ServiceCIDRSpecDie)
 }
 
 // status represents the current state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
-	return diefields.Child(d, serviceCIDRFields.Get().Status)
+	return diefields.Child(d, &serviceCIDRFields, 4).(*ServiceCIDRStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1802,7 +1578,7 @@ func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *ServiceCIDRDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceCIDRFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &serviceCIDRFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1810,25 +1586,25 @@ func (d *ServiceCIDRDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *ServiceCIDRDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceCIDRFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &serviceCIDRFields, 1)
 }
 
 // metadata is the standard object metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *ServiceCIDRDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, serviceCIDRFields.Get().Metadata)
+	return diefields.ChildMut(d, &serviceCIDRFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the desired state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDieMut) Spec() *ServiceCIDRSpecDieMut {
-	return diefields.ChildMut(d, serviceCIDRFields.Get().Spec)
+	return diefields.ChildMut(d, &serviceCIDRFields, 3).(*ServiceCIDRSpecDieMut)
 }
 
 // status represents the current state of the ServiceCIDR.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *ServiceCIDRDieMut) Status() *ServiceCIDRStatusDieMut {
-	return diefields.ChildMut(d, serviceCIDRFields.Get().Status)
+	return diefields.ChildMut(d, &serviceCIDRFields, 4).(*ServiceCIDRStatusDieMut)
 }
 
 // ServiceCIDRList contains a list of ServiceCIDR objects.
@@ -1882,32 +1658,22 @@ func (*ServiceCIDRSpecDieMut) DieFrom(b diebase.DieMutBase[*ServiceCIDRSpec, *Se
 
 var ServiceCIDRSpecBlank = diebase.Blank[ServiceCIDRSpec, *ServiceCIDRSpecDie, *ServiceCIDRSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceCIDRSpecFieldsTable struct {
-	CIDRs diefields.ListField[*ServiceCIDRSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var serviceCIDRSpecFields = &diefields.Table[*serviceCIDRSpecFieldsTable]{Build: func() (f *serviceCIDRSpecFieldsTable) {
-	f = new(serviceCIDRSpecFieldsTable)
-	_ = annotated
-	f.CIDRs = diefields.NewValueList[*ServiceCIDRSpec, string]("cidrs")
-	return
+var serviceCIDRSpecFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "cidrs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
 func (d *ServiceCIDRSpecDie) CIDRs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, serviceCIDRSpecFields.Get().CIDRs)
+	return diefields.ValueListOf[string](d, &serviceCIDRSpecFields, 0)
 }
 
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
 func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, serviceCIDRSpecFields.Get().CIDRs)
+	return diefields.ValueListMutOf[string](d, &serviceCIDRSpecFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1939,30 +1705,20 @@ func (*ServiceCIDRStatusDieMut) DieFrom(b diebase.DieMutBase[*ServiceCIDRStatus,
 
 var ServiceCIDRStatusBlank = diebase.Blank[ServiceCIDRStatus, *ServiceCIDRStatusDie, *ServiceCIDRStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceCIDRStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*ServiceCIDRStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-}
-
-var serviceCIDRStatusFields = &diefields.Table[*serviceCIDRStatusFieldsTable]{Build: func() (f *serviceCIDRStatusFieldsTable) {
-	f = new(serviceCIDRStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*ServiceCIDRStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	return
+var serviceCIDRStatusFields = diefields.Table{Of: (*ServiceCIDRStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
 }}
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf(d, serviceCIDRStatusFields.Get().Conditions)
+	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &serviceCIDRStatusFields, 0)
 }
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf(d, serviceCIDRStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &serviceCIDRStatusFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2106,26 +1862,26 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/networking/v1beta1",
 	},
 	Tables: func() {
-		hTTPIngressPathFields.Get()
-		hTTPIngressRuleValueFields.Get()
-		iPAddressFields.Get()
-		iPAddressSpecFields.Get()
-		ingressFields.Get()
-		ingressBackendFields.Get()
-		ingressClassFields.Get()
-		ingressClassParametersReferenceFields.Get()
-		ingressClassSpecFields.Get()
-		ingressLoadBalancerIngressFields.Get()
-		ingressLoadBalancerStatusFields.Get()
-		ingressPortStatusFields.Get()
-		ingressRuleFields.Get()
-		ingressRuleValueFields.Get()
-		ingressSpecFields.Get()
-		ingressStatusFields.Get()
-		ingressTLSFields.Get()
-		parentReferenceFields.Get()
-		serviceCIDRFields.Get()
-		serviceCIDRSpecFields.Get()
-		serviceCIDRStatusFields.Get()
+		hTTPIngressPathFields.Build()
+		hTTPIngressRuleValueFields.Build()
+		iPAddressFields.Build()
+		iPAddressSpecFields.Build()
+		ingressFields.Build()
+		ingressBackendFields.Build()
+		ingressClassFields.Build()
+		ingressClassParametersReferenceFields.Build()
+		ingressClassSpecFields.Build()
+		ingressLoadBalancerIngressFields.Build()
+		ingressLoadBalancerStatusFields.Build()
+		ingressPortStatusFields.Build()
+		ingressRuleFields.Build()
+		ingressRuleValueFields.Build()
+		ingressSpecFields.Build()
+		ingressStatusFields.Build()
+		ingressTLSFields.Build()
+		parentReferenceFields.Build()
+		serviceCIDRFields.Build()
+		serviceCIDRSpecFields.Build()
+		serviceCIDRStatusFields.Build()
 	},
 })

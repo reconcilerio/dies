@@ -68,26 +68,12 @@ func (*AppDieMut) DieFrom(b diebase.DieMutBase[*App, *AppDie, *AppDieMut]) *AppD
 
 var AppBlank = diebase.BlankOf[App, *AppDie, *AppDieMut](App{TypeMeta: metav1.TypeMeta{APIVersion: "kappctrl.k14s.io/v1alpha1", Kind: "App"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFieldsTable struct {
-	Kind       diefields.Field[*App, string]
-	APIVersion diefields.Field[*App, string]
-	Metadata   diefields.Struct[*App, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*App, *AppSpecDie, *AppSpecDieMut]
-	Status     diefields.Struct[*App, *AppStatusDie, *AppStatusDieMut]
-}
-
-var appFields = &diefields.Table[*appFieldsTable]{Build: func() (f *appFieldsTable) {
-	f = new(appFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*App, string]("kind")
-	f.APIVersion = diefields.NewField[*App, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*App, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*App, *AppSpecDie, *AppSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*App, *AppStatusDie, *AppStatusDieMut]("status")
-	return
+var appFields = diefields.Table{Of: (*App)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*AppSpecDie)(nil), DieMut: (*AppSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*AppStatusDie)(nil), DieMut: (*AppStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -95,24 +81,24 @@ var appFields = &diefields.Table[*appFieldsTable]{Build: func() (f *appFieldsTab
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AppDie) Kind() diefields.Value[string] { return diefields.ValueOf(d, appFields.Get().Kind) }
+func (d *AppDie) Kind() diefields.Value[string] { return diefields.ValueOf[string](d, &appFields, 0) }
 
 // APIVersion defines the versioned schema of this representation of an object.
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *AppDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, appFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &appFields, 1)
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *AppDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, appFields.Get().Metadata)
+	return diefields.Child(d, &appFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
-func (d *AppDie) Spec() *AppSpecDie { return diefields.Child(d, appFields.Get().Spec) }
+func (d *AppDie) Spec() *AppSpecDie { return diefields.Child(d, &appFields, 3).(*AppSpecDie) }
 
-func (d *AppDie) Status() *AppStatusDie { return diefields.Child(d, appFields.Get().Status) }
+func (d *AppDie) Status() *AppStatusDie { return diefields.Child(d, &appFields, 4).(*AppStatusDie) }
 
 // Kind is a string value representing the REST resource this object represents.
 // Servers may infer this from the endpoint the client submits requests to.
@@ -120,7 +106,7 @@ func (d *AppDie) Status() *AppStatusDie { return diefields.Child(d, appFields.Ge
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *AppDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &appFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -128,17 +114,21 @@ func (d *AppDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *AppDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &appFields, 1)
 }
 
 // Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata.
 func (d *AppDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, appFields.Get().Metadata)
+	return diefields.ChildMut(d, &appFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
-func (d *AppDieMut) Spec() *AppSpecDieMut { return diefields.ChildMut(d, appFields.Get().Spec) }
+func (d *AppDieMut) Spec() *AppSpecDieMut {
+	return diefields.ChildMut(d, &appFields, 3).(*AppSpecDieMut)
+}
 
-func (d *AppDieMut) Status() *AppStatusDieMut { return diefields.ChildMut(d, appFields.Get().Status) }
+func (d *AppDieMut) Status() *AppStatusDieMut {
+	return diefields.ChildMut(d, &appFields, 4).(*AppStatusDieMut)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -167,40 +157,29 @@ func (*AppClusterDieMut) DieFrom(b diebase.DieMutBase[*AppCluster, *AppClusterDi
 
 var AppClusterBlank = diebase.Blank[AppCluster, *AppClusterDie, *AppClusterDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appClusterFieldsTable struct {
-	Namespace           diefields.Field[*AppCluster, string]
-	KubeconfigSecretRef diefields.Struct[*AppCluster, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
-}
-
-var appClusterFields = &diefields.Table[*appClusterFieldsTable]{Build: func() (f *appClusterFieldsTable) {
-	f = new(appClusterFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*AppCluster, string]("namespace")
-	f.KubeconfigSecretRef = diefields.NewStruct[*AppCluster, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]("kubeconfigSecretRef")
-	return
+var appClusterFields = diefields.Table{Of: (*AppCluster)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "kubeconfigSecretRef", Kind: diefields.Struct, Die: (*AppClusterKubeconfigSecretRefDie)(nil), DieMut: (*AppClusterKubeconfigSecretRefDieMut)(nil)},
 }}
 
 // Specifies namespace in destination cluster (optional)
 func (d *AppClusterDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, appClusterFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &appClusterFields, 0)
 }
 
 // Specifies secret containing kubeconfig (required)
 func (d *AppClusterDie) KubeconfigSecretRef() *AppClusterKubeconfigSecretRefDie {
-	return diefields.Child(d, appClusterFields.Get().KubeconfigSecretRef)
+	return diefields.Child(d, &appClusterFields, 1).(*AppClusterKubeconfigSecretRefDie)
 }
 
 // Specifies namespace in destination cluster (optional)
 func (d *AppClusterDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appClusterFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &appClusterFields, 0)
 }
 
 // Specifies secret containing kubeconfig (required)
 func (d *AppClusterDieMut) KubeconfigSecretRef() *AppClusterKubeconfigSecretRefDieMut {
-	return diefields.ChildMut(d, appClusterFields.Get().KubeconfigSecretRef)
+	return diefields.ChildMut(d, &appClusterFields, 1).(*AppClusterKubeconfigSecretRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -230,40 +209,29 @@ func (*AppClusterKubeconfigSecretRefDieMut) DieFrom(b diebase.DieMutBase[*AppClu
 
 var AppClusterKubeconfigSecretRefBlank = diebase.Blank[AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appClusterKubeconfigSecretRefFieldsTable struct {
-	Name diefields.Field[*AppClusterKubeconfigSecretRef, string]
-	Key  diefields.Field[*AppClusterKubeconfigSecretRef, string]
-}
-
-var appClusterKubeconfigSecretRefFields = &diefields.Table[*appClusterKubeconfigSecretRefFieldsTable]{Build: func() (f *appClusterKubeconfigSecretRefFieldsTable) {
-	f = new(appClusterKubeconfigSecretRefFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppClusterKubeconfigSecretRef, string]("name")
-	f.Key = diefields.NewField[*AppClusterKubeconfigSecretRef, string]("key")
-	return
+var appClusterKubeconfigSecretRefFields = diefields.Table{Of: (*AppClusterKubeconfigSecretRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "key", Type: (*string)(nil)},
 }}
 
 // Specifies secret name within app's namespace (required)
 func (d *AppClusterKubeconfigSecretRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appClusterKubeconfigSecretRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &appClusterKubeconfigSecretRefFields, 0)
 }
 
 // Specifies key that contains kubeconfig (optional)
 func (d *AppClusterKubeconfigSecretRefDie) Key() diefields.Value[string] {
-	return diefields.ValueOf(d, appClusterKubeconfigSecretRefFields.Get().Key)
+	return diefields.ValueOf[string](d, &appClusterKubeconfigSecretRefFields, 1)
 }
 
 // Specifies secret name within app's namespace (required)
 func (d *AppClusterKubeconfigSecretRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appClusterKubeconfigSecretRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appClusterKubeconfigSecretRefFields, 0)
 }
 
 // Specifies key that contains kubeconfig (optional)
 func (d *AppClusterKubeconfigSecretRefDieMut) Key() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appClusterKubeconfigSecretRefFields.Get().Key)
+	return diefields.ValueMutOf[string](d, &appClusterKubeconfigSecretRefFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -293,28 +261,18 @@ func (*AppDeployDieMut) DieFrom(b diebase.DieMutBase[*AppDeploy, *AppDeployDie, 
 
 var AppDeployBlank = diebase.Blank[AppDeploy, *AppDeployDie, *AppDeployDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appDeployFieldsTable struct {
-	Kapp diefields.Struct[*AppDeploy, *AppDeployKappDie, *AppDeployKappDieMut]
-}
-
-var appDeployFields = &diefields.Table[*appDeployFieldsTable]{Build: func() (f *appDeployFieldsTable) {
-	f = new(appDeployFieldsTable)
-	_ = annotated
-	f.Kapp = diefields.NewStruct[*AppDeploy, *AppDeployKappDie, *AppDeployKappDieMut]("kapp")
-	return
+var appDeployFields = diefields.Table{Of: (*AppDeploy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kapp", Kind: diefields.Struct, Die: (*AppDeployKappDie)(nil), DieMut: (*AppDeployKappDieMut)(nil)},
 }}
 
 // Use kapp to deploy resources
 func (d *AppDeployDie) Kapp() *AppDeployKappDie {
-	return diefields.Child(d, appDeployFields.Get().Kapp)
+	return diefields.Child(d, &appDeployFields, 0).(*AppDeployKappDie)
 }
 
 // Use kapp to deploy resources
 func (d *AppDeployDieMut) Kapp() *AppDeployKappDieMut {
-	return diefields.ChildMut(d, appDeployFields.Get().Kapp)
+	return diefields.ChildMut(d, &appDeployFields, 0).(*AppDeployKappDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -344,80 +302,66 @@ func (*AppDeployKappDieMut) DieFrom(b diebase.DieMutBase[*AppDeployKapp, *AppDep
 
 var AppDeployKappBlank = diebase.Blank[AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appDeployKappFieldsTable struct {
-	IntoNs     diefields.Field[*AppDeployKapp, string]
-	MapNs      diefields.ListField[*AppDeployKapp, string, diefields.Value[string], diefields.ValueMut[string]]
-	RawOptions diefields.ListField[*AppDeployKapp, string, diefields.Value[string], diefields.ValueMut[string]]
-	Inspect    diefields.Struct[*AppDeployKapp, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
-	Delete     diefields.Struct[*AppDeployKapp, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
-}
-
-var appDeployKappFields = &diefields.Table[*appDeployKappFieldsTable]{Build: func() (f *appDeployKappFieldsTable) {
-	f = new(appDeployKappFieldsTable)
-	_ = annotated
-	f.IntoNs = diefields.NewField[*AppDeployKapp, string]("intoNs")
-	f.MapNs = diefields.NewValueList[*AppDeployKapp, string]("mapNs")
-	f.RawOptions = diefields.NewValueList[*AppDeployKapp, string]("rawOptions")
-	f.Inspect = diefields.NewStruct[*AppDeployKapp, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]("inspect")
-	f.Delete = diefields.NewStruct[*AppDeployKapp, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]("delete")
-	return
+var appDeployKappFields = diefields.Table{Of: (*AppDeployKapp)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "intoNs", Type: (*string)(nil)},
+	{Wire: "mapNs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "rawOptions", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "inspect", Kind: diefields.Struct, Die: (*AppDeployKappInspectDie)(nil), DieMut: (*AppDeployKappInspectDieMut)(nil)},
+	{Wire: "delete", Kind: diefields.Struct, Die: (*AppDeployKappDeleteDie)(nil), DieMut: (*AppDeployKappDeleteDieMut)(nil)},
 }}
 
 // Override namespace for all resources (optional)
 func (d *AppDeployKappDie) IntoNs() diefields.Value[string] {
-	return diefields.ValueOf(d, appDeployKappFields.Get().IntoNs)
+	return diefields.ValueOf[string](d, &appDeployKappFields, 0)
 }
 
 // Provide custom namespace override mapping (optional)
 func (d *AppDeployKappDie) MapNs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appDeployKappFields.Get().MapNs)
+	return diefields.ValueListOf[string](d, &appDeployKappFields, 1)
 }
 
 // Pass through options to kapp deploy (optional)
 func (d *AppDeployKappDie) RawOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appDeployKappFields.Get().RawOptions)
+	return diefields.ValueListOf[string](d, &appDeployKappFields, 2)
 }
 
 // Configuration for inspect command (optional)
 // as of kapp-controller v0.31.0, inspect is disabled by default
 // add rawOptions or use an empty inspect config like `inspect: {}` to enable
 func (d *AppDeployKappDie) Inspect() *AppDeployKappInspectDie {
-	return diefields.Child(d, appDeployKappFields.Get().Inspect)
+	return diefields.Child(d, &appDeployKappFields, 3).(*AppDeployKappInspectDie)
 }
 
 // Configuration for delete command (optional)
 func (d *AppDeployKappDie) Delete() *AppDeployKappDeleteDie {
-	return diefields.Child(d, appDeployKappFields.Get().Delete)
+	return diefields.Child(d, &appDeployKappFields, 4).(*AppDeployKappDeleteDie)
 }
 
 // Override namespace for all resources (optional)
 func (d *AppDeployKappDieMut) IntoNs() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appDeployKappFields.Get().IntoNs)
+	return diefields.ValueMutOf[string](d, &appDeployKappFields, 0)
 }
 
 // Provide custom namespace override mapping (optional)
 func (d *AppDeployKappDieMut) MapNs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appDeployKappFields.Get().MapNs)
+	return diefields.ValueListMutOf[string](d, &appDeployKappFields, 1)
 }
 
 // Pass through options to kapp deploy (optional)
 func (d *AppDeployKappDieMut) RawOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appDeployKappFields.Get().RawOptions)
+	return diefields.ValueListMutOf[string](d, &appDeployKappFields, 2)
 }
 
 // Configuration for inspect command (optional)
 // as of kapp-controller v0.31.0, inspect is disabled by default
 // add rawOptions or use an empty inspect config like `inspect: {}` to enable
 func (d *AppDeployKappDieMut) Inspect() *AppDeployKappInspectDieMut {
-	return diefields.ChildMut(d, appDeployKappFields.Get().Inspect)
+	return diefields.ChildMut(d, &appDeployKappFields, 3).(*AppDeployKappInspectDieMut)
 }
 
 // Configuration for delete command (optional)
 func (d *AppDeployKappDieMut) Delete() *AppDeployKappDeleteDieMut {
-	return diefields.ChildMut(d, appDeployKappFields.Get().Delete)
+	return diefields.ChildMut(d, &appDeployKappFields, 4).(*AppDeployKappDeleteDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -447,28 +391,18 @@ func (*AppDeployKappDeleteDieMut) DieFrom(b diebase.DieMutBase[*AppDeployKappDel
 
 var AppDeployKappDeleteBlank = diebase.Blank[AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appDeployKappDeleteFieldsTable struct {
-	RawOptions diefields.ListField[*AppDeployKappDelete, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var appDeployKappDeleteFields = &diefields.Table[*appDeployKappDeleteFieldsTable]{Build: func() (f *appDeployKappDeleteFieldsTable) {
-	f = new(appDeployKappDeleteFieldsTable)
-	_ = annotated
-	f.RawOptions = diefields.NewValueList[*AppDeployKappDelete, string]("rawOptions")
-	return
+var appDeployKappDeleteFields = diefields.Table{Of: (*AppDeployKappDelete)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "rawOptions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // Pass through options to kapp delete (optional)
 func (d *AppDeployKappDeleteDie) RawOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appDeployKappDeleteFields.Get().RawOptions)
+	return diefields.ValueListOf[string](d, &appDeployKappDeleteFields, 0)
 }
 
 // Pass through options to kapp delete (optional)
 func (d *AppDeployKappDeleteDieMut) RawOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appDeployKappDeleteFields.Get().RawOptions)
+	return diefields.ValueListMutOf[string](d, &appDeployKappDeleteFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -498,28 +432,18 @@ func (*AppDeployKappInspectDieMut) DieFrom(b diebase.DieMutBase[*AppDeployKappIn
 
 var AppDeployKappInspectBlank = diebase.Blank[AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appDeployKappInspectFieldsTable struct {
-	RawOptions diefields.ListField[*AppDeployKappInspect, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var appDeployKappInspectFields = &diefields.Table[*appDeployKappInspectFieldsTable]{Build: func() (f *appDeployKappInspectFieldsTable) {
-	f = new(appDeployKappInspectFieldsTable)
-	_ = annotated
-	f.RawOptions = diefields.NewValueList[*AppDeployKappInspect, string]("rawOptions")
-	return
+var appDeployKappInspectFields = diefields.Table{Of: (*AppDeployKappInspect)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "rawOptions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // Pass through options to kapp inspect (optional)
 func (d *AppDeployKappInspectDie) RawOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appDeployKappInspectFields.Get().RawOptions)
+	return diefields.ValueListOf[string](d, &appDeployKappInspectFields, 0)
 }
 
 // Pass through options to kapp inspect (optional)
 func (d *AppDeployKappInspectDieMut) RawOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appDeployKappInspectFields.Get().RawOptions)
+	return diefields.ValueListMutOf[string](d, &appDeployKappInspectFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -549,96 +473,84 @@ func (*AppFetchDieMut) DieFrom(b diebase.DieMutBase[*AppFetch, *AppFetchDie, *Ap
 
 var AppFetchBlank = diebase.Blank[AppFetch, *AppFetchDie, *AppFetchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchFieldsTable struct {
-	Inline       diefields.Struct[*AppFetch, *AppFetchInlineDie, *AppFetchInlineDieMut]
-	Image        diefields.Struct[*AppFetch, *AppFetchImageDie, *AppFetchImageDieMut]
-	HTTP         diefields.Struct[*AppFetch, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
-	Git          diefields.Struct[*AppFetch, *AppFetchGitDie, *AppFetchGitDieMut]
-	HelmChart    diefields.Struct[*AppFetch, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
-	ImgpkgBundle diefields.Struct[*AppFetch, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
-	Path         diefields.Field[*AppFetch, string]
-}
-
-var appFetchFields = &diefields.Table[*appFetchFieldsTable]{Build: func() (f *appFetchFieldsTable) {
-	f = new(appFetchFieldsTable)
-	_ = annotated
-	f.Inline = diefields.NewStruct[*AppFetch, *AppFetchInlineDie, *AppFetchInlineDieMut]("inline")
-	f.Image = diefields.NewStruct[*AppFetch, *AppFetchImageDie, *AppFetchImageDieMut]("image")
-	f.HTTP = diefields.NewStruct[*AppFetch, *AppFetchHTTPDie, *AppFetchHTTPDieMut]("http")
-	f.Git = diefields.NewStruct[*AppFetch, *AppFetchGitDie, *AppFetchGitDieMut]("git")
-	f.HelmChart = diefields.NewStruct[*AppFetch, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]("helmChart")
-	f.ImgpkgBundle = diefields.NewStruct[*AppFetch, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]("imgpkgBundle")
-	f.Path = diefields.NewField[*AppFetch, string]("path")
-	return
+var appFetchFields = diefields.Table{Of: (*AppFetch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "inline", Kind: diefields.Struct, Die: (*AppFetchInlineDie)(nil), DieMut: (*AppFetchInlineDieMut)(nil)},
+	{Wire: "image", Kind: diefields.Struct, Die: (*AppFetchImageDie)(nil), DieMut: (*AppFetchImageDieMut)(nil)},
+	{Wire: "http", Kind: diefields.Struct, Die: (*AppFetchHTTPDie)(nil), DieMut: (*AppFetchHTTPDieMut)(nil)},
+	{Wire: "git", Kind: diefields.Struct, Die: (*AppFetchGitDie)(nil), DieMut: (*AppFetchGitDieMut)(nil)},
+	{Wire: "helmChart", Kind: diefields.Struct, Die: (*AppFetchHelmChartDie)(nil), DieMut: (*AppFetchHelmChartDieMut)(nil)},
+	{Wire: "imgpkgBundle", Kind: diefields.Struct, Die: (*AppFetchImgpkgBundleDie)(nil), DieMut: (*AppFetchImgpkgBundleDieMut)(nil)},
+	{Wire: "path", Type: (*string)(nil)},
 }}
 
 // Pulls content from within this resource; or other resources in the cluster
 func (d *AppFetchDie) Inline() *AppFetchInlineDie {
-	return diefields.Child(d, appFetchFields.Get().Inline)
+	return diefields.Child(d, &appFetchFields, 0).(*AppFetchInlineDie)
 }
 
 // Pulls content from Docker/OCI registry
 func (d *AppFetchDie) Image() *AppFetchImageDie {
-	return diefields.Child(d, appFetchFields.Get().Image)
+	return diefields.Child(d, &appFetchFields, 1).(*AppFetchImageDie)
 }
 
 // Uses http library to fetch file
-func (d *AppFetchDie) HTTP() *AppFetchHTTPDie { return diefields.Child(d, appFetchFields.Get().HTTP) }
+func (d *AppFetchDie) HTTP() *AppFetchHTTPDie {
+	return diefields.Child(d, &appFetchFields, 2).(*AppFetchHTTPDie)
+}
 
 // Uses git to clone repository
-func (d *AppFetchDie) Git() *AppFetchGitDie { return diefields.Child(d, appFetchFields.Get().Git) }
+func (d *AppFetchDie) Git() *AppFetchGitDie {
+	return diefields.Child(d, &appFetchFields, 3).(*AppFetchGitDie)
+}
 
 // Uses helm fetch to fetch specified chart
 func (d *AppFetchDie) HelmChart() *AppFetchHelmChartDie {
-	return diefields.Child(d, appFetchFields.Get().HelmChart)
+	return diefields.Child(d, &appFetchFields, 4).(*AppFetchHelmChartDie)
 }
 
 // Pulls imgpkg bundle from Docker/OCI registry (v0.17.0+)
 func (d *AppFetchDie) ImgpkgBundle() *AppFetchImgpkgBundleDie {
-	return diefields.Child(d, appFetchFields.Get().ImgpkgBundle)
+	return diefields.Child(d, &appFetchFields, 5).(*AppFetchImgpkgBundleDie)
 }
 
 // Relative path to place the fetched artifacts
 func (d *AppFetchDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchFields.Get().Path)
+	return diefields.ValueOf[string](d, &appFetchFields, 6)
 }
 
 // Pulls content from within this resource; or other resources in the cluster
 func (d *AppFetchDieMut) Inline() *AppFetchInlineDieMut {
-	return diefields.ChildMut(d, appFetchFields.Get().Inline)
+	return diefields.ChildMut(d, &appFetchFields, 0).(*AppFetchInlineDieMut)
 }
 
 // Pulls content from Docker/OCI registry
 func (d *AppFetchDieMut) Image() *AppFetchImageDieMut {
-	return diefields.ChildMut(d, appFetchFields.Get().Image)
+	return diefields.ChildMut(d, &appFetchFields, 1).(*AppFetchImageDieMut)
 }
 
 // Uses http library to fetch file
 func (d *AppFetchDieMut) HTTP() *AppFetchHTTPDieMut {
-	return diefields.ChildMut(d, appFetchFields.Get().HTTP)
+	return diefields.ChildMut(d, &appFetchFields, 2).(*AppFetchHTTPDieMut)
 }
 
 // Uses git to clone repository
 func (d *AppFetchDieMut) Git() *AppFetchGitDieMut {
-	return diefields.ChildMut(d, appFetchFields.Get().Git)
+	return diefields.ChildMut(d, &appFetchFields, 3).(*AppFetchGitDieMut)
 }
 
 // Uses helm fetch to fetch specified chart
 func (d *AppFetchDieMut) HelmChart() *AppFetchHelmChartDieMut {
-	return diefields.ChildMut(d, appFetchFields.Get().HelmChart)
+	return diefields.ChildMut(d, &appFetchFields, 4).(*AppFetchHelmChartDieMut)
 }
 
 // Pulls imgpkg bundle from Docker/OCI registry (v0.17.0+)
 func (d *AppFetchDieMut) ImgpkgBundle() *AppFetchImgpkgBundleDieMut {
-	return diefields.ChildMut(d, appFetchFields.Get().ImgpkgBundle)
+	return diefields.ChildMut(d, &appFetchFields, 5).(*AppFetchImgpkgBundleDieMut)
 }
 
 // Relative path to place the fetched artifacts
 func (d *AppFetchDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchFields.Get().Path)
+	return diefields.ValueMutOf[string](d, &appFetchFields, 6)
 }
 
 // +kubebuilder:object:generate=false
@@ -668,114 +580,97 @@ func (*AppFetchGitDieMut) DieFrom(b diebase.DieMutBase[*AppFetchGit, *AppFetchGi
 
 var AppFetchGitBlank = diebase.Blank[AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchGitFieldsTable struct {
-	URL                diefields.Field[*AppFetchGit, string]
-	Ref                diefields.Field[*AppFetchGit, string]
-	RefSelection       diefields.Struct[*AppFetchGit, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
-	SecretRef          diefields.Struct[*AppFetchGit, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-	SubPath            diefields.Field[*AppFetchGit, string]
-	LFSSkipSmudge      diefields.Field[*AppFetchGit, bool]
-	ForceHTTPBasicAuth diefields.Field[*AppFetchGit, bool]
-	Depth              diefields.Field[*AppFetchGit, *int64]
-}
-
-var appFetchGitFields = &diefields.Table[*appFetchGitFieldsTable]{Build: func() (f *appFetchGitFieldsTable) {
-	f = new(appFetchGitFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*AppFetchGit, string]("url")
-	f.Ref = diefields.NewField[*AppFetchGit, string]("ref")
-	f.RefSelection = diefields.NewStruct[*AppFetchGit, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("refSelection")
-	f.SecretRef = diefields.NewStruct[*AppFetchGit, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	f.SubPath = diefields.NewField[*AppFetchGit, string]("subPath")
-	f.LFSSkipSmudge = diefields.NewField[*AppFetchGit, bool]("lfsSkipSmudge")
-	f.ForceHTTPBasicAuth = diefields.NewField[*AppFetchGit, bool]("forceHTTPBasicAuth")
-	f.Depth = diefields.NewField[*AppFetchGit, *int64]("depth")
-	return
+var appFetchGitFields = diefields.Table{Of: (*AppFetchGit)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (*string)(nil)},
+	{Wire: "ref", Type: (*string)(nil)},
+	{Wire: "refSelection", Kind: diefields.Struct, Die: (*vendirv1alpha1.VersionSelectionDie)(nil), DieMut: (*vendirv1alpha1.VersionSelectionDieMut)(nil)},
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppFetchLocalRefDie)(nil), DieMut: (*AppFetchLocalRefDieMut)(nil)},
+	{Wire: "subPath", Type: (*string)(nil)},
+	{Wire: "lfsSkipSmudge", Type: (*bool)(nil)},
+	{Wire: "forceHTTPBasicAuth", Type: (*bool)(nil)},
+	{Wire: "depth", Type: (**int64)(nil)},
 }}
 
 // http or ssh urls are supported (required)
 func (d *AppFetchGitDie) URL() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchGitFields.Get().URL)
+	return diefields.ValueOf[string](d, &appFetchGitFields, 0)
 }
 
 // Branch, tag, commit; origin is the name of the remote (optional)
 func (d *AppFetchGitDie) Ref() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchGitFields.Get().Ref)
+	return diefields.ValueOf[string](d, &appFetchGitFields, 1)
 }
 
 // Specifies a strategy to resolve to an explicit ref (optional; v0.24.0+)
 func (d *AppFetchGitDie) RefSelection() *vendirv1alpha1.VersionSelectionDie {
-	return diefields.Child(d, appFetchGitFields.Get().RefSelection)
+	return diefields.Child(d, &appFetchGitFields, 2).(*vendirv1alpha1.VersionSelectionDie)
 }
 
 // Secret with auth details. allowed keys: ssh-privatekey, ssh-knownhosts, username, password (optional)
 // (if ssh-knownhosts is not specified, git will not perform strict host checking)
 func (d *AppFetchGitDie) SecretRef() *AppFetchLocalRefDie {
-	return diefields.Child(d, appFetchGitFields.Get().SecretRef)
+	return diefields.Child(d, &appFetchGitFields, 3).(*AppFetchLocalRefDie)
 }
 
 // Grab only portion of repository (optional)
 func (d *AppFetchGitDie) SubPath() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchGitFields.Get().SubPath)
+	return diefields.ValueOf[string](d, &appFetchGitFields, 4)
 }
 
 // Skip lfs download (optional)
 func (d *AppFetchGitDie) LFSSkipSmudge() diefields.Value[bool] {
-	return diefields.ValueOf(d, appFetchGitFields.Get().LFSSkipSmudge)
+	return diefields.ValueOf[bool](d, &appFetchGitFields, 5)
 }
 
 // Force the usage of HTTP Basic Auth when Basic Auth is provided (optional)
 func (d *AppFetchGitDie) ForceHTTPBasicAuth() diefields.Value[bool] {
-	return diefields.ValueOf(d, appFetchGitFields.Get().ForceHTTPBasicAuth)
+	return diefields.ValueOf[bool](d, &appFetchGitFields, 6)
 }
 
 // depth of commits to fetch; 1 (default) means only latest commit, 0 means everything (optional)
 func (d *AppFetchGitDie) Depth() diefields.Optional[int64] {
-	return diefields.OptionalOf(d, appFetchGitFields.Get().Depth)
+	return diefields.OptionalOf[int64](d, &appFetchGitFields, 7)
 }
 
 // http or ssh urls are supported (required)
 func (d *AppFetchGitDieMut) URL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchGitFields.Get().URL)
+	return diefields.ValueMutOf[string](d, &appFetchGitFields, 0)
 }
 
 // Branch, tag, commit; origin is the name of the remote (optional)
 func (d *AppFetchGitDieMut) Ref() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchGitFields.Get().Ref)
+	return diefields.ValueMutOf[string](d, &appFetchGitFields, 1)
 }
 
 // Specifies a strategy to resolve to an explicit ref (optional; v0.24.0+)
 func (d *AppFetchGitDieMut) RefSelection() *vendirv1alpha1.VersionSelectionDieMut {
-	return diefields.ChildMut(d, appFetchGitFields.Get().RefSelection)
+	return diefields.ChildMut(d, &appFetchGitFields, 2).(*vendirv1alpha1.VersionSelectionDieMut)
 }
 
 // Secret with auth details. allowed keys: ssh-privatekey, ssh-knownhosts, username, password (optional)
 // (if ssh-knownhosts is not specified, git will not perform strict host checking)
 func (d *AppFetchGitDieMut) SecretRef() *AppFetchLocalRefDieMut {
-	return diefields.ChildMut(d, appFetchGitFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appFetchGitFields, 3).(*AppFetchLocalRefDieMut)
 }
 
 // Grab only portion of repository (optional)
 func (d *AppFetchGitDieMut) SubPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchGitFields.Get().SubPath)
+	return diefields.ValueMutOf[string](d, &appFetchGitFields, 4)
 }
 
 // Skip lfs download (optional)
 func (d *AppFetchGitDieMut) LFSSkipSmudge() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appFetchGitFields.Get().LFSSkipSmudge)
+	return diefields.ValueMutOf[bool](d, &appFetchGitFields, 5)
 }
 
 // Force the usage of HTTP Basic Auth when Basic Auth is provided (optional)
 func (d *AppFetchGitDieMut) ForceHTTPBasicAuth() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appFetchGitFields.Get().ForceHTTPBasicAuth)
+	return diefields.ValueMutOf[bool](d, &appFetchGitFields, 6)
 }
 
 // depth of commits to fetch; 1 (default) means only latest commit, 0 means everything (optional)
 func (d *AppFetchGitDieMut) Depth() diefields.OptionalMut[int64] {
-	return diefields.OptionalMutOf(d, appFetchGitFields.Get().Depth)
+	return diefields.OptionalMutOf[int64](d, &appFetchGitFields, 7)
 }
 
 // +kubebuilder:object:generate=false
@@ -805,70 +700,57 @@ func (*AppFetchHTTPDieMut) DieFrom(b diebase.DieMutBase[*AppFetchHTTP, *AppFetch
 
 var AppFetchHTTPBlank = diebase.Blank[AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchHTTPFieldsTable struct {
-	URL       diefields.Field[*AppFetchHTTP, string]
-	SHA256    diefields.Field[*AppFetchHTTP, string]
-	SecretRef diefields.Struct[*AppFetchHTTP, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-	SubPath   diefields.Field[*AppFetchHTTP, string]
-}
-
-var appFetchHTTPFields = &diefields.Table[*appFetchHTTPFieldsTable]{Build: func() (f *appFetchHTTPFieldsTable) {
-	f = new(appFetchHTTPFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*AppFetchHTTP, string]("url")
-	f.SHA256 = diefields.NewField[*AppFetchHTTP, string]("sha256")
-	f.SecretRef = diefields.NewStruct[*AppFetchHTTP, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	f.SubPath = diefields.NewField[*AppFetchHTTP, string]("subPath")
-	return
+var appFetchHTTPFields = diefields.Table{Of: (*AppFetchHTTP)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (*string)(nil)},
+	{Wire: "sha256", Type: (*string)(nil)},
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppFetchLocalRefDie)(nil), DieMut: (*AppFetchLocalRefDieMut)(nil)},
+	{Wire: "subPath", Type: (*string)(nil)},
 }}
 
 // URL can point to one of following formats: text, tgz, zip
 // http and https url are supported;
 // plain file, tgz and tar types are supported (required)
 func (d *AppFetchHTTPDie) URL() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchHTTPFields.Get().URL)
+	return diefields.ValueOf[string](d, &appFetchHTTPFields, 0)
 }
 
 // Checksum to verify after download (optional)
 func (d *AppFetchHTTPDie) SHA256() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchHTTPFields.Get().SHA256)
+	return diefields.ValueOf[string](d, &appFetchHTTPFields, 1)
 }
 
 // Secret to provide auth details (optional)
 // Secret may include one or more keys: username, password
 func (d *AppFetchHTTPDie) SecretRef() *AppFetchLocalRefDie {
-	return diefields.Child(d, appFetchHTTPFields.Get().SecretRef)
+	return diefields.Child(d, &appFetchHTTPFields, 2).(*AppFetchLocalRefDie)
 }
 
 // Grab only portion of download (optional)
 func (d *AppFetchHTTPDie) SubPath() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchHTTPFields.Get().SubPath)
+	return diefields.ValueOf[string](d, &appFetchHTTPFields, 3)
 }
 
 // URL can point to one of following formats: text, tgz, zip
 // http and https url are supported;
 // plain file, tgz and tar types are supported (required)
 func (d *AppFetchHTTPDieMut) URL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchHTTPFields.Get().URL)
+	return diefields.ValueMutOf[string](d, &appFetchHTTPFields, 0)
 }
 
 // Checksum to verify after download (optional)
 func (d *AppFetchHTTPDieMut) SHA256() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchHTTPFields.Get().SHA256)
+	return diefields.ValueMutOf[string](d, &appFetchHTTPFields, 1)
 }
 
 // Secret to provide auth details (optional)
 // Secret may include one or more keys: username, password
 func (d *AppFetchHTTPDieMut) SecretRef() *AppFetchLocalRefDieMut {
-	return diefields.ChildMut(d, appFetchHTTPFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appFetchHTTPFields, 2).(*AppFetchLocalRefDieMut)
 }
 
 // Grab only portion of download (optional)
 func (d *AppFetchHTTPDieMut) SubPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchHTTPFields.Get().SubPath)
+	return diefields.ValueMutOf[string](d, &appFetchHTTPFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -898,48 +780,36 @@ func (*AppFetchHelmChartDieMut) DieFrom(b diebase.DieMutBase[*AppFetchHelmChart,
 
 var AppFetchHelmChartBlank = diebase.Blank[AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchHelmChartFieldsTable struct {
-	Name       diefields.Field[*AppFetchHelmChart, string]
-	Version    diefields.Field[*AppFetchHelmChart, string]
-	Repository diefields.Struct[*AppFetchHelmChart, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
-}
-
-var appFetchHelmChartFields = &diefields.Table[*appFetchHelmChartFieldsTable]{Build: func() (f *appFetchHelmChartFieldsTable) {
-	f = new(appFetchHelmChartFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppFetchHelmChart, string]("name")
-	f.Version = diefields.NewField[*AppFetchHelmChart, string]("version")
-	f.Repository = diefields.NewStruct[*AppFetchHelmChart, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]("repository")
-	return
+var appFetchHelmChartFields = diefields.Table{Of: (*AppFetchHelmChart)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "version", Type: (*string)(nil)},
+	{Wire: "repository", Kind: diefields.Struct, Die: (*AppFetchHelmChartRepoDie)(nil), DieMut: (*AppFetchHelmChartRepoDieMut)(nil)},
 }}
 
 // Example: stable/redis
 func (d *AppFetchHelmChartDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchHelmChartFields.Get().Name)
+	return diefields.ValueOf[string](d, &appFetchHelmChartFields, 0)
 }
 
 func (d *AppFetchHelmChartDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchHelmChartFields.Get().Version)
+	return diefields.ValueOf[string](d, &appFetchHelmChartFields, 1)
 }
 
 func (d *AppFetchHelmChartDie) Repository() *AppFetchHelmChartRepoDie {
-	return diefields.Child(d, appFetchHelmChartFields.Get().Repository)
+	return diefields.Child(d, &appFetchHelmChartFields, 2).(*AppFetchHelmChartRepoDie)
 }
 
 // Example: stable/redis
 func (d *AppFetchHelmChartDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchHelmChartFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appFetchHelmChartFields, 0)
 }
 
 func (d *AppFetchHelmChartDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchHelmChartFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &appFetchHelmChartFields, 1)
 }
 
 func (d *AppFetchHelmChartDieMut) Repository() *AppFetchHelmChartRepoDieMut {
-	return diefields.ChildMut(d, appFetchHelmChartFields.Get().Repository)
+	return diefields.ChildMut(d, &appFetchHelmChartFields, 2).(*AppFetchHelmChartRepoDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -969,42 +839,31 @@ func (*AppFetchHelmChartRepoDieMut) DieFrom(b diebase.DieMutBase[*AppFetchHelmCh
 
 var AppFetchHelmChartRepoBlank = diebase.Blank[AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchHelmChartRepoFieldsTable struct {
-	URL       diefields.Field[*AppFetchHelmChartRepo, string]
-	SecretRef diefields.Struct[*AppFetchHelmChartRepo, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-}
-
-var appFetchHelmChartRepoFields = &diefields.Table[*appFetchHelmChartRepoFieldsTable]{Build: func() (f *appFetchHelmChartRepoFieldsTable) {
-	f = new(appFetchHelmChartRepoFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*AppFetchHelmChartRepo, string]("url")
-	f.SecretRef = diefields.NewStruct[*AppFetchHelmChartRepo, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	return
+var appFetchHelmChartRepoFields = diefields.Table{Of: (*AppFetchHelmChartRepo)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (*string)(nil)},
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppFetchLocalRefDie)(nil), DieMut: (*AppFetchLocalRefDieMut)(nil)},
 }}
 
 // Repository url;
 // scheme of oci:// will fetch experimental helm oci chart (v0.19.0+)
 // (required)
 func (d *AppFetchHelmChartRepoDie) URL() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchHelmChartRepoFields.Get().URL)
+	return diefields.ValueOf[string](d, &appFetchHelmChartRepoFields, 0)
 }
 
 func (d *AppFetchHelmChartRepoDie) SecretRef() *AppFetchLocalRefDie {
-	return diefields.Child(d, appFetchHelmChartRepoFields.Get().SecretRef)
+	return diefields.Child(d, &appFetchHelmChartRepoFields, 1).(*AppFetchLocalRefDie)
 }
 
 // Repository url;
 // scheme of oci:// will fetch experimental helm oci chart (v0.19.0+)
 // (required)
 func (d *AppFetchHelmChartRepoDieMut) URL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchHelmChartRepoFields.Get().URL)
+	return diefields.ValueMutOf[string](d, &appFetchHelmChartRepoFields, 0)
 }
 
 func (d *AppFetchHelmChartRepoDieMut) SecretRef() *AppFetchLocalRefDieMut {
-	return diefields.ChildMut(d, appFetchHelmChartRepoFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appFetchHelmChartRepoFields, 1).(*AppFetchLocalRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1034,72 +893,59 @@ func (*AppFetchImageDieMut) DieFrom(b diebase.DieMutBase[*AppFetchImage, *AppFet
 
 var AppFetchImageBlank = diebase.Blank[AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchImageFieldsTable struct {
-	URL          diefields.Field[*AppFetchImage, string]
-	TagSelection diefields.Struct[*AppFetchImage, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
-	SecretRef    diefields.Struct[*AppFetchImage, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-	SubPath      diefields.Field[*AppFetchImage, string]
-}
-
-var appFetchImageFields = &diefields.Table[*appFetchImageFieldsTable]{Build: func() (f *appFetchImageFieldsTable) {
-	f = new(appFetchImageFieldsTable)
-	_ = annotated
-	f.URL = diefields.NewField[*AppFetchImage, string]("url")
-	f.TagSelection = diefields.NewStruct[*AppFetchImage, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("tagSelection")
-	f.SecretRef = diefields.NewStruct[*AppFetchImage, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	f.SubPath = diefields.NewField[*AppFetchImage, string]("subPath")
-	return
+var appFetchImageFields = diefields.Table{Of: (*AppFetchImage)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "url", Type: (*string)(nil)},
+	{Wire: "tagSelection", Kind: diefields.Struct, Die: (*vendirv1alpha1.VersionSelectionDie)(nil), DieMut: (*vendirv1alpha1.VersionSelectionDieMut)(nil)},
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppFetchLocalRefDie)(nil), DieMut: (*AppFetchLocalRefDieMut)(nil)},
+	{Wire: "subPath", Type: (*string)(nil)},
 }}
 
 // Docker image url; unqualified, tagged, or
 // digest references supported (required)
 // Example: username/app1-config:v0.1.0
 func (d *AppFetchImageDie) URL() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchImageFields.Get().URL)
+	return diefields.ValueOf[string](d, &appFetchImageFields, 0)
 }
 
 // Specifies a strategy to choose a tag (optional; v0.24.0+)
 // if specified, do not include a tag in url key
 func (d *AppFetchImageDie) TagSelection() *vendirv1alpha1.VersionSelectionDie {
-	return diefields.Child(d, appFetchImageFields.Get().TagSelection)
+	return diefields.Child(d, &appFetchImageFields, 1).(*vendirv1alpha1.VersionSelectionDie)
 }
 
 // Secret may include one or more keys: username, password, token.
 // By default anonymous access is used for authentication.
 func (d *AppFetchImageDie) SecretRef() *AppFetchLocalRefDie {
-	return diefields.Child(d, appFetchImageFields.Get().SecretRef)
+	return diefields.Child(d, &appFetchImageFields, 2).(*AppFetchLocalRefDie)
 }
 
 // Grab only portion of image (optional)
 func (d *AppFetchImageDie) SubPath() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchImageFields.Get().SubPath)
+	return diefields.ValueOf[string](d, &appFetchImageFields, 3)
 }
 
 // Docker image url; unqualified, tagged, or
 // digest references supported (required)
 // Example: username/app1-config:v0.1.0
 func (d *AppFetchImageDieMut) URL() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchImageFields.Get().URL)
+	return diefields.ValueMutOf[string](d, &appFetchImageFields, 0)
 }
 
 // Specifies a strategy to choose a tag (optional; v0.24.0+)
 // if specified, do not include a tag in url key
 func (d *AppFetchImageDieMut) TagSelection() *vendirv1alpha1.VersionSelectionDieMut {
-	return diefields.ChildMut(d, appFetchImageFields.Get().TagSelection)
+	return diefields.ChildMut(d, &appFetchImageFields, 1).(*vendirv1alpha1.VersionSelectionDieMut)
 }
 
 // Secret may include one or more keys: username, password, token.
 // By default anonymous access is used for authentication.
 func (d *AppFetchImageDieMut) SecretRef() *AppFetchLocalRefDieMut {
-	return diefields.ChildMut(d, appFetchImageFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appFetchImageFields, 2).(*AppFetchLocalRefDieMut)
 }
 
 // Grab only portion of image (optional)
 func (d *AppFetchImageDieMut) SubPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchImageFields.Get().SubPath)
+	return diefields.ValueMutOf[string](d, &appFetchImageFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -1129,58 +975,46 @@ func (*AppFetchImgpkgBundleDieMut) DieFrom(b diebase.DieMutBase[*AppFetchImgpkgB
 
 var AppFetchImgpkgBundleBlank = diebase.Blank[AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchImgpkgBundleFieldsTable struct {
-	Image        diefields.Field[*AppFetchImgpkgBundle, string]
-	TagSelection diefields.Struct[*AppFetchImgpkgBundle, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
-	SecretRef    diefields.Struct[*AppFetchImgpkgBundle, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-}
-
-var appFetchImgpkgBundleFields = &diefields.Table[*appFetchImgpkgBundleFieldsTable]{Build: func() (f *appFetchImgpkgBundleFieldsTable) {
-	f = new(appFetchImgpkgBundleFieldsTable)
-	_ = annotated
-	f.Image = diefields.NewField[*AppFetchImgpkgBundle, string]("image")
-	f.TagSelection = diefields.NewStruct[*AppFetchImgpkgBundle, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("tagSelection")
-	f.SecretRef = diefields.NewStruct[*AppFetchImgpkgBundle, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	return
+var appFetchImgpkgBundleFields = diefields.Table{Of: (*AppFetchImgpkgBundle)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "image", Type: (*string)(nil)},
+	{Wire: "tagSelection", Kind: diefields.Struct, Die: (*vendirv1alpha1.VersionSelectionDie)(nil), DieMut: (*vendirv1alpha1.VersionSelectionDieMut)(nil)},
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppFetchLocalRefDie)(nil), DieMut: (*AppFetchLocalRefDieMut)(nil)},
 }}
 
 // Docker image url; unqualified, tagged, or
 // digest references supported (required)
 func (d *AppFetchImgpkgBundleDie) Image() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchImgpkgBundleFields.Get().Image)
+	return diefields.ValueOf[string](d, &appFetchImgpkgBundleFields, 0)
 }
 
 // Specifies a strategy to choose a tag (optional; v0.24.0+)
 // if specified, do not include a tag in url key
 func (d *AppFetchImgpkgBundleDie) TagSelection() *vendirv1alpha1.VersionSelectionDie {
-	return diefields.Child(d, appFetchImgpkgBundleFields.Get().TagSelection)
+	return diefields.Child(d, &appFetchImgpkgBundleFields, 1).(*vendirv1alpha1.VersionSelectionDie)
 }
 
 // Secret may include one or more keys: username, password, token.
 // By default anonymous access is used for authentication.
 func (d *AppFetchImgpkgBundleDie) SecretRef() *AppFetchLocalRefDie {
-	return diefields.Child(d, appFetchImgpkgBundleFields.Get().SecretRef)
+	return diefields.Child(d, &appFetchImgpkgBundleFields, 2).(*AppFetchLocalRefDie)
 }
 
 // Docker image url; unqualified, tagged, or
 // digest references supported (required)
 func (d *AppFetchImgpkgBundleDieMut) Image() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchImgpkgBundleFields.Get().Image)
+	return diefields.ValueMutOf[string](d, &appFetchImgpkgBundleFields, 0)
 }
 
 // Specifies a strategy to choose a tag (optional; v0.24.0+)
 // if specified, do not include a tag in url key
 func (d *AppFetchImgpkgBundleDieMut) TagSelection() *vendirv1alpha1.VersionSelectionDieMut {
-	return diefields.ChildMut(d, appFetchImgpkgBundleFields.Get().TagSelection)
+	return diefields.ChildMut(d, &appFetchImgpkgBundleFields, 1).(*vendirv1alpha1.VersionSelectionDieMut)
 }
 
 // Secret may include one or more keys: username, password, token.
 // By default anonymous access is used for authentication.
 func (d *AppFetchImgpkgBundleDieMut) SecretRef() *AppFetchLocalRefDieMut {
-	return diefields.ChildMut(d, appFetchImgpkgBundleFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appFetchImgpkgBundleFields, 2).(*AppFetchLocalRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1210,44 +1044,33 @@ func (*AppFetchInlineDieMut) DieFrom(b diebase.DieMutBase[*AppFetchInline, *AppF
 
 var AppFetchInlineBlank = diebase.Blank[AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchInlineFieldsTable struct {
-	Paths     diefields.MapField[*AppFetchInline, string, string]
-	PathsFrom diefields.ListField[*AppFetchInline, AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
-}
-
-var appFetchInlineFields = &diefields.Table[*appFetchInlineFieldsTable]{Build: func() (f *appFetchInlineFieldsTable) {
-	f = new(appFetchInlineFieldsTable)
-	_ = annotated
-	f.Paths = diefields.NewMap[*AppFetchInline, string, string]("paths")
-	f.PathsFrom = diefields.NewList[*AppFetchInline, AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]("pathsFrom")
-	return
+var appFetchInlineFields = diefields.Table{Of: (*AppFetchInline)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paths", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
+	{Wire: "pathsFrom", Kind: diefields.Items, Type: (*AppFetchInlineSource)(nil), Die: (*AppFetchInlineSourceDie)(nil), DieMut: (*AppFetchInlineSourceDieMut)(nil)},
 }}
 
 // Specifies mapping of paths to their content;
 // not recommended for sensitive values as CR is not encrypted (optional)
 func (d *AppFetchInlineDie) Paths() *diefields.Map[string, string] {
-	return diefields.MapOf(d, appFetchInlineFields.Get().Paths)
+	return diefields.MapOf[string, string](d, &appFetchInlineFields, 0)
 }
 
 // Specifies content via secrets and config maps;
 // data values are recommended to be placed in secrets (optional)
 func (d *AppFetchInlineDie) PathsFrom() *diefields.List[AppFetchInlineSource, *AppFetchInlineSourceDie] {
-	return diefields.ListOf(d, appFetchInlineFields.Get().PathsFrom)
+	return diefields.ListOf[AppFetchInlineSource, *AppFetchInlineSourceDie](d, &appFetchInlineFields, 1)
 }
 
 // Specifies mapping of paths to their content;
 // not recommended for sensitive values as CR is not encrypted (optional)
 func (d *AppFetchInlineDieMut) Paths() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf(d, appFetchInlineFields.Get().Paths)
+	return diefields.MapMutOf[string, string](d, &appFetchInlineFields, 0)
 }
 
 // Specifies content via secrets and config maps;
 // data values are recommended to be placed in secrets (optional)
 func (d *AppFetchInlineDieMut) PathsFrom() *diefields.ListMut[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut] {
-	return diefields.ListMutOf(d, appFetchInlineFields.Get().PathsFrom)
+	return diefields.ListMutOf[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut](d, &appFetchInlineFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1277,36 +1100,25 @@ func (*AppFetchInlineSourceDieMut) DieFrom(b diebase.DieMutBase[*AppFetchInlineS
 
 var AppFetchInlineSourceBlank = diebase.Blank[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchInlineSourceFieldsTable struct {
-	SecretRef    diefields.Struct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
-	ConfigMapRef diefields.Struct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
-}
-
-var appFetchInlineSourceFields = &diefields.Table[*appFetchInlineSourceFieldsTable]{Build: func() (f *appFetchInlineSourceFieldsTable) {
-	f = new(appFetchInlineSourceFieldsTable)
-	_ = annotated
-	f.SecretRef = diefields.NewStruct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]("secretRef")
-	f.ConfigMapRef = diefields.NewStruct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]("configMapRef")
-	return
+var appFetchInlineSourceFields = diefields.Table{Of: (*AppFetchInlineSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppFetchInlineSourceRefDie)(nil), DieMut: (*AppFetchInlineSourceRefDieMut)(nil)},
+	{Wire: "configMapRef", Kind: diefields.Struct, Die: (*AppFetchInlineSourceRefDie)(nil), DieMut: (*AppFetchInlineSourceRefDieMut)(nil)},
 }}
 
 func (d *AppFetchInlineSourceDie) SecretRef() *AppFetchInlineSourceRefDie {
-	return diefields.Child(d, appFetchInlineSourceFields.Get().SecretRef)
+	return diefields.Child(d, &appFetchInlineSourceFields, 0).(*AppFetchInlineSourceRefDie)
 }
 
 func (d *AppFetchInlineSourceDie) ConfigMapRef() *AppFetchInlineSourceRefDie {
-	return diefields.Child(d, appFetchInlineSourceFields.Get().ConfigMapRef)
+	return diefields.Child(d, &appFetchInlineSourceFields, 1).(*AppFetchInlineSourceRefDie)
 }
 
 func (d *AppFetchInlineSourceDieMut) SecretRef() *AppFetchInlineSourceRefDieMut {
-	return diefields.ChildMut(d, appFetchInlineSourceFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appFetchInlineSourceFields, 0).(*AppFetchInlineSourceRefDieMut)
 }
 
 func (d *AppFetchInlineSourceDieMut) ConfigMapRef() *AppFetchInlineSourceRefDieMut {
-	return diefields.ChildMut(d, appFetchInlineSourceFields.Get().ConfigMapRef)
+	return diefields.ChildMut(d, &appFetchInlineSourceFields, 1).(*AppFetchInlineSourceRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1336,38 +1148,27 @@ func (*AppFetchInlineSourceRefDieMut) DieFrom(b diebase.DieMutBase[*AppFetchInli
 
 var AppFetchInlineSourceRefBlank = diebase.Blank[AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchInlineSourceRefFieldsTable struct {
-	DirectoryPath diefields.Field[*AppFetchInlineSourceRef, string]
-	Name          diefields.Field[*AppFetchInlineSourceRef, string]
-}
-
-var appFetchInlineSourceRefFields = &diefields.Table[*appFetchInlineSourceRefFieldsTable]{Build: func() (f *appFetchInlineSourceRefFieldsTable) {
-	f = new(appFetchInlineSourceRefFieldsTable)
-	_ = annotated
-	f.DirectoryPath = diefields.NewField[*AppFetchInlineSourceRef, string]("directoryPath")
-	f.Name = diefields.NewField[*AppFetchInlineSourceRef, string]("name")
-	return
+var appFetchInlineSourceRefFields = diefields.Table{Of: (*AppFetchInlineSourceRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "directoryPath", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // Specifies where to place files found in secret (optional)
 func (d *AppFetchInlineSourceRefDie) DirectoryPath() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchInlineSourceRefFields.Get().DirectoryPath)
+	return diefields.ValueOf[string](d, &appFetchInlineSourceRefFields, 0)
 }
 
 func (d *AppFetchInlineSourceRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchInlineSourceRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &appFetchInlineSourceRefFields, 1)
 }
 
 // Specifies where to place files found in secret (optional)
 func (d *AppFetchInlineSourceRefDieMut) DirectoryPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchInlineSourceRefFields.Get().DirectoryPath)
+	return diefields.ValueMutOf[string](d, &appFetchInlineSourceRefFields, 0)
 }
 
 func (d *AppFetchInlineSourceRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchInlineSourceRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appFetchInlineSourceRefFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1397,28 +1198,18 @@ func (*AppFetchLocalRefDieMut) DieFrom(b diebase.DieMutBase[*AppFetchLocalRef, *
 
 var AppFetchLocalRefBlank = diebase.Blank[AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appFetchLocalRefFieldsTable struct {
-	Name diefields.Field[*AppFetchLocalRef, string]
-}
-
-var appFetchLocalRefFields = &diefields.Table[*appFetchLocalRefFieldsTable]{Build: func() (f *appFetchLocalRefFieldsTable) {
-	f = new(appFetchLocalRefFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppFetchLocalRef, string]("name")
-	return
+var appFetchLocalRefFields = diefields.Table{Of: (*AppFetchLocalRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // Object is expected to be within same namespace
 func (d *AppFetchLocalRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appFetchLocalRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &appFetchLocalRefFields, 0)
 }
 
 // Object is expected to be within same namespace
 func (d *AppFetchLocalRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appFetchLocalRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appFetchLocalRefFields, 0)
 }
 
 // AppListDie is the AppList of immutable dies, AppDie.
@@ -1466,144 +1257,127 @@ func (*AppSpecDieMut) DieFrom(b diebase.DieMutBase[*AppSpec, *AppSpecDie, *AppSp
 
 var AppSpecBlank = diebase.Blank[AppSpec, *AppSpecDie, *AppSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appSpecFieldsTable struct {
-	ServiceAccountName diefields.Field[*AppSpec, string]
-	Cluster            diefields.Struct[*AppSpec, *AppClusterDie, *AppClusterDieMut]
-	Fetch              diefields.ListField[*AppSpec, AppFetch, *AppFetchDie, *AppFetchDieMut]
-	Template           diefields.ListField[*AppSpec, AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
-	Deploy             diefields.ListField[*AppSpec, AppDeploy, *AppDeployDie, *AppDeployDieMut]
-	Paused             diefields.Field[*AppSpec, bool]
-	Canceled           diefields.Field[*AppSpec, bool]
-	SyncPeriod         diefields.Field[*AppSpec, *diemetav1.Duration]
-	NoopDelete         diefields.Field[*AppSpec, bool]
-	DefaultNamespace   diefields.Field[*AppSpec, string]
-}
-
-var appSpecFields = &diefields.Table[*appSpecFieldsTable]{Build: func() (f *appSpecFieldsTable) {
-	f = new(appSpecFieldsTable)
-	_ = annotated
-	f.ServiceAccountName = diefields.NewField[*AppSpec, string]("serviceAccountName")
-	f.Cluster = diefields.NewStruct[*AppSpec, *AppClusterDie, *AppClusterDieMut]("cluster")
-	f.Fetch = diefields.NewList[*AppSpec, AppFetch, *AppFetchDie, *AppFetchDieMut]("fetch")
-	f.Template = diefields.NewList[*AppSpec, AppTemplate, *AppTemplateDie, *AppTemplateDieMut]("template")
-	f.Deploy = diefields.NewList[*AppSpec, AppDeploy, *AppDeployDie, *AppDeployDieMut]("deploy")
-	f.Paused = diefields.NewField[*AppSpec, bool]("paused")
-	f.Canceled = diefields.NewField[*AppSpec, bool]("canceled")
-	f.SyncPeriod = diefields.NewField[*AppSpec, *diemetav1.Duration]("syncPeriod")
-	f.NoopDelete = diefields.NewField[*AppSpec, bool]("noopDelete")
-	f.DefaultNamespace = diefields.NewField[*AppSpec, string]("defaultNamespace")
-	return
+var appSpecFields = diefields.Table{Of: (*AppSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "serviceAccountName", Type: (*string)(nil)},
+	{Wire: "cluster", Kind: diefields.Struct, Die: (*AppClusterDie)(nil), DieMut: (*AppClusterDieMut)(nil)},
+	{Wire: "fetch", Kind: diefields.Items, Type: (*AppFetch)(nil), Die: (*AppFetchDie)(nil), DieMut: (*AppFetchDieMut)(nil)},
+	{Wire: "template", Kind: diefields.Items, Type: (*AppTemplate)(nil), Die: (*AppTemplateDie)(nil), DieMut: (*AppTemplateDieMut)(nil)},
+	{Wire: "deploy", Kind: diefields.Items, Type: (*AppDeploy)(nil), Die: (*AppDeployDie)(nil), DieMut: (*AppDeployDieMut)(nil)},
+	{Wire: "paused", Type: (*bool)(nil)},
+	{Wire: "canceled", Type: (*bool)(nil)},
+	{Wire: "syncPeriod", Type: (**diemetav1.Duration)(nil)},
+	{Wire: "noopDelete", Type: (*bool)(nil)},
+	{Wire: "defaultNamespace", Type: (*string)(nil)},
 }}
 
 // Specifies that app should be deployed authenticated via
 // given service account, found in this namespace (optional; v0.6.0+)
 func (d *AppSpecDie) ServiceAccountName() diefields.Value[string] {
-	return diefields.ValueOf(d, appSpecFields.Get().ServiceAccountName)
+	return diefields.ValueOf[string](d, &appSpecFields, 0)
 }
 
 // Specifies that app should be deployed to destination cluster;
 // by default, cluster is same as where this resource resides (optional; v0.5.0+)
-func (d *AppSpecDie) Cluster() *AppClusterDie { return diefields.Child(d, appSpecFields.Get().Cluster) }
+func (d *AppSpecDie) Cluster() *AppClusterDie {
+	return diefields.Child(d, &appSpecFields, 1).(*AppClusterDie)
+}
 
 func (d *AppSpecDie) Fetch() *diefields.List[AppFetch, *AppFetchDie] {
-	return diefields.ListOf(d, appSpecFields.Get().Fetch)
+	return diefields.ListOf[AppFetch, *AppFetchDie](d, &appSpecFields, 2)
 }
 
 func (d *AppSpecDie) Template() *diefields.List[AppTemplate, *AppTemplateDie] {
-	return diefields.ListOf(d, appSpecFields.Get().Template)
+	return diefields.ListOf[AppTemplate, *AppTemplateDie](d, &appSpecFields, 3)
 }
 
 func (d *AppSpecDie) Deploy() *diefields.List[AppDeploy, *AppDeployDie] {
-	return diefields.ListOf(d, appSpecFields.Get().Deploy)
+	return diefields.ListOf[AppDeploy, *AppDeployDie](d, &appSpecFields, 4)
 }
 
 // Pauses _future_ reconciliation; does _not_ affect
 // currently running reconciliation (optional; default=false)
 func (d *AppSpecDie) Paused() diefields.Value[bool] {
-	return diefields.ValueOf(d, appSpecFields.Get().Paused)
+	return diefields.ValueOf[bool](d, &appSpecFields, 5)
 }
 
 // Cancels current and future reconciliations (optional; default=false)
 func (d *AppSpecDie) Canceled() diefields.Value[bool] {
-	return diefields.ValueOf(d, appSpecFields.Get().Canceled)
+	return diefields.ValueOf[bool](d, &appSpecFields, 6)
 }
 
 // Specifies the length of time to wait, in time + unit
 // format, before reconciling. Always >= 30s. If value below
 // 30s is specified, 30s will be used. (optional; v0.9.0+; default=30s)
 func (d *AppSpecDie) SyncPeriod() diefields.Optional[diemetav1.Duration] {
-	return diefields.OptionalOf(d, appSpecFields.Get().SyncPeriod)
+	return diefields.OptionalOf[diemetav1.Duration](d, &appSpecFields, 7)
 }
 
 // Deletion requests for the App will result in the App CR being
 // deleted, but its associated resources will not be deleted
 // (optional; default=false; v0.18.0+)
 func (d *AppSpecDie) NoopDelete() diefields.Value[bool] {
-	return diefields.ValueOf(d, appSpecFields.Get().NoopDelete)
+	return diefields.ValueOf[bool](d, &appSpecFields, 8)
 }
 
 // Specifies the default namespace to install the App resources, by default this is
 // same as the App's namespace (optional; v0.48.0+)
 func (d *AppSpecDie) DefaultNamespace() diefields.Value[string] {
-	return diefields.ValueOf(d, appSpecFields.Get().DefaultNamespace)
+	return diefields.ValueOf[string](d, &appSpecFields, 9)
 }
 
 // Specifies that app should be deployed authenticated via
 // given service account, found in this namespace (optional; v0.6.0+)
 func (d *AppSpecDieMut) ServiceAccountName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appSpecFields.Get().ServiceAccountName)
+	return diefields.ValueMutOf[string](d, &appSpecFields, 0)
 }
 
 // Specifies that app should be deployed to destination cluster;
 // by default, cluster is same as where this resource resides (optional; v0.5.0+)
 func (d *AppSpecDieMut) Cluster() *AppClusterDieMut {
-	return diefields.ChildMut(d, appSpecFields.Get().Cluster)
+	return diefields.ChildMut(d, &appSpecFields, 1).(*AppClusterDieMut)
 }
 
 func (d *AppSpecDieMut) Fetch() *diefields.ListMut[AppFetch, *AppFetchDie, *AppFetchDieMut] {
-	return diefields.ListMutOf(d, appSpecFields.Get().Fetch)
+	return diefields.ListMutOf[AppFetch, *AppFetchDie, *AppFetchDieMut](d, &appSpecFields, 2)
 }
 
 func (d *AppSpecDieMut) Template() *diefields.ListMut[AppTemplate, *AppTemplateDie, *AppTemplateDieMut] {
-	return diefields.ListMutOf(d, appSpecFields.Get().Template)
+	return diefields.ListMutOf[AppTemplate, *AppTemplateDie, *AppTemplateDieMut](d, &appSpecFields, 3)
 }
 
 func (d *AppSpecDieMut) Deploy() *diefields.ListMut[AppDeploy, *AppDeployDie, *AppDeployDieMut] {
-	return diefields.ListMutOf(d, appSpecFields.Get().Deploy)
+	return diefields.ListMutOf[AppDeploy, *AppDeployDie, *AppDeployDieMut](d, &appSpecFields, 4)
 }
 
 // Pauses _future_ reconciliation; does _not_ affect
 // currently running reconciliation (optional; default=false)
 func (d *AppSpecDieMut) Paused() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appSpecFields.Get().Paused)
+	return diefields.ValueMutOf[bool](d, &appSpecFields, 5)
 }
 
 // Cancels current and future reconciliations (optional; default=false)
 func (d *AppSpecDieMut) Canceled() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appSpecFields.Get().Canceled)
+	return diefields.ValueMutOf[bool](d, &appSpecFields, 6)
 }
 
 // Specifies the length of time to wait, in time + unit
 // format, before reconciling. Always >= 30s. If value below
 // 30s is specified, 30s will be used. (optional; v0.9.0+; default=30s)
 func (d *AppSpecDieMut) SyncPeriod() diefields.OptionalMut[diemetav1.Duration] {
-	return diefields.OptionalMutOf(d, appSpecFields.Get().SyncPeriod)
+	return diefields.OptionalMutOf[diemetav1.Duration](d, &appSpecFields, 7)
 }
 
 // Deletion requests for the App will result in the App CR being
 // deleted, but its associated resources will not be deleted
 // (optional; default=false; v0.18.0+)
 func (d *AppSpecDieMut) NoopDelete() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appSpecFields.Get().NoopDelete)
+	return diefields.ValueMutOf[bool](d, &appSpecFields, 8)
 }
 
 // Specifies the default namespace to install the App resources, by default this is
 // same as the App's namespace (optional; v0.48.0+)
 func (d *AppSpecDieMut) DefaultNamespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appSpecFields.Get().DefaultNamespace)
+	return diefields.ValueMutOf[string](d, &appSpecFields, 9)
 }
 
 // +kubebuilder:object:generate=false
@@ -1633,144 +1407,123 @@ func (*AppStatusDieMut) DieFrom(b diebase.DieMutBase[*AppStatus, *AppStatusDie, 
 
 var AppStatusBlank = diebase.Blank[AppStatus, *AppStatusDie, *AppStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appStatusFieldsTable struct {
-	ManagedAppName                diefields.Field[*AppStatus, string]
-	Fetch                         diefields.Struct[*AppStatus, *AppStatusFetchDie, *AppStatusFetchDieMut]
-	Template                      diefields.Struct[*AppStatus, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
-	Deploy                        diefields.Struct[*AppStatus, *AppStatusDeployDie, *AppStatusDeployDieMut]
-	Inspect                       diefields.Struct[*AppStatus, *AppStatusInspectDie, *AppStatusInspectDieMut]
-	ConsecutiveReconcileSuccesses diefields.Field[*AppStatus, int]
-	ConsecutiveReconcileFailures  diefields.Field[*AppStatus, int]
-	ObservedGeneration            diefields.Field[*AppStatus, int64]
-	Conditions                    diefields.ListField[*AppStatus, Condition, *ConditionDie, *ConditionDieMut]
-	FriendlyDescription           diefields.Field[*AppStatus, string]
-	UsefulErrorMessage            diefields.Field[*AppStatus, string]
-	GenericStatus                 diefields.Struct[*AppStatus, *GenericStatusDie, *GenericStatusDieMut]
-}
-
-var appStatusFields = &diefields.Table[*appStatusFieldsTable]{Build: func() (f *appStatusFieldsTable) {
-	f = new(appStatusFieldsTable)
-	_ = annotated
-	f.ManagedAppName = diefields.NewField[*AppStatus, string]("managedAppName")
-	f.Fetch = diefields.NewStruct[*AppStatus, *AppStatusFetchDie, *AppStatusFetchDieMut]("fetch")
-	f.Template = diefields.NewStruct[*AppStatus, *AppStatusTemplateDie, *AppStatusTemplateDieMut]("template")
-	f.Deploy = diefields.NewStruct[*AppStatus, *AppStatusDeployDie, *AppStatusDeployDieMut]("deploy")
-	f.Inspect = diefields.NewStruct[*AppStatus, *AppStatusInspectDie, *AppStatusInspectDieMut]("inspect")
-	f.ConsecutiveReconcileSuccesses = diefields.NewField[*AppStatus, int]("consecutiveReconcileSuccesses")
-	f.ConsecutiveReconcileFailures = diefields.NewField[*AppStatus, int]("consecutiveReconcileFailures")
-	f.ObservedGeneration = diefields.NewField[*AppStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*AppStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[*AppStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[*AppStatus, string]("usefulErrorMessage")
-	f.GenericStatus = diefields.NewInlineStruct[*AppStatus, *GenericStatusDie, *GenericStatusDieMut]()
-	return
+var appStatusFields = diefields.Table{Of: (*AppStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "managedAppName", Type: (*string)(nil)},
+	{Wire: "fetch", Kind: diefields.Struct, Die: (*AppStatusFetchDie)(nil), DieMut: (*AppStatusFetchDieMut)(nil)},
+	{Wire: "template", Kind: diefields.Struct, Die: (*AppStatusTemplateDie)(nil), DieMut: (*AppStatusTemplateDieMut)(nil)},
+	{Wire: "deploy", Kind: diefields.Struct, Die: (*AppStatusDeployDie)(nil), DieMut: (*AppStatusDeployDieMut)(nil)},
+	{Wire: "inspect", Kind: diefields.Struct, Die: (*AppStatusInspectDie)(nil), DieMut: (*AppStatusInspectDieMut)(nil)},
+	{Wire: "consecutiveReconcileSuccesses", Type: (*int)(nil)},
+	{Wire: "consecutiveReconcileFailures", Type: (*int)(nil)},
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*Condition)(nil), Die: (*ConditionDie)(nil), DieMut: (*ConditionDieMut)(nil)},
+	{Wire: "friendlyDescription", Type: (*string)(nil)},
+	{Wire: "usefulErrorMessage", Type: (*string)(nil)},
+	{Kind: diefields.Inline, Die: (*GenericStatusDie)(nil), DieMut: (*GenericStatusDieMut)(nil)},
 }}
 
 func (d *AppStatusDie) ManagedAppName() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusFields.Get().ManagedAppName)
+	return diefields.ValueOf[string](d, &appStatusFields, 0)
 }
 
 func (d *AppStatusDie) Fetch() *AppStatusFetchDie {
-	return diefields.Child(d, appStatusFields.Get().Fetch)
+	return diefields.Child(d, &appStatusFields, 1).(*AppStatusFetchDie)
 }
 
 func (d *AppStatusDie) Template() *AppStatusTemplateDie {
-	return diefields.Child(d, appStatusFields.Get().Template)
+	return diefields.Child(d, &appStatusFields, 2).(*AppStatusTemplateDie)
 }
 
 func (d *AppStatusDie) Deploy() *AppStatusDeployDie {
-	return diefields.Child(d, appStatusFields.Get().Deploy)
+	return diefields.Child(d, &appStatusFields, 3).(*AppStatusDeployDie)
 }
 
 func (d *AppStatusDie) Inspect() *AppStatusInspectDie {
-	return diefields.Child(d, appStatusFields.Get().Inspect)
+	return diefields.Child(d, &appStatusFields, 4).(*AppStatusInspectDie)
 }
 
 func (d *AppStatusDie) ConsecutiveReconcileSuccesses() diefields.Value[int] {
-	return diefields.ValueOf(d, appStatusFields.Get().ConsecutiveReconcileSuccesses)
+	return diefields.ValueOf[int](d, &appStatusFields, 5)
 }
 
 func (d *AppStatusDie) ConsecutiveReconcileFailures() diefields.Value[int] {
-	return diefields.ValueOf(d, appStatusFields.Get().ConsecutiveReconcileFailures)
+	return diefields.ValueOf[int](d, &appStatusFields, 6)
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *AppStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, appStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &appStatusFields, 7)
 }
 
 func (d *AppStatusDie) Conditions() *diefields.List[Condition, *ConditionDie] {
-	return diefields.ListOf(d, appStatusFields.Get().Conditions)
+	return diefields.ListOf[Condition, *ConditionDie](d, &appStatusFields, 8)
 }
 
 func (d *AppStatusDie) FriendlyDescription() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusFields.Get().FriendlyDescription)
+	return diefields.ValueOf[string](d, &appStatusFields, 9)
 }
 
 func (d *AppStatusDie) UsefulErrorMessage() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueOf[string](d, &appStatusFields, 10)
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *AppStatusDie) GenericStatus() *GenericStatusDie {
-	return diefields.Child(d, appStatusFields.Get().GenericStatus)
+	return diefields.Child(d, &appStatusFields, 11).(*GenericStatusDie)
 }
 
 func (d *AppStatusDieMut) ManagedAppName() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusFields.Get().ManagedAppName)
+	return diefields.ValueMutOf[string](d, &appStatusFields, 0)
 }
 
 func (d *AppStatusDieMut) Fetch() *AppStatusFetchDieMut {
-	return diefields.ChildMut(d, appStatusFields.Get().Fetch)
+	return diefields.ChildMut(d, &appStatusFields, 1).(*AppStatusFetchDieMut)
 }
 
 func (d *AppStatusDieMut) Template() *AppStatusTemplateDieMut {
-	return diefields.ChildMut(d, appStatusFields.Get().Template)
+	return diefields.ChildMut(d, &appStatusFields, 2).(*AppStatusTemplateDieMut)
 }
 
 func (d *AppStatusDieMut) Deploy() *AppStatusDeployDieMut {
-	return diefields.ChildMut(d, appStatusFields.Get().Deploy)
+	return diefields.ChildMut(d, &appStatusFields, 3).(*AppStatusDeployDieMut)
 }
 
 func (d *AppStatusDieMut) Inspect() *AppStatusInspectDieMut {
-	return diefields.ChildMut(d, appStatusFields.Get().Inspect)
+	return diefields.ChildMut(d, &appStatusFields, 4).(*AppStatusInspectDieMut)
 }
 
 func (d *AppStatusDieMut) ConsecutiveReconcileSuccesses() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, appStatusFields.Get().ConsecutiveReconcileSuccesses)
+	return diefields.ValueMutOf[int](d, &appStatusFields, 5)
 }
 
 func (d *AppStatusDieMut) ConsecutiveReconcileFailures() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, appStatusFields.Get().ConsecutiveReconcileFailures)
+	return diefields.ValueMutOf[int](d, &appStatusFields, 6)
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *AppStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, appStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &appStatusFields, 7)
 }
 
 func (d *AppStatusDieMut) Conditions() *diefields.ListMut[Condition, *ConditionDie, *ConditionDieMut] {
-	return diefields.ListMutOf(d, appStatusFields.Get().Conditions)
+	return diefields.ListMutOf[Condition, *ConditionDie, *ConditionDieMut](d, &appStatusFields, 8)
 }
 
 func (d *AppStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusFields.Get().FriendlyDescription)
+	return diefields.ValueMutOf[string](d, &appStatusFields, 9)
 }
 
 func (d *AppStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueMutOf[string](d, &appStatusFields, 10)
 }
 
 // GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
 func (d *AppStatusDieMut) GenericStatus() *GenericStatusDieMut {
-	return diefields.ChildMut(d, appStatusFields.Get().GenericStatus)
+	return diefields.ChildMut(d, &appStatusFields, 11).(*GenericStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1800,96 +1553,79 @@ func (*AppStatusDeployDieMut) DieFrom(b diebase.DieMutBase[*AppStatusDeploy, *Ap
 
 var AppStatusDeployBlank = diebase.Blank[AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appStatusDeployFieldsTable struct {
-	Stdout           diefields.Field[*AppStatusDeploy, string]
-	Stderr           diefields.Field[*AppStatusDeploy, string]
-	Finished         diefields.Field[*AppStatusDeploy, bool]
-	ExitCode         diefields.Field[*AppStatusDeploy, int]
-	Error            diefields.Field[*AppStatusDeploy, string]
-	StartedAt        diefields.Field[*AppStatusDeploy, diemetav1.Time]
-	UpdatedAt        diefields.Field[*AppStatusDeploy, diemetav1.Time]
-	KappDeployStatus diefields.Struct[*AppStatusDeploy, *KappDeployStatusDie, *KappDeployStatusDieMut]
-}
-
-var appStatusDeployFields = &diefields.Table[*appStatusDeployFieldsTable]{Build: func() (f *appStatusDeployFieldsTable) {
-	f = new(appStatusDeployFieldsTable)
-	_ = annotated
-	f.Stdout = diefields.NewField[*AppStatusDeploy, string]("stdout")
-	f.Stderr = diefields.NewField[*AppStatusDeploy, string]("stderr")
-	f.Finished = diefields.NewField[*AppStatusDeploy, bool]("finished")
-	f.ExitCode = diefields.NewField[*AppStatusDeploy, int]("exitCode")
-	f.Error = diefields.NewField[*AppStatusDeploy, string]("error")
-	f.StartedAt = diefields.NewField[*AppStatusDeploy, diemetav1.Time]("startedAt")
-	f.UpdatedAt = diefields.NewField[*AppStatusDeploy, diemetav1.Time]("updatedAt")
-	f.KappDeployStatus = diefields.NewStruct[*AppStatusDeploy, *KappDeployStatusDie, *KappDeployStatusDieMut]("kapp")
-	return
+var appStatusDeployFields = diefields.Table{Of: (*AppStatusDeploy)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "stdout", Type: (*string)(nil)},
+	{Wire: "stderr", Type: (*string)(nil)},
+	{Wire: "finished", Type: (*bool)(nil)},
+	{Wire: "exitCode", Type: (*int)(nil)},
+	{Wire: "error", Type: (*string)(nil)},
+	{Wire: "startedAt", Type: (*diemetav1.Time)(nil)},
+	{Wire: "updatedAt", Type: (*diemetav1.Time)(nil)},
+	{Wire: "kapp", Kind: diefields.Struct, Die: (*KappDeployStatusDie)(nil), DieMut: (*KappDeployStatusDieMut)(nil)},
 }}
 
 func (d *AppStatusDeployDie) Stdout() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().Stdout)
+	return diefields.ValueOf[string](d, &appStatusDeployFields, 0)
 }
 
 func (d *AppStatusDeployDie) Stderr() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().Stderr)
+	return diefields.ValueOf[string](d, &appStatusDeployFields, 1)
 }
 
 func (d *AppStatusDeployDie) Finished() diefields.Value[bool] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().Finished)
+	return diefields.ValueOf[bool](d, &appStatusDeployFields, 2)
 }
 
 func (d *AppStatusDeployDie) ExitCode() diefields.Value[int] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().ExitCode)
+	return diefields.ValueOf[int](d, &appStatusDeployFields, 3)
 }
 
 func (d *AppStatusDeployDie) Error() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().Error)
+	return diefields.ValueOf[string](d, &appStatusDeployFields, 4)
 }
 
 func (d *AppStatusDeployDie) StartedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().StartedAt)
+	return diefields.ValueOf[diemetav1.Time](d, &appStatusDeployFields, 5)
 }
 
 func (d *AppStatusDeployDie) UpdatedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, appStatusDeployFields.Get().UpdatedAt)
+	return diefields.ValueOf[diemetav1.Time](d, &appStatusDeployFields, 6)
 }
 
 func (d *AppStatusDeployDie) KappDeployStatus() *KappDeployStatusDie {
-	return diefields.Child(d, appStatusDeployFields.Get().KappDeployStatus)
+	return diefields.Child(d, &appStatusDeployFields, 7).(*KappDeployStatusDie)
 }
 
 func (d *AppStatusDeployDieMut) Stdout() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().Stdout)
+	return diefields.ValueMutOf[string](d, &appStatusDeployFields, 0)
 }
 
 func (d *AppStatusDeployDieMut) Stderr() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().Stderr)
+	return diefields.ValueMutOf[string](d, &appStatusDeployFields, 1)
 }
 
 func (d *AppStatusDeployDieMut) Finished() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().Finished)
+	return diefields.ValueMutOf[bool](d, &appStatusDeployFields, 2)
 }
 
 func (d *AppStatusDeployDieMut) ExitCode() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().ExitCode)
+	return diefields.ValueMutOf[int](d, &appStatusDeployFields, 3)
 }
 
 func (d *AppStatusDeployDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().Error)
+	return diefields.ValueMutOf[string](d, &appStatusDeployFields, 4)
 }
 
 func (d *AppStatusDeployDieMut) StartedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().StartedAt)
+	return diefields.ValueMutOf[diemetav1.Time](d, &appStatusDeployFields, 5)
 }
 
 func (d *AppStatusDeployDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, appStatusDeployFields.Get().UpdatedAt)
+	return diefields.ValueMutOf[diemetav1.Time](d, &appStatusDeployFields, 6)
 }
 
 func (d *AppStatusDeployDieMut) KappDeployStatus() *KappDeployStatusDieMut {
-	return diefields.ChildMut(d, appStatusDeployFields.Get().KappDeployStatus)
+	return diefields.ChildMut(d, &appStatusDeployFields, 7).(*KappDeployStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1919,76 +1655,61 @@ func (*AppStatusFetchDieMut) DieFrom(b diebase.DieMutBase[*AppStatusFetch, *AppS
 
 var AppStatusFetchBlank = diebase.Blank[AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appStatusFetchFieldsTable struct {
-	Stderr    diefields.Field[*AppStatusFetch, string]
-	Stdout    diefields.Field[*AppStatusFetch, string]
-	ExitCode  diefields.Field[*AppStatusFetch, int]
-	Error     diefields.Field[*AppStatusFetch, string]
-	StartedAt diefields.Field[*AppStatusFetch, diemetav1.Time]
-	UpdatedAt diefields.Field[*AppStatusFetch, diemetav1.Time]
-}
-
-var appStatusFetchFields = &diefields.Table[*appStatusFetchFieldsTable]{Build: func() (f *appStatusFetchFieldsTable) {
-	f = new(appStatusFetchFieldsTable)
-	_ = annotated
-	f.Stderr = diefields.NewField[*AppStatusFetch, string]("stderr")
-	f.Stdout = diefields.NewField[*AppStatusFetch, string]("stdout")
-	f.ExitCode = diefields.NewField[*AppStatusFetch, int]("exitCode")
-	f.Error = diefields.NewField[*AppStatusFetch, string]("error")
-	f.StartedAt = diefields.NewField[*AppStatusFetch, diemetav1.Time]("startedAt")
-	f.UpdatedAt = diefields.NewField[*AppStatusFetch, diemetav1.Time]("updatedAt")
-	return
+var appStatusFetchFields = diefields.Table{Of: (*AppStatusFetch)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "stderr", Type: (*string)(nil)},
+	{Wire: "stdout", Type: (*string)(nil)},
+	{Wire: "exitCode", Type: (*int)(nil)},
+	{Wire: "error", Type: (*string)(nil)},
+	{Wire: "startedAt", Type: (*diemetav1.Time)(nil)},
+	{Wire: "updatedAt", Type: (*diemetav1.Time)(nil)},
 }}
 
 func (d *AppStatusFetchDie) Stderr() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusFetchFields.Get().Stderr)
+	return diefields.ValueOf[string](d, &appStatusFetchFields, 0)
 }
 
 func (d *AppStatusFetchDie) Stdout() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusFetchFields.Get().Stdout)
+	return diefields.ValueOf[string](d, &appStatusFetchFields, 1)
 }
 
 func (d *AppStatusFetchDie) ExitCode() diefields.Value[int] {
-	return diefields.ValueOf(d, appStatusFetchFields.Get().ExitCode)
+	return diefields.ValueOf[int](d, &appStatusFetchFields, 2)
 }
 
 func (d *AppStatusFetchDie) Error() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusFetchFields.Get().Error)
+	return diefields.ValueOf[string](d, &appStatusFetchFields, 3)
 }
 
 func (d *AppStatusFetchDie) StartedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, appStatusFetchFields.Get().StartedAt)
+	return diefields.ValueOf[diemetav1.Time](d, &appStatusFetchFields, 4)
 }
 
 func (d *AppStatusFetchDie) UpdatedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, appStatusFetchFields.Get().UpdatedAt)
+	return diefields.ValueOf[diemetav1.Time](d, &appStatusFetchFields, 5)
 }
 
 func (d *AppStatusFetchDieMut) Stderr() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusFetchFields.Get().Stderr)
+	return diefields.ValueMutOf[string](d, &appStatusFetchFields, 0)
 }
 
 func (d *AppStatusFetchDieMut) Stdout() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusFetchFields.Get().Stdout)
+	return diefields.ValueMutOf[string](d, &appStatusFetchFields, 1)
 }
 
 func (d *AppStatusFetchDieMut) ExitCode() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, appStatusFetchFields.Get().ExitCode)
+	return diefields.ValueMutOf[int](d, &appStatusFetchFields, 2)
 }
 
 func (d *AppStatusFetchDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusFetchFields.Get().Error)
+	return diefields.ValueMutOf[string](d, &appStatusFetchFields, 3)
 }
 
 func (d *AppStatusFetchDieMut) StartedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, appStatusFetchFields.Get().StartedAt)
+	return diefields.ValueMutOf[diemetav1.Time](d, &appStatusFetchFields, 4)
 }
 
 func (d *AppStatusFetchDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, appStatusFetchFields.Get().UpdatedAt)
+	return diefields.ValueMutOf[diemetav1.Time](d, &appStatusFetchFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -2018,66 +1739,52 @@ func (*AppStatusInspectDieMut) DieFrom(b diebase.DieMutBase[*AppStatusInspect, *
 
 var AppStatusInspectBlank = diebase.Blank[AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appStatusInspectFieldsTable struct {
-	Stdout    diefields.Field[*AppStatusInspect, string]
-	Stderr    diefields.Field[*AppStatusInspect, string]
-	ExitCode  diefields.Field[*AppStatusInspect, int]
-	Error     diefields.Field[*AppStatusInspect, string]
-	UpdatedAt diefields.Field[*AppStatusInspect, diemetav1.Time]
-}
-
-var appStatusInspectFields = &diefields.Table[*appStatusInspectFieldsTable]{Build: func() (f *appStatusInspectFieldsTable) {
-	f = new(appStatusInspectFieldsTable)
-	_ = annotated
-	f.Stdout = diefields.NewField[*AppStatusInspect, string]("stdout")
-	f.Stderr = diefields.NewField[*AppStatusInspect, string]("stderr")
-	f.ExitCode = diefields.NewField[*AppStatusInspect, int]("exitCode")
-	f.Error = diefields.NewField[*AppStatusInspect, string]("error")
-	f.UpdatedAt = diefields.NewField[*AppStatusInspect, diemetav1.Time]("updatedAt")
-	return
+var appStatusInspectFields = diefields.Table{Of: (*AppStatusInspect)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "stdout", Type: (*string)(nil)},
+	{Wire: "stderr", Type: (*string)(nil)},
+	{Wire: "exitCode", Type: (*int)(nil)},
+	{Wire: "error", Type: (*string)(nil)},
+	{Wire: "updatedAt", Type: (*diemetav1.Time)(nil)},
 }}
 
 func (d *AppStatusInspectDie) Stdout() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusInspectFields.Get().Stdout)
+	return diefields.ValueOf[string](d, &appStatusInspectFields, 0)
 }
 
 func (d *AppStatusInspectDie) Stderr() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusInspectFields.Get().Stderr)
+	return diefields.ValueOf[string](d, &appStatusInspectFields, 1)
 }
 
 func (d *AppStatusInspectDie) ExitCode() diefields.Value[int] {
-	return diefields.ValueOf(d, appStatusInspectFields.Get().ExitCode)
+	return diefields.ValueOf[int](d, &appStatusInspectFields, 2)
 }
 
 func (d *AppStatusInspectDie) Error() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusInspectFields.Get().Error)
+	return diefields.ValueOf[string](d, &appStatusInspectFields, 3)
 }
 
 func (d *AppStatusInspectDie) UpdatedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, appStatusInspectFields.Get().UpdatedAt)
+	return diefields.ValueOf[diemetav1.Time](d, &appStatusInspectFields, 4)
 }
 
 func (d *AppStatusInspectDieMut) Stdout() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusInspectFields.Get().Stdout)
+	return diefields.ValueMutOf[string](d, &appStatusInspectFields, 0)
 }
 
 func (d *AppStatusInspectDieMut) Stderr() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusInspectFields.Get().Stderr)
+	return diefields.ValueMutOf[string](d, &appStatusInspectFields, 1)
 }
 
 func (d *AppStatusInspectDieMut) ExitCode() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, appStatusInspectFields.Get().ExitCode)
+	return diefields.ValueMutOf[int](d, &appStatusInspectFields, 2)
 }
 
 func (d *AppStatusInspectDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusInspectFields.Get().Error)
+	return diefields.ValueMutOf[string](d, &appStatusInspectFields, 3)
 }
 
 func (d *AppStatusInspectDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, appStatusInspectFields.Get().UpdatedAt)
+	return diefields.ValueMutOf[diemetav1.Time](d, &appStatusInspectFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -2107,56 +1814,43 @@ func (*AppStatusTemplateDieMut) DieFrom(b diebase.DieMutBase[*AppStatusTemplate,
 
 var AppStatusTemplateBlank = diebase.Blank[AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appStatusTemplateFieldsTable struct {
-	Stderr    diefields.Field[*AppStatusTemplate, string]
-	ExitCode  diefields.Field[*AppStatusTemplate, int]
-	Error     diefields.Field[*AppStatusTemplate, string]
-	UpdatedAt diefields.Field[*AppStatusTemplate, diemetav1.Time]
-}
-
-var appStatusTemplateFields = &diefields.Table[*appStatusTemplateFieldsTable]{Build: func() (f *appStatusTemplateFieldsTable) {
-	f = new(appStatusTemplateFieldsTable)
-	_ = annotated
-	f.Stderr = diefields.NewField[*AppStatusTemplate, string]("stderr")
-	f.ExitCode = diefields.NewField[*AppStatusTemplate, int]("exitCode")
-	f.Error = diefields.NewField[*AppStatusTemplate, string]("error")
-	f.UpdatedAt = diefields.NewField[*AppStatusTemplate, diemetav1.Time]("updatedAt")
-	return
+var appStatusTemplateFields = diefields.Table{Of: (*AppStatusTemplate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "stderr", Type: (*string)(nil)},
+	{Wire: "exitCode", Type: (*int)(nil)},
+	{Wire: "error", Type: (*string)(nil)},
+	{Wire: "updatedAt", Type: (*diemetav1.Time)(nil)},
 }}
 
 func (d *AppStatusTemplateDie) Stderr() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusTemplateFields.Get().Stderr)
+	return diefields.ValueOf[string](d, &appStatusTemplateFields, 0)
 }
 
 func (d *AppStatusTemplateDie) ExitCode() diefields.Value[int] {
-	return diefields.ValueOf(d, appStatusTemplateFields.Get().ExitCode)
+	return diefields.ValueOf[int](d, &appStatusTemplateFields, 1)
 }
 
 func (d *AppStatusTemplateDie) Error() diefields.Value[string] {
-	return diefields.ValueOf(d, appStatusTemplateFields.Get().Error)
+	return diefields.ValueOf[string](d, &appStatusTemplateFields, 2)
 }
 
 func (d *AppStatusTemplateDie) UpdatedAt() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, appStatusTemplateFields.Get().UpdatedAt)
+	return diefields.ValueOf[diemetav1.Time](d, &appStatusTemplateFields, 3)
 }
 
 func (d *AppStatusTemplateDieMut) Stderr() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusTemplateFields.Get().Stderr)
+	return diefields.ValueMutOf[string](d, &appStatusTemplateFields, 0)
 }
 
 func (d *AppStatusTemplateDieMut) ExitCode() diefields.ValueMut[int] {
-	return diefields.ValueMutOf(d, appStatusTemplateFields.Get().ExitCode)
+	return diefields.ValueMutOf[int](d, &appStatusTemplateFields, 1)
 }
 
 func (d *AppStatusTemplateDieMut) Error() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appStatusTemplateFields.Get().Error)
+	return diefields.ValueMutOf[string](d, &appStatusTemplateFields, 2)
 }
 
 func (d *AppStatusTemplateDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, appStatusTemplateFields.Get().UpdatedAt)
+	return diefields.ValueMutOf[diemetav1.Time](d, &appStatusTemplateFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2186,94 +1880,78 @@ func (*AppTemplateDieMut) DieFrom(b diebase.DieMutBase[*AppTemplate, *AppTemplat
 
 var AppTemplateBlank = diebase.Blank[AppTemplate, *AppTemplateDie, *AppTemplateDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateFieldsTable struct {
-	Ytt          diefields.Struct[*AppTemplate, *AppTemplateYttDie, *AppTemplateYttDieMut]
-	Kbld         diefields.Struct[*AppTemplate, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
-	HelmTemplate diefields.Struct[*AppTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
-	Kustomize    diefields.Struct[*AppTemplate, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
-	Jsonnet      diefields.Struct[*AppTemplate, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
-	Sops         diefields.Struct[*AppTemplate, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
-	Cue          diefields.Struct[*AppTemplate, *AppTemplateCueDie, *AppTemplateCueDieMut]
-}
-
-var appTemplateFields = &diefields.Table[*appTemplateFieldsTable]{Build: func() (f *appTemplateFieldsTable) {
-	f = new(appTemplateFieldsTable)
-	_ = annotated
-	f.Ytt = diefields.NewStruct[*AppTemplate, *AppTemplateYttDie, *AppTemplateYttDieMut]("ytt")
-	f.Kbld = diefields.NewStruct[*AppTemplate, *AppTemplateKbldDie, *AppTemplateKbldDieMut]("kbld")
-	f.HelmTemplate = diefields.NewStruct[*AppTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]("helmTemplate")
-	f.Kustomize = diefields.NewStruct[*AppTemplate, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]("kustomize")
-	f.Jsonnet = diefields.NewStruct[*AppTemplate, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]("jsonnet")
-	f.Sops = diefields.NewStruct[*AppTemplate, *AppTemplateSopsDie, *AppTemplateSopsDieMut]("sops")
-	f.Cue = diefields.NewStruct[*AppTemplate, *AppTemplateCueDie, *AppTemplateCueDieMut]("cue")
-	return
+var appTemplateFields = diefields.Table{Of: (*AppTemplate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ytt", Kind: diefields.Struct, Die: (*AppTemplateYttDie)(nil), DieMut: (*AppTemplateYttDieMut)(nil)},
+	{Wire: "kbld", Kind: diefields.Struct, Die: (*AppTemplateKbldDie)(nil), DieMut: (*AppTemplateKbldDieMut)(nil)},
+	{Wire: "helmTemplate", Kind: diefields.Struct, Die: (*AppTemplateHelmTemplateDie)(nil), DieMut: (*AppTemplateHelmTemplateDieMut)(nil)},
+	{Wire: "kustomize", Kind: diefields.Struct, Die: (*AppTemplateKustomizeDie)(nil), DieMut: (*AppTemplateKustomizeDieMut)(nil)},
+	{Wire: "jsonnet", Kind: diefields.Struct, Die: (*AppTemplateJsonnetDie)(nil), DieMut: (*AppTemplateJsonnetDieMut)(nil)},
+	{Wire: "sops", Kind: diefields.Struct, Die: (*AppTemplateSopsDie)(nil), DieMut: (*AppTemplateSopsDieMut)(nil)},
+	{Wire: "cue", Kind: diefields.Struct, Die: (*AppTemplateCueDie)(nil), DieMut: (*AppTemplateCueDieMut)(nil)},
 }}
 
 // Use ytt to template configuration
 func (d *AppTemplateDie) Ytt() *AppTemplateYttDie {
-	return diefields.Child(d, appTemplateFields.Get().Ytt)
+	return diefields.Child(d, &appTemplateFields, 0).(*AppTemplateYttDie)
 }
 
 // Use kbld to resolve image references to use digests
 func (d *AppTemplateDie) Kbld() *AppTemplateKbldDie {
-	return diefields.Child(d, appTemplateFields.Get().Kbld)
+	return diefields.Child(d, &appTemplateFields, 1).(*AppTemplateKbldDie)
 }
 
 // Use helm template command to render helm chart
 func (d *AppTemplateDie) HelmTemplate() *AppTemplateHelmTemplateDie {
-	return diefields.Child(d, appTemplateFields.Get().HelmTemplate)
+	return diefields.Child(d, &appTemplateFields, 2).(*AppTemplateHelmTemplateDie)
 }
 
 func (d *AppTemplateDie) Kustomize() *AppTemplateKustomizeDie {
-	return diefields.Child(d, appTemplateFields.Get().Kustomize)
+	return diefields.Child(d, &appTemplateFields, 3).(*AppTemplateKustomizeDie)
 }
 
 func (d *AppTemplateDie) Jsonnet() *AppTemplateJsonnetDie {
-	return diefields.Child(d, appTemplateFields.Get().Jsonnet)
+	return diefields.Child(d, &appTemplateFields, 4).(*AppTemplateJsonnetDie)
 }
 
 // Use sops to decrypt *.sops.yml files (optional; v0.11.0+)
 func (d *AppTemplateDie) Sops() *AppTemplateSopsDie {
-	return diefields.Child(d, appTemplateFields.Get().Sops)
+	return diefields.Child(d, &appTemplateFields, 5).(*AppTemplateSopsDie)
 }
 
 func (d *AppTemplateDie) Cue() *AppTemplateCueDie {
-	return diefields.Child(d, appTemplateFields.Get().Cue)
+	return diefields.Child(d, &appTemplateFields, 6).(*AppTemplateCueDie)
 }
 
 // Use ytt to template configuration
 func (d *AppTemplateDieMut) Ytt() *AppTemplateYttDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().Ytt)
+	return diefields.ChildMut(d, &appTemplateFields, 0).(*AppTemplateYttDieMut)
 }
 
 // Use kbld to resolve image references to use digests
 func (d *AppTemplateDieMut) Kbld() *AppTemplateKbldDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().Kbld)
+	return diefields.ChildMut(d, &appTemplateFields, 1).(*AppTemplateKbldDieMut)
 }
 
 // Use helm template command to render helm chart
 func (d *AppTemplateDieMut) HelmTemplate() *AppTemplateHelmTemplateDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().HelmTemplate)
+	return diefields.ChildMut(d, &appTemplateFields, 2).(*AppTemplateHelmTemplateDieMut)
 }
 
 func (d *AppTemplateDieMut) Kustomize() *AppTemplateKustomizeDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().Kustomize)
+	return diefields.ChildMut(d, &appTemplateFields, 3).(*AppTemplateKustomizeDieMut)
 }
 
 func (d *AppTemplateDieMut) Jsonnet() *AppTemplateJsonnetDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().Jsonnet)
+	return diefields.ChildMut(d, &appTemplateFields, 4).(*AppTemplateJsonnetDieMut)
 }
 
 // Use sops to decrypt *.sops.yml files (optional; v0.11.0+)
 func (d *AppTemplateDieMut) Sops() *AppTemplateSopsDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().Sops)
+	return diefields.ChildMut(d, &appTemplateFields, 5).(*AppTemplateSopsDieMut)
 }
 
 func (d *AppTemplateDieMut) Cue() *AppTemplateCueDieMut {
-	return diefields.ChildMut(d, appTemplateFields.Get().Cue)
+	return diefields.ChildMut(d, &appTemplateFields, 6).(*AppTemplateCueDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2303,64 +1981,51 @@ func (*AppTemplateCueDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateCue, *AppT
 
 var AppTemplateCueBlank = diebase.Blank[AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateCueFieldsTable struct {
-	Paths            diefields.ListField[*AppTemplateCue, string, diefields.Value[string], diefields.ValueMut[string]]
-	ValuesFrom       diefields.ListField[*AppTemplateCue, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
-	InputExpression  diefields.Field[*AppTemplateCue, string]
-	OutputExpression diefields.Field[*AppTemplateCue, string]
-}
-
-var appTemplateCueFields = &diefields.Table[*appTemplateCueFieldsTable]{Build: func() (f *appTemplateCueFieldsTable) {
-	f = new(appTemplateCueFieldsTable)
-	_ = annotated
-	f.Paths = diefields.NewValueList[*AppTemplateCue, string]("paths")
-	f.ValuesFrom = diefields.NewList[*AppTemplateCue, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
-	f.InputExpression = diefields.NewField[*AppTemplateCue, string]("inputExpression")
-	f.OutputExpression = diefields.NewField[*AppTemplateCue, string]("outputExpression")
-	return
+var appTemplateCueFields = diefields.Table{Of: (*AppTemplateCue)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paths", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "valuesFrom", Kind: diefields.Items, Type: (*AppTemplateValuesSource)(nil), Die: (*AppTemplateValuesSourceDie)(nil), DieMut: (*AppTemplateValuesSourceDieMut)(nil)},
+	{Wire: "inputExpression", Type: (*string)(nil)},
+	{Wire: "outputExpression", Type: (*string)(nil)},
 }}
 
 // Explicit list of files/directories (optional)
 func (d *AppTemplateCueDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appTemplateCueFields.Get().Paths)
+	return diefields.ValueListOf[string](d, &appTemplateCueFields, 0)
 }
 
 // Provide values (optional)
 func (d *AppTemplateCueDie) ValuesFrom() *diefields.List[AppTemplateValuesSource, *AppTemplateValuesSourceDie] {
-	return diefields.ListOf(d, appTemplateCueFields.Get().ValuesFrom)
+	return diefields.ListOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie](d, &appTemplateCueFields, 1)
 }
 
 // Cue expression for single path component, can be used to unify ValuesFrom into a given field (optional)
 func (d *AppTemplateCueDie) InputExpression() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateCueFields.Get().InputExpression)
+	return diefields.ValueOf[string](d, &appTemplateCueFields, 2)
 }
 
 // Cue expression to output, default will export all visible fields (optional)
 func (d *AppTemplateCueDie) OutputExpression() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateCueFields.Get().OutputExpression)
+	return diefields.ValueOf[string](d, &appTemplateCueFields, 3)
 }
 
 // Explicit list of files/directories (optional)
 func (d *AppTemplateCueDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appTemplateCueFields.Get().Paths)
+	return diefields.ValueListMutOf[string](d, &appTemplateCueFields, 0)
 }
 
 // Provide values (optional)
 func (d *AppTemplateCueDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut] {
-	return diefields.ListMutOf(d, appTemplateCueFields.Get().ValuesFrom)
+	return diefields.ListMutOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut](d, &appTemplateCueFields, 1)
 }
 
 // Cue expression for single path component, can be used to unify ValuesFrom into a given field (optional)
 func (d *AppTemplateCueDieMut) InputExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateCueFields.Get().InputExpression)
+	return diefields.ValueMutOf[string](d, &appTemplateCueFields, 2)
 }
 
 // Cue expression to output, default will export all visible fields (optional)
 func (d *AppTemplateCueDieMut) OutputExpression() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateCueFields.Get().OutputExpression)
+	return diefields.ValueMutOf[string](d, &appTemplateCueFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -2390,90 +2055,75 @@ func (*AppTemplateHelmTemplateDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateH
 
 var AppTemplateHelmTemplateBlank = diebase.Blank[AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateHelmTemplateFieldsTable struct {
-	Name              diefields.Field[*AppTemplateHelmTemplate, string]
-	Namespace         diefields.Field[*AppTemplateHelmTemplate, string]
-	Path              diefields.Field[*AppTemplateHelmTemplate, string]
-	ValuesFrom        diefields.ListField[*AppTemplateHelmTemplate, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
-	KubernetesVersion diefields.Struct[*AppTemplateHelmTemplate, *VersionDie, *VersionDieMut]
-	KubernetesAPIs    diefields.Struct[*AppTemplateHelmTemplate, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
-}
-
-var appTemplateHelmTemplateFields = &diefields.Table[*appTemplateHelmTemplateFieldsTable]{Build: func() (f *appTemplateHelmTemplateFieldsTable) {
-	f = new(appTemplateHelmTemplateFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppTemplateHelmTemplate, string]("name")
-	f.Namespace = diefields.NewField[*AppTemplateHelmTemplate, string]("namespace")
-	f.Path = diefields.NewField[*AppTemplateHelmTemplate, string]("path")
-	f.ValuesFrom = diefields.NewList[*AppTemplateHelmTemplate, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
-	f.KubernetesVersion = diefields.NewStruct[*AppTemplateHelmTemplate, *VersionDie, *VersionDieMut]("kubernetesVersion")
-	f.KubernetesAPIs = diefields.NewStruct[*AppTemplateHelmTemplate, *KubernetesAPIsDie, *KubernetesAPIsDieMut]("kubernetesAPIs")
-	return
+var appTemplateHelmTemplateFields = diefields.Table{Of: (*AppTemplateHelmTemplate)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "path", Type: (*string)(nil)},
+	{Wire: "valuesFrom", Kind: diefields.Items, Type: (*AppTemplateValuesSource)(nil), Die: (*AppTemplateValuesSourceDie)(nil), DieMut: (*AppTemplateValuesSourceDieMut)(nil)},
+	{Wire: "kubernetesVersion", Kind: diefields.Struct, Die: (*VersionDie)(nil), DieMut: (*VersionDieMut)(nil)},
+	{Wire: "kubernetesAPIs", Kind: diefields.Struct, Die: (*KubernetesAPIsDie)(nil), DieMut: (*KubernetesAPIsDieMut)(nil)},
 }}
 
 // Set name explicitly, default is App CR's name (optional; v0.13.0+)
 func (d *AppTemplateHelmTemplateDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateHelmTemplateFields.Get().Name)
+	return diefields.ValueOf[string](d, &appTemplateHelmTemplateFields, 0)
 }
 
 // Set namespace explicitly, default is App CR's namespace (optional; v0.13.0+)
 func (d *AppTemplateHelmTemplateDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateHelmTemplateFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &appTemplateHelmTemplateFields, 1)
 }
 
 // Path to chart (optional; v0.13.0+)
 func (d *AppTemplateHelmTemplateDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateHelmTemplateFields.Get().Path)
+	return diefields.ValueOf[string](d, &appTemplateHelmTemplateFields, 2)
 }
 
 // One or more secrets, config maps, paths that provide values (optional)
 func (d *AppTemplateHelmTemplateDie) ValuesFrom() *diefields.List[AppTemplateValuesSource, *AppTemplateValuesSourceDie] {
-	return diefields.ListOf(d, appTemplateHelmTemplateFields.Get().ValuesFrom)
+	return diefields.ListOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie](d, &appTemplateHelmTemplateFields, 3)
 }
 
 // Optional: Get Kubernetes version, defaults (empty) to retrieving the version from the cluster.
 // Can be manually overridden to a value instead.
 func (d *AppTemplateHelmTemplateDie) KubernetesVersion() *VersionDie {
-	return diefields.Child(d, appTemplateHelmTemplateFields.Get().KubernetesVersion)
+	return diefields.Child(d, &appTemplateHelmTemplateFields, 4).(*VersionDie)
 }
 
 // Optional: Use kubernetes group/versions resources available in the live cluster
 func (d *AppTemplateHelmTemplateDie) KubernetesAPIs() *KubernetesAPIsDie {
-	return diefields.Child(d, appTemplateHelmTemplateFields.Get().KubernetesAPIs)
+	return diefields.Child(d, &appTemplateHelmTemplateFields, 5).(*KubernetesAPIsDie)
 }
 
 // Set name explicitly, default is App CR's name (optional; v0.13.0+)
 func (d *AppTemplateHelmTemplateDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateHelmTemplateFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appTemplateHelmTemplateFields, 0)
 }
 
 // Set namespace explicitly, default is App CR's namespace (optional; v0.13.0+)
 func (d *AppTemplateHelmTemplateDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateHelmTemplateFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &appTemplateHelmTemplateFields, 1)
 }
 
 // Path to chart (optional; v0.13.0+)
 func (d *AppTemplateHelmTemplateDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateHelmTemplateFields.Get().Path)
+	return diefields.ValueMutOf[string](d, &appTemplateHelmTemplateFields, 2)
 }
 
 // One or more secrets, config maps, paths that provide values (optional)
 func (d *AppTemplateHelmTemplateDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut] {
-	return diefields.ListMutOf(d, appTemplateHelmTemplateFields.Get().ValuesFrom)
+	return diefields.ListMutOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut](d, &appTemplateHelmTemplateFields, 3)
 }
 
 // Optional: Get Kubernetes version, defaults (empty) to retrieving the version from the cluster.
 // Can be manually overridden to a value instead.
 func (d *AppTemplateHelmTemplateDieMut) KubernetesVersion() *VersionDieMut {
-	return diefields.ChildMut(d, appTemplateHelmTemplateFields.Get().KubernetesVersion)
+	return diefields.ChildMut(d, &appTemplateHelmTemplateFields, 4).(*VersionDieMut)
 }
 
 // Optional: Use kubernetes group/versions resources available in the live cluster
 func (d *AppTemplateHelmTemplateDieMut) KubernetesAPIs() *KubernetesAPIsDieMut {
-	return diefields.ChildMut(d, appTemplateHelmTemplateFields.Get().KubernetesAPIs)
+	return diefields.ChildMut(d, &appTemplateHelmTemplateFields, 5).(*KubernetesAPIsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2505,17 +2155,7 @@ func (*AppTemplateJsonnetDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateJsonne
 
 var AppTemplateJsonnetBlank = diebase.Blank[AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateJsonnetFieldsTable struct {
-}
-
-var appTemplateJsonnetFields = &diefields.Table[*appTemplateJsonnetFieldsTable]{Build: func() (f *appTemplateJsonnetFieldsTable) {
-	f = new(appTemplateJsonnetFieldsTable)
-	_ = annotated
-	return
-}}
+var appTemplateJsonnetFields = diefields.Table{Of: (*AppTemplateJsonnet)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2544,38 +2184,27 @@ func (*AppTemplateKbldDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateKbld, *Ap
 
 var AppTemplateKbldBlank = diebase.Blank[AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateKbldFieldsTable struct {
-	Paths    diefields.ListField[*AppTemplateKbld, string, diefields.Value[string], diefields.ValueMut[string]]
-	Platform diefields.Field[*AppTemplateKbld, string]
-}
-
-var appTemplateKbldFields = &diefields.Table[*appTemplateKbldFieldsTable]{Build: func() (f *appTemplateKbldFieldsTable) {
-	f = new(appTemplateKbldFieldsTable)
-	_ = annotated
-	f.Paths = diefields.NewValueList[*AppTemplateKbld, string]("paths")
-	f.Platform = diefields.NewField[*AppTemplateKbld, string]("platform")
-	return
+var appTemplateKbldFields = diefields.Table{Of: (*AppTemplateKbld)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "paths", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "platform", Type: (*string)(nil)},
 }}
 
 func (d *AppTemplateKbldDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appTemplateKbldFields.Get().Paths)
+	return diefields.ValueListOf[string](d, &appTemplateKbldFields, 0)
 }
 
 // Resolve to specific platform for image indexes (optional)
 func (d *AppTemplateKbldDie) Platform() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateKbldFields.Get().Platform)
+	return diefields.ValueOf[string](d, &appTemplateKbldFields, 1)
 }
 
 func (d *AppTemplateKbldDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appTemplateKbldFields.Get().Paths)
+	return diefields.ValueListMutOf[string](d, &appTemplateKbldFields, 0)
 }
 
 // Resolve to specific platform for image indexes (optional)
 func (d *AppTemplateKbldDieMut) Platform() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateKbldFields.Get().Platform)
+	return diefields.ValueMutOf[string](d, &appTemplateKbldFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -2607,17 +2236,7 @@ func (*AppTemplateKustomizeDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateKust
 
 var AppTemplateKustomizeBlank = diebase.Blank[AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateKustomizeFieldsTable struct {
-}
-
-var appTemplateKustomizeFields = &diefields.Table[*appTemplateKustomizeFieldsTable]{Build: func() (f *appTemplateKustomizeFieldsTable) {
-	f = new(appTemplateKustomizeFieldsTable)
-	_ = annotated
-	return
-}}
+var appTemplateKustomizeFields = diefields.Table{Of: (*AppTemplateKustomize)(nil), Annotated: &annotated, Fields: []diefields.Decl{}}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2646,50 +2265,38 @@ func (*AppTemplateSopsDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSops, *Ap
 
 var AppTemplateSopsBlank = diebase.Blank[AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateSopsFieldsTable struct {
-	PGP   diefields.Struct[*AppTemplateSops, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
-	Paths diefields.ListField[*AppTemplateSops, string, diefields.Value[string], diefields.ValueMut[string]]
-	Age   diefields.Struct[*AppTemplateSops, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
-}
-
-var appTemplateSopsFields = &diefields.Table[*appTemplateSopsFieldsTable]{Build: func() (f *appTemplateSopsFieldsTable) {
-	f = new(appTemplateSopsFieldsTable)
-	_ = annotated
-	f.PGP = diefields.NewStruct[*AppTemplateSops, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]("pgp")
-	f.Paths = diefields.NewValueList[*AppTemplateSops, string]("paths")
-	f.Age = diefields.NewStruct[*AppTemplateSops, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]("age")
-	return
+var appTemplateSopsFields = diefields.Table{Of: (*AppTemplateSops)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "pgp", Kind: diefields.Struct, Die: (*AppTemplateSopsPGPDie)(nil), DieMut: (*AppTemplateSopsPGPDieMut)(nil)},
+	{Wire: "paths", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "age", Kind: diefields.Struct, Die: (*AppTemplateSopsAgeDie)(nil), DieMut: (*AppTemplateSopsAgeDieMut)(nil)},
 }}
 
 // Use PGP to decrypt files (required)
 func (d *AppTemplateSopsDie) PGP() *AppTemplateSopsPGPDie {
-	return diefields.Child(d, appTemplateSopsFields.Get().PGP)
+	return diefields.Child(d, &appTemplateSopsFields, 0).(*AppTemplateSopsPGPDie)
 }
 
 // Lists paths to decrypt explicitly (optional; v0.13.0+)
 func (d *AppTemplateSopsDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appTemplateSopsFields.Get().Paths)
+	return diefields.ValueListOf[string](d, &appTemplateSopsFields, 1)
 }
 
 func (d *AppTemplateSopsDie) Age() *AppTemplateSopsAgeDie {
-	return diefields.Child(d, appTemplateSopsFields.Get().Age)
+	return diefields.Child(d, &appTemplateSopsFields, 2).(*AppTemplateSopsAgeDie)
 }
 
 // Use PGP to decrypt files (required)
 func (d *AppTemplateSopsDieMut) PGP() *AppTemplateSopsPGPDieMut {
-	return diefields.ChildMut(d, appTemplateSopsFields.Get().PGP)
+	return diefields.ChildMut(d, &appTemplateSopsFields, 0).(*AppTemplateSopsPGPDieMut)
 }
 
 // Lists paths to decrypt explicitly (optional; v0.13.0+)
 func (d *AppTemplateSopsDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appTemplateSopsFields.Get().Paths)
+	return diefields.ValueListMutOf[string](d, &appTemplateSopsFields, 1)
 }
 
 func (d *AppTemplateSopsDieMut) Age() *AppTemplateSopsAgeDieMut {
-	return diefields.ChildMut(d, appTemplateSopsFields.Get().Age)
+	return diefields.ChildMut(d, &appTemplateSopsFields, 2).(*AppTemplateSopsAgeDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2719,28 +2326,18 @@ func (*AppTemplateSopsAgeDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSopsAg
 
 var AppTemplateSopsAgeBlank = diebase.Blank[AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateSopsAgeFieldsTable struct {
-	PrivateKeysSecretRef diefields.Struct[*AppTemplateSopsAge, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
-}
-
-var appTemplateSopsAgeFields = &diefields.Table[*appTemplateSopsAgeFieldsTable]{Build: func() (f *appTemplateSopsAgeFieldsTable) {
-	f = new(appTemplateSopsAgeFieldsTable)
-	_ = annotated
-	f.PrivateKeysSecretRef = diefields.NewStruct[*AppTemplateSopsAge, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]("privateKeysSecretRef")
-	return
+var appTemplateSopsAgeFields = diefields.Table{Of: (*AppTemplateSopsAge)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "privateKeysSecretRef", Kind: diefields.Struct, Die: (*AppTemplateSopsPrivateKeysSecretRefDie)(nil), DieMut: (*AppTemplateSopsPrivateKeysSecretRefDieMut)(nil)},
 }}
 
 // Secret with private armored PGP private keys (required)
 func (d *AppTemplateSopsAgeDie) PrivateKeysSecretRef() *AppTemplateSopsPrivateKeysSecretRefDie {
-	return diefields.Child(d, appTemplateSopsAgeFields.Get().PrivateKeysSecretRef)
+	return diefields.Child(d, &appTemplateSopsAgeFields, 0).(*AppTemplateSopsPrivateKeysSecretRefDie)
 }
 
 // Secret with private armored PGP private keys (required)
 func (d *AppTemplateSopsAgeDieMut) PrivateKeysSecretRef() *AppTemplateSopsPrivateKeysSecretRefDieMut {
-	return diefields.ChildMut(d, appTemplateSopsAgeFields.Get().PrivateKeysSecretRef)
+	return diefields.ChildMut(d, &appTemplateSopsAgeFields, 0).(*AppTemplateSopsPrivateKeysSecretRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2770,28 +2367,18 @@ func (*AppTemplateSopsPGPDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSopsPG
 
 var AppTemplateSopsPGPBlank = diebase.Blank[AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateSopsPGPFieldsTable struct {
-	PrivateKeysSecretRef diefields.Struct[*AppTemplateSopsPGP, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
-}
-
-var appTemplateSopsPGPFields = &diefields.Table[*appTemplateSopsPGPFieldsTable]{Build: func() (f *appTemplateSopsPGPFieldsTable) {
-	f = new(appTemplateSopsPGPFieldsTable)
-	_ = annotated
-	f.PrivateKeysSecretRef = diefields.NewStruct[*AppTemplateSopsPGP, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]("privateKeysSecretRef")
-	return
+var appTemplateSopsPGPFields = diefields.Table{Of: (*AppTemplateSopsPGP)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "privateKeysSecretRef", Kind: diefields.Struct, Die: (*AppTemplateSopsPrivateKeysSecretRefDie)(nil), DieMut: (*AppTemplateSopsPrivateKeysSecretRefDieMut)(nil)},
 }}
 
 // Secret with private armored PGP private keys (required)
 func (d *AppTemplateSopsPGPDie) PrivateKeysSecretRef() *AppTemplateSopsPrivateKeysSecretRefDie {
-	return diefields.Child(d, appTemplateSopsPGPFields.Get().PrivateKeysSecretRef)
+	return diefields.Child(d, &appTemplateSopsPGPFields, 0).(*AppTemplateSopsPrivateKeysSecretRefDie)
 }
 
 // Secret with private armored PGP private keys (required)
 func (d *AppTemplateSopsPGPDieMut) PrivateKeysSecretRef() *AppTemplateSopsPrivateKeysSecretRefDieMut {
-	return diefields.ChildMut(d, appTemplateSopsPGPFields.Get().PrivateKeysSecretRef)
+	return diefields.ChildMut(d, &appTemplateSopsPGPFields, 0).(*AppTemplateSopsPrivateKeysSecretRefDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -2821,26 +2408,16 @@ func (*AppTemplateSopsPrivateKeysSecretRefDieMut) DieFrom(b diebase.DieMutBase[*
 
 var AppTemplateSopsPrivateKeysSecretRefBlank = diebase.Blank[AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateSopsPrivateKeysSecretRefFieldsTable struct {
-	Name diefields.Field[*AppTemplateSopsPrivateKeysSecretRef, string]
-}
-
-var appTemplateSopsPrivateKeysSecretRefFields = &diefields.Table[*appTemplateSopsPrivateKeysSecretRefFieldsTable]{Build: func() (f *appTemplateSopsPrivateKeysSecretRefFieldsTable) {
-	f = new(appTemplateSopsPrivateKeysSecretRefFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppTemplateSopsPrivateKeysSecretRef, string]("name")
-	return
+var appTemplateSopsPrivateKeysSecretRefFields = diefields.Table{Of: (*AppTemplateSopsPrivateKeysSecretRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 func (d *AppTemplateSopsPrivateKeysSecretRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateSopsPrivateKeysSecretRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &appTemplateSopsPrivateKeysSecretRefFields, 0)
 }
 
 func (d *AppTemplateSopsPrivateKeysSecretRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateSopsPrivateKeysSecretRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appTemplateSopsPrivateKeysSecretRefFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -2870,26 +2447,16 @@ func (*AppTemplateValuesDownwardAPIDieMut) DieFrom(b diebase.DieMutBase[*AppTemp
 
 var AppTemplateValuesDownwardAPIBlank = diebase.Blank[AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateValuesDownwardAPIFieldsTable struct {
-	Items diefields.ListField[*AppTemplateValuesDownwardAPI, AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
-}
-
-var appTemplateValuesDownwardAPIFields = &diefields.Table[*appTemplateValuesDownwardAPIFieldsTable]{Build: func() (f *appTemplateValuesDownwardAPIFieldsTable) {
-	f = new(appTemplateValuesDownwardAPIFieldsTable)
-	_ = annotated
-	f.Items = diefields.NewList[*AppTemplateValuesDownwardAPI, AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]("items")
-	return
+var appTemplateValuesDownwardAPIFields = diefields.Table{Of: (*AppTemplateValuesDownwardAPI)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "items", Kind: diefields.Items, Type: (*AppTemplateValuesDownwardAPIItem)(nil), Die: (*AppTemplateValuesDownwardAPIItemDie)(nil), DieMut: (*AppTemplateValuesDownwardAPIItemDieMut)(nil)},
 }}
 
 func (d *AppTemplateValuesDownwardAPIDie) Items() *diefields.List[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie] {
-	return diefields.ListOf(d, appTemplateValuesDownwardAPIFields.Get().Items)
+	return diefields.ListOf[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie](d, &appTemplateValuesDownwardAPIFields, 0)
 }
 
 func (d *AppTemplateValuesDownwardAPIDieMut) Items() *diefields.ListMut[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut] {
-	return diefields.ListMutOf(d, appTemplateValuesDownwardAPIFields.Get().Items)
+	return diefields.ListMutOf[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut](d, &appTemplateValuesDownwardAPIFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -2919,80 +2486,66 @@ func (*AppTemplateValuesDownwardAPIItemDieMut) DieFrom(b diebase.DieMutBase[*App
 
 var AppTemplateValuesDownwardAPIItemBlank = diebase.Blank[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateValuesDownwardAPIItemFieldsTable struct {
-	Name                  diefields.Field[*AppTemplateValuesDownwardAPIItem, string]
-	FieldPath             diefields.Field[*AppTemplateValuesDownwardAPIItem, string]
-	KubernetesVersion     diefields.Struct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]
-	KappControllerVersion diefields.Struct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]
-	KubernetesAPIs        diefields.Struct[*AppTemplateValuesDownwardAPIItem, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
-}
-
-var appTemplateValuesDownwardAPIItemFields = &diefields.Table[*appTemplateValuesDownwardAPIItemFieldsTable]{Build: func() (f *appTemplateValuesDownwardAPIItemFieldsTable) {
-	f = new(appTemplateValuesDownwardAPIItemFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppTemplateValuesDownwardAPIItem, string]("name")
-	f.FieldPath = diefields.NewField[*AppTemplateValuesDownwardAPIItem, string]("fieldPath")
-	f.KubernetesVersion = diefields.NewStruct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]("kubernetesVersion")
-	f.KappControllerVersion = diefields.NewStruct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]("kappControllerVersion")
-	f.KubernetesAPIs = diefields.NewStruct[*AppTemplateValuesDownwardAPIItem, *KubernetesAPIsDie, *KubernetesAPIsDieMut]("kubernetesAPIs")
-	return
+var appTemplateValuesDownwardAPIItemFields = diefields.Table{Of: (*AppTemplateValuesDownwardAPIItem)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
+	{Wire: "fieldPath", Type: (*string)(nil)},
+	{Wire: "kubernetesVersion", Kind: diefields.Struct, Die: (*VersionDie)(nil), DieMut: (*VersionDieMut)(nil)},
+	{Wire: "kappControllerVersion", Kind: diefields.Struct, Die: (*VersionDie)(nil), DieMut: (*VersionDieMut)(nil)},
+	{Wire: "kubernetesAPIs", Kind: diefields.Struct, Die: (*KubernetesAPIsDie)(nil), DieMut: (*KubernetesAPIsDieMut)(nil)},
 }}
 
 func (d *AppTemplateValuesDownwardAPIItemDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateValuesDownwardAPIItemFields.Get().Name)
+	return diefields.ValueOf[string](d, &appTemplateValuesDownwardAPIItemFields, 0)
 }
 
 // Required: Selects a field of the app: only annotations, labels, uid, name and namespace are supported.
 func (d *AppTemplateValuesDownwardAPIItemDie) FieldPath() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateValuesDownwardAPIItemFields.Get().FieldPath)
+	return diefields.ValueOf[string](d, &appTemplateValuesDownwardAPIItemFields, 1)
 }
 
 // Optional: Get running Kubernetes version from cluster, defaults (empty) to retrieving the version from the cluster.
 // Can be manually supplied instead.
 func (d *AppTemplateValuesDownwardAPIItemDie) KubernetesVersion() *VersionDie {
-	return diefields.Child(d, appTemplateValuesDownwardAPIItemFields.Get().KubernetesVersion)
+	return diefields.Child(d, &appTemplateValuesDownwardAPIItemFields, 2).(*VersionDie)
 }
 
 // Optional: Get running KappController version, defaults (empty) to retrieving the current running version..
 // Can be manually supplied instead.
 func (d *AppTemplateValuesDownwardAPIItemDie) KappControllerVersion() *VersionDie {
-	return diefields.Child(d, appTemplateValuesDownwardAPIItemFields.Get().KappControllerVersion)
+	return diefields.Child(d, &appTemplateValuesDownwardAPIItemFields, 3).(*VersionDie)
 }
 
 // Optional: Get running KubernetesAPIs from cluster, defaults (empty) to retrieving the APIs from the cluster.
 // Can be manually supplied instead, e.g ["group/version", "group2/version2"]
 func (d *AppTemplateValuesDownwardAPIItemDie) KubernetesAPIs() *KubernetesAPIsDie {
-	return diefields.Child(d, appTemplateValuesDownwardAPIItemFields.Get().KubernetesAPIs)
+	return diefields.Child(d, &appTemplateValuesDownwardAPIItemFields, 4).(*KubernetesAPIsDie)
 }
 
 func (d *AppTemplateValuesDownwardAPIItemDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateValuesDownwardAPIItemFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appTemplateValuesDownwardAPIItemFields, 0)
 }
 
 // Required: Selects a field of the app: only annotations, labels, uid, name and namespace are supported.
 func (d *AppTemplateValuesDownwardAPIItemDieMut) FieldPath() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateValuesDownwardAPIItemFields.Get().FieldPath)
+	return diefields.ValueMutOf[string](d, &appTemplateValuesDownwardAPIItemFields, 1)
 }
 
 // Optional: Get running Kubernetes version from cluster, defaults (empty) to retrieving the version from the cluster.
 // Can be manually supplied instead.
 func (d *AppTemplateValuesDownwardAPIItemDieMut) KubernetesVersion() *VersionDieMut {
-	return diefields.ChildMut(d, appTemplateValuesDownwardAPIItemFields.Get().KubernetesVersion)
+	return diefields.ChildMut(d, &appTemplateValuesDownwardAPIItemFields, 2).(*VersionDieMut)
 }
 
 // Optional: Get running KappController version, defaults (empty) to retrieving the current running version..
 // Can be manually supplied instead.
 func (d *AppTemplateValuesDownwardAPIItemDieMut) KappControllerVersion() *VersionDieMut {
-	return diefields.ChildMut(d, appTemplateValuesDownwardAPIItemFields.Get().KappControllerVersion)
+	return diefields.ChildMut(d, &appTemplateValuesDownwardAPIItemFields, 3).(*VersionDieMut)
 }
 
 // Optional: Get running KubernetesAPIs from cluster, defaults (empty) to retrieving the APIs from the cluster.
 // Can be manually supplied instead, e.g ["group/version", "group2/version2"]
 func (d *AppTemplateValuesDownwardAPIItemDieMut) KubernetesAPIs() *KubernetesAPIsDieMut {
-	return diefields.ChildMut(d, appTemplateValuesDownwardAPIItemFields.Get().KubernetesAPIs)
+	return diefields.ChildMut(d, &appTemplateValuesDownwardAPIItemFields, 4).(*KubernetesAPIsDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3022,56 +2575,43 @@ func (*AppTemplateValuesSourceDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateV
 
 var AppTemplateValuesSourceBlank = diebase.Blank[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateValuesSourceFieldsTable struct {
-	SecretRef    diefields.Struct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
-	ConfigMapRef diefields.Struct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
-	Path         diefields.Field[*AppTemplateValuesSource, string]
-	DownwardAPI  diefields.Struct[*AppTemplateValuesSource, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
-}
-
-var appTemplateValuesSourceFields = &diefields.Table[*appTemplateValuesSourceFieldsTable]{Build: func() (f *appTemplateValuesSourceFieldsTable) {
-	f = new(appTemplateValuesSourceFieldsTable)
-	_ = annotated
-	f.SecretRef = diefields.NewStruct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]("secretRef")
-	f.ConfigMapRef = diefields.NewStruct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]("configMapRef")
-	f.Path = diefields.NewField[*AppTemplateValuesSource, string]("path")
-	f.DownwardAPI = diefields.NewStruct[*AppTemplateValuesSource, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]("downwardAPI")
-	return
+var appTemplateValuesSourceFields = diefields.Table{Of: (*AppTemplateValuesSource)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "secretRef", Kind: diefields.Struct, Die: (*AppTemplateValuesSourceRefDie)(nil), DieMut: (*AppTemplateValuesSourceRefDieMut)(nil)},
+	{Wire: "configMapRef", Kind: diefields.Struct, Die: (*AppTemplateValuesSourceRefDie)(nil), DieMut: (*AppTemplateValuesSourceRefDieMut)(nil)},
+	{Wire: "path", Type: (*string)(nil)},
+	{Wire: "downwardAPI", Kind: diefields.Struct, Die: (*AppTemplateValuesDownwardAPIDie)(nil), DieMut: (*AppTemplateValuesDownwardAPIDieMut)(nil)},
 }}
 
 func (d *AppTemplateValuesSourceDie) SecretRef() *AppTemplateValuesSourceRefDie {
-	return diefields.Child(d, appTemplateValuesSourceFields.Get().SecretRef)
+	return diefields.Child(d, &appTemplateValuesSourceFields, 0).(*AppTemplateValuesSourceRefDie)
 }
 
 func (d *AppTemplateValuesSourceDie) ConfigMapRef() *AppTemplateValuesSourceRefDie {
-	return diefields.Child(d, appTemplateValuesSourceFields.Get().ConfigMapRef)
+	return diefields.Child(d, &appTemplateValuesSourceFields, 1).(*AppTemplateValuesSourceRefDie)
 }
 
 func (d *AppTemplateValuesSourceDie) Path() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateValuesSourceFields.Get().Path)
+	return diefields.ValueOf[string](d, &appTemplateValuesSourceFields, 2)
 }
 
 func (d *AppTemplateValuesSourceDie) DownwardAPI() *AppTemplateValuesDownwardAPIDie {
-	return diefields.Child(d, appTemplateValuesSourceFields.Get().DownwardAPI)
+	return diefields.Child(d, &appTemplateValuesSourceFields, 3).(*AppTemplateValuesDownwardAPIDie)
 }
 
 func (d *AppTemplateValuesSourceDieMut) SecretRef() *AppTemplateValuesSourceRefDieMut {
-	return diefields.ChildMut(d, appTemplateValuesSourceFields.Get().SecretRef)
+	return diefields.ChildMut(d, &appTemplateValuesSourceFields, 0).(*AppTemplateValuesSourceRefDieMut)
 }
 
 func (d *AppTemplateValuesSourceDieMut) ConfigMapRef() *AppTemplateValuesSourceRefDieMut {
-	return diefields.ChildMut(d, appTemplateValuesSourceFields.Get().ConfigMapRef)
+	return diefields.ChildMut(d, &appTemplateValuesSourceFields, 1).(*AppTemplateValuesSourceRefDieMut)
 }
 
 func (d *AppTemplateValuesSourceDieMut) Path() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateValuesSourceFields.Get().Path)
+	return diefields.ValueMutOf[string](d, &appTemplateValuesSourceFields, 2)
 }
 
 func (d *AppTemplateValuesSourceDieMut) DownwardAPI() *AppTemplateValuesDownwardAPIDieMut {
-	return diefields.ChildMut(d, appTemplateValuesSourceFields.Get().DownwardAPI)
+	return diefields.ChildMut(d, &appTemplateValuesSourceFields, 3).(*AppTemplateValuesDownwardAPIDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3101,26 +2641,16 @@ func (*AppTemplateValuesSourceRefDieMut) DieFrom(b diebase.DieMutBase[*AppTempla
 
 var AppTemplateValuesSourceRefBlank = diebase.Blank[AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateValuesSourceRefFieldsTable struct {
-	Name diefields.Field[*AppTemplateValuesSourceRef, string]
-}
-
-var appTemplateValuesSourceRefFields = &diefields.Table[*appTemplateValuesSourceRefFieldsTable]{Build: func() (f *appTemplateValuesSourceRefFieldsTable) {
-	f = new(appTemplateValuesSourceRefFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*AppTemplateValuesSourceRef, string]("name")
-	return
+var appTemplateValuesSourceRefFields = diefields.Table{Of: (*AppTemplateValuesSourceRef)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 func (d *AppTemplateValuesSourceRefDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, appTemplateValuesSourceRefFields.Get().Name)
+	return diefields.ValueOf[string](d, &appTemplateValuesSourceRefFields, 0)
 }
 
 func (d *AppTemplateValuesSourceRefDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, appTemplateValuesSourceRefFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &appTemplateValuesSourceRefFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -3150,94 +2680,79 @@ func (*AppTemplateYttDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateYtt, *AppT
 
 var AppTemplateYttBlank = diebase.Blank[AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type appTemplateYttFieldsTable struct {
-	IgnoreUnknownComments diefields.Field[*AppTemplateYtt, bool]
-	Strict                diefields.Field[*AppTemplateYtt, bool]
-	Inline                diefields.Struct[*AppTemplateYtt, *AppFetchInlineDie, *AppFetchInlineDieMut]
-	Paths                 diefields.ListField[*AppTemplateYtt, string, diefields.Value[string], diefields.ValueMut[string]]
-	FileMarks             diefields.ListField[*AppTemplateYtt, string, diefields.Value[string], diefields.ValueMut[string]]
-	ValuesFrom            diefields.ListField[*AppTemplateYtt, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
-}
-
-var appTemplateYttFields = &diefields.Table[*appTemplateYttFieldsTable]{Build: func() (f *appTemplateYttFieldsTable) {
-	f = new(appTemplateYttFieldsTable)
-	_ = annotated
-	f.IgnoreUnknownComments = diefields.NewField[*AppTemplateYtt, bool]("ignoreUnknownComments")
-	f.Strict = diefields.NewField[*AppTemplateYtt, bool]("strict")
-	f.Inline = diefields.NewStruct[*AppTemplateYtt, *AppFetchInlineDie, *AppFetchInlineDieMut]("inline")
-	f.Paths = diefields.NewValueList[*AppTemplateYtt, string]("paths")
-	f.FileMarks = diefields.NewValueList[*AppTemplateYtt, string]("fileMarks")
-	f.ValuesFrom = diefields.NewList[*AppTemplateYtt, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
-	return
+var appTemplateYttFields = diefields.Table{Of: (*AppTemplateYtt)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "ignoreUnknownComments", Type: (*bool)(nil)},
+	{Wire: "strict", Type: (*bool)(nil)},
+	{Wire: "inline", Kind: diefields.Struct, Die: (*AppFetchInlineDie)(nil), DieMut: (*AppFetchInlineDieMut)(nil)},
+	{Wire: "paths", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "fileMarks", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "valuesFrom", Kind: diefields.Items, Type: (*AppTemplateValuesSource)(nil), Die: (*AppTemplateValuesSourceDie)(nil), DieMut: (*AppTemplateValuesSourceDieMut)(nil)},
 }}
 
 // Ignores comments that ytt doesn't recognize
 // (optional; default=false)
 func (d *AppTemplateYttDie) IgnoreUnknownComments() diefields.Value[bool] {
-	return diefields.ValueOf(d, appTemplateYttFields.Get().IgnoreUnknownComments)
+	return diefields.ValueOf[bool](d, &appTemplateYttFields, 0)
 }
 
 // Forces strict mode https://github.com/k14s/ytt/blob/develop/docs/strict.md
 // (optional; default=false)
 func (d *AppTemplateYttDie) Strict() diefields.Value[bool] {
-	return diefields.ValueOf(d, appTemplateYttFields.Get().Strict)
+	return diefields.ValueOf[bool](d, &appTemplateYttFields, 1)
 }
 
 // Specify additional files, including data values (optional)
 func (d *AppTemplateYttDie) Inline() *AppFetchInlineDie {
-	return diefields.Child(d, appTemplateYttFields.Get().Inline)
+	return diefields.Child(d, &appTemplateYttFields, 2).(*AppFetchInlineDie)
 }
 
 // Lists paths to provide to ytt explicitly (optional)
 func (d *AppTemplateYttDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appTemplateYttFields.Get().Paths)
+	return diefields.ValueListOf[string](d, &appTemplateYttFields, 3)
 }
 
 // Control metadata about input files passed to ytt (optional; v0.18.0+)
 // see https://carvel.dev/ytt/docs/latest/file-marks/ for more details
 func (d *AppTemplateYttDie) FileMarks() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, appTemplateYttFields.Get().FileMarks)
+	return diefields.ValueListOf[string](d, &appTemplateYttFields, 4)
 }
 
 // Provide values via ytt's --data-values-file (optional; v0.19.0-alpha.9)
 func (d *AppTemplateYttDie) ValuesFrom() *diefields.List[AppTemplateValuesSource, *AppTemplateValuesSourceDie] {
-	return diefields.ListOf(d, appTemplateYttFields.Get().ValuesFrom)
+	return diefields.ListOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie](d, &appTemplateYttFields, 5)
 }
 
 // Ignores comments that ytt doesn't recognize
 // (optional; default=false)
 func (d *AppTemplateYttDieMut) IgnoreUnknownComments() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appTemplateYttFields.Get().IgnoreUnknownComments)
+	return diefields.ValueMutOf[bool](d, &appTemplateYttFields, 0)
 }
 
 // Forces strict mode https://github.com/k14s/ytt/blob/develop/docs/strict.md
 // (optional; default=false)
 func (d *AppTemplateYttDieMut) Strict() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, appTemplateYttFields.Get().Strict)
+	return diefields.ValueMutOf[bool](d, &appTemplateYttFields, 1)
 }
 
 // Specify additional files, including data values (optional)
 func (d *AppTemplateYttDieMut) Inline() *AppFetchInlineDieMut {
-	return diefields.ChildMut(d, appTemplateYttFields.Get().Inline)
+	return diefields.ChildMut(d, &appTemplateYttFields, 2).(*AppFetchInlineDieMut)
 }
 
 // Lists paths to provide to ytt explicitly (optional)
 func (d *AppTemplateYttDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appTemplateYttFields.Get().Paths)
+	return diefields.ValueListMutOf[string](d, &appTemplateYttFields, 3)
 }
 
 // Control metadata about input files passed to ytt (optional; v0.18.0+)
 // see https://carvel.dev/ytt/docs/latest/file-marks/ for more details
 func (d *AppTemplateYttDieMut) FileMarks() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, appTemplateYttFields.Get().FileMarks)
+	return diefields.ValueListMutOf[string](d, &appTemplateYttFields, 4)
 }
 
 // Provide values via ytt's --data-values-file (optional; v0.19.0-alpha.9)
 func (d *AppTemplateYttDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut] {
-	return diefields.ListMutOf(d, appTemplateYttFields.Get().ValuesFrom)
+	return diefields.ListMutOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut](d, &appTemplateYttFields, 5)
 }
 
 // +kubebuilder:object:generate=false
@@ -3269,46 +2784,34 @@ func (*AssociatedResourcesDieMut) DieFrom(b diebase.DieMutBase[*AssociatedResour
 
 var AssociatedResourcesBlank = diebase.Blank[AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type associatedResourcesFieldsTable struct {
-	Label      diefields.Field[*AssociatedResources, string]
-	Namespaces diefields.ListField[*AssociatedResources, string, diefields.Value[string], diefields.ValueMut[string]]
-	GroupKinds diefields.ListField[*AssociatedResources, diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut]
-}
-
-var associatedResourcesFields = &diefields.Table[*associatedResourcesFieldsTable]{Build: func() (f *associatedResourcesFieldsTable) {
-	f = new(associatedResourcesFieldsTable)
-	_ = annotated
-	f.Label = diefields.NewField[*AssociatedResources, string]("label")
-	f.Namespaces = diefields.NewValueList[*AssociatedResources, string]("namespaces")
-	f.GroupKinds = diefields.NewList[*AssociatedResources, diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut]("groupKinds")
-	return
+var associatedResourcesFields = diefields.Table{Of: (*AssociatedResources)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "label", Type: (*string)(nil)},
+	{Wire: "namespaces", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "groupKinds", Kind: diefields.Items, Type: (*diemetav1.GroupKind)(nil), Die: (*diemetav1.GroupKindDie)(nil), DieMut: (*diemetav1.GroupKindDieMut)(nil)},
 }}
 
 func (d *AssociatedResourcesDie) Label() diefields.Value[string] {
-	return diefields.ValueOf(d, associatedResourcesFields.Get().Label)
+	return diefields.ValueOf[string](d, &associatedResourcesFields, 0)
 }
 
 func (d *AssociatedResourcesDie) Namespaces() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, associatedResourcesFields.Get().Namespaces)
+	return diefields.ValueListOf[string](d, &associatedResourcesFields, 1)
 }
 
 func (d *AssociatedResourcesDie) GroupKinds() *diefields.List[diemetav1.GroupKind, *diemetav1.GroupKindDie] {
-	return diefields.ListOf(d, associatedResourcesFields.Get().GroupKinds)
+	return diefields.ListOf[diemetav1.GroupKind, *diemetav1.GroupKindDie](d, &associatedResourcesFields, 2)
 }
 
 func (d *AssociatedResourcesDieMut) Label() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, associatedResourcesFields.Get().Label)
+	return diefields.ValueMutOf[string](d, &associatedResourcesFields, 0)
 }
 
 func (d *AssociatedResourcesDieMut) Namespaces() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, associatedResourcesFields.Get().Namespaces)
+	return diefields.ValueListMutOf[string](d, &associatedResourcesFields, 1)
 }
 
 func (d *AssociatedResourcesDieMut) GroupKinds() *diefields.ListMut[diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut] {
-	return diefields.ListMutOf(d, associatedResourcesFields.Get().GroupKinds)
+	return diefields.ListMutOf[diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut](d, &associatedResourcesFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -3338,64 +2841,51 @@ func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, 
 
 var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type conditionFieldsTable struct {
-	Type    diefields.Field[*Condition, ConditionType]
-	Status  diefields.Field[*Condition, diecorev1.ConditionStatus]
-	Reason  diefields.Field[*Condition, string]
-	Message diefields.Field[*Condition, string]
-}
-
-var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
-	f = new(conditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*Condition, ConditionType]("type")
-	f.Status = diefields.NewField[*Condition, diecorev1.ConditionStatus]("status")
-	f.Reason = diefields.NewField[*Condition, string]("reason")
-	f.Message = diefields.NewField[*Condition, string]("message")
-	return
+var conditionFields = diefields.Table{Of: (*Condition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*ConditionType)(nil)},
+	{Wire: "status", Type: (*diecorev1.ConditionStatus)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 func (d *ConditionDie) Type() diefields.Value[ConditionType] {
-	return diefields.ValueOf(d, conditionFields.Get().Type)
+	return diefields.ValueOf[ConditionType](d, &conditionFields, 0)
 }
 
 func (d *ConditionDie) Status() diefields.Value[diecorev1.ConditionStatus] {
-	return diefields.ValueOf(d, conditionFields.Get().Status)
+	return diefields.ValueOf[diecorev1.ConditionStatus](d, &conditionFields, 1)
 }
 
 // Unique, this should be a short, machine understandable string that gives the reason
 // for condition's last transition. If it reports "ResizeStarted" that means the underlying
 // persistent volume is being resized.
 func (d *ConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &conditionFields, 2)
 }
 
 // Human-readable message indicating details about last transition.
 func (d *ConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, conditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &conditionFields, 3)
 }
 
 func (d *ConditionDieMut) Type() diefields.ValueMut[ConditionType] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Type)
+	return diefields.ValueMutOf[ConditionType](d, &conditionFields, 0)
 }
 
 func (d *ConditionDieMut) Status() diefields.ValueMut[diecorev1.ConditionStatus] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Status)
+	return diefields.ValueMutOf[diecorev1.ConditionStatus](d, &conditionFields, 1)
 }
 
 // Unique, this should be a short, machine understandable string that gives the reason
 // for condition's last transition. If it reports "ResizeStarted" that means the underlying
 // persistent volume is being resized.
 func (d *ConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &conditionFields, 2)
 }
 
 // Human-readable message indicating details about last transition.
 func (d *ConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, conditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &conditionFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -3425,62 +2915,49 @@ func (*GenericStatusDieMut) DieFrom(b diebase.DieMutBase[*GenericStatus, *Generi
 
 var GenericStatusBlank = diebase.Blank[GenericStatus, *GenericStatusDie, *GenericStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type genericStatusFieldsTable struct {
-	ObservedGeneration  diefields.Field[*GenericStatus, int64]
-	Conditions          diefields.ListField[*GenericStatus, Condition, *ConditionDie, *ConditionDieMut]
-	FriendlyDescription diefields.Field[*GenericStatus, string]
-	UsefulErrorMessage  diefields.Field[*GenericStatus, string]
-}
-
-var genericStatusFields = &diefields.Table[*genericStatusFieldsTable]{Build: func() (f *genericStatusFieldsTable) {
-	f = new(genericStatusFieldsTable)
-	_ = annotated
-	f.ObservedGeneration = diefields.NewField[*GenericStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[*GenericStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[*GenericStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[*GenericStatus, string]("usefulErrorMessage")
-	return
+var genericStatusFields = diefields.Table{Of: (*GenericStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "observedGeneration", Type: (*int64)(nil)},
+	{Wire: "conditions", Kind: diefields.Items, Type: (*Condition)(nil), Die: (*ConditionDie)(nil), DieMut: (*ConditionDieMut)(nil)},
+	{Wire: "friendlyDescription", Type: (*string)(nil)},
+	{Wire: "usefulErrorMessage", Type: (*string)(nil)},
 }}
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *GenericStatusDie) ObservedGeneration() diefields.Value[int64] {
-	return diefields.ValueOf(d, genericStatusFields.Get().ObservedGeneration)
+	return diefields.ValueOf[int64](d, &genericStatusFields, 0)
 }
 
 func (d *GenericStatusDie) Conditions() *diefields.List[Condition, *ConditionDie] {
-	return diefields.ListOf(d, genericStatusFields.Get().Conditions)
+	return diefields.ListOf[Condition, *ConditionDie](d, &genericStatusFields, 1)
 }
 
 func (d *GenericStatusDie) FriendlyDescription() diefields.Value[string] {
-	return diefields.ValueOf(d, genericStatusFields.Get().FriendlyDescription)
+	return diefields.ValueOf[string](d, &genericStatusFields, 2)
 }
 
 func (d *GenericStatusDie) UsefulErrorMessage() diefields.Value[string] {
-	return diefields.ValueOf(d, genericStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueOf[string](d, &genericStatusFields, 3)
 }
 
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
 func (d *GenericStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
-	return diefields.ValueMutOf(d, genericStatusFields.Get().ObservedGeneration)
+	return diefields.ValueMutOf[int64](d, &genericStatusFields, 0)
 }
 
 func (d *GenericStatusDieMut) Conditions() *diefields.ListMut[Condition, *ConditionDie, *ConditionDieMut] {
-	return diefields.ListMutOf(d, genericStatusFields.Get().Conditions)
+	return diefields.ListMutOf[Condition, *ConditionDie, *ConditionDieMut](d, &genericStatusFields, 1)
 }
 
 func (d *GenericStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, genericStatusFields.Get().FriendlyDescription)
+	return diefields.ValueMutOf[string](d, &genericStatusFields, 2)
 }
 
 func (d *GenericStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, genericStatusFields.Get().UsefulErrorMessage)
+	return diefields.ValueMutOf[string](d, &genericStatusFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -3512,26 +2989,16 @@ func (*KappDeployStatusDieMut) DieFrom(b diebase.DieMutBase[*KappDeployStatus, *
 
 var KappDeployStatusBlank = diebase.Blank[KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type kappDeployStatusFieldsTable struct {
-	AssociatedResources diefields.Struct[*KappDeployStatus, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
-}
-
-var kappDeployStatusFields = &diefields.Table[*kappDeployStatusFieldsTable]{Build: func() (f *kappDeployStatusFieldsTable) {
-	f = new(kappDeployStatusFieldsTable)
-	_ = annotated
-	f.AssociatedResources = diefields.NewStruct[*KappDeployStatus, *AssociatedResourcesDie, *AssociatedResourcesDieMut]("associatedResources")
-	return
+var kappDeployStatusFields = diefields.Table{Of: (*KappDeployStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "associatedResources", Kind: diefields.Struct, Die: (*AssociatedResourcesDie)(nil), DieMut: (*AssociatedResourcesDieMut)(nil)},
 }}
 
 func (d *KappDeployStatusDie) AssociatedResources() *AssociatedResourcesDie {
-	return diefields.Child(d, kappDeployStatusFields.Get().AssociatedResources)
+	return diefields.Child(d, &kappDeployStatusFields, 0).(*AssociatedResourcesDie)
 }
 
 func (d *KappDeployStatusDieMut) AssociatedResources() *AssociatedResourcesDieMut {
-	return diefields.ChildMut(d, kappDeployStatusFields.Get().AssociatedResources)
+	return diefields.ChildMut(d, &kappDeployStatusFields, 0).(*AssociatedResourcesDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -3561,26 +3028,16 @@ func (*KubernetesAPIsDieMut) DieFrom(b diebase.DieMutBase[*KubernetesAPIs, *Kube
 
 var KubernetesAPIsBlank = diebase.Blank[KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type kubernetesAPIsFieldsTable struct {
-	GroupVersions diefields.ListField[*KubernetesAPIs, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var kubernetesAPIsFields = &diefields.Table[*kubernetesAPIsFieldsTable]{Build: func() (f *kubernetesAPIsFieldsTable) {
-	f = new(kubernetesAPIsFieldsTable)
-	_ = annotated
-	f.GroupVersions = diefields.NewValueList[*KubernetesAPIs, string]("groupVersions")
-	return
+var kubernetesAPIsFields = diefields.Table{Of: (*KubernetesAPIs)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "groupVersions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 func (d *KubernetesAPIsDie) GroupVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, kubernetesAPIsFields.Get().GroupVersions)
+	return diefields.ValueListOf[string](d, &kubernetesAPIsFields, 0)
 }
 
 func (d *KubernetesAPIsDieMut) GroupVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, kubernetesAPIsFields.Get().GroupVersions)
+	return diefields.ValueListMutOf[string](d, &kubernetesAPIsFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -3610,26 +3067,16 @@ func (*VersionDieMut) DieFrom(b diebase.DieMutBase[*Version, *VersionDie, *Versi
 
 var VersionBlank = diebase.Blank[Version, *VersionDie, *VersionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type versionFieldsTable struct {
-	Version diefields.Field[*Version, string]
-}
-
-var versionFields = &diefields.Table[*versionFieldsTable]{Build: func() (f *versionFieldsTable) {
-	f = new(versionFieldsTable)
-	_ = annotated
-	f.Version = diefields.NewField[*Version, string]("version")
-	return
+var versionFields = diefields.Table{Of: (*Version)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "version", Type: (*string)(nil)},
 }}
 
 func (d *VersionDie) Version() diefields.Value[string] {
-	return diefields.ValueOf(d, versionFields.Get().Version)
+	return diefields.ValueOf[string](d, &versionFields, 0)
 }
 
 func (d *VersionDieMut) Version() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, versionFields.Get().Version)
+	return diefields.ValueMutOf[string](d, &versionFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -3699,50 +3146,50 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/kappctrl/v1alpha1",
 	},
 	Tables: func() {
-		appFields.Get()
-		appClusterFields.Get()
-		appClusterKubeconfigSecretRefFields.Get()
-		appDeployFields.Get()
-		appDeployKappFields.Get()
-		appDeployKappDeleteFields.Get()
-		appDeployKappInspectFields.Get()
-		appFetchFields.Get()
-		appFetchGitFields.Get()
-		appFetchHTTPFields.Get()
-		appFetchHelmChartFields.Get()
-		appFetchHelmChartRepoFields.Get()
-		appFetchImageFields.Get()
-		appFetchImgpkgBundleFields.Get()
-		appFetchInlineFields.Get()
-		appFetchInlineSourceFields.Get()
-		appFetchInlineSourceRefFields.Get()
-		appFetchLocalRefFields.Get()
-		appSpecFields.Get()
-		appStatusFields.Get()
-		appStatusDeployFields.Get()
-		appStatusFetchFields.Get()
-		appStatusInspectFields.Get()
-		appStatusTemplateFields.Get()
-		appTemplateFields.Get()
-		appTemplateCueFields.Get()
-		appTemplateHelmTemplateFields.Get()
-		appTemplateJsonnetFields.Get()
-		appTemplateKbldFields.Get()
-		appTemplateKustomizeFields.Get()
-		appTemplateSopsFields.Get()
-		appTemplateSopsAgeFields.Get()
-		appTemplateSopsPGPFields.Get()
-		appTemplateSopsPrivateKeysSecretRefFields.Get()
-		appTemplateValuesDownwardAPIFields.Get()
-		appTemplateValuesDownwardAPIItemFields.Get()
-		appTemplateValuesSourceFields.Get()
-		appTemplateValuesSourceRefFields.Get()
-		appTemplateYttFields.Get()
-		associatedResourcesFields.Get()
-		conditionFields.Get()
-		genericStatusFields.Get()
-		kappDeployStatusFields.Get()
-		kubernetesAPIsFields.Get()
-		versionFields.Get()
+		appFields.Build()
+		appClusterFields.Build()
+		appClusterKubeconfigSecretRefFields.Build()
+		appDeployFields.Build()
+		appDeployKappFields.Build()
+		appDeployKappDeleteFields.Build()
+		appDeployKappInspectFields.Build()
+		appFetchFields.Build()
+		appFetchGitFields.Build()
+		appFetchHTTPFields.Build()
+		appFetchHelmChartFields.Build()
+		appFetchHelmChartRepoFields.Build()
+		appFetchImageFields.Build()
+		appFetchImgpkgBundleFields.Build()
+		appFetchInlineFields.Build()
+		appFetchInlineSourceFields.Build()
+		appFetchInlineSourceRefFields.Build()
+		appFetchLocalRefFields.Build()
+		appSpecFields.Build()
+		appStatusFields.Build()
+		appStatusDeployFields.Build()
+		appStatusFetchFields.Build()
+		appStatusInspectFields.Build()
+		appStatusTemplateFields.Build()
+		appTemplateFields.Build()
+		appTemplateCueFields.Build()
+		appTemplateHelmTemplateFields.Build()
+		appTemplateJsonnetFields.Build()
+		appTemplateKbldFields.Build()
+		appTemplateKustomizeFields.Build()
+		appTemplateSopsFields.Build()
+		appTemplateSopsAgeFields.Build()
+		appTemplateSopsPGPFields.Build()
+		appTemplateSopsPrivateKeysSecretRefFields.Build()
+		appTemplateValuesDownwardAPIFields.Build()
+		appTemplateValuesDownwardAPIItemFields.Build()
+		appTemplateValuesSourceFields.Build()
+		appTemplateValuesSourceRefFields.Build()
+		appTemplateYttFields.Build()
+		associatedResourcesFields.Build()
+		conditionFields.Build()
+		genericStatusFields.Build()
+		kappDeployStatusFields.Build()
+		kubernetesAPIsFields.Build()
+		versionFields.Build()
 	},
 })

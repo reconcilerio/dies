@@ -68,50 +68,24 @@ func (*EventDieMut) DieFrom(b diebase.DieMutBase[*Event, *EventDie, *EventDieMut
 
 var EventBlank = diebase.BlankOf[Event, *EventDie, *EventDieMut](Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1beta1", Kind: "Event"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type eventFieldsTable struct {
-	Kind                     diefields.Field[*Event, string]
-	APIVersion               diefields.Field[*Event, string]
-	Metadata                 diefields.Struct[*Event, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	EventTime                diefields.Field[*Event, diemetav1.MicroTime]
-	Series                   diefields.Struct[*Event, *EventSeriesDie, *EventSeriesDieMut]
-	ReportingController      diefields.Field[*Event, string]
-	ReportingInstance        diefields.Field[*Event, string]
-	Action                   diefields.Field[*Event, string]
-	Reason                   diefields.Field[*Event, string]
-	Regarding                diefields.Struct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	Related                  diefields.Struct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	Note                     diefields.Field[*Event, string]
-	Type                     diefields.Field[*Event, string]
-	DeprecatedSource         diefields.Struct[*Event, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]
-	DeprecatedFirstTimestamp diefields.Field[*Event, diemetav1.Time]
-	DeprecatedLastTimestamp  diefields.Field[*Event, diemetav1.Time]
-	DeprecatedCount          diefields.Field[*Event, int32]
-}
-
-var eventFields = &diefields.Table[*eventFieldsTable]{Build: func() (f *eventFieldsTable) {
-	f = new(eventFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Event, string]("kind")
-	f.APIVersion = diefields.NewField[*Event, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*Event, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.EventTime = diefields.NewField[*Event, diemetav1.MicroTime]("eventTime")
-	f.Series = diefields.NewStruct[*Event, *EventSeriesDie, *EventSeriesDieMut]("series")
-	f.ReportingController = diefields.NewField[*Event, string]("reportingController")
-	f.ReportingInstance = diefields.NewField[*Event, string]("reportingInstance")
-	f.Action = diefields.NewField[*Event, string]("action")
-	f.Reason = diefields.NewField[*Event, string]("reason")
-	f.Regarding = diefields.NewStruct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("regarding")
-	f.Related = diefields.NewStruct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("related")
-	f.Note = diefields.NewField[*Event, string]("note")
-	f.Type = diefields.NewField[*Event, string]("type")
-	f.DeprecatedSource = diefields.NewStruct[*Event, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]("deprecatedSource")
-	f.DeprecatedFirstTimestamp = diefields.NewField[*Event, diemetav1.Time]("deprecatedFirstTimestamp")
-	f.DeprecatedLastTimestamp = diefields.NewField[*Event, diemetav1.Time]("deprecatedLastTimestamp")
-	f.DeprecatedCount = diefields.NewField[*Event, int32]("deprecatedCount")
-	return
+var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "eventTime", Type: (*diemetav1.MicroTime)(nil)},
+	{Wire: "series", Kind: diefields.Struct, Die: (*EventSeriesDie)(nil), DieMut: (*EventSeriesDieMut)(nil)},
+	{Wire: "reportingController", Type: (*string)(nil)},
+	{Wire: "reportingInstance", Type: (*string)(nil)},
+	{Wire: "action", Type: (*string)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "regarding", Kind: diefields.Struct, Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "related", Kind: diefields.Struct, Die: (*diecorev1.ObjectReferenceDie)(nil), DieMut: (*diecorev1.ObjectReferenceDieMut)(nil)},
+	{Wire: "note", Type: (*string)(nil)},
+	{Wire: "type", Type: (*string)(nil)},
+	{Wire: "deprecatedSource", Kind: diefields.Struct, Die: (*diecorev1.EventSourceDie)(nil), DieMut: (*diecorev1.EventSourceDieMut)(nil)},
+	{Wire: "deprecatedFirstTimestamp", Type: (*diemetav1.Time)(nil)},
+	{Wire: "deprecatedLastTimestamp", Type: (*diemetav1.Time)(nil)},
+	{Wire: "deprecatedCount", Type: (*int32)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -120,7 +94,7 @@ var eventFields = &diefields.Table[*eventFieldsTable]{Build: func() (f *eventFie
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EventDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Kind)
+	return diefields.ValueOf[string](d, &eventFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -128,91 +102,93 @@ func (d *EventDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EventDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &eventFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, eventFields.Get().Metadata)
+	return diefields.Child(d, &eventFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // eventTime is the time when this Event was first observed. It is required.
 func (d *EventDie) EventTime() diefields.Value[diemetav1.MicroTime] {
-	return diefields.ValueOf(d, eventFields.Get().EventTime)
+	return diefields.ValueOf[diemetav1.MicroTime](d, &eventFields, 3)
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
-func (d *EventDie) Series() *EventSeriesDie { return diefields.Child(d, eventFields.Get().Series) }
+func (d *EventDie) Series() *EventSeriesDie {
+	return diefields.Child(d, &eventFields, 4).(*EventSeriesDie)
+}
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
 func (d *EventDie) ReportingController() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().ReportingController)
+	return diefields.ValueOf[string](d, &eventFields, 5)
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 // This field cannot be empty for new Events and it can have at most 128 characters.
 func (d *EventDie) ReportingInstance() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().ReportingInstance)
+	return diefields.ValueOf[string](d, &eventFields, 6)
 }
 
 // action is what action was taken/failed regarding to the regarding object. It is machine-readable.
 // This field can have at most 128 characters.
 func (d *EventDie) Action() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Action)
+	return diefields.ValueOf[string](d, &eventFields, 7)
 }
 
 // reason is why the action was taken. It is human-readable.
 // This field can have at most 128 characters.
 func (d *EventDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Reason)
+	return diefields.ValueOf[string](d, &eventFields, 8)
 }
 
 // regarding contains the object this Event is about. In most cases it's an Object reporting controller
 // implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because
 // it acts on some changes in a ReplicaSet object.
 func (d *EventDie) Regarding() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, eventFields.Get().Regarding)
+	return diefields.Child(d, &eventFields, 9).(*diecorev1.ObjectReferenceDie)
 }
 
 // related is the optional secondary object for more complex actions. E.g. when regarding object triggers
 // a creation or deletion of related object.
 func (d *EventDie) Related() *diecorev1.ObjectReferenceDie {
-	return diefields.Child(d, eventFields.Get().Related)
+	return diefields.Child(d, &eventFields, 10).(*diecorev1.ObjectReferenceDie)
 }
 
 // note is a human-readable description of the status of this operation.
 // Maximal length of the note is 1kB, but libraries should be prepared to
 // handle values up to 64kB.
 func (d *EventDie) Note() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Note)
+	return diefields.ValueOf[string](d, &eventFields, 11)
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future.
 // It is machine-readable.
 func (d *EventDie) Type() diefields.Value[string] {
-	return diefields.ValueOf(d, eventFields.Get().Type)
+	return diefields.ValueOf[string](d, &eventFields, 12)
 }
 
 // deprecatedSource is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedSource() *diecorev1.EventSourceDie {
-	return diefields.Child(d, eventFields.Get().DeprecatedSource)
+	return diefields.Child(d, &eventFields, 13).(*diecorev1.EventSourceDie)
 }
 
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedFirstTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, eventFields.Get().DeprecatedFirstTimestamp)
+	return diefields.ValueOf[diemetav1.Time](d, &eventFields, 14)
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedLastTimestamp() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, eventFields.Get().DeprecatedLastTimestamp)
+	return diefields.ValueOf[diemetav1.Time](d, &eventFields, 15)
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedCount() diefields.Value[int32] {
-	return diefields.ValueOf(d, eventFields.Get().DeprecatedCount)
+	return diefields.ValueOf[int32](d, &eventFields, 16)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -221,7 +197,7 @@ func (d *EventDie) DeprecatedCount() diefields.Value[int32] {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *EventDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &eventFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -229,93 +205,93 @@ func (d *EventDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *EventDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &eventFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *EventDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Metadata)
+	return diefields.ChildMut(d, &eventFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // eventTime is the time when this Event was first observed. It is required.
 func (d *EventDieMut) EventTime() diefields.ValueMut[diemetav1.MicroTime] {
-	return diefields.ValueMutOf(d, eventFields.Get().EventTime)
+	return diefields.ValueMutOf[diemetav1.MicroTime](d, &eventFields, 3)
 }
 
 // series is data about the Event series this event represents or nil if it's a singleton Event.
 func (d *EventDieMut) Series() *EventSeriesDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Series)
+	return diefields.ChildMut(d, &eventFields, 4).(*EventSeriesDieMut)
 }
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
 func (d *EventDieMut) ReportingController() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().ReportingController)
+	return diefields.ValueMutOf[string](d, &eventFields, 5)
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 // This field cannot be empty for new Events and it can have at most 128 characters.
 func (d *EventDieMut) ReportingInstance() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().ReportingInstance)
+	return diefields.ValueMutOf[string](d, &eventFields, 6)
 }
 
 // action is what action was taken/failed regarding to the regarding object. It is machine-readable.
 // This field can have at most 128 characters.
 func (d *EventDieMut) Action() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Action)
+	return diefields.ValueMutOf[string](d, &eventFields, 7)
 }
 
 // reason is why the action was taken. It is human-readable.
 // This field can have at most 128 characters.
 func (d *EventDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &eventFields, 8)
 }
 
 // regarding contains the object this Event is about. In most cases it's an Object reporting controller
 // implements, e.g. ReplicaSetController implements ReplicaSets and this event is emitted because
 // it acts on some changes in a ReplicaSet object.
 func (d *EventDieMut) Regarding() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Regarding)
+	return diefields.ChildMut(d, &eventFields, 9).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // related is the optional secondary object for more complex actions. E.g. when regarding object triggers
 // a creation or deletion of related object.
 func (d *EventDieMut) Related() *diecorev1.ObjectReferenceDieMut {
-	return diefields.ChildMut(d, eventFields.Get().Related)
+	return diefields.ChildMut(d, &eventFields, 10).(*diecorev1.ObjectReferenceDieMut)
 }
 
 // note is a human-readable description of the status of this operation.
 // Maximal length of the note is 1kB, but libraries should be prepared to
 // handle values up to 64kB.
 func (d *EventDieMut) Note() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Note)
+	return diefields.ValueMutOf[string](d, &eventFields, 11)
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future.
 // It is machine-readable.
 func (d *EventDieMut) Type() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, eventFields.Get().Type)
+	return diefields.ValueMutOf[string](d, &eventFields, 12)
 }
 
 // deprecatedSource is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedSource() *diecorev1.EventSourceDieMut {
-	return diefields.ChildMut(d, eventFields.Get().DeprecatedSource)
+	return diefields.ChildMut(d, &eventFields, 13).(*diecorev1.EventSourceDieMut)
 }
 
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedFirstTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedFirstTimestamp)
+	return diefields.ValueMutOf[diemetav1.Time](d, &eventFields, 14)
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedLastTimestamp() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedLastTimestamp)
+	return diefields.ValueMutOf[diemetav1.Time](d, &eventFields, 15)
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedCount() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedCount)
+	return diefields.ValueMutOf[int32](d, &eventFields, 16)
 }
 
 // EventList is a list of Event objects.
@@ -370,40 +346,29 @@ func (*EventSeriesDieMut) DieFrom(b diebase.DieMutBase[*EventSeries, *EventSerie
 
 var EventSeriesBlank = diebase.Blank[EventSeries, *EventSeriesDie, *EventSeriesDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type eventSeriesFieldsTable struct {
-	Count            diefields.Field[*EventSeries, int32]
-	LastObservedTime diefields.Field[*EventSeries, diemetav1.MicroTime]
-}
-
-var eventSeriesFields = &diefields.Table[*eventSeriesFieldsTable]{Build: func() (f *eventSeriesFieldsTable) {
-	f = new(eventSeriesFieldsTable)
-	_ = annotated
-	f.Count = diefields.NewField[*EventSeries, int32]("count")
-	f.LastObservedTime = diefields.NewField[*EventSeries, diemetav1.MicroTime]("lastObservedTime")
-	return
+var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "count", Type: (*int32)(nil)},
+	{Wire: "lastObservedTime", Type: (*diemetav1.MicroTime)(nil)},
 }}
 
 // count is the number of occurrences in this series up to the last heartbeat time.
 func (d *EventSeriesDie) Count() diefields.Value[int32] {
-	return diefields.ValueOf(d, eventSeriesFields.Get().Count)
+	return diefields.ValueOf[int32](d, &eventSeriesFields, 0)
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
 func (d *EventSeriesDie) LastObservedTime() diefields.Value[diemetav1.MicroTime] {
-	return diefields.ValueOf(d, eventSeriesFields.Get().LastObservedTime)
+	return diefields.ValueOf[diemetav1.MicroTime](d, &eventSeriesFields, 1)
 }
 
 // count is the number of occurrences in this series up to the last heartbeat time.
 func (d *EventSeriesDieMut) Count() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, eventSeriesFields.Get().Count)
+	return diefields.ValueMutOf[int32](d, &eventSeriesFields, 0)
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
 func (d *EventSeriesDieMut) LastObservedTime() diefields.ValueMut[diemetav1.MicroTime] {
-	return diefields.ValueMutOf(d, eventSeriesFields.Get().LastObservedTime)
+	return diefields.ValueMutOf[diemetav1.MicroTime](d, &eventSeriesFields, 1)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -469,7 +434,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/events/v1beta1",
 	},
 	Tables: func() {
-		eventFields.Get()
-		eventSeriesFields.Get()
+		eventFields.Build()
+		eventSeriesFields.Build()
 	},
 })

@@ -65,20 +65,9 @@ func (*ExemptPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*Exe
 
 var ExemptPriorityLevelConfigurationBlank = diebase.Blank[ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type exemptPriorityLevelConfigurationFieldsTable struct {
-	NominalConcurrencyShares diefields.Field[*ExemptPriorityLevelConfiguration, *int32]
-	LendablePercent          diefields.Field[*ExemptPriorityLevelConfiguration, *int32]
-}
-
-var exemptPriorityLevelConfigurationFields = &diefields.Table[*exemptPriorityLevelConfigurationFieldsTable]{Build: func() (f *exemptPriorityLevelConfigurationFieldsTable) {
-	f = new(exemptPriorityLevelConfigurationFieldsTable)
-	_ = annotated
-	f.NominalConcurrencyShares = diefields.NewField[*ExemptPriorityLevelConfiguration, *int32]("nominalConcurrencyShares")
-	f.LendablePercent = diefields.NewField[*ExemptPriorityLevelConfiguration, *int32]("lendablePercent")
-	return
+var exemptPriorityLevelConfigurationFields = diefields.Table{Of: (*ExemptPriorityLevelConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "nominalConcurrencyShares", Type: (**int32)(nil)},
+	{Wire: "lendablePercent", Type: (**int32)(nil)},
 }}
 
 // nominalConcurrencyShares (NCS) contributes to the computation of the
@@ -96,7 +85,7 @@ var exemptPriorityLevelConfigurationFields = &diefields.Table[*exemptPriorityLev
 // at the expense of every other priority level.
 // This field has a default value of zero.
 func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, exemptPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
+	return diefields.OptionalOf[int32](d, &exemptPriorityLevelConfigurationFields, 0)
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -107,7 +96,7 @@ func (d *ExemptPriorityLevelConfigurationDie) NominalConcurrencyShares() diefiel
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
 func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, exemptPriorityLevelConfigurationFields.Get().LendablePercent)
+	return diefields.OptionalOf[int32](d, &exemptPriorityLevelConfigurationFields, 1)
 }
 
 // nominalConcurrencyShares (NCS) contributes to the computation of the
@@ -125,7 +114,7 @@ func (d *ExemptPriorityLevelConfigurationDie) LendablePercent() diefields.Option
 // at the expense of every other priority level.
 // This field has a default value of zero.
 func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, exemptPriorityLevelConfigurationFields.Get().NominalConcurrencyShares)
+	return diefields.OptionalMutOf[int32](d, &exemptPriorityLevelConfigurationFields, 0)
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -136,7 +125,7 @@ func (d *ExemptPriorityLevelConfigurationDieMut) NominalConcurrencyShares() dief
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
 func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, exemptPriorityLevelConfigurationFields.Get().LendablePercent)
+	return diefields.OptionalMutOf[int32](d, &exemptPriorityLevelConfigurationFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -168,32 +157,22 @@ func (*FlowDistinguisherMethodDieMut) DieFrom(b diebase.DieMutBase[*FlowDistingu
 
 var FlowDistinguisherMethodBlank = diebase.Blank[FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type flowDistinguisherMethodFieldsTable struct {
-	Type diefields.Field[*FlowDistinguisherMethod, FlowDistinguisherMethodType]
-}
-
-var flowDistinguisherMethodFields = &diefields.Table[*flowDistinguisherMethodFieldsTable]{Build: func() (f *flowDistinguisherMethodFieldsTable) {
-	f = new(flowDistinguisherMethodFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*FlowDistinguisherMethod, FlowDistinguisherMethodType]("type")
-	return
+var flowDistinguisherMethodFields = diefields.Table{Of: (*FlowDistinguisherMethod)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*FlowDistinguisherMethodType)(nil)},
 }}
 
 // type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
 func (d *FlowDistinguisherMethodDie) Type() diefields.Value[FlowDistinguisherMethodType] {
-	return diefields.ValueOf(d, flowDistinguisherMethodFields.Get().Type)
+	return diefields.ValueOf[FlowDistinguisherMethodType](d, &flowDistinguisherMethodFields, 0)
 }
 
 // type is the type of flow distinguisher method
 // The supported types are "ByUser" and "ByNamespace".
 // Required.
 func (d *FlowDistinguisherMethodDieMut) Type() diefields.ValueMut[FlowDistinguisherMethodType] {
-	return diefields.ValueMutOf(d, flowDistinguisherMethodFields.Get().Type)
+	return diefields.ValueMutOf[FlowDistinguisherMethodType](d, &flowDistinguisherMethodFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -226,26 +205,12 @@ func (*FlowSchemaDieMut) DieFrom(b diebase.DieMutBase[*FlowSchema, *FlowSchemaDi
 
 var FlowSchemaBlank = diebase.BlankOf[FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut](FlowSchema{TypeMeta: metav1.TypeMeta{APIVersion: "flowcontrol.apiserver.k8s.io/v1beta2", Kind: "FlowSchema"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type flowSchemaFieldsTable struct {
-	Kind       diefields.Field[*FlowSchema, string]
-	APIVersion diefields.Field[*FlowSchema, string]
-	Metadata   diefields.Struct[*FlowSchema, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*FlowSchema, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
-	Status     diefields.Struct[*FlowSchema, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
-}
-
-var flowSchemaFields = &diefields.Table[*flowSchemaFieldsTable]{Build: func() (f *flowSchemaFieldsTable) {
-	f = new(flowSchemaFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*FlowSchema, string]("kind")
-	f.APIVersion = diefields.NewField[*FlowSchema, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*FlowSchema, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*FlowSchema, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*FlowSchema, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]("status")
-	return
+var flowSchemaFields = diefields.Table{Of: (*FlowSchema)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*FlowSchemaSpecDie)(nil), DieMut: (*FlowSchemaSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*FlowSchemaStatusDie)(nil), DieMut: (*FlowSchemaStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -254,7 +219,7 @@ var flowSchemaFields = &diefields.Table[*flowSchemaFieldsTable]{Build: func() (f
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *FlowSchemaDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaFields.Get().Kind)
+	return diefields.ValueOf[string](d, &flowSchemaFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -262,25 +227,25 @@ func (d *FlowSchemaDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *FlowSchemaDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &flowSchemaFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *FlowSchemaDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, flowSchemaFields.Get().Metadata)
+	return diefields.Child(d, &flowSchemaFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDie) Spec() *FlowSchemaSpecDie {
-	return diefields.Child(d, flowSchemaFields.Get().Spec)
+	return diefields.Child(d, &flowSchemaFields, 3).(*FlowSchemaSpecDie)
 }
 
 // status is the current status of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDie) Status() *FlowSchemaStatusDie {
-	return diefields.Child(d, flowSchemaFields.Get().Status)
+	return diefields.Child(d, &flowSchemaFields, 4).(*FlowSchemaStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -289,7 +254,7 @@ func (d *FlowSchemaDie) Status() *FlowSchemaStatusDie {
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *FlowSchemaDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &flowSchemaFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -297,25 +262,25 @@ func (d *FlowSchemaDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *FlowSchemaDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &flowSchemaFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *FlowSchemaDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, flowSchemaFields.Get().Metadata)
+	return diefields.ChildMut(d, &flowSchemaFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDieMut) Spec() *FlowSchemaSpecDieMut {
-	return diefields.ChildMut(d, flowSchemaFields.Get().Spec)
+	return diefields.ChildMut(d, &flowSchemaFields, 3).(*FlowSchemaSpecDieMut)
 }
 
 // status is the current status of a FlowSchema.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *FlowSchemaDieMut) Status() *FlowSchemaStatusDieMut {
-	return diefields.ChildMut(d, flowSchemaFields.Get().Status)
+	return diefields.ChildMut(d, &flowSchemaFields, 4).(*FlowSchemaStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -347,80 +312,66 @@ func (*FlowSchemaConditionDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaCondit
 
 var FlowSchemaConditionBlank = diebase.Blank[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type flowSchemaConditionFieldsTable struct {
-	Type               diefields.Field[*FlowSchemaCondition, FlowSchemaConditionType]
-	Status             diefields.Field[*FlowSchemaCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*FlowSchemaCondition, diemetav1.Time]
-	Reason             diefields.Field[*FlowSchemaCondition, string]
-	Message            diefields.Field[*FlowSchemaCondition, string]
-}
-
-var flowSchemaConditionFields = &diefields.Table[*flowSchemaConditionFieldsTable]{Build: func() (f *flowSchemaConditionFieldsTable) {
-	f = new(flowSchemaConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*FlowSchemaCondition, FlowSchemaConditionType]("type")
-	f.Status = diefields.NewField[*FlowSchemaCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*FlowSchemaCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*FlowSchemaCondition, string]("reason")
-	f.Message = diefields.NewField[*FlowSchemaCondition, string]("message")
-	return
+var flowSchemaConditionFields = diefields.Table{Of: (*FlowSchemaCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*FlowSchemaConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type is the type of the condition.
 // Required.
 func (d *FlowSchemaConditionDie) Type() diefields.Value[FlowSchemaConditionType] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Type)
+	return diefields.ValueOf[FlowSchemaConditionType](d, &flowSchemaConditionFields, 0)
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *FlowSchemaConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &flowSchemaConditionFields, 1)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *FlowSchemaConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &flowSchemaConditionFields, 2)
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *FlowSchemaConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &flowSchemaConditionFields, 3)
 }
 
 // message is a human-readable message indicating details about last transition.
 func (d *FlowSchemaConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, flowSchemaConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &flowSchemaConditionFields, 4)
 }
 
 // type is the type of the condition.
 // Required.
 func (d *FlowSchemaConditionDieMut) Type() diefields.ValueMut[FlowSchemaConditionType] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Type)
+	return diefields.ValueMutOf[FlowSchemaConditionType](d, &flowSchemaConditionFields, 0)
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *FlowSchemaConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &flowSchemaConditionFields, 1)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *FlowSchemaConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &flowSchemaConditionFields, 2)
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *FlowSchemaConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &flowSchemaConditionFields, 3)
 }
 
 // message is a human-readable message indicating details about last transition.
 func (d *FlowSchemaConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, flowSchemaConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &flowSchemaConditionFields, 4)
 }
 
 // FlowSchemaList is a list of FlowSchema objects.
@@ -474,31 +425,18 @@ func (*FlowSchemaSpecDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaSpec, *Flow
 
 var FlowSchemaSpecBlank = diebase.Blank[FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type flowSchemaSpecFieldsTable struct {
-	PriorityLevelConfiguration diefields.Struct[*FlowSchemaSpec, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
-	MatchingPrecedence         diefields.Field[*FlowSchemaSpec, int32]
-	DistinguisherMethod        diefields.Struct[*FlowSchemaSpec, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
-	Rules                      diefields.ListField[*FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
-}
-
-var flowSchemaSpecFields = &diefields.Table[*flowSchemaSpecFieldsTable]{Build: func() (f *flowSchemaSpecFieldsTable) {
-	f = new(flowSchemaSpecFieldsTable)
-	_ = annotated
-	f.PriorityLevelConfiguration = diefields.NewStruct[*FlowSchemaSpec, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]("priorityLevelConfiguration")
-	f.MatchingPrecedence = diefields.NewField[*FlowSchemaSpec, int32]("matchingPrecedence")
-	f.DistinguisherMethod = diefields.NewStruct[*FlowSchemaSpec, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]("distinguisherMethod")
-	f.Rules = diefields.NewList[*FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]("rules")
-	return
+var flowSchemaSpecFields = diefields.Table{Of: (*FlowSchemaSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "priorityLevelConfiguration", Kind: diefields.Struct, Die: (*PriorityLevelConfigurationReferenceDie)(nil), DieMut: (*PriorityLevelConfigurationReferenceDieMut)(nil)},
+	{Wire: "matchingPrecedence", Type: (*int32)(nil)},
+	{Wire: "distinguisherMethod", Kind: diefields.Struct, Die: (*FlowDistinguisherMethodDie)(nil), DieMut: (*FlowDistinguisherMethodDieMut)(nil)},
+	{Wire: "rules", Kind: diefields.Items, Type: (*PolicyRulesWithSubjects)(nil), Die: (*PolicyRulesWithSubjectsDie)(nil), DieMut: (*PolicyRulesWithSubjectsDieMut)(nil)},
 }}
 
 // priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
 // be resolved, the FlowSchema will be ignored and marked as invalid in its status.
 // Required.
 func (d *FlowSchemaSpecDie) PriorityLevelConfiguration() *PriorityLevelConfigurationReferenceDie {
-	return diefields.Child(d, flowSchemaSpecFields.Get().PriorityLevelConfiguration)
+	return diefields.Child(d, &flowSchemaSpecFields, 0).(*PriorityLevelConfigurationReferenceDie)
 }
 
 // matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen
@@ -506,27 +444,27 @@ func (d *FlowSchemaSpecDie) PriorityLevelConfiguration() *PriorityLevelConfigura
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
 func (d *FlowSchemaSpecDie) MatchingPrecedence() diefields.Value[int32] {
-	return diefields.ValueOf(d, flowSchemaSpecFields.Get().MatchingPrecedence)
+	return diefields.ValueOf[int32](d, &flowSchemaSpecFields, 1)
 }
 
 // distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
 // `nil` specifies that the distinguisher is disabled and thus will always be the empty string.
 func (d *FlowSchemaSpecDie) DistinguisherMethod() *FlowDistinguisherMethodDie {
-	return diefields.Child(d, flowSchemaSpecFields.Get().DistinguisherMethod)
+	return diefields.Child(d, &flowSchemaSpecFields, 2).(*FlowDistinguisherMethodDie)
 }
 
 // rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
 func (d *FlowSchemaSpecDie) Rules() *diefields.List[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie] {
-	return diefields.ListOf(d, flowSchemaSpecFields.Get().Rules)
+	return diefields.ListOf[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie](d, &flowSchemaSpecFields, 3)
 }
 
 // priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
 // be resolved, the FlowSchema will be ignored and marked as invalid in its status.
 // Required.
 func (d *FlowSchemaSpecDieMut) PriorityLevelConfiguration() *PriorityLevelConfigurationReferenceDieMut {
-	return diefields.ChildMut(d, flowSchemaSpecFields.Get().PriorityLevelConfiguration)
+	return diefields.ChildMut(d, &flowSchemaSpecFields, 0).(*PriorityLevelConfigurationReferenceDieMut)
 }
 
 // matchingPrecedence is used to choose among the FlowSchemas that match a given request. The chosen
@@ -534,20 +472,20 @@ func (d *FlowSchemaSpecDieMut) PriorityLevelConfiguration() *PriorityLevelConfig
 // MatchingPrecedence.  Each MatchingPrecedence value must be ranged in [1,10000].
 // Note that if the precedence is not specified, it will be set to 1000 as default.
 func (d *FlowSchemaSpecDieMut) MatchingPrecedence() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, flowSchemaSpecFields.Get().MatchingPrecedence)
+	return diefields.ValueMutOf[int32](d, &flowSchemaSpecFields, 1)
 }
 
 // distinguisherMethod defines how to compute the flow distinguisher for requests that match this schema.
 // `nil` specifies that the distinguisher is disabled and thus will always be the empty string.
 func (d *FlowSchemaSpecDieMut) DistinguisherMethod() *FlowDistinguisherMethodDieMut {
-	return diefields.ChildMut(d, flowSchemaSpecFields.Get().DistinguisherMethod)
+	return diefields.ChildMut(d, &flowSchemaSpecFields, 2).(*FlowDistinguisherMethodDieMut)
 }
 
 // rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
 func (d *FlowSchemaSpecDieMut) Rules() *diefields.ListMut[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut] {
-	return diefields.ListMutOf(d, flowSchemaSpecFields.Get().Rules)
+	return diefields.ListMutOf[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut](d, &flowSchemaSpecFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -579,28 +517,18 @@ func (*FlowSchemaStatusDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaStatus, *
 
 var FlowSchemaStatusBlank = diebase.Blank[FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type flowSchemaStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType]
-}
-
-var flowSchemaStatusFields = &diefields.Table[*flowSchemaStatusFieldsTable]{Build: func() (f *flowSchemaStatusFieldsTable) {
-	f = new(flowSchemaStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]("conditions", func(k FlowSchemaConditionType) []any { return []any{k} }, func(e FlowSchemaCondition) FlowSchemaConditionType { return e.Type })
-	return
+var flowSchemaStatusFields = diefields.Table{Of: (*FlowSchemaStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*FlowSchemaCondition)(nil), Die: (*FlowSchemaConditionDie)(nil), DieMut: (*FlowSchemaConditionDieMut)(nil), Key: func(k FlowSchemaConditionType) []any { return []any{k} }, KeyOf: func(e FlowSchemaCondition) FlowSchemaConditionType { return e.Type }},
 }}
 
 // `conditions` is a list of the current states of FlowSchema.
 func (d *FlowSchemaStatusDie) Conditions() *FlowSchemaConditionListMap {
-	return diefields.ListMapOf(d, flowSchemaStatusFields.Get().Conditions)
+	return diefields.ListMapOf[FlowSchemaCondition, *FlowSchemaConditionDie, FlowSchemaConditionType](d, &flowSchemaStatusFields, 0)
 }
 
 // `conditions` is a list of the current states of FlowSchema.
 func (d *FlowSchemaStatusDieMut) Conditions() *FlowSchemaConditionListMapMut {
-	return diefields.ListMapMutOf(d, flowSchemaStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType](d, &flowSchemaStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -632,18 +560,8 @@ func (*GroupSubjectDieMut) DieFrom(b diebase.DieMutBase[*GroupSubject, *GroupSub
 
 var GroupSubjectBlank = diebase.Blank[GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type groupSubjectFieldsTable struct {
-	Name diefields.Field[*GroupSubject, string]
-}
-
-var groupSubjectFields = &diefields.Table[*groupSubjectFieldsTable]{Build: func() (f *groupSubjectFieldsTable) {
-	f = new(groupSubjectFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*GroupSubject, string]("name")
-	return
+var groupSubjectFields = diefields.Table{Of: (*GroupSubject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name is the user group that matches, or "*" to match all user groups.
@@ -651,7 +569,7 @@ var groupSubjectFields = &diefields.Table[*groupSubjectFieldsTable]{Build: func(
 // well-known group names.
 // Required.
 func (d *GroupSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, groupSubjectFields.Get().Name)
+	return diefields.ValueOf[string](d, &groupSubjectFields, 0)
 }
 
 // name is the user group that matches, or "*" to match all user groups.
@@ -659,7 +577,7 @@ func (d *GroupSubjectDie) Name() diefields.Value[string] {
 // well-known group names.
 // Required.
 func (d *GroupSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, groupSubjectFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &groupSubjectFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -691,20 +609,9 @@ func (*LimitResponseDieMut) DieFrom(b diebase.DieMutBase[*LimitResponse, *LimitR
 
 var LimitResponseBlank = diebase.Blank[LimitResponse, *LimitResponseDie, *LimitResponseDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type limitResponseFieldsTable struct {
-	Type    diefields.Field[*LimitResponse, LimitResponseType]
-	Queuing diefields.Struct[*LimitResponse, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
-}
-
-var limitResponseFields = &diefields.Table[*limitResponseFieldsTable]{Build: func() (f *limitResponseFieldsTable) {
-	f = new(limitResponseFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*LimitResponse, LimitResponseType]("type")
-	f.Queuing = diefields.NewStruct[*LimitResponse, *QueuingConfigurationDie, *QueuingConfigurationDieMut]("queuing")
-	return
+var limitResponseFields = diefields.Table{Of: (*LimitResponse)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*LimitResponseType)(nil)},
+	{Wire: "queuing", Kind: diefields.Struct, Die: (*QueuingConfigurationDie)(nil), DieMut: (*QueuingConfigurationDieMut)(nil)},
 }}
 
 // type is "Queue" or "Reject".
@@ -715,13 +622,13 @@ var limitResponseFields = &diefields.Table[*limitResponseFieldsTable]{Build: fun
 // are rejected.
 // Required.
 func (d *LimitResponseDie) Type() diefields.Value[LimitResponseType] {
-	return diefields.ValueOf(d, limitResponseFields.Get().Type)
+	return diefields.ValueOf[LimitResponseType](d, &limitResponseFields, 0)
 }
 
 // queuing holds the configuration parameters for queuing.
 // This field may be non-empty only if `type` is `"Queue"`.
 func (d *LimitResponseDie) Queuing() *QueuingConfigurationDie {
-	return diefields.Child(d, limitResponseFields.Get().Queuing)
+	return diefields.Child(d, &limitResponseFields, 1).(*QueuingConfigurationDie)
 }
 
 // type is "Queue" or "Reject".
@@ -732,13 +639,13 @@ func (d *LimitResponseDie) Queuing() *QueuingConfigurationDie {
 // are rejected.
 // Required.
 func (d *LimitResponseDieMut) Type() diefields.ValueMut[LimitResponseType] {
-	return diefields.ValueMutOf(d, limitResponseFields.Get().Type)
+	return diefields.ValueMutOf[LimitResponseType](d, &limitResponseFields, 0)
 }
 
 // queuing holds the configuration parameters for queuing.
 // This field may be non-empty only if `type` is `"Queue"`.
 func (d *LimitResponseDieMut) Queuing() *QueuingConfigurationDieMut {
-	return diefields.ChildMut(d, limitResponseFields.Get().Queuing)
+	return diefields.ChildMut(d, &limitResponseFields, 1).(*QueuingConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -773,24 +680,11 @@ func (*LimitedPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*Li
 
 var LimitedPriorityLevelConfigurationBlank = diebase.Blank[LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type limitedPriorityLevelConfigurationFieldsTable struct {
-	AssuredConcurrencyShares diefields.Field[*LimitedPriorityLevelConfiguration, int32]
-	LimitResponse            diefields.Struct[*LimitedPriorityLevelConfiguration, *LimitResponseDie, *LimitResponseDieMut]
-	LendablePercent          diefields.Field[*LimitedPriorityLevelConfiguration, *int32]
-	BorrowingLimitPercent    diefields.Field[*LimitedPriorityLevelConfiguration, *int32]
-}
-
-var limitedPriorityLevelConfigurationFields = &diefields.Table[*limitedPriorityLevelConfigurationFieldsTable]{Build: func() (f *limitedPriorityLevelConfigurationFieldsTable) {
-	f = new(limitedPriorityLevelConfigurationFieldsTable)
-	_ = annotated
-	f.AssuredConcurrencyShares = diefields.NewField[*LimitedPriorityLevelConfiguration, int32]("assuredConcurrencyShares")
-	f.LimitResponse = diefields.NewStruct[*LimitedPriorityLevelConfiguration, *LimitResponseDie, *LimitResponseDieMut]("limitResponse")
-	f.LendablePercent = diefields.NewField[*LimitedPriorityLevelConfiguration, *int32]("lendablePercent")
-	f.BorrowingLimitPercent = diefields.NewField[*LimitedPriorityLevelConfiguration, *int32]("borrowingLimitPercent")
-	return
+var limitedPriorityLevelConfigurationFields = diefields.Table{Of: (*LimitedPriorityLevelConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "assuredConcurrencyShares", Type: (*int32)(nil)},
+	{Wire: "limitResponse", Kind: diefields.Struct, Die: (*LimitResponseDie)(nil), DieMut: (*LimitResponseDieMut)(nil)},
+	{Wire: "lendablePercent", Type: (**int32)(nil)},
+	{Wire: "borrowingLimitPercent", Type: (**int32)(nil)},
 }}
 
 // assuredConcurrencyShares (ACS) configures the execution
@@ -809,12 +703,12 @@ var limitedPriorityLevelConfigurationFields = &diefields.Table[*limitedPriorityL
 // expense of every other PL).
 // This field has a default value of 30.
 func (d *LimitedPriorityLevelConfigurationDie) AssuredConcurrencyShares() diefields.Value[int32] {
-	return diefields.ValueOf(d, limitedPriorityLevelConfigurationFields.Get().AssuredConcurrencyShares)
+	return diefields.ValueOf[int32](d, &limitedPriorityLevelConfigurationFields, 0)
 }
 
 // limitResponse indicates what to do with requests that can not be executed right now
 func (d *LimitedPriorityLevelConfigurationDie) LimitResponse() *LimitResponseDie {
-	return diefields.Child(d, limitedPriorityLevelConfigurationFields.Get().LimitResponse)
+	return diefields.Child(d, &limitedPriorityLevelConfigurationFields, 1).(*LimitResponseDie)
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -825,7 +719,7 @@ func (d *LimitedPriorityLevelConfigurationDie) LimitResponse() *LimitResponseDie
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
 func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().LendablePercent)
+	return diefields.OptionalOf[int32](d, &limitedPriorityLevelConfigurationFields, 2)
 }
 
 // borrowingLimitPercent configures a limit on how many
@@ -844,7 +738,7 @@ func (d *LimitedPriorityLevelConfigurationDie) LendablePercent() diefields.Optio
 // its own nominal concurrency limit (NominalCL).
 // When this field is left `nil`, the limit is effectively infinite.
 func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields.Optional[int32] {
-	return diefields.OptionalOf(d, limitedPriorityLevelConfigurationFields.Get().BorrowingLimitPercent)
+	return diefields.OptionalOf[int32](d, &limitedPriorityLevelConfigurationFields, 3)
 }
 
 // assuredConcurrencyShares (ACS) configures the execution
@@ -863,12 +757,12 @@ func (d *LimitedPriorityLevelConfigurationDie) BorrowingLimitPercent() diefields
 // expense of every other PL).
 // This field has a default value of 30.
 func (d *LimitedPriorityLevelConfigurationDieMut) AssuredConcurrencyShares() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, limitedPriorityLevelConfigurationFields.Get().AssuredConcurrencyShares)
+	return diefields.ValueMutOf[int32](d, &limitedPriorityLevelConfigurationFields, 0)
 }
 
 // limitResponse indicates what to do with requests that can not be executed right now
 func (d *LimitedPriorityLevelConfigurationDieMut) LimitResponse() *LimitResponseDieMut {
-	return diefields.ChildMut(d, limitedPriorityLevelConfigurationFields.Get().LimitResponse)
+	return diefields.ChildMut(d, &limitedPriorityLevelConfigurationFields, 1).(*LimitResponseDieMut)
 }
 
 // lendablePercent prescribes the fraction of the level's NominalCL that
@@ -879,7 +773,7 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LimitResponse() *LimitResponse
 //
 // LendableCL(i) = round( NominalCL(i) * lendablePercent(i)/100.0 )
 func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, limitedPriorityLevelConfigurationFields.Get().LendablePercent)
+	return diefields.OptionalMutOf[int32](d, &limitedPriorityLevelConfigurationFields, 2)
 }
 
 // borrowingLimitPercent configures a limit on how many
@@ -898,7 +792,7 @@ func (d *LimitedPriorityLevelConfigurationDieMut) LendablePercent() diefields.Op
 // its own nominal concurrency limit (NominalCL).
 // When this field is left `nil`, the limit is effectively infinite.
 func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() diefields.OptionalMut[int32] {
-	return diefields.OptionalMutOf(d, limitedPriorityLevelConfigurationFields.Get().BorrowingLimitPercent)
+	return diefields.OptionalMutOf[int32](d, &limitedPriorityLevelConfigurationFields, 3)
 }
 
 // +kubebuilder:object:generate=false
@@ -932,27 +826,16 @@ func (*NonResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*NonResourcePol
 
 var NonResourcePolicyRuleBlank = diebase.Blank[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type nonResourcePolicyRuleFieldsTable struct {
-	Verbs           diefields.ListField[*NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[*NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var nonResourcePolicyRuleFields = &diefields.Table[*nonResourcePolicyRuleFieldsTable]{Build: func() (f *nonResourcePolicyRuleFieldsTable) {
-	f = new(nonResourcePolicyRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*NonResourcePolicyRule, string]("verbs")
-	f.NonResourceURLs = diefields.NewValueList[*NonResourcePolicyRule, string]("nonResourceURLs")
-	return
+var nonResourcePolicyRuleFields = diefields.Table{Of: (*NonResourcePolicyRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "nonResourceURLs", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
 func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourcePolicyRuleFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &nonResourcePolicyRuleFields, 0)
 }
 
 // nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
@@ -966,14 +849,14 @@ func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Val
 // "*" matches all non-resource urls. if it is present, it must be the only entry.
 // Required.
 func (d *NonResourcePolicyRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, nonResourcePolicyRuleFields.Get().NonResourceURLs)
+	return diefields.ValueListOf[string](d, &nonResourcePolicyRuleFields, 1)
 }
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
 func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourcePolicyRuleFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &nonResourcePolicyRuleFields, 0)
 }
 
 // nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
@@ -987,7 +870,7 @@ func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefiel
 // "*" matches all non-resource urls. if it is present, it must be the only entry.
 // Required.
 func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, nonResourcePolicyRuleFields.Get().NonResourceURLs)
+	return diefields.ValueListMutOf[string](d, &nonResourcePolicyRuleFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1022,22 +905,10 @@ func (*PolicyRulesWithSubjectsDieMut) DieFrom(b diebase.DieMutBase[*PolicyRulesW
 
 var PolicyRulesWithSubjectsBlank = diebase.Blank[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type policyRulesWithSubjectsFieldsTable struct {
-	Subjects         diefields.ListField[*PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]
-	ResourceRules    diefields.ListField[*PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
-	NonResourceRules diefields.ListField[*PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
-}
-
-var policyRulesWithSubjectsFields = &diefields.Table[*policyRulesWithSubjectsFieldsTable]{Build: func() (f *policyRulesWithSubjectsFieldsTable) {
-	f = new(policyRulesWithSubjectsFieldsTable)
-	_ = annotated
-	f.Subjects = diefields.NewList[*PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.ResourceRules = diefields.NewList[*PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]("resourceRules")
-	f.NonResourceRules = diefields.NewList[*PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]("nonResourceRules")
-	return
+var policyRulesWithSubjectsFields = diefields.Table{Of: (*PolicyRulesWithSubjects)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "subjects", Kind: diefields.Items, Type: (*Subject)(nil), Die: (*SubjectDie)(nil), DieMut: (*SubjectDieMut)(nil)},
+	{Wire: "resourceRules", Kind: diefields.Items, Type: (*ResourcePolicyRule)(nil), Die: (*ResourcePolicyRuleDie)(nil), DieMut: (*ResourcePolicyRuleDieMut)(nil)},
+	{Wire: "nonResourceRules", Kind: diefields.Items, Type: (*NonResourcePolicyRule)(nil), Die: (*NonResourcePolicyRuleDie)(nil), DieMut: (*NonResourcePolicyRuleDieMut)(nil)},
 }}
 
 // subjects is the list of normal user, serviceaccount, or group that this rule cares about.
@@ -1045,20 +916,20 @@ var policyRulesWithSubjectsFields = &diefields.Table[*policyRulesWithSubjectsFie
 // A slice that includes both the system:authenticated and system:unauthenticated user groups matches every request.
 // Required.
 func (d *PolicyRulesWithSubjectsDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().Subjects)
+	return diefields.ListOf[Subject, *SubjectDie](d, &policyRulesWithSubjectsFields, 0)
 }
 
 // resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
 func (d *PolicyRulesWithSubjectsDie) ResourceRules() *diefields.List[ResourcePolicyRule, *ResourcePolicyRuleDie] {
-	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().ResourceRules)
+	return diefields.ListOf[ResourcePolicyRule, *ResourcePolicyRuleDie](d, &policyRulesWithSubjectsFields, 1)
 }
 
 // nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
 func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *diefields.List[NonResourcePolicyRule, *NonResourcePolicyRuleDie] {
-	return diefields.ListOf(d, policyRulesWithSubjectsFields.Get().NonResourceRules)
+	return diefields.ListOf[NonResourcePolicyRule, *NonResourcePolicyRuleDie](d, &policyRulesWithSubjectsFields, 2)
 }
 
 // subjects is the list of normal user, serviceaccount, or group that this rule cares about.
@@ -1066,20 +937,20 @@ func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *diefields.List[NonResou
 // A slice that includes both the system:authenticated and system:unauthenticated user groups matches every request.
 // Required.
 func (d *PolicyRulesWithSubjectsDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().Subjects)
+	return diefields.ListMutOf[Subject, *SubjectDie, *SubjectDieMut](d, &policyRulesWithSubjectsFields, 0)
 }
 
 // resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
 func (d *PolicyRulesWithSubjectsDieMut) ResourceRules() *diefields.ListMut[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut] {
-	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().ResourceRules)
+	return diefields.ListMutOf[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut](d, &policyRulesWithSubjectsFields, 1)
 }
 
 // nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
 func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *diefields.ListMut[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut] {
-	return diefields.ListMutOf(d, policyRulesWithSubjectsFields.Get().NonResourceRules)
+	return diefields.ListMutOf[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut](d, &policyRulesWithSubjectsFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1111,26 +982,12 @@ func (*PriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*PriorityL
 
 var PriorityLevelConfigurationBlank = diebase.BlankOf[PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut](PriorityLevelConfiguration{TypeMeta: metav1.TypeMeta{APIVersion: "flowcontrol.apiserver.k8s.io/v1beta2", Kind: "PriorityLevelConfiguration"}})
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationFieldsTable struct {
-	Kind       diefields.Field[*PriorityLevelConfiguration, string]
-	APIVersion diefields.Field[*PriorityLevelConfiguration, string]
-	Metadata   diefields.Struct[*PriorityLevelConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[*PriorityLevelConfiguration, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
-	Status     diefields.Struct[*PriorityLevelConfiguration, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
-}
-
-var priorityLevelConfigurationFields = &diefields.Table[*priorityLevelConfigurationFieldsTable]{Build: func() (f *priorityLevelConfigurationFieldsTable) {
-	f = new(priorityLevelConfigurationFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*PriorityLevelConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[*PriorityLevelConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[*PriorityLevelConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[*PriorityLevelConfiguration, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[*PriorityLevelConfiguration, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]("status")
-	return
+var priorityLevelConfigurationFields = diefields.Table{Of: (*PriorityLevelConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*string)(nil)},
+	{Wire: "apiVersion", Type: (*string)(nil)},
+	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
+	{Wire: "spec", Kind: diefields.Struct, Die: (*PriorityLevelConfigurationSpecDie)(nil), DieMut: (*PriorityLevelConfigurationSpecDieMut)(nil)},
+	{Wire: "status", Kind: diefields.Struct, Die: (*PriorityLevelConfigurationStatusDie)(nil), DieMut: (*PriorityLevelConfigurationStatusDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1139,7 +996,7 @@ var priorityLevelConfigurationFields = &diefields.Table[*priorityLevelConfigurat
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PriorityLevelConfigurationDie) Kind() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationFields.Get().Kind)
+	return diefields.ValueOf[string](d, &priorityLevelConfigurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1147,25 +1004,25 @@ func (d *PriorityLevelConfigurationDie) Kind() diefields.Value[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PriorityLevelConfigurationDie) APIVersion() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationFields.Get().APIVersion)
+	return diefields.ValueOf[string](d, &priorityLevelConfigurationFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityLevelConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
-	return diefields.Child(d, priorityLevelConfigurationFields.Get().Metadata)
+	return diefields.Child(d, &priorityLevelConfigurationFields, 2).(*diemetav1.ObjectMetaDie)
 }
 
 // spec is the specification of the desired behavior of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDie) Spec() *PriorityLevelConfigurationSpecDie {
-	return diefields.Child(d, priorityLevelConfigurationFields.Get().Spec)
+	return diefields.Child(d, &priorityLevelConfigurationFields, 3).(*PriorityLevelConfigurationSpecDie)
 }
 
 // status is the current status of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDie) Status() *PriorityLevelConfigurationStatusDie {
-	return diefields.Child(d, priorityLevelConfigurationFields.Get().Status)
+	return diefields.Child(d, &priorityLevelConfigurationFields, 4).(*PriorityLevelConfigurationStatusDie)
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1174,7 +1031,7 @@ func (d *PriorityLevelConfigurationDie) Status() *PriorityLevelConfigurationStat
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
 func (d *PriorityLevelConfigurationDieMut) Kind() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationFields.Get().Kind)
+	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationFields, 0)
 }
 
 // APIVersion defines the versioned schema of this representation of an object.
@@ -1182,25 +1039,25 @@ func (d *PriorityLevelConfigurationDieMut) Kind() diefields.ValueMut[string] {
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 func (d *PriorityLevelConfigurationDieMut) APIVersion() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationFields.Get().APIVersion)
+	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationFields, 1)
 }
 
 // metadata is the standard object's metadata.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 func (d *PriorityLevelConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Metadata)
+	return diefields.ChildMut(d, &priorityLevelConfigurationFields, 2).(*diemetav1.ObjectMetaDieMut)
 }
 
 // spec is the specification of the desired behavior of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDieMut) Spec() *PriorityLevelConfigurationSpecDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Spec)
+	return diefields.ChildMut(d, &priorityLevelConfigurationFields, 3).(*PriorityLevelConfigurationSpecDieMut)
 }
 
 // status is the current status of a "request-priority".
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *PriorityLevelConfigurationDieMut) Status() *PriorityLevelConfigurationStatusDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationFields.Get().Status)
+	return diefields.ChildMut(d, &priorityLevelConfigurationFields, 4).(*PriorityLevelConfigurationStatusDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1232,80 +1089,66 @@ func (*PriorityLevelConfigurationConditionDieMut) DieFrom(b diebase.DieMutBase[*
 
 var PriorityLevelConfigurationConditionBlank = diebase.Blank[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationConditionFieldsTable struct {
-	Type               diefields.Field[*PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]
-	Status             diefields.Field[*PriorityLevelConfigurationCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[*PriorityLevelConfigurationCondition, diemetav1.Time]
-	Reason             diefields.Field[*PriorityLevelConfigurationCondition, string]
-	Message            diefields.Field[*PriorityLevelConfigurationCondition, string]
-}
-
-var priorityLevelConfigurationConditionFields = &diefields.Table[*priorityLevelConfigurationConditionFieldsTable]{Build: func() (f *priorityLevelConfigurationConditionFieldsTable) {
-	f = new(priorityLevelConfigurationConditionFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]("type")
-	f.Status = diefields.NewField[*PriorityLevelConfigurationCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[*PriorityLevelConfigurationCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[*PriorityLevelConfigurationCondition, string]("reason")
-	f.Message = diefields.NewField[*PriorityLevelConfigurationCondition, string]("message")
-	return
+var priorityLevelConfigurationConditionFields = diefields.Table{Of: (*PriorityLevelConfigurationCondition)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*PriorityLevelConfigurationConditionType)(nil)},
+	{Wire: "status", Type: (*ConditionStatus)(nil)},
+	{Wire: "lastTransitionTime", Type: (*diemetav1.Time)(nil)},
+	{Wire: "reason", Type: (*string)(nil)},
+	{Wire: "message", Type: (*string)(nil)},
 }}
 
 // type is the type of the condition.
 // Required.
 func (d *PriorityLevelConfigurationConditionDie) Type() diefields.Value[PriorityLevelConfigurationConditionType] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Type)
+	return diefields.ValueOf[PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationConditionFields, 0)
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *PriorityLevelConfigurationConditionDie) Status() diefields.Value[ConditionStatus] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Status)
+	return diefields.ValueOf[ConditionStatus](d, &priorityLevelConfigurationConditionFields, 1)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *PriorityLevelConfigurationConditionDie) LastTransitionTime() diefields.Value[diemetav1.Time] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().LastTransitionTime)
+	return diefields.ValueOf[diemetav1.Time](d, &priorityLevelConfigurationConditionFields, 2)
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *PriorityLevelConfigurationConditionDie) Reason() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Reason)
+	return diefields.ValueOf[string](d, &priorityLevelConfigurationConditionFields, 3)
 }
 
 // message is a human-readable message indicating details about last transition.
 func (d *PriorityLevelConfigurationConditionDie) Message() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationConditionFields.Get().Message)
+	return diefields.ValueOf[string](d, &priorityLevelConfigurationConditionFields, 4)
 }
 
 // type is the type of the condition.
 // Required.
 func (d *PriorityLevelConfigurationConditionDieMut) Type() diefields.ValueMut[PriorityLevelConfigurationConditionType] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Type)
+	return diefields.ValueMutOf[PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationConditionFields, 0)
 }
 
 // status is the status of the condition.
 // Should be specified and set to one of True, False, Unknown.
 func (d *PriorityLevelConfigurationConditionDieMut) Status() diefields.ValueMut[ConditionStatus] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Status)
+	return diefields.ValueMutOf[ConditionStatus](d, &priorityLevelConfigurationConditionFields, 1)
 }
 
 // lastTransitionTime is the last time the condition transitioned from one status to another.
 func (d *PriorityLevelConfigurationConditionDieMut) LastTransitionTime() diefields.ValueMut[diemetav1.Time] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().LastTransitionTime)
+	return diefields.ValueMutOf[diemetav1.Time](d, &priorityLevelConfigurationConditionFields, 2)
 }
 
 // reason is a unique, one-word, CamelCase reason for the condition's last transition.
 func (d *PriorityLevelConfigurationConditionDieMut) Reason() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Reason)
+	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationConditionFields, 3)
 }
 
 // message is a human-readable message indicating details about last transition.
 func (d *PriorityLevelConfigurationConditionDieMut) Message() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationConditionFields.Get().Message)
+	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationConditionFields, 4)
 }
 
 // PriorityLevelConfigurationList is a list of PriorityLevelConfiguration objects.
@@ -1359,30 +1202,20 @@ func (*PriorityLevelConfigurationReferenceDieMut) DieFrom(b diebase.DieMutBase[*
 
 var PriorityLevelConfigurationReferenceBlank = diebase.Blank[PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationReferenceFieldsTable struct {
-	Name diefields.Field[*PriorityLevelConfigurationReference, string]
-}
-
-var priorityLevelConfigurationReferenceFields = &diefields.Table[*priorityLevelConfigurationReferenceFieldsTable]{Build: func() (f *priorityLevelConfigurationReferenceFieldsTable) {
-	f = new(priorityLevelConfigurationReferenceFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*PriorityLevelConfigurationReference, string]("name")
-	return
+var priorityLevelConfigurationReferenceFields = diefields.Table{Of: (*PriorityLevelConfigurationReference)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name is the name of the priority level configuration being referenced
 // Required.
 func (d *PriorityLevelConfigurationReferenceDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, priorityLevelConfigurationReferenceFields.Get().Name)
+	return diefields.ValueOf[string](d, &priorityLevelConfigurationReferenceFields, 0)
 }
 
 // name is the name of the priority level configuration being referenced
 // Required.
 func (d *PriorityLevelConfigurationReferenceDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationReferenceFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &priorityLevelConfigurationReferenceFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1414,22 +1247,10 @@ func (*PriorityLevelConfigurationSpecDieMut) DieFrom(b diebase.DieMutBase[*Prior
 
 var PriorityLevelConfigurationSpecBlank = diebase.Blank[PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationSpecFieldsTable struct {
-	Type    diefields.Field[*PriorityLevelConfigurationSpec, PriorityLevelEnablement]
-	Limited diefields.Struct[*PriorityLevelConfigurationSpec, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
-	Exempt  diefields.Struct[*PriorityLevelConfigurationSpec, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
-}
-
-var priorityLevelConfigurationSpecFields = &diefields.Table[*priorityLevelConfigurationSpecFieldsTable]{Build: func() (f *priorityLevelConfigurationSpecFieldsTable) {
-	f = new(priorityLevelConfigurationSpecFieldsTable)
-	_ = annotated
-	f.Type = diefields.NewField[*PriorityLevelConfigurationSpec, PriorityLevelEnablement]("type")
-	f.Limited = diefields.NewStruct[*PriorityLevelConfigurationSpec, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]("limited")
-	f.Exempt = diefields.NewStruct[*PriorityLevelConfigurationSpec, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]("exempt")
-	return
+var priorityLevelConfigurationSpecFields = diefields.Table{Of: (*PriorityLevelConfigurationSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "type", Type: (*PriorityLevelEnablement)(nil)},
+	{Wire: "limited", Kind: diefields.Struct, Die: (*LimitedPriorityLevelConfigurationDie)(nil), DieMut: (*LimitedPriorityLevelConfigurationDieMut)(nil)},
+	{Wire: "exempt", Kind: diefields.Struct, Die: (*ExemptPriorityLevelConfigurationDie)(nil), DieMut: (*ExemptPriorityLevelConfigurationDieMut)(nil)},
 }}
 
 // type indicates whether this priority level is subject to
@@ -1442,13 +1263,13 @@ var priorityLevelConfigurationSpecFields = &diefields.Table[*priorityLevelConfig
 // capacity is made available exclusively to this priority level.
 // Required.
 func (d *PriorityLevelConfigurationSpecDie) Type() diefields.Value[PriorityLevelEnablement] {
-	return diefields.ValueOf(d, priorityLevelConfigurationSpecFields.Get().Type)
+	return diefields.ValueOf[PriorityLevelEnablement](d, &priorityLevelConfigurationSpecFields, 0)
 }
 
 // limited specifies how requests are handled for a Limited priority level.
 // This field must be non-empty if and only if type is `"Limited"`.
 func (d *PriorityLevelConfigurationSpecDie) Limited() *LimitedPriorityLevelConfigurationDie {
-	return diefields.Child(d, priorityLevelConfigurationSpecFields.Get().Limited)
+	return diefields.Child(d, &priorityLevelConfigurationSpecFields, 1).(*LimitedPriorityLevelConfigurationDie)
 }
 
 // exempt specifies how requests are handled for an exempt priority level.
@@ -1457,7 +1278,7 @@ func (d *PriorityLevelConfigurationSpecDie) Limited() *LimitedPriorityLevelConfi
 // If empty and `type` is `"Exempt"` then the default values
 // for `ExemptPriorityLevelConfiguration` apply.
 func (d *PriorityLevelConfigurationSpecDie) Exempt() *ExemptPriorityLevelConfigurationDie {
-	return diefields.Child(d, priorityLevelConfigurationSpecFields.Get().Exempt)
+	return diefields.Child(d, &priorityLevelConfigurationSpecFields, 2).(*ExemptPriorityLevelConfigurationDie)
 }
 
 // type indicates whether this priority level is subject to
@@ -1470,13 +1291,13 @@ func (d *PriorityLevelConfigurationSpecDie) Exempt() *ExemptPriorityLevelConfigu
 // capacity is made available exclusively to this priority level.
 // Required.
 func (d *PriorityLevelConfigurationSpecDieMut) Type() diefields.ValueMut[PriorityLevelEnablement] {
-	return diefields.ValueMutOf(d, priorityLevelConfigurationSpecFields.Get().Type)
+	return diefields.ValueMutOf[PriorityLevelEnablement](d, &priorityLevelConfigurationSpecFields, 0)
 }
 
 // limited specifies how requests are handled for a Limited priority level.
 // This field must be non-empty if and only if type is `"Limited"`.
 func (d *PriorityLevelConfigurationSpecDieMut) Limited() *LimitedPriorityLevelConfigurationDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationSpecFields.Get().Limited)
+	return diefields.ChildMut(d, &priorityLevelConfigurationSpecFields, 1).(*LimitedPriorityLevelConfigurationDieMut)
 }
 
 // exempt specifies how requests are handled for an exempt priority level.
@@ -1485,7 +1306,7 @@ func (d *PriorityLevelConfigurationSpecDieMut) Limited() *LimitedPriorityLevelCo
 // If empty and `type` is `"Exempt"` then the default values
 // for `ExemptPriorityLevelConfiguration` apply.
 func (d *PriorityLevelConfigurationSpecDieMut) Exempt() *ExemptPriorityLevelConfigurationDieMut {
-	return diefields.ChildMut(d, priorityLevelConfigurationSpecFields.Get().Exempt)
+	return diefields.ChildMut(d, &priorityLevelConfigurationSpecFields, 2).(*ExemptPriorityLevelConfigurationDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1517,28 +1338,18 @@ func (*PriorityLevelConfigurationStatusDieMut) DieFrom(b diebase.DieMutBase[*Pri
 
 var PriorityLevelConfigurationStatusBlank = diebase.Blank[PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type priorityLevelConfigurationStatusFieldsTable struct {
-	Conditions diefields.ListMapField[*PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType]
-}
-
-var priorityLevelConfigurationStatusFields = &diefields.Table[*priorityLevelConfigurationStatusFieldsTable]{Build: func() (f *priorityLevelConfigurationStatusFieldsTable) {
-	f = new(priorityLevelConfigurationStatusFieldsTable)
-	_ = annotated
-	f.Conditions = diefields.NewListMap[*PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]("conditions", func(k PriorityLevelConfigurationConditionType) []any { return []any{k} }, func(e PriorityLevelConfigurationCondition) PriorityLevelConfigurationConditionType { return e.Type })
-	return
+var priorityLevelConfigurationStatusFields = diefields.Table{Of: (*PriorityLevelConfigurationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*PriorityLevelConfigurationCondition)(nil), Die: (*PriorityLevelConfigurationConditionDie)(nil), DieMut: (*PriorityLevelConfigurationConditionDieMut)(nil), Key: func(k PriorityLevelConfigurationConditionType) []any { return []any{k} }, KeyOf: func(e PriorityLevelConfigurationCondition) PriorityLevelConfigurationConditionType { return e.Type }},
 }}
 
 // `conditions` is the current state of "request-priority".
 func (d *PriorityLevelConfigurationStatusDie) Conditions() *PriorityLevelConfigurationConditionListMap {
-	return diefields.ListMapOf(d, priorityLevelConfigurationStatusFields.Get().Conditions)
+	return diefields.ListMapOf[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationStatusFields, 0)
 }
 
 // `conditions` is the current state of "request-priority".
 func (d *PriorityLevelConfigurationStatusDieMut) Conditions() *PriorityLevelConfigurationConditionListMapMut {
-	return diefields.ListMapMutOf(d, priorityLevelConfigurationStatusFields.Get().Conditions)
+	return diefields.ListMapMutOf[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationStatusFields, 0)
 }
 
 // +kubebuilder:object:generate=false
@@ -1570,22 +1381,10 @@ func (*QueuingConfigurationDieMut) DieFrom(b diebase.DieMutBase[*QueuingConfigur
 
 var QueuingConfigurationBlank = diebase.Blank[QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type queuingConfigurationFieldsTable struct {
-	Queues           diefields.Field[*QueuingConfiguration, int32]
-	HandSize         diefields.Field[*QueuingConfiguration, int32]
-	QueueLengthLimit diefields.Field[*QueuingConfiguration, int32]
-}
-
-var queuingConfigurationFields = &diefields.Table[*queuingConfigurationFieldsTable]{Build: func() (f *queuingConfigurationFieldsTable) {
-	f = new(queuingConfigurationFieldsTable)
-	_ = annotated
-	f.Queues = diefields.NewField[*QueuingConfiguration, int32]("queues")
-	f.HandSize = diefields.NewField[*QueuingConfiguration, int32]("handSize")
-	f.QueueLengthLimit = diefields.NewField[*QueuingConfiguration, int32]("queueLengthLimit")
-	return
+var queuingConfigurationFields = diefields.Table{Of: (*QueuingConfiguration)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "queues", Type: (*int32)(nil)},
+	{Wire: "handSize", Type: (*int32)(nil)},
+	{Wire: "queueLengthLimit", Type: (*int32)(nil)},
 }}
 
 // queues is the number of queues for this priority level. The
@@ -1595,7 +1394,7 @@ var queuingConfigurationFields = &diefields.Table[*queuingConfigurationFieldsTab
 // associated flow schemas irrelevant.  This field has a default
 // value of 64.
 func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
-	return diefields.ValueOf(d, queuingConfigurationFields.Get().Queues)
+	return diefields.ValueOf[int32](d, &queuingConfigurationFields, 0)
 }
 
 // handSize is a small positive number that configures the
@@ -1610,7 +1409,7 @@ func (d *QueuingConfigurationDie) Queues() diefields.Value[int32] {
 // documentation for more extensive guidance on setting this
 // field.  This field has a default value of 8.
 func (d *QueuingConfigurationDie) HandSize() diefields.Value[int32] {
-	return diefields.ValueOf(d, queuingConfigurationFields.Get().HandSize)
+	return diefields.ValueOf[int32](d, &queuingConfigurationFields, 1)
 }
 
 // queueLengthLimit is the maximum number of requests allowed to
@@ -1618,7 +1417,7 @@ func (d *QueuingConfigurationDie) HandSize() diefields.Value[int32] {
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
 func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
-	return diefields.ValueOf(d, queuingConfigurationFields.Get().QueueLengthLimit)
+	return diefields.ValueOf[int32](d, &queuingConfigurationFields, 2)
 }
 
 // queues is the number of queues for this priority level. The
@@ -1628,7 +1427,7 @@ func (d *QueuingConfigurationDie) QueueLengthLimit() diefields.Value[int32] {
 // associated flow schemas irrelevant.  This field has a default
 // value of 64.
 func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().Queues)
+	return diefields.ValueMutOf[int32](d, &queuingConfigurationFields, 0)
 }
 
 // handSize is a small positive number that configures the
@@ -1643,7 +1442,7 @@ func (d *QueuingConfigurationDieMut) Queues() diefields.ValueMut[int32] {
 // documentation for more extensive guidance on setting this
 // field.  This field has a default value of 8.
 func (d *QueuingConfigurationDieMut) HandSize() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().HandSize)
+	return diefields.ValueMutOf[int32](d, &queuingConfigurationFields, 1)
 }
 
 // queueLengthLimit is the maximum number of requests allowed to
@@ -1651,7 +1450,7 @@ func (d *QueuingConfigurationDieMut) HandSize() diefields.ValueMut[int32] {
 // excess requests are rejected.  This value must be positive.  If
 // not specified, it will be defaulted to 50.
 func (d *QueuingConfigurationDieMut) QueueLengthLimit() diefields.ValueMut[int32] {
-	return diefields.ValueMutOf(d, queuingConfigurationFields.Get().QueueLengthLimit)
+	return diefields.ValueMutOf[int32](d, &queuingConfigurationFields, 2)
 }
 
 // +kubebuilder:object:generate=false
@@ -1691,40 +1490,26 @@ func (*ResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*ResourcePolicyRul
 
 var ResourcePolicyRuleBlank = diebase.Blank[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type resourcePolicyRuleFieldsTable struct {
-	Verbs        diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups    diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources    diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ClusterScope diefields.Field[*ResourcePolicyRule, bool]
-	Namespaces   diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-}
-
-var resourcePolicyRuleFields = &diefields.Table[*resourcePolicyRuleFieldsTable]{Build: func() (f *resourcePolicyRuleFieldsTable) {
-	f = new(resourcePolicyRuleFieldsTable)
-	_ = annotated
-	f.Verbs = diefields.NewValueList[*ResourcePolicyRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[*ResourcePolicyRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[*ResourcePolicyRule, string]("resources")
-	f.ClusterScope = diefields.NewField[*ResourcePolicyRule, bool]("clusterScope")
-	f.Namespaces = diefields.NewValueList[*ResourcePolicyRule, string]("namespaces")
-	return
+var resourcePolicyRuleFields = diefields.Table{Of: (*ResourcePolicyRule)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "verbs", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "apiGroups", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "resources", Kind: diefields.Items, Type: (*string)(nil)},
+	{Wire: "clusterScope", Type: (*bool)(nil)},
+	{Wire: "namespaces", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Verbs)
+	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 0)
 }
 
 // apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().APIGroups)
+	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 1)
 }
 
 // resources is a list of matching resources (i.e., lowercase
@@ -1733,7 +1518,7 @@ func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Va
 // "*" matches all resources and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Resources)
+	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 2)
 }
 
 // clusterScope indicates whether to match requests that do not
@@ -1742,7 +1527,7 @@ func (d *ResourcePolicyRuleDie) Resources() *diefields.List[string, diefields.Va
 // If this field is omitted or false then the `namespaces` field
 // must contain a non-empty list.
 func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
-	return diefields.ValueOf(d, resourcePolicyRuleFields.Get().ClusterScope)
+	return diefields.ValueOf[bool](d, &resourcePolicyRuleFields, 3)
 }
 
 // namespaces is a list of target namespaces that restricts
@@ -1754,21 +1539,21 @@ func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
 // that).
 // This list may be empty, but only if `clusterScope` is true.
 func (d *ResourcePolicyRuleDie) Namespaces() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ListOf(d, resourcePolicyRuleFields.Get().Namespaces)
+	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 4)
 }
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Verbs)
+	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 0)
 }
 
 // apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().APIGroups)
+	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 1)
 }
 
 // resources is a list of matching resources (i.e., lowercase
@@ -1777,7 +1562,7 @@ func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefie
 // "*" matches all resources and, if present, must be the only entry.
 // Required.
 func (d *ResourcePolicyRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Resources)
+	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 2)
 }
 
 // clusterScope indicates whether to match requests that do not
@@ -1786,7 +1571,7 @@ func (d *ResourcePolicyRuleDieMut) Resources() *diefields.ListMut[string, diefie
 // If this field is omitted or false then the `namespaces` field
 // must contain a non-empty list.
 func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
-	return diefields.ValueMutOf(d, resourcePolicyRuleFields.Get().ClusterScope)
+	return diefields.ValueMutOf[bool](d, &resourcePolicyRuleFields, 3)
 }
 
 // namespaces is a list of target namespaces that restricts
@@ -1798,7 +1583,7 @@ func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
 // that).
 // This list may be empty, but only if `clusterScope` is true.
 func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ListMutOf(d, resourcePolicyRuleFields.Get().Namespaces)
+	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 4)
 }
 
 // +kubebuilder:object:generate=false
@@ -1830,44 +1615,33 @@ func (*ServiceAccountSubjectDieMut) DieFrom(b diebase.DieMutBase[*ServiceAccount
 
 var ServiceAccountSubjectBlank = diebase.Blank[ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type serviceAccountSubjectFieldsTable struct {
-	Namespace diefields.Field[*ServiceAccountSubject, string]
-	Name      diefields.Field[*ServiceAccountSubject, string]
-}
-
-var serviceAccountSubjectFields = &diefields.Table[*serviceAccountSubjectFieldsTable]{Build: func() (f *serviceAccountSubjectFieldsTable) {
-	f = new(serviceAccountSubjectFieldsTable)
-	_ = annotated
-	f.Namespace = diefields.NewField[*ServiceAccountSubject, string]("namespace")
-	f.Name = diefields.NewField[*ServiceAccountSubject, string]("name")
-	return
+var serviceAccountSubjectFields = diefields.Table{Of: (*ServiceAccountSubject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "namespace", Type: (*string)(nil)},
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // namespace is the namespace of matching ServiceAccount objects.
 // Required.
 func (d *ServiceAccountSubjectDie) Namespace() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceAccountSubjectFields.Get().Namespace)
+	return diefields.ValueOf[string](d, &serviceAccountSubjectFields, 0)
 }
 
 // name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
 func (d *ServiceAccountSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, serviceAccountSubjectFields.Get().Name)
+	return diefields.ValueOf[string](d, &serviceAccountSubjectFields, 1)
 }
 
 // namespace is the namespace of matching ServiceAccount objects.
 // Required.
 func (d *ServiceAccountSubjectDieMut) Namespace() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceAccountSubjectFields.Get().Namespace)
+	return diefields.ValueMutOf[string](d, &serviceAccountSubjectFields, 0)
 }
 
 // name is the name of matching ServiceAccount objects, or "*" to match regardless of name.
 // Required.
 func (d *ServiceAccountSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, serviceAccountSubjectFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &serviceAccountSubjectFields, 1)
 }
 
 // +kubebuilder:object:generate=false
@@ -1900,62 +1674,53 @@ func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[*Subject, *SubjectDie, *Subje
 
 var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type subjectFieldsTable struct {
-	Kind           diefields.Field[*Subject, SubjectKind]
-	User           diefields.Struct[*Subject, *UserSubjectDie, *UserSubjectDieMut]
-	Group          diefields.Struct[*Subject, *GroupSubjectDie, *GroupSubjectDieMut]
-	ServiceAccount diefields.Struct[*Subject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
-}
-
-var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subjectFieldsTable) {
-	f = new(subjectFieldsTable)
-	_ = annotated
-	f.Kind = diefields.NewField[*Subject, SubjectKind]("kind")
-	f.User = diefields.NewStruct[*Subject, *UserSubjectDie, *UserSubjectDieMut]("user")
-	f.Group = diefields.NewStruct[*Subject, *GroupSubjectDie, *GroupSubjectDieMut]("group")
-	f.ServiceAccount = diefields.NewStruct[*Subject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]("serviceAccount")
-	return
+var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "kind", Type: (*SubjectKind)(nil)},
+	{Wire: "user", Kind: diefields.Struct, Die: (*UserSubjectDie)(nil), DieMut: (*UserSubjectDieMut)(nil)},
+	{Wire: "group", Kind: diefields.Struct, Die: (*GroupSubjectDie)(nil), DieMut: (*GroupSubjectDieMut)(nil)},
+	{Wire: "serviceAccount", Kind: diefields.Struct, Die: (*ServiceAccountSubjectDie)(nil), DieMut: (*ServiceAccountSubjectDieMut)(nil)},
 }}
 
 // kind indicates which one of the other fields is non-empty.
 // Required
 func (d *SubjectDie) Kind() diefields.Value[SubjectKind] {
-	return diefields.ValueOf(d, subjectFields.Get().Kind)
+	return diefields.ValueOf[SubjectKind](d, &subjectFields, 0)
 }
 
 // user matches based on username.
-func (d *SubjectDie) User() *UserSubjectDie { return diefields.Child(d, subjectFields.Get().User) }
+func (d *SubjectDie) User() *UserSubjectDie {
+	return diefields.Child(d, &subjectFields, 1).(*UserSubjectDie)
+}
 
 // group matches based on user group name.
-func (d *SubjectDie) Group() *GroupSubjectDie { return diefields.Child(d, subjectFields.Get().Group) }
+func (d *SubjectDie) Group() *GroupSubjectDie {
+	return diefields.Child(d, &subjectFields, 2).(*GroupSubjectDie)
+}
 
 // serviceAccount matches ServiceAccounts.
 func (d *SubjectDie) ServiceAccount() *ServiceAccountSubjectDie {
-	return diefields.Child(d, subjectFields.Get().ServiceAccount)
+	return diefields.Child(d, &subjectFields, 3).(*ServiceAccountSubjectDie)
 }
 
 // kind indicates which one of the other fields is non-empty.
 // Required
 func (d *SubjectDieMut) Kind() diefields.ValueMut[SubjectKind] {
-	return diefields.ValueMutOf(d, subjectFields.Get().Kind)
+	return diefields.ValueMutOf[SubjectKind](d, &subjectFields, 0)
 }
 
 // user matches based on username.
 func (d *SubjectDieMut) User() *UserSubjectDieMut {
-	return diefields.ChildMut(d, subjectFields.Get().User)
+	return diefields.ChildMut(d, &subjectFields, 1).(*UserSubjectDieMut)
 }
 
 // group matches based on user group name.
 func (d *SubjectDieMut) Group() *GroupSubjectDieMut {
-	return diefields.ChildMut(d, subjectFields.Get().Group)
+	return diefields.ChildMut(d, &subjectFields, 2).(*GroupSubjectDieMut)
 }
 
 // serviceAccount matches ServiceAccounts.
 func (d *SubjectDieMut) ServiceAccount() *ServiceAccountSubjectDieMut {
-	return diefields.ChildMut(d, subjectFields.Get().ServiceAccount)
+	return diefields.ChildMut(d, &subjectFields, 3).(*ServiceAccountSubjectDieMut)
 }
 
 // +kubebuilder:object:generate=false
@@ -1987,30 +1752,20 @@ func (*UserSubjectDieMut) DieFrom(b diebase.DieMutBase[*UserSubject, *UserSubjec
 
 var UserSubjectBlank = diebase.Blank[UserSubject, *UserSubjectDie, *UserSubjectDieMut]()
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type userSubjectFieldsTable struct {
-	Name diefields.Field[*UserSubject, string]
-}
-
-var userSubjectFields = &diefields.Table[*userSubjectFieldsTable]{Build: func() (f *userSubjectFieldsTable) {
-	f = new(userSubjectFieldsTable)
-	_ = annotated
-	f.Name = diefields.NewField[*UserSubject, string]("name")
-	return
+var userSubjectFields = diefields.Table{Of: (*UserSubject)(nil), Annotated: &annotated, Fields: []diefields.Decl{
+	{Wire: "name", Type: (*string)(nil)},
 }}
 
 // name is the username that matches, or "*" to match all usernames.
 // Required.
 func (d *UserSubjectDie) Name() diefields.Value[string] {
-	return diefields.ValueOf(d, userSubjectFields.Get().Name)
+	return diefields.ValueOf[string](d, &userSubjectFields, 0)
 }
 
 // name is the username that matches, or "*" to match all usernames.
 // Required.
 func (d *UserSubjectDieMut) Name() diefields.ValueMut[string] {
-	return diefields.ValueMutOf(d, userSubjectFields.Get().Name)
+	return diefields.ValueMutOf[string](d, &userSubjectFields, 0)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2165,26 +1920,26 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/flowcontrol/v1beta2",
 	},
 	Tables: func() {
-		exemptPriorityLevelConfigurationFields.Get()
-		flowDistinguisherMethodFields.Get()
-		flowSchemaFields.Get()
-		flowSchemaConditionFields.Get()
-		flowSchemaSpecFields.Get()
-		flowSchemaStatusFields.Get()
-		groupSubjectFields.Get()
-		limitResponseFields.Get()
-		limitedPriorityLevelConfigurationFields.Get()
-		nonResourcePolicyRuleFields.Get()
-		policyRulesWithSubjectsFields.Get()
-		priorityLevelConfigurationFields.Get()
-		priorityLevelConfigurationConditionFields.Get()
-		priorityLevelConfigurationReferenceFields.Get()
-		priorityLevelConfigurationSpecFields.Get()
-		priorityLevelConfigurationStatusFields.Get()
-		queuingConfigurationFields.Get()
-		resourcePolicyRuleFields.Get()
-		serviceAccountSubjectFields.Get()
-		subjectFields.Get()
-		userSubjectFields.Get()
+		exemptPriorityLevelConfigurationFields.Build()
+		flowDistinguisherMethodFields.Build()
+		flowSchemaFields.Build()
+		flowSchemaConditionFields.Build()
+		flowSchemaSpecFields.Build()
+		flowSchemaStatusFields.Build()
+		groupSubjectFields.Build()
+		limitResponseFields.Build()
+		limitedPriorityLevelConfigurationFields.Build()
+		nonResourcePolicyRuleFields.Build()
+		policyRulesWithSubjectsFields.Build()
+		priorityLevelConfigurationFields.Build()
+		priorityLevelConfigurationConditionFields.Build()
+		priorityLevelConfigurationReferenceFields.Build()
+		priorityLevelConfigurationSpecFields.Build()
+		priorityLevelConfigurationStatusFields.Build()
+		queuingConfigurationFields.Build()
+		resourcePolicyRuleFields.Build()
+		serviceAccountSubjectFields.Build()
+		subjectFields.Build()
+		userSubjectFields.Build()
 	},
 })
