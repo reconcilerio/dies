@@ -24,7 +24,8 @@ import (
 
 // StampE is an immutable die's DieStamp for a fn that can fail, such as a
 // client reading into the die: it passes fn a mutable copy of the die, and
-// returns an immutable die of the copy, as fn left it, with fn's error.
+// returns an immutable die of the copy, as fn left it, with fn's error. It is the
+// die's DieStampE, for generic code.
 //
 //	current, err := die.StampE(DeploymentBlank, func(m *DeploymentDieMut) error {
 //		return c.Get(ctx, key, m)

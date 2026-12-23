@@ -44,7 +44,7 @@ import (
 // APIServiceDie is immutable: it reads.
 // [APIServiceDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceDie struct {
-	diebase.DieBase[*APIService, *APIServiceDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -52,7 +52,7 @@ type APIServiceDie struct {
 
 // APIServiceDieMut is the mutable die of [APIService]: see [APIServiceDie].
 type APIServiceDieMut struct {
-	diebase.DieMutBase[*APIService, *APIServiceDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -65,11 +65,30 @@ func (d *APIServiceDie) DieStamp(fn func(m *APIServiceDieMut)) *APIServiceDie {
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceDie) DieStampE[F ~func(m *APIServiceDieMut) error](fn F) (*APIServiceDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *APIServiceDie) DieStampAtomic[F ~func(m *APIServiceDieMut) error](fns ...F) (*APIServiceDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *APIServiceDie) DieMutable() *APIServiceDieMut {
 	m := new(APIServiceDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceDie) DieTypes() (value, other any) {
+	return (*APIService)(nil), (*APIServiceDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -145,6 +164,13 @@ func (d *APIServiceDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *APIServiceDie) DieRelease() *APIService {
+	r := new(APIService)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*APIServiceDie) DieValue(*APIService) {}
 
@@ -156,12 +182,59 @@ func (d *APIServiceDieMut) DieStamp(fn func(m *APIServiceDieMut)) *APIServiceDie
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceDieMut) DieStampE[F ~func(m *APIServiceDieMut) error](fn F) (*APIServiceDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *APIServiceDieMut) DieStampAtomic[F ~func(m *APIServiceDieMut) error](fns ...F) (*APIServiceDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *APIServiceDieMut) DieObserve[F ~func(m *APIServiceDieMut, c diebase.Change[*APIServiceDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *APIServiceDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *APIServiceDieMut) DieImmutable() *APIServiceDie {
+	out := new(APIServiceDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *APIServiceDieMut) DieReadOnly() *APIServiceDie {
 	out := new(APIServiceDie)
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceDieMut) DieTypes() (value, other any) {
+	return (*APIService)(nil), (*APIServiceDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *APIServiceDieMut) DieFeed(r *APIService) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *APIServiceDieMut) Equal(o *APIServiceDieMut) bool { return diebase.Equal(d, o) }
@@ -236,6 +309,13 @@ func (d *APIServiceDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *APIServiceDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *APIServiceDieMut) DieRelease() *APIService {
+	r := new(APIService)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -333,7 +413,7 @@ func (d *APIServiceDieMut) Status() *APIServiceStatusDieMut {
 // APIServiceConditionDie is immutable: it reads.
 // [APIServiceConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceConditionDie struct {
-	diebase.DieBase[*APIServiceCondition, *APIServiceConditionDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -341,7 +421,7 @@ type APIServiceConditionDie struct {
 
 // APIServiceConditionDieMut is the mutable die of [APIServiceCondition]: see [APIServiceConditionDie].
 type APIServiceConditionDieMut struct {
-	diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -354,11 +434,30 @@ func (d *APIServiceConditionDie) DieStamp(fn func(m *APIServiceConditionDieMut))
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceConditionDie) DieStampE[F ~func(m *APIServiceConditionDieMut) error](fn F) (*APIServiceConditionDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *APIServiceConditionDie) DieStampAtomic[F ~func(m *APIServiceConditionDieMut) error](fns ...F) (*APIServiceConditionDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *APIServiceConditionDie) DieMutable() *APIServiceConditionDieMut {
 	m := new(APIServiceConditionDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceConditionDie) DieTypes() (value, other any) {
+	return (*APIServiceCondition)(nil), (*APIServiceConditionDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -381,11 +480,53 @@ func (d *APIServiceConditionDieMut) DieStamp(fn func(m *APIServiceConditionDieMu
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceConditionDieMut) DieStampE[F ~func(m *APIServiceConditionDieMut) error](fn F) (*APIServiceConditionDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *APIServiceConditionDieMut) DieStampAtomic[F ~func(m *APIServiceConditionDieMut) error](fns ...F) (*APIServiceConditionDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *APIServiceConditionDieMut) DieObserve[F ~func(m *APIServiceConditionDieMut, c diebase.Change[*APIServiceConditionDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *APIServiceConditionDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *APIServiceConditionDieMut) DieImmutable() *APIServiceConditionDie {
+	out := new(APIServiceConditionDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *APIServiceConditionDieMut) DieReadOnly() *APIServiceConditionDie {
 	out := new(APIServiceConditionDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceConditionDieMut) DieTypes() (value, other any) {
+	return (*APIServiceCondition)(nil), (*APIServiceConditionDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -517,7 +658,7 @@ func NewAPIServiceListMut(items ...*APIServiceDieMut) *APIServiceListDieMut {
 // APIServiceSpecDie is immutable: it reads.
 // [APIServiceSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceSpecDie struct {
-	diebase.DieBase[*APIServiceSpec, *APIServiceSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -525,7 +666,7 @@ type APIServiceSpecDie struct {
 
 // APIServiceSpecDieMut is the mutable die of [APIServiceSpec]: see [APIServiceSpecDie].
 type APIServiceSpecDieMut struct {
-	diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -538,11 +679,30 @@ func (d *APIServiceSpecDie) DieStamp(fn func(m *APIServiceSpecDieMut)) *APIServi
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceSpecDie) DieStampE[F ~func(m *APIServiceSpecDieMut) error](fn F) (*APIServiceSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *APIServiceSpecDie) DieStampAtomic[F ~func(m *APIServiceSpecDieMut) error](fns ...F) (*APIServiceSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *APIServiceSpecDie) DieMutable() *APIServiceSpecDieMut {
 	m := new(APIServiceSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceSpecDie) DieTypes() (value, other any) {
+	return (*APIServiceSpec)(nil), (*APIServiceSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -565,11 +725,53 @@ func (d *APIServiceSpecDieMut) DieStamp(fn func(m *APIServiceSpecDieMut)) *APISe
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceSpecDieMut) DieStampE[F ~func(m *APIServiceSpecDieMut) error](fn F) (*APIServiceSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *APIServiceSpecDieMut) DieStampAtomic[F ~func(m *APIServiceSpecDieMut) error](fns ...F) (*APIServiceSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *APIServiceSpecDieMut) DieObserve[F ~func(m *APIServiceSpecDieMut, c diebase.Change[*APIServiceSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *APIServiceSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *APIServiceSpecDieMut) DieImmutable() *APIServiceSpecDie {
+	out := new(APIServiceSpecDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *APIServiceSpecDieMut) DieReadOnly() *APIServiceSpecDie {
 	out := new(APIServiceSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceSpecDieMut) DieTypes() (value, other any) {
+	return (*APIServiceSpec)(nil), (*APIServiceSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -736,7 +938,7 @@ func (d *APIServiceSpecDieMut) VersionPriority() *diefields.Int32ValueMut {
 // APIServiceStatusDie is immutable: it reads.
 // [APIServiceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceStatusDie struct {
-	diebase.DieBase[*APIServiceStatus, *APIServiceStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -744,7 +946,7 @@ type APIServiceStatusDie struct {
 
 // APIServiceStatusDieMut is the mutable die of [APIServiceStatus]: see [APIServiceStatusDie].
 type APIServiceStatusDieMut struct {
-	diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -757,11 +959,30 @@ func (d *APIServiceStatusDie) DieStamp(fn func(m *APIServiceStatusDieMut)) *APIS
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceStatusDie) DieStampE[F ~func(m *APIServiceStatusDieMut) error](fn F) (*APIServiceStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *APIServiceStatusDie) DieStampAtomic[F ~func(m *APIServiceStatusDieMut) error](fns ...F) (*APIServiceStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *APIServiceStatusDie) DieMutable() *APIServiceStatusDieMut {
 	m := new(APIServiceStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceStatusDie) DieTypes() (value, other any) {
+	return (*APIServiceStatus)(nil), (*APIServiceStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -784,11 +1005,53 @@ func (d *APIServiceStatusDieMut) DieStamp(fn func(m *APIServiceStatusDieMut)) *A
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *APIServiceStatusDieMut) DieStampE[F ~func(m *APIServiceStatusDieMut) error](fn F) (*APIServiceStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *APIServiceStatusDieMut) DieStampAtomic[F ~func(m *APIServiceStatusDieMut) error](fns ...F) (*APIServiceStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *APIServiceStatusDieMut) DieObserve[F ~func(m *APIServiceStatusDieMut, c diebase.Change[*APIServiceStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *APIServiceStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *APIServiceStatusDieMut) DieImmutable() *APIServiceStatusDie {
+	out := new(APIServiceStatusDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *APIServiceStatusDieMut) DieReadOnly() *APIServiceStatusDie {
 	out := new(APIServiceStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceStatusDieMut) DieTypes() (value, other any) {
+	return (*APIServiceStatus)(nil), (*APIServiceStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -827,7 +1090,7 @@ func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceReferenceDie struct {
-	diebase.DieBase[*ServiceReference, *ServiceReferenceDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -835,7 +1098,7 @@ type ServiceReferenceDie struct {
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
 type ServiceReferenceDieMut struct {
-	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -848,11 +1111,30 @@ func (d *ServiceReferenceDie) DieStamp(fn func(m *ServiceReferenceDieMut)) *Serv
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ServiceReferenceDie) DieStampE[F ~func(m *ServiceReferenceDieMut) error](fn F) (*ServiceReferenceDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *ServiceReferenceDie) DieStampAtomic[F ~func(m *ServiceReferenceDieMut) error](fns ...F) (*ServiceReferenceDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *ServiceReferenceDie) DieMutable() *ServiceReferenceDieMut {
 	m := new(ServiceReferenceDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ServiceReferenceDie) DieTypes() (value, other any) {
+	return (*ServiceReference)(nil), (*ServiceReferenceDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -875,11 +1157,53 @@ func (d *ServiceReferenceDieMut) DieStamp(fn func(m *ServiceReferenceDieMut)) *S
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ServiceReferenceDieMut) DieStampE[F ~func(m *ServiceReferenceDieMut) error](fn F) (*ServiceReferenceDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ServiceReferenceDieMut) DieStampAtomic[F ~func(m *ServiceReferenceDieMut) error](fns ...F) (*ServiceReferenceDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *ServiceReferenceDieMut) DieObserve[F ~func(m *ServiceReferenceDieMut, c diebase.Change[*ServiceReferenceDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *ServiceReferenceDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *ServiceReferenceDieMut) DieImmutable() *ServiceReferenceDie {
+	out := new(ServiceReferenceDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *ServiceReferenceDieMut) DieReadOnly() *ServiceReferenceDie {
 	out := new(ServiceReferenceDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ServiceReferenceDieMut) DieTypes() (value, other any) {
+	return (*ServiceReference)(nil), (*ServiceReferenceDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

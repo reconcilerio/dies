@@ -65,6 +65,37 @@ func init() {
 		h, p := s.handleState()
 		return h, p, true
 	}
+	core.MoveHandle = moveHandle
+}
+
+// moveHandle returns a copy of a handle, of its type, at a location of another
+// holder. A handle's type is a struct whose first field is its base, or a
+// struct of which that is so, which is found by reflection, rather than with a
+// method, which every handle type would have.
+func moveHandle(l any, h *core.Holder, at base.Path) (any, bool) {
+	if _, ok := l.(stated); !ok || reflect.TypeOf(l).Kind() != reflect.Pointer {
+		return nil, false
+	}
+	to := reflect.New(reflect.TypeOf(l).Elem())
+	to.Elem().Set(reflect.ValueOf(l).Elem())
+	for v := to.Elem(); v.Kind() == reflect.Struct && v.NumField() > 0 && v.CanInterface(); v = v.Field(0) {
+		switch b := v.Addr().Interface().(type) {
+		case *ValueBase:
+			n := len(at) - len(b.l.rel)
+			b.l = leaf{h: h, at: at[:n:n], rel: at[n:]}
+			return to.Interface(), true
+		case *ListBase:
+			b.h, b.at = h, at
+			return to.Interface(), true
+		case *ListMapBase:
+			b.h, b.at = h, at
+			return to.Interface(), true
+		case *MapBase:
+			b.h, b.at = h, at
+			return to.Interface(), true
+		}
+	}
+	return nil, false
 }
 
 // stated is a handle, with the state of the location it is of.

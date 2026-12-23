@@ -70,7 +70,9 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	//	})
 	//
 	// Writes don't fail, so neither does a stamp: one whose fn can, such as a
-	// client reading into the die, is a [StampE].
+	// client reading into the die, is a [StampE],
+	// which each die also has as a method, DieStampE, and [StampAtomic] as
+	// DieStampAtomic. An interface can't have them, as they are generic.
 	//
 	// The copy of a root has its intent; the copy of a die within another, or
 	// presented by a jig, is a new root holding its current value, as
@@ -101,8 +103,17 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	// DieStamp passes the die itself to fn, so its writes change it, and
 	// returns it, as fn left it.
 	DieStamp(fn func(m M)) M
+	// DieImmutable returns an immutable copy of the die: of a root, its value
+	// and intent; of a die within another, or presented by a jig, a new root
+	// holding its current value, as [DeepCopy] makes it. Later writes to the die
+	// never reach the copy.
+	//
+	//	m := web.DieMutable()
+	//	m.Spec().Replicas().Set(5)
+	//	frozen := m.DieImmutable() // 5 replicas, whatever m does next
+	DieImmutable() D
 	// DieReadOnly returns an immutable die of the same location, sharing this
-	// die's state rather than copying it, as [Immutable] does: it reads what is
+	// die's state rather than copying it, as DieImmutable does: it reads what is
 	// written through this die, later writes too, and is within the same root,
 	// so its [Root] is this die's root. It lets a method written for the
 	// immutable die serve the mutable die too:
@@ -132,10 +143,12 @@ type Die interface {
 // [DieBase] are ImmutableDies.
 type ImmutableDie interface {
 	Die
-	// dieMutableState marks the immutable dies. It returns the die's state, and
-	// the types of its value and of its mutable die: see [stateOf] and
-	// [MutableOf].
-	dieMutableState() (s *state, value, mutable reflect.Type)
+	// dieMutableState marks the immutable dies. It returns the die's state: see
+	// [stateOf].
+	dieMutableState() *state
+	// DieTypes returns nil pointers of the types of the die's value and of its
+	// mutable die, for functions of any die.
+	DieTypes() (value, other any)
 }
 
 // MutableDie is a mutable die of any type, for functions that take only
@@ -143,10 +156,12 @@ type ImmutableDie interface {
 // embed [DieMutBase] are MutableDies.
 type MutableDie interface {
 	Die
-	// dieImmutableState marks the mutable dies. It returns the die's state, and
-	// the types of its value and of its immutable die: see [stateOf] and
-	// [ImmutableOf].
-	dieImmutableState() (s *state, value, immutable reflect.Type)
+	// dieImmutableState marks the mutable dies. It returns the die's state: see
+	// [stateOf].
+	dieImmutableState() *state
+	// DieTypes returns nil pointers of the types of the die's value and of its
+	// immutable die, for functions of any die.
+	DieTypes() (value, other any)
 }
 
 // IsMutable reports whether a die is a mutable die.
@@ -161,39 +176,32 @@ func IsMutable(d any) bool {
 // [DieOf.DieMutable] only on an immutable die, and [DieMutOf.DieReadOnly]
 // only on a mutable one.
 //
-// It isn't generic, and has only the one method [Located] needs: every method
-// of a base, its embedded state's included, is a method of every die, which
-// Go compiles a wrapper of for each die type whether or not it is called. The
-// bases' internals are functions instead, over the state and the die's value
-// type, which the one unexported method of each base returns: see [stateOf].
+// It has only the one method [Located] needs: every method of a base, its
+// embedded state's included, is a method of every die, which Go compiles a
+// wrapper of for each die type whether or not it is called. The bases'
+// internals are functions instead, over the state, which the one unexported
+// method of each base returns, and the die's types: see [stateOf] and
+// [typesOf].
 type state struct {
 	h  *core.Holder
 	at Path
 }
 
-// elem returns the type P points to: the die's value type, or a die's struct.
-func elem[P any]() reflect.Type { return reflect.TypeFor[P]().Elem() }
-
 // DieBase holds the state of an immutable die, which embeds it by value, and
-// marks it immutable. P is the pointer type of the die's value and M of its
-// mutable die: an immutable DeploymentDie embeds
-// DieBase[*Deployment, *DeploymentDieMut].
-//
-// Its methods are few: Go compiles a method of a generic base twice for each
-// die type, for the base of its type arguments and for the die. The methods
-// that name the die's types, as [DieOf] has them, are declared by the die,
-// compiled once each, over functions that take any die: see methods.go.
-type DieBase[P, M any] struct {
+// marks it immutable. It isn't generic, as Go compiles the methods of a generic base for each die
+// type, again in every package that can reach the die. The methods that name
+// the die's types, as [DieOf] has them, are declared by the die, over functions
+// that take any die: see methods.go.
+type DieBase struct {
 	state
 }
 
 // DieMutBase holds the state of a mutable die, which embeds it by value, and
-// marks it mutable, as [DieBase] does an immutable one, of the pointer types
-// of its value and its immutable die.
+// marks it mutable, as [DieBase] does an immutable one.
 //
 // The zero value is a mutable, empty die, so a die allocated by a decoder can
 // be unmarshaled into.
-type DieMutBase[P, D any] struct {
+type DieMutBase struct {
 	state
 }
 
@@ -201,11 +209,11 @@ type DieMutBase[P, D any] struct {
 // the rest of those interfaces.
 var (
 	_ interface {
-		dieMutableState() (s *state, value, mutable reflect.Type)
-	} = (*DieBase[*struct{}, *struct{}])(nil)
+		dieMutableState() *state
+	} = (*DieBase)(nil)
 	_ interface {
-		dieImmutableState() (s *state, value, immutable reflect.Type)
-	} = (*DieMutBase[*struct{}, *struct{}])(nil)
+		dieImmutableState() *state
+	} = (*DieMutBase)(nil)
 )
 
 // Blank returns an immutable, empty die.
@@ -215,39 +223,43 @@ func Blank[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]]() D {
 
 // stateOf is how the packages of handles, jigs and unstructured dies reach
 // a die's state, through the functions installed below, and how this
-// package's functions of any die do: its state, and the type of its value.
-func stateOf(d any) (*state, reflect.Type, bool) {
+// package's functions of any die do.
+func stateOf(d any) (*state, bool) {
 	switch d := d.(type) {
 	case MutableDie:
-		s, t, _ := d.dieImmutableState()
-		return s, t, true
+		return d.dieImmutableState(), true
 	case ImmutableDie:
-		s, t, _ := d.dieMutableState()
-		return s, t, true
+		return d.dieMutableState(), true
 	}
-	return nil, nil, false
+	return nil, false
 }
 
-func (b *DieBase[P, M]) dieMutableState() (s *state, value, mutable reflect.Type) {
-	return &b.state, elem[P](), elem[M]()
+// dieTypes are the types a die's DieTypes returns nil pointers of: of its
+// value, and of its mutable die, or a mutable die's immutable one.
+type dieTypes struct{ value, other reflect.Type }
+
+// typesOf returns the types of a die, immutable or mutable.
+func typesOf(d any) dieTypes {
+	value, other := d.(interface{ DieTypes() (value, other any) }).DieTypes()
+	return dieTypes{value: reflect.TypeOf(value).Elem(), other: reflect.TypeOf(other).Elem()}
 }
 
-func (b *DieMutBase[P, D]) dieImmutableState() (s *state, value, immutable reflect.Type) {
-	return &b.state, elem[P](), elem[D]()
-}
+func (b *DieBase) dieMutableState() *state { return &b.state }
+
+func (b *DieMutBase) dieImmutableState() *state { return &b.state }
 
 // ImmutableOf returns an immutable copy of a mutable die, as [Immutable]
 // does, for code that doesn't name the die's types, such as a client that
 // decodes into a mutable die and returns the immutable die it was given.
 func ImmutableOf(m MutableDie) ImmutableDie {
-	_, _, t := m.dieImmutableState()
+	t := typesOf(m).other
 	return dies.New(t, core.Must(mustRef(m).CopyOf(false)), nil).(ImmutableDie)
 }
 
 // MutableOf returns a mutable copy of an immutable die, as its DieMutable
 // does, for code that doesn't name the die's types.
 func MutableOf(d ImmutableDie) MutableDie {
-	_, _, t := d.dieMutableState()
+	t := typesOf(d).other
 	return dies.New(t, core.Must(mustRef(d).CopyOf(true)), nil).(MutableDie)
 }
 
@@ -266,11 +278,11 @@ func UnmarshalImmutable(d ImmutableDie, data []byte) (ImmutableDie, error) {
 
 func init() {
 	core.StateOf = func(d any) (*core.Holder, Path, bool) {
-		s, t, ok := stateOf(d)
+		s, ok := stateOf(d)
 		if !ok {
 			return nil, nil, false
 		}
-		return holdOf(s, t), s.at, true
+		return holdOf(s, d), s.at, true
 	}
 	core.SetState = func(d any, h *core.Holder, at Path) {
 		if len(at) == 0 {
@@ -278,33 +290,34 @@ func init() {
 			t := reflect.TypeOf(d).Elem()
 			h.SetRoot(func(h *core.Holder) any {
 				root := reflect.New(t).Interface()
-				s, _, _ := stateOf(root)
+				s, _ := stateOf(root)
 				s.h, s.at = h, nil
 				return root
 			})
 		}
-		s, _, _ := stateOf(d)
+		s, _ := stateOf(d)
 		s.h, s.at = h, at
 	}
 	core.ValueTypeOf = func(d any) reflect.Type {
-		_, t, _ := stateOf(d)
-		return t
+		if _, ok := stateOf(d); !ok {
+			return nil
+		}
+		return typesOf(d).value
 	}
 	core.IsMutable = IsMutable
 }
 
-// holdOf returns a die's holder, of a die of a value of type t. A zero
-// die's is made on first use, mutable, for a decoder; an immutable die never
-// writes to it.
-func holdOf(s *state, t reflect.Type) *core.Holder {
+// holdOf returns the holder of a die, whose state is s. A zero die's is made
+// on first use, mutable, for a decoder; an immutable die never writes to it.
+func holdOf(s *state, d any) *core.Holder {
 	if s.h == nil {
-		s.h = refs.NewHolder(t)
+		s.h = refs.NewHolder(typesOf(d).value)
 	}
 	return s.h
 }
 
 // DiePath returns the location of this die within its root.
-func (b *state) DiePath() Path { return b.at }
+func (s *state) DiePath() Path { return s.at }
 
 // RootOf returns the root die over a holder, or nil if none was made.
 func RootOf(h *core.Holder) Die {

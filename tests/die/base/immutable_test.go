@@ -36,7 +36,10 @@ func TestImmutable(t *testing.T) {
 		t.Fatal("no jig")
 	}
 
-	root, spec, jig := die.Immutable(d), die.Immutable(d.Spec()), die.Immutable(ps)
+	root, spec, jig := d.DieImmutable(), d.Spec().DieImmutable(), ps.DieImmutable()
+	if !die.Immutable(d).Equal(root) {
+		t.Error("die.Immutable of the die differs from its DieImmutable")
+	}
 	if got, want := die.Intent(root), die.Intent(d); got != want {
 		t.Errorf("the root's intent is %q, want %q", got, want)
 	}
@@ -55,4 +58,17 @@ func TestImmutable(t *testing.T) {
 	if got := jig.Template().Spec().Containers().At("app").Image().Get(); got != "app:1" {
 		t.Errorf("the jig's copy has image %q, want app:1", got)
 	}
+}
+
+// Generic code has DieImmutable of any mutable die, and it is the opposite of
+// DieMutable.
+func TestImmutableOfAnyDie(t *testing.T) {
+	d := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { d.Spec().Replicas().Set(2) })
+	if got := thereAndBack(d); !got.Equal(d) || got == d {
+		t.Errorf("the copy's intent is %q, want a copy with %q", die.Intent(got), die.Intent(d))
+	}
+}
+
+func thereAndBack[T any, D die.DieOf[T, D, M], M die.DieMutOf[T, D, M]](d D) D {
+	return d.DieMutable().DieImmutable()
 }

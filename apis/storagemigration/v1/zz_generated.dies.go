@@ -43,7 +43,7 @@ import (
 // StorageVersionMigrationDie is immutable: it reads.
 // [StorageVersionMigrationDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationDie struct {
-	diebase.DieBase[*StorageVersionMigration, *StorageVersionMigrationDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -51,7 +51,7 @@ type StorageVersionMigrationDie struct {
 
 // StorageVersionMigrationDieMut is the mutable die of [StorageVersionMigration]: see [StorageVersionMigrationDie].
 type StorageVersionMigrationDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigration, *StorageVersionMigrationDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -64,11 +64,30 @@ func (d *StorageVersionMigrationDie) DieStamp(fn func(m *StorageVersionMigration
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *StorageVersionMigrationDie) DieStampE[F ~func(m *StorageVersionMigrationDieMut) error](fn F) (*StorageVersionMigrationDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *StorageVersionMigrationDie) DieStampAtomic[F ~func(m *StorageVersionMigrationDieMut) error](fns ...F) (*StorageVersionMigrationDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *StorageVersionMigrationDie) DieMutable() *StorageVersionMigrationDieMut {
 	m := new(StorageVersionMigrationDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *StorageVersionMigrationDie) DieTypes() (value, other any) {
+	return (*StorageVersionMigration)(nil), (*StorageVersionMigrationDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -170,6 +189,13 @@ func (d *StorageVersionMigrationDie) SetManagedFields(v []metav1.ManagedFieldsEn
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *StorageVersionMigrationDie) DieRelease() *StorageVersionMigration {
+	r := new(StorageVersionMigration)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*StorageVersionMigrationDie) DieValue(*StorageVersionMigration) {}
 
@@ -181,11 +207,60 @@ func (d *StorageVersionMigrationDieMut) DieStamp(fn func(m *StorageVersionMigrat
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *StorageVersionMigrationDieMut) DieStampE[F ~func(m *StorageVersionMigrationDieMut) error](fn F) (*StorageVersionMigrationDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *StorageVersionMigrationDieMut) DieStampAtomic[F ~func(m *StorageVersionMigrationDieMut) error](fns ...F) (*StorageVersionMigrationDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *StorageVersionMigrationDieMut) DieObserve[F ~func(m *StorageVersionMigrationDieMut, c diebase.Change[*StorageVersionMigrationDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *StorageVersionMigrationDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *StorageVersionMigrationDieMut) DieImmutable() *StorageVersionMigrationDie {
+	out := new(StorageVersionMigrationDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *StorageVersionMigrationDieMut) DieReadOnly() *StorageVersionMigrationDie {
 	out := new(StorageVersionMigrationDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *StorageVersionMigrationDieMut) DieTypes() (value, other any) {
+	return (*StorageVersionMigration)(nil), (*StorageVersionMigrationDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *StorageVersionMigrationDieMut) DieFeed(r *StorageVersionMigration) error {
+	return diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -289,6 +364,13 @@ func (d *StorageVersionMigrationDieMut) GetManagedFields() []metav1.ManagedField
 }
 func (d *StorageVersionMigrationDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *StorageVersionMigrationDieMut) DieRelease() *StorageVersionMigration {
+	r := new(StorageVersionMigration)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -408,7 +490,7 @@ func NewStorageVersionMigrationListMut(items ...*StorageVersionMigrationDieMut) 
 // StorageVersionMigrationSpecDie is immutable: it reads.
 // [StorageVersionMigrationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationSpecDie struct {
-	diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -416,7 +498,7 @@ type StorageVersionMigrationSpecDie struct {
 
 // StorageVersionMigrationSpecDieMut is the mutable die of [StorageVersionMigrationSpec]: see [StorageVersionMigrationSpecDie].
 type StorageVersionMigrationSpecDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -429,11 +511,30 @@ func (d *StorageVersionMigrationSpecDie) DieStamp(fn func(m *StorageVersionMigra
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *StorageVersionMigrationSpecDie) DieStampE[F ~func(m *StorageVersionMigrationSpecDieMut) error](fn F) (*StorageVersionMigrationSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *StorageVersionMigrationSpecDie) DieStampAtomic[F ~func(m *StorageVersionMigrationSpecDieMut) error](fns ...F) (*StorageVersionMigrationSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *StorageVersionMigrationSpecDie) DieMutable() *StorageVersionMigrationSpecDieMut {
 	m := new(StorageVersionMigrationSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *StorageVersionMigrationSpecDie) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationSpec)(nil), (*StorageVersionMigrationSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -460,11 +561,53 @@ func (d *StorageVersionMigrationSpecDieMut) DieStamp(fn func(m *StorageVersionMi
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *StorageVersionMigrationSpecDieMut) DieStampE[F ~func(m *StorageVersionMigrationSpecDieMut) error](fn F) (*StorageVersionMigrationSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *StorageVersionMigrationSpecDieMut) DieStampAtomic[F ~func(m *StorageVersionMigrationSpecDieMut) error](fns ...F) (*StorageVersionMigrationSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *StorageVersionMigrationSpecDieMut) DieObserve[F ~func(m *StorageVersionMigrationSpecDieMut, c diebase.Change[*StorageVersionMigrationSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *StorageVersionMigrationSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *StorageVersionMigrationSpecDieMut) DieImmutable() *StorageVersionMigrationSpecDie {
+	out := new(StorageVersionMigrationSpecDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *StorageVersionMigrationSpecDieMut) DieReadOnly() *StorageVersionMigrationSpecDie {
 	out := new(StorageVersionMigrationSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *StorageVersionMigrationSpecDieMut) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationSpec)(nil), (*StorageVersionMigrationSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -511,7 +654,7 @@ func (d *StorageVersionMigrationSpecDieMut) Resource() *diemetav1.GroupResourceD
 // StorageVersionMigrationStatusDie is immutable: it reads.
 // [StorageVersionMigrationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationStatusDie struct {
-	diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -519,7 +662,7 @@ type StorageVersionMigrationStatusDie struct {
 
 // StorageVersionMigrationStatusDieMut is the mutable die of [StorageVersionMigrationStatus]: see [StorageVersionMigrationStatusDie].
 type StorageVersionMigrationStatusDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -532,11 +675,30 @@ func (d *StorageVersionMigrationStatusDie) DieStamp(fn func(m *StorageVersionMig
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *StorageVersionMigrationStatusDie) DieStampE[F ~func(m *StorageVersionMigrationStatusDieMut) error](fn F) (*StorageVersionMigrationStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *StorageVersionMigrationStatusDie) DieStampAtomic[F ~func(m *StorageVersionMigrationStatusDieMut) error](fns ...F) (*StorageVersionMigrationStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *StorageVersionMigrationStatusDie) DieMutable() *StorageVersionMigrationStatusDieMut {
 	m := new(StorageVersionMigrationStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *StorageVersionMigrationStatusDie) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationStatus)(nil), (*StorageVersionMigrationStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -563,11 +725,53 @@ func (d *StorageVersionMigrationStatusDieMut) DieStamp(fn func(m *StorageVersion
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *StorageVersionMigrationStatusDieMut) DieStampE[F ~func(m *StorageVersionMigrationStatusDieMut) error](fn F) (*StorageVersionMigrationStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *StorageVersionMigrationStatusDieMut) DieStampAtomic[F ~func(m *StorageVersionMigrationStatusDieMut) error](fns ...F) (*StorageVersionMigrationStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *StorageVersionMigrationStatusDieMut) DieObserve[F ~func(m *StorageVersionMigrationStatusDieMut, c diebase.Change[*StorageVersionMigrationStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *StorageVersionMigrationStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *StorageVersionMigrationStatusDieMut) DieImmutable() *StorageVersionMigrationStatusDie {
+	out := new(StorageVersionMigrationStatusDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *StorageVersionMigrationStatusDieMut) DieReadOnly() *StorageVersionMigrationStatusDie {
 	out := new(StorageVersionMigrationStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *StorageVersionMigrationStatusDieMut) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationStatus)(nil), (*StorageVersionMigrationStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

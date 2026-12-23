@@ -39,11 +39,17 @@ import (
 // accessors: their values are read, and an ObjectMut's written, through
 // nodes, from [Object.Node].
 type Object struct {
-	base.DieBase[*map[string]any, *ObjectMut]
+	base.DieBase
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*Object) DieValue(*map[string]any) {}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (*Object) DieTypes() (value, other any) {
+	return (*map[string]any)(nil), (*ObjectMut)(nil)
+}
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -53,6 +59,19 @@ func (d *Object) DieStamp(fn func(m *ObjectMut)) *Object {
 	fn(m)
 	s.To(r)
 	return r
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *Object) DieStampE[F ~func(m *ObjectMut) error](fn F) (*Object, error) {
+	return base.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *Object) DieStampAtomic[F ~func(m *ObjectMut) error](fns ...F) (*Object, error) {
+	return base.StampAtomic(d, base.StampFuncs(fns)...)
 }
 
 // DieMutable returns a mutable copy of the die.
@@ -76,11 +95,17 @@ func (d *Object) DeepCopyObject() runtime.Object { return base.DeepCopy(d) }
 
 // ObjectMut is the mutable die of an object with no Go type: see [Object].
 type ObjectMut struct {
-	base.DieMutBase[*map[string]any, *Object]
+	base.DieMutBase
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ObjectMut) DieValue(*map[string]any) {}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (*ObjectMut) DieTypes() (value, other any) {
+	return (*map[string]any)(nil), (*Object)(nil)
+}
 
 // DieStamp passes the die itself to fn, and returns it, as fn left it.
 func (d *ObjectMut) DieStamp(fn func(m *ObjectMut)) *ObjectMut {
@@ -88,6 +113,42 @@ func (d *ObjectMut) DieStamp(fn func(m *ObjectMut)) *ObjectMut {
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ObjectMut) DieStampE[F ~func(m *ObjectMut) error](fn F) (*ObjectMut, error) {
+	return base.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ObjectMut) DieStampAtomic[F ~func(m *ObjectMut) error](fns ...F) (*ObjectMut, error) {
+	return base.StampMutAtomic(d, base.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *ObjectMut) DieObserve[F ~func(m *ObjectMut, c base.Change[*Object])](fn F) {
+	base.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *ObjectMut) DieObserveAt[L interface {
+	base.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c base.Change[LI])) {
+	base.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *ObjectMut) DieImmutable() *Object {
+	r := new(Object)
+	base.CopyTo(d, r)
+	return r
 }
 
 // DieReadOnly returns an immutable die sharing this die's state.

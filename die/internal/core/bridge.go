@@ -35,4 +35,8 @@ var (
 	// or false for a value that isn't a handle. The package of handles
 	// installs it.
 	HandleStateOf func(l any) (*Holder, Path, bool)
+	// MoveHandle returns a copy of a handle, of its type, at a location of
+	// another holder, or false for a value that isn't a handle of a declared
+	// type. The package of handles installs it.
+	MoveHandle func(l any, h *Holder, at Path) (any, bool)
 )

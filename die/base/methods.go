@@ -38,13 +38,13 @@ func BlankOf[D ImmutableDie](d D, value any) D {
 func blankOf(d ImmutableDie, value any) {
 	v := reflect.ValueOf(value)
 	if value == nil {
-		_, t, _ := d.dieMutableState()
-		v = reflect.Zero(t)
+		v = reflect.Zero(typesOf(d).value)
 	}
 	core.SetState(d, &core.Holder{Base: v}, nil)
 }
 
-// CopyTo makes to, a new die, a copy of a die, as [DieOf]'s DieMutable does.
+// CopyTo makes to, a new die, a copy of a die, as [DieOf]'s DieMutable
+// and [DieMutOf]'s DieImmutable do.
 func CopyTo(d, to any) {
 	core.SetState(to, core.Must(mustRef(d).CopyOf(IsMutable(to))), nil)
 }
@@ -101,4 +101,21 @@ func Unmarshal(d any, data []byte) error {
 		return core.Errorf("die: decoding into an immutable %s die: %w", r.T, core.ErrImmutable)
 	}
 	return r.Unmarshal(data)
+}
+
+// ReleaseTo sets what to, a pointer to a value of the die's type, points to, to
+// a copy of the die's current value, as an object die's DieRelease does.
+func ReleaseTo(d Die, to any) {
+	reflect.ValueOf(to).Elem().Set(core.Must(mustRef(d).Value()))
+}
+
+// FeedFrom replaces a mutable die's value with a copy of what r, a pointer to a
+// value of the die's type, points to, or the zero value if it is nil, as
+// [Feed] and an object die's DieFeed do.
+func FeedFrom(m MutableDie, r any) error {
+	v := reflect.ValueOf(r)
+	if v.IsNil() {
+		return mustRef(m).Feed(reflect.Zero(v.Type().Elem()))
+	}
+	return mustRef(m).Feed(v.Elem())
 }

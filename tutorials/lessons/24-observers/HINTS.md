@@ -1,11 +1,11 @@
 ## Task 1: Observers see every change
 
-`die.ObserveMut` runs a function after each change to a mutable die, with the die to write to, and the change: `c.Before` and `c.After`. Observe the spec, which holds both the replicas and `paused`.
+A mutable die's `DieObserve` runs a function after each change to a mutable die, with the die to write to, and the change: `c.Before` and `c.After`. Observe the spec, which holds both the replicas and `paused`.
 
 ## Task 1: Before and after
 
 ```go
-die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
 	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
@@ -13,7 +13,7 @@ die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change
 
 ## Task 2: Observe one location
 
-`die.ObserveAt` observes a location of a die, which a function of the die returns: here, the conditions, `m.Status().Conditions()`. The observer gets the conditions' mutable list map.
+`die.ObserveAt` observes a location of a die, which it takes after the die: here, the conditions, `m.Status().Conditions()`. The observer gets the conditions' mutable list map.
 
 ## Task 2: Write only when it changes
 

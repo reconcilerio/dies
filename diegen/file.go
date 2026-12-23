@@ -46,7 +46,7 @@ var diePackages = map[string]string{}
 
 func init() {
 	for pkg, names := range map[string][]string{
-		"base":    {"DieBase", "DieMutBase", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "Unmarshal", "DieOf", "DieMutOf", "Change", "LocatedAs"},
+		"base":    {"DieBase", "DieMutBase", "ReleaseTo", "FeedFrom", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "StampE", "StampMutE", "StampAtomic", "StampMutAtomic", "StampFuncs", "ObserveMut", "ObserveAt", "Located", "Unmarshal", "DieOf", "DieMutOf", "Change", "LocatedAs"},
 		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "LocateField", "ValueBase", "ValueMutBase", "OptionalMutBase", "ReadValue", "SetValue", "SetOptional", "ReplaceValue", "Child", "ChildMut", "ListMapOf", "ListMapMutOf", "ListMapBase", "ListMapMutBase", "ListMapValue", "ListMapKeyed", "ElemByKey", "HasKey", "RemoveKey", "SetByKey", "ReplaceListMap", "ObserveElems", "ElemChange", "MapBase", "MapMutBase", "LocateMap", "ReadMap", "MapKeys", "ReadEntry", "HasEntry", "LocateEntry", "SetEntry", "RemoveEntry", "ReplaceMap", "ListOf", "ListMutOf", "ListBase", "ListMutBase", "ListValue", "ElemAt", "ElemValueAt", "ElemValueMutAt", "SetElems", "SetElemValues", "AppendElems", "AppendElemValues", "ReplaceList", "MapSeq", "ReduceSeq", "FilterSeq", "FindSeq", "AnySeq", "EverySeq", "Table"},
 		"lists":   {"List", "NewList", "DieListOf"},
 		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank"},

@@ -45,7 +45,7 @@ import (
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobDie struct {
-	diebase.DieBase[*CronJob, *CronJobDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -53,7 +53,7 @@ type CronJobDie struct {
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
 type CronJobDieMut struct {
-	diebase.DieMutBase[*CronJob, *CronJobDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -66,12 +66,29 @@ func (d *CronJobDie) DieStamp(fn func(m *CronJobDieMut)) *CronJobDie {
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CronJobDie) DieStampE[F ~func(m *CronJobDieMut) error](fn F) (*CronJobDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CronJobDie) DieStampAtomic[F ~func(m *CronJobDieMut) error](fns ...F) (*CronJobDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CronJobDie) DieMutable() *CronJobDieMut {
 	m := new(CronJobDieMut)
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CronJobDie) DieTypes() (value, other any) { return (*CronJob)(nil), (*CronJobDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CronJobDie) Equal(o *CronJobDie) bool { return diebase.Equal(d, o) }
@@ -144,6 +161,13 @@ func (d *CronJobDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *CronJobDie) DieRelease() *CronJob {
+	r := new(CronJob)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CronJobDie) DieValue(*CronJob) {}
 
@@ -155,12 +179,57 @@ func (d *CronJobDieMut) DieStamp(fn func(m *CronJobDieMut)) *CronJobDieMut {
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CronJobDieMut) DieStampE[F ~func(m *CronJobDieMut) error](fn F) (*CronJobDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CronJobDieMut) DieStampAtomic[F ~func(m *CronJobDieMut) error](fns ...F) (*CronJobDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CronJobDieMut) DieObserve[F ~func(m *CronJobDieMut, c diebase.Change[*CronJobDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CronJobDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CronJobDieMut) DieImmutable() *CronJobDie {
+	out := new(CronJobDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *CronJobDieMut) DieReadOnly() *CronJobDie {
 	out := new(CronJobDie)
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CronJobDieMut) DieTypes() (value, other any) { return (*CronJob)(nil), (*CronJobDie)(nil) }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *CronJobDieMut) DieFeed(r *CronJob) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CronJobDieMut) Equal(o *CronJobDieMut) bool { return diebase.Equal(d, o) }
@@ -233,6 +302,13 @@ func (d *CronJobDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *CronJobDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *CronJobDieMut) DieRelease() *CronJob {
+	r := new(CronJob)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -356,7 +432,7 @@ func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
 // CronJobSpecDie is immutable: it reads.
 // [CronJobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobSpecDie struct {
-	diebase.DieBase[*CronJobSpec, *CronJobSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -364,7 +440,7 @@ type CronJobSpecDie struct {
 
 // CronJobSpecDieMut is the mutable die of [CronJobSpec]: see [CronJobSpecDie].
 type CronJobSpecDieMut struct {
-	diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -377,11 +453,30 @@ func (d *CronJobSpecDie) DieStamp(fn func(m *CronJobSpecDieMut)) *CronJobSpecDie
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CronJobSpecDie) DieStampE[F ~func(m *CronJobSpecDieMut) error](fn F) (*CronJobSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CronJobSpecDie) DieStampAtomic[F ~func(m *CronJobSpecDieMut) error](fns ...F) (*CronJobSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CronJobSpecDie) DieMutable() *CronJobSpecDieMut {
 	m := new(CronJobSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CronJobSpecDie) DieTypes() (value, other any) {
+	return (*CronJobSpec)(nil), (*CronJobSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -404,11 +499,53 @@ func (d *CronJobSpecDieMut) DieStamp(fn func(m *CronJobSpecDieMut)) *CronJobSpec
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CronJobSpecDieMut) DieStampE[F ~func(m *CronJobSpecDieMut) error](fn F) (*CronJobSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CronJobSpecDieMut) DieStampAtomic[F ~func(m *CronJobSpecDieMut) error](fns ...F) (*CronJobSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CronJobSpecDieMut) DieObserve[F ~func(m *CronJobSpecDieMut, c diebase.Change[*CronJobSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CronJobSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CronJobSpecDieMut) DieImmutable() *CronJobSpecDie {
+	out := new(CronJobSpecDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *CronJobSpecDieMut) DieReadOnly() *CronJobSpecDie {
 	out := new(CronJobSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CronJobSpecDieMut) DieTypes() (value, other any) {
+	return (*CronJobSpec)(nil), (*CronJobSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -590,7 +727,7 @@ func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *diefields.Int32OptionalMut
 // CronJobStatusDie is immutable: it reads.
 // [CronJobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobStatusDie struct {
-	diebase.DieBase[*CronJobStatus, *CronJobStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -598,7 +735,7 @@ type CronJobStatusDie struct {
 
 // CronJobStatusDieMut is the mutable die of [CronJobStatus]: see [CronJobStatusDie].
 type CronJobStatusDieMut struct {
-	diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -611,11 +748,30 @@ func (d *CronJobStatusDie) DieStamp(fn func(m *CronJobStatusDieMut)) *CronJobSta
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CronJobStatusDie) DieStampE[F ~func(m *CronJobStatusDieMut) error](fn F) (*CronJobStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CronJobStatusDie) DieStampAtomic[F ~func(m *CronJobStatusDieMut) error](fns ...F) (*CronJobStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CronJobStatusDie) DieMutable() *CronJobStatusDieMut {
 	m := new(CronJobStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CronJobStatusDie) DieTypes() (value, other any) {
+	return (*CronJobStatus)(nil), (*CronJobStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -638,11 +794,53 @@ func (d *CronJobStatusDieMut) DieStamp(fn func(m *CronJobStatusDieMut)) *CronJob
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CronJobStatusDieMut) DieStampE[F ~func(m *CronJobStatusDieMut) error](fn F) (*CronJobStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CronJobStatusDieMut) DieStampAtomic[F ~func(m *CronJobStatusDieMut) error](fns ...F) (*CronJobStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CronJobStatusDieMut) DieObserve[F ~func(m *CronJobStatusDieMut, c diebase.Change[*CronJobStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CronJobStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CronJobStatusDieMut) DieImmutable() *CronJobStatusDie {
+	out := new(CronJobStatusDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *CronJobStatusDieMut) DieReadOnly() *CronJobStatusDie {
 	out := new(CronJobStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CronJobStatusDieMut) DieTypes() (value, other any) {
+	return (*CronJobStatus)(nil), (*CronJobStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -711,7 +909,7 @@ func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
 // JobTemplateSpecDie is immutable: it reads.
 // [JobTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobTemplateSpecDie struct {
-	diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -719,7 +917,7 @@ type JobTemplateSpecDie struct {
 
 // JobTemplateSpecDieMut is the mutable die of [JobTemplateSpec]: see [JobTemplateSpecDie].
 type JobTemplateSpecDieMut struct {
-	diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -732,11 +930,30 @@ func (d *JobTemplateSpecDie) DieStamp(fn func(m *JobTemplateSpecDieMut)) *JobTem
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *JobTemplateSpecDie) DieStampE[F ~func(m *JobTemplateSpecDieMut) error](fn F) (*JobTemplateSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *JobTemplateSpecDie) DieStampAtomic[F ~func(m *JobTemplateSpecDieMut) error](fns ...F) (*JobTemplateSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *JobTemplateSpecDie) DieMutable() *JobTemplateSpecDieMut {
 	m := new(JobTemplateSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *JobTemplateSpecDie) DieTypes() (value, other any) {
+	return (*JobTemplateSpec)(nil), (*JobTemplateSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -759,11 +976,53 @@ func (d *JobTemplateSpecDieMut) DieStamp(fn func(m *JobTemplateSpecDieMut)) *Job
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *JobTemplateSpecDieMut) DieStampE[F ~func(m *JobTemplateSpecDieMut) error](fn F) (*JobTemplateSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *JobTemplateSpecDieMut) DieStampAtomic[F ~func(m *JobTemplateSpecDieMut) error](fns ...F) (*JobTemplateSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *JobTemplateSpecDieMut) DieObserve[F ~func(m *JobTemplateSpecDieMut, c diebase.Change[*JobTemplateSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *JobTemplateSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *JobTemplateSpecDieMut) DieImmutable() *JobTemplateSpecDie {
+	out := new(JobTemplateSpecDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *JobTemplateSpecDieMut) DieReadOnly() *JobTemplateSpecDie {
 	out := new(JobTemplateSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *JobTemplateSpecDieMut) DieTypes() (value, other any) {
+	return (*JobTemplateSpec)(nil), (*JobTemplateSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

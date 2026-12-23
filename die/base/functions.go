@@ -176,6 +176,16 @@ func StampAtomic[D stampable[M], M MutableDie](d D, fns ...func(m M) error) (D, 
 	return dies.Wrap[D](core.Must(mustRef(out).CopyOf(false)), nil), nil
 }
 
+// StampFuncs returns the fns of a die's DieStampAtomic, of the type its call
+// infers, as [StampAtomic] and [StampMutAtomic] take them.
+func StampFuncs[F ~func(M) error, M any](fns []F) []func(M) error {
+	out := make([]func(M) error, len(fns))
+	for i, fn := range fns {
+		out[i] = fn
+	}
+	return out
+}
+
 // StampMutAtomic is [DieMutOf.DieStamp] of several fns, with each fn as one
 // mutation, and the stamp as one transaction. The die's observers are
 // notified after each fn returns, of what it wrote, rather than as it
@@ -231,6 +241,9 @@ func StampMutAtomic[M MutableDie](m M, fns ...func(m M) error) (_ M, err error) 
 	return m, err
 }
 
+// elem returns the type P points to: a die's value type.
+func elem[P any]() reflect.Type { return reflect.TypeFor[P]().Elem() }
+
 // Release returns a pointer to a copy of a die's current value, as its type
 // has it.
 func Release[P any](d interface {
@@ -252,11 +265,7 @@ func Feed[P any](m interface {
 	MutableDie
 	DieValue(P)
 }, r P) error {
-	v := reflect.ValueOf(r)
-	if v.IsNil() {
-		return mustRef(m).Feed(reflect.Zero(elem[P]()))
-	}
-	return mustRef(m).Feed(v.Elem())
+	return FeedFrom(m, r)
 }
 
 // Rebase replaces a mutable root die's value with a copy of what r points

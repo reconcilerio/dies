@@ -182,6 +182,15 @@ func UnstructuredKeyStep(keys []string, vals []any) Step {
 // DiePath returns the path, so that a [Path] is a [Located].
 func (p Path) DiePath() Path { return p }
 
+// Below returns the path of p from a location at or above it, or false if p
+// isn't at or below it.
+func (p Path) Below(at Path) (Path, bool) {
+	if !p.hasPrefix(at) {
+		return nil, false
+	}
+	return p[len(at):], true
+}
+
 // Path is a location in an object's wire schema. Embedded structs are
 // flattened, so paths match JSON, field sets and patches.
 type Path []Step

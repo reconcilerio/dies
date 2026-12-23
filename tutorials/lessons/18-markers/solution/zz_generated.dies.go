@@ -41,7 +41,7 @@ import (
 // BookingDie is immutable: it reads.
 // [BookingDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingDie struct {
-	diebase.DieBase[*Booking, *BookingDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -49,7 +49,7 @@ type BookingDie struct {
 
 // BookingDieMut is the mutable die of [Booking]: see [BookingDie].
 type BookingDieMut struct {
-	diebase.DieMutBase[*Booking, *BookingDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -62,12 +62,29 @@ func (d *BookingDie) DieStamp(fn func(m *BookingDieMut)) *BookingDie {
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *BookingDie) DieStampE[F ~func(m *BookingDieMut) error](fn F) (*BookingDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *BookingDie) DieStampAtomic[F ~func(m *BookingDieMut) error](fns ...F) (*BookingDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *BookingDie) DieMutable() *BookingDieMut {
 	m := new(BookingDieMut)
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *BookingDie) DieTypes() (value, other any) { return (*Booking)(nil), (*BookingDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *BookingDie) Equal(o *BookingDie) bool { return diebase.Equal(d, o) }
@@ -140,6 +157,13 @@ func (d *BookingDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *BookingDie) DieRelease() *Booking {
+	r := new(Booking)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*BookingDie) DieValue(*Booking) {}
 
@@ -151,12 +175,57 @@ func (d *BookingDieMut) DieStamp(fn func(m *BookingDieMut)) *BookingDieMut {
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *BookingDieMut) DieStampE[F ~func(m *BookingDieMut) error](fn F) (*BookingDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *BookingDieMut) DieStampAtomic[F ~func(m *BookingDieMut) error](fns ...F) (*BookingDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *BookingDieMut) DieObserve[F ~func(m *BookingDieMut, c diebase.Change[*BookingDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *BookingDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *BookingDieMut) DieImmutable() *BookingDie {
+	out := new(BookingDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *BookingDieMut) DieReadOnly() *BookingDie {
 	out := new(BookingDie)
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *BookingDieMut) DieTypes() (value, other any) { return (*Booking)(nil), (*BookingDie)(nil) }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *BookingDieMut) DieFeed(r *Booking) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *BookingDieMut) Equal(o *BookingDieMut) bool { return diebase.Equal(d, o) }
@@ -229,6 +298,13 @@ func (d *BookingDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *BookingDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *BookingDieMut) DieRelease() *Booking {
+	r := new(Booking)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -309,7 +385,7 @@ func (d *BookingDieMut) Spec() *BookingSpecDieMut {
 // BookingSpecDie is immutable: it reads.
 // [BookingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingSpecDie struct {
-	diebase.DieBase[*BookingSpec, *BookingSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -317,7 +393,7 @@ type BookingSpecDie struct {
 
 // BookingSpecDieMut is the mutable die of [BookingSpec]: see [BookingSpecDie].
 type BookingSpecDieMut struct {
-	diebase.DieMutBase[*BookingSpec, *BookingSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -330,11 +406,30 @@ func (d *BookingSpecDie) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpecDie
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *BookingSpecDie) DieStampE[F ~func(m *BookingSpecDieMut) error](fn F) (*BookingSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *BookingSpecDie) DieStampAtomic[F ~func(m *BookingSpecDieMut) error](fns ...F) (*BookingSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *BookingSpecDie) DieMutable() *BookingSpecDieMut {
 	m := new(BookingSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *BookingSpecDie) DieTypes() (value, other any) {
+	return (*BookingSpec)(nil), (*BookingSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -357,11 +452,53 @@ func (d *BookingSpecDieMut) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpec
 	return d
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *BookingSpecDieMut) DieStampE[F ~func(m *BookingSpecDieMut) error](fn F) (*BookingSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *BookingSpecDieMut) DieStampAtomic[F ~func(m *BookingSpecDieMut) error](fns ...F) (*BookingSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *BookingSpecDieMut) DieObserve[F ~func(m *BookingSpecDieMut, c diebase.Change[*BookingSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *BookingSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *BookingSpecDieMut) DieImmutable() *BookingSpecDie {
+	out := new(BookingSpecDie)
+	diebase.CopyTo(d, out)
+	return out
+}
+
 // DieReadOnly returns an immutable die that shares this die's state.
 func (d *BookingSpecDieMut) DieReadOnly() *BookingSpecDie {
 	out := new(BookingSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *BookingSpecDieMut) DieTypes() (value, other any) {
+	return (*BookingSpec)(nil), (*BookingSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

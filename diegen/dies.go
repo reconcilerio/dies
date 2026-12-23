@@ -557,13 +557,13 @@ func (pg *pkgGen) emit() error {
 		f.p("// %s is immutable: it reads.", dname)
 		f.p("// [%s], its mutable die, also writes, as DieStamp passes it.", mname)
 		f.p("type %s struct {", dname)
-		f.p("\tdie.DieBase[*%s, *%s]", name, mname)
+		f.p("\tdie.DieBase")
 		f.p("}")
 		f.p("")
 		f.noDeepCopy()
 		f.p("// %s is the mutable die of [%s]: see [%s].", mname, name, dname)
 		f.p("type %s struct {", mname)
-		f.p("\tdie.DieMutBase[*%s, *%s]", name, dname)
+		f.p("\tdie.DieMutBase")
 		f.p("}")
 		f.p("")
 		pg.dieMethods(name, dname, mname, kind)
@@ -905,12 +905,12 @@ func (pg *pkgGen) objectKind(tg *target) dieKind {
 
 // dieMethods writes the methods of a die and its mutable die that name their
 // types, over functions that take any die. The bases don't have them, as a
-// method of a generic base is compiled twice for each die. A method the
+// method of a base is compiled for each die too, and can't name its types. A method the
 // package declares by hand is the die's instead.
 func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 	f := pg.f
 	method := func(on, sig, doc string, body ...string) {
-		if pg.byHand[on+"."+sig[:strings.Index(sig, "(")]] {
+		if pg.byHand[on+"."+sig[:strings.IndexAny(sig, "[(")]] {
 			return
 		}
 		f.p("// %s", doc)
@@ -940,6 +940,8 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 		}
 		if kind.object {
 			pg.objectMethods(on)
+			method(on, "DieRelease() *"+name, "DieRelease returns a pointer to a copy of the die's current value.",
+				fmt.Sprintf("r := new(%s)", name), "die.ReleaseTo(d, r)", "return r")
 		}
 		f.p("// DieValue marks the die as a location of its value. It does nothing.")
 		f.p("func (*%s) DieValue(*%s) {}", on, name)
@@ -947,13 +949,37 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 	}
 	method(dname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, dname), "DieStamp passes a mutable copy of the die to fn, and returns an immutable\n// die of the copy, as fn left it.",
 		fmt.Sprintf("m, out := new(%s), new(%s)", mname, dname), "s := die.Stamp(d, m)", "fn(m)", "s.To(out)", "return out")
+	// generic, with F inferred, so that they are compiled only where they are
+	// called
+	method(dname, fmt.Sprintf("DieStampE[F ~func(m *%s) error](fn F) (*%s, error)", mname, dname), "DieStampE is DieStamp for a fn that can fail, such as a client reading into\n// the die: it returns the die as fn left it, with fn's error.",
+		"return die.StampE(d, fn)")
+	method(dname, fmt.Sprintf("DieStampAtomic[F ~func(m *%s) error](fns ...F) (*%s, error)", mname, dname), "DieStampAtomic is DieStamp of several fns, with each fn's writes one change to\n// observers. If a fn returns an error, it returns the die, unchanged, with the\n// error.",
+		"return die.StampAtomic(d, die.StampFuncs(fns)...)")
 	method(dname, "DieMutable() *"+mname, "DieMutable returns a mutable copy of the die.",
 		fmt.Sprintf("m := new(%s)", mname), "die.CopyTo(d, m)", "return m")
+	method(dname, "DieTypes() (value, other any)", "DieTypes returns nil pointers of the types of the die's value and of its\n// mutable die.",
+		fmt.Sprintf("return (*%s)(nil), (*%s)(nil)", name, mname))
 	common(dname, "fails with ErrImmutable: decode into the mutable die.")
 	method(mname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, mname), "DieStamp passes the die itself to fn, and returns it, as fn left it.",
 		"s := die.StampMut(d)", "fn(d)", "s.Done()", "return d")
+	method(mname, fmt.Sprintf("DieStampE[F ~func(m *%s) error](fn F) (*%s, error)", mname, mname), "DieStampE is DieStamp for a fn that can fail, such as a client reading into\n// the die: it returns the die as fn left it, with fn's error.",
+		"return die.StampMutE(d, fn)")
+	method(mname, fmt.Sprintf("DieStampAtomic[F ~func(m *%s) error](fns ...F) (*%s, error)", mname, mname), "DieStampAtomic is DieStamp of several fns, with each fn's writes one change to\n// observers. If a fn returns an error, or panics, the die is rolled back to what\n// it was before the stamp.",
+		"return die.StampMutAtomic(d, die.StampFuncs(fns)...)")
+	method(mname, fmt.Sprintf("DieObserve[F ~func(m *%s, c die.Change[*%s])](fn F)", mname, dname), "DieObserve observes the die: after each mutation that changes it, fn is called\n// with it and the change.",
+		"die.ObserveMut(d, fn)")
+	method(mname, "DieObserveAt[L interface{ die.Located; DieReadOnly() LI }, LI any](target L, fn func(l L, c die.Change[LI]))", "DieObserveAt observes the die at target, a location within it, such as a\n// field's or a list map's handle: after each mutation that changes the target,\n// fn is called with it and the change.",
+		"die.ObserveAt(d, target, fn)")
+	method(mname, "DieImmutable() *"+dname, "DieImmutable returns an immutable copy of the die.",
+		fmt.Sprintf("out := new(%s)", dname), "die.CopyTo(d, out)", "return out")
 	method(mname, "DieReadOnly() *"+dname, "DieReadOnly returns an immutable die that shares this die's state.",
 		fmt.Sprintf("out := new(%s)", dname), "die.ShareTo(d, out)", "return out")
+	method(mname, "DieTypes() (value, other any)", "DieTypes returns nil pointers of the types of the die's value and of its\n// immutable die.",
+		fmt.Sprintf("return (*%s)(nil), (*%s)(nil)", name, dname))
+	if kind.object {
+		method(mname, "DieFeed(r *"+name+") error", "DieFeed replaces the die's value with a copy of what r points to, or the zero\n// value for nil, discarding the intent. It returns an error if the value can't\n// be held, such as a list with duplicate keys.",
+			"return die.FeedFrom(d, r)")
+	}
 	common(mname, "replaces the value, discarding the intent.")
 }
 
