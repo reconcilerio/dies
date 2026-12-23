@@ -22,7 +22,7 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 Some fields follow from others: a Ready condition from the conditions it depends on, a condition's `lastTransitionTime` from its status. Code that writes the others has to remember to update them, every time. An **observer** does it for you: a function a die calls after each change to what it observes, which may write in response.
 
 ```go
-die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 	replicas := c.After.Replicas()
 	spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 })
@@ -36,19 +36,19 @@ The observer gets the die, mutable, to write, and a `die.Change` of immutable di
 
 | Register                                   | Observes                                         |
 | ------------------------------------------ | ------------------------------------------------ |
-| `die.ObserveMut(m, fn)`                    | a die                                            |
-| `die.ObserveAt(m, location, fn)`           | a location within a die: a field, a list map, a map |
+| `m.DieObserve(fn)`                         | a die                                            |
+| `m.DieObserveAt(location, fn)`             | a location within a die: a field, a list map, a map |
 | `listMap.DieObserveEach(fn)`               | each element of a list map: called once for each element added, removed or changed |
 
-`die.ObserveAt` takes a function that returns the location from the die, and its observer gets the location's mutable handle, such as a list map of conditions:
+`DieObserveAt` takes the location, a handle of the die, and its observer gets the location's mutable handle, such as a list map of conditions:
 
 ```go
-die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
-	return m.Status().Conditions()
-}, func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
+m.DieObserveAt(m.Status().Conditions(), func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
 	// …
 })
 ```
+
+Generic code has them as functions: `die.ObserveMut(m, fn)` and `die.ObserveAt(m, location, fn)`.
 
 `DieObserveEach`'s change is of one element: for an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is.
 
@@ -72,6 +72,8 @@ _, err := die.StampMutAtomic(m, func(m *gizmov2.GizmoDieMut) error {
 	return deploy(m) // all or nothing
 })
 ```
+
+It is also a method of the die, `m.DieStampAtomic(…)`.
 
 **Task 4.** `Try` runs a function's writes, and its observers', as one change, kept only if it succeeds.
 

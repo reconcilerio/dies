@@ -125,6 +125,61 @@ func ObserveMut[M readable[D], D ImmutableDie](m M, fn func(m M, c Change[D])) {
 	observe[D, M](r.T, r.H, r.At, fn)
 }
 
+// ObserveAt observes a mutable die at target, a location within it: a mutable
+// die within it, or a handle of its state. fn is called with the target, within
+// the die as a mutation left it, and the change, as the target's DieReadOnly
+// has it. It panics if the target isn't within the die.
+func ObserveAt[L interface {
+	Located
+	DieReadOnly() LI
+}, LI any](m MutableDie, target L, fn func(l L, c Change[LI])) {
+	h, at := dies.MustStateOf(m)
+	full, move := locate(h, target)
+	rel, ok := full.Below(at)
+	if !ok {
+		panic(core.Errorf("die: the target of an observer, %s, isn't within the die it is observed on, at %s", full, at))
+	}
+	// the target of the die at a location of a holder: of the die, of a copy
+	// of it, or of its frozen states, which are only read
+	on := func(h *core.Holder, at Path) L { return move(h, core.JoinPath(at, rel)).(L) }
+	core.Check(h.Observe(&core.Observer{
+		At:     at,
+		Target: full,
+		Read:   func(h *core.Holder, at Path) (reflect.Value, error) { return h.ValueAt(at) },
+		Fn: func(h *core.Holder, at Path, d core.Delta) error {
+			fn(on(h, at), Change[LI]{Before: on(d.Was, at).DieReadOnly(), After: on(d.Now, at).DieReadOnly()})
+			return nil
+		},
+	}))
+}
+
+// locate returns the location of the target of an observer of a die of h, and
+// a function that returns the target at a location of another holder.
+func locate(h *core.Holder, target Located) (Path, func(h *core.Holder, at Path) any) {
+	th, at, isDie := core.StateOf(target)
+	move := func(h *core.Holder, at Path) any { return dies.New(reflect.TypeOf(target).Elem(), h, at) }
+	if !isDie {
+		var ok bool
+		if th, at, ok = core.HandleStateOf(target); ok {
+			_, ok = core.MoveHandle(target, th, at)
+		}
+		if !ok {
+			panic(core.Errorf("die: the target of an observer is a %T, not a die or a handle", target))
+		}
+		move = func(h *core.Holder, at Path) any {
+			l, _ := core.MoveHandle(target, h, at)
+			return l
+		}
+	}
+	if th != h {
+		if t := th.Base.Type(); t != h.Base.Type() {
+			panic(core.Errorf("die: the target of an observer is within %s, not %s", t, h.Base.Type()))
+		}
+		panic(core.Errorf("die: the target of an observer, %s, is within another %s", at, h.Base.Type()))
+	}
+	return at, move
+}
+
 // observe registers an observer of the die at a location on its holder.
 func observe[D ImmutableDie, M MutableDie](t reflect.Type, h *core.Holder, at Path, fn func(m M, c Change[D])) {
 	core.Check(h.Observe(&core.Observer{

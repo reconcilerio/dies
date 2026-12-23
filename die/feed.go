@@ -48,7 +48,7 @@ func refOf(d Die) (refs.Ref, error) {
 // die can't hold it, such as a list map with two elements of the same key.
 //
 //	d, err := die.StampE(DeploymentBlank, func(m *DeploymentDieMut) error {
-//		return die.Feed(m, deployment)
+//		return die.Feed(m, deployment) // or, of an object, m.DieFeed(deployment)
 //	})
 func Feed[P any](m interface {
 	MutableDie
@@ -165,7 +165,7 @@ func FeedMergePatch(d MutableDie, patch []byte) error {
 // changing it doesn't change the die. Fields the type doesn't have aren't in
 // it, though the die keeps them; [ReleaseJSON] has them.
 //
-//	deployment := die.Release(d) // a *appsv1.Deployment
+//	deployment := die.Release(d) // a *appsv1.Deployment, as d.DieRelease() is
 func Release[P any](d interface {
 	Die
 	DieValue(P)

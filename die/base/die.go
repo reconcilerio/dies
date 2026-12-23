@@ -70,7 +70,9 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	//	})
 	//
 	// Writes don't fail, so neither does a stamp: one whose fn can, such as a
-	// client reading into the die, is a [StampE].
+	// client reading into the die, is a [StampE],
+	// which each die also has as a method, DieStampE, and [StampAtomic] as
+	// DieStampAtomic. An interface can't have them, as they are generic.
 	//
 	// The copy of a root has its intent; the copy of a die within another, or
 	// presented by a jig, is a new root holding its current value, as
@@ -101,8 +103,17 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	// DieStamp passes the die itself to fn, so its writes change it, and
 	// returns it, as fn left it.
 	DieStamp(fn func(m M)) M
+	// DieImmutable returns an immutable copy of the die: of a root, its value
+	// and intent; of a die within another, or presented by a jig, a new root
+	// holding its current value, as [DeepCopy] makes it. Later writes to the die
+	// never reach the copy.
+	//
+	//	m := web.DieMutable()
+	//	m.Spec().Replicas().Set(5)
+	//	frozen := m.DieImmutable() // 5 replicas, whatever m does next
+	DieImmutable() D
 	// DieReadOnly returns an immutable die of the same location, sharing this
-	// die's state rather than copying it, as [Immutable] does: it reads what is
+	// die's state rather than copying it, as DieImmutable does: it reads what is
 	// written through this die, later writes too, and is within the same root,
 	// so its [Root] is this die's root. It lets a method written for the
 	// immutable die serve the mutable die too:

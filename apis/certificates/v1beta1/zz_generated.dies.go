@@ -65,6 +65,19 @@ func (d *CertificateSigningRequestDie) DieStamp(fn func(m *CertificateSigningReq
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestDie) DieStampE[F ~func(m *CertificateSigningRequestDieMut) error](fn F) (*CertificateSigningRequestDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CertificateSigningRequestDie) DieStampAtomic[F ~func(m *CertificateSigningRequestDieMut) error](fns ...F) (*CertificateSigningRequestDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CertificateSigningRequestDie) DieMutable() *CertificateSigningRequestDieMut {
 	m := new(CertificateSigningRequestDieMut)
@@ -179,6 +192,13 @@ func (d *CertificateSigningRequestDie) SetManagedFields(v []metav1.ManagedFields
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *CertificateSigningRequestDie) DieRelease() *CertificateSigningRequest {
+	r := new(CertificateSigningRequest)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CertificateSigningRequestDie) DieValue(*CertificateSigningRequest) {}
 
@@ -188,6 +208,42 @@ func (d *CertificateSigningRequestDieMut) DieStamp(fn func(m *CertificateSigning
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestDieMut) DieStampE[F ~func(m *CertificateSigningRequestDieMut) error](fn F) (*CertificateSigningRequestDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CertificateSigningRequestDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestDieMut) error](fns ...F) (*CertificateSigningRequestDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CertificateSigningRequestDieMut) DieObserve[F ~func(m *CertificateSigningRequestDieMut, c diebase.Change[*CertificateSigningRequestDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CertificateSigningRequestDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CertificateSigningRequestDieMut) DieImmutable() *CertificateSigningRequestDie {
+	out := new(CertificateSigningRequestDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -201,6 +257,13 @@ func (d *CertificateSigningRequestDieMut) DieReadOnly() *CertificateSigningReque
 // immutable die.
 func (d *CertificateSigningRequestDieMut) DieTypes() (value, other any) {
 	return (*CertificateSigningRequest)(nil), (*CertificateSigningRequestDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *CertificateSigningRequestDieMut) DieFeed(r *CertificateSigningRequest) error {
+	return diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -306,6 +369,13 @@ func (d *CertificateSigningRequestDieMut) GetManagedFields() []metav1.ManagedFie
 }
 func (d *CertificateSigningRequestDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *CertificateSigningRequestDieMut) DieRelease() *CertificateSigningRequest {
+	r := new(CertificateSigningRequest)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -424,6 +494,19 @@ func (d *CertificateSigningRequestConditionDie) DieStamp(fn func(m *CertificateS
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestConditionDie) DieStampE[F ~func(m *CertificateSigningRequestConditionDieMut) error](fn F) (*CertificateSigningRequestConditionDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CertificateSigningRequestConditionDie) DieStampAtomic[F ~func(m *CertificateSigningRequestConditionDieMut) error](fns ...F) (*CertificateSigningRequestConditionDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CertificateSigningRequestConditionDie) DieMutable() *CertificateSigningRequestConditionDieMut {
 	m := new(CertificateSigningRequestConditionDieMut)
@@ -461,6 +544,42 @@ func (d *CertificateSigningRequestConditionDieMut) DieStamp(fn func(m *Certifica
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestConditionDieMut) DieStampE[F ~func(m *CertificateSigningRequestConditionDieMut) error](fn F) (*CertificateSigningRequestConditionDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CertificateSigningRequestConditionDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestConditionDieMut) error](fns ...F) (*CertificateSigningRequestConditionDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CertificateSigningRequestConditionDieMut) DieObserve[F ~func(m *CertificateSigningRequestConditionDieMut, c diebase.Change[*CertificateSigningRequestConditionDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CertificateSigningRequestConditionDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CertificateSigningRequestConditionDieMut) DieImmutable() *CertificateSigningRequestConditionDie {
+	out := new(CertificateSigningRequestConditionDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -646,6 +765,19 @@ func (d *CertificateSigningRequestSpecDie) DieStamp(fn func(m *CertificateSignin
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestSpecDie) DieStampE[F ~func(m *CertificateSigningRequestSpecDieMut) error](fn F) (*CertificateSigningRequestSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CertificateSigningRequestSpecDie) DieStampAtomic[F ~func(m *CertificateSigningRequestSpecDieMut) error](fns ...F) (*CertificateSigningRequestSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CertificateSigningRequestSpecDie) DieMutable() *CertificateSigningRequestSpecDieMut {
 	m := new(CertificateSigningRequestSpecDieMut)
@@ -681,6 +813,42 @@ func (d *CertificateSigningRequestSpecDieMut) DieStamp(fn func(m *CertificateSig
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestSpecDieMut) DieStampE[F ~func(m *CertificateSigningRequestSpecDieMut) error](fn F) (*CertificateSigningRequestSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CertificateSigningRequestSpecDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestSpecDieMut) error](fns ...F) (*CertificateSigningRequestSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CertificateSigningRequestSpecDieMut) DieObserve[F ~func(m *CertificateSigningRequestSpecDieMut, c diebase.Change[*CertificateSigningRequestSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CertificateSigningRequestSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CertificateSigningRequestSpecDieMut) DieImmutable() *CertificateSigningRequestSpecDie {
+	out := new(CertificateSigningRequestSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -982,6 +1150,19 @@ func (d *CertificateSigningRequestStatusDie) DieStamp(fn func(m *CertificateSign
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestStatusDie) DieStampE[F ~func(m *CertificateSigningRequestStatusDieMut) error](fn F) (*CertificateSigningRequestStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CertificateSigningRequestStatusDie) DieStampAtomic[F ~func(m *CertificateSigningRequestStatusDieMut) error](fns ...F) (*CertificateSigningRequestStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CertificateSigningRequestStatusDie) DieMutable() *CertificateSigningRequestStatusDieMut {
 	m := new(CertificateSigningRequestStatusDieMut)
@@ -1017,6 +1198,42 @@ func (d *CertificateSigningRequestStatusDieMut) DieStamp(fn func(m *CertificateS
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CertificateSigningRequestStatusDieMut) DieStampE[F ~func(m *CertificateSigningRequestStatusDieMut) error](fn F) (*CertificateSigningRequestStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CertificateSigningRequestStatusDieMut) DieStampAtomic[F ~func(m *CertificateSigningRequestStatusDieMut) error](fns ...F) (*CertificateSigningRequestStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CertificateSigningRequestStatusDieMut) DieObserve[F ~func(m *CertificateSigningRequestStatusDieMut, c diebase.Change[*CertificateSigningRequestStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CertificateSigningRequestStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CertificateSigningRequestStatusDieMut) DieImmutable() *CertificateSigningRequestStatusDie {
+	out := new(CertificateSigningRequestStatusDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1124,6 +1341,19 @@ func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleDie) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *ClusterTrustBundleDie) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
 	m := new(ClusterTrustBundleDieMut)
@@ -1220,6 +1450,13 @@ func (d *ClusterTrustBundleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) 
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *ClusterTrustBundleDie) DieRelease() *ClusterTrustBundle {
+	r := new(ClusterTrustBundle)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ClusterTrustBundleDie) DieValue(*ClusterTrustBundle) {}
 
@@ -1229,6 +1466,42 @@ func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleDieMut) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ClusterTrustBundleDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *ClusterTrustBundleDieMut) DieObserve[F ~func(m *ClusterTrustBundleDieMut, c diebase.Change[*ClusterTrustBundleDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *ClusterTrustBundleDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *ClusterTrustBundleDieMut) DieImmutable() *ClusterTrustBundleDie {
+	out := new(ClusterTrustBundleDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1242,6 +1515,13 @@ func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
 // immutable die.
 func (d *ClusterTrustBundleDieMut) DieTypes() (value, other any) {
 	return (*ClusterTrustBundle)(nil), (*ClusterTrustBundleDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *ClusterTrustBundleDieMut) DieFeed(r *ClusterTrustBundle) error {
+	return diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1333,6 +1613,13 @@ func (d *ClusterTrustBundleDieMut) GetManagedFields() []metav1.ManagedFieldsEntr
 }
 func (d *ClusterTrustBundleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *ClusterTrustBundleDieMut) DieRelease() *ClusterTrustBundle {
+	r := new(ClusterTrustBundle)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -1460,6 +1747,19 @@ func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDi
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleSpecDie) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *ClusterTrustBundleSpecDie) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
 	m := new(ClusterTrustBundleSpecDieMut)
@@ -1495,6 +1795,42 @@ func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpe
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleSpecDieMut) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ClusterTrustBundleSpecDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *ClusterTrustBundleSpecDieMut) DieObserve[F ~func(m *ClusterTrustBundleSpecDieMut, c diebase.Change[*ClusterTrustBundleSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *ClusterTrustBundleSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *ClusterTrustBundleSpecDieMut) DieImmutable() *ClusterTrustBundleSpecDie {
+	out := new(ClusterTrustBundleSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1647,6 +1983,19 @@ func (d *PodCertificateRequestDie) DieStamp(fn func(m *PodCertificateRequestDieM
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodCertificateRequestDie) DieStampE[F ~func(m *PodCertificateRequestDieMut) error](fn F) (*PodCertificateRequestDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodCertificateRequestDie) DieStampAtomic[F ~func(m *PodCertificateRequestDieMut) error](fns ...F) (*PodCertificateRequestDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodCertificateRequestDie) DieMutable() *PodCertificateRequestDieMut {
 	m := new(PodCertificateRequestDieMut)
@@ -1751,6 +2100,13 @@ func (d *PodCertificateRequestDie) SetManagedFields(v []metav1.ManagedFieldsEntr
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *PodCertificateRequestDie) DieRelease() *PodCertificateRequest {
+	r := new(PodCertificateRequest)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodCertificateRequestDie) DieValue(*PodCertificateRequest) {}
 
@@ -1760,6 +2116,42 @@ func (d *PodCertificateRequestDieMut) DieStamp(fn func(m *PodCertificateRequestD
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodCertificateRequestDieMut) DieStampE[F ~func(m *PodCertificateRequestDieMut) error](fn F) (*PodCertificateRequestDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodCertificateRequestDieMut) DieStampAtomic[F ~func(m *PodCertificateRequestDieMut) error](fns ...F) (*PodCertificateRequestDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodCertificateRequestDieMut) DieObserve[F ~func(m *PodCertificateRequestDieMut, c diebase.Change[*PodCertificateRequestDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodCertificateRequestDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodCertificateRequestDieMut) DieImmutable() *PodCertificateRequestDie {
+	out := new(PodCertificateRequestDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1773,6 +2165,13 @@ func (d *PodCertificateRequestDieMut) DieReadOnly() *PodCertificateRequestDie {
 // immutable die.
 func (d *PodCertificateRequestDieMut) DieTypes() (value, other any) {
 	return (*PodCertificateRequest)(nil), (*PodCertificateRequestDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *PodCertificateRequestDieMut) DieFeed(r *PodCertificateRequest) error {
+	return diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1874,6 +2273,13 @@ func (d *PodCertificateRequestDieMut) GetManagedFields() []metav1.ManagedFieldsE
 }
 func (d *PodCertificateRequestDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *PodCertificateRequestDieMut) DieRelease() *PodCertificateRequest {
+	r := new(PodCertificateRequest)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -2013,6 +2419,19 @@ func (d *PodCertificateRequestSpecDie) DieStamp(fn func(m *PodCertificateRequest
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodCertificateRequestSpecDie) DieStampE[F ~func(m *PodCertificateRequestSpecDieMut) error](fn F) (*PodCertificateRequestSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodCertificateRequestSpecDie) DieStampAtomic[F ~func(m *PodCertificateRequestSpecDieMut) error](fns ...F) (*PodCertificateRequestSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodCertificateRequestSpecDie) DieMutable() *PodCertificateRequestSpecDieMut {
 	m := new(PodCertificateRequestSpecDieMut)
@@ -2048,6 +2467,42 @@ func (d *PodCertificateRequestSpecDieMut) DieStamp(fn func(m *PodCertificateRequ
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodCertificateRequestSpecDieMut) DieStampE[F ~func(m *PodCertificateRequestSpecDieMut) error](fn F) (*PodCertificateRequestSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodCertificateRequestSpecDieMut) DieStampAtomic[F ~func(m *PodCertificateRequestSpecDieMut) error](fns ...F) (*PodCertificateRequestSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodCertificateRequestSpecDieMut) DieObserve[F ~func(m *PodCertificateRequestSpecDieMut, c diebase.Change[*PodCertificateRequestSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodCertificateRequestSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodCertificateRequestSpecDieMut) DieImmutable() *PodCertificateRequestSpecDie {
+	out := new(PodCertificateRequestSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2456,6 +2911,19 @@ func (d *PodCertificateRequestStatusDie) DieStamp(fn func(m *PodCertificateReque
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodCertificateRequestStatusDie) DieStampE[F ~func(m *PodCertificateRequestStatusDieMut) error](fn F) (*PodCertificateRequestStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodCertificateRequestStatusDie) DieStampAtomic[F ~func(m *PodCertificateRequestStatusDieMut) error](fns ...F) (*PodCertificateRequestStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodCertificateRequestStatusDie) DieMutable() *PodCertificateRequestStatusDieMut {
 	m := new(PodCertificateRequestStatusDieMut)
@@ -2491,6 +2959,42 @@ func (d *PodCertificateRequestStatusDieMut) DieStamp(fn func(m *PodCertificateRe
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodCertificateRequestStatusDieMut) DieStampE[F ~func(m *PodCertificateRequestStatusDieMut) error](fn F) (*PodCertificateRequestStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodCertificateRequestStatusDieMut) DieStampAtomic[F ~func(m *PodCertificateRequestStatusDieMut) error](fns ...F) (*PodCertificateRequestStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodCertificateRequestStatusDieMut) DieObserve[F ~func(m *PodCertificateRequestStatusDieMut, c diebase.Change[*PodCertificateRequestStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodCertificateRequestStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodCertificateRequestStatusDieMut) DieImmutable() *PodCertificateRequestStatusDie {
+	out := new(PodCertificateRequestStatusDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.

@@ -58,11 +58,8 @@ func DeepCopy[D Die](d D) D { return base.DeepCopy(d) }
 
 // Immutable returns an immutable copy of a mutable die: of a root, its value
 // and intent; of a die within another, or presented by a jig, a new root
-// holding its current value. Later writes to the die never reach the copy.
-//
-//	m := web.DieMutable()
-//	m.Spec().Replicas().Set(5)
-//	frozen := die.Immutable(m) // 5 replicas, whatever m does next
+// holding its current value. Later writes to the die never reach the copy. It is
+// the die's DieImmutable, as a function.
 func Immutable[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](m M) D {
 	return base.Immutable(m)
 }

@@ -24,7 +24,7 @@ Inside the stamp, `m.Metadata().Name()` is the name's handle: call its `Set(name
 
 ## Task 4: Mutable dies can go back
 
-The `die` package, `reconciler.io/dies/v2/die`, has a function that returns an immutable copy of a mutable die, as it is now: `die.Immutable(m)`. Import the package beside `dieappsv1`.
+A mutable die has a method that returns an immutable copy of it, as it is now: `m.DieImmutable()`.
 
 ## Task 5: One copy, many snapshots
 

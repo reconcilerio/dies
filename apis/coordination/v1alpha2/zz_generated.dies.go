@@ -65,6 +65,19 @@ func (d *LeaseCandidateDie) DieStamp(fn func(m *LeaseCandidateDieMut)) *LeaseCan
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *LeaseCandidateDie) DieStampE[F ~func(m *LeaseCandidateDieMut) error](fn F) (*LeaseCandidateDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *LeaseCandidateDie) DieStampAtomic[F ~func(m *LeaseCandidateDieMut) error](fns ...F) (*LeaseCandidateDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *LeaseCandidateDie) DieMutable() *LeaseCandidateDieMut {
 	m := new(LeaseCandidateDieMut)
@@ -153,6 +166,13 @@ func (d *LeaseCandidateDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *LeaseCandidateDie) DieRelease() *LeaseCandidate {
+	r := new(LeaseCandidate)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*LeaseCandidateDie) DieValue(*LeaseCandidate) {}
 
@@ -162,6 +182,42 @@ func (d *LeaseCandidateDieMut) DieStamp(fn func(m *LeaseCandidateDieMut)) *Lease
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *LeaseCandidateDieMut) DieStampE[F ~func(m *LeaseCandidateDieMut) error](fn F) (*LeaseCandidateDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *LeaseCandidateDieMut) DieStampAtomic[F ~func(m *LeaseCandidateDieMut) error](fns ...F) (*LeaseCandidateDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *LeaseCandidateDieMut) DieObserve[F ~func(m *LeaseCandidateDieMut, c diebase.Change[*LeaseCandidateDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *LeaseCandidateDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *LeaseCandidateDieMut) DieImmutable() *LeaseCandidateDie {
+	out := new(LeaseCandidateDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -176,6 +232,11 @@ func (d *LeaseCandidateDieMut) DieReadOnly() *LeaseCandidateDie {
 func (d *LeaseCandidateDieMut) DieTypes() (value, other any) {
 	return (*LeaseCandidate)(nil), (*LeaseCandidateDie)(nil)
 }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *LeaseCandidateDieMut) DieFeed(r *LeaseCandidate) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *LeaseCandidateDieMut) Equal(o *LeaseCandidateDieMut) bool { return diebase.Equal(d, o) }
@@ -256,6 +317,13 @@ func (d *LeaseCandidateDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *LeaseCandidateDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *LeaseCandidateDieMut) DieRelease() *LeaseCandidate {
+	r := new(LeaseCandidate)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -387,6 +455,19 @@ func (d *LeaseCandidateSpecDie) DieStamp(fn func(m *LeaseCandidateSpecDieMut)) *
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *LeaseCandidateSpecDie) DieStampE[F ~func(m *LeaseCandidateSpecDieMut) error](fn F) (*LeaseCandidateSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *LeaseCandidateSpecDie) DieStampAtomic[F ~func(m *LeaseCandidateSpecDieMut) error](fns ...F) (*LeaseCandidateSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *LeaseCandidateSpecDie) DieMutable() *LeaseCandidateSpecDieMut {
 	m := new(LeaseCandidateSpecDieMut)
@@ -418,6 +499,42 @@ func (d *LeaseCandidateSpecDieMut) DieStamp(fn func(m *LeaseCandidateSpecDieMut)
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *LeaseCandidateSpecDieMut) DieStampE[F ~func(m *LeaseCandidateSpecDieMut) error](fn F) (*LeaseCandidateSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *LeaseCandidateSpecDieMut) DieStampAtomic[F ~func(m *LeaseCandidateSpecDieMut) error](fns ...F) (*LeaseCandidateSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *LeaseCandidateSpecDieMut) DieObserve[F ~func(m *LeaseCandidateSpecDieMut, c diebase.Change[*LeaseCandidateSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *LeaseCandidateSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *LeaseCandidateSpecDieMut) DieImmutable() *LeaseCandidateSpecDie {
+	out := new(LeaseCandidateSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.

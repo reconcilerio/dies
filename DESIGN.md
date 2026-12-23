@@ -65,7 +65,7 @@ Every die is a pair: `DeploymentDie`, which only reads, and `DeploymentDieMut`, 
 An alternative design where a single type has mutable/immutable modes, like Dies v0, was rejected. One type that could be either compiled writes to an immutable die, and those writes failed at run time. A write through a child had nowhere to go and panicked, while one on a root returned a new root, so the same call meant two things. Now an immutable die has no writing methods at all:
 - Blanks are immutable.
 - `DieStamp` passes a mutable copy and returns an immutable die.
-- `DieMutable()` and `die.Immutable(m)` always copy.
+- `DieMutable()` and `DieImmutable()` always copy.
 - Methods Go requires on both, such as `metav1.Object`'s setters, panic on the immutable die.
 
 The cost is spelling the mutable type in stamp functions (`func(m *DeploymentDieMut)`), and a duplicate type hierarchy.
@@ -78,7 +78,7 @@ Go compiles a generic method once per shape of type argument. Every pointer type
 - The handles of leaves, lists, list maps and maps are types generated for each type of leaf or element, such as `PullPolicyValue`, `TolerationItems`, `ContainerListMap` and `QuantityMapByResourceName`, over bases and functions that aren't generic. As generic types, their methods were compiled again in every package that could reach them, which through a die's accessors is every package that uses the die: they were four fifths of the functions of a package that only named `PodTemplateSpecDie`. A declared type's methods are compiled once, in its own package. The cost is more generated source, and that two packages' handles of the same type can be different types. `die.Value`, `die.Optional`, `fields.List`, `die.ListMap` and `die.Map`, and their mutable forms, are interfaces that all of them have, for generic code.
 - The handles' `Map`, `Reduce`, `Filter`, `Find`, `Any` and `Every` are generic methods, which Go compiles only where they are called. As ordinary methods of every handle type, they and a `RemoveFunc` made core/v1 17% larger; as generic ones, they add less than 1%. That's why `Any` is `Any[B ~bool](fn func(K, E) B) bool`: `B` is inferred, and is only there to make the method generic. The cost is that the interfaces can't have them, so generic code calls functions, such as `fields.FilterSeq`.
 - Field tables aren't generic, and aren't code: each is constant data, its types named by nil pointers, and an accessor names its field by index.
-- Operations that don't need to be methods are functions in the `die` package (`die.FeedJSON`, `die.ReleaseApplyPatch`, `die.Intent`). A method of a base is compiled for every die whether it's called or not: about 460 functions per method in core/v1, and 2% of its size for one that calls a function. A function is compiled once.
+- Operations that don't need to be methods are functions in the `die` package (`die.FeedJSON`, `die.ReleaseApplyPatch`, `die.Intent`). A method of a base is compiled for every die whether it's called or not: about 460 functions per method in core/v1, and 2% of its size for one that calls a function. A function is compiled once. The exceptions are `DieFeed` and `DieRelease`, which are generated on the dies of objects only: those are the dies most often fed and released, and few, 18 of the 232 in core/v1, so both methods add 0.4% to it; and `DieStampE`, `DieStampAtomic`, `DieObserve` and `DieObserveAt`, which are generic methods of every die, the observers' of every mutable one, as the handles' `Map` is, and so are compiled only where they are called. A stamp's type parameter is the type of the function it takes, `DieStampE[F ~func(m *M) error](fn F)`, which is inferred. Generic code has the functions, as an interface can't have the methods.
 
 ### Errors at the boundaries; mistakes panic
 
@@ -92,9 +92,9 @@ A rejected design had writes return an error, which errcheck made every caller c
 
 **Two naming conventions:**
 - **`Must` forms** are for operations that usually take data from outside. The plain name returns the error, and the `Must` form panics, as `regexp.MustCompile` does: `ReleaseJSON` and `MustReleaseJSON`, `Find` and `MustFind`, `Hold` and `MustHold`.
-- **`E` forms** are for operations whose failure is usually a mistake in the code. The plain name panics, and the `E` form returns the error: `DieStamp` and `die.StampE`, or `die.StampMutE` of a mutable die (work that can fail, such as a client read), `client.For` and `ForE`.
+- **`E` forms** are for operations whose failure is usually a mistake in the code. The plain name panics, and the `E` form returns the error: `DieStamp` and `DieStampE` (work that can fail, such as a client read), `client.For` and `ForE`.
 
-**`die.StampAtomic` and `die.StampMutAtomic`** group writes as one change for observers, and roll the whole stamp back if a function returns an error or panics.
+**`DieStampAtomic`** groups writes as one change for observers, and rolls the whole stamp back if a function returns an error or panics.
 
 ## Generation
 

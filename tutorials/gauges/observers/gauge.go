@@ -45,7 +45,7 @@ func Gauge() {
 	}
 
 	// pause while scaled to zero: an observer of the whole spec
-	die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		zero := spec.Replicas().Has() && spec.Replicas().Get() == 0
 		if spec.Paused().Get() != zero {
 			spec.Paused().Set(zero)
@@ -54,9 +54,7 @@ func Gauge() {
 
 	// label the pods with the app's image tag: an observer of one location,
 	// which writes within the spec, and so calls the spec's observer
-	die.ObserveAt(m, func(m *dieappsv1.DeploymentDieMut) *fields.StringValueMut {
-		return m.Spec().Template().Spec().Containers().At("app").Image()
-	}, func(image *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	m.DieObserveAt(m.Spec().Template().Spec().Containers().At("app").Image(), func(image *fields.StringValueMut, c die.Change[*fields.StringValue]) {
 		_, tag, _ := strings.Cut(image.Get(), ":")
 		m := image.DieRoot().(*dieappsv1.DeploymentDieMut)
 		m.Spec().Template().Metadata().Labels().Set("version", tag)
@@ -67,7 +65,6 @@ func Gauge() {
 	// the spec's observer pauses it, and is called again for its own
 	// write, until the spec settles: twice
 	m.Spec().Replicas().Set(0)
-
 
 	m.Metadata().Labels().Set("greeter", "hello")
 

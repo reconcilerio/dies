@@ -93,7 +93,7 @@ func TestAnyValueOfAField(t *testing.T) {
 		return jsonpath.MustFindValuesMut[string](d, "{.containers[0].image}")[0]
 	}
 	var from, to string
-	die.ObserveAt(pod, image, func(_ *fields.AnyValueMut[string], c die.Change[*fields.AnyValue[string]]) {
+	die.ObserveAt(pod, image(pod), func(_ *fields.AnyValueMut[string], c die.Change[*fields.AnyValue[string]]) {
 		from, to = c.Before.Get(), c.After.Get()
 	})
 	image(pod).Set("app:2")

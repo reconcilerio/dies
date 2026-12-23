@@ -57,7 +57,7 @@ func root(l die.Located) *dieappsv1.DeploymentDieMut {
 func TestObserverIsCalledWithTheChange(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	var changes []string
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		changes = append(changes, show(c))
 		// the handle is of the die as the mutation left it
 		if r.Get() != c.After.Get() {
@@ -81,10 +81,10 @@ func TestObserverIsCalledWithTheChange(t *testing.T) {
 func TestObserversCascade(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	// minReadySeconds -> a label -> an annotation
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		root(r).Metadata().Labels().Set("size", fmt.Sprint(c.After.Get()))
 	})
-	die.ObserveAt(d, labels, func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	die.ObserveAt(d, labels(d), func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
 		root(l).Metadata().Annotations().Set("seen-size", c.After.At("size"))
 	})
 	d.Spec().MinReadySeconds().Set(2)
@@ -99,7 +99,7 @@ func TestObserversSettle(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	calls := 0
 	// minReadySeconds are rounded up to an even number
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		calls++
 		if c.After.Get()%2 == 1 {
 			r.Set(c.After.Get() + 1)
@@ -110,7 +110,7 @@ func TestObserversSettle(t *testing.T) {
 		t.Errorf("minReadySeconds %d after %d calls, want 4 after 2", got, calls)
 	}
 
-	die.ObserveAt(d, labels, func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	die.ObserveAt(d, labels(d), func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
 		l.Set("n", c.After.At("n")+"+")
 	})
 	panicsWith(t, "doesn't settle", func() { d.Metadata().Labels().Set("n", "0") })
@@ -119,10 +119,10 @@ func TestObserversSettle(t *testing.T) {
 // Two observers that undo each other never settle.
 func TestObserversThatCycleFail(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
-	die.ObserveAt(d, labels, func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	die.ObserveAt(d, labels(d), func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
 		root(l).Metadata().Annotations().Set("a", c.After.At("l")+"a")
 	})
-	die.ObserveAt(d, annotations, func(a *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	die.ObserveAt(d, annotations(d), func(a *fields.StringMapMut, c die.Change[*fields.StringMap]) {
 		root(a).Metadata().Labels().Set("l", c.After.At("a")+"l")
 	})
 	panicsWith(t, "settle", func() { d.Metadata().Labels().Set("l", "") })
@@ -133,7 +133,7 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 	calls := 0
 	blank := dieappsv1.DeploymentBlank
 	observed := blank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		die.ObserveAt(m, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+		die.ObserveAt(m, minReady(m), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 			calls++
 			root(r).Metadata().Labels().Set("size", fmt.Sprint(c.After.Get()))
 		})
@@ -173,11 +173,11 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 func TestObserversOfACopyOfAChild(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	paused := 0
-	die.ObserveAt(d.Spec(), func(m *dieappsv1.DeploymentSpecDieMut) *fields.BoolValueMut { return m.Paused() },
+	die.ObserveAt(d.Spec(), d.Spec().Paused(),
 		func(p *fields.BoolValueMut, c die.Change[*fields.BoolValue]) {
 			paused++
 		})
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		t.Error("the deployment's observer is called within a copy of its spec")
 	})
 
@@ -200,7 +200,7 @@ func TestObserversOfACopyOfAChild(t *testing.T) {
 func changesOf(t *testing.T, d *dieappsv1.DeploymentDieMut, fail int32) *[]string {
 	t.Helper()
 	var changes []string
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		if c.After.Get() == fail {
 			panic(fmt.Errorf("%d is refused", fail))
 		}
@@ -237,7 +237,7 @@ func TestStampAtomicNotifiesAfterEachFunc(t *testing.T) {
 // written.
 func TestStampAtomicObserversWriteImmediately(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		m := root(r)
 		m.Metadata().Labels().Set("min-ready", fmt.Sprint(c.After.Get()))
 		// the label's observer has run
@@ -245,7 +245,7 @@ func TestStampAtomicObserversWriteImmediately(t *testing.T) {
 			t.Errorf("annotation %q, want the label's observer to have written %d", got, c.After.Get())
 		}
 	})
-	die.ObserveAt(d, labels, func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	die.ObserveAt(d, labels(d), func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
 		root(l).Metadata().Annotations().Set("label", c.After.At("min-ready"))
 	})
 	_, err := die.StampMutAtomic(d, func(m *dieappsv1.DeploymentDieMut) error {
@@ -261,7 +261,7 @@ func TestStampAtomicObserversWriteImmediately(t *testing.T) {
 func TestObserversThatPanic(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	changes := changesOf(t, d, -1)
-	die.ObserveAt(d, labels, func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	die.ObserveAt(d, labels(d), func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
 		if c.After.At("min-ready") == "13" {
 			panic(fmt.Errorf("13 is refused"))
 		}
@@ -315,7 +315,7 @@ func TestStampAtomicRollsBack(t *testing.T) {
 			return nil
 		},
 		"an observer registered within panics": func(m *dieappsv1.DeploymentDieMut) error {
-			die.ObserveAt(m, labels, func(*fields.StringMapMut, die.Change[*fields.StringMap]) {
+			die.ObserveAt(m, labels(m), func(*fields.StringMapMut, die.Change[*fields.StringMap]) {
 				panic("no labels")
 			})
 			m.Spec().MinReadySeconds().Set(4)
@@ -374,7 +374,7 @@ func TestStampAtomicNests(t *testing.T) {
 func TestStampAtomicOfAnImmutableDie(t *testing.T) {
 	calls := 0
 	d := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
-		die.ObserveAt(m, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+		die.ObserveAt(m, minReady(m), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 			calls++
 		})
 	})
@@ -610,7 +610,7 @@ func TestObservers(t *testing.T) {
 		t.Fatalf("observers %v, want none", got)
 	}
 	var running []bool
-	die.ObserveAt(d, minReady, func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+	die.ObserveAt(d, minReady(d), func(r *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 		for _, o := range die.Observers(r.DieRoot()) {
 			running = append(running, o.Running)
 		}

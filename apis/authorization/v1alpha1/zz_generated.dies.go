@@ -64,6 +64,19 @@ func (d *AuthorizationConditionsRequestDie) DieStamp(fn func(m *AuthorizationCon
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AuthorizationConditionsRequestDie) DieStampE[F ~func(m *AuthorizationConditionsRequestDieMut) error](fn F) (*AuthorizationConditionsRequestDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *AuthorizationConditionsRequestDie) DieStampAtomic[F ~func(m *AuthorizationConditionsRequestDieMut) error](fns ...F) (*AuthorizationConditionsRequestDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *AuthorizationConditionsRequestDie) DieMutable() *AuthorizationConditionsRequestDieMut {
 	m := new(AuthorizationConditionsRequestDieMut)
@@ -99,6 +112,42 @@ func (d *AuthorizationConditionsRequestDieMut) DieStamp(fn func(m *Authorization
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AuthorizationConditionsRequestDieMut) DieStampE[F ~func(m *AuthorizationConditionsRequestDieMut) error](fn F) (*AuthorizationConditionsRequestDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *AuthorizationConditionsRequestDieMut) DieStampAtomic[F ~func(m *AuthorizationConditionsRequestDieMut) error](fns ...F) (*AuthorizationConditionsRequestDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *AuthorizationConditionsRequestDieMut) DieObserve[F ~func(m *AuthorizationConditionsRequestDieMut, c diebase.Change[*AuthorizationConditionsRequestDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *AuthorizationConditionsRequestDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *AuthorizationConditionsRequestDieMut) DieImmutable() *AuthorizationConditionsRequestDie {
+	out := new(AuthorizationConditionsRequestDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -192,6 +241,19 @@ func (d *AuthorizationConditionsResponseDie) DieStamp(fn func(m *AuthorizationCo
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AuthorizationConditionsResponseDie) DieStampE[F ~func(m *AuthorizationConditionsResponseDieMut) error](fn F) (*AuthorizationConditionsResponseDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *AuthorizationConditionsResponseDie) DieStampAtomic[F ~func(m *AuthorizationConditionsResponseDieMut) error](fns ...F) (*AuthorizationConditionsResponseDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *AuthorizationConditionsResponseDie) DieMutable() *AuthorizationConditionsResponseDieMut {
 	m := new(AuthorizationConditionsResponseDieMut)
@@ -227,6 +289,42 @@ func (d *AuthorizationConditionsResponseDieMut) DieStamp(fn func(m *Authorizatio
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AuthorizationConditionsResponseDieMut) DieStampE[F ~func(m *AuthorizationConditionsResponseDieMut) error](fn F) (*AuthorizationConditionsResponseDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *AuthorizationConditionsResponseDieMut) DieStampAtomic[F ~func(m *AuthorizationConditionsResponseDieMut) error](fns ...F) (*AuthorizationConditionsResponseDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *AuthorizationConditionsResponseDieMut) DieObserve[F ~func(m *AuthorizationConditionsResponseDieMut, c diebase.Change[*AuthorizationConditionsResponseDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *AuthorizationConditionsResponseDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *AuthorizationConditionsResponseDieMut) DieImmutable() *AuthorizationConditionsResponseDie {
+	out := new(AuthorizationConditionsResponseDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -328,6 +426,19 @@ func (d *AuthorizationConditionsReviewDie) DieStamp(fn func(m *AuthorizationCond
 	fn(m)
 	s.To(out)
 	return out
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AuthorizationConditionsReviewDie) DieStampE[F ~func(m *AuthorizationConditionsReviewDieMut) error](fn F) (*AuthorizationConditionsReviewDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *AuthorizationConditionsReviewDie) DieStampAtomic[F ~func(m *AuthorizationConditionsReviewDieMut) error](fns ...F) (*AuthorizationConditionsReviewDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieMutable returns a mutable copy of the die.
@@ -452,6 +563,13 @@ func (d *AuthorizationConditionsReviewDie) SetManagedFields(v []metav1.ManagedFi
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *AuthorizationConditionsReviewDie) DieRelease() *AuthorizationConditionsReview {
+	r := new(AuthorizationConditionsReview)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*AuthorizationConditionsReviewDie) DieValue(*AuthorizationConditionsReview) {}
 
@@ -461,6 +579,42 @@ func (d *AuthorizationConditionsReviewDieMut) DieStamp(fn func(m *AuthorizationC
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AuthorizationConditionsReviewDieMut) DieStampE[F ~func(m *AuthorizationConditionsReviewDieMut) error](fn F) (*AuthorizationConditionsReviewDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *AuthorizationConditionsReviewDieMut) DieStampAtomic[F ~func(m *AuthorizationConditionsReviewDieMut) error](fns ...F) (*AuthorizationConditionsReviewDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *AuthorizationConditionsReviewDieMut) DieObserve[F ~func(m *AuthorizationConditionsReviewDieMut, c diebase.Change[*AuthorizationConditionsReviewDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *AuthorizationConditionsReviewDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *AuthorizationConditionsReviewDieMut) DieImmutable() *AuthorizationConditionsReviewDie {
+	out := new(AuthorizationConditionsReviewDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -474,6 +628,13 @@ func (d *AuthorizationConditionsReviewDieMut) DieReadOnly() *AuthorizationCondit
 // immutable die.
 func (d *AuthorizationConditionsReviewDieMut) DieTypes() (value, other any) {
 	return (*AuthorizationConditionsReview)(nil), (*AuthorizationConditionsReviewDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *AuthorizationConditionsReviewDieMut) DieFeed(r *AuthorizationConditionsReview) error {
+	return diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -589,6 +750,13 @@ func (d *AuthorizationConditionsReviewDieMut) GetManagedFields() []metav1.Manage
 }
 func (d *AuthorizationConditionsReviewDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *AuthorizationConditionsReviewDieMut) DieRelease() *AuthorizationConditionsReview {
+	r := new(AuthorizationConditionsReview)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.

@@ -66,6 +66,19 @@ func (d *AllCompositeDisruptionModeDie) DieStamp(fn func(m *AllCompositeDisrupti
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AllCompositeDisruptionModeDie) DieStampE[F ~func(m *AllCompositeDisruptionModeDieMut) error](fn F) (*AllCompositeDisruptionModeDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *AllCompositeDisruptionModeDie) DieStampAtomic[F ~func(m *AllCompositeDisruptionModeDieMut) error](fns ...F) (*AllCompositeDisruptionModeDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *AllCompositeDisruptionModeDie) DieMutable() *AllCompositeDisruptionModeDieMut {
 	m := new(AllCompositeDisruptionModeDieMut)
@@ -101,6 +114,42 @@ func (d *AllCompositeDisruptionModeDieMut) DieStamp(fn func(m *AllCompositeDisru
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AllCompositeDisruptionModeDieMut) DieStampE[F ~func(m *AllCompositeDisruptionModeDieMut) error](fn F) (*AllCompositeDisruptionModeDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *AllCompositeDisruptionModeDieMut) DieStampAtomic[F ~func(m *AllCompositeDisruptionModeDieMut) error](fns ...F) (*AllCompositeDisruptionModeDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *AllCompositeDisruptionModeDieMut) DieObserve[F ~func(m *AllCompositeDisruptionModeDieMut, c diebase.Change[*AllCompositeDisruptionModeDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *AllCompositeDisruptionModeDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *AllCompositeDisruptionModeDieMut) DieImmutable() *AllCompositeDisruptionModeDie {
+	out := new(AllCompositeDisruptionModeDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -165,6 +214,19 @@ func (d *AllDisruptionModeDie) DieStamp(fn func(m *AllDisruptionModeDieMut)) *Al
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AllDisruptionModeDie) DieStampE[F ~func(m *AllDisruptionModeDieMut) error](fn F) (*AllDisruptionModeDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *AllDisruptionModeDie) DieStampAtomic[F ~func(m *AllDisruptionModeDieMut) error](fns ...F) (*AllDisruptionModeDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *AllDisruptionModeDie) DieMutable() *AllDisruptionModeDieMut {
 	m := new(AllDisruptionModeDieMut)
@@ -196,6 +258,42 @@ func (d *AllDisruptionModeDieMut) DieStamp(fn func(m *AllDisruptionModeDieMut)) 
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *AllDisruptionModeDieMut) DieStampE[F ~func(m *AllDisruptionModeDieMut) error](fn F) (*AllDisruptionModeDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *AllDisruptionModeDieMut) DieStampAtomic[F ~func(m *AllDisruptionModeDieMut) error](fns ...F) (*AllDisruptionModeDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *AllDisruptionModeDieMut) DieObserve[F ~func(m *AllDisruptionModeDieMut, c diebase.Change[*AllDisruptionModeDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *AllDisruptionModeDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *AllDisruptionModeDieMut) DieImmutable() *AllDisruptionModeDie {
+	out := new(AllDisruptionModeDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -257,6 +355,19 @@ func (d *BasicSchedulingPolicyDie) DieStamp(fn func(m *BasicSchedulingPolicyDieM
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *BasicSchedulingPolicyDie) DieStampE[F ~func(m *BasicSchedulingPolicyDieMut) error](fn F) (*BasicSchedulingPolicyDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *BasicSchedulingPolicyDie) DieStampAtomic[F ~func(m *BasicSchedulingPolicyDieMut) error](fns ...F) (*BasicSchedulingPolicyDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *BasicSchedulingPolicyDie) DieMutable() *BasicSchedulingPolicyDieMut {
 	m := new(BasicSchedulingPolicyDieMut)
@@ -292,6 +403,42 @@ func (d *BasicSchedulingPolicyDieMut) DieStamp(fn func(m *BasicSchedulingPolicyD
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *BasicSchedulingPolicyDieMut) DieStampE[F ~func(m *BasicSchedulingPolicyDieMut) error](fn F) (*BasicSchedulingPolicyDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *BasicSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *BasicSchedulingPolicyDieMut) error](fns ...F) (*BasicSchedulingPolicyDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *BasicSchedulingPolicyDieMut) DieObserve[F ~func(m *BasicSchedulingPolicyDieMut, c diebase.Change[*BasicSchedulingPolicyDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *BasicSchedulingPolicyDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *BasicSchedulingPolicyDieMut) DieImmutable() *BasicSchedulingPolicyDie {
+	out := new(BasicSchedulingPolicyDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -357,6 +504,19 @@ func (d *CompositeBasicSchedulingPolicyDie) DieStamp(fn func(m *CompositeBasicSc
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositeBasicSchedulingPolicyDie) DieStampE[F ~func(m *CompositeBasicSchedulingPolicyDieMut) error](fn F) (*CompositeBasicSchedulingPolicyDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositeBasicSchedulingPolicyDie) DieStampAtomic[F ~func(m *CompositeBasicSchedulingPolicyDieMut) error](fns ...F) (*CompositeBasicSchedulingPolicyDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositeBasicSchedulingPolicyDie) DieMutable() *CompositeBasicSchedulingPolicyDieMut {
 	m := new(CompositeBasicSchedulingPolicyDieMut)
@@ -392,6 +552,42 @@ func (d *CompositeBasicSchedulingPolicyDieMut) DieStamp(fn func(m *CompositeBasi
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositeBasicSchedulingPolicyDieMut) DieStampE[F ~func(m *CompositeBasicSchedulingPolicyDieMut) error](fn F) (*CompositeBasicSchedulingPolicyDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositeBasicSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *CompositeBasicSchedulingPolicyDieMut) error](fns ...F) (*CompositeBasicSchedulingPolicyDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositeBasicSchedulingPolicyDieMut) DieObserve[F ~func(m *CompositeBasicSchedulingPolicyDieMut, c diebase.Change[*CompositeBasicSchedulingPolicyDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositeBasicSchedulingPolicyDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositeBasicSchedulingPolicyDieMut) DieImmutable() *CompositeBasicSchedulingPolicyDie {
+	out := new(CompositeBasicSchedulingPolicyDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -459,6 +655,19 @@ func (d *CompositeDisruptionModeDie) DieStamp(fn func(m *CompositeDisruptionMode
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositeDisruptionModeDie) DieStampE[F ~func(m *CompositeDisruptionModeDieMut) error](fn F) (*CompositeDisruptionModeDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositeDisruptionModeDie) DieStampAtomic[F ~func(m *CompositeDisruptionModeDieMut) error](fns ...F) (*CompositeDisruptionModeDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositeDisruptionModeDie) DieMutable() *CompositeDisruptionModeDieMut {
 	m := new(CompositeDisruptionModeDieMut)
@@ -494,6 +703,42 @@ func (d *CompositeDisruptionModeDieMut) DieStamp(fn func(m *CompositeDisruptionM
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositeDisruptionModeDieMut) DieStampE[F ~func(m *CompositeDisruptionModeDieMut) error](fn F) (*CompositeDisruptionModeDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositeDisruptionModeDieMut) DieStampAtomic[F ~func(m *CompositeDisruptionModeDieMut) error](fns ...F) (*CompositeDisruptionModeDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositeDisruptionModeDieMut) DieObserve[F ~func(m *CompositeDisruptionModeDieMut, c diebase.Change[*CompositeDisruptionModeDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositeDisruptionModeDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositeDisruptionModeDieMut) DieImmutable() *CompositeDisruptionModeDie {
+	out := new(CompositeDisruptionModeDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -582,6 +827,19 @@ func (d *CompositeGangSchedulingPolicyDie) DieStamp(fn func(m *CompositeGangSche
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositeGangSchedulingPolicyDie) DieStampE[F ~func(m *CompositeGangSchedulingPolicyDieMut) error](fn F) (*CompositeGangSchedulingPolicyDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositeGangSchedulingPolicyDie) DieStampAtomic[F ~func(m *CompositeGangSchedulingPolicyDieMut) error](fns ...F) (*CompositeGangSchedulingPolicyDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositeGangSchedulingPolicyDie) DieMutable() *CompositeGangSchedulingPolicyDieMut {
 	m := new(CompositeGangSchedulingPolicyDieMut)
@@ -617,6 +875,42 @@ func (d *CompositeGangSchedulingPolicyDieMut) DieStamp(fn func(m *CompositeGangS
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositeGangSchedulingPolicyDieMut) DieStampE[F ~func(m *CompositeGangSchedulingPolicyDieMut) error](fn F) (*CompositeGangSchedulingPolicyDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositeGangSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *CompositeGangSchedulingPolicyDieMut) error](fns ...F) (*CompositeGangSchedulingPolicyDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositeGangSchedulingPolicyDieMut) DieObserve[F ~func(m *CompositeGangSchedulingPolicyDieMut, c diebase.Change[*CompositeGangSchedulingPolicyDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositeGangSchedulingPolicyDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositeGangSchedulingPolicyDieMut) DieImmutable() *CompositeGangSchedulingPolicyDie {
+	out := new(CompositeGangSchedulingPolicyDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -722,6 +1016,19 @@ func (d *CompositePodGroupDie) DieStamp(fn func(m *CompositePodGroupDieMut)) *Co
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupDie) DieStampE[F ~func(m *CompositePodGroupDieMut) error](fn F) (*CompositePodGroupDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositePodGroupDie) DieStampAtomic[F ~func(m *CompositePodGroupDieMut) error](fns ...F) (*CompositePodGroupDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositePodGroupDie) DieMutable() *CompositePodGroupDieMut {
 	m := new(CompositePodGroupDieMut)
@@ -816,6 +1123,13 @@ func (d *CompositePodGroupDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *CompositePodGroupDie) DieRelease() *CompositePodGroup {
+	r := new(CompositePodGroup)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*CompositePodGroupDie) DieValue(*CompositePodGroup) {}
 
@@ -825,6 +1139,42 @@ func (d *CompositePodGroupDieMut) DieStamp(fn func(m *CompositePodGroupDieMut)) 
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupDieMut) DieStampE[F ~func(m *CompositePodGroupDieMut) error](fn F) (*CompositePodGroupDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupDieMut) DieStampAtomic[F ~func(m *CompositePodGroupDieMut) error](fns ...F) (*CompositePodGroupDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositePodGroupDieMut) DieObserve[F ~func(m *CompositePodGroupDieMut, c diebase.Change[*CompositePodGroupDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositePodGroupDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositePodGroupDieMut) DieImmutable() *CompositePodGroupDie {
+	out := new(CompositePodGroupDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -839,6 +1189,11 @@ func (d *CompositePodGroupDieMut) DieReadOnly() *CompositePodGroupDie {
 func (d *CompositePodGroupDieMut) DieTypes() (value, other any) {
 	return (*CompositePodGroup)(nil), (*CompositePodGroupDie)(nil)
 }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *CompositePodGroupDieMut) DieFeed(r *CompositePodGroup) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CompositePodGroupDieMut) Equal(o *CompositePodGroupDieMut) bool { return diebase.Equal(d, o) }
@@ -921,6 +1276,13 @@ func (d *CompositePodGroupDieMut) GetManagedFields() []metav1.ManagedFieldsEntry
 }
 func (d *CompositePodGroupDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *CompositePodGroupDieMut) DieRelease() *CompositePodGroup {
+	r := new(CompositePodGroup)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -1061,6 +1423,19 @@ func (d *CompositePodGroupSchedulingConstraintsDie) DieStamp(fn func(m *Composit
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupSchedulingConstraintsDie) DieStampE[F ~func(m *CompositePodGroupSchedulingConstraintsDieMut) error](fn F) (*CompositePodGroupSchedulingConstraintsDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositePodGroupSchedulingConstraintsDie) DieStampAtomic[F ~func(m *CompositePodGroupSchedulingConstraintsDieMut) error](fns ...F) (*CompositePodGroupSchedulingConstraintsDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositePodGroupSchedulingConstraintsDie) DieMutable() *CompositePodGroupSchedulingConstraintsDieMut {
 	m := new(CompositePodGroupSchedulingConstraintsDieMut)
@@ -1098,6 +1473,42 @@ func (d *CompositePodGroupSchedulingConstraintsDieMut) DieStamp(fn func(m *Compo
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupSchedulingConstraintsDieMut) DieStampE[F ~func(m *CompositePodGroupSchedulingConstraintsDieMut) error](fn F) (*CompositePodGroupSchedulingConstraintsDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupSchedulingConstraintsDieMut) DieStampAtomic[F ~func(m *CompositePodGroupSchedulingConstraintsDieMut) error](fns ...F) (*CompositePodGroupSchedulingConstraintsDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositePodGroupSchedulingConstraintsDieMut) DieObserve[F ~func(m *CompositePodGroupSchedulingConstraintsDieMut, c diebase.Change[*CompositePodGroupSchedulingConstraintsDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositePodGroupSchedulingConstraintsDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositePodGroupSchedulingConstraintsDieMut) DieImmutable() *CompositePodGroupSchedulingConstraintsDie {
+	out := new(CompositePodGroupSchedulingConstraintsDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1183,6 +1594,19 @@ func (d *CompositePodGroupSchedulingPolicyDie) DieStamp(fn func(m *CompositePodG
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupSchedulingPolicyDie) DieStampE[F ~func(m *CompositePodGroupSchedulingPolicyDieMut) error](fn F) (*CompositePodGroupSchedulingPolicyDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositePodGroupSchedulingPolicyDie) DieStampAtomic[F ~func(m *CompositePodGroupSchedulingPolicyDieMut) error](fns ...F) (*CompositePodGroupSchedulingPolicyDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositePodGroupSchedulingPolicyDie) DieMutable() *CompositePodGroupSchedulingPolicyDieMut {
 	m := new(CompositePodGroupSchedulingPolicyDieMut)
@@ -1220,6 +1644,42 @@ func (d *CompositePodGroupSchedulingPolicyDieMut) DieStamp(fn func(m *CompositeP
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupSchedulingPolicyDieMut) DieStampE[F ~func(m *CompositePodGroupSchedulingPolicyDieMut) error](fn F) (*CompositePodGroupSchedulingPolicyDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *CompositePodGroupSchedulingPolicyDieMut) error](fns ...F) (*CompositePodGroupSchedulingPolicyDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositePodGroupSchedulingPolicyDieMut) DieObserve[F ~func(m *CompositePodGroupSchedulingPolicyDieMut, c diebase.Change[*CompositePodGroupSchedulingPolicyDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositePodGroupSchedulingPolicyDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositePodGroupSchedulingPolicyDieMut) DieImmutable() *CompositePodGroupSchedulingPolicyDie {
+	out := new(CompositePodGroupSchedulingPolicyDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1317,6 +1777,19 @@ func (d *CompositePodGroupSpecDie) DieStamp(fn func(m *CompositePodGroupSpecDieM
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupSpecDie) DieStampE[F ~func(m *CompositePodGroupSpecDieMut) error](fn F) (*CompositePodGroupSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositePodGroupSpecDie) DieStampAtomic[F ~func(m *CompositePodGroupSpecDieMut) error](fns ...F) (*CompositePodGroupSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositePodGroupSpecDie) DieMutable() *CompositePodGroupSpecDieMut {
 	m := new(CompositePodGroupSpecDieMut)
@@ -1352,6 +1825,42 @@ func (d *CompositePodGroupSpecDieMut) DieStamp(fn func(m *CompositePodGroupSpecD
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupSpecDieMut) DieStampE[F ~func(m *CompositePodGroupSpecDieMut) error](fn F) (*CompositePodGroupSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupSpecDieMut) DieStampAtomic[F ~func(m *CompositePodGroupSpecDieMut) error](fns ...F) (*CompositePodGroupSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositePodGroupSpecDieMut) DieObserve[F ~func(m *CompositePodGroupSpecDieMut, c diebase.Change[*CompositePodGroupSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositePodGroupSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositePodGroupSpecDieMut) DieImmutable() *CompositePodGroupSpecDie {
+	out := new(CompositePodGroupSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1573,6 +2082,19 @@ func (d *CompositePodGroupStatusDie) DieStamp(fn func(m *CompositePodGroupStatus
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupStatusDie) DieStampE[F ~func(m *CompositePodGroupStatusDieMut) error](fn F) (*CompositePodGroupStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositePodGroupStatusDie) DieStampAtomic[F ~func(m *CompositePodGroupStatusDieMut) error](fns ...F) (*CompositePodGroupStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositePodGroupStatusDie) DieMutable() *CompositePodGroupStatusDieMut {
 	m := new(CompositePodGroupStatusDieMut)
@@ -1608,6 +2130,42 @@ func (d *CompositePodGroupStatusDieMut) DieStamp(fn func(m *CompositePodGroupSta
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupStatusDieMut) DieStampE[F ~func(m *CompositePodGroupStatusDieMut) error](fn F) (*CompositePodGroupStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupStatusDieMut) DieStampAtomic[F ~func(m *CompositePodGroupStatusDieMut) error](fns ...F) (*CompositePodGroupStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositePodGroupStatusDieMut) DieObserve[F ~func(m *CompositePodGroupStatusDieMut, c diebase.Change[*CompositePodGroupStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositePodGroupStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositePodGroupStatusDieMut) DieImmutable() *CompositePodGroupStatusDie {
+	out := new(CompositePodGroupStatusDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1728,6 +2286,19 @@ func (d *CompositePodGroupTemplateDie) DieStamp(fn func(m *CompositePodGroupTemp
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupTemplateDie) DieStampE[F ~func(m *CompositePodGroupTemplateDieMut) error](fn F) (*CompositePodGroupTemplateDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *CompositePodGroupTemplateDie) DieStampAtomic[F ~func(m *CompositePodGroupTemplateDieMut) error](fns ...F) (*CompositePodGroupTemplateDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *CompositePodGroupTemplateDie) DieMutable() *CompositePodGroupTemplateDieMut {
 	m := new(CompositePodGroupTemplateDieMut)
@@ -1763,6 +2334,42 @@ func (d *CompositePodGroupTemplateDieMut) DieStamp(fn func(m *CompositePodGroupT
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *CompositePodGroupTemplateDieMut) DieStampE[F ~func(m *CompositePodGroupTemplateDieMut) error](fn F) (*CompositePodGroupTemplateDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *CompositePodGroupTemplateDieMut) DieStampAtomic[F ~func(m *CompositePodGroupTemplateDieMut) error](fns ...F) (*CompositePodGroupTemplateDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *CompositePodGroupTemplateDieMut) DieObserve[F ~func(m *CompositePodGroupTemplateDieMut, c diebase.Change[*CompositePodGroupTemplateDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *CompositePodGroupTemplateDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *CompositePodGroupTemplateDieMut) DieImmutable() *CompositePodGroupTemplateDie {
+	out := new(CompositePodGroupTemplateDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -1974,6 +2581,19 @@ func (d *DisruptionModeDie) DieStamp(fn func(m *DisruptionModeDieMut)) *Disrupti
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *DisruptionModeDie) DieStampE[F ~func(m *DisruptionModeDieMut) error](fn F) (*DisruptionModeDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *DisruptionModeDie) DieStampAtomic[F ~func(m *DisruptionModeDieMut) error](fns ...F) (*DisruptionModeDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *DisruptionModeDie) DieMutable() *DisruptionModeDieMut {
 	m := new(DisruptionModeDieMut)
@@ -2005,6 +2625,42 @@ func (d *DisruptionModeDieMut) DieStamp(fn func(m *DisruptionModeDieMut)) *Disru
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *DisruptionModeDieMut) DieStampE[F ~func(m *DisruptionModeDieMut) error](fn F) (*DisruptionModeDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *DisruptionModeDieMut) DieStampAtomic[F ~func(m *DisruptionModeDieMut) error](fns ...F) (*DisruptionModeDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *DisruptionModeDieMut) DieObserve[F ~func(m *DisruptionModeDieMut, c diebase.Change[*DisruptionModeDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *DisruptionModeDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *DisruptionModeDieMut) DieImmutable() *DisruptionModeDie {
+	out := new(DisruptionModeDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2088,6 +2744,19 @@ func (d *GangSchedulingPolicyDie) DieStamp(fn func(m *GangSchedulingPolicyDieMut
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *GangSchedulingPolicyDie) DieStampE[F ~func(m *GangSchedulingPolicyDieMut) error](fn F) (*GangSchedulingPolicyDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *GangSchedulingPolicyDie) DieStampAtomic[F ~func(m *GangSchedulingPolicyDieMut) error](fns ...F) (*GangSchedulingPolicyDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *GangSchedulingPolicyDie) DieMutable() *GangSchedulingPolicyDieMut {
 	m := new(GangSchedulingPolicyDieMut)
@@ -2119,6 +2788,42 @@ func (d *GangSchedulingPolicyDieMut) DieStamp(fn func(m *GangSchedulingPolicyDie
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *GangSchedulingPolicyDieMut) DieStampE[F ~func(m *GangSchedulingPolicyDieMut) error](fn F) (*GangSchedulingPolicyDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *GangSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *GangSchedulingPolicyDieMut) error](fns ...F) (*GangSchedulingPolicyDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *GangSchedulingPolicyDieMut) DieObserve[F ~func(m *GangSchedulingPolicyDieMut, c diebase.Change[*GangSchedulingPolicyDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *GangSchedulingPolicyDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *GangSchedulingPolicyDieMut) DieImmutable() *GangSchedulingPolicyDie {
+	out := new(GangSchedulingPolicyDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2222,6 +2927,19 @@ func (d *PodGroupDie) DieStamp(fn func(m *PodGroupDieMut)) *PodGroupDie {
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupDie) DieStampE[F ~func(m *PodGroupDieMut) error](fn F) (*PodGroupDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupDie) DieStampAtomic[F ~func(m *PodGroupDieMut) error](fns ...F) (*PodGroupDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupDie) DieMutable() *PodGroupDieMut {
 	m := new(PodGroupDieMut)
@@ -2304,6 +3022,13 @@ func (d *PodGroupDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *PodGroupDie) DieRelease() *PodGroup {
+	r := new(PodGroup)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PodGroupDie) DieValue(*PodGroup) {}
 
@@ -2313,6 +3038,42 @@ func (d *PodGroupDieMut) DieStamp(fn func(m *PodGroupDieMut)) *PodGroupDieMut {
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupDieMut) DieStampE[F ~func(m *PodGroupDieMut) error](fn F) (*PodGroupDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupDieMut) DieStampAtomic[F ~func(m *PodGroupDieMut) error](fns ...F) (*PodGroupDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupDieMut) DieObserve[F ~func(m *PodGroupDieMut, c diebase.Change[*PodGroupDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupDieMut) DieImmutable() *PodGroupDie {
+	out := new(PodGroupDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2325,6 +3086,11 @@ func (d *PodGroupDieMut) DieReadOnly() *PodGroupDie {
 // DieTypes returns nil pointers of the types of the die's value and of its
 // immutable die.
 func (d *PodGroupDieMut) DieTypes() (value, other any) { return (*PodGroup)(nil), (*PodGroupDie)(nil) }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *PodGroupDieMut) DieFeed(r *PodGroup) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *PodGroupDieMut) Equal(o *PodGroupDieMut) bool { return diebase.Equal(d, o) }
@@ -2397,6 +3163,13 @@ func (d *PodGroupDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *PodGroupDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *PodGroupDieMut) DieRelease() *PodGroup {
+	r := new(PodGroup)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -2544,6 +3317,19 @@ func (d *PodGroupResourceClaimDie) DieStamp(fn func(m *PodGroupResourceClaimDieM
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupResourceClaimDie) DieStampE[F ~func(m *PodGroupResourceClaimDieMut) error](fn F) (*PodGroupResourceClaimDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupResourceClaimDie) DieStampAtomic[F ~func(m *PodGroupResourceClaimDieMut) error](fns ...F) (*PodGroupResourceClaimDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupResourceClaimDie) DieMutable() *PodGroupResourceClaimDieMut {
 	m := new(PodGroupResourceClaimDieMut)
@@ -2579,6 +3365,42 @@ func (d *PodGroupResourceClaimDieMut) DieStamp(fn func(m *PodGroupResourceClaimD
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupResourceClaimDieMut) DieStampE[F ~func(m *PodGroupResourceClaimDieMut) error](fn F) (*PodGroupResourceClaimDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupResourceClaimDieMut) DieStampAtomic[F ~func(m *PodGroupResourceClaimDieMut) error](fns ...F) (*PodGroupResourceClaimDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupResourceClaimDieMut) DieObserve[F ~func(m *PodGroupResourceClaimDieMut, c diebase.Change[*PodGroupResourceClaimDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupResourceClaimDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupResourceClaimDieMut) DieImmutable() *PodGroupResourceClaimDie {
+	out := new(PodGroupResourceClaimDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2731,6 +3553,19 @@ func (d *PodGroupResourceClaimStatusDie) DieStamp(fn func(m *PodGroupResourceCla
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupResourceClaimStatusDie) DieStampE[F ~func(m *PodGroupResourceClaimStatusDieMut) error](fn F) (*PodGroupResourceClaimStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupResourceClaimStatusDie) DieStampAtomic[F ~func(m *PodGroupResourceClaimStatusDieMut) error](fns ...F) (*PodGroupResourceClaimStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupResourceClaimStatusDie) DieMutable() *PodGroupResourceClaimStatusDieMut {
 	m := new(PodGroupResourceClaimStatusDieMut)
@@ -2766,6 +3601,42 @@ func (d *PodGroupResourceClaimStatusDieMut) DieStamp(fn func(m *PodGroupResource
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupResourceClaimStatusDieMut) DieStampE[F ~func(m *PodGroupResourceClaimStatusDieMut) error](fn F) (*PodGroupResourceClaimStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupResourceClaimStatusDieMut) DieStampAtomic[F ~func(m *PodGroupResourceClaimStatusDieMut) error](fns ...F) (*PodGroupResourceClaimStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupResourceClaimStatusDieMut) DieObserve[F ~func(m *PodGroupResourceClaimStatusDieMut, c diebase.Change[*PodGroupResourceClaimStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupResourceClaimStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupResourceClaimStatusDieMut) DieImmutable() *PodGroupResourceClaimStatusDie {
+	out := new(PodGroupResourceClaimStatusDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2871,6 +3742,19 @@ func (d *PodGroupSchedulingConstraintsDie) DieStamp(fn func(m *PodGroupSchedulin
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupSchedulingConstraintsDie) DieStampE[F ~func(m *PodGroupSchedulingConstraintsDieMut) error](fn F) (*PodGroupSchedulingConstraintsDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupSchedulingConstraintsDie) DieStampAtomic[F ~func(m *PodGroupSchedulingConstraintsDieMut) error](fns ...F) (*PodGroupSchedulingConstraintsDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupSchedulingConstraintsDie) DieMutable() *PodGroupSchedulingConstraintsDieMut {
 	m := new(PodGroupSchedulingConstraintsDieMut)
@@ -2906,6 +3790,42 @@ func (d *PodGroupSchedulingConstraintsDieMut) DieStamp(fn func(m *PodGroupSchedu
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupSchedulingConstraintsDieMut) DieStampE[F ~func(m *PodGroupSchedulingConstraintsDieMut) error](fn F) (*PodGroupSchedulingConstraintsDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupSchedulingConstraintsDieMut) DieStampAtomic[F ~func(m *PodGroupSchedulingConstraintsDieMut) error](fns ...F) (*PodGroupSchedulingConstraintsDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupSchedulingConstraintsDieMut) DieObserve[F ~func(m *PodGroupSchedulingConstraintsDieMut, c diebase.Change[*PodGroupSchedulingConstraintsDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupSchedulingConstraintsDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupSchedulingConstraintsDieMut) DieImmutable() *PodGroupSchedulingConstraintsDie {
+	out := new(PodGroupSchedulingConstraintsDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -2989,6 +3909,19 @@ func (d *PodGroupSchedulingPolicyDie) DieStamp(fn func(m *PodGroupSchedulingPoli
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupSchedulingPolicyDie) DieStampE[F ~func(m *PodGroupSchedulingPolicyDieMut) error](fn F) (*PodGroupSchedulingPolicyDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupSchedulingPolicyDie) DieStampAtomic[F ~func(m *PodGroupSchedulingPolicyDieMut) error](fns ...F) (*PodGroupSchedulingPolicyDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupSchedulingPolicyDie) DieMutable() *PodGroupSchedulingPolicyDieMut {
 	m := new(PodGroupSchedulingPolicyDieMut)
@@ -3024,6 +3957,42 @@ func (d *PodGroupSchedulingPolicyDieMut) DieStamp(fn func(m *PodGroupSchedulingP
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupSchedulingPolicyDieMut) DieStampE[F ~func(m *PodGroupSchedulingPolicyDieMut) error](fn F) (*PodGroupSchedulingPolicyDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *PodGroupSchedulingPolicyDieMut) error](fns ...F) (*PodGroupSchedulingPolicyDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupSchedulingPolicyDieMut) DieObserve[F ~func(m *PodGroupSchedulingPolicyDieMut, c diebase.Change[*PodGroupSchedulingPolicyDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupSchedulingPolicyDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupSchedulingPolicyDieMut) DieImmutable() *PodGroupSchedulingPolicyDie {
+	out := new(PodGroupSchedulingPolicyDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -3121,6 +4090,19 @@ func (d *PodGroupSpecDie) DieStamp(fn func(m *PodGroupSpecDieMut)) *PodGroupSpec
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupSpecDie) DieStampE[F ~func(m *PodGroupSpecDieMut) error](fn F) (*PodGroupSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupSpecDie) DieStampAtomic[F ~func(m *PodGroupSpecDieMut) error](fns ...F) (*PodGroupSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupSpecDie) DieMutable() *PodGroupSpecDieMut {
 	m := new(PodGroupSpecDieMut)
@@ -3152,6 +4134,42 @@ func (d *PodGroupSpecDieMut) DieStamp(fn func(m *PodGroupSpecDieMut)) *PodGroupS
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupSpecDieMut) DieStampE[F ~func(m *PodGroupSpecDieMut) error](fn F) (*PodGroupSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupSpecDieMut) DieStampAtomic[F ~func(m *PodGroupSpecDieMut) error](fns ...F) (*PodGroupSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupSpecDieMut) DieObserve[F ~func(m *PodGroupSpecDieMut, c diebase.Change[*PodGroupSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupSpecDieMut) DieImmutable() *PodGroupSpecDie {
+	out := new(PodGroupSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -3400,6 +4418,19 @@ func (d *PodGroupStatusDie) DieStamp(fn func(m *PodGroupStatusDieMut)) *PodGroup
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupStatusDie) DieStampE[F ~func(m *PodGroupStatusDieMut) error](fn F) (*PodGroupStatusDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupStatusDie) DieStampAtomic[F ~func(m *PodGroupStatusDieMut) error](fns ...F) (*PodGroupStatusDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupStatusDie) DieMutable() *PodGroupStatusDieMut {
 	m := new(PodGroupStatusDieMut)
@@ -3431,6 +4462,42 @@ func (d *PodGroupStatusDieMut) DieStamp(fn func(m *PodGroupStatusDieMut)) *PodGr
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupStatusDieMut) DieStampE[F ~func(m *PodGroupStatusDieMut) error](fn F) (*PodGroupStatusDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupStatusDieMut) DieStampAtomic[F ~func(m *PodGroupStatusDieMut) error](fns ...F) (*PodGroupStatusDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupStatusDieMut) DieObserve[F ~func(m *PodGroupStatusDieMut, c diebase.Change[*PodGroupStatusDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupStatusDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupStatusDieMut) DieImmutable() *PodGroupStatusDie {
+	out := new(PodGroupStatusDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -3554,6 +4621,19 @@ func (d *PodGroupTemplateDie) DieStamp(fn func(m *PodGroupTemplateDieMut)) *PodG
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupTemplateDie) DieStampE[F ~func(m *PodGroupTemplateDieMut) error](fn F) (*PodGroupTemplateDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PodGroupTemplateDie) DieStampAtomic[F ~func(m *PodGroupTemplateDieMut) error](fns ...F) (*PodGroupTemplateDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PodGroupTemplateDie) DieMutable() *PodGroupTemplateDieMut {
 	m := new(PodGroupTemplateDieMut)
@@ -3585,6 +4665,42 @@ func (d *PodGroupTemplateDieMut) DieStamp(fn func(m *PodGroupTemplateDieMut)) *P
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PodGroupTemplateDieMut) DieStampE[F ~func(m *PodGroupTemplateDieMut) error](fn F) (*PodGroupTemplateDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PodGroupTemplateDieMut) DieStampAtomic[F ~func(m *PodGroupTemplateDieMut) error](fns ...F) (*PodGroupTemplateDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PodGroupTemplateDieMut) DieObserve[F ~func(m *PodGroupTemplateDieMut, c diebase.Change[*PodGroupTemplateDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PodGroupTemplateDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PodGroupTemplateDieMut) DieImmutable() *PodGroupTemplateDie {
+	out := new(PodGroupTemplateDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -3794,6 +4910,19 @@ func (d *PriorityClassDie) DieStamp(fn func(m *PriorityClassDieMut)) *PriorityCl
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PriorityClassDie) DieStampE[F ~func(m *PriorityClassDieMut) error](fn F) (*PriorityClassDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *PriorityClassDie) DieStampAtomic[F ~func(m *PriorityClassDieMut) error](fns ...F) (*PriorityClassDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *PriorityClassDie) DieMutable() *PriorityClassDieMut {
 	m := new(PriorityClassDieMut)
@@ -3882,6 +5011,13 @@ func (d *PriorityClassDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *PriorityClassDie) DieRelease() *PriorityClass {
+	r := new(PriorityClass)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*PriorityClassDie) DieValue(*PriorityClass) {}
 
@@ -3891,6 +5027,42 @@ func (d *PriorityClassDieMut) DieStamp(fn func(m *PriorityClassDieMut)) *Priorit
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *PriorityClassDieMut) DieStampE[F ~func(m *PriorityClassDieMut) error](fn F) (*PriorityClassDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *PriorityClassDieMut) DieStampAtomic[F ~func(m *PriorityClassDieMut) error](fns ...F) (*PriorityClassDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *PriorityClassDieMut) DieObserve[F ~func(m *PriorityClassDieMut, c diebase.Change[*PriorityClassDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *PriorityClassDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *PriorityClassDieMut) DieImmutable() *PriorityClassDie {
+	out := new(PriorityClassDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -3905,6 +5077,11 @@ func (d *PriorityClassDieMut) DieReadOnly() *PriorityClassDie {
 func (d *PriorityClassDieMut) DieTypes() (value, other any) {
 	return (*PriorityClass)(nil), (*PriorityClassDie)(nil)
 }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *PriorityClassDieMut) DieFeed(r *PriorityClass) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *PriorityClassDieMut) Equal(o *PriorityClassDieMut) bool { return diebase.Equal(d, o) }
@@ -3983,6 +5160,13 @@ func (d *PriorityClassDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *PriorityClassDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *PriorityClassDieMut) DieRelease() *PriorityClass {
+	r := new(PriorityClass)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -4178,6 +5362,19 @@ func (d *SingleCompositeDisruptionModeDie) DieStamp(fn func(m *SingleCompositeDi
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *SingleCompositeDisruptionModeDie) DieStampE[F ~func(m *SingleCompositeDisruptionModeDieMut) error](fn F) (*SingleCompositeDisruptionModeDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *SingleCompositeDisruptionModeDie) DieStampAtomic[F ~func(m *SingleCompositeDisruptionModeDieMut) error](fns ...F) (*SingleCompositeDisruptionModeDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *SingleCompositeDisruptionModeDie) DieMutable() *SingleCompositeDisruptionModeDieMut {
 	m := new(SingleCompositeDisruptionModeDieMut)
@@ -4213,6 +5410,42 @@ func (d *SingleCompositeDisruptionModeDieMut) DieStamp(fn func(m *SingleComposit
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *SingleCompositeDisruptionModeDieMut) DieStampE[F ~func(m *SingleCompositeDisruptionModeDieMut) error](fn F) (*SingleCompositeDisruptionModeDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *SingleCompositeDisruptionModeDieMut) DieStampAtomic[F ~func(m *SingleCompositeDisruptionModeDieMut) error](fns ...F) (*SingleCompositeDisruptionModeDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *SingleCompositeDisruptionModeDieMut) DieObserve[F ~func(m *SingleCompositeDisruptionModeDieMut, c diebase.Change[*SingleCompositeDisruptionModeDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *SingleCompositeDisruptionModeDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *SingleCompositeDisruptionModeDieMut) DieImmutable() *SingleCompositeDisruptionModeDie {
+	out := new(SingleCompositeDisruptionModeDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -4279,6 +5512,19 @@ func (d *SingleDisruptionModeDie) DieStamp(fn func(m *SingleDisruptionModeDieMut
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *SingleDisruptionModeDie) DieStampE[F ~func(m *SingleDisruptionModeDieMut) error](fn F) (*SingleDisruptionModeDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *SingleDisruptionModeDie) DieStampAtomic[F ~func(m *SingleDisruptionModeDieMut) error](fns ...F) (*SingleDisruptionModeDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *SingleDisruptionModeDie) DieMutable() *SingleDisruptionModeDieMut {
 	m := new(SingleDisruptionModeDieMut)
@@ -4310,6 +5556,42 @@ func (d *SingleDisruptionModeDieMut) DieStamp(fn func(m *SingleDisruptionModeDie
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *SingleDisruptionModeDieMut) DieStampE[F ~func(m *SingleDisruptionModeDieMut) error](fn F) (*SingleDisruptionModeDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *SingleDisruptionModeDieMut) DieStampAtomic[F ~func(m *SingleDisruptionModeDieMut) error](fns ...F) (*SingleDisruptionModeDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *SingleDisruptionModeDieMut) DieObserve[F ~func(m *SingleDisruptionModeDieMut, c diebase.Change[*SingleDisruptionModeDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *SingleDisruptionModeDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *SingleDisruptionModeDieMut) DieImmutable() *SingleDisruptionModeDie {
+	out := new(SingleDisruptionModeDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -4374,6 +5656,19 @@ func (d *TopologyConstraintDie) DieStamp(fn func(m *TopologyConstraintDieMut)) *
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *TopologyConstraintDie) DieStampE[F ~func(m *TopologyConstraintDieMut) error](fn F) (*TopologyConstraintDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *TopologyConstraintDie) DieStampAtomic[F ~func(m *TopologyConstraintDieMut) error](fns ...F) (*TopologyConstraintDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *TopologyConstraintDie) DieMutable() *TopologyConstraintDieMut {
 	m := new(TopologyConstraintDieMut)
@@ -4405,6 +5700,42 @@ func (d *TopologyConstraintDieMut) DieStamp(fn func(m *TopologyConstraintDieMut)
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *TopologyConstraintDieMut) DieStampE[F ~func(m *TopologyConstraintDieMut) error](fn F) (*TopologyConstraintDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *TopologyConstraintDieMut) DieStampAtomic[F ~func(m *TopologyConstraintDieMut) error](fns ...F) (*TopologyConstraintDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *TopologyConstraintDieMut) DieObserve[F ~func(m *TopologyConstraintDieMut, c diebase.Change[*TopologyConstraintDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *TopologyConstraintDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *TopologyConstraintDieMut) DieImmutable() *TopologyConstraintDie {
+	out := new(TopologyConstraintDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -4495,6 +5826,19 @@ func (d *TypedLocalObjectReferenceDie) DieStamp(fn func(m *TypedLocalObjectRefer
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *TypedLocalObjectReferenceDie) DieStampE[F ~func(m *TypedLocalObjectReferenceDieMut) error](fn F) (*TypedLocalObjectReferenceDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *TypedLocalObjectReferenceDie) DieStampAtomic[F ~func(m *TypedLocalObjectReferenceDieMut) error](fns ...F) (*TypedLocalObjectReferenceDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *TypedLocalObjectReferenceDie) DieMutable() *TypedLocalObjectReferenceDieMut {
 	m := new(TypedLocalObjectReferenceDieMut)
@@ -4530,6 +5874,42 @@ func (d *TypedLocalObjectReferenceDieMut) DieStamp(fn func(m *TypedLocalObjectRe
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *TypedLocalObjectReferenceDieMut) DieStampE[F ~func(m *TypedLocalObjectReferenceDieMut) error](fn F) (*TypedLocalObjectReferenceDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *TypedLocalObjectReferenceDieMut) DieStampAtomic[F ~func(m *TypedLocalObjectReferenceDieMut) error](fns ...F) (*TypedLocalObjectReferenceDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *TypedLocalObjectReferenceDieMut) DieObserve[F ~func(m *TypedLocalObjectReferenceDieMut, c diebase.Change[*TypedLocalObjectReferenceDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *TypedLocalObjectReferenceDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *TypedLocalObjectReferenceDieMut) DieImmutable() *TypedLocalObjectReferenceDie {
+	out := new(TypedLocalObjectReferenceDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -4653,6 +6033,19 @@ func (d *WorkloadDie) DieStamp(fn func(m *WorkloadDieMut)) *WorkloadDie {
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *WorkloadDie) DieStampE[F ~func(m *WorkloadDieMut) error](fn F) (*WorkloadDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *WorkloadDie) DieStampAtomic[F ~func(m *WorkloadDieMut) error](fns ...F) (*WorkloadDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *WorkloadDie) DieMutable() *WorkloadDieMut {
 	m := new(WorkloadDieMut)
@@ -4735,6 +6128,13 @@ func (d *WorkloadDie) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *WorkloadDie) DieRelease() *Workload {
+	r := new(Workload)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*WorkloadDie) DieValue(*Workload) {}
 
@@ -4744,6 +6144,42 @@ func (d *WorkloadDieMut) DieStamp(fn func(m *WorkloadDieMut)) *WorkloadDieMut {
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *WorkloadDieMut) DieStampE[F ~func(m *WorkloadDieMut) error](fn F) (*WorkloadDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *WorkloadDieMut) DieStampAtomic[F ~func(m *WorkloadDieMut) error](fns ...F) (*WorkloadDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *WorkloadDieMut) DieObserve[F ~func(m *WorkloadDieMut, c diebase.Change[*WorkloadDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *WorkloadDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *WorkloadDieMut) DieImmutable() *WorkloadDie {
+	out := new(WorkloadDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -4756,6 +6192,11 @@ func (d *WorkloadDieMut) DieReadOnly() *WorkloadDie {
 // DieTypes returns nil pointers of the types of the die's value and of its
 // immutable die.
 func (d *WorkloadDieMut) DieTypes() (value, other any) { return (*Workload)(nil), (*WorkloadDie)(nil) }
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *WorkloadDieMut) DieFeed(r *Workload) error { return diebase.FeedFrom(d, r) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *WorkloadDieMut) Equal(o *WorkloadDieMut) bool { return diebase.Equal(d, o) }
@@ -4828,6 +6269,13 @@ func (d *WorkloadDieMut) GetManagedFields() []metav1.ManagedFieldsEntry {
 }
 func (d *WorkloadDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *WorkloadDieMut) DieRelease() *Workload {
+	r := new(Workload)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -4958,6 +6406,19 @@ func (d *WorkloadReferenceDie) DieStamp(fn func(m *WorkloadReferenceDieMut)) *Wo
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *WorkloadReferenceDie) DieStampE[F ~func(m *WorkloadReferenceDieMut) error](fn F) (*WorkloadReferenceDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *WorkloadReferenceDie) DieStampAtomic[F ~func(m *WorkloadReferenceDieMut) error](fns ...F) (*WorkloadReferenceDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *WorkloadReferenceDie) DieMutable() *WorkloadReferenceDieMut {
 	m := new(WorkloadReferenceDieMut)
@@ -4989,6 +6450,42 @@ func (d *WorkloadReferenceDieMut) DieStamp(fn func(m *WorkloadReferenceDieMut)) 
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *WorkloadReferenceDieMut) DieStampE[F ~func(m *WorkloadReferenceDieMut) error](fn F) (*WorkloadReferenceDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *WorkloadReferenceDieMut) DieStampAtomic[F ~func(m *WorkloadReferenceDieMut) error](fns ...F) (*WorkloadReferenceDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *WorkloadReferenceDieMut) DieObserve[F ~func(m *WorkloadReferenceDieMut, c diebase.Change[*WorkloadReferenceDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *WorkloadReferenceDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *WorkloadReferenceDieMut) DieImmutable() *WorkloadReferenceDie {
+	out := new(WorkloadReferenceDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -5090,6 +6587,19 @@ func (d *WorkloadSpecDie) DieStamp(fn func(m *WorkloadSpecDieMut)) *WorkloadSpec
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *WorkloadSpecDie) DieStampE[F ~func(m *WorkloadSpecDieMut) error](fn F) (*WorkloadSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *WorkloadSpecDie) DieStampAtomic[F ~func(m *WorkloadSpecDieMut) error](fns ...F) (*WorkloadSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *WorkloadSpecDie) DieMutable() *WorkloadSpecDieMut {
 	m := new(WorkloadSpecDieMut)
@@ -5121,6 +6631,42 @@ func (d *WorkloadSpecDieMut) DieStamp(fn func(m *WorkloadSpecDieMut)) *WorkloadS
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *WorkloadSpecDieMut) DieStampE[F ~func(m *WorkloadSpecDieMut) error](fn F) (*WorkloadSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *WorkloadSpecDieMut) DieStampAtomic[F ~func(m *WorkloadSpecDieMut) error](fns ...F) (*WorkloadSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *WorkloadSpecDieMut) DieObserve[F ~func(m *WorkloadSpecDieMut, c diebase.Change[*WorkloadSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *WorkloadSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *WorkloadSpecDieMut) DieImmutable() *WorkloadSpecDie {
+	out := new(WorkloadSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.

@@ -352,32 +352,31 @@ func TestRunGaugeObservers(t *testing.T) {
 		// the blank, its mutable copy, and the feed
 		"38 ", "42 ", "43 ",
 		"48 +spec",
-		// the target of ObserveAt, read as it's registered
-		"57→ spec", "58 spec",
+		// the image's observer
 		"57 spec +image",
-		"65 spec image",
+		"63 spec image",
 		// Replicas().Set(0): the spec's observer pauses, and settles
-		"69→ spec image",
+		"67→ spec image",
 		"49 *spec image", "51 *spec image", "50 *spec image", "49 *spec image", "50 *spec image",
-		"69 spec×2 image",
-		"72 spec image",
+		"67 spec×2 image",
+		"69 spec image",
 		// Image().Set: the spec's observer, as the image is within the
-		// spec, then the image's: its target, read for the change, then
-		// its label, which calls the spec's observer within it
-		"77→ spec image",
+		// spec, then the image's: its label, which calls the spec's
+		// observer within it
+		"74→ spec image",
 		"49 *spec image", "50 *spec image",
-		"58 spec *image", "58 spec *image", "58 spec *image", "60 spec *image", "61 spec *image",
-		"62→ spec *image",
+		"58 spec *image", "59 spec *image",
+		"60→ spec *image",
 		"49 *spec *image", "50 *spec *image",
-		"62 spec×1 *image",
-		"77 spec×1 image×1",
+		"60 spec×1 *image",
+		"74 spec×1 image×1",
 		// observed by neither
-		"80 spec image",
+		"77 spec image",
 		// the atomic stamp: its writes, then its observer, once it returns
-		"84→ spec image",
-		"85 spec image", "86 spec image", "87 spec image",
+		"81→ spec image",
+		"82 spec image", "83 spec image", "84 spec image",
 		"49 *spec image", "51 *spec image", "50 *spec image", "49 *spec image", "50 *spec image",
-		"84 spec×2 image",
+		"81 spec×2 image",
 	}
 	if g, w := strings.Join(got, "\n"), strings.Join(want, "\n"); g != w {
 		t.Errorf("steps:\n%s\nwant:\n%s", g, w)

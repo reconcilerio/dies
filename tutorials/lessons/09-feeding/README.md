@@ -47,6 +47,8 @@ Every die releases, mutable or immutable:
 | `die.ReleaseJSON(d)`       | its JSON, and an error                 |
 | `die.ReleaseYAML(d)`       | its YAML, and an error                 |
 
+The die of an object also has `d.DieRelease()`, which is `die.Release(d)`.
+
 A release is a copy: changing the Go value you get back doesn't change the die.
 
 **Task 3.** `Value` returns a die's Deployment, as a Go value.

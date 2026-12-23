@@ -20,13 +20,11 @@ limitations under the License.
 // each condition's lastTransitionTime, as a die's conditions change.
 //
 // A condition set observes a die's conditions, registered with
-// die.ObserveAt, and [LastTransitionTime] each of them, registered with the
+// DieObserveAt, and [LastTransitionTime] each of them, registered with the
 // conditions' DieObserveEach:
 //
-//	err := die.ObserveAt(widget, func(m *widgetv1.WidgetDieMut) *conditions.Conditions {
-//		return m.Status().Conditions()
-//	}, ready.Observe)
-//	err = widget.Status().Conditions().DieObserveEach(conditions.LastTransitionTime(metav1.Now))
+//	widget.DieObserveAt(widget.Status().Conditions(), ready.Observe)
+//	widget.Status().Conditions().DieObserveEach(conditions.LastTransitionTime(metav1.Now))
 //
 // Condition sets cascade: a set whose happy condition is another's
 // dependent updates the other in turn.

@@ -45,6 +45,8 @@ if err != nil {
 return d, nil
 ```
 
+Both are also methods: every die has `DieStampE`, as in `dieappsv1.DeploymentBlank.DieStampE(func(…) error { … })`, and the die of an object, such as a Deployment, has `m.DieFeed(deployment)`.
+
 A Deployment whose pod has two containers of the same name can't be fed: containers are a list keyed by name (lesson 6), and a key can't be there twice.
 
 **Task 1.** `Load` returns a die of a Deployment, or the error when the die can't hold it.

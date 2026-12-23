@@ -39,10 +39,6 @@ func clock() func() metav1.Time {
 	}
 }
 
-func widgetConditions(m *widgetv1.WidgetDieMut) *conditions.Conditions {
-	return m.Status().Conditions()
-}
-
 // cascade is a widget blank whose conditions cascade:
 //
 //	A + B -> C
@@ -69,7 +65,7 @@ func cascade(t testing.TB, reverse bool) *widgetv1.WidgetDie {
 // observes observes a widget's conditions with a condition set.
 func observes(set conditions.ConditionSet) func(m *widgetv1.WidgetDieMut) {
 	return func(m *widgetv1.WidgetDieMut) {
-		die.ObserveAt(m, widgetConditions, set.Observe)
+		m.DieObserveAt(m.Status().Conditions(), set.Observe)
 	}
 }
 

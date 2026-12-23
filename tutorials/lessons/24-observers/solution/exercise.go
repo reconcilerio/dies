@@ -31,7 +31,7 @@ func PauseAtZero(m *dieappsv1.DeploymentDieMut) {
 	/*mentor:stub
 	// TODO(1): observe the spec, setting paused from its replicas.
 	*/
-	die.ObserveMut(m.Spec(), func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	m.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		replicas := c.After.Replicas()
 		spec.Paused().Set(replicas.Has() && replicas.Get() == 0)
 	})
@@ -45,9 +45,7 @@ func ReadyWhen(m *gizmov2.GizmoDieMut) {
 	/*mentor:stub
 	// TODO(2): observe the conditions, with die.ObserveAt.
 	*/
-	die.ObserveAt(m, func(m *gizmov2.GizmoDieMut) *diemetav1.ConditionListMapMut {
-		return m.Status().Conditions()
-	}, func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
+	die.ObserveAt(m, m.Status().Conditions(), func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
 		status := metav1.ConditionTrue
 		for _, t := range []string{"Configured", "Deployed"} {
 			switch {

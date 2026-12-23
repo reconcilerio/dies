@@ -77,6 +77,19 @@ func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleDie) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *ClusterTrustBundleDie) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
 	m := new(ClusterTrustBundleDieMut)
@@ -173,6 +186,13 @@ func (d *ClusterTrustBundleDie) SetManagedFields(v []metav1.ManagedFieldsEntry) 
 	diebase.MetadataOf(d).SetManagedFields(v)
 }
 
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *ClusterTrustBundleDie) DieRelease() *ClusterTrustBundle {
+	r := new(ClusterTrustBundle)
+	diebase.ReleaseTo(d, r)
+	return r
+}
+
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ClusterTrustBundleDie) DieValue(*ClusterTrustBundle) {}
 
@@ -182,6 +202,42 @@ func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleDieMut) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ClusterTrustBundleDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *ClusterTrustBundleDieMut) DieObserve[F ~func(m *ClusterTrustBundleDieMut, c diebase.Change[*ClusterTrustBundleDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *ClusterTrustBundleDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *ClusterTrustBundleDieMut) DieImmutable() *ClusterTrustBundleDie {
+	out := new(ClusterTrustBundleDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
@@ -195,6 +251,13 @@ func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
 // immutable die.
 func (d *ClusterTrustBundleDieMut) DieTypes() (value, other any) {
 	return (*ClusterTrustBundle)(nil), (*ClusterTrustBundleDie)(nil)
+}
+
+// DieFeed replaces the die's value with a copy of what r points to, or the zero
+// value for nil, discarding the intent. It returns an error if the value can't
+// be held, such as a list with duplicate keys.
+func (d *ClusterTrustBundleDieMut) DieFeed(r *ClusterTrustBundle) error {
+	return diebase.FeedFrom(d, r)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -286,6 +349,13 @@ func (d *ClusterTrustBundleDieMut) GetManagedFields() []metav1.ManagedFieldsEntr
 }
 func (d *ClusterTrustBundleDieMut) SetManagedFields(v []metav1.ManagedFieldsEntry) {
 	diebase.MetadataOf(d).SetManagedFields(v)
+}
+
+// DieRelease returns a pointer to a copy of the die's current value.
+func (d *ClusterTrustBundleDieMut) DieRelease() *ClusterTrustBundle {
+	r := new(ClusterTrustBundle)
+	diebase.ReleaseTo(d, r)
+	return r
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
@@ -413,6 +483,19 @@ func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDi
 	return out
 }
 
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleSpecDie) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDie, error) {
+	return diebase.StampE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, it returns the die, unchanged, with the
+// error.
+func (d *ClusterTrustBundleSpecDie) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDie, error) {
+	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
+}
+
 // DieMutable returns a mutable copy of the die.
 func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
 	m := new(ClusterTrustBundleSpecDieMut)
@@ -448,6 +531,42 @@ func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpe
 	fn(d)
 	s.Done()
 	return d
+}
+
+// DieStampE is DieStamp for a fn that can fail, such as a client reading into
+// the die: it returns the die as fn left it, with fn's error.
+func (d *ClusterTrustBundleSpecDieMut) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDieMut, error) {
+	return diebase.StampMutE(d, fn)
+}
+
+// DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
+// observers. If a fn returns an error, or panics, the die is rolled back to what
+// it was before the stamp.
+func (d *ClusterTrustBundleSpecDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDieMut, error) {
+	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
+}
+
+// DieObserve observes the die: after each mutation that changes it, fn is called
+// with it and the change.
+func (d *ClusterTrustBundleSpecDieMut) DieObserve[F ~func(m *ClusterTrustBundleSpecDieMut, c diebase.Change[*ClusterTrustBundleSpecDie])](fn F) {
+	diebase.ObserveMut(d, fn)
+}
+
+// DieObserveAt observes the die at target, a location within it, such as a
+// field's or a list map's handle: after each mutation that changes the target,
+// fn is called with it and the change.
+func (d *ClusterTrustBundleSpecDieMut) DieObserveAt[L interface {
+	diebase.Located
+	DieReadOnly() LI
+}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+	diebase.ObserveAt(d, target, fn)
+}
+
+// DieImmutable returns an immutable copy of the die.
+func (d *ClusterTrustBundleSpecDieMut) DieImmutable() *ClusterTrustBundleSpecDie {
+	out := new(ClusterTrustBundleSpecDie)
+	diebase.CopyTo(d, out)
+	return out
 }
 
 // DieReadOnly returns an immutable die that shares this die's state.
