@@ -1,8 +1,10 @@
 # Dies - immutable, fluent builders for Kubernetes resources <!-- omit in toc -->
 
-![CI](https://github.com/reconcilerio/dies/workflows/CI/badge.svg?branch=main)
+[![Go Reference: dies](https://img.shields.io/badge/reference-dies-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/reconciler.io/dies/v2)
+[![Go Reference: apis](https://img.shields.io/badge/reference-apis-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/reconciler.io/dies/apis/v2)
+[![Go Reference: client](https://img.shields.io/badge/reference-client-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/reconciler.io/dies/client/v2)
+[![CI](https://github.com/reconcilerio/dies/actions/workflows/ci.yaml/badge.svg)](https://github.com/reconcilerio/dies/actions/workflows/ci.yaml)
 [![codecov](https://codecov.io/gh/reconcilerio/dies/branch/main/graph/badge.svg?token=vyXLcPBdV3)](https://codecov.io/gh/reconcilerio/dies)
-[![Go Reference](https://pkg.go.dev/badge/reconciler.io/dies/v2.svg)](https://pkg.go.dev/reconciler.io/dies/v2)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
 > [!IMPORTANT]
