@@ -42,7 +42,7 @@ import (
 // ImageReviewDie is immutable: it reads.
 // [ImageReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewDie struct {
-	diebase.DieBase[*ImageReview, *ImageReviewDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -50,7 +50,7 @@ type ImageReviewDie struct {
 
 // ImageReviewDieMut is the mutable die of [ImageReview]: see [ImageReviewDie].
 type ImageReviewDieMut struct {
-	diebase.DieMutBase[*ImageReview, *ImageReviewDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -68,6 +68,12 @@ func (d *ImageReviewDie) DieMutable() *ImageReviewDieMut {
 	m := new(ImageReviewDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ImageReviewDie) DieTypes() (value, other any) {
+	return (*ImageReview)(nil), (*ImageReviewDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -159,6 +165,12 @@ func (d *ImageReviewDieMut) DieReadOnly() *ImageReviewDie {
 	out := new(ImageReviewDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ImageReviewDieMut) DieTypes() (value, other any) {
+	return (*ImageReview)(nil), (*ImageReviewDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -331,7 +343,7 @@ func (d *ImageReviewDieMut) Status() *ImageReviewStatusDieMut {
 // ImageReviewContainerSpecDie is immutable: it reads.
 // [ImageReviewContainerSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewContainerSpecDie struct {
-	diebase.DieBase[*ImageReviewContainerSpec, *ImageReviewContainerSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -339,7 +351,7 @@ type ImageReviewContainerSpecDie struct {
 
 // ImageReviewContainerSpecDieMut is the mutable die of [ImageReviewContainerSpec]: see [ImageReviewContainerSpecDie].
 type ImageReviewContainerSpecDieMut struct {
-	diebase.DieMutBase[*ImageReviewContainerSpec, *ImageReviewContainerSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -357,6 +369,12 @@ func (d *ImageReviewContainerSpecDie) DieMutable() *ImageReviewContainerSpecDieM
 	m := new(ImageReviewContainerSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ImageReviewContainerSpecDie) DieTypes() (value, other any) {
+	return (*ImageReviewContainerSpec)(nil), (*ImageReviewContainerSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -388,6 +406,12 @@ func (d *ImageReviewContainerSpecDieMut) DieReadOnly() *ImageReviewContainerSpec
 	out := new(ImageReviewContainerSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ImageReviewContainerSpecDieMut) DieTypes() (value, other any) {
+	return (*ImageReviewContainerSpec)(nil), (*ImageReviewContainerSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -434,7 +458,7 @@ func (d *ImageReviewContainerSpecDieMut) Image() *diefields.StringValueMut {
 // ImageReviewSpecDie is immutable: it reads.
 // [ImageReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewSpecDie struct {
-	diebase.DieBase[*ImageReviewSpec, *ImageReviewSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -442,7 +466,7 @@ type ImageReviewSpecDie struct {
 
 // ImageReviewSpecDieMut is the mutable die of [ImageReviewSpec]: see [ImageReviewSpecDie].
 type ImageReviewSpecDieMut struct {
-	diebase.DieMutBase[*ImageReviewSpec, *ImageReviewSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -460,6 +484,12 @@ func (d *ImageReviewSpecDie) DieMutable() *ImageReviewSpecDieMut {
 	m := new(ImageReviewSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ImageReviewSpecDie) DieTypes() (value, other any) {
+	return (*ImageReviewSpec)(nil), (*ImageReviewSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -487,6 +517,12 @@ func (d *ImageReviewSpecDieMut) DieReadOnly() *ImageReviewSpecDie {
 	out := new(ImageReviewSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ImageReviewSpecDieMut) DieTypes() (value, other any) {
+	return (*ImageReviewSpec)(nil), (*ImageReviewSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -559,7 +595,7 @@ func (d *ImageReviewSpecDieMut) Namespace() *diefields.StringValueMut {
 // ImageReviewStatusDie is immutable: it reads.
 // [ImageReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewStatusDie struct {
-	diebase.DieBase[*ImageReviewStatus, *ImageReviewStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -567,7 +603,7 @@ type ImageReviewStatusDie struct {
 
 // ImageReviewStatusDieMut is the mutable die of [ImageReviewStatus]: see [ImageReviewStatusDie].
 type ImageReviewStatusDieMut struct {
-	diebase.DieMutBase[*ImageReviewStatus, *ImageReviewStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -585,6 +621,12 @@ func (d *ImageReviewStatusDie) DieMutable() *ImageReviewStatusDieMut {
 	m := new(ImageReviewStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ImageReviewStatusDie) DieTypes() (value, other any) {
+	return (*ImageReviewStatus)(nil), (*ImageReviewStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -612,6 +654,12 @@ func (d *ImageReviewStatusDieMut) DieReadOnly() *ImageReviewStatusDie {
 	out := new(ImageReviewStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ImageReviewStatusDieMut) DieTypes() (value, other any) {
+	return (*ImageReviewStatus)(nil), (*ImageReviewStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

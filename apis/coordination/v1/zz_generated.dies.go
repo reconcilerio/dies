@@ -42,7 +42,7 @@ import (
 // LeaseDie is immutable: it reads.
 // [LeaseDieMut], its mutable die, also writes, as DieStamp passes it.
 type LeaseDie struct {
-	diebase.DieBase[*Lease, *LeaseDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -50,7 +50,7 @@ type LeaseDie struct {
 
 // LeaseDieMut is the mutable die of [Lease]: see [LeaseDie].
 type LeaseDieMut struct {
-	diebase.DieMutBase[*Lease, *LeaseDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -69,6 +69,10 @@ func (d *LeaseDie) DieMutable() *LeaseDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *LeaseDie) DieTypes() (value, other any) { return (*Lease)(nil), (*LeaseDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *LeaseDie) Equal(o *LeaseDie) bool { return diebase.Equal(d, o) }
@@ -154,6 +158,10 @@ func (d *LeaseDieMut) DieReadOnly() *LeaseDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *LeaseDieMut) DieTypes() (value, other any) { return (*Lease)(nil), (*LeaseDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *LeaseDieMut) Equal(o *LeaseDieMut) bool { return diebase.Equal(d, o) }
@@ -332,7 +340,7 @@ func NewLeaseListMut(items ...*LeaseDieMut) *LeaseListDieMut {
 // LeaseSpecDie is immutable: it reads.
 // [LeaseSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type LeaseSpecDie struct {
-	diebase.DieBase[*LeaseSpec, *LeaseSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -340,7 +348,7 @@ type LeaseSpecDie struct {
 
 // LeaseSpecDieMut is the mutable die of [LeaseSpec]: see [LeaseSpecDie].
 type LeaseSpecDieMut struct {
-	diebase.DieMutBase[*LeaseSpec, *LeaseSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -358,6 +366,12 @@ func (d *LeaseSpecDie) DieMutable() *LeaseSpecDieMut {
 	m := new(LeaseSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *LeaseSpecDie) DieTypes() (value, other any) {
+	return (*LeaseSpec)(nil), (*LeaseSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -385,6 +399,12 @@ func (d *LeaseSpecDieMut) DieReadOnly() *LeaseSpecDie {
 	out := new(LeaseSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *LeaseSpecDieMut) DieTypes() (value, other any) {
+	return (*LeaseSpec)(nil), (*LeaseSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

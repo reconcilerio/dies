@@ -231,6 +231,9 @@ func StampMutAtomic[M MutableDie](m M, fns ...func(m M) error) (_ M, err error) 
 	return m, err
 }
 
+// elem returns the type P points to: a die's value type.
+func elem[P any]() reflect.Type { return reflect.TypeFor[P]().Elem() }
+
 // Release returns a pointer to a copy of a die's current value, as its type
 // has it.
 func Release[P any](d interface {

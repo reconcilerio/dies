@@ -40,7 +40,7 @@ import (
 // IngredientDie is immutable: it reads.
 // [IngredientDieMut], its mutable die, also writes, as DieStamp passes it.
 type IngredientDie struct {
-	diebase.DieBase[*Ingredient, *IngredientDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -48,7 +48,7 @@ type IngredientDie struct {
 
 // IngredientDieMut is the mutable die of [Ingredient]: see [IngredientDie].
 type IngredientDieMut struct {
-	diebase.DieMutBase[*Ingredient, *IngredientDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -66,6 +66,12 @@ func (d *IngredientDie) DieMutable() *IngredientDieMut {
 	m := new(IngredientDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *IngredientDie) DieTypes() (value, other any) {
+	return (*Ingredient)(nil), (*IngredientDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -93,6 +99,12 @@ func (d *IngredientDieMut) DieReadOnly() *IngredientDie {
 	out := new(IngredientDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *IngredientDieMut) DieTypes() (value, other any) {
+	return (*Ingredient)(nil), (*IngredientDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -146,7 +158,7 @@ func (d *IngredientDieMut) Amount() *diefields.StringValueMut {
 // RecipeDie is immutable: it reads.
 // [RecipeDieMut], its mutable die, also writes, as DieStamp passes it.
 type RecipeDie struct {
-	diebase.DieBase[*Recipe, *RecipeDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -154,7 +166,7 @@ type RecipeDie struct {
 
 // RecipeDieMut is the mutable die of [Recipe]: see [RecipeDie].
 type RecipeDieMut struct {
-	diebase.DieMutBase[*Recipe, *RecipeDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -173,6 +185,10 @@ func (d *RecipeDie) DieMutable() *RecipeDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RecipeDie) DieTypes() (value, other any) { return (*Recipe)(nil), (*RecipeDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RecipeDie) Equal(o *RecipeDie) bool { return diebase.Equal(d, o) }
@@ -260,6 +276,10 @@ func (d *RecipeDieMut) DieReadOnly() *RecipeDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RecipeDieMut) DieTypes() (value, other any) { return (*Recipe)(nil), (*RecipeDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RecipeDieMut) Equal(o *RecipeDieMut) bool { return diebase.Equal(d, o) }
@@ -417,7 +437,7 @@ func (d *RecipeDieMut) Status() *RecipeStatusDieMut {
 // RecipeSpecDie is immutable: it reads.
 // [RecipeSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type RecipeSpecDie struct {
-	diebase.DieBase[*RecipeSpec, *RecipeSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -425,7 +445,7 @@ type RecipeSpecDie struct {
 
 // RecipeSpecDieMut is the mutable die of [RecipeSpec]: see [RecipeSpecDie].
 type RecipeSpecDieMut struct {
-	diebase.DieMutBase[*RecipeSpec, *RecipeSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -443,6 +463,12 @@ func (d *RecipeSpecDie) DieMutable() *RecipeSpecDieMut {
 	m := new(RecipeSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RecipeSpecDie) DieTypes() (value, other any) {
+	return (*RecipeSpec)(nil), (*RecipeSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -470,6 +496,12 @@ func (d *RecipeSpecDieMut) DieReadOnly() *RecipeSpecDie {
 	out := new(RecipeSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RecipeSpecDieMut) DieTypes() (value, other any) {
+	return (*RecipeSpec)(nil), (*RecipeSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -517,7 +549,7 @@ func (d *RecipeSpecDieMut) Ingredients() *IngredientListMapMut {
 // RecipeStatusDie is immutable: it reads.
 // [RecipeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type RecipeStatusDie struct {
-	diebase.DieBase[*RecipeStatus, *RecipeStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -525,7 +557,7 @@ type RecipeStatusDie struct {
 
 // RecipeStatusDieMut is the mutable die of [RecipeStatus]: see [RecipeStatusDie].
 type RecipeStatusDieMut struct {
-	diebase.DieMutBase[*RecipeStatus, *RecipeStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -543,6 +575,12 @@ func (d *RecipeStatusDie) DieMutable() *RecipeStatusDieMut {
 	m := new(RecipeStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RecipeStatusDie) DieTypes() (value, other any) {
+	return (*RecipeStatus)(nil), (*RecipeStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -570,6 +608,12 @@ func (d *RecipeStatusDieMut) DieReadOnly() *RecipeStatusDie {
 	out := new(RecipeStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RecipeStatusDieMut) DieTypes() (value, other any) {
+	return (*RecipeStatus)(nil), (*RecipeStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

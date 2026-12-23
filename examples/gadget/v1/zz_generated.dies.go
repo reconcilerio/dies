@@ -35,7 +35,7 @@ import (
 // GadgetPartDie is immutable: it reads.
 // [GadgetPartDieMut], its mutable die, also writes, as DieStamp passes it.
 type GadgetPartDie struct {
-	diebase.DieBase[*GadgetPart, *GadgetPartDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -43,7 +43,7 @@ type GadgetPartDie struct {
 
 // GadgetPartDieMut is the mutable die of [GadgetPart]: see [GadgetPartDie].
 type GadgetPartDieMut struct {
-	diebase.DieMutBase[*GadgetPart, *GadgetPartDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -61,6 +61,12 @@ func (d *GadgetPartDie) DieMutable() *GadgetPartDieMut {
 	m := new(GadgetPartDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *GadgetPartDie) DieTypes() (value, other any) {
+	return (*GadgetPart)(nil), (*GadgetPartDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -88,6 +94,12 @@ func (d *GadgetPartDieMut) DieReadOnly() *GadgetPartDie {
 	out := new(GadgetPartDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *GadgetPartDieMut) DieTypes() (value, other any) {
+	return (*GadgetPart)(nil), (*GadgetPartDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -129,7 +141,7 @@ func (d *GadgetPartDieMut) Name() *diefields.StringValueMut {
 // GadgetSpecDie is immutable: it reads.
 // [GadgetSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type GadgetSpecDie struct {
-	diebase.DieBase[*GadgetSpec, *GadgetSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -137,7 +149,7 @@ type GadgetSpecDie struct {
 
 // GadgetSpecDieMut is the mutable die of [GadgetSpec]: see [GadgetSpecDie].
 type GadgetSpecDieMut struct {
-	diebase.DieMutBase[*GadgetSpec, *GadgetSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -155,6 +167,12 @@ func (d *GadgetSpecDie) DieMutable() *GadgetSpecDieMut {
 	m := new(GadgetSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *GadgetSpecDie) DieTypes() (value, other any) {
+	return (*GadgetSpec)(nil), (*GadgetSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -182,6 +200,12 @@ func (d *GadgetSpecDieMut) DieReadOnly() *GadgetSpecDie {
 	out := new(GadgetSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *GadgetSpecDieMut) DieTypes() (value, other any) {
+	return (*GadgetSpec)(nil), (*GadgetSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

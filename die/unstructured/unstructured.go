@@ -39,11 +39,17 @@ import (
 // accessors: their values are read, and an ObjectMut's written, through
 // nodes, from [Object.Node].
 type Object struct {
-	base.DieBase[*map[string]any, *ObjectMut]
+	base.DieBase
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*Object) DieValue(*map[string]any) {}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (*Object) DieTypes() (value, other any) {
+	return (*map[string]any)(nil), (*ObjectMut)(nil)
+}
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -76,11 +82,17 @@ func (d *Object) DeepCopyObject() runtime.Object { return base.DeepCopy(d) }
 
 // ObjectMut is the mutable die of an object with no Go type: see [Object].
 type ObjectMut struct {
-	base.DieMutBase[*map[string]any, *Object]
+	base.DieMutBase
 }
 
 // DieValue marks the die as a location of its value. It does nothing.
 func (*ObjectMut) DieValue(*map[string]any) {}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (*ObjectMut) DieTypes() (value, other any) {
+	return (*map[string]any)(nil), (*Object)(nil)
+}
 
 // DieStamp passes the die itself to fn, and returns it, as fn left it.
 func (d *ObjectMut) DieStamp(fn func(m *ObjectMut)) *ObjectMut {

@@ -45,7 +45,7 @@ import (
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobDie struct {
-	diebase.DieBase[*CronJob, *CronJobDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -53,7 +53,7 @@ type CronJobDie struct {
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
 type CronJobDieMut struct {
-	diebase.DieMutBase[*CronJob, *CronJobDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -72,6 +72,10 @@ func (d *CronJobDie) DieMutable() *CronJobDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CronJobDie) DieTypes() (value, other any) { return (*CronJob)(nil), (*CronJobDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CronJobDie) Equal(o *CronJobDie) bool { return diebase.Equal(d, o) }
@@ -161,6 +165,10 @@ func (d *CronJobDieMut) DieReadOnly() *CronJobDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CronJobDieMut) DieTypes() (value, other any) { return (*CronJob)(nil), (*CronJobDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *CronJobDieMut) Equal(o *CronJobDieMut) bool { return diebase.Equal(d, o) }
@@ -356,7 +364,7 @@ func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
 // CronJobSpecDie is immutable: it reads.
 // [CronJobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobSpecDie struct {
-	diebase.DieBase[*CronJobSpec, *CronJobSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -364,7 +372,7 @@ type CronJobSpecDie struct {
 
 // CronJobSpecDieMut is the mutable die of [CronJobSpec]: see [CronJobSpecDie].
 type CronJobSpecDieMut struct {
-	diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -382,6 +390,12 @@ func (d *CronJobSpecDie) DieMutable() *CronJobSpecDieMut {
 	m := new(CronJobSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CronJobSpecDie) DieTypes() (value, other any) {
+	return (*CronJobSpec)(nil), (*CronJobSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -409,6 +423,12 @@ func (d *CronJobSpecDieMut) DieReadOnly() *CronJobSpecDie {
 	out := new(CronJobSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CronJobSpecDieMut) DieTypes() (value, other any) {
+	return (*CronJobSpec)(nil), (*CronJobSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -590,7 +610,7 @@ func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *diefields.Int32OptionalMut
 // CronJobStatusDie is immutable: it reads.
 // [CronJobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobStatusDie struct {
-	diebase.DieBase[*CronJobStatus, *CronJobStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -598,7 +618,7 @@ type CronJobStatusDie struct {
 
 // CronJobStatusDieMut is the mutable die of [CronJobStatus]: see [CronJobStatusDie].
 type CronJobStatusDieMut struct {
-	diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -616,6 +636,12 @@ func (d *CronJobStatusDie) DieMutable() *CronJobStatusDieMut {
 	m := new(CronJobStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CronJobStatusDie) DieTypes() (value, other any) {
+	return (*CronJobStatus)(nil), (*CronJobStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -643,6 +669,12 @@ func (d *CronJobStatusDieMut) DieReadOnly() *CronJobStatusDie {
 	out := new(CronJobStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CronJobStatusDieMut) DieTypes() (value, other any) {
+	return (*CronJobStatus)(nil), (*CronJobStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -711,7 +743,7 @@ func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
 // JobTemplateSpecDie is immutable: it reads.
 // [JobTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobTemplateSpecDie struct {
-	diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -719,7 +751,7 @@ type JobTemplateSpecDie struct {
 
 // JobTemplateSpecDieMut is the mutable die of [JobTemplateSpec]: see [JobTemplateSpecDie].
 type JobTemplateSpecDieMut struct {
-	diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -737,6 +769,12 @@ func (d *JobTemplateSpecDie) DieMutable() *JobTemplateSpecDieMut {
 	m := new(JobTemplateSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *JobTemplateSpecDie) DieTypes() (value, other any) {
+	return (*JobTemplateSpec)(nil), (*JobTemplateSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -764,6 +802,12 @@ func (d *JobTemplateSpecDieMut) DieReadOnly() *JobTemplateSpecDie {
 	out := new(JobTemplateSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *JobTemplateSpecDieMut) DieTypes() (value, other any) {
+	return (*JobTemplateSpec)(nil), (*JobTemplateSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

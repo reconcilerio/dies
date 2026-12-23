@@ -48,7 +48,7 @@ import (
 // EventDie is immutable: it reads.
 // [EventDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventDie struct {
-	diebase.DieBase[*Event, *EventDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -56,7 +56,7 @@ type EventDie struct {
 
 // EventDieMut is the mutable die of [Event]: see [EventDie].
 type EventDieMut struct {
-	diebase.DieMutBase[*Event, *EventDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -75,6 +75,10 @@ func (d *EventDie) DieMutable() *EventDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *EventDie) DieTypes() (value, other any) { return (*Event)(nil), (*EventDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *EventDie) Equal(o *EventDie) bool { return diebase.Equal(d, o) }
@@ -160,6 +164,10 @@ func (d *EventDieMut) DieReadOnly() *EventDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *EventDieMut) DieTypes() (value, other any) { return (*Event)(nil), (*EventDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *EventDieMut) Equal(o *EventDieMut) bool { return diebase.Equal(d, o) }
@@ -542,7 +550,7 @@ func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
 // EventSeriesDie is immutable: it reads.
 // [EventSeriesDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventSeriesDie struct {
-	diebase.DieBase[*EventSeries, *EventSeriesDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -550,7 +558,7 @@ type EventSeriesDie struct {
 
 // EventSeriesDieMut is the mutable die of [EventSeries]: see [EventSeriesDie].
 type EventSeriesDieMut struct {
-	diebase.DieMutBase[*EventSeries, *EventSeriesDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -568,6 +576,12 @@ func (d *EventSeriesDie) DieMutable() *EventSeriesDieMut {
 	m := new(EventSeriesDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *EventSeriesDie) DieTypes() (value, other any) {
+	return (*EventSeries)(nil), (*EventSeriesDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -595,6 +609,12 @@ func (d *EventSeriesDieMut) DieReadOnly() *EventSeriesDie {
 	out := new(EventSeriesDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *EventSeriesDieMut) DieTypes() (value, other any) {
+	return (*EventSeries)(nil), (*EventSeriesDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

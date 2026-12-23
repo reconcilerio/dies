@@ -557,13 +557,13 @@ func (pg *pkgGen) emit() error {
 		f.p("// %s is immutable: it reads.", dname)
 		f.p("// [%s], its mutable die, also writes, as DieStamp passes it.", mname)
 		f.p("type %s struct {", dname)
-		f.p("\tdie.DieBase[*%s, *%s]", name, mname)
+		f.p("\tdie.DieBase")
 		f.p("}")
 		f.p("")
 		f.noDeepCopy()
 		f.p("// %s is the mutable die of [%s]: see [%s].", mname, name, dname)
 		f.p("type %s struct {", mname)
-		f.p("\tdie.DieMutBase[*%s, *%s]", name, dname)
+		f.p("\tdie.DieMutBase")
 		f.p("}")
 		f.p("")
 		pg.dieMethods(name, dname, mname, kind)
@@ -949,11 +949,15 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 		fmt.Sprintf("m, out := new(%s), new(%s)", mname, dname), "s := die.Stamp(d, m)", "fn(m)", "s.To(out)", "return out")
 	method(dname, "DieMutable() *"+mname, "DieMutable returns a mutable copy of the die.",
 		fmt.Sprintf("m := new(%s)", mname), "die.CopyTo(d, m)", "return m")
+	method(dname, "DieTypes() (value, other any)", "DieTypes returns nil pointers of the types of the die's value and of its\n// mutable die.",
+		fmt.Sprintf("return (*%s)(nil), (*%s)(nil)", name, mname))
 	common(dname, "fails with ErrImmutable: decode into the mutable die.")
 	method(mname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, mname), "DieStamp passes the die itself to fn, and returns it, as fn left it.",
 		"s := die.StampMut(d)", "fn(d)", "s.Done()", "return d")
 	method(mname, "DieReadOnly() *"+dname, "DieReadOnly returns an immutable die that shares this die's state.",
 		fmt.Sprintf("out := new(%s)", dname), "die.ShareTo(d, out)", "return out")
+	method(mname, "DieTypes() (value, other any)", "DieTypes returns nil pointers of the types of the die's value and of its\n// immutable die.",
+		fmt.Sprintf("return (*%s)(nil), (*%s)(nil)", name, dname))
 	common(mname, "replaces the value, discarding the intent.")
 }
 

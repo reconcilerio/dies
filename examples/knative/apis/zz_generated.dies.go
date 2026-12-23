@@ -39,7 +39,7 @@ import (
 // ConditionDie is immutable: it reads.
 // [ConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionDie struct {
-	diebase.DieBase[*Condition, *ConditionDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -47,7 +47,7 @@ type ConditionDie struct {
 
 // ConditionDieMut is the mutable die of [Condition]: see [ConditionDie].
 type ConditionDieMut struct {
-	diebase.DieMutBase[*Condition, *ConditionDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -65,6 +65,12 @@ func (d *ConditionDie) DieMutable() *ConditionDieMut {
 	m := new(ConditionDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ConditionDie) DieTypes() (value, other any) {
+	return (*Condition)(nil), (*ConditionDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -92,6 +98,12 @@ func (d *ConditionDieMut) DieReadOnly() *ConditionDie {
 	out := new(ConditionDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ConditionDieMut) DieTypes() (value, other any) {
+	return (*Condition)(nil), (*ConditionDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -218,7 +230,7 @@ func (d *ConditionDieMut) Message() *diefields.StringValueMut {
 // ConditionSetDie is immutable: it reads.
 // [ConditionSetDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionSetDie struct {
-	diebase.DieBase[*ConditionSet, *ConditionSetDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -226,7 +238,7 @@ type ConditionSetDie struct {
 
 // ConditionSetDieMut is the mutable die of [ConditionSet]: see [ConditionSetDie].
 type ConditionSetDieMut struct {
-	diebase.DieMutBase[*ConditionSet, *ConditionSetDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -244,6 +256,12 @@ func (d *ConditionSetDie) DieMutable() *ConditionSetDieMut {
 	m := new(ConditionSetDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ConditionSetDie) DieTypes() (value, other any) {
+	return (*ConditionSet)(nil), (*ConditionSetDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -273,6 +291,12 @@ func (d *ConditionSetDieMut) DieReadOnly() *ConditionSetDie {
 	return out
 }
 
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ConditionSetDieMut) DieTypes() (value, other any) {
+	return (*ConditionSet)(nil), (*ConditionSetDie)(nil)
+}
+
 // Equal reports whether two dies have the same value and intent.
 func (d *ConditionSetDieMut) Equal(o *ConditionSetDieMut) bool { return diebase.Equal(d, o) }
 
@@ -300,7 +324,7 @@ var conditionSetFields = diefields.Table{Of: (*ConditionSet)(nil), Annotated: &a
 // FieldErrorDie is immutable: it reads.
 // [FieldErrorDieMut], its mutable die, also writes, as DieStamp passes it.
 type FieldErrorDie struct {
-	diebase.DieBase[*FieldError, *FieldErrorDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -308,7 +332,7 @@ type FieldErrorDie struct {
 
 // FieldErrorDieMut is the mutable die of [FieldError]: see [FieldErrorDie].
 type FieldErrorDieMut struct {
-	diebase.DieMutBase[*FieldError, *FieldErrorDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -326,6 +350,12 @@ func (d *FieldErrorDie) DieMutable() *FieldErrorDieMut {
 	m := new(FieldErrorDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *FieldErrorDie) DieTypes() (value, other any) {
+	return (*FieldError)(nil), (*FieldErrorDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -353,6 +383,12 @@ func (d *FieldErrorDieMut) DieReadOnly() *FieldErrorDie {
 	out := new(FieldErrorDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *FieldErrorDieMut) DieTypes() (value, other any) {
+	return (*FieldError)(nil), (*FieldErrorDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

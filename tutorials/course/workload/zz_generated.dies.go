@@ -38,7 +38,7 @@ import (
 // WorkloadDie is immutable: it reads.
 // [WorkloadDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadDie struct {
-	diebase.DieBase[*Workload, *WorkloadDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -46,7 +46,7 @@ type WorkloadDie struct {
 
 // WorkloadDieMut is the mutable die of [Workload]: see [WorkloadDie].
 type WorkloadDieMut struct {
-	diebase.DieMutBase[*Workload, *WorkloadDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -65,6 +65,10 @@ func (d *WorkloadDie) DieMutable() *WorkloadDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WorkloadDie) DieTypes() (value, other any) { return (*Workload)(nil), (*WorkloadDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *WorkloadDie) Equal(o *WorkloadDie) bool { return diebase.Equal(d, o) }
@@ -92,6 +96,10 @@ func (d *WorkloadDieMut) DieReadOnly() *WorkloadDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WorkloadDieMut) DieTypes() (value, other any) { return (*Workload)(nil), (*WorkloadDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *WorkloadDieMut) Equal(o *WorkloadDieMut) bool { return diebase.Equal(d, o) }

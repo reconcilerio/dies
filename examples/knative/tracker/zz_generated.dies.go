@@ -39,7 +39,7 @@ import (
 // ReferenceDie is immutable: it reads.
 // [ReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ReferenceDie struct {
-	diebase.DieBase[*Reference, *ReferenceDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -47,7 +47,7 @@ type ReferenceDie struct {
 
 // ReferenceDieMut is the mutable die of [Reference]: see [ReferenceDie].
 type ReferenceDieMut struct {
-	diebase.DieMutBase[*Reference, *ReferenceDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -65,6 +65,12 @@ func (d *ReferenceDie) DieMutable() *ReferenceDieMut {
 	m := new(ReferenceDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ReferenceDie) DieTypes() (value, other any) {
+	return (*Reference)(nil), (*ReferenceDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -92,6 +98,12 @@ func (d *ReferenceDieMut) DieReadOnly() *ReferenceDie {
 	out := new(ReferenceDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ReferenceDieMut) DieTypes() (value, other any) {
+	return (*Reference)(nil), (*ReferenceDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

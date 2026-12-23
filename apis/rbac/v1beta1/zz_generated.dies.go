@@ -43,7 +43,7 @@ import (
 // AggregationRuleDie is immutable: it reads.
 // [AggregationRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type AggregationRuleDie struct {
-	diebase.DieBase[*AggregationRule, *AggregationRuleDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -51,7 +51,7 @@ type AggregationRuleDie struct {
 
 // AggregationRuleDieMut is the mutable die of [AggregationRule]: see [AggregationRuleDie].
 type AggregationRuleDieMut struct {
-	diebase.DieMutBase[*AggregationRule, *AggregationRuleDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -69,6 +69,12 @@ func (d *AggregationRuleDie) DieMutable() *AggregationRuleDieMut {
 	m := new(AggregationRuleDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *AggregationRuleDie) DieTypes() (value, other any) {
+	return (*AggregationRule)(nil), (*AggregationRuleDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -96,6 +102,12 @@ func (d *AggregationRuleDieMut) DieReadOnly() *AggregationRuleDie {
 	out := new(AggregationRuleDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *AggregationRuleDieMut) DieTypes() (value, other any) {
+	return (*AggregationRule)(nil), (*AggregationRuleDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -136,7 +148,7 @@ func (d *AggregationRuleDieMut) ClusterRoleSelectors() *LabelSelectorItemsMut {
 // ClusterRoleDie is immutable: it reads.
 // [ClusterRoleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterRoleDie struct {
-	diebase.DieBase[*ClusterRole, *ClusterRoleDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -144,7 +156,7 @@ type ClusterRoleDie struct {
 
 // ClusterRoleDieMut is the mutable die of [ClusterRole]: see [ClusterRoleDie].
 type ClusterRoleDieMut struct {
-	diebase.DieMutBase[*ClusterRole, *ClusterRoleDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -162,6 +174,12 @@ func (d *ClusterRoleDie) DieMutable() *ClusterRoleDieMut {
 	m := new(ClusterRoleDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ClusterRoleDie) DieTypes() (value, other any) {
+	return (*ClusterRole)(nil), (*ClusterRoleDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -253,6 +271,12 @@ func (d *ClusterRoleDieMut) DieReadOnly() *ClusterRoleDie {
 	out := new(ClusterRoleDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ClusterRoleDieMut) DieTypes() (value, other any) {
+	return (*ClusterRole)(nil), (*ClusterRoleDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -428,7 +452,7 @@ func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
 // ClusterRoleBindingDie is immutable: it reads.
 // [ClusterRoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterRoleBindingDie struct {
-	diebase.DieBase[*ClusterRoleBinding, *ClusterRoleBindingDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -436,7 +460,7 @@ type ClusterRoleBindingDie struct {
 
 // ClusterRoleBindingDieMut is the mutable die of [ClusterRoleBinding]: see [ClusterRoleBindingDie].
 type ClusterRoleBindingDieMut struct {
-	diebase.DieMutBase[*ClusterRoleBinding, *ClusterRoleBindingDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -454,6 +478,12 @@ func (d *ClusterRoleBindingDie) DieMutable() *ClusterRoleBindingDieMut {
 	m := new(ClusterRoleBindingDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ClusterRoleBindingDie) DieTypes() (value, other any) {
+	return (*ClusterRoleBinding)(nil), (*ClusterRoleBindingDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -555,6 +585,12 @@ func (d *ClusterRoleBindingDieMut) DieReadOnly() *ClusterRoleBindingDie {
 	out := new(ClusterRoleBindingDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ClusterRoleBindingDieMut) DieTypes() (value, other any) {
+	return (*ClusterRoleBinding)(nil), (*ClusterRoleBindingDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -788,7 +824,7 @@ func NewClusterRoleListMut(items ...*ClusterRoleDieMut) *ClusterRoleListDieMut {
 // PolicyRuleDie is immutable: it reads.
 // [PolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type PolicyRuleDie struct {
-	diebase.DieBase[*PolicyRule, *PolicyRuleDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -796,7 +832,7 @@ type PolicyRuleDie struct {
 
 // PolicyRuleDieMut is the mutable die of [PolicyRule]: see [PolicyRuleDie].
 type PolicyRuleDieMut struct {
-	diebase.DieMutBase[*PolicyRule, *PolicyRuleDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -814,6 +850,12 @@ func (d *PolicyRuleDie) DieMutable() *PolicyRuleDieMut {
 	m := new(PolicyRuleDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *PolicyRuleDie) DieTypes() (value, other any) {
+	return (*PolicyRule)(nil), (*PolicyRuleDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -841,6 +883,12 @@ func (d *PolicyRuleDieMut) DieReadOnly() *PolicyRuleDie {
 	out := new(PolicyRuleDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *PolicyRuleDieMut) DieTypes() (value, other any) {
+	return (*PolicyRule)(nil), (*PolicyRuleDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -931,7 +979,7 @@ func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
 // RoleDie is immutable: it reads.
 // [RoleDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleDie struct {
-	diebase.DieBase[*Role, *RoleDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -939,7 +987,7 @@ type RoleDie struct {
 
 // RoleDieMut is the mutable die of [Role]: see [RoleDie].
 type RoleDieMut struct {
-	diebase.DieMutBase[*Role, *RoleDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -958,6 +1006,10 @@ func (d *RoleDie) DieMutable() *RoleDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RoleDie) DieTypes() (value, other any) { return (*Role)(nil), (*RoleDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RoleDie) Equal(o *RoleDie) bool { return diebase.Equal(d, o) }
@@ -1041,6 +1093,10 @@ func (d *RoleDieMut) DieReadOnly() *RoleDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RoleDieMut) DieTypes() (value, other any) { return (*Role)(nil), (*RoleDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RoleDieMut) Equal(o *RoleDieMut) bool { return diebase.Equal(d, o) }
@@ -1197,7 +1253,7 @@ func (d *RoleDieMut) Rules() *PolicyRuleItemsMut {
 // RoleBindingDie is immutable: it reads.
 // [RoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleBindingDie struct {
-	diebase.DieBase[*RoleBinding, *RoleBindingDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1205,7 +1261,7 @@ type RoleBindingDie struct {
 
 // RoleBindingDieMut is the mutable die of [RoleBinding]: see [RoleBindingDie].
 type RoleBindingDieMut struct {
-	diebase.DieMutBase[*RoleBinding, *RoleBindingDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1223,6 +1279,12 @@ func (d *RoleBindingDie) DieMutable() *RoleBindingDieMut {
 	m := new(RoleBindingDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RoleBindingDie) DieTypes() (value, other any) {
+	return (*RoleBinding)(nil), (*RoleBindingDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1314,6 +1376,12 @@ func (d *RoleBindingDieMut) DieReadOnly() *RoleBindingDie {
 	out := new(RoleBindingDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RoleBindingDieMut) DieTypes() (value, other any) {
+	return (*RoleBinding)(nil), (*RoleBindingDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1530,7 +1598,7 @@ func NewRoleListMut(items ...*RoleDieMut) *RoleListDieMut {
 // RoleRefDie is immutable: it reads.
 // [RoleRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleRefDie struct {
-	diebase.DieBase[*RoleRef, *RoleRefDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1538,7 +1606,7 @@ type RoleRefDie struct {
 
 // RoleRefDieMut is the mutable die of [RoleRef]: see [RoleRefDie].
 type RoleRefDieMut struct {
-	diebase.DieMutBase[*RoleRef, *RoleRefDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1557,6 +1625,10 @@ func (d *RoleRefDie) DieMutable() *RoleRefDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RoleRefDie) DieTypes() (value, other any) { return (*RoleRef)(nil), (*RoleRefDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RoleRefDie) Equal(o *RoleRefDie) bool { return diebase.Equal(d, o) }
@@ -1584,6 +1656,10 @@ func (d *RoleRefDieMut) DieReadOnly() *RoleRefDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RoleRefDieMut) DieTypes() (value, other any) { return (*RoleRef)(nil), (*RoleRefDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RoleRefDieMut) Equal(o *RoleRefDieMut) bool { return diebase.Equal(d, o) }
@@ -1656,7 +1732,7 @@ func (d *RoleRefDieMut) Name() *diefields.StringValueMut {
 // SubjectDie is immutable: it reads.
 // [SubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectDie struct {
-	diebase.DieBase[*Subject, *SubjectDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1664,7 +1740,7 @@ type SubjectDie struct {
 
 // SubjectDieMut is the mutable die of [Subject]: see [SubjectDie].
 type SubjectDieMut struct {
-	diebase.DieMutBase[*Subject, *SubjectDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1683,6 +1759,10 @@ func (d *SubjectDie) DieMutable() *SubjectDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SubjectDie) DieTypes() (value, other any) { return (*Subject)(nil), (*SubjectDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SubjectDie) Equal(o *SubjectDie) bool { return diebase.Equal(d, o) }
@@ -1710,6 +1790,10 @@ func (d *SubjectDieMut) DieReadOnly() *SubjectDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SubjectDieMut) DieTypes() (value, other any) { return (*Subject)(nil), (*SubjectDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SubjectDieMut) Equal(o *SubjectDieMut) bool { return diebase.Equal(d, o) }

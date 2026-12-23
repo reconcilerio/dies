@@ -40,7 +40,7 @@ import (
 // GearDie is immutable: it reads.
 // [GearDieMut], its mutable die, also writes, as DieStamp passes it.
 type GearDie struct {
-	diebase.DieBase[*Gear, *GearDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -48,7 +48,7 @@ type GearDie struct {
 
 // GearDieMut is the mutable die of [Gear]: see [GearDie].
 type GearDieMut struct {
-	diebase.DieMutBase[*Gear, *GearDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -67,6 +67,10 @@ func (d *GearDie) DieMutable() *GearDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *GearDie) DieTypes() (value, other any) { return (*Gear)(nil), (*GearDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *GearDie) Equal(o *GearDie) bool { return diebase.Equal(d, o) }
@@ -94,6 +98,10 @@ func (d *GearDieMut) DieReadOnly() *GearDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *GearDieMut) DieTypes() (value, other any) { return (*Gear)(nil), (*GearDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *GearDieMut) Equal(o *GearDieMut) bool { return diebase.Equal(d, o) }
@@ -161,7 +169,7 @@ func (d *GearDieMut) Ratio() *diefields.StringValueMut {
 // SprocketDie is immutable: it reads.
 // [SprocketDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketDie struct {
-	diebase.DieBase[*Sprocket, *SprocketDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -169,7 +177,7 @@ type SprocketDie struct {
 
 // SprocketDieMut is the mutable die of [Sprocket]: see [SprocketDie].
 type SprocketDieMut struct {
-	diebase.DieMutBase[*Sprocket, *SprocketDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -188,6 +196,10 @@ func (d *SprocketDie) DieMutable() *SprocketDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SprocketDie) DieTypes() (value, other any) { return (*Sprocket)(nil), (*SprocketDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SprocketDie) Equal(o *SprocketDie) bool { return diebase.Equal(d, o) }
@@ -277,6 +289,10 @@ func (d *SprocketDieMut) DieReadOnly() *SprocketDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SprocketDieMut) DieTypes() (value, other any) { return (*Sprocket)(nil), (*SprocketDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *SprocketDieMut) Equal(o *SprocketDieMut) bool { return diebase.Equal(d, o) }
@@ -436,7 +452,7 @@ func (d *SprocketDieMut) Status() *SprocketStatusDieMut {
 // SprocketSpecDie is immutable: it reads.
 // [SprocketSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketSpecDie struct {
-	diebase.DieBase[*SprocketSpec, *SprocketSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -444,7 +460,7 @@ type SprocketSpecDie struct {
 
 // SprocketSpecDieMut is the mutable die of [SprocketSpec]: see [SprocketSpecDie].
 type SprocketSpecDieMut struct {
-	diebase.DieMutBase[*SprocketSpec, *SprocketSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -462,6 +478,12 @@ func (d *SprocketSpecDie) DieMutable() *SprocketSpecDieMut {
 	m := new(SprocketSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SprocketSpecDie) DieTypes() (value, other any) {
+	return (*SprocketSpec)(nil), (*SprocketSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -489,6 +511,12 @@ func (d *SprocketSpecDieMut) DieReadOnly() *SprocketSpecDie {
 	out := new(SprocketSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SprocketSpecDieMut) DieTypes() (value, other any) {
+	return (*SprocketSpec)(nil), (*SprocketSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -570,7 +598,7 @@ func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
 // SprocketStatusDie is immutable: it reads.
 // [SprocketStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketStatusDie struct {
-	diebase.DieBase[*SprocketStatus, *SprocketStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -578,7 +606,7 @@ type SprocketStatusDie struct {
 
 // SprocketStatusDieMut is the mutable die of [SprocketStatus]: see [SprocketStatusDie].
 type SprocketStatusDieMut struct {
-	diebase.DieMutBase[*SprocketStatus, *SprocketStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -596,6 +624,12 @@ func (d *SprocketStatusDie) DieMutable() *SprocketStatusDieMut {
 	m := new(SprocketStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SprocketStatusDie) DieTypes() (value, other any) {
+	return (*SprocketStatus)(nil), (*SprocketStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -623,6 +657,12 @@ func (d *SprocketStatusDieMut) DieReadOnly() *SprocketStatusDie {
 	out := new(SprocketStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SprocketStatusDieMut) DieTypes() (value, other any) {
+	return (*SprocketStatus)(nil), (*SprocketStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

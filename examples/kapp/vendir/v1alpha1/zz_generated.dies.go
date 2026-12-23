@@ -33,7 +33,7 @@ import (
 // VersionSelectionDie is immutable: it reads.
 // [VersionSelectionDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionDie struct {
-	diebase.DieBase[*VersionSelection, *VersionSelectionDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -41,7 +41,7 @@ type VersionSelectionDie struct {
 
 // VersionSelectionDieMut is the mutable die of [VersionSelection]: see [VersionSelectionDie].
 type VersionSelectionDieMut struct {
-	diebase.DieMutBase[*VersionSelection, *VersionSelectionDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -59,6 +59,12 @@ func (d *VersionSelectionDie) DieMutable() *VersionSelectionDieMut {
 	m := new(VersionSelectionDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *VersionSelectionDie) DieTypes() (value, other any) {
+	return (*VersionSelection)(nil), (*VersionSelectionDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -86,6 +92,12 @@ func (d *VersionSelectionDieMut) DieReadOnly() *VersionSelectionDie {
 	out := new(VersionSelectionDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *VersionSelectionDieMut) DieTypes() (value, other any) {
+	return (*VersionSelection)(nil), (*VersionSelectionDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -120,7 +132,7 @@ func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
 // VersionSelectionSemverDie is immutable: it reads.
 // [VersionSelectionSemverDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionSemverDie struct {
-	diebase.DieBase[*VersionSelectionSemver, *VersionSelectionSemverDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -128,7 +140,7 @@ type VersionSelectionSemverDie struct {
 
 // VersionSelectionSemverDieMut is the mutable die of [VersionSelectionSemver]: see [VersionSelectionSemverDie].
 type VersionSelectionSemverDieMut struct {
-	diebase.DieMutBase[*VersionSelectionSemver, *VersionSelectionSemverDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -146,6 +158,12 @@ func (d *VersionSelectionSemverDie) DieMutable() *VersionSelectionSemverDieMut {
 	m := new(VersionSelectionSemverDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *VersionSelectionSemverDie) DieTypes() (value, other any) {
+	return (*VersionSelectionSemver)(nil), (*VersionSelectionSemverDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -177,6 +195,12 @@ func (d *VersionSelectionSemverDieMut) DieReadOnly() *VersionSelectionSemverDie 
 	out := new(VersionSelectionSemverDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *VersionSelectionSemverDieMut) DieTypes() (value, other any) {
+	return (*VersionSelectionSemver)(nil), (*VersionSelectionSemverDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -228,7 +252,7 @@ func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrer
 // VersionSelectionSemverPrereleasesDie is immutable: it reads.
 // [VersionSelectionSemverPrereleasesDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionSemverPrereleasesDie struct {
-	diebase.DieBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -236,7 +260,7 @@ type VersionSelectionSemverPrereleasesDie struct {
 
 // VersionSelectionSemverPrereleasesDieMut is the mutable die of [VersionSelectionSemverPrereleases]: see [VersionSelectionSemverPrereleasesDie].
 type VersionSelectionSemverPrereleasesDieMut struct {
-	diebase.DieMutBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -254,6 +278,12 @@ func (d *VersionSelectionSemverPrereleasesDie) DieMutable() *VersionSelectionSem
 	m := new(VersionSelectionSemverPrereleasesDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *VersionSelectionSemverPrereleasesDie) DieTypes() (value, other any) {
+	return (*VersionSelectionSemverPrereleases)(nil), (*VersionSelectionSemverPrereleasesDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -287,6 +317,12 @@ func (d *VersionSelectionSemverPrereleasesDieMut) DieReadOnly() *VersionSelectio
 	out := new(VersionSelectionSemverPrereleasesDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *VersionSelectionSemverPrereleasesDieMut) DieTypes() (value, other any) {
+	return (*VersionSelectionSemverPrereleases)(nil), (*VersionSelectionSemverPrereleasesDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

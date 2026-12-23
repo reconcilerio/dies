@@ -45,7 +45,7 @@ import (
 // OverheadDie is immutable: it reads.
 // [OverheadDieMut], its mutable die, also writes, as DieStamp passes it.
 type OverheadDie struct {
-	diebase.DieBase[*Overhead, *OverheadDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -53,7 +53,7 @@ type OverheadDie struct {
 
 // OverheadDieMut is the mutable die of [Overhead]: see [OverheadDie].
 type OverheadDieMut struct {
-	diebase.DieMutBase[*Overhead, *OverheadDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -72,6 +72,10 @@ func (d *OverheadDie) DieMutable() *OverheadDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *OverheadDie) DieTypes() (value, other any) { return (*Overhead)(nil), (*OverheadDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OverheadDie) Equal(o *OverheadDie) bool { return diebase.Equal(d, o) }
@@ -99,6 +103,10 @@ func (d *OverheadDieMut) DieReadOnly() *OverheadDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *OverheadDieMut) DieTypes() (value, other any) { return (*Overhead)(nil), (*OverheadDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OverheadDieMut) Equal(o *OverheadDieMut) bool { return diebase.Equal(d, o) }
@@ -146,7 +154,7 @@ func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityMapByResourceNameMut {
 // RuntimeClassDie is immutable: it reads.
 // [RuntimeClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type RuntimeClassDie struct {
-	diebase.DieBase[*RuntimeClass, *RuntimeClassDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -154,7 +162,7 @@ type RuntimeClassDie struct {
 
 // RuntimeClassDieMut is the mutable die of [RuntimeClass]: see [RuntimeClassDie].
 type RuntimeClassDieMut struct {
-	diebase.DieMutBase[*RuntimeClass, *RuntimeClassDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -172,6 +180,12 @@ func (d *RuntimeClassDie) DieMutable() *RuntimeClassDieMut {
 	m := new(RuntimeClassDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RuntimeClassDie) DieTypes() (value, other any) {
+	return (*RuntimeClass)(nil), (*RuntimeClassDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -265,6 +279,12 @@ func (d *RuntimeClassDieMut) DieReadOnly() *RuntimeClassDie {
 	out := new(RuntimeClassDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RuntimeClassDieMut) DieTypes() (value, other any) {
+	return (*RuntimeClass)(nil), (*RuntimeClassDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -455,7 +475,7 @@ func NewRuntimeClassListMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMu
 // RuntimeClassSpecDie is immutable: it reads.
 // [RuntimeClassSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type RuntimeClassSpecDie struct {
-	diebase.DieBase[*RuntimeClassSpec, *RuntimeClassSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -463,7 +483,7 @@ type RuntimeClassSpecDie struct {
 
 // RuntimeClassSpecDieMut is the mutable die of [RuntimeClassSpec]: see [RuntimeClassSpecDie].
 type RuntimeClassSpecDieMut struct {
-	diebase.DieMutBase[*RuntimeClassSpec, *RuntimeClassSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -481,6 +501,12 @@ func (d *RuntimeClassSpecDie) DieMutable() *RuntimeClassSpecDieMut {
 	m := new(RuntimeClassSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RuntimeClassSpecDie) DieTypes() (value, other any) {
+	return (*RuntimeClassSpec)(nil), (*RuntimeClassSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -508,6 +534,12 @@ func (d *RuntimeClassSpecDieMut) DieReadOnly() *RuntimeClassSpecDie {
 	out := new(RuntimeClassSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RuntimeClassSpecDieMut) DieTypes() (value, other any) {
+	return (*RuntimeClassSpec)(nil), (*RuntimeClassSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -601,7 +633,7 @@ func (d *RuntimeClassSpecDieMut) Scheduling() *SchedulingDieMut {
 // SchedulingDie is immutable: it reads.
 // [SchedulingDieMut], its mutable die, also writes, as DieStamp passes it.
 type SchedulingDie struct {
-	diebase.DieBase[*Scheduling, *SchedulingDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -609,7 +641,7 @@ type SchedulingDie struct {
 
 // SchedulingDieMut is the mutable die of [Scheduling]: see [SchedulingDie].
 type SchedulingDieMut struct {
-	diebase.DieMutBase[*Scheduling, *SchedulingDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -627,6 +659,12 @@ func (d *SchedulingDie) DieMutable() *SchedulingDieMut {
 	m := new(SchedulingDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SchedulingDie) DieTypes() (value, other any) {
+	return (*Scheduling)(nil), (*SchedulingDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -654,6 +692,12 @@ func (d *SchedulingDieMut) DieReadOnly() *SchedulingDie {
 	out := new(SchedulingDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SchedulingDieMut) DieTypes() (value, other any) {
+	return (*Scheduling)(nil), (*SchedulingDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

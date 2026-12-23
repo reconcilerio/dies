@@ -44,7 +44,7 @@ import (
 // APIServiceDie is immutable: it reads.
 // [APIServiceDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceDie struct {
-	diebase.DieBase[*APIService, *APIServiceDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -52,7 +52,7 @@ type APIServiceDie struct {
 
 // APIServiceDieMut is the mutable die of [APIService]: see [APIServiceDie].
 type APIServiceDieMut struct {
-	diebase.DieMutBase[*APIService, *APIServiceDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -70,6 +70,12 @@ func (d *APIServiceDie) DieMutable() *APIServiceDieMut {
 	m := new(APIServiceDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceDie) DieTypes() (value, other any) {
+	return (*APIService)(nil), (*APIServiceDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -161,6 +167,12 @@ func (d *APIServiceDieMut) DieReadOnly() *APIServiceDie {
 	out := new(APIServiceDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceDieMut) DieTypes() (value, other any) {
+	return (*APIService)(nil), (*APIServiceDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -333,7 +345,7 @@ func (d *APIServiceDieMut) Status() *APIServiceStatusDieMut {
 // APIServiceConditionDie is immutable: it reads.
 // [APIServiceConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceConditionDie struct {
-	diebase.DieBase[*APIServiceCondition, *APIServiceConditionDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -341,7 +353,7 @@ type APIServiceConditionDie struct {
 
 // APIServiceConditionDieMut is the mutable die of [APIServiceCondition]: see [APIServiceConditionDie].
 type APIServiceConditionDieMut struct {
-	diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -359,6 +371,12 @@ func (d *APIServiceConditionDie) DieMutable() *APIServiceConditionDieMut {
 	m := new(APIServiceConditionDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceConditionDie) DieTypes() (value, other any) {
+	return (*APIServiceCondition)(nil), (*APIServiceConditionDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -386,6 +404,12 @@ func (d *APIServiceConditionDieMut) DieReadOnly() *APIServiceConditionDie {
 	out := new(APIServiceConditionDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceConditionDieMut) DieTypes() (value, other any) {
+	return (*APIServiceCondition)(nil), (*APIServiceConditionDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -517,7 +541,7 @@ func NewAPIServiceListMut(items ...*APIServiceDieMut) *APIServiceListDieMut {
 // APIServiceSpecDie is immutable: it reads.
 // [APIServiceSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceSpecDie struct {
-	diebase.DieBase[*APIServiceSpec, *APIServiceSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -525,7 +549,7 @@ type APIServiceSpecDie struct {
 
 // APIServiceSpecDieMut is the mutable die of [APIServiceSpec]: see [APIServiceSpecDie].
 type APIServiceSpecDieMut struct {
-	diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -543,6 +567,12 @@ func (d *APIServiceSpecDie) DieMutable() *APIServiceSpecDieMut {
 	m := new(APIServiceSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceSpecDie) DieTypes() (value, other any) {
+	return (*APIServiceSpec)(nil), (*APIServiceSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -570,6 +600,12 @@ func (d *APIServiceSpecDieMut) DieReadOnly() *APIServiceSpecDie {
 	out := new(APIServiceSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceSpecDieMut) DieTypes() (value, other any) {
+	return (*APIServiceSpec)(nil), (*APIServiceSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -736,7 +772,7 @@ func (d *APIServiceSpecDieMut) VersionPriority() *diefields.Int32ValueMut {
 // APIServiceStatusDie is immutable: it reads.
 // [APIServiceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceStatusDie struct {
-	diebase.DieBase[*APIServiceStatus, *APIServiceStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -744,7 +780,7 @@ type APIServiceStatusDie struct {
 
 // APIServiceStatusDieMut is the mutable die of [APIServiceStatus]: see [APIServiceStatusDie].
 type APIServiceStatusDieMut struct {
-	diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -762,6 +798,12 @@ func (d *APIServiceStatusDie) DieMutable() *APIServiceStatusDieMut {
 	m := new(APIServiceStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIServiceStatusDie) DieTypes() (value, other any) {
+	return (*APIServiceStatus)(nil), (*APIServiceStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -789,6 +831,12 @@ func (d *APIServiceStatusDieMut) DieReadOnly() *APIServiceStatusDie {
 	out := new(APIServiceStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIServiceStatusDieMut) DieTypes() (value, other any) {
+	return (*APIServiceStatus)(nil), (*APIServiceStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -827,7 +875,7 @@ func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceReferenceDie struct {
-	diebase.DieBase[*ServiceReference, *ServiceReferenceDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -835,7 +883,7 @@ type ServiceReferenceDie struct {
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
 type ServiceReferenceDieMut struct {
-	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -853,6 +901,12 @@ func (d *ServiceReferenceDie) DieMutable() *ServiceReferenceDieMut {
 	m := new(ServiceReferenceDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ServiceReferenceDie) DieTypes() (value, other any) {
+	return (*ServiceReference)(nil), (*ServiceReferenceDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -880,6 +934,12 @@ func (d *ServiceReferenceDieMut) DieReadOnly() *ServiceReferenceDie {
 	out := new(ServiceReferenceDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ServiceReferenceDieMut) DieTypes() (value, other any) {
+	return (*ServiceReference)(nil), (*ServiceReferenceDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

@@ -42,7 +42,7 @@ import (
 // OrderDie is immutable: it reads.
 // [OrderDieMut], its mutable die, also writes, as DieStamp passes it.
 type OrderDie struct {
-	diebase.DieBase[*Order, *OrderDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -50,7 +50,7 @@ type OrderDie struct {
 
 // OrderDieMut is the mutable die of [Order]: see [OrderDie].
 type OrderDieMut struct {
-	diebase.DieMutBase[*Order, *OrderDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -69,6 +69,10 @@ func (d *OrderDie) DieMutable() *OrderDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *OrderDie) DieTypes() (value, other any) { return (*Order)(nil), (*OrderDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OrderDie) Equal(o *OrderDie) bool { return diebase.Equal(d, o) }
@@ -154,6 +158,10 @@ func (d *OrderDieMut) DieReadOnly() *OrderDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *OrderDieMut) DieTypes() (value, other any) { return (*Order)(nil), (*OrderDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OrderDieMut) Equal(o *OrderDieMut) bool { return diebase.Equal(d, o) }
@@ -300,7 +308,7 @@ func (d *OrderDieMut) Spec() *OrderSpecDieMut {
 // OrderItemDie is immutable: it reads.
 // [OrderItemDieMut], its mutable die, also writes, as DieStamp passes it.
 type OrderItemDie struct {
-	diebase.DieBase[*OrderItem, *OrderItemDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -308,7 +316,7 @@ type OrderItemDie struct {
 
 // OrderItemDieMut is the mutable die of [OrderItem]: see [OrderItemDie].
 type OrderItemDieMut struct {
-	diebase.DieMutBase[*OrderItem, *OrderItemDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -326,6 +334,12 @@ func (d *OrderItemDie) DieMutable() *OrderItemDieMut {
 	m := new(OrderItemDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *OrderItemDie) DieTypes() (value, other any) {
+	return (*OrderItem)(nil), (*OrderItemDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -353,6 +367,12 @@ func (d *OrderItemDieMut) DieReadOnly() *OrderItemDie {
 	out := new(OrderItemDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *OrderItemDieMut) DieTypes() (value, other any) {
+	return (*OrderItem)(nil), (*OrderItemDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -404,7 +424,7 @@ func (d *OrderItemDieMut) Quantity() *diefields.Int32ValueMut {
 // OrderSpecDie is immutable: it reads.
 // [OrderSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type OrderSpecDie struct {
-	diebase.DieBase[*OrderSpec, *OrderSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -412,7 +432,7 @@ type OrderSpecDie struct {
 
 // OrderSpecDieMut is the mutable die of [OrderSpec]: see [OrderSpecDie].
 type OrderSpecDieMut struct {
-	diebase.DieMutBase[*OrderSpec, *OrderSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -430,6 +450,12 @@ func (d *OrderSpecDie) DieMutable() *OrderSpecDieMut {
 	m := new(OrderSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *OrderSpecDie) DieTypes() (value, other any) {
+	return (*OrderSpec)(nil), (*OrderSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -457,6 +483,12 @@ func (d *OrderSpecDieMut) DieReadOnly() *OrderSpecDie {
 	out := new(OrderSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *OrderSpecDieMut) DieTypes() (value, other any) {
+	return (*OrderSpec)(nil), (*OrderSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

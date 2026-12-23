@@ -43,7 +43,7 @@ import (
 // StorageVersionMigrationDie is immutable: it reads.
 // [StorageVersionMigrationDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationDie struct {
-	diebase.DieBase[*StorageVersionMigration, *StorageVersionMigrationDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -51,7 +51,7 @@ type StorageVersionMigrationDie struct {
 
 // StorageVersionMigrationDieMut is the mutable die of [StorageVersionMigration]: see [StorageVersionMigrationDie].
 type StorageVersionMigrationDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigration, *StorageVersionMigrationDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -69,6 +69,12 @@ func (d *StorageVersionMigrationDie) DieMutable() *StorageVersionMigrationDieMut
 	m := new(StorageVersionMigrationDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *StorageVersionMigrationDie) DieTypes() (value, other any) {
+	return (*StorageVersionMigration)(nil), (*StorageVersionMigrationDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -186,6 +192,12 @@ func (d *StorageVersionMigrationDieMut) DieReadOnly() *StorageVersionMigrationDi
 	out := new(StorageVersionMigrationDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *StorageVersionMigrationDieMut) DieTypes() (value, other any) {
+	return (*StorageVersionMigration)(nil), (*StorageVersionMigrationDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -408,7 +420,7 @@ func NewStorageVersionMigrationListMut(items ...*StorageVersionMigrationDieMut) 
 // StorageVersionMigrationSpecDie is immutable: it reads.
 // [StorageVersionMigrationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationSpecDie struct {
-	diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -416,7 +428,7 @@ type StorageVersionMigrationSpecDie struct {
 
 // StorageVersionMigrationSpecDieMut is the mutable die of [StorageVersionMigrationSpec]: see [StorageVersionMigrationSpecDie].
 type StorageVersionMigrationSpecDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -434,6 +446,12 @@ func (d *StorageVersionMigrationSpecDie) DieMutable() *StorageVersionMigrationSp
 	m := new(StorageVersionMigrationSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *StorageVersionMigrationSpecDie) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationSpec)(nil), (*StorageVersionMigrationSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -465,6 +483,12 @@ func (d *StorageVersionMigrationSpecDieMut) DieReadOnly() *StorageVersionMigrati
 	out := new(StorageVersionMigrationSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *StorageVersionMigrationSpecDieMut) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationSpec)(nil), (*StorageVersionMigrationSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -511,7 +535,7 @@ func (d *StorageVersionMigrationSpecDieMut) Resource() *diemetav1.GroupResourceD
 // StorageVersionMigrationStatusDie is immutable: it reads.
 // [StorageVersionMigrationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationStatusDie struct {
-	diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -519,7 +543,7 @@ type StorageVersionMigrationStatusDie struct {
 
 // StorageVersionMigrationStatusDieMut is the mutable die of [StorageVersionMigrationStatus]: see [StorageVersionMigrationStatusDie].
 type StorageVersionMigrationStatusDieMut struct {
-	diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -537,6 +561,12 @@ func (d *StorageVersionMigrationStatusDie) DieMutable() *StorageVersionMigration
 	m := new(StorageVersionMigrationStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *StorageVersionMigrationStatusDie) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationStatus)(nil), (*StorageVersionMigrationStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -568,6 +598,12 @@ func (d *StorageVersionMigrationStatusDieMut) DieReadOnly() *StorageVersionMigra
 	out := new(StorageVersionMigrationStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *StorageVersionMigrationStatusDieMut) DieTypes() (value, other any) {
+	return (*StorageVersionMigrationStatus)(nil), (*StorageVersionMigrationStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

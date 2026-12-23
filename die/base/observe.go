@@ -146,7 +146,7 @@ func init() {
 	core.ReadOnly = func(d any) any {
 		if m, ok := d.(MutableDie); ok {
 			r := mustRef(m)
-			_, _, t := m.dieImmutableState()
+			t := typesOf(m).other
 			return dies.New(t, r.H, r.At)
 		}
 		return d

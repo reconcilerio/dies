@@ -45,7 +45,7 @@ import (
 // APIGroupDiscoveryDie is immutable: it reads.
 // [APIGroupDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIGroupDiscoveryDie struct {
-	diebase.DieBase[*APIGroupDiscovery, *APIGroupDiscoveryDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -53,7 +53,7 @@ type APIGroupDiscoveryDie struct {
 
 // APIGroupDiscoveryDieMut is the mutable die of [APIGroupDiscovery]: see [APIGroupDiscoveryDie].
 type APIGroupDiscoveryDieMut struct {
-	diebase.DieMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -71,6 +71,12 @@ func (d *APIGroupDiscoveryDie) DieMutable() *APIGroupDiscoveryDieMut {
 	m := new(APIGroupDiscoveryDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIGroupDiscoveryDie) DieTypes() (value, other any) {
+	return (*APIGroupDiscovery)(nil), (*APIGroupDiscoveryDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -170,6 +176,12 @@ func (d *APIGroupDiscoveryDieMut) DieReadOnly() *APIGroupDiscoveryDie {
 	out := new(APIGroupDiscoveryDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIGroupDiscoveryDieMut) DieTypes() (value, other any) {
+	return (*APIGroupDiscovery)(nil), (*APIGroupDiscoveryDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -375,7 +387,7 @@ func NewAPIGroupDiscoveryListMut(items ...*APIGroupDiscoveryDieMut) *APIGroupDis
 // APIResourceDiscoveryDie is immutable: it reads.
 // [APIResourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIResourceDiscoveryDie struct {
-	diebase.DieBase[*APIResourceDiscovery, *APIResourceDiscoveryDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -383,7 +395,7 @@ type APIResourceDiscoveryDie struct {
 
 // APIResourceDiscoveryDieMut is the mutable die of [APIResourceDiscovery]: see [APIResourceDiscoveryDie].
 type APIResourceDiscoveryDieMut struct {
-	diebase.DieMutBase[*APIResourceDiscovery, *APIResourceDiscoveryDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -401,6 +413,12 @@ func (d *APIResourceDiscoveryDie) DieMutable() *APIResourceDiscoveryDieMut {
 	m := new(APIResourceDiscoveryDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIResourceDiscoveryDie) DieTypes() (value, other any) {
+	return (*APIResourceDiscovery)(nil), (*APIResourceDiscoveryDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -428,6 +446,12 @@ func (d *APIResourceDiscoveryDieMut) DieReadOnly() *APIResourceDiscoveryDie {
 	out := new(APIResourceDiscoveryDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIResourceDiscoveryDieMut) DieTypes() (value, other any) {
+	return (*APIResourceDiscovery)(nil), (*APIResourceDiscoveryDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -581,7 +605,7 @@ func (d *APIResourceDiscoveryDieMut) Subresources() *APISubresourceDiscoveryList
 // APISubresourceDiscoveryDie is immutable: it reads.
 // [APISubresourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APISubresourceDiscoveryDie struct {
-	diebase.DieBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -589,7 +613,7 @@ type APISubresourceDiscoveryDie struct {
 
 // APISubresourceDiscoveryDieMut is the mutable die of [APISubresourceDiscovery]: see [APISubresourceDiscoveryDie].
 type APISubresourceDiscoveryDieMut struct {
-	diebase.DieMutBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -607,6 +631,12 @@ func (d *APISubresourceDiscoveryDie) DieMutable() *APISubresourceDiscoveryDieMut
 	m := new(APISubresourceDiscoveryDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APISubresourceDiscoveryDie) DieTypes() (value, other any) {
+	return (*APISubresourceDiscovery)(nil), (*APISubresourceDiscoveryDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -638,6 +668,12 @@ func (d *APISubresourceDiscoveryDieMut) DieReadOnly() *APISubresourceDiscoveryDi
 	out := new(APISubresourceDiscoveryDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APISubresourceDiscoveryDieMut) DieTypes() (value, other any) {
+	return (*APISubresourceDiscovery)(nil), (*APISubresourceDiscoveryDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -737,7 +773,7 @@ func (d *APISubresourceDiscoveryDieMut) Verbs() *diefields.StringItemsMut {
 // APIVersionDiscoveryDie is immutable: it reads.
 // [APIVersionDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIVersionDiscoveryDie struct {
-	diebase.DieBase[*APIVersionDiscovery, *APIVersionDiscoveryDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -745,7 +781,7 @@ type APIVersionDiscoveryDie struct {
 
 // APIVersionDiscoveryDieMut is the mutable die of [APIVersionDiscovery]: see [APIVersionDiscoveryDie].
 type APIVersionDiscoveryDieMut struct {
-	diebase.DieMutBase[*APIVersionDiscovery, *APIVersionDiscoveryDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -763,6 +799,12 @@ func (d *APIVersionDiscoveryDie) DieMutable() *APIVersionDiscoveryDieMut {
 	m := new(APIVersionDiscoveryDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *APIVersionDiscoveryDie) DieTypes() (value, other any) {
+	return (*APIVersionDiscovery)(nil), (*APIVersionDiscoveryDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -790,6 +832,12 @@ func (d *APIVersionDiscoveryDieMut) DieReadOnly() *APIVersionDiscoveryDie {
 	out := new(APIVersionDiscoveryDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *APIVersionDiscoveryDieMut) DieTypes() (value, other any) {
+	return (*APIVersionDiscovery)(nil), (*APIVersionDiscoveryDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

@@ -44,7 +44,7 @@ import (
 // SelfSubjectReviewDie is immutable: it reads.
 // [SelfSubjectReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewDie struct {
-	diebase.DieBase[*SelfSubjectReview, *SelfSubjectReviewDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -52,7 +52,7 @@ type SelfSubjectReviewDie struct {
 
 // SelfSubjectReviewDieMut is the mutable die of [SelfSubjectReview]: see [SelfSubjectReviewDie].
 type SelfSubjectReviewDieMut struct {
-	diebase.DieMutBase[*SelfSubjectReview, *SelfSubjectReviewDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -70,6 +70,12 @@ func (d *SelfSubjectReviewDie) DieMutable() *SelfSubjectReviewDieMut {
 	m := new(SelfSubjectReviewDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SelfSubjectReviewDie) DieTypes() (value, other any) {
+	return (*SelfSubjectReview)(nil), (*SelfSubjectReviewDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -169,6 +175,12 @@ func (d *SelfSubjectReviewDieMut) DieReadOnly() *SelfSubjectReviewDie {
 	out := new(SelfSubjectReviewDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SelfSubjectReviewDieMut) DieTypes() (value, other any) {
+	return (*SelfSubjectReview)(nil), (*SelfSubjectReviewDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -338,7 +350,7 @@ func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
 // SelfSubjectReviewStatusDie is immutable: it reads.
 // [SelfSubjectReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewStatusDie struct {
-	diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -346,7 +358,7 @@ type SelfSubjectReviewStatusDie struct {
 
 // SelfSubjectReviewStatusDieMut is the mutable die of [SelfSubjectReviewStatus]: see [SelfSubjectReviewStatusDie].
 type SelfSubjectReviewStatusDieMut struct {
-	diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -364,6 +376,12 @@ func (d *SelfSubjectReviewStatusDie) DieMutable() *SelfSubjectReviewStatusDieMut
 	m := new(SelfSubjectReviewStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *SelfSubjectReviewStatusDie) DieTypes() (value, other any) {
+	return (*SelfSubjectReviewStatus)(nil), (*SelfSubjectReviewStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -395,6 +413,12 @@ func (d *SelfSubjectReviewStatusDieMut) DieReadOnly() *SelfSubjectReviewStatusDi
 	out := new(SelfSubjectReviewStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *SelfSubjectReviewStatusDieMut) DieTypes() (value, other any) {
+	return (*SelfSubjectReviewStatus)(nil), (*SelfSubjectReviewStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

@@ -38,8 +38,7 @@ func BlankOf[D ImmutableDie](d D, value any) D {
 func blankOf(d ImmutableDie, value any) {
 	v := reflect.ValueOf(value)
 	if value == nil {
-		_, t, _ := d.dieMutableState()
-		v = reflect.Zero(t)
+		v = reflect.Zero(typesOf(d).value)
 	}
 	core.SetState(d, &core.Holder{Base: v}, nil)
 }

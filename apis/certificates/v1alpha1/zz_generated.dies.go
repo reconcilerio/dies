@@ -56,7 +56,7 @@ import (
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleDie struct {
-	diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -64,7 +64,7 @@ type ClusterTrustBundleDie struct {
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
 type ClusterTrustBundleDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -82,6 +82,12 @@ func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
 	m := new(ClusterTrustBundleDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ClusterTrustBundleDie) DieTypes() (value, other any) {
+	return (*ClusterTrustBundle)(nil), (*ClusterTrustBundleDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -183,6 +189,12 @@ func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
 	out := new(ClusterTrustBundleDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ClusterTrustBundleDieMut) DieTypes() (value, other any) {
+	return (*ClusterTrustBundle)(nil), (*ClusterTrustBundleDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -380,7 +392,7 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -388,7 +400,7 @@ type ClusterTrustBundleSpecDie struct {
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
 type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -406,6 +418,12 @@ func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
 	m := new(ClusterTrustBundleSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ClusterTrustBundleSpecDie) DieTypes() (value, other any) {
+	return (*ClusterTrustBundleSpec)(nil), (*ClusterTrustBundleSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -437,6 +455,12 @@ func (d *ClusterTrustBundleSpecDieMut) DieReadOnly() *ClusterTrustBundleSpecDie 
 	out := new(ClusterTrustBundleSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ClusterTrustBundleSpecDieMut) DieTypes() (value, other any) {
+	return (*ClusterTrustBundleSpec)(nil), (*ClusterTrustBundleSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

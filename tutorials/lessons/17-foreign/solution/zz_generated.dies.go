@@ -42,7 +42,7 @@ import (
 // OvenDie is immutable: it reads.
 // [OvenDieMut], its mutable die, also writes, as DieStamp passes it.
 type OvenDie struct {
-	diebase.DieBase[*Oven, *OvenDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -50,7 +50,7 @@ type OvenDie struct {
 
 // OvenDieMut is the mutable die of [Oven]: see [OvenDie].
 type OvenDieMut struct {
-	diebase.DieMutBase[*Oven, *OvenDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -69,6 +69,10 @@ func (d *OvenDie) DieMutable() *OvenDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *OvenDie) DieTypes() (value, other any) { return (*Oven)(nil), (*OvenDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OvenDie) Equal(o *OvenDie) bool { return diebase.Equal(d, o) }
@@ -152,6 +156,10 @@ func (d *OvenDieMut) DieReadOnly() *OvenDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *OvenDieMut) DieTypes() (value, other any) { return (*Oven)(nil), (*OvenDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OvenDieMut) Equal(o *OvenDieMut) bool { return diebase.Equal(d, o) }
@@ -300,7 +308,7 @@ func (d *OvenDieMut) Spec() *OvenSpecDieMut {
 // OvenSpecDie is immutable: it reads.
 // [OvenSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type OvenSpecDie struct {
-	diebase.DieBase[*OvenSpec, *OvenSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -308,7 +316,7 @@ type OvenSpecDie struct {
 
 // OvenSpecDieMut is the mutable die of [OvenSpec]: see [OvenSpecDie].
 type OvenSpecDieMut struct {
-	diebase.DieMutBase[*OvenSpec, *OvenSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -327,6 +335,10 @@ func (d *OvenSpecDie) DieMutable() *OvenSpecDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *OvenSpecDie) DieTypes() (value, other any) { return (*OvenSpec)(nil), (*OvenSpecDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OvenSpecDie) Equal(o *OvenSpecDie) bool { return diebase.Equal(d, o) }
@@ -354,6 +366,10 @@ func (d *OvenSpecDieMut) DieReadOnly() *OvenSpecDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *OvenSpecDieMut) DieTypes() (value, other any) { return (*OvenSpec)(nil), (*OvenSpecDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *OvenSpecDieMut) Equal(o *OvenSpecDieMut) bool { return diebase.Equal(d, o) }
@@ -408,7 +424,7 @@ func (d *OvenSpecDieMut) Racks() *RackListMapMut {
 // RackDie is immutable: it reads.
 // [RackDieMut], its mutable die, also writes, as DieStamp passes it.
 type RackDie struct {
-	diebase.DieBase[*Rack, *RackDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -416,7 +432,7 @@ type RackDie struct {
 
 // RackDieMut is the mutable die of [Rack]: see [RackDie].
 type RackDieMut struct {
-	diebase.DieMutBase[*Rack, *RackDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -435,6 +451,10 @@ func (d *RackDie) DieMutable() *RackDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *RackDie) DieTypes() (value, other any) { return (*Rack)(nil), (*RackDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RackDie) Equal(o *RackDie) bool { return diebase.Equal(d, o) }
@@ -462,6 +482,10 @@ func (d *RackDieMut) DieReadOnly() *RackDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *RackDieMut) DieTypes() (value, other any) { return (*Rack)(nil), (*RackDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *RackDieMut) Equal(o *RackDieMut) bool { return diebase.Equal(d, o) }

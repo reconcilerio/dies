@@ -44,7 +44,7 @@ import (
 // CertificateSigningRequestDie is immutable: it reads.
 // [CertificateSigningRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestDie struct {
-	diebase.DieBase[*CertificateSigningRequest, *CertificateSigningRequestDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -52,7 +52,7 @@ type CertificateSigningRequestDie struct {
 
 // CertificateSigningRequestDieMut is the mutable die of [CertificateSigningRequest]: see [CertificateSigningRequestDie].
 type CertificateSigningRequestDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequest, *CertificateSigningRequestDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -70,6 +70,12 @@ func (d *CertificateSigningRequestDie) DieMutable() *CertificateSigningRequestDi
 	m := new(CertificateSigningRequestDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CertificateSigningRequestDie) DieTypes() (value, other any) {
+	return (*CertificateSigningRequest)(nil), (*CertificateSigningRequestDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -189,6 +195,12 @@ func (d *CertificateSigningRequestDieMut) DieReadOnly() *CertificateSigningReque
 	out := new(CertificateSigningRequestDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CertificateSigningRequestDieMut) DieTypes() (value, other any) {
+	return (*CertificateSigningRequest)(nil), (*CertificateSigningRequestDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -391,7 +403,7 @@ func (d *CertificateSigningRequestDieMut) Status() *CertificateSigningRequestSta
 // CertificateSigningRequestConditionDie is immutable: it reads.
 // [CertificateSigningRequestConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestConditionDie struct {
-	diebase.DieBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -399,7 +411,7 @@ type CertificateSigningRequestConditionDie struct {
 
 // CertificateSigningRequestConditionDieMut is the mutable die of [CertificateSigningRequestCondition]: see [CertificateSigningRequestConditionDie].
 type CertificateSigningRequestConditionDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -417,6 +429,12 @@ func (d *CertificateSigningRequestConditionDie) DieMutable() *CertificateSigning
 	m := new(CertificateSigningRequestConditionDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CertificateSigningRequestConditionDie) DieTypes() (value, other any) {
+	return (*CertificateSigningRequestCondition)(nil), (*CertificateSigningRequestConditionDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -450,6 +468,12 @@ func (d *CertificateSigningRequestConditionDieMut) DieReadOnly() *CertificateSig
 	out := new(CertificateSigningRequestConditionDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CertificateSigningRequestConditionDieMut) DieTypes() (value, other any) {
+	return (*CertificateSigningRequestCondition)(nil), (*CertificateSigningRequestConditionDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -601,7 +625,7 @@ func NewCertificateSigningRequestListMut(items ...*CertificateSigningRequestDieM
 // CertificateSigningRequestSpecDie is immutable: it reads.
 // [CertificateSigningRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestSpecDie struct {
-	diebase.DieBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -609,7 +633,7 @@ type CertificateSigningRequestSpecDie struct {
 
 // CertificateSigningRequestSpecDieMut is the mutable die of [CertificateSigningRequestSpec]: see [CertificateSigningRequestSpecDie].
 type CertificateSigningRequestSpecDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -627,6 +651,12 @@ func (d *CertificateSigningRequestSpecDie) DieMutable() *CertificateSigningReque
 	m := new(CertificateSigningRequestSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CertificateSigningRequestSpecDie) DieTypes() (value, other any) {
+	return (*CertificateSigningRequestSpec)(nil), (*CertificateSigningRequestSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -658,6 +688,12 @@ func (d *CertificateSigningRequestSpecDieMut) DieReadOnly() *CertificateSigningR
 	out := new(CertificateSigningRequestSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CertificateSigningRequestSpecDieMut) DieTypes() (value, other any) {
+	return (*CertificateSigningRequestSpec)(nil), (*CertificateSigningRequestSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -925,7 +961,7 @@ func (d *CertificateSigningRequestSpecDieMut) Extra() *ExtraValueMapMut {
 // CertificateSigningRequestStatusDie is immutable: it reads.
 // [CertificateSigningRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CertificateSigningRequestStatusDie struct {
-	diebase.DieBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -933,7 +969,7 @@ type CertificateSigningRequestStatusDie struct {
 
 // CertificateSigningRequestStatusDieMut is the mutable die of [CertificateSigningRequestStatus]: see [CertificateSigningRequestStatusDie].
 type CertificateSigningRequestStatusDieMut struct {
-	diebase.DieMutBase[*CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -951,6 +987,12 @@ func (d *CertificateSigningRequestStatusDie) DieMutable() *CertificateSigningReq
 	m := new(CertificateSigningRequestStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *CertificateSigningRequestStatusDie) DieTypes() (value, other any) {
+	return (*CertificateSigningRequestStatus)(nil), (*CertificateSigningRequestStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -982,6 +1024,12 @@ func (d *CertificateSigningRequestStatusDieMut) DieReadOnly() *CertificateSignin
 	out := new(CertificateSigningRequestStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *CertificateSigningRequestStatusDieMut) DieTypes() (value, other any) {
+	return (*CertificateSigningRequestStatus)(nil), (*CertificateSigningRequestStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1055,7 +1103,7 @@ func (d *CertificateSigningRequestStatusDieMut) Certificate() *diefields.ByteSli
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleDie struct {
-	diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1063,7 +1111,7 @@ type ClusterTrustBundleDie struct {
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
 type ClusterTrustBundleDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1081,6 +1129,12 @@ func (d *ClusterTrustBundleDie) DieMutable() *ClusterTrustBundleDieMut {
 	m := new(ClusterTrustBundleDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ClusterTrustBundleDie) DieTypes() (value, other any) {
+	return (*ClusterTrustBundle)(nil), (*ClusterTrustBundleDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1182,6 +1236,12 @@ func (d *ClusterTrustBundleDieMut) DieReadOnly() *ClusterTrustBundleDie {
 	out := new(ClusterTrustBundleDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ClusterTrustBundleDieMut) DieTypes() (value, other any) {
+	return (*ClusterTrustBundle)(nil), (*ClusterTrustBundleDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1379,7 +1439,7 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1387,7 +1447,7 @@ type ClusterTrustBundleSpecDie struct {
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
 type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1405,6 +1465,12 @@ func (d *ClusterTrustBundleSpecDie) DieMutable() *ClusterTrustBundleSpecDieMut {
 	m := new(ClusterTrustBundleSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *ClusterTrustBundleSpecDie) DieTypes() (value, other any) {
+	return (*ClusterTrustBundleSpec)(nil), (*ClusterTrustBundleSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1436,6 +1502,12 @@ func (d *ClusterTrustBundleSpecDieMut) DieReadOnly() *ClusterTrustBundleSpecDie 
 	out := new(ClusterTrustBundleSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *ClusterTrustBundleSpecDieMut) DieTypes() (value, other any) {
+	return (*ClusterTrustBundleSpec)(nil), (*ClusterTrustBundleSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1554,7 +1626,7 @@ func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *diefields.StringValueMut {
 // PodCertificateRequestDie is immutable: it reads.
 // [PodCertificateRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestDie struct {
-	diebase.DieBase[*PodCertificateRequest, *PodCertificateRequestDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1562,7 +1634,7 @@ type PodCertificateRequestDie struct {
 
 // PodCertificateRequestDieMut is the mutable die of [PodCertificateRequest]: see [PodCertificateRequestDie].
 type PodCertificateRequestDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequest, *PodCertificateRequestDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1580,6 +1652,12 @@ func (d *PodCertificateRequestDie) DieMutable() *PodCertificateRequestDieMut {
 	m := new(PodCertificateRequestDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *PodCertificateRequestDie) DieTypes() (value, other any) {
+	return (*PodCertificateRequest)(nil), (*PodCertificateRequestDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1689,6 +1767,12 @@ func (d *PodCertificateRequestDieMut) DieReadOnly() *PodCertificateRequestDie {
 	out := new(PodCertificateRequestDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *PodCertificateRequestDieMut) DieTypes() (value, other any) {
+	return (*PodCertificateRequest)(nil), (*PodCertificateRequestDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1908,7 +1992,7 @@ func NewPodCertificateRequestListMut(items ...*PodCertificateRequestDieMut) *Pod
 // PodCertificateRequestSpecDie is immutable: it reads.
 // [PodCertificateRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestSpecDie struct {
-	diebase.DieBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1916,7 +2000,7 @@ type PodCertificateRequestSpecDie struct {
 
 // PodCertificateRequestSpecDieMut is the mutable die of [PodCertificateRequestSpec]: see [PodCertificateRequestSpecDie].
 type PodCertificateRequestSpecDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequestSpec, *PodCertificateRequestSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1934,6 +2018,12 @@ func (d *PodCertificateRequestSpecDie) DieMutable() *PodCertificateRequestSpecDi
 	m := new(PodCertificateRequestSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *PodCertificateRequestSpecDie) DieTypes() (value, other any) {
+	return (*PodCertificateRequestSpec)(nil), (*PodCertificateRequestSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1965,6 +2055,12 @@ func (d *PodCertificateRequestSpecDieMut) DieReadOnly() *PodCertificateRequestSp
 	out := new(PodCertificateRequestSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *PodCertificateRequestSpecDieMut) DieTypes() (value, other any) {
+	return (*PodCertificateRequestSpec)(nil), (*PodCertificateRequestSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -2339,7 +2435,7 @@ func (d *PodCertificateRequestSpecDieMut) UnverifiedUserAnnotations() *diefields
 // PodCertificateRequestStatusDie is immutable: it reads.
 // [PodCertificateRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodCertificateRequestStatusDie struct {
-	diebase.DieBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -2347,7 +2443,7 @@ type PodCertificateRequestStatusDie struct {
 
 // PodCertificateRequestStatusDieMut is the mutable die of [PodCertificateRequestStatus]: see [PodCertificateRequestStatusDie].
 type PodCertificateRequestStatusDieMut struct {
-	diebase.DieMutBase[*PodCertificateRequestStatus, *PodCertificateRequestStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -2365,6 +2461,12 @@ func (d *PodCertificateRequestStatusDie) DieMutable() *PodCertificateRequestStat
 	m := new(PodCertificateRequestStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *PodCertificateRequestStatusDie) DieTypes() (value, other any) {
+	return (*PodCertificateRequestStatus)(nil), (*PodCertificateRequestStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -2396,6 +2498,12 @@ func (d *PodCertificateRequestStatusDieMut) DieReadOnly() *PodCertificateRequest
 	out := new(PodCertificateRequestStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *PodCertificateRequestStatusDieMut) DieTypes() (value, other any) {
+	return (*PodCertificateRequestStatus)(nil), (*PodCertificateRequestStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

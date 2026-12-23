@@ -41,7 +41,7 @@ import (
 // GizmoDie is immutable: it reads.
 // [GizmoDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoDie struct {
-	diebase.DieBase[*Gizmo, *GizmoDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -49,7 +49,7 @@ type GizmoDie struct {
 
 // GizmoDieMut is the mutable die of [Gizmo]: see [GizmoDie].
 type GizmoDieMut struct {
-	diebase.DieMutBase[*Gizmo, *GizmoDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -68,6 +68,10 @@ func (d *GizmoDie) DieMutable() *GizmoDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *GizmoDie) DieTypes() (value, other any) { return (*Gizmo)(nil), (*GizmoDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *GizmoDie) Equal(o *GizmoDie) bool { return diebase.Equal(d, o) }
@@ -153,6 +157,10 @@ func (d *GizmoDieMut) DieReadOnly() *GizmoDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *GizmoDieMut) DieTypes() (value, other any) { return (*Gizmo)(nil), (*GizmoDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *GizmoDieMut) Equal(o *GizmoDieMut) bool { return diebase.Equal(d, o) }
@@ -308,7 +316,7 @@ func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
 // GizmoSpecDie is immutable: it reads.
 // [GizmoSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoSpecDie struct {
-	diebase.DieBase[*GizmoSpec, *GizmoSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -316,7 +324,7 @@ type GizmoSpecDie struct {
 
 // GizmoSpecDieMut is the mutable die of [GizmoSpec]: see [GizmoSpecDie].
 type GizmoSpecDieMut struct {
-	diebase.DieMutBase[*GizmoSpec, *GizmoSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -334,6 +342,12 @@ func (d *GizmoSpecDie) DieMutable() *GizmoSpecDieMut {
 	m := new(GizmoSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *GizmoSpecDie) DieTypes() (value, other any) {
+	return (*GizmoSpec)(nil), (*GizmoSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -361,6 +375,12 @@ func (d *GizmoSpecDieMut) DieReadOnly() *GizmoSpecDie {
 	out := new(GizmoSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *GizmoSpecDieMut) DieTypes() (value, other any) {
+	return (*GizmoSpec)(nil), (*GizmoSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -427,7 +447,7 @@ func (d *GizmoSpecDieMut) Paused() *diefields.BoolValueMut {
 // GizmoStatusDie is immutable: it reads.
 // [GizmoStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type GizmoStatusDie struct {
-	diebase.DieBase[*GizmoStatus, *GizmoStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -435,7 +455,7 @@ type GizmoStatusDie struct {
 
 // GizmoStatusDieMut is the mutable die of [GizmoStatus]: see [GizmoStatusDie].
 type GizmoStatusDieMut struct {
-	diebase.DieMutBase[*GizmoStatus, *GizmoStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -453,6 +473,12 @@ func (d *GizmoStatusDie) DieMutable() *GizmoStatusDieMut {
 	m := new(GizmoStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *GizmoStatusDie) DieTypes() (value, other any) {
+	return (*GizmoStatus)(nil), (*GizmoStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -480,6 +506,12 @@ func (d *GizmoStatusDieMut) DieReadOnly() *GizmoStatusDie {
 	out := new(GizmoStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *GizmoStatusDieMut) DieTypes() (value, other any) {
+	return (*GizmoStatus)(nil), (*GizmoStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

@@ -46,7 +46,7 @@ import (
 // TemplatedDie is immutable: it reads.
 // [TemplatedDieMut], its mutable die, also writes, as DieStamp passes it.
 type TemplatedDie struct {
-	diebase.DieBase[*Templated, *TemplatedDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -54,7 +54,7 @@ type TemplatedDie struct {
 
 // TemplatedDieMut is the mutable die of [Templated]: see [TemplatedDie].
 type TemplatedDieMut struct {
-	diebase.DieMutBase[*Templated, *TemplatedDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -72,6 +72,12 @@ func (d *TemplatedDie) DieMutable() *TemplatedDieMut {
 	m := new(TemplatedDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *TemplatedDie) DieTypes() (value, other any) {
+	return (*Templated)(nil), (*TemplatedDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -161,6 +167,12 @@ func (d *TemplatedDieMut) DieReadOnly() *TemplatedDie {
 	out := new(TemplatedDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *TemplatedDieMut) DieTypes() (value, other any) {
+	return (*Templated)(nil), (*TemplatedDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -314,7 +326,7 @@ func (d *TemplatedDieMut) Spec() *TemplatedSpecDieMut {
 // TemplatedSpecDie is immutable: it reads.
 // [TemplatedSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type TemplatedSpecDie struct {
-	diebase.DieBase[*TemplatedSpec, *TemplatedSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -322,7 +334,7 @@ type TemplatedSpecDie struct {
 
 // TemplatedSpecDieMut is the mutable die of [TemplatedSpec]: see [TemplatedSpecDie].
 type TemplatedSpecDieMut struct {
-	diebase.DieMutBase[*TemplatedSpec, *TemplatedSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -340,6 +352,12 @@ func (d *TemplatedSpecDie) DieMutable() *TemplatedSpecDieMut {
 	m := new(TemplatedSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *TemplatedSpecDie) DieTypes() (value, other any) {
+	return (*TemplatedSpec)(nil), (*TemplatedSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -367,6 +385,12 @@ func (d *TemplatedSpecDieMut) DieReadOnly() *TemplatedSpecDie {
 	out := new(TemplatedSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *TemplatedSpecDieMut) DieTypes() (value, other any) {
+	return (*TemplatedSpec)(nil), (*TemplatedSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -405,7 +429,7 @@ func (d *TemplatedSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 // WidgetDie is immutable: it reads.
 // [WidgetDieMut], its mutable die, also writes, as DieStamp passes it.
 type WidgetDie struct {
-	diebase.DieBase[*Widget, *WidgetDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -413,7 +437,7 @@ type WidgetDie struct {
 
 // WidgetDieMut is the mutable die of [Widget]: see [WidgetDie].
 type WidgetDieMut struct {
-	diebase.DieMutBase[*Widget, *WidgetDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -432,6 +456,10 @@ func (d *WidgetDie) DieMutable() *WidgetDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WidgetDie) DieTypes() (value, other any) { return (*Widget)(nil), (*WidgetDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *WidgetDie) Equal(o *WidgetDie) bool { return diebase.Equal(d, o) }
@@ -519,6 +547,10 @@ func (d *WidgetDieMut) DieReadOnly() *WidgetDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WidgetDieMut) DieTypes() (value, other any) { return (*Widget)(nil), (*WidgetDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *WidgetDieMut) Equal(o *WidgetDieMut) bool { return diebase.Equal(d, o) }
@@ -676,7 +708,7 @@ func (d *WidgetDieMut) Status() *WidgetStatusDieMut {
 // WidgetGadgetDie is immutable: it reads.
 // [WidgetGadgetDieMut], its mutable die, also writes, as DieStamp passes it.
 type WidgetGadgetDie struct {
-	diebase.DieBase[*WidgetGadget, *WidgetGadgetDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -684,7 +716,7 @@ type WidgetGadgetDie struct {
 
 // WidgetGadgetDieMut is the mutable die of [WidgetGadget]: see [WidgetGadgetDie].
 type WidgetGadgetDieMut struct {
-	diebase.DieMutBase[*WidgetGadget, *WidgetGadgetDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -702,6 +734,12 @@ func (d *WidgetGadgetDie) DieMutable() *WidgetGadgetDieMut {
 	m := new(WidgetGadgetDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WidgetGadgetDie) DieTypes() (value, other any) {
+	return (*WidgetGadget)(nil), (*WidgetGadgetDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -729,6 +767,12 @@ func (d *WidgetGadgetDieMut) DieReadOnly() *WidgetGadgetDie {
 	out := new(WidgetGadgetDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WidgetGadgetDieMut) DieTypes() (value, other any) {
+	return (*WidgetGadget)(nil), (*WidgetGadgetDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -790,7 +834,7 @@ func (d *WidgetGadgetDieMut) GadgetSpec() *gadgetv1.GadgetSpecDieMut {
 // WidgetMatchDie is immutable: it reads.
 // [WidgetMatchDieMut], its mutable die, also writes, as DieStamp passes it.
 type WidgetMatchDie struct {
-	diebase.DieBase[*WidgetMatch, *WidgetMatchDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -798,7 +842,7 @@ type WidgetMatchDie struct {
 
 // WidgetMatchDieMut is the mutable die of [WidgetMatch]: see [WidgetMatchDie].
 type WidgetMatchDieMut struct {
-	diebase.DieMutBase[*WidgetMatch, *WidgetMatchDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -816,6 +860,12 @@ func (d *WidgetMatchDie) DieMutable() *WidgetMatchDieMut {
 	m := new(WidgetMatchDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WidgetMatchDie) DieTypes() (value, other any) {
+	return (*WidgetMatch)(nil), (*WidgetMatchDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -843,6 +893,12 @@ func (d *WidgetMatchDieMut) DieReadOnly() *WidgetMatchDie {
 	out := new(WidgetMatchDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WidgetMatchDieMut) DieTypes() (value, other any) {
+	return (*WidgetMatch)(nil), (*WidgetMatchDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -900,7 +956,7 @@ func (d *WidgetMatchDieMut) Note() *diefields.StringOptionalMut {
 // WidgetPortDie is immutable: it reads.
 // [WidgetPortDieMut], its mutable die, also writes, as DieStamp passes it.
 type WidgetPortDie struct {
-	diebase.DieBase[*WidgetPort, *WidgetPortDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -908,7 +964,7 @@ type WidgetPortDie struct {
 
 // WidgetPortDieMut is the mutable die of [WidgetPort]: see [WidgetPortDie].
 type WidgetPortDieMut struct {
-	diebase.DieMutBase[*WidgetPort, *WidgetPortDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -926,6 +982,12 @@ func (d *WidgetPortDie) DieMutable() *WidgetPortDieMut {
 	m := new(WidgetPortDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WidgetPortDie) DieTypes() (value, other any) {
+	return (*WidgetPort)(nil), (*WidgetPortDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -953,6 +1015,12 @@ func (d *WidgetPortDieMut) DieReadOnly() *WidgetPortDie {
 	out := new(WidgetPortDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WidgetPortDieMut) DieTypes() (value, other any) {
+	return (*WidgetPort)(nil), (*WidgetPortDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1006,7 +1074,7 @@ func (d *WidgetPortDieMut) Port() *diefields.Int32ValueMut {
 // WidgetSpecDie is immutable: it reads.
 // [WidgetSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type WidgetSpecDie struct {
-	diebase.DieBase[*WidgetSpec, *WidgetSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1014,7 +1082,7 @@ type WidgetSpecDie struct {
 
 // WidgetSpecDieMut is the mutable die of [WidgetSpec]: see [WidgetSpecDie].
 type WidgetSpecDieMut struct {
-	diebase.DieMutBase[*WidgetSpec, *WidgetSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1032,6 +1100,12 @@ func (d *WidgetSpecDie) DieMutable() *WidgetSpecDieMut {
 	m := new(WidgetSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WidgetSpecDie) DieTypes() (value, other any) {
+	return (*WidgetSpec)(nil), (*WidgetSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1059,6 +1133,12 @@ func (d *WidgetSpecDieMut) DieReadOnly() *WidgetSpecDie {
 	out := new(WidgetSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WidgetSpecDieMut) DieTypes() (value, other any) {
+	return (*WidgetSpec)(nil), (*WidgetSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1130,7 +1210,7 @@ func (d *WidgetSpecDieMut) Match() *WidgetMatchDieMut {
 // WidgetStatusDie is immutable: it reads.
 // [WidgetStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type WidgetStatusDie struct {
-	diebase.DieBase[*WidgetStatus, *WidgetStatusDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -1138,7 +1218,7 @@ type WidgetStatusDie struct {
 
 // WidgetStatusDieMut is the mutable die of [WidgetStatus]: see [WidgetStatusDie].
 type WidgetStatusDieMut struct {
-	diebase.DieMutBase[*WidgetStatus, *WidgetStatusDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -1156,6 +1236,12 @@ func (d *WidgetStatusDie) DieMutable() *WidgetStatusDieMut {
 	m := new(WidgetStatusDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *WidgetStatusDie) DieTypes() (value, other any) {
+	return (*WidgetStatus)(nil), (*WidgetStatusDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -1183,6 +1269,12 @@ func (d *WidgetStatusDieMut) DieReadOnly() *WidgetStatusDie {
 	out := new(WidgetStatusDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *WidgetStatusDieMut) DieTypes() (value, other any) {
+	return (*WidgetStatus)(nil), (*WidgetStatusDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.

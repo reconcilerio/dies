@@ -41,7 +41,7 @@ import (
 // BookingDie is immutable: it reads.
 // [BookingDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingDie struct {
-	diebase.DieBase[*Booking, *BookingDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -49,7 +49,7 @@ type BookingDie struct {
 
 // BookingDieMut is the mutable die of [Booking]: see [BookingDie].
 type BookingDieMut struct {
-	diebase.DieMutBase[*Booking, *BookingDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -68,6 +68,10 @@ func (d *BookingDie) DieMutable() *BookingDieMut {
 	diebase.CopyTo(d, m)
 	return m
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *BookingDie) DieTypes() (value, other any) { return (*Booking)(nil), (*BookingDieMut)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *BookingDie) Equal(o *BookingDie) bool { return diebase.Equal(d, o) }
@@ -157,6 +161,10 @@ func (d *BookingDieMut) DieReadOnly() *BookingDie {
 	diebase.ShareTo(d, out)
 	return out
 }
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *BookingDieMut) DieTypes() (value, other any) { return (*Booking)(nil), (*BookingDie)(nil) }
 
 // Equal reports whether two dies have the same value and intent.
 func (d *BookingDieMut) Equal(o *BookingDieMut) bool { return diebase.Equal(d, o) }
@@ -309,7 +317,7 @@ func (d *BookingDieMut) Spec() *BookingSpecDieMut {
 // BookingSpecDie is immutable: it reads.
 // [BookingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type BookingSpecDie struct {
-	diebase.DieBase[*BookingSpec, *BookingSpecDieMut]
+	diebase.DieBase
 }
 
 // +kubebuilder:object:generate=false
@@ -317,7 +325,7 @@ type BookingSpecDie struct {
 
 // BookingSpecDieMut is the mutable die of [BookingSpec]: see [BookingSpecDie].
 type BookingSpecDieMut struct {
-	diebase.DieMutBase[*BookingSpec, *BookingSpecDie]
+	diebase.DieMutBase
 }
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
@@ -335,6 +343,12 @@ func (d *BookingSpecDie) DieMutable() *BookingSpecDieMut {
 	m := new(BookingSpecDieMut)
 	diebase.CopyTo(d, m)
 	return m
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// mutable die.
+func (d *BookingSpecDie) DieTypes() (value, other any) {
+	return (*BookingSpec)(nil), (*BookingSpecDieMut)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
@@ -362,6 +376,12 @@ func (d *BookingSpecDieMut) DieReadOnly() *BookingSpecDie {
 	out := new(BookingSpecDie)
 	diebase.ShareTo(d, out)
 	return out
+}
+
+// DieTypes returns nil pointers of the types of the die's value and of its
+// immutable die.
+func (d *BookingSpecDieMut) DieTypes() (value, other any) {
+	return (*BookingSpec)(nil), (*BookingSpecDie)(nil)
 }
 
 // Equal reports whether two dies have the same value and intent.
