@@ -21,10 +21,8 @@ package v1_test
 import (
 	apiregistrationv1 "k8s.io/kube-aggregator/pkg/apis/apiregistration/v1"
 	dieapiregistrationv1 "reconciler.io/dies/apis/v2/apiregistration/v1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -45,18 +43,18 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[dieapiregistrationv1.APIService, *dieapiregistrationv1.APIServiceDie, *dieapiregistrationv1.APIServiceDieMut]                       = (*dieapiregistrationv1.APIServiceDie)(nil)
-	_ diefields.DieObjectMutOf[dieapiregistrationv1.APIService, *dieapiregistrationv1.APIServiceDie, *dieapiregistrationv1.APIServiceDieMut]                    = (*dieapiregistrationv1.APIServiceDieMut)(nil)
-	_ diebase.DieOf[dieapiregistrationv1.APIServiceCondition, *dieapiregistrationv1.APIServiceConditionDie, *dieapiregistrationv1.APIServiceConditionDieMut]    = (*dieapiregistrationv1.APIServiceConditionDie)(nil)
-	_ diebase.DieMutOf[dieapiregistrationv1.APIServiceCondition, *dieapiregistrationv1.APIServiceConditionDie, *dieapiregistrationv1.APIServiceConditionDieMut] = (*dieapiregistrationv1.APIServiceConditionDieMut)(nil)
-	_ diebase.DieOf[dieapiregistrationv1.APIServiceSpec, *dieapiregistrationv1.APIServiceSpecDie, *dieapiregistrationv1.APIServiceSpecDieMut]                   = (*dieapiregistrationv1.APIServiceSpecDie)(nil)
-	_ diebase.DieMutOf[dieapiregistrationv1.APIServiceSpec, *dieapiregistrationv1.APIServiceSpecDie, *dieapiregistrationv1.APIServiceSpecDieMut]                = (*dieapiregistrationv1.APIServiceSpecDieMut)(nil)
-	_ diebase.DieOf[dieapiregistrationv1.APIServiceStatus, *dieapiregistrationv1.APIServiceStatusDie, *dieapiregistrationv1.APIServiceStatusDieMut]             = (*dieapiregistrationv1.APIServiceStatusDie)(nil)
-	_ diebase.DieMutOf[dieapiregistrationv1.APIServiceStatus, *dieapiregistrationv1.APIServiceStatusDie, *dieapiregistrationv1.APIServiceStatusDieMut]          = (*dieapiregistrationv1.APIServiceStatusDieMut)(nil)
-	_ diebase.DieOf[dieapiregistrationv1.ServiceReference, *dieapiregistrationv1.ServiceReferenceDie, *dieapiregistrationv1.ServiceReferenceDieMut]             = (*dieapiregistrationv1.ServiceReferenceDie)(nil)
-	_ diebase.DieMutOf[dieapiregistrationv1.ServiceReference, *dieapiregistrationv1.ServiceReferenceDie, *dieapiregistrationv1.ServiceReferenceDieMut]          = (*dieapiregistrationv1.ServiceReferenceDieMut)(nil)
-	_ dielists.DieListOf[*dieapiregistrationv1.APIServiceDie]                                                                                                   = (*dieapiregistrationv1.APIServiceListDie)(nil)
-	_ dielists.DieListOf[*dieapiregistrationv1.APIServiceDieMut]                                                                                                = (*dieapiregistrationv1.APIServiceListDieMut)(nil)
+	_ die.DieObjectOf[dieapiregistrationv1.APIService, *dieapiregistrationv1.APIServiceDie, *dieapiregistrationv1.APIServiceDieMut]                         = (*dieapiregistrationv1.APIServiceDie)(nil)
+	_ die.DieObjectMutOf[dieapiregistrationv1.APIService, *dieapiregistrationv1.APIServiceDie, *dieapiregistrationv1.APIServiceDieMut]                      = (*dieapiregistrationv1.APIServiceDieMut)(nil)
+	_ die.DieOf[dieapiregistrationv1.APIServiceCondition, *dieapiregistrationv1.APIServiceConditionDie, *dieapiregistrationv1.APIServiceConditionDieMut]    = (*dieapiregistrationv1.APIServiceConditionDie)(nil)
+	_ die.DieMutOf[dieapiregistrationv1.APIServiceCondition, *dieapiregistrationv1.APIServiceConditionDie, *dieapiregistrationv1.APIServiceConditionDieMut] = (*dieapiregistrationv1.APIServiceConditionDieMut)(nil)
+	_ die.DieOf[dieapiregistrationv1.APIServiceSpec, *dieapiregistrationv1.APIServiceSpecDie, *dieapiregistrationv1.APIServiceSpecDieMut]                   = (*dieapiregistrationv1.APIServiceSpecDie)(nil)
+	_ die.DieMutOf[dieapiregistrationv1.APIServiceSpec, *dieapiregistrationv1.APIServiceSpecDie, *dieapiregistrationv1.APIServiceSpecDieMut]                = (*dieapiregistrationv1.APIServiceSpecDieMut)(nil)
+	_ die.DieOf[dieapiregistrationv1.APIServiceStatus, *dieapiregistrationv1.APIServiceStatusDie, *dieapiregistrationv1.APIServiceStatusDieMut]             = (*dieapiregistrationv1.APIServiceStatusDie)(nil)
+	_ die.DieMutOf[dieapiregistrationv1.APIServiceStatus, *dieapiregistrationv1.APIServiceStatusDie, *dieapiregistrationv1.APIServiceStatusDieMut]          = (*dieapiregistrationv1.APIServiceStatusDieMut)(nil)
+	_ die.DieOf[dieapiregistrationv1.ServiceReference, *dieapiregistrationv1.ServiceReferenceDie, *dieapiregistrationv1.ServiceReferenceDieMut]             = (*dieapiregistrationv1.ServiceReferenceDie)(nil)
+	_ die.DieMutOf[dieapiregistrationv1.ServiceReference, *dieapiregistrationv1.ServiceReferenceDie, *dieapiregistrationv1.ServiceReferenceDieMut]          = (*dieapiregistrationv1.ServiceReferenceDieMut)(nil)
+	_ die.DieListOf[*dieapiregistrationv1.APIServiceDie]                                                                                                    = (*dieapiregistrationv1.APIServiceListDie)(nil)
+	_ die.DieListOf[*dieapiregistrationv1.APIServiceDieMut]                                                                                                 = (*dieapiregistrationv1.APIServiceListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

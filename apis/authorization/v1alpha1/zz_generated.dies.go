@@ -28,6 +28,7 @@ import (
 	dieadmissionv1 "reconciler.io/dies/apis/v2/admission/v1"
 	dieauthorizationv1 "reconciler.io/dies/apis/v2/authorization/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -42,17 +43,13 @@ import (
 //
 // AuthorizationConditionsRequestDie is immutable: it reads.
 // [AuthorizationConditionsRequestDieMut], its mutable die, also writes, as DieStamp passes it.
-type AuthorizationConditionsRequestDie struct {
-	diebase.DieBase
-}
+type AuthorizationConditionsRequestDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // AuthorizationConditionsRequestDieMut is the mutable die of [AuthorizationConditionsRequest]: see [AuthorizationConditionsRequestDie].
-type AuthorizationConditionsRequestDieMut struct {
-	diebase.DieMutBase
-}
+type AuthorizationConditionsRequestDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -66,14 +63,14 @@ func (d *AuthorizationConditionsRequestDie) DieStamp(fn func(m *AuthorizationCon
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AuthorizationConditionsRequestDie) DieStampE[F ~func(m *AuthorizationConditionsRequestDieMut) error](fn F) (*AuthorizationConditionsRequestDie, error) {
+func (d *AuthorizationConditionsRequestDie) DieStampE[T struct{}](fn die.StampFunc[*AuthorizationConditionsRequestDieMut, T]) (*AuthorizationConditionsRequestDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *AuthorizationConditionsRequestDie) DieStampAtomic[F ~func(m *AuthorizationConditionsRequestDieMut) error](fns ...F) (*AuthorizationConditionsRequestDie, error) {
+func (d *AuthorizationConditionsRequestDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AuthorizationConditionsRequestDieMut, T]) (*AuthorizationConditionsRequestDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -116,20 +113,20 @@ func (d *AuthorizationConditionsRequestDieMut) DieStamp(fn func(m *Authorization
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AuthorizationConditionsRequestDieMut) DieStampE[F ~func(m *AuthorizationConditionsRequestDieMut) error](fn F) (*AuthorizationConditionsRequestDieMut, error) {
+func (d *AuthorizationConditionsRequestDieMut) DieStampE[T struct{}](fn die.StampFunc[*AuthorizationConditionsRequestDieMut, T]) (*AuthorizationConditionsRequestDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *AuthorizationConditionsRequestDieMut) DieStampAtomic[F ~func(m *AuthorizationConditionsRequestDieMut) error](fns ...F) (*AuthorizationConditionsRequestDieMut, error) {
+func (d *AuthorizationConditionsRequestDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AuthorizationConditionsRequestDieMut, T]) (*AuthorizationConditionsRequestDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *AuthorizationConditionsRequestDieMut) DieObserve[F ~func(m *AuthorizationConditionsRequestDieMut, c diebase.Change[*AuthorizationConditionsRequestDie])](fn F) {
+func (d *AuthorizationConditionsRequestDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*AuthorizationConditionsRequestDieMut, *AuthorizationConditionsRequestDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -137,9 +134,9 @@ func (d *AuthorizationConditionsRequestDieMut) DieObserve[F ~func(m *Authorizati
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *AuthorizationConditionsRequestDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -219,17 +216,13 @@ func (d *AuthorizationConditionsRequestDieMut) AdmissionRequest() *dieadmissionv
 //
 // AuthorizationConditionsResponseDie is immutable: it reads.
 // [AuthorizationConditionsResponseDieMut], its mutable die, also writes, as DieStamp passes it.
-type AuthorizationConditionsResponseDie struct {
-	diebase.DieBase
-}
+type AuthorizationConditionsResponseDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // AuthorizationConditionsResponseDieMut is the mutable die of [AuthorizationConditionsResponse]: see [AuthorizationConditionsResponseDie].
-type AuthorizationConditionsResponseDieMut struct {
-	diebase.DieMutBase
-}
+type AuthorizationConditionsResponseDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -243,14 +236,14 @@ func (d *AuthorizationConditionsResponseDie) DieStamp(fn func(m *AuthorizationCo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AuthorizationConditionsResponseDie) DieStampE[F ~func(m *AuthorizationConditionsResponseDieMut) error](fn F) (*AuthorizationConditionsResponseDie, error) {
+func (d *AuthorizationConditionsResponseDie) DieStampE[T struct{}](fn die.StampFunc[*AuthorizationConditionsResponseDieMut, T]) (*AuthorizationConditionsResponseDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *AuthorizationConditionsResponseDie) DieStampAtomic[F ~func(m *AuthorizationConditionsResponseDieMut) error](fns ...F) (*AuthorizationConditionsResponseDie, error) {
+func (d *AuthorizationConditionsResponseDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AuthorizationConditionsResponseDieMut, T]) (*AuthorizationConditionsResponseDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -293,20 +286,20 @@ func (d *AuthorizationConditionsResponseDieMut) DieStamp(fn func(m *Authorizatio
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AuthorizationConditionsResponseDieMut) DieStampE[F ~func(m *AuthorizationConditionsResponseDieMut) error](fn F) (*AuthorizationConditionsResponseDieMut, error) {
+func (d *AuthorizationConditionsResponseDieMut) DieStampE[T struct{}](fn die.StampFunc[*AuthorizationConditionsResponseDieMut, T]) (*AuthorizationConditionsResponseDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *AuthorizationConditionsResponseDieMut) DieStampAtomic[F ~func(m *AuthorizationConditionsResponseDieMut) error](fns ...F) (*AuthorizationConditionsResponseDieMut, error) {
+func (d *AuthorizationConditionsResponseDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AuthorizationConditionsResponseDieMut, T]) (*AuthorizationConditionsResponseDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *AuthorizationConditionsResponseDieMut) DieObserve[F ~func(m *AuthorizationConditionsResponseDieMut, c diebase.Change[*AuthorizationConditionsResponseDie])](fn F) {
+func (d *AuthorizationConditionsResponseDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*AuthorizationConditionsResponseDieMut, *AuthorizationConditionsResponseDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -314,9 +307,9 @@ func (d *AuthorizationConditionsResponseDieMut) DieObserve[F ~func(m *Authorizat
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *AuthorizationConditionsResponseDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -370,9 +363,9 @@ var authorizationConditionsResponseFields = diefields.Table{Of: (*AuthorizationC
 // AuthorizationConditionsReview.
 // It is possible that the same request content (except uid) is sent to the
 // authorizer multiple times.
-func (d *AuthorizationConditionsResponseDie) UID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsResponseFields, 0)
+func (d *AuthorizationConditionsResponseDie) UID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsResponseFields, 0)
 	return v
 }
 
@@ -387,9 +380,9 @@ func (d *AuthorizationConditionsResponseDie) Decision() *dieauthorizationv1.Cond
 // AuthorizationConditionsReview.
 // It is possible that the same request content (except uid) is sent to the
 // authorizer multiple times.
-func (d *AuthorizationConditionsResponseDieMut) UID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsResponseFields, 0)
+func (d *AuthorizationConditionsResponseDieMut) UID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsResponseFields, 0)
 	return v
 }
 
@@ -406,17 +399,13 @@ func (d *AuthorizationConditionsResponseDieMut) Decision() *dieauthorizationv1.C
 //
 // AuthorizationConditionsReviewDie is immutable: it reads.
 // [AuthorizationConditionsReviewDieMut], its mutable die, also writes, as DieStamp passes it.
-type AuthorizationConditionsReviewDie struct {
-	diebase.DieBase
-}
+type AuthorizationConditionsReviewDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // AuthorizationConditionsReviewDieMut is the mutable die of [AuthorizationConditionsReview]: see [AuthorizationConditionsReviewDie].
-type AuthorizationConditionsReviewDieMut struct {
-	diebase.DieMutBase
-}
+type AuthorizationConditionsReviewDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -430,14 +419,14 @@ func (d *AuthorizationConditionsReviewDie) DieStamp(fn func(m *AuthorizationCond
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AuthorizationConditionsReviewDie) DieStampE[F ~func(m *AuthorizationConditionsReviewDieMut) error](fn F) (*AuthorizationConditionsReviewDie, error) {
+func (d *AuthorizationConditionsReviewDie) DieStampE[T struct{}](fn die.StampFunc[*AuthorizationConditionsReviewDieMut, T]) (*AuthorizationConditionsReviewDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *AuthorizationConditionsReviewDie) DieStampAtomic[F ~func(m *AuthorizationConditionsReviewDieMut) error](fns ...F) (*AuthorizationConditionsReviewDie, error) {
+func (d *AuthorizationConditionsReviewDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AuthorizationConditionsReviewDieMut, T]) (*AuthorizationConditionsReviewDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -583,20 +572,20 @@ func (d *AuthorizationConditionsReviewDieMut) DieStamp(fn func(m *AuthorizationC
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AuthorizationConditionsReviewDieMut) DieStampE[F ~func(m *AuthorizationConditionsReviewDieMut) error](fn F) (*AuthorizationConditionsReviewDieMut, error) {
+func (d *AuthorizationConditionsReviewDieMut) DieStampE[T struct{}](fn die.StampFunc[*AuthorizationConditionsReviewDieMut, T]) (*AuthorizationConditionsReviewDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *AuthorizationConditionsReviewDieMut) DieStampAtomic[F ~func(m *AuthorizationConditionsReviewDieMut) error](fns ...F) (*AuthorizationConditionsReviewDieMut, error) {
+func (d *AuthorizationConditionsReviewDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AuthorizationConditionsReviewDieMut, T]) (*AuthorizationConditionsReviewDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *AuthorizationConditionsReviewDieMut) DieObserve[F ~func(m *AuthorizationConditionsReviewDieMut, c diebase.Change[*AuthorizationConditionsReviewDie])](fn F) {
+func (d *AuthorizationConditionsReviewDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*AuthorizationConditionsReviewDieMut, *AuthorizationConditionsReviewDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -604,9 +593,9 @@ func (d *AuthorizationConditionsReviewDieMut) DieObserve[F ~func(m *Authorizatio
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *AuthorizationConditionsReviewDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -777,9 +766,9 @@ var authorizationConditionsReviewFields = diefields.Table{Of: (*AuthorizationCon
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthorizationConditionsReviewDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 0)
+func (d *AuthorizationConditionsReviewDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsReviewFields, 0)
 	return v
 }
 
@@ -787,9 +776,9 @@ func (d *AuthorizationConditionsReviewDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthorizationConditionsReviewDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 1)
+func (d *AuthorizationConditionsReviewDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &authorizationConditionsReviewFields, 1)
 	return v
 }
 
@@ -815,9 +804,9 @@ func (d *AuthorizationConditionsReviewDie) Response() *AuthorizationConditionsRe
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *AuthorizationConditionsReviewDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 0)
+func (d *AuthorizationConditionsReviewDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsReviewFields, 0)
 	return v
 }
 
@@ -825,9 +814,9 @@ func (d *AuthorizationConditionsReviewDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *AuthorizationConditionsReviewDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &authorizationConditionsReviewFields, 1)
+func (d *AuthorizationConditionsReviewDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &authorizationConditionsReviewFields, 1)
 	return v
 }
 

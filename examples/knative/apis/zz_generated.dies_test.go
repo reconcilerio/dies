@@ -20,7 +20,7 @@ package apis_test
 
 import (
 	apis "reconciler.io/dies/examples/knative/apis"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	testing "testing"
 )
@@ -39,10 +39,10 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]             = (*apis.ConditionDie)(nil)
-	_ diebase.DieMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]          = (*apis.ConditionDieMut)(nil)
-	_ diebase.DieOf[apis.ConditionSet, *apis.ConditionSetDie, *apis.ConditionSetDieMut]    = (*apis.ConditionSetDie)(nil)
-	_ diebase.DieMutOf[apis.ConditionSet, *apis.ConditionSetDie, *apis.ConditionSetDieMut] = (*apis.ConditionSetDieMut)(nil)
-	_ diebase.DieOf[apis.FieldError, *apis.FieldErrorDie, *apis.FieldErrorDieMut]          = (*apis.FieldErrorDie)(nil)
-	_ diebase.DieMutOf[apis.FieldError, *apis.FieldErrorDie, *apis.FieldErrorDieMut]       = (*apis.FieldErrorDieMut)(nil)
+	_ die.DieOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]             = (*apis.ConditionDie)(nil)
+	_ die.DieMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut]          = (*apis.ConditionDieMut)(nil)
+	_ die.DieOf[apis.ConditionSet, *apis.ConditionSetDie, *apis.ConditionSetDieMut]    = (*apis.ConditionSetDie)(nil)
+	_ die.DieMutOf[apis.ConditionSet, *apis.ConditionSetDie, *apis.ConditionSetDieMut] = (*apis.ConditionSetDieMut)(nil)
+	_ die.DieOf[apis.FieldError, *apis.FieldErrorDie, *apis.FieldErrorDieMut]          = (*apis.FieldErrorDie)(nil)
+	_ die.DieMutOf[apis.FieldError, *apis.FieldErrorDie, *apis.FieldErrorDieMut]       = (*apis.FieldErrorDieMut)(nil)
 )

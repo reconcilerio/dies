@@ -22,6 +22,7 @@ package v1
 
 import (
 	iter "iter"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -34,17 +35,13 @@ import (
 
 // GadgetPartDie is immutable: it reads.
 // [GadgetPartDieMut], its mutable die, also writes, as DieStamp passes it.
-type GadgetPartDie struct {
-	diebase.DieBase
-}
+type GadgetPartDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GadgetPartDieMut is the mutable die of [GadgetPart]: see [GadgetPartDie].
-type GadgetPartDieMut struct {
-	diebase.DieMutBase
-}
+type GadgetPartDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -58,14 +55,14 @@ func (d *GadgetPartDie) DieStamp(fn func(m *GadgetPartDieMut)) *GadgetPartDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GadgetPartDie) DieStampE[F ~func(m *GadgetPartDieMut) error](fn F) (*GadgetPartDie, error) {
+func (d *GadgetPartDie) DieStampE[T struct{}](fn die.StampFunc[*GadgetPartDieMut, T]) (*GadgetPartDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *GadgetPartDie) DieStampAtomic[F ~func(m *GadgetPartDieMut) error](fns ...F) (*GadgetPartDie, error) {
+func (d *GadgetPartDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GadgetPartDieMut, T]) (*GadgetPartDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -104,20 +101,20 @@ func (d *GadgetPartDieMut) DieStamp(fn func(m *GadgetPartDieMut)) *GadgetPartDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GadgetPartDieMut) DieStampE[F ~func(m *GadgetPartDieMut) error](fn F) (*GadgetPartDieMut, error) {
+func (d *GadgetPartDieMut) DieStampE[T struct{}](fn die.StampFunc[*GadgetPartDieMut, T]) (*GadgetPartDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *GadgetPartDieMut) DieStampAtomic[F ~func(m *GadgetPartDieMut) error](fns ...F) (*GadgetPartDieMut, error) {
+func (d *GadgetPartDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GadgetPartDieMut, T]) (*GadgetPartDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *GadgetPartDieMut) DieObserve[F ~func(m *GadgetPartDieMut, c diebase.Change[*GadgetPartDie])](fn F) {
+func (d *GadgetPartDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*GadgetPartDieMut, *GadgetPartDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -125,9 +122,9 @@ func (d *GadgetPartDieMut) DieObserve[F ~func(m *GadgetPartDieMut, c diebase.Cha
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *GadgetPartDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -169,15 +166,15 @@ var gadgetPartFields = diefields.Table{Of: (*GadgetPart)(nil), Annotated: &annot
 	{Wire: "name", Type: (*string)(nil)},
 }}
 
-func (d *GadgetPartDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &gadgetPartFields, 0)
+func (d *GadgetPartDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gadgetPartFields, 0)
 	return v
 }
 
-func (d *GadgetPartDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gadgetPartFields, 0)
+func (d *GadgetPartDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gadgetPartFields, 0)
 	return v
 }
 
@@ -189,17 +186,13 @@ func (d *GadgetPartDieMut) Name() *diefields.StringValueMut {
 //
 // GadgetSpecDie is immutable: it reads.
 // [GadgetSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type GadgetSpecDie struct {
-	diebase.DieBase
-}
+type GadgetSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GadgetSpecDieMut is the mutable die of [GadgetSpec]: see [GadgetSpecDie].
-type GadgetSpecDieMut struct {
-	diebase.DieMutBase
-}
+type GadgetSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -213,14 +206,14 @@ func (d *GadgetSpecDie) DieStamp(fn func(m *GadgetSpecDieMut)) *GadgetSpecDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GadgetSpecDie) DieStampE[F ~func(m *GadgetSpecDieMut) error](fn F) (*GadgetSpecDie, error) {
+func (d *GadgetSpecDie) DieStampE[T struct{}](fn die.StampFunc[*GadgetSpecDieMut, T]) (*GadgetSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *GadgetSpecDie) DieStampAtomic[F ~func(m *GadgetSpecDieMut) error](fns ...F) (*GadgetSpecDie, error) {
+func (d *GadgetSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GadgetSpecDieMut, T]) (*GadgetSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -259,20 +252,20 @@ func (d *GadgetSpecDieMut) DieStamp(fn func(m *GadgetSpecDieMut)) *GadgetSpecDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GadgetSpecDieMut) DieStampE[F ~func(m *GadgetSpecDieMut) error](fn F) (*GadgetSpecDieMut, error) {
+func (d *GadgetSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*GadgetSpecDieMut, T]) (*GadgetSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *GadgetSpecDieMut) DieStampAtomic[F ~func(m *GadgetSpecDieMut) error](fns ...F) (*GadgetSpecDieMut, error) {
+func (d *GadgetSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GadgetSpecDieMut, T]) (*GadgetSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *GadgetSpecDieMut) DieObserve[F ~func(m *GadgetSpecDieMut, c diebase.Change[*GadgetSpecDie])](fn F) {
+func (d *GadgetSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*GadgetSpecDieMut, *GadgetSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -280,9 +273,9 @@ func (d *GadgetSpecDieMut) DieObserve[F ~func(m *GadgetSpecDieMut, c diebase.Cha
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *GadgetSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -325,11 +318,15 @@ var gadgetSpecFields = diefields.Table{Of: (*GadgetSpec)(nil), Annotated: &annot
 }}
 
 func (d *GadgetSpecDie) Parts() *GadgetPartItems {
-	return &GadgetPartItems{ListBase: diefields.ListOf(d, &gadgetSpecFields, 0)}
+	l := new(GadgetPartItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &gadgetSpecFields, 0)
+	return l
 }
 
 func (d *GadgetSpecDieMut) Parts() *GadgetPartItemsMut {
-	return &GadgetPartItemsMut{ListMutBase: diefields.ListMutOf(d, &gadgetSpecFields, 0)}
+	l := new(GadgetPartItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &gadgetSpecFields, 0)
+	return l
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -344,14 +341,16 @@ var AddToScheme = SchemeBuilder.AddToScheme
 // +k8s:deepcopy-gen=false
 
 // GadgetPartItems is the handle of a list of GadgetPart elements of an immutable die: see
-// [diefields.List].
-type GadgetPartItems struct{ diefields.ListBase }
+// [die.List].
+type GadgetPartItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*GadgetPartItems) DieValue(*[]GadgetPart) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *GadgetPartItems) Get() []GadgetPart { return diefields.ListValue(&l.ListBase).([]GadgetPart) }
+func (l *GadgetPartItems) Get() []GadgetPart {
+	return diefields.ListValue((*diefields.ListBase)(l)).([]GadgetPart)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *GadgetPartItems) Lookup() ([]GadgetPart, bool) { return l.Get(), l.Has() }
@@ -359,7 +358,7 @@ func (l *GadgetPartItems) Lookup() ([]GadgetPart, bool) { return l.Get(), l.Has(
 // At returns the handle of the element at index i.
 func (l *GadgetPartItems) At(i int) *GadgetPartDie {
 	d := new(GadgetPartDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -375,33 +374,33 @@ func (l *GadgetPartItems) All() iter.Seq2[int, *GadgetPartDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *GadgetPartItems) Map[R any](fn func(int, *GadgetPartDie) R) []R {
+func (l *GadgetPartItems) Map[R any](fn func(i int, g *GadgetPartDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GadgetPartItems) Reduce[A any](initial A, fn func(A, int, *GadgetPartDie) A) A {
+func (l *GadgetPartItems) Reduce[A any](initial A, fn func(acc A, i int, g *GadgetPartDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GadgetPartItems) Filter[B ~bool](fn func(int, *GadgetPartDie) B) iter.Seq2[int, *GadgetPartDie] {
+func (l *GadgetPartItems) Filter[T struct{}](fn die.ItemPredicate[*GadgetPartDie, T]) iter.Seq2[int, *GadgetPartDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *GadgetPartItems) Find[B ~bool](fn func(int, *GadgetPartDie) B) (int, *GadgetPartDie, bool) {
+func (l *GadgetPartItems) Find[T struct{}](fn die.ItemPredicate[*GadgetPartDie, T]) (int, *GadgetPartDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GadgetPartItems) Any[B ~bool](fn func(int, *GadgetPartDie) B) bool {
+func (l *GadgetPartItems) Any[T struct{}](fn die.ItemPredicate[*GadgetPartDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GadgetPartItems) Every[B ~bool](fn func(int, *GadgetPartDie) B) bool {
+func (l *GadgetPartItems) Every[T struct{}](fn die.ItemPredicate[*GadgetPartDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -409,15 +408,15 @@ func (l *GadgetPartItems) Every[B ~bool](fn func(int, *GadgetPartDie) B) bool {
 // +k8s:deepcopy-gen=false
 
 // GadgetPartItemsMut is the handle of a list of GadgetPart elements of a mutable die: see
-// [diefields.ListMut].
-type GadgetPartItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type GadgetPartItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*GadgetPartItemsMut) DieValue(*[]GadgetPart) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *GadgetPartItemsMut) Get() []GadgetPart {
-	return diefields.ListValue(&l.ListBase).([]GadgetPart)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]GadgetPart)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -426,7 +425,7 @@ func (l *GadgetPartItemsMut) Lookup() ([]GadgetPart, bool) { return l.Get(), l.H
 // At returns the handle of the element at index i.
 func (l *GadgetPartItemsMut) At(i int) *GadgetPartDieMut {
 	d := new(GadgetPartDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -442,71 +441,71 @@ func (l *GadgetPartItemsMut) All() iter.Seq2[int, *GadgetPartDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *GadgetPartItemsMut) Map[R any](fn func(int, *GadgetPartDieMut) R) []R {
+func (l *GadgetPartItemsMut) Map[R any](fn func(i int, g *GadgetPartDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *GadgetPartItemsMut) Reduce[A any](initial A, fn func(A, int, *GadgetPartDieMut) A) A {
+func (l *GadgetPartItemsMut) Reduce[A any](initial A, fn func(acc A, i int, g *GadgetPartDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *GadgetPartItemsMut) Filter[B ~bool](fn func(int, *GadgetPartDieMut) B) iter.Seq2[int, *GadgetPartDieMut] {
+func (l *GadgetPartItemsMut) Filter[T struct{}](fn die.ItemPredicate[*GadgetPartDieMut, T]) iter.Seq2[int, *GadgetPartDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *GadgetPartItemsMut) Find[B ~bool](fn func(int, *GadgetPartDieMut) B) (int, *GadgetPartDieMut, bool) {
+func (l *GadgetPartItemsMut) Find[T struct{}](fn die.ItemPredicate[*GadgetPartDieMut, T]) (int, *GadgetPartDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *GadgetPartItemsMut) Any[B ~bool](fn func(int, *GadgetPartDieMut) B) bool {
+func (l *GadgetPartItemsMut) Any[T struct{}](fn die.ItemPredicate[*GadgetPartDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *GadgetPartItemsMut) Every[B ~bool](fn func(int, *GadgetPartDieMut) B) bool {
+func (l *GadgetPartItemsMut) Every[T struct{}](fn die.ItemPredicate[*GadgetPartDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *GadgetPartItemsMut) DieReadOnly() *GadgetPartItems {
-	return &GadgetPartItems{ListBase: l.ListBase}
+	return (*GadgetPartItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *GadgetPartItemsMut) DieObserve[F ~func(l *GadgetPartItemsMut, c diebase.Change[*GadgetPartItems])](fn F) {
+func (l *GadgetPartItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*GadgetPartItemsMut, *GadgetPartItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *GadgetPartItemsMut) Set(items ...diebase.LocatedAs[GadgetPart]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *GadgetPartItemsMut) Set(items ...die.LocatedAs[GadgetPart]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *GadgetPartItemsMut) SetValue(items ...GadgetPart) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *GadgetPartItemsMut) Append(items ...diebase.LocatedAs[GadgetPart]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *GadgetPartItemsMut) Append(items ...die.LocatedAs[GadgetPart]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *GadgetPartItemsMut) AppendValue(items ...GadgetPart) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *GadgetPartItemsMut) Replace(src diebase.LocatedAs[[]GadgetPart]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *GadgetPartItemsMut) Replace(src die.LocatedAs[[]GadgetPart]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

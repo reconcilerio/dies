@@ -556,15 +556,11 @@ func (pg *pkgGen) emit() error {
 		}
 		f.p("// %s is immutable: it reads.", dname)
 		f.p("// [%s], its mutable die, also writes, as DieStamp passes it.", mname)
-		f.p("type %s struct {", dname)
-		f.p("\tdie.DieBase")
-		f.p("}")
+		f.p("type %s die.DieBase", dname)
 		f.p("")
 		f.noDeepCopy()
 		f.p("// %s is the mutable die of [%s]: see [%s].", mname, name, dname)
-		f.p("type %s struct {", mname)
-		f.p("\tdie.DieMutBase")
-		f.p("}")
+		f.p("type %s die.DieMutBase", mname)
 		f.p("")
 		pg.dieMethods(name, dname, mname, kind)
 		// the generated test checks the die is a DieOf and its mutable die a
@@ -852,7 +848,7 @@ func (pg *pkgGen) emitList(tg *target, items types.Type) error {
 		f.doc(docText(tg.doc))
 		f.p("//")
 		f.p("// %s is the %s of %s, %s.", v.alias, name, v.as, strings.TrimPrefix(v.item, "*"))
-		f.p("type %s = die.List[%s]", v.alias, v.item)
+		f.p("type %s = %s.List[%s]", v.alias, f.use(diePackage+"/lists"), v.item)
 		f.p("")
 		f.p("// %s returns a list with items.", v.ctor)
 		f.p("func %s(items ...%s) *%s {", v.ctor, v.item, v.alias)
@@ -949,11 +945,11 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 	}
 	method(dname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, dname), "DieStamp passes a mutable copy of the die to fn, and returns an immutable\n// die of the copy, as fn left it.",
 		fmt.Sprintf("m, out := new(%s), new(%s)", mname, dname), "s := die.Stamp(d, m)", "fn(m)", "s.To(out)", "return out")
-	// generic, with F inferred, so that they are compiled only where they are
-	// called
-	method(dname, fmt.Sprintf("DieStampE[F ~func(m *%s) error](fn F) (*%s, error)", mname, dname), "DieStampE is DieStamp for a fn that can fail, such as a client reading into\n// the die: it returns the die as fn left it, with fn's error.",
+	// generic, so that they are compiled only where they are called. The type
+	// parameter is only there for that: see die.StampFunc
+	method(dname, fmt.Sprintf("DieStampE[T struct{}](fn die.StampFunc[*%s, T]) (*%s, error)", mname, dname), "DieStampE is DieStamp for a fn that can fail, such as a client reading into\n// the die: it returns the die as fn left it, with fn's error.",
 		"return die.StampE(d, fn)")
-	method(dname, fmt.Sprintf("DieStampAtomic[F ~func(m *%s) error](fns ...F) (*%s, error)", mname, dname), "DieStampAtomic is DieStamp of several fns, with each fn's writes one change to\n// observers. If a fn returns an error, it returns the die, unchanged, with the\n// error.",
+	method(dname, fmt.Sprintf("DieStampAtomic[T struct{}](fns ...die.StampFunc[*%s, T]) (*%s, error)", mname, dname), "DieStampAtomic is DieStamp of several fns, with each fn's writes one change to\n// observers. If a fn returns an error, it returns the die, unchanged, with the\n// error.",
 		"return die.StampAtomic(d, die.StampFuncs(fns)...)")
 	method(dname, "DieMutable() *"+mname, "DieMutable returns a mutable copy of the die.",
 		fmt.Sprintf("m := new(%s)", mname), "die.CopyTo(d, m)", "return m")
@@ -962,11 +958,11 @@ func (pg *pkgGen) dieMethods(name, dname, mname string, kind dieKind) {
 	common(dname, "fails with ErrImmutable: decode into the mutable die.")
 	method(mname, fmt.Sprintf("DieStamp(fn func(m *%s)) *%s", mname, mname), "DieStamp passes the die itself to fn, and returns it, as fn left it.",
 		"s := die.StampMut(d)", "fn(d)", "s.Done()", "return d")
-	method(mname, fmt.Sprintf("DieStampE[F ~func(m *%s) error](fn F) (*%s, error)", mname, mname), "DieStampE is DieStamp for a fn that can fail, such as a client reading into\n// the die: it returns the die as fn left it, with fn's error.",
+	method(mname, fmt.Sprintf("DieStampE[T struct{}](fn die.StampFunc[*%s, T]) (*%s, error)", mname, mname), "DieStampE is DieStamp for a fn that can fail, such as a client reading into\n// the die: it returns the die as fn left it, with fn's error.",
 		"return die.StampMutE(d, fn)")
-	method(mname, fmt.Sprintf("DieStampAtomic[F ~func(m *%s) error](fns ...F) (*%s, error)", mname, mname), "DieStampAtomic is DieStamp of several fns, with each fn's writes one change to\n// observers. If a fn returns an error, or panics, the die is rolled back to what\n// it was before the stamp.",
+	method(mname, fmt.Sprintf("DieStampAtomic[T struct{}](fns ...die.StampFunc[*%s, T]) (*%s, error)", mname, mname), "DieStampAtomic is DieStamp of several fns, with each fn's writes one change to\n// observers. If a fn returns an error, or panics, the die is rolled back to what\n// it was before the stamp.",
 		"return die.StampMutAtomic(d, die.StampFuncs(fns)...)")
-	method(mname, fmt.Sprintf("DieObserve[F ~func(m *%s, c die.Change[*%s])](fn F)", mname, dname), "DieObserve observes the die: after each mutation that changes it, fn is called\n// with it and the change.",
+	method(mname, fmt.Sprintf("DieObserve[T struct{}](fn die.ObserveFunc[*%s, *%s, T])", mname, dname), "DieObserve observes the die: after each mutation that changes it, fn is called\n// with it and the change.",
 		"die.ObserveMut(d, fn)")
 	method(mname, "DieObserveAt[L interface{ die.Located; DieReadOnly() LI }, LI any](target L, fn func(l L, c die.Change[LI]))", "DieObserveAt observes the die at target, a location within it, such as a\n// field's or a list map's handle: after each mutation that changes the target,\n// fn is called with it and the change.",
 		"die.ObserveAt(d, target, fn)")
@@ -1185,8 +1181,9 @@ func (pg *pkgGen) fieldDecl(wf wfield) string {
 	return fmt.Sprintf("{Wire: %q, Type: (*%s)(nil)}", wf.wire, pg.typeExpr(ft))
 }
 
-// fieldsPackage is the die API's package of handles.
-const fieldsPackage = "reconciler.io/dies/v2/die/fields"
+// diePackage is the die API's package, which declares the types that dies'
+// methods name.
+const diePackage = "reconciler.io/dies/v2/die"
 
 // listMapKey returns the key type of a list map, the arguments that are the
 // values of its key fields, of a key k, and the key of elems[i], an element. A
@@ -1226,20 +1223,20 @@ func (pg *pkgGen) accessor(dname, table string, wf wfield) {
 		f.p("func (d *%s) %s() %s { return die.Child(d, %s).(%s) }", dname, wf.accessor, pg.dieExpr(deref(ft)), table, pg.dieExpr(deref(ft)))
 	case fListMap:
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), wf.spec.listMapKey)
-		f.p("func (d *%s) %s() *%s { return &%s{ListMapBase: die.ListMapOf(d, %s)} }", dname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%s {\n\tl := new(%s)\n\tdie.LocateListMap((*die.ListMapBase)(l), d, %s)\n\treturn l\n}", dname, wf.accessor, l, l, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
 		l := pg.mapType(m.Key(), m.Elem())
-		f.p("func (d *%s) %s() *%s {\n\tm := new(%s)\n\tdie.LocateMap(&m.MapBase, d, %s)\n\treturn m\n}", dname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%s {\n\tm := new(%s)\n\tdie.LocateMap((*die.MapBase)(m), d, %s)\n\treturn m\n}", dname, wf.accessor, l, l, table)
 	case fList:
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
-		f.p("func (d *%s) %s() *%s { return &%s{ListBase: die.ListOf(d, %s)} }", dname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%s {\n\tl := new(%s)\n\tdie.LocateList((*die.ListBase)(l), d, %s)\n\treturn l\n}", dname, wf.accessor, l, l, table)
 	case fOptional:
 		l := pg.leafType(deref(ft), true)
-		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField((*die.ValueBase)(v), d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
 	default:
 		l := pg.leafType(ft, false)
-		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%s {\n\tv := new(%s)\n\tdie.LocateField((*die.ValueBase)(v), d, %s)\n\treturn v\n}", dname, wf.accessor, l, l, table)
 	}
 	f.p("")
 }
@@ -1254,20 +1251,20 @@ func (pg *pkgGen) accessorMut(mname, table string, wf wfield) {
 		f.p("func (d *%s) %s() %s { return die.ChildMut(d, %s).(%s) }", mname, wf.accessor, pg.dieMutExpr(deref(ft)), table, pg.dieMutExpr(deref(ft)))
 	case fListMap:
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), wf.spec.listMapKey)
-		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMapMutBase: die.ListMapMutOf(d, %s)} }", mname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%sMut {\n\tl := new(%sMut)\n\tdie.LocateListMapMut((*die.ListMapMutBase)(l), d, %s)\n\treturn l\n}", mname, wf.accessor, l, l, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
 		l := pg.mapType(m.Key(), m.Elem())
-		f.p("func (d *%s) %s() *%sMut {\n\tm := new(%sMut)\n\tdie.LocateMap(&m.MapBase, d, %s)\n\treturn m\n}", mname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%sMut {\n\tm := new(%sMut)\n\tdie.LocateMapMut((*die.MapMutBase)(m), d, %s)\n\treturn m\n}", mname, wf.accessor, l, l, table)
 	case fList:
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
-		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMutBase: die.ListMutOf(d, %s)} }", mname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%sMut {\n\tl := new(%sMut)\n\tdie.LocateListMut((*die.ListMutBase)(l), d, %s)\n\treturn l\n}", mname, wf.accessor, l, l, table)
 	case fOptional:
 		l := pg.leafType(deref(ft), true)
-		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateOptionalMut((*die.OptionalMutBase)(v), d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
 	default:
 		l := pg.leafType(ft, false)
-		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateField(&v.ValueBase, d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
+		f.p("func (d *%s) %s() *%sMut {\n\tv := new(%sMut)\n\tdie.LocateFieldMut((*die.ValueMutBase)(v), d, %s)\n\treturn v\n}", mname, wf.accessor, l, l, table)
 	}
 	f.p("")
 }

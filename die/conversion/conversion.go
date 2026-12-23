@@ -59,8 +59,8 @@ import (
 	"k8s.io/apimachinery/pkg/api/validate/content"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
-	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/internal/core"
 	"reconciler.io/dies/v2/die/jigs"
 )
@@ -184,7 +184,7 @@ type Converter struct {
 // package records from its +die:object marker, not those of the blank's
 // value, and converted objects start from an empty die of its type, so a
 // value stamped on the blank isn't part of them.
-func New[H any, HD fields.DieObjectOf[H, HD, HDM], HDM fields.DieObjectMutOf[H, HD, HDM]](hub HD) *Converter {
+func New[H any, HD die.DieObjectOf[H, HD, HDM], HDM die.DieObjectMutOf[H, HD, HDM]](hub HD) *Converter {
 	gvk := core.Must(identity[H]())
 	return &Converter{
 		gvk:    gvk,
@@ -204,7 +204,7 @@ func New[H any, HD fields.DieObjectOf[H, HD, HDM], HDM fields.DieObjectMutOf[H, 
 //
 // It panics if the spoke isn't another version of the hub's group and kind,
 // already has a conversion, or a binding can't be made.
-func (c *Converter) AddSpoke[S any, SD fields.DieObjectOf[S, SD, SDM], SDM fields.DieObjectMutOf[S, SD, SDM]](blank SD, bindings ...jigs.Binding) *Converter {
+func (c *Converter) AddSpoke[S any, SD die.DieObjectOf[S, SD, SDM], SDM die.DieObjectMutOf[S, SD, SDM]](blank SD, bindings ...jigs.Binding) *Converter {
 	gvk := core.Must(identity[S]())
 	gv := gvk.GroupVersion()
 	if gvk.GroupKind() != c.gvk.GroupKind() || gv == c.gvk.GroupVersion() {
@@ -624,7 +624,7 @@ func identity[T any]() (schema.GroupVersionKind, error) {
 
 // empty returns a function that makes an empty mutable die of an object type,
 // with only its group, version and kind.
-func empty[T any, D fields.DieObjectOf[T, D, M], M fields.DieObjectMutOf[T, D, M]](gvk schema.GroupVersionKind) func() base.MutableDie {
+func empty[T any, D die.DieObjectOf[T, D, M], M die.DieObjectMutOf[T, D, M]](gvk schema.GroupVersionKind) func() base.MutableDie {
 	return func() base.MutableDie {
 		d := base.Blank[T, D, M]().DieMutable()
 		d.GetObjectKind().SetGroupVersionKind(gvk)

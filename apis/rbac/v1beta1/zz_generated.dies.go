@@ -27,6 +27,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -42,17 +43,13 @@ import (
 //
 // AggregationRuleDie is immutable: it reads.
 // [AggregationRuleDieMut], its mutable die, also writes, as DieStamp passes it.
-type AggregationRuleDie struct {
-	diebase.DieBase
-}
+type AggregationRuleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // AggregationRuleDieMut is the mutable die of [AggregationRule]: see [AggregationRuleDie].
-type AggregationRuleDieMut struct {
-	diebase.DieMutBase
-}
+type AggregationRuleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -66,14 +63,14 @@ func (d *AggregationRuleDie) DieStamp(fn func(m *AggregationRuleDieMut)) *Aggreg
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AggregationRuleDie) DieStampE[F ~func(m *AggregationRuleDieMut) error](fn F) (*AggregationRuleDie, error) {
+func (d *AggregationRuleDie) DieStampE[T struct{}](fn die.StampFunc[*AggregationRuleDieMut, T]) (*AggregationRuleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *AggregationRuleDie) DieStampAtomic[F ~func(m *AggregationRuleDieMut) error](fns ...F) (*AggregationRuleDie, error) {
+func (d *AggregationRuleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AggregationRuleDieMut, T]) (*AggregationRuleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -112,20 +109,20 @@ func (d *AggregationRuleDieMut) DieStamp(fn func(m *AggregationRuleDieMut)) *Agg
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *AggregationRuleDieMut) DieStampE[F ~func(m *AggregationRuleDieMut) error](fn F) (*AggregationRuleDieMut, error) {
+func (d *AggregationRuleDieMut) DieStampE[T struct{}](fn die.StampFunc[*AggregationRuleDieMut, T]) (*AggregationRuleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *AggregationRuleDieMut) DieStampAtomic[F ~func(m *AggregationRuleDieMut) error](fns ...F) (*AggregationRuleDieMut, error) {
+func (d *AggregationRuleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*AggregationRuleDieMut, T]) (*AggregationRuleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *AggregationRuleDieMut) DieObserve[F ~func(m *AggregationRuleDieMut, c diebase.Change[*AggregationRuleDie])](fn F) {
+func (d *AggregationRuleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*AggregationRuleDieMut, *AggregationRuleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -133,9 +130,9 @@ func (d *AggregationRuleDieMut) DieObserve[F ~func(m *AggregationRuleDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *AggregationRuleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -180,13 +177,17 @@ var aggregationRuleFields = diefields.Table{Of: (*AggregationRule)(nil), Annotat
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
 func (d *AggregationRuleDie) ClusterRoleSelectors() *LabelSelectorItems {
-	return &LabelSelectorItems{ListBase: diefields.ListOf(d, &aggregationRuleFields, 0)}
+	l := new(LabelSelectorItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &aggregationRuleFields, 0)
+	return l
 }
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
 func (d *AggregationRuleDieMut) ClusterRoleSelectors() *LabelSelectorItemsMut {
-	return &LabelSelectorItemsMut{ListMutBase: diefields.ListMutOf(d, &aggregationRuleFields, 0)}
+	l := new(LabelSelectorItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &aggregationRuleFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -196,17 +197,13 @@ func (d *AggregationRuleDieMut) ClusterRoleSelectors() *LabelSelectorItemsMut {
 //
 // ClusterRoleDie is immutable: it reads.
 // [ClusterRoleDieMut], its mutable die, also writes, as DieStamp passes it.
-type ClusterRoleDie struct {
-	diebase.DieBase
-}
+type ClusterRoleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ClusterRoleDieMut is the mutable die of [ClusterRole]: see [ClusterRoleDie].
-type ClusterRoleDieMut struct {
-	diebase.DieMutBase
-}
+type ClusterRoleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -220,14 +217,14 @@ func (d *ClusterRoleDie) DieStamp(fn func(m *ClusterRoleDieMut)) *ClusterRoleDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterRoleDie) DieStampE[F ~func(m *ClusterRoleDieMut) error](fn F) (*ClusterRoleDie, error) {
+func (d *ClusterRoleDie) DieStampE[T struct{}](fn die.StampFunc[*ClusterRoleDieMut, T]) (*ClusterRoleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ClusterRoleDie) DieStampAtomic[F ~func(m *ClusterRoleDieMut) error](fns ...F) (*ClusterRoleDie, error) {
+func (d *ClusterRoleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterRoleDieMut, T]) (*ClusterRoleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -337,20 +334,20 @@ func (d *ClusterRoleDieMut) DieStamp(fn func(m *ClusterRoleDieMut)) *ClusterRole
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterRoleDieMut) DieStampE[F ~func(m *ClusterRoleDieMut) error](fn F) (*ClusterRoleDieMut, error) {
+func (d *ClusterRoleDieMut) DieStampE[T struct{}](fn die.StampFunc[*ClusterRoleDieMut, T]) (*ClusterRoleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ClusterRoleDieMut) DieStampAtomic[F ~func(m *ClusterRoleDieMut) error](fns ...F) (*ClusterRoleDieMut, error) {
+func (d *ClusterRoleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterRoleDieMut, T]) (*ClusterRoleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ClusterRoleDieMut) DieObserve[F ~func(m *ClusterRoleDieMut, c diebase.Change[*ClusterRoleDie])](fn F) {
+func (d *ClusterRoleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ClusterRoleDieMut, *ClusterRoleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -358,9 +355,9 @@ func (d *ClusterRoleDieMut) DieObserve[F ~func(m *ClusterRoleDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ClusterRoleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -489,9 +486,9 @@ var clusterRoleFields = diefields.Table{Of: (*ClusterRole)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 0)
+func (d *ClusterRoleDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterRoleFields, 0)
 	return v
 }
 
@@ -499,9 +496,9 @@ func (d *ClusterRoleDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 1)
+func (d *ClusterRoleDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterRoleFields, 1)
 	return v
 }
 
@@ -512,7 +509,9 @@ func (d *ClusterRoleDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // rules holds all the PolicyRules for this ClusterRole
 func (d *ClusterRoleDie) Rules() *PolicyRuleItems {
-	return &PolicyRuleItems{ListBase: diefields.ListOf(d, &clusterRoleFields, 3)}
+	l := new(PolicyRuleItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &clusterRoleFields, 3)
+	return l
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
@@ -527,9 +526,9 @@ func (d *ClusterRoleDie) AggregationRule() *AggregationRuleDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 0)
+func (d *ClusterRoleDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterRoleFields, 0)
 	return v
 }
 
@@ -537,9 +536,9 @@ func (d *ClusterRoleDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleFields, 1)
+func (d *ClusterRoleDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterRoleFields, 1)
 	return v
 }
 
@@ -550,7 +549,9 @@ func (d *ClusterRoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // rules holds all the PolicyRules for this ClusterRole
 func (d *ClusterRoleDieMut) Rules() *PolicyRuleItemsMut {
-	return &PolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &clusterRoleFields, 3)}
+	l := new(PolicyRuleItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &clusterRoleFields, 3)
+	return l
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
@@ -568,17 +569,13 @@ func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
 //
 // ClusterRoleBindingDie is immutable: it reads.
 // [ClusterRoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
-type ClusterRoleBindingDie struct {
-	diebase.DieBase
-}
+type ClusterRoleBindingDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ClusterRoleBindingDieMut is the mutable die of [ClusterRoleBinding]: see [ClusterRoleBindingDie].
-type ClusterRoleBindingDieMut struct {
-	diebase.DieMutBase
-}
+type ClusterRoleBindingDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -592,14 +589,14 @@ func (d *ClusterRoleBindingDie) DieStamp(fn func(m *ClusterRoleBindingDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterRoleBindingDie) DieStampE[F ~func(m *ClusterRoleBindingDieMut) error](fn F) (*ClusterRoleBindingDie, error) {
+func (d *ClusterRoleBindingDie) DieStampE[T struct{}](fn die.StampFunc[*ClusterRoleBindingDieMut, T]) (*ClusterRoleBindingDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ClusterRoleBindingDie) DieStampAtomic[F ~func(m *ClusterRoleBindingDieMut) error](fns ...F) (*ClusterRoleBindingDie, error) {
+func (d *ClusterRoleBindingDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterRoleBindingDieMut, T]) (*ClusterRoleBindingDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -719,20 +716,20 @@ func (d *ClusterRoleBindingDieMut) DieStamp(fn func(m *ClusterRoleBindingDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterRoleBindingDieMut) DieStampE[F ~func(m *ClusterRoleBindingDieMut) error](fn F) (*ClusterRoleBindingDieMut, error) {
+func (d *ClusterRoleBindingDieMut) DieStampE[T struct{}](fn die.StampFunc[*ClusterRoleBindingDieMut, T]) (*ClusterRoleBindingDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ClusterRoleBindingDieMut) DieStampAtomic[F ~func(m *ClusterRoleBindingDieMut) error](fns ...F) (*ClusterRoleBindingDieMut, error) {
+func (d *ClusterRoleBindingDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterRoleBindingDieMut, T]) (*ClusterRoleBindingDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ClusterRoleBindingDieMut) DieObserve[F ~func(m *ClusterRoleBindingDieMut, c diebase.Change[*ClusterRoleBindingDie])](fn F) {
+func (d *ClusterRoleBindingDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ClusterRoleBindingDieMut, *ClusterRoleBindingDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -740,9 +737,9 @@ func (d *ClusterRoleBindingDieMut) DieObserve[F ~func(m *ClusterRoleBindingDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ClusterRoleBindingDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -889,9 +886,9 @@ var clusterRoleBindingFields = diefields.Table{Of: (*ClusterRoleBinding)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleBindingDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 0)
+func (d *ClusterRoleBindingDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterRoleBindingFields, 0)
 	return v
 }
 
@@ -899,9 +896,9 @@ func (d *ClusterRoleBindingDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleBindingDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 1)
+func (d *ClusterRoleBindingDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterRoleBindingFields, 1)
 	return v
 }
 
@@ -912,7 +909,9 @@ func (d *ClusterRoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // subjects holds references to the objects the role applies to.
 func (d *ClusterRoleBindingDie) Subjects() *SubjectItems {
-	return &SubjectItems{ListBase: diefields.ListOf(d, &clusterRoleBindingFields, 3)}
+	l := new(SubjectItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &clusterRoleBindingFields, 3)
+	return l
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
@@ -926,9 +925,9 @@ func (d *ClusterRoleBindingDie) RoleRef() *RoleRefDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterRoleBindingDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 0)
+func (d *ClusterRoleBindingDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterRoleBindingFields, 0)
 	return v
 }
 
@@ -936,9 +935,9 @@ func (d *ClusterRoleBindingDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterRoleBindingDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterRoleBindingFields, 1)
+func (d *ClusterRoleBindingDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterRoleBindingFields, 1)
 	return v
 }
 
@@ -949,7 +948,9 @@ func (d *ClusterRoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // subjects holds references to the objects the role applies to.
 func (d *ClusterRoleBindingDieMut) Subjects() *SubjectItemsMut {
-	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &clusterRoleBindingFields, 3)}
+	l := new(SubjectItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &clusterRoleBindingFields, 3)
+	return l
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
@@ -1010,17 +1011,13 @@ func NewClusterRoleListMut(items ...*ClusterRoleDieMut) *ClusterRoleListDieMut {
 //
 // PolicyRuleDie is immutable: it reads.
 // [PolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
-type PolicyRuleDie struct {
-	diebase.DieBase
-}
+type PolicyRuleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PolicyRuleDieMut is the mutable die of [PolicyRule]: see [PolicyRuleDie].
-type PolicyRuleDieMut struct {
-	diebase.DieMutBase
-}
+type PolicyRuleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1034,14 +1031,14 @@ func (d *PolicyRuleDie) DieStamp(fn func(m *PolicyRuleDieMut)) *PolicyRuleDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PolicyRuleDie) DieStampE[F ~func(m *PolicyRuleDieMut) error](fn F) (*PolicyRuleDie, error) {
+func (d *PolicyRuleDie) DieStampE[T struct{}](fn die.StampFunc[*PolicyRuleDieMut, T]) (*PolicyRuleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PolicyRuleDie) DieStampAtomic[F ~func(m *PolicyRuleDieMut) error](fns ...F) (*PolicyRuleDie, error) {
+func (d *PolicyRuleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PolicyRuleDieMut, T]) (*PolicyRuleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1080,20 +1077,20 @@ func (d *PolicyRuleDieMut) DieStamp(fn func(m *PolicyRuleDieMut)) *PolicyRuleDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PolicyRuleDieMut) DieStampE[F ~func(m *PolicyRuleDieMut) error](fn F) (*PolicyRuleDieMut, error) {
+func (d *PolicyRuleDieMut) DieStampE[T struct{}](fn die.StampFunc[*PolicyRuleDieMut, T]) (*PolicyRuleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PolicyRuleDieMut) DieStampAtomic[F ~func(m *PolicyRuleDieMut) error](fns ...F) (*PolicyRuleDieMut, error) {
+func (d *PolicyRuleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PolicyRuleDieMut, T]) (*PolicyRuleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PolicyRuleDieMut) DieObserve[F ~func(m *PolicyRuleDieMut, c diebase.Change[*PolicyRuleDie])](fn F) {
+func (d *PolicyRuleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PolicyRuleDieMut, *PolicyRuleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1101,9 +1098,9 @@ func (d *PolicyRuleDieMut) DieObserve[F ~func(m *PolicyRuleDieMut, c diebase.Cha
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PolicyRuleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1150,61 +1147,81 @@ var policyRuleFields = diefields.Table{Of: (*PolicyRule)(nil), Annotated: &annot
 }}
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
-func (d *PolicyRuleDie) Verbs() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 0)}
+func (d *PolicyRuleDie) Verbs() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &policyRuleFields, 0)
+	return l
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
-func (d *PolicyRuleDie) APIGroups() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 1)}
+func (d *PolicyRuleDie) APIGroups() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &policyRuleFields, 1)
+	return l
 }
 
 // resources is a list of resources this rule applies to.  '*' represents all resources in the specified apiGroups.
 // '*/foo' represents the subresource 'foo' for all resources in the specified apiGroups.
-func (d *PolicyRuleDie) Resources() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 2)}
+func (d *PolicyRuleDie) Resources() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &policyRuleFields, 2)
+	return l
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *PolicyRuleDie) ResourceNames() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 3)}
+func (d *PolicyRuleDie) ResourceNames() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &policyRuleFields, 3)
+	return l
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
-func (d *PolicyRuleDie) NonResourceURLs() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 4)}
+func (d *PolicyRuleDie) NonResourceURLs() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &policyRuleFields, 4)
+	return l
 }
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
-func (d *PolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 0)}
+func (d *PolicyRuleDieMut) Verbs() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &policyRuleFields, 0)
+	return l
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
-func (d *PolicyRuleDieMut) APIGroups() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 1)}
+func (d *PolicyRuleDieMut) APIGroups() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &policyRuleFields, 1)
+	return l
 }
 
 // resources is a list of resources this rule applies to.  '*' represents all resources in the specified apiGroups.
 // '*/foo' represents the subresource 'foo' for all resources in the specified apiGroups.
-func (d *PolicyRuleDieMut) Resources() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 2)}
+func (d *PolicyRuleDieMut) Resources() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &policyRuleFields, 2)
+	return l
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *PolicyRuleDieMut) ResourceNames() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 3)}
+func (d *PolicyRuleDieMut) ResourceNames() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &policyRuleFields, 3)
+	return l
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
-func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 4)}
+func (d *PolicyRuleDieMut) NonResourceURLs() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &policyRuleFields, 4)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -1214,17 +1231,13 @@ func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
 //
 // RoleDie is immutable: it reads.
 // [RoleDieMut], its mutable die, also writes, as DieStamp passes it.
-type RoleDie struct {
-	diebase.DieBase
-}
+type RoleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RoleDieMut is the mutable die of [Role]: see [RoleDie].
-type RoleDieMut struct {
-	diebase.DieMutBase
-}
+type RoleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1238,14 +1251,14 @@ func (d *RoleDie) DieStamp(fn func(m *RoleDieMut)) *RoleDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RoleDie) DieStampE[F ~func(m *RoleDieMut) error](fn F) (*RoleDie, error) {
+func (d *RoleDie) DieStampE[T struct{}](fn die.StampFunc[*RoleDieMut, T]) (*RoleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *RoleDie) DieStampAtomic[F ~func(m *RoleDieMut) error](fns ...F) (*RoleDie, error) {
+func (d *RoleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RoleDieMut, T]) (*RoleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1345,20 +1358,20 @@ func (d *RoleDieMut) DieStamp(fn func(m *RoleDieMut)) *RoleDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RoleDieMut) DieStampE[F ~func(m *RoleDieMut) error](fn F) (*RoleDieMut, error) {
+func (d *RoleDieMut) DieStampE[T struct{}](fn die.StampFunc[*RoleDieMut, T]) (*RoleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *RoleDieMut) DieStampAtomic[F ~func(m *RoleDieMut) error](fns ...F) (*RoleDieMut, error) {
+func (d *RoleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RoleDieMut, T]) (*RoleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *RoleDieMut) DieObserve[F ~func(m *RoleDieMut, c diebase.Change[*RoleDie])](fn F) {
+func (d *RoleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*RoleDieMut, *RoleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1366,9 +1379,9 @@ func (d *RoleDieMut) DieObserve[F ~func(m *RoleDieMut, c diebase.Change[*RoleDie
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *RoleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1490,9 +1503,9 @@ var roleFields = diefields.Table{Of: (*Role)(nil), Annotated: &annotated, Fields
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleFields, 0)
+func (d *RoleDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleFields, 0)
 	return v
 }
 
@@ -1500,9 +1513,9 @@ func (d *RoleDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleFields, 1)
+func (d *RoleDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleFields, 1)
 	return v
 }
 
@@ -1513,7 +1526,9 @@ func (d *RoleDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // rules holds all the PolicyRules for this Role
 func (d *RoleDie) Rules() *PolicyRuleItems {
-	return &PolicyRuleItems{ListBase: diefields.ListOf(d, &roleFields, 3)}
+	l := new(PolicyRuleItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &roleFields, 3)
+	return l
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1521,9 +1536,9 @@ func (d *RoleDie) Rules() *PolicyRuleItems {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleFields, 0)
+func (d *RoleDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleFields, 0)
 	return v
 }
 
@@ -1531,9 +1546,9 @@ func (d *RoleDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleFields, 1)
+func (d *RoleDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleFields, 1)
 	return v
 }
 
@@ -1544,7 +1559,9 @@ func (d *RoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // rules holds all the PolicyRules for this Role
 func (d *RoleDieMut) Rules() *PolicyRuleItemsMut {
-	return &PolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &roleFields, 3)}
+	l := new(PolicyRuleItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &roleFields, 3)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -1556,17 +1573,13 @@ func (d *RoleDieMut) Rules() *PolicyRuleItemsMut {
 //
 // RoleBindingDie is immutable: it reads.
 // [RoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
-type RoleBindingDie struct {
-	diebase.DieBase
-}
+type RoleBindingDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RoleBindingDieMut is the mutable die of [RoleBinding]: see [RoleBindingDie].
-type RoleBindingDieMut struct {
-	diebase.DieMutBase
-}
+type RoleBindingDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1580,14 +1593,14 @@ func (d *RoleBindingDie) DieStamp(fn func(m *RoleBindingDieMut)) *RoleBindingDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RoleBindingDie) DieStampE[F ~func(m *RoleBindingDieMut) error](fn F) (*RoleBindingDie, error) {
+func (d *RoleBindingDie) DieStampE[T struct{}](fn die.StampFunc[*RoleBindingDieMut, T]) (*RoleBindingDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *RoleBindingDie) DieStampAtomic[F ~func(m *RoleBindingDieMut) error](fns ...F) (*RoleBindingDie, error) {
+func (d *RoleBindingDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RoleBindingDieMut, T]) (*RoleBindingDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1697,20 +1710,20 @@ func (d *RoleBindingDieMut) DieStamp(fn func(m *RoleBindingDieMut)) *RoleBinding
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RoleBindingDieMut) DieStampE[F ~func(m *RoleBindingDieMut) error](fn F) (*RoleBindingDieMut, error) {
+func (d *RoleBindingDieMut) DieStampE[T struct{}](fn die.StampFunc[*RoleBindingDieMut, T]) (*RoleBindingDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *RoleBindingDieMut) DieStampAtomic[F ~func(m *RoleBindingDieMut) error](fns ...F) (*RoleBindingDieMut, error) {
+func (d *RoleBindingDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RoleBindingDieMut, T]) (*RoleBindingDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *RoleBindingDieMut) DieObserve[F ~func(m *RoleBindingDieMut, c diebase.Change[*RoleBindingDie])](fn F) {
+func (d *RoleBindingDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*RoleBindingDieMut, *RoleBindingDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1718,9 +1731,9 @@ func (d *RoleBindingDieMut) DieObserve[F ~func(m *RoleBindingDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *RoleBindingDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1849,9 +1862,9 @@ var roleBindingFields = diefields.Table{Of: (*RoleBinding)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleBindingDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 0)
+func (d *RoleBindingDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleBindingFields, 0)
 	return v
 }
 
@@ -1859,9 +1872,9 @@ func (d *RoleBindingDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleBindingDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 1)
+func (d *RoleBindingDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleBindingFields, 1)
 	return v
 }
 
@@ -1872,7 +1885,9 @@ func (d *RoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // subjects holds references to the objects the role applies to.
 func (d *RoleBindingDie) Subjects() *SubjectItems {
-	return &SubjectItems{ListBase: diefields.ListOf(d, &roleBindingFields, 3)}
+	l := new(SubjectItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &roleBindingFields, 3)
+	return l
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
@@ -1886,9 +1901,9 @@ func (d *RoleBindingDie) RoleRef() *RoleRefDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RoleBindingDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 0)
+func (d *RoleBindingDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleBindingFields, 0)
 	return v
 }
 
@@ -1896,9 +1911,9 @@ func (d *RoleBindingDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RoleBindingDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleBindingFields, 1)
+func (d *RoleBindingDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleBindingFields, 1)
 	return v
 }
 
@@ -1909,7 +1924,9 @@ func (d *RoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // subjects holds references to the objects the role applies to.
 func (d *RoleBindingDieMut) Subjects() *SubjectItemsMut {
-	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &roleBindingFields, 3)}
+	l := new(SubjectItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &roleBindingFields, 3)
+	return l
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
@@ -1969,17 +1986,13 @@ func NewRoleListMut(items ...*RoleDieMut) *RoleListDieMut {
 //
 // RoleRefDie is immutable: it reads.
 // [RoleRefDieMut], its mutable die, also writes, as DieStamp passes it.
-type RoleRefDie struct {
-	diebase.DieBase
-}
+type RoleRefDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RoleRefDieMut is the mutable die of [RoleRef]: see [RoleRefDie].
-type RoleRefDieMut struct {
-	diebase.DieMutBase
-}
+type RoleRefDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1993,14 +2006,14 @@ func (d *RoleRefDie) DieStamp(fn func(m *RoleRefDieMut)) *RoleRefDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RoleRefDie) DieStampE[F ~func(m *RoleRefDieMut) error](fn F) (*RoleRefDie, error) {
+func (d *RoleRefDie) DieStampE[T struct{}](fn die.StampFunc[*RoleRefDieMut, T]) (*RoleRefDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *RoleRefDie) DieStampAtomic[F ~func(m *RoleRefDieMut) error](fns ...F) (*RoleRefDie, error) {
+func (d *RoleRefDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RoleRefDieMut, T]) (*RoleRefDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2037,20 +2050,20 @@ func (d *RoleRefDieMut) DieStamp(fn func(m *RoleRefDieMut)) *RoleRefDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RoleRefDieMut) DieStampE[F ~func(m *RoleRefDieMut) error](fn F) (*RoleRefDieMut, error) {
+func (d *RoleRefDieMut) DieStampE[T struct{}](fn die.StampFunc[*RoleRefDieMut, T]) (*RoleRefDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *RoleRefDieMut) DieStampAtomic[F ~func(m *RoleRefDieMut) error](fns ...F) (*RoleRefDieMut, error) {
+func (d *RoleRefDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RoleRefDieMut, T]) (*RoleRefDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *RoleRefDieMut) DieObserve[F ~func(m *RoleRefDieMut, c diebase.Change[*RoleRefDie])](fn F) {
+func (d *RoleRefDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*RoleRefDieMut, *RoleRefDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2058,9 +2071,9 @@ func (d *RoleRefDieMut) DieObserve[F ~func(m *RoleRefDieMut, c diebase.Change[*R
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *RoleRefDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2103,44 +2116,44 @@ var roleRefFields = diefields.Table{Of: (*RoleRef)(nil), Annotated: &annotated, 
 }}
 
 // apiGroup is the group for the resource being referenced
-func (d *RoleRefDie) APIGroup() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 0)
+func (d *RoleRefDie) APIGroup() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleRefFields, 0)
 	return v
 }
 
 // kind is the type of resource being referenced
-func (d *RoleRefDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 1)
+func (d *RoleRefDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleRefFields, 1)
 	return v
 }
 
 // name is the name of resource being referenced
-func (d *RoleRefDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 2)
+func (d *RoleRefDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &roleRefFields, 2)
 	return v
 }
 
 // apiGroup is the group for the resource being referenced
-func (d *RoleRefDieMut) APIGroup() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 0)
+func (d *RoleRefDieMut) APIGroup() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleRefFields, 0)
 	return v
 }
 
 // kind is the type of resource being referenced
-func (d *RoleRefDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 1)
+func (d *RoleRefDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleRefFields, 1)
 	return v
 }
 
 // name is the name of resource being referenced
-func (d *RoleRefDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &roleRefFields, 2)
+func (d *RoleRefDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &roleRefFields, 2)
 	return v
 }
 
@@ -2152,17 +2165,13 @@ func (d *RoleRefDieMut) Name() *diefields.StringValueMut {
 //
 // SubjectDie is immutable: it reads.
 // [SubjectDieMut], its mutable die, also writes, as DieStamp passes it.
-type SubjectDie struct {
-	diebase.DieBase
-}
+type SubjectDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SubjectDieMut is the mutable die of [Subject]: see [SubjectDie].
-type SubjectDieMut struct {
-	diebase.DieMutBase
-}
+type SubjectDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2176,14 +2185,14 @@ func (d *SubjectDie) DieStamp(fn func(m *SubjectDieMut)) *SubjectDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SubjectDie) DieStampE[F ~func(m *SubjectDieMut) error](fn F) (*SubjectDie, error) {
+func (d *SubjectDie) DieStampE[T struct{}](fn die.StampFunc[*SubjectDieMut, T]) (*SubjectDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SubjectDie) DieStampAtomic[F ~func(m *SubjectDieMut) error](fns ...F) (*SubjectDie, error) {
+func (d *SubjectDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SubjectDieMut, T]) (*SubjectDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2220,20 +2229,20 @@ func (d *SubjectDieMut) DieStamp(fn func(m *SubjectDieMut)) *SubjectDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SubjectDieMut) DieStampE[F ~func(m *SubjectDieMut) error](fn F) (*SubjectDieMut, error) {
+func (d *SubjectDieMut) DieStampE[T struct{}](fn die.StampFunc[*SubjectDieMut, T]) (*SubjectDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SubjectDieMut) DieStampAtomic[F ~func(m *SubjectDieMut) error](fns ...F) (*SubjectDieMut, error) {
+func (d *SubjectDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SubjectDieMut, T]) (*SubjectDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SubjectDieMut) DieObserve[F ~func(m *SubjectDieMut, c diebase.Change[*SubjectDie])](fn F) {
+func (d *SubjectDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SubjectDieMut, *SubjectDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2241,9 +2250,9 @@ func (d *SubjectDieMut) DieObserve[F ~func(m *SubjectDieMut, c diebase.Change[*S
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SubjectDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2288,65 +2297,65 @@ var subjectFields = diefields.Table{Of: (*Subject)(nil), Annotated: &annotated, 
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
-func (d *SubjectDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+func (d *SubjectDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectFields, 0)
 	return v
 }
 
 // apiGroup holds the API group of the referenced subject.
 // Defaults to "" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
-func (d *SubjectDie) APIGroup() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 1)
+func (d *SubjectDie) APIGroup() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectFields, 1)
 	return v
 }
 
 // name of the object being referenced.
-func (d *SubjectDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 2)
+func (d *SubjectDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectFields, 2)
 	return v
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
-func (d *SubjectDie) Namespace() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 3)
+func (d *SubjectDie) Namespace() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &subjectFields, 3)
 	return v
 }
 
 // kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
 // If the Authorizer does not recognized the kind value, the Authorizer should report an error.
-func (d *SubjectDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 0)
+func (d *SubjectDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectFields, 0)
 	return v
 }
 
 // apiGroup holds the API group of the referenced subject.
 // Defaults to "" for ServiceAccount subjects.
 // Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
-func (d *SubjectDieMut) APIGroup() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 1)
+func (d *SubjectDieMut) APIGroup() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectFields, 1)
 	return v
 }
 
 // name of the object being referenced.
-func (d *SubjectDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 2)
+func (d *SubjectDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectFields, 2)
 	return v
 }
 
 // namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
 // the Authorizer should report an error.
-func (d *SubjectDieMut) Namespace() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &subjectFields, 3)
+func (d *SubjectDieMut) Namespace() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &subjectFields, 3)
 	return v
 }
 
@@ -2418,15 +2427,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // LabelSelectorItems is the handle of a list of diemetav1.LabelSelector elements of an immutable die: see
-// [diefields.List].
-type LabelSelectorItems struct{ diefields.ListBase }
+// [die.List].
+type LabelSelectorItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*LabelSelectorItems) DieValue(*[]diemetav1.LabelSelector) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *LabelSelectorItems) Get() []diemetav1.LabelSelector {
-	return diefields.ListValue(&l.ListBase).([]diemetav1.LabelSelector)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]diemetav1.LabelSelector)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -2435,7 +2444,7 @@ func (l *LabelSelectorItems) Lookup() ([]diemetav1.LabelSelector, bool) { return
 // At returns the handle of the element at index i.
 func (l *LabelSelectorItems) At(i int) *diemetav1.LabelSelectorDie {
 	d := new(diemetav1.LabelSelectorDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -2451,33 +2460,33 @@ func (l *LabelSelectorItems) All() iter.Seq2[int, *diemetav1.LabelSelectorDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *LabelSelectorItems) Map[R any](fn func(int, *diemetav1.LabelSelectorDie) R) []R {
+func (l *LabelSelectorItems) Map[R any](fn func(i int, l *diemetav1.LabelSelectorDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *LabelSelectorItems) Reduce[A any](initial A, fn func(A, int, *diemetav1.LabelSelectorDie) A) A {
+func (l *LabelSelectorItems) Reduce[A any](initial A, fn func(acc A, i int, l *diemetav1.LabelSelectorDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *LabelSelectorItems) Filter[B ~bool](fn func(int, *diemetav1.LabelSelectorDie) B) iter.Seq2[int, *diemetav1.LabelSelectorDie] {
+func (l *LabelSelectorItems) Filter[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDie, T]) iter.Seq2[int, *diemetav1.LabelSelectorDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *LabelSelectorItems) Find[B ~bool](fn func(int, *diemetav1.LabelSelectorDie) B) (int, *diemetav1.LabelSelectorDie, bool) {
+func (l *LabelSelectorItems) Find[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDie, T]) (int, *diemetav1.LabelSelectorDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *LabelSelectorItems) Any[B ~bool](fn func(int, *diemetav1.LabelSelectorDie) B) bool {
+func (l *LabelSelectorItems) Any[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *LabelSelectorItems) Every[B ~bool](fn func(int, *diemetav1.LabelSelectorDie) B) bool {
+func (l *LabelSelectorItems) Every[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -2485,15 +2494,15 @@ func (l *LabelSelectorItems) Every[B ~bool](fn func(int, *diemetav1.LabelSelecto
 // +k8s:deepcopy-gen=false
 
 // LabelSelectorItemsMut is the handle of a list of diemetav1.LabelSelector elements of a mutable die: see
-// [diefields.ListMut].
-type LabelSelectorItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type LabelSelectorItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*LabelSelectorItemsMut) DieValue(*[]diemetav1.LabelSelector) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *LabelSelectorItemsMut) Get() []diemetav1.LabelSelector {
-	return diefields.ListValue(&l.ListBase).([]diemetav1.LabelSelector)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diemetav1.LabelSelector)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -2502,7 +2511,7 @@ func (l *LabelSelectorItemsMut) Lookup() ([]diemetav1.LabelSelector, bool) { ret
 // At returns the handle of the element at index i.
 func (l *LabelSelectorItemsMut) At(i int) *diemetav1.LabelSelectorDieMut {
 	d := new(diemetav1.LabelSelectorDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -2518,85 +2527,87 @@ func (l *LabelSelectorItemsMut) All() iter.Seq2[int, *diemetav1.LabelSelectorDie
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *LabelSelectorItemsMut) Map[R any](fn func(int, *diemetav1.LabelSelectorDieMut) R) []R {
+func (l *LabelSelectorItemsMut) Map[R any](fn func(i int, l *diemetav1.LabelSelectorDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *LabelSelectorItemsMut) Reduce[A any](initial A, fn func(A, int, *diemetav1.LabelSelectorDieMut) A) A {
+func (l *LabelSelectorItemsMut) Reduce[A any](initial A, fn func(acc A, i int, l *diemetav1.LabelSelectorDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *LabelSelectorItemsMut) Filter[B ~bool](fn func(int, *diemetav1.LabelSelectorDieMut) B) iter.Seq2[int, *diemetav1.LabelSelectorDieMut] {
+func (l *LabelSelectorItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDieMut, T]) iter.Seq2[int, *diemetav1.LabelSelectorDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *LabelSelectorItemsMut) Find[B ~bool](fn func(int, *diemetav1.LabelSelectorDieMut) B) (int, *diemetav1.LabelSelectorDieMut, bool) {
+func (l *LabelSelectorItemsMut) Find[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDieMut, T]) (int, *diemetav1.LabelSelectorDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *LabelSelectorItemsMut) Any[B ~bool](fn func(int, *diemetav1.LabelSelectorDieMut) B) bool {
+func (l *LabelSelectorItemsMut) Any[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *LabelSelectorItemsMut) Every[B ~bool](fn func(int, *diemetav1.LabelSelectorDieMut) B) bool {
+func (l *LabelSelectorItemsMut) Every[T struct{}](fn die.ItemPredicate[*diemetav1.LabelSelectorDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *LabelSelectorItemsMut) DieReadOnly() *LabelSelectorItems {
-	return &LabelSelectorItems{ListBase: l.ListBase}
+	return (*LabelSelectorItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *LabelSelectorItemsMut) DieObserve[F ~func(l *LabelSelectorItemsMut, c diebase.Change[*LabelSelectorItems])](fn F) {
+func (l *LabelSelectorItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*LabelSelectorItemsMut, *LabelSelectorItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *LabelSelectorItemsMut) Set(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *LabelSelectorItemsMut) Set(items ...die.LocatedAs[diemetav1.LabelSelector]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *LabelSelectorItemsMut) SetValue(items ...diemetav1.LabelSelector) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *LabelSelectorItemsMut) Append(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *LabelSelectorItemsMut) Append(items ...die.LocatedAs[diemetav1.LabelSelector]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *LabelSelectorItemsMut) AppendValue(items ...diemetav1.LabelSelector) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *LabelSelectorItemsMut) Replace(src diebase.LocatedAs[[]diemetav1.LabelSelector]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *LabelSelectorItemsMut) Replace(src die.LocatedAs[[]diemetav1.LabelSelector]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PolicyRuleItems is the handle of a list of PolicyRule elements of an immutable die: see
-// [diefields.List].
-type PolicyRuleItems struct{ diefields.ListBase }
+// [die.List].
+type PolicyRuleItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*PolicyRuleItems) DieValue(*[]PolicyRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *PolicyRuleItems) Get() []PolicyRule { return diefields.ListValue(&l.ListBase).([]PolicyRule) }
+func (l *PolicyRuleItems) Get() []PolicyRule {
+	return diefields.ListValue((*diefields.ListBase)(l)).([]PolicyRule)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *PolicyRuleItems) Lookup() ([]PolicyRule, bool) { return l.Get(), l.Has() }
@@ -2604,7 +2615,7 @@ func (l *PolicyRuleItems) Lookup() ([]PolicyRule, bool) { return l.Get(), l.Has(
 // At returns the handle of the element at index i.
 func (l *PolicyRuleItems) At(i int) *PolicyRuleDie {
 	d := new(PolicyRuleDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -2620,33 +2631,33 @@ func (l *PolicyRuleItems) All() iter.Seq2[int, *PolicyRuleDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PolicyRuleItems) Map[R any](fn func(int, *PolicyRuleDie) R) []R {
+func (l *PolicyRuleItems) Map[R any](fn func(i int, p *PolicyRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PolicyRuleItems) Reduce[A any](initial A, fn func(A, int, *PolicyRuleDie) A) A {
+func (l *PolicyRuleItems) Reduce[A any](initial A, fn func(acc A, i int, p *PolicyRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PolicyRuleItems) Filter[B ~bool](fn func(int, *PolicyRuleDie) B) iter.Seq2[int, *PolicyRuleDie] {
+func (l *PolicyRuleItems) Filter[T struct{}](fn die.ItemPredicate[*PolicyRuleDie, T]) iter.Seq2[int, *PolicyRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PolicyRuleItems) Find[B ~bool](fn func(int, *PolicyRuleDie) B) (int, *PolicyRuleDie, bool) {
+func (l *PolicyRuleItems) Find[T struct{}](fn die.ItemPredicate[*PolicyRuleDie, T]) (int, *PolicyRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PolicyRuleItems) Any[B ~bool](fn func(int, *PolicyRuleDie) B) bool {
+func (l *PolicyRuleItems) Any[T struct{}](fn die.ItemPredicate[*PolicyRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PolicyRuleItems) Every[B ~bool](fn func(int, *PolicyRuleDie) B) bool {
+func (l *PolicyRuleItems) Every[T struct{}](fn die.ItemPredicate[*PolicyRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -2654,15 +2665,15 @@ func (l *PolicyRuleItems) Every[B ~bool](fn func(int, *PolicyRuleDie) B) bool {
 // +k8s:deepcopy-gen=false
 
 // PolicyRuleItemsMut is the handle of a list of PolicyRule elements of a mutable die: see
-// [diefields.ListMut].
-type PolicyRuleItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type PolicyRuleItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*PolicyRuleItemsMut) DieValue(*[]PolicyRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *PolicyRuleItemsMut) Get() []PolicyRule {
-	return diefields.ListValue(&l.ListBase).([]PolicyRule)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]PolicyRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -2671,7 +2682,7 @@ func (l *PolicyRuleItemsMut) Lookup() ([]PolicyRule, bool) { return l.Get(), l.H
 // At returns the handle of the element at index i.
 func (l *PolicyRuleItemsMut) At(i int) *PolicyRuleDieMut {
 	d := new(PolicyRuleDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -2687,85 +2698,87 @@ func (l *PolicyRuleItemsMut) All() iter.Seq2[int, *PolicyRuleDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PolicyRuleItemsMut) Map[R any](fn func(int, *PolicyRuleDieMut) R) []R {
+func (l *PolicyRuleItemsMut) Map[R any](fn func(i int, p *PolicyRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PolicyRuleItemsMut) Reduce[A any](initial A, fn func(A, int, *PolicyRuleDieMut) A) A {
+func (l *PolicyRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, p *PolicyRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PolicyRuleItemsMut) Filter[B ~bool](fn func(int, *PolicyRuleDieMut) B) iter.Seq2[int, *PolicyRuleDieMut] {
+func (l *PolicyRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*PolicyRuleDieMut, T]) iter.Seq2[int, *PolicyRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PolicyRuleItemsMut) Find[B ~bool](fn func(int, *PolicyRuleDieMut) B) (int, *PolicyRuleDieMut, bool) {
+func (l *PolicyRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*PolicyRuleDieMut, T]) (int, *PolicyRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PolicyRuleItemsMut) Any[B ~bool](fn func(int, *PolicyRuleDieMut) B) bool {
+func (l *PolicyRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*PolicyRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PolicyRuleItemsMut) Every[B ~bool](fn func(int, *PolicyRuleDieMut) B) bool {
+func (l *PolicyRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*PolicyRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *PolicyRuleItemsMut) DieReadOnly() *PolicyRuleItems {
-	return &PolicyRuleItems{ListBase: l.ListBase}
+	return (*PolicyRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *PolicyRuleItemsMut) DieObserve[F ~func(l *PolicyRuleItemsMut, c diebase.Change[*PolicyRuleItems])](fn F) {
+func (l *PolicyRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*PolicyRuleItemsMut, *PolicyRuleItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *PolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PolicyRule]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *PolicyRuleItemsMut) Set(items ...die.LocatedAs[PolicyRule]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *PolicyRuleItemsMut) SetValue(items ...PolicyRule) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *PolicyRuleItemsMut) Append(items ...diebase.LocatedAs[PolicyRule]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *PolicyRuleItemsMut) Append(items ...die.LocatedAs[PolicyRule]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *PolicyRuleItemsMut) AppendValue(items ...PolicyRule) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *PolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]PolicyRule]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *PolicyRuleItemsMut) Replace(src die.LocatedAs[[]PolicyRule]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SubjectItems is the handle of a list of Subject elements of an immutable die: see
-// [diefields.List].
-type SubjectItems struct{ diefields.ListBase }
+// [die.List].
+type SubjectItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*SubjectItems) DieValue(*[]Subject) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *SubjectItems) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+func (l *SubjectItems) Get() []Subject {
+	return diefields.ListValue((*diefields.ListBase)(l)).([]Subject)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *SubjectItems) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
@@ -2773,7 +2786,7 @@ func (l *SubjectItems) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
 // At returns the handle of the element at index i.
 func (l *SubjectItems) At(i int) *SubjectDie {
 	d := new(SubjectDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -2789,33 +2802,33 @@ func (l *SubjectItems) All() iter.Seq2[int, *SubjectDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *SubjectItems) Map[R any](fn func(int, *SubjectDie) R) []R {
+func (l *SubjectItems) Map[R any](fn func(i int, s *SubjectDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *SubjectItems) Reduce[A any](initial A, fn func(A, int, *SubjectDie) A) A {
+func (l *SubjectItems) Reduce[A any](initial A, fn func(acc A, i int, s *SubjectDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *SubjectItems) Filter[B ~bool](fn func(int, *SubjectDie) B) iter.Seq2[int, *SubjectDie] {
+func (l *SubjectItems) Filter[T struct{}](fn die.ItemPredicate[*SubjectDie, T]) iter.Seq2[int, *SubjectDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *SubjectItems) Find[B ~bool](fn func(int, *SubjectDie) B) (int, *SubjectDie, bool) {
+func (l *SubjectItems) Find[T struct{}](fn die.ItemPredicate[*SubjectDie, T]) (int, *SubjectDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *SubjectItems) Any[B ~bool](fn func(int, *SubjectDie) B) bool {
+func (l *SubjectItems) Any[T struct{}](fn die.ItemPredicate[*SubjectDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *SubjectItems) Every[B ~bool](fn func(int, *SubjectDie) B) bool {
+func (l *SubjectItems) Every[T struct{}](fn die.ItemPredicate[*SubjectDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -2823,14 +2836,16 @@ func (l *SubjectItems) Every[B ~bool](fn func(int, *SubjectDie) B) bool {
 // +k8s:deepcopy-gen=false
 
 // SubjectItemsMut is the handle of a list of Subject elements of a mutable die: see
-// [diefields.ListMut].
-type SubjectItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type SubjectItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*SubjectItemsMut) DieValue(*[]Subject) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *SubjectItemsMut) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+func (l *SubjectItemsMut) Get() []Subject {
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]Subject)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *SubjectItemsMut) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
@@ -2838,7 +2853,7 @@ func (l *SubjectItemsMut) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
 // At returns the handle of the element at index i.
 func (l *SubjectItemsMut) At(i int) *SubjectDieMut {
 	d := new(SubjectDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -2854,67 +2869,71 @@ func (l *SubjectItemsMut) All() iter.Seq2[int, *SubjectDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *SubjectItemsMut) Map[R any](fn func(int, *SubjectDieMut) R) []R {
+func (l *SubjectItemsMut) Map[R any](fn func(i int, s *SubjectDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *SubjectItemsMut) Reduce[A any](initial A, fn func(A, int, *SubjectDieMut) A) A {
+func (l *SubjectItemsMut) Reduce[A any](initial A, fn func(acc A, i int, s *SubjectDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *SubjectItemsMut) Filter[B ~bool](fn func(int, *SubjectDieMut) B) iter.Seq2[int, *SubjectDieMut] {
+func (l *SubjectItemsMut) Filter[T struct{}](fn die.ItemPredicate[*SubjectDieMut, T]) iter.Seq2[int, *SubjectDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *SubjectItemsMut) Find[B ~bool](fn func(int, *SubjectDieMut) B) (int, *SubjectDieMut, bool) {
+func (l *SubjectItemsMut) Find[T struct{}](fn die.ItemPredicate[*SubjectDieMut, T]) (int, *SubjectDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *SubjectItemsMut) Any[B ~bool](fn func(int, *SubjectDieMut) B) bool {
+func (l *SubjectItemsMut) Any[T struct{}](fn die.ItemPredicate[*SubjectDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *SubjectItemsMut) Every[B ~bool](fn func(int, *SubjectDieMut) B) bool {
+func (l *SubjectItemsMut) Every[T struct{}](fn die.ItemPredicate[*SubjectDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *SubjectItemsMut) DieReadOnly() *SubjectItems { return &SubjectItems{ListBase: l.ListBase} }
+func (l *SubjectItemsMut) DieReadOnly() *SubjectItems {
+	return (*SubjectItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+}
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *SubjectItemsMut) DieObserve[F ~func(l *SubjectItemsMut, c diebase.Change[*SubjectItems])](fn F) {
+func (l *SubjectItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*SubjectItemsMut, *SubjectItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *SubjectItemsMut) Set(items ...diebase.LocatedAs[Subject]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *SubjectItemsMut) Set(items ...die.LocatedAs[Subject]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *SubjectItemsMut) SetValue(items ...Subject) { diefields.SetElemValues(&l.ListMutBase, items) }
+func (l *SubjectItemsMut) SetValue(items ...Subject) {
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
+}
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *SubjectItemsMut) Append(items ...diebase.LocatedAs[Subject]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *SubjectItemsMut) Append(items ...die.LocatedAs[Subject]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *SubjectItemsMut) AppendValue(items ...Subject) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *SubjectItemsMut) Replace(src diebase.LocatedAs[[]Subject]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *SubjectItemsMut) Replace(src die.LocatedAs[[]Subject]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

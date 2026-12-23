@@ -30,7 +30,7 @@ import (
 // reach it, which, through a die's accessors, is every package that uses the
 // die, and those of a declared type once, in its own.
 //
-// A declared handle embeds a base, [ListBase] or [ListMapBase], or the
+// A declared handle is a type of a base, [ListBase] or [ListMapBase], or the
 // [ListMutBase] or [ListMapMutBase] of a mutable die's, which holds its state
 // and has the methods that don't name its types, and declares those that do
 // over the functions here. [List], [ListMut], [ListMap] and [ListMapMut] are
@@ -51,7 +51,7 @@ func listOf(d any, t *Table, i int) listState {
 // DiePath returns the location of the list within its root.
 func (l *listState) DiePath() base.Path { return l.at }
 
-func (l *listState) handleState() (*core.Holder, base.Path) { return l.h, l.at }
+func (l *listState) handleState() any { return l }
 
 // DieRoot returns the root die this is within: see [base.Root].
 func (l *listState) DieRoot() base.Die { return base.RootOf(l.h) }
@@ -161,23 +161,30 @@ type ListMut[E, EDM any] interface {
 }
 
 // ListBase is the base of a [List].
-type ListBase struct{ listState }
+type ListBase struct{ listReads }
+
+type listReads struct{ listState }
 
 // ListMutBase is the base of a [ListMut].
-type ListMutBase struct{ ListBase }
+type ListMutBase struct{ listWrites }
 
-// ListOf returns the base of the handle of a list field of a die.
-func ListOf(d any, t *Table, i int) ListBase { return ListBase{listOf(d, t, i)} }
+type listWrites struct{ listBase }
 
-// ListMutOf returns the base of the handle of a list field of a mutable die.
-func ListMutOf(d any, t *Table, i int) ListMutBase { return ListMutBase{ListOf(d, t, i)} }
+// ListOfMut returns the base a mutable list reads with.
+func ListOfMut(l *ListMutBase) *ListBase { return &l.listBase }
+
+// LocateList makes l, of a new handle, the location of a list field of a die.
+func LocateList(l *ListBase, d any, t *Table, i int) { l.listState = listOf(d, t, i) }
+
+// LocateListMut is [LocateList] for a mutable die.
+func LocateListMut(l *ListMutBase, d any, t *Table, i int) { l.listState = listOf(d, t, i) }
 
 // Has reports whether the list is present.
-func (l *ListBase) Has() bool { return core.Must(l.h.Has(l.at)) }
+func (l *listReads) Has() bool { return core.Must(l.h.Has(l.at)) }
 
 // Remove removes the element at index i, moving those after it down one. It
 // panics if the list has no such element, as a slice's index does.
-func (l *ListMutBase) Remove(i int) {
+func (l *listWrites) Remove(i int) {
 	if n := l.Len(); i < 0 || i >= n {
 		panic(core.Errorf("die: removing %s: the list has %d elements", core.ChildPath(l.at, core.IndexStep(i)), n))
 	}
@@ -185,10 +192,10 @@ func (l *ListMutBase) Remove(i int) {
 }
 
 // Clear removes the list: null in patches.
-func (l *ListMutBase) Clear() { l.write(nil, core.OpClear, false) }
+func (l *listWrites) Clear() { l.write(nil, core.OpClear, false) }
 
 // Empty sets the list to present and empty: [] in patches.
-func (l *ListMutBase) Empty() { l.write(nil, core.OpEmpty, true) }
+func (l *listWrites) Empty() { l.write(nil, core.OpEmpty, true) }
 
 // ListValue returns a copy of a list, as a slice of its elements' type, which
 // is nil when it is absent.
@@ -199,15 +206,10 @@ func ElemAt(l *ListBase, to any, i int) {
 	core.SetState(to, l.h, core.ChildPath(l.at, core.IndexStep(i)))
 }
 
-// ElemValueAt returns the base of the handle of the element at index i, which
-// has no die.
-func ElemValueAt(l *ListBase, i int) ValueBase {
-	return ValueBase{leaf{h: l.h, at: l.at, rel: base.Path{core.IndexStep(i)}}}
-}
-
-// ElemValueMutAt is [ElemValueAt], of a mutable die.
-func ElemValueMutAt(l *ListBase, i int) ValueMutBase {
-	return ValueMutBase{OptionalMutBase{ElemValueAt(l, i)}}
+// LocateElem makes v, of a new handle, the location of a list's element at an
+// index, which has no die of its own.
+func LocateElem(v *ValueBase, l *ListBase, i int) {
+	v.l = leaf{h: l.h, at: l.at, rel: base.Path{core.IndexStep(i)}}
 }
 
 // SetElems sets a list to copies of the items, a slice of dies or handles.

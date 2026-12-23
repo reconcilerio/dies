@@ -30,7 +30,6 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	jigsv1 "reconciler.io/dies/examples/jigs/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/jigs"
 	"reconciler.io/dies/v2/die/jsonpath"
 	dietesting "reconciler.io/dies/v2/die/testing"
@@ -50,7 +49,7 @@ func TestAtEachField(t *testing.T) {
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	m.Spec().Template().Spec().Containers().At("old").Image().Set("old:1")
 	pod := m.Spec().Template().Spec()
-	pod.DieObserveAt(pod.Containers().AtEach().Image(), func(i *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	pod.DieObserveAt(pod.Containers().AtEach().Image(), func(i *die.StringValueMut, c die.Change[*die.StringValue]) {
 		log = append(log, fmt.Sprintf("%s %q to %q", i.DiePath(), c.Before.Get(), c.After.Get()))
 	})
 	containers := pod.Containers()
@@ -146,7 +145,7 @@ func TestAtEachPresence(t *testing.T) {
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	dietesting.NoError(t, die.FeedYAML(m, []byte(`{spec: {template: {spec: {containers: [{name: fed, args: []}, {name: bare}]}}}}`)))
 	containers := m.Spec().Template().Spec().Containers()
-	m.DieObserveAt(containers.AtEach().Args(), func(a *fields.StringItemsMut, c die.Change[*fields.StringItems]) {
+	m.DieObserveAt(containers.AtEach().Args(), func(a *die.StringItemsMut, c die.Change[*die.StringItems]) {
 		log = append(log, fmt.Sprintf("%s %t%v to %t%v", a.DiePath()[4:], c.Before.Has(), c.Before.Get(), c.After.Has(), c.After.Get()))
 	})
 	containers.At("bare").Args().Empty()
@@ -251,7 +250,7 @@ func TestAtEachInAJig(t *testing.T) {
 
 	// the jig's own list has every element too, to observe
 	var log []string
-	all.DieObserveAt(all.Env().AtEach().Value(), func(v *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	all.DieObserveAt(all.Env().AtEach().Value(), func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
 		log = append(log, fmt.Sprintf("%s %s to %s", v.DiePath(), c.Before.Get(), c.After.Get()))
 	})
 	all.Env().At("B").Value().Set("3")
@@ -344,7 +343,7 @@ func TestAtEachOfAMap(t *testing.T) {
 		t.Errorf("values %q, want them by key", got)
 	}
 	var log []string
-	m.DieObserveAt(labels.AtEach(), func(v *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	m.DieObserveAt(labels.AtEach(), func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
 		log = append(log, fmt.Sprintf("%s %q %t to %q %t", v.DiePath(), c.Before.Get(), c.Before.Has(), c.After.Get(), c.After.Has()))
 	})
 	labels.Set("a", "")

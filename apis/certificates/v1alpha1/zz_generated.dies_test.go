@@ -21,10 +21,8 @@ package v1alpha1_test
 import (
 	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
 	diecertificatesv1alpha1 "reconciler.io/dies/apis/v2/certificates/v1alpha1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -42,12 +40,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[diecertificatesv1alpha1.ClusterTrustBundle, *diecertificatesv1alpha1.ClusterTrustBundleDie, *diecertificatesv1alpha1.ClusterTrustBundleDieMut]        = (*diecertificatesv1alpha1.ClusterTrustBundleDie)(nil)
-	_ diefields.DieObjectMutOf[diecertificatesv1alpha1.ClusterTrustBundle, *diecertificatesv1alpha1.ClusterTrustBundleDie, *diecertificatesv1alpha1.ClusterTrustBundleDieMut]     = (*diecertificatesv1alpha1.ClusterTrustBundleDieMut)(nil)
-	_ diebase.DieOf[diecertificatesv1alpha1.ClusterTrustBundleSpec, *diecertificatesv1alpha1.ClusterTrustBundleSpecDie, *diecertificatesv1alpha1.ClusterTrustBundleSpecDieMut]    = (*diecertificatesv1alpha1.ClusterTrustBundleSpecDie)(nil)
-	_ diebase.DieMutOf[diecertificatesv1alpha1.ClusterTrustBundleSpec, *diecertificatesv1alpha1.ClusterTrustBundleSpecDie, *diecertificatesv1alpha1.ClusterTrustBundleSpecDieMut] = (*diecertificatesv1alpha1.ClusterTrustBundleSpecDieMut)(nil)
-	_ dielists.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDie]                                                                                                          = (*diecertificatesv1alpha1.ClusterTrustBundleListDie)(nil)
-	_ dielists.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDieMut]                                                                                                       = (*diecertificatesv1alpha1.ClusterTrustBundleListDieMut)(nil)
+	_ die.DieObjectOf[diecertificatesv1alpha1.ClusterTrustBundle, *diecertificatesv1alpha1.ClusterTrustBundleDie, *diecertificatesv1alpha1.ClusterTrustBundleDieMut]          = (*diecertificatesv1alpha1.ClusterTrustBundleDie)(nil)
+	_ die.DieObjectMutOf[diecertificatesv1alpha1.ClusterTrustBundle, *diecertificatesv1alpha1.ClusterTrustBundleDie, *diecertificatesv1alpha1.ClusterTrustBundleDieMut]       = (*diecertificatesv1alpha1.ClusterTrustBundleDieMut)(nil)
+	_ die.DieOf[diecertificatesv1alpha1.ClusterTrustBundleSpec, *diecertificatesv1alpha1.ClusterTrustBundleSpecDie, *diecertificatesv1alpha1.ClusterTrustBundleSpecDieMut]    = (*diecertificatesv1alpha1.ClusterTrustBundleSpecDie)(nil)
+	_ die.DieMutOf[diecertificatesv1alpha1.ClusterTrustBundleSpec, *diecertificatesv1alpha1.ClusterTrustBundleSpecDie, *diecertificatesv1alpha1.ClusterTrustBundleSpecDieMut] = (*diecertificatesv1alpha1.ClusterTrustBundleSpecDieMut)(nil)
+	_ die.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDie]                                                                                                           = (*diecertificatesv1alpha1.ClusterTrustBundleListDie)(nil)
+	_ die.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDieMut]                                                                                                        = (*diecertificatesv1alpha1.ClusterTrustBundleListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

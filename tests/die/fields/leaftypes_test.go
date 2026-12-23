@@ -24,18 +24,17 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/jsonpath"
 )
 
 // The leaf handle types that dies and the library declare are the interfaces.
 var (
-	_ die.Value[string]               = (*fields.StringValue)(nil)
-	_ die.ValueMut[string]            = (*fields.StringValueMut)(nil)
-	_ die.Optional[int64]             = (*fields.Int64Optional)(nil)
-	_ die.OptionalMut[int64]          = (*fields.Int64OptionalMut)(nil)
-	_ die.Value[string]               = (*fields.AnyValue[string])(nil)
-	_ die.ValueMut[string]            = (*fields.AnyValueMut[string])(nil)
+	_ die.Value[string]               = (*die.StringValue)(nil)
+	_ die.ValueMut[string]            = (*die.StringValueMut)(nil)
+	_ die.Optional[int64]             = (*die.Int64Optional)(nil)
+	_ die.OptionalMut[int64]          = (*die.Int64OptionalMut)(nil)
+	_ die.Value[string]               = (*die.AnyValue[string])(nil)
+	_ die.ValueMut[string]            = (*die.AnyValueMut[string])(nil)
 	_ die.Value[corev1.PullPolicy]    = (*diecorev1.PullPolicyValue)(nil)
 	_ die.ValueMut[corev1.PullPolicy] = (*diecorev1.PullPolicyValueMut)(nil)
 	_ die.Optional[metav1.Time]       = (*diemetav1.TimeOptional)(nil)
@@ -89,11 +88,11 @@ func TestGenericCodeTakesLeaves(t *testing.T) {
 func TestAnyValueOfAField(t *testing.T) {
 	pod := diecorev1.PodSpecBlank.DieMutable()
 	pod.Containers().At("app").Image().Set("app:1")
-	image := func(d *diecorev1.PodSpecDieMut) *fields.AnyValueMut[string] {
+	image := func(d *diecorev1.PodSpecDieMut) *die.AnyValueMut[string] {
 		return jsonpath.MustFindValuesMut[string](d, "{.containers[0].image}")[0]
 	}
 	var from, to string
-	die.ObserveAt(pod, image(pod), func(_ *fields.AnyValueMut[string], c die.Change[*fields.AnyValue[string]]) {
+	die.ObserveAt(pod, image(pod), func(_ *die.AnyValueMut[string], c die.Change[*die.AnyValue[string]]) {
 		from, to = c.Before.Get(), c.After.Get()
 	})
 	image(pod).Set("app:2")

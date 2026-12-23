@@ -27,6 +27,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -64,17 +65,13 @@ import (
 //
 // EvictionDie is immutable: it reads.
 // [EvictionDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionDie struct {
-	diebase.DieBase
-}
+type EvictionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionDieMut is the mutable die of [Eviction]: see [EvictionDie].
-type EvictionDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -88,14 +85,14 @@ func (d *EvictionDie) DieStamp(fn func(m *EvictionDieMut)) *EvictionDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionDie) DieStampE[F ~func(m *EvictionDieMut) error](fn F) (*EvictionDie, error) {
+func (d *EvictionDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionDieMut, T]) (*EvictionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionDie) DieStampAtomic[F ~func(m *EvictionDieMut) error](fns ...F) (*EvictionDie, error) {
+func (d *EvictionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionDieMut, T]) (*EvictionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -201,20 +198,20 @@ func (d *EvictionDieMut) DieStamp(fn func(m *EvictionDieMut)) *EvictionDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionDieMut) DieStampE[F ~func(m *EvictionDieMut) error](fn F) (*EvictionDieMut, error) {
+func (d *EvictionDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionDieMut, T]) (*EvictionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionDieMut) DieStampAtomic[F ~func(m *EvictionDieMut) error](fns ...F) (*EvictionDieMut, error) {
+func (d *EvictionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionDieMut, T]) (*EvictionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionDieMut) DieObserve[F ~func(m *EvictionDieMut, c diebase.Change[*EvictionDie])](fn F) {
+func (d *EvictionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionDieMut, *EvictionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -222,9 +219,9 @@ func (d *EvictionDieMut) DieObserve[F ~func(m *EvictionDieMut, c diebase.Change[
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -349,9 +346,9 @@ var evictionFields = diefields.Table{Of: (*Eviction)(nil), Annotated: &annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionFields, 0)
+func (d *EvictionDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionFields, 0)
 	return v
 }
 
@@ -359,9 +356,9 @@ func (d *EvictionDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionFields, 1)
+func (d *EvictionDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionFields, 1)
 	return v
 }
 
@@ -398,9 +395,9 @@ func (d *EvictionDie) Status() *EvictionStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionFields, 0)
+func (d *EvictionDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionFields, 0)
 	return v
 }
 
@@ -408,9 +405,9 @@ func (d *EvictionDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionFields, 1)
+func (d *EvictionDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionFields, 1)
 	return v
 }
 
@@ -472,17 +469,13 @@ func NewEvictionListMut(items ...*EvictionDieMut) *EvictionListDieMut {
 //
 // EvictionPodReferenceDie is immutable: it reads.
 // [EvictionPodReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionPodReferenceDie struct {
-	diebase.DieBase
-}
+type EvictionPodReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionPodReferenceDieMut is the mutable die of [EvictionPodReference]: see [EvictionPodReferenceDie].
-type EvictionPodReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionPodReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -496,14 +489,14 @@ func (d *EvictionPodReferenceDie) DieStamp(fn func(m *EvictionPodReferenceDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionPodReferenceDie) DieStampE[F ~func(m *EvictionPodReferenceDieMut) error](fn F) (*EvictionPodReferenceDie, error) {
+func (d *EvictionPodReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionPodReferenceDieMut, T]) (*EvictionPodReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionPodReferenceDie) DieStampAtomic[F ~func(m *EvictionPodReferenceDieMut) error](fns ...F) (*EvictionPodReferenceDie, error) {
+func (d *EvictionPodReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionPodReferenceDieMut, T]) (*EvictionPodReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -542,20 +535,20 @@ func (d *EvictionPodReferenceDieMut) DieStamp(fn func(m *EvictionPodReferenceDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionPodReferenceDieMut) DieStampE[F ~func(m *EvictionPodReferenceDieMut) error](fn F) (*EvictionPodReferenceDieMut, error) {
+func (d *EvictionPodReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionPodReferenceDieMut, T]) (*EvictionPodReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionPodReferenceDieMut) DieStampAtomic[F ~func(m *EvictionPodReferenceDieMut) error](fns ...F) (*EvictionPodReferenceDieMut, error) {
+func (d *EvictionPodReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionPodReferenceDieMut, T]) (*EvictionPodReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionPodReferenceDieMut) DieObserve[F ~func(m *EvictionPodReferenceDieMut, c diebase.Change[*EvictionPodReferenceDie])](fn F) {
+func (d *EvictionPodReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionPodReferenceDieMut, *EvictionPodReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -563,9 +556,9 @@ func (d *EvictionPodReferenceDieMut) DieObserve[F ~func(m *EvictionPodReferenceD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionPodReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -614,35 +607,35 @@ var evictionPodReferenceFields = diefields.Table{Of: (*EvictionPodReference)(nil
 
 // name of the target.
 // This field is required.
-func (d *EvictionPodReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 0)
+func (d *EvictionPodReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionPodReferenceFields, 0)
 	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionPodReferenceDie) UID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 1)
+func (d *EvictionPodReferenceDie) UID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionPodReferenceFields, 1)
 	return v
 }
 
 // name of the target.
 // This field is required.
-func (d *EvictionPodReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 0)
+func (d *EvictionPodReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionPodReferenceFields, 0)
 	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionPodReferenceDieMut) UID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionPodReferenceFields, 1)
+func (d *EvictionPodReferenceDieMut) UID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionPodReferenceFields, 1)
 	return v
 }
 
@@ -669,17 +662,13 @@ func (d *EvictionPodReferenceDieMut) UID() *diefields.UIDValueMut {
 //
 // EvictionRequestDie is immutable: it reads.
 // [EvictionRequestDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionRequestDie struct {
-	diebase.DieBase
-}
+type EvictionRequestDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestDieMut is the mutable die of [EvictionRequest]: see [EvictionRequestDie].
-type EvictionRequestDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionRequestDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -693,14 +682,14 @@ func (d *EvictionRequestDie) DieStamp(fn func(m *EvictionRequestDieMut)) *Evicti
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestDie) DieStampE[F ~func(m *EvictionRequestDieMut) error](fn F) (*EvictionRequestDie, error) {
+func (d *EvictionRequestDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestDieMut, T]) (*EvictionRequestDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionRequestDie) DieStampAtomic[F ~func(m *EvictionRequestDieMut) error](fns ...F) (*EvictionRequestDie, error) {
+func (d *EvictionRequestDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestDieMut, T]) (*EvictionRequestDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -814,20 +803,20 @@ func (d *EvictionRequestDieMut) DieStamp(fn func(m *EvictionRequestDieMut)) *Evi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestDieMut) DieStampE[F ~func(m *EvictionRequestDieMut) error](fn F) (*EvictionRequestDieMut, error) {
+func (d *EvictionRequestDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestDieMut, T]) (*EvictionRequestDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionRequestDieMut) DieStampAtomic[F ~func(m *EvictionRequestDieMut) error](fns ...F) (*EvictionRequestDieMut, error) {
+func (d *EvictionRequestDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestDieMut, T]) (*EvictionRequestDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionRequestDieMut) DieObserve[F ~func(m *EvictionRequestDieMut, c diebase.Change[*EvictionRequestDie])](fn F) {
+func (d *EvictionRequestDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestDieMut, *EvictionRequestDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -835,9 +824,9 @@ func (d *EvictionRequestDieMut) DieObserve[F ~func(m *EvictionRequestDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionRequestDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -974,9 +963,9 @@ var evictionRequestFields = diefields.Table{Of: (*EvictionRequest)(nil), Annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionRequestDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 0)
+func (d *EvictionRequestDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestFields, 0)
 	return v
 }
 
@@ -984,9 +973,9 @@ func (d *EvictionRequestDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionRequestDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 1)
+func (d *EvictionRequestDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestFields, 1)
 	return v
 }
 
@@ -1012,9 +1001,9 @@ func (d *EvictionRequestDie) Status() *EvictionRequestStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EvictionRequestDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 0)
+func (d *EvictionRequestDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestFields, 0)
 	return v
 }
 
@@ -1022,9 +1011,9 @@ func (d *EvictionRequestDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EvictionRequestDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestFields, 1)
+func (d *EvictionRequestDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestFields, 1)
 	return v
 }
 
@@ -1075,17 +1064,13 @@ func NewEvictionRequestListMut(items ...*EvictionRequestDieMut) *EvictionRequest
 //
 // EvictionRequestPodReferenceDie is immutable: it reads.
 // [EvictionRequestPodReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionRequestPodReferenceDie struct {
-	diebase.DieBase
-}
+type EvictionRequestPodReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestPodReferenceDieMut is the mutable die of [EvictionRequestPodReference]: see [EvictionRequestPodReferenceDie].
-type EvictionRequestPodReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionRequestPodReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1099,14 +1084,14 @@ func (d *EvictionRequestPodReferenceDie) DieStamp(fn func(m *EvictionRequestPodR
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestPodReferenceDie) DieStampE[F ~func(m *EvictionRequestPodReferenceDieMut) error](fn F) (*EvictionRequestPodReferenceDie, error) {
+func (d *EvictionRequestPodReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestPodReferenceDieMut, T]) (*EvictionRequestPodReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionRequestPodReferenceDie) DieStampAtomic[F ~func(m *EvictionRequestPodReferenceDieMut) error](fns ...F) (*EvictionRequestPodReferenceDie, error) {
+func (d *EvictionRequestPodReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestPodReferenceDieMut, T]) (*EvictionRequestPodReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1149,20 +1134,20 @@ func (d *EvictionRequestPodReferenceDieMut) DieStamp(fn func(m *EvictionRequestP
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestPodReferenceDieMut) DieStampE[F ~func(m *EvictionRequestPodReferenceDieMut) error](fn F) (*EvictionRequestPodReferenceDieMut, error) {
+func (d *EvictionRequestPodReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestPodReferenceDieMut, T]) (*EvictionRequestPodReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionRequestPodReferenceDieMut) DieStampAtomic[F ~func(m *EvictionRequestPodReferenceDieMut) error](fns ...F) (*EvictionRequestPodReferenceDieMut, error) {
+func (d *EvictionRequestPodReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestPodReferenceDieMut, T]) (*EvictionRequestPodReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionRequestPodReferenceDieMut) DieObserve[F ~func(m *EvictionRequestPodReferenceDieMut, c diebase.Change[*EvictionRequestPodReferenceDie])](fn F) {
+func (d *EvictionRequestPodReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestPodReferenceDieMut, *EvictionRequestPodReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1170,9 +1155,9 @@ func (d *EvictionRequestPodReferenceDieMut) DieObserve[F ~func(m *EvictionReques
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionRequestPodReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1221,35 +1206,35 @@ var evictionRequestPodReferenceFields = diefields.Table{Of: (*EvictionRequestPod
 
 // name of the target.
 // This field is required.
-func (d *EvictionRequestPodReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 0)
+func (d *EvictionRequestPodReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestPodReferenceFields, 0)
 	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionRequestPodReferenceDie) UID() *diefields.UIDValue {
-	v := new(diefields.UIDValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 1)
+func (d *EvictionRequestPodReferenceDie) UID() *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestPodReferenceFields, 1)
 	return v
 }
 
 // name of the target.
 // This field is required.
-func (d *EvictionRequestPodReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 0)
+func (d *EvictionRequestPodReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestPodReferenceFields, 0)
 	return v
 }
 
 // uid of the target.
 // It can be found in .metadata.uid of the target and is a lowercase UUID in 8-4-4-4-12 format.
 // This field is required.
-func (d *EvictionRequestPodReferenceDieMut) UID() *diefields.UIDValueMut {
-	v := new(diefields.UIDValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestPodReferenceFields, 1)
+func (d *EvictionRequestPodReferenceDieMut) UID() *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestPodReferenceFields, 1)
 	return v
 }
 
@@ -1260,17 +1245,13 @@ func (d *EvictionRequestPodReferenceDieMut) UID() *diefields.UIDValueMut {
 //
 // EvictionRequestSpecDie is immutable: it reads.
 // [EvictionRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionRequestSpecDie struct {
-	diebase.DieBase
-}
+type EvictionRequestSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestSpecDieMut is the mutable die of [EvictionRequestSpec]: see [EvictionRequestSpecDie].
-type EvictionRequestSpecDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionRequestSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1284,14 +1265,14 @@ func (d *EvictionRequestSpecDie) DieStamp(fn func(m *EvictionRequestSpecDieMut))
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestSpecDie) DieStampE[F ~func(m *EvictionRequestSpecDieMut) error](fn F) (*EvictionRequestSpecDie, error) {
+func (d *EvictionRequestSpecDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestSpecDieMut, T]) (*EvictionRequestSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionRequestSpecDie) DieStampAtomic[F ~func(m *EvictionRequestSpecDieMut) error](fns ...F) (*EvictionRequestSpecDie, error) {
+func (d *EvictionRequestSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestSpecDieMut, T]) (*EvictionRequestSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1330,20 +1311,20 @@ func (d *EvictionRequestSpecDieMut) DieStamp(fn func(m *EvictionRequestSpecDieMu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestSpecDieMut) DieStampE[F ~func(m *EvictionRequestSpecDieMut) error](fn F) (*EvictionRequestSpecDieMut, error) {
+func (d *EvictionRequestSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestSpecDieMut, T]) (*EvictionRequestSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionRequestSpecDieMut) DieStampAtomic[F ~func(m *EvictionRequestSpecDieMut) error](fns ...F) (*EvictionRequestSpecDieMut, error) {
+func (d *EvictionRequestSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestSpecDieMut, T]) (*EvictionRequestSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionRequestSpecDieMut) DieObserve[F ~func(m *EvictionRequestSpecDieMut, c diebase.Change[*EvictionRequestSpecDie])](fn F) {
+func (d *EvictionRequestSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestSpecDieMut, *EvictionRequestSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1351,9 +1332,9 @@ func (d *EvictionRequestSpecDieMut) DieObserve[F ~func(m *EvictionRequestSpecDie
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionRequestSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1412,9 +1393,9 @@ func (d *EvictionRequestSpecDie) Target() *EvictionRequestTargetDie {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field is required and immutable.
-func (d *EvictionRequestSpecDie) Requester() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 1)
+func (d *EvictionRequestSpecDie) Requester() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestSpecFields, 1)
 	return v
 }
 
@@ -1429,7 +1410,7 @@ func (d *EvictionRequestSpecDie) Requester() *diefields.StringValue {
 //   - Completed or Interrupted responders should not take any action.
 func (d *EvictionRequestSpecDie) Intent() *EvictionRequestIntentValue {
 	v := new(EvictionRequestIntentValue)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestSpecFields, 2)
 	return v
 }
 
@@ -1444,9 +1425,9 @@ func (d *EvictionRequestSpecDieMut) Target() *EvictionRequestTargetDieMut {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // Domain names *.k8s.io and *.kubernetes.io are reserved.
 // This field is required and immutable.
-func (d *EvictionRequestSpecDieMut) Requester() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 1)
+func (d *EvictionRequestSpecDieMut) Requester() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestSpecFields, 1)
 	return v
 }
 
@@ -1461,7 +1442,7 @@ func (d *EvictionRequestSpecDieMut) Requester() *diefields.StringValueMut {
 //   - Completed or Interrupted responders should not take any action.
 func (d *EvictionRequestSpecDieMut) Intent() *EvictionRequestIntentValueMut {
 	v := new(EvictionRequestIntentValueMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestSpecFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &evictionRequestSpecFields, 2)
 	return v
 }
 
@@ -1472,17 +1453,13 @@ func (d *EvictionRequestSpecDieMut) Intent() *EvictionRequestIntentValueMut {
 //
 // EvictionRequestStatusDie is immutable: it reads.
 // [EvictionRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionRequestStatusDie struct {
-	diebase.DieBase
-}
+type EvictionRequestStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestStatusDieMut is the mutable die of [EvictionRequestStatus]: see [EvictionRequestStatusDie].
-type EvictionRequestStatusDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionRequestStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1496,14 +1473,14 @@ func (d *EvictionRequestStatusDie) DieStamp(fn func(m *EvictionRequestStatusDieM
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestStatusDie) DieStampE[F ~func(m *EvictionRequestStatusDieMut) error](fn F) (*EvictionRequestStatusDie, error) {
+func (d *EvictionRequestStatusDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestStatusDieMut, T]) (*EvictionRequestStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionRequestStatusDie) DieStampAtomic[F ~func(m *EvictionRequestStatusDieMut) error](fns ...F) (*EvictionRequestStatusDie, error) {
+func (d *EvictionRequestStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestStatusDieMut, T]) (*EvictionRequestStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1546,20 +1523,20 @@ func (d *EvictionRequestStatusDieMut) DieStamp(fn func(m *EvictionRequestStatusD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestStatusDieMut) DieStampE[F ~func(m *EvictionRequestStatusDieMut) error](fn F) (*EvictionRequestStatusDieMut, error) {
+func (d *EvictionRequestStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestStatusDieMut, T]) (*EvictionRequestStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionRequestStatusDieMut) DieStampAtomic[F ~func(m *EvictionRequestStatusDieMut) error](fns ...F) (*EvictionRequestStatusDieMut, error) {
+func (d *EvictionRequestStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestStatusDieMut, T]) (*EvictionRequestStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionRequestStatusDieMut) DieObserve[F ~func(m *EvictionRequestStatusDieMut, c diebase.Change[*EvictionRequestStatusDie])](fn F) {
+func (d *EvictionRequestStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestStatusDieMut, *EvictionRequestStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1567,9 +1544,9 @@ func (d *EvictionRequestStatusDieMut) DieObserve[F ~func(m *EvictionRequestStatu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionRequestStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1629,16 +1606,18 @@ var evictionRequestStatusFields = diefields.Table{Of: (*EvictionRequestStatus)(n
 //
 // The maximum length of the conditions list is 100.
 func (d *EvictionRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &evictionRequestStatusFields, 0)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionRequestStatusFields, 0)
+	return l
 }
 
 // observedGeneration is EvictionRequest's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionRequestStatusDie) ObservedGeneration() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestStatusFields, 1)
+func (d *EvictionRequestStatusDie) ObservedGeneration() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionRequestStatusFields, 1)
 	return v
 }
 
@@ -1655,16 +1634,18 @@ func (d *EvictionRequestStatusDie) ObservedGeneration() *diefields.Int64Optional
 //
 // The maximum length of the conditions list is 100.
 func (d *EvictionRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionRequestStatusFields, 0)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionRequestStatusFields, 0)
+	return l
 }
 
 // observedGeneration is EvictionRequest's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionRequestStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionRequestStatusFields, 1)
+func (d *EvictionRequestStatusDieMut) ObservedGeneration() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &evictionRequestStatusFields, 1)
 	return v
 }
 
@@ -1675,17 +1656,13 @@ func (d *EvictionRequestStatusDieMut) ObservedGeneration() *diefields.Int64Optio
 //
 // EvictionRequestTargetDie is immutable: it reads.
 // [EvictionRequestTargetDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionRequestTargetDie struct {
-	diebase.DieBase
-}
+type EvictionRequestTargetDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestTargetDieMut is the mutable die of [EvictionRequestTarget]: see [EvictionRequestTargetDie].
-type EvictionRequestTargetDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionRequestTargetDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1699,14 +1676,14 @@ func (d *EvictionRequestTargetDie) DieStamp(fn func(m *EvictionRequestTargetDieM
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestTargetDie) DieStampE[F ~func(m *EvictionRequestTargetDieMut) error](fn F) (*EvictionRequestTargetDie, error) {
+func (d *EvictionRequestTargetDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestTargetDieMut, T]) (*EvictionRequestTargetDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionRequestTargetDie) DieStampAtomic[F ~func(m *EvictionRequestTargetDieMut) error](fns ...F) (*EvictionRequestTargetDie, error) {
+func (d *EvictionRequestTargetDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestTargetDieMut, T]) (*EvictionRequestTargetDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1749,20 +1726,20 @@ func (d *EvictionRequestTargetDieMut) DieStamp(fn func(m *EvictionRequestTargetD
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionRequestTargetDieMut) DieStampE[F ~func(m *EvictionRequestTargetDieMut) error](fn F) (*EvictionRequestTargetDieMut, error) {
+func (d *EvictionRequestTargetDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionRequestTargetDieMut, T]) (*EvictionRequestTargetDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionRequestTargetDieMut) DieStampAtomic[F ~func(m *EvictionRequestTargetDieMut) error](fns ...F) (*EvictionRequestTargetDieMut, error) {
+func (d *EvictionRequestTargetDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionRequestTargetDieMut, T]) (*EvictionRequestTargetDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionRequestTargetDieMut) DieObserve[F ~func(m *EvictionRequestTargetDieMut, c diebase.Change[*EvictionRequestTargetDie])](fn F) {
+func (d *EvictionRequestTargetDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestTargetDieMut, *EvictionRequestTargetDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1770,9 +1747,9 @@ func (d *EvictionRequestTargetDieMut) DieObserve[F ~func(m *EvictionRequestTarge
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionRequestTargetDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1837,17 +1814,13 @@ func (d *EvictionRequestTargetDieMut) Pod() *EvictionRequestPodReferenceDieMut {
 //
 // EvictionSpecDie is immutable: it reads.
 // [EvictionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionSpecDie struct {
-	diebase.DieBase
-}
+type EvictionSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionSpecDieMut is the mutable die of [EvictionSpec]: see [EvictionSpecDie].
-type EvictionSpecDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1861,14 +1834,14 @@ func (d *EvictionSpecDie) DieStamp(fn func(m *EvictionSpecDieMut)) *EvictionSpec
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionSpecDie) DieStampE[F ~func(m *EvictionSpecDieMut) error](fn F) (*EvictionSpecDie, error) {
+func (d *EvictionSpecDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionSpecDieMut, T]) (*EvictionSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionSpecDie) DieStampAtomic[F ~func(m *EvictionSpecDieMut) error](fns ...F) (*EvictionSpecDie, error) {
+func (d *EvictionSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionSpecDieMut, T]) (*EvictionSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1907,20 +1880,20 @@ func (d *EvictionSpecDieMut) DieStamp(fn func(m *EvictionSpecDieMut)) *EvictionS
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionSpecDieMut) DieStampE[F ~func(m *EvictionSpecDieMut) error](fn F) (*EvictionSpecDieMut, error) {
+func (d *EvictionSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionSpecDieMut, T]) (*EvictionSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionSpecDieMut) DieStampAtomic[F ~func(m *EvictionSpecDieMut) error](fns ...F) (*EvictionSpecDieMut, error) {
+func (d *EvictionSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionSpecDieMut, T]) (*EvictionSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionSpecDieMut) DieObserve[F ~func(m *EvictionSpecDieMut, c diebase.Change[*EvictionSpecDie])](fn F) {
+func (d *EvictionSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionSpecDieMut, *EvictionSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1928,9 +1901,9 @@ func (d *EvictionSpecDieMut) DieObserve[F ~func(m *EvictionSpecDieMut, c diebase
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1991,17 +1964,13 @@ func (d *EvictionSpecDieMut) Target() *EvictionTargetDieMut {
 //
 // EvictionStatusDie is immutable: it reads.
 // [EvictionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionStatusDie struct {
-	diebase.DieBase
-}
+type EvictionStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionStatusDieMut is the mutable die of [EvictionStatus]: see [EvictionStatusDie].
-type EvictionStatusDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2015,14 +1984,14 @@ func (d *EvictionStatusDie) DieStamp(fn func(m *EvictionStatusDieMut)) *Eviction
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionStatusDie) DieStampE[F ~func(m *EvictionStatusDieMut) error](fn F) (*EvictionStatusDie, error) {
+func (d *EvictionStatusDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionStatusDieMut, T]) (*EvictionStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionStatusDie) DieStampAtomic[F ~func(m *EvictionStatusDieMut) error](fns ...F) (*EvictionStatusDie, error) {
+func (d *EvictionStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionStatusDieMut, T]) (*EvictionStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2061,20 +2030,20 @@ func (d *EvictionStatusDieMut) DieStamp(fn func(m *EvictionStatusDieMut)) *Evict
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionStatusDieMut) DieStampE[F ~func(m *EvictionStatusDieMut) error](fn F) (*EvictionStatusDieMut, error) {
+func (d *EvictionStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionStatusDieMut, T]) (*EvictionStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionStatusDieMut) DieStampAtomic[F ~func(m *EvictionStatusDieMut) error](fns ...F) (*EvictionStatusDieMut, error) {
+func (d *EvictionStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionStatusDieMut, T]) (*EvictionStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionStatusDieMut) DieObserve[F ~func(m *EvictionStatusDieMut, c diebase.Change[*EvictionStatusDie])](fn F) {
+func (d *EvictionStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionStatusDieMut, *EvictionStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2082,9 +2051,9 @@ func (d *EvictionStatusDieMut) DieObserve[F ~func(m *EvictionStatusDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2142,16 +2111,18 @@ var evictionStatusFields = diefields.Table{Of: (*EvictionStatus)(nil), Annotated
 //
 //     The maximum length of the conditions list is 100.
 func (d *EvictionStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 0)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 0)
+	return l
 }
 
 // observedGeneration is Eviction's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionStatusDie) ObservedGeneration() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &evictionStatusFields, 1)
+func (d *EvictionStatusDie) ObservedGeneration() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &evictionStatusFields, 1)
 	return v
 }
 
@@ -2161,7 +2132,9 @@ func (d *EvictionStatusDie) ObservedGeneration() *diefields.Int64Optional {
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
 func (d *EvictionStatusDie) Requesters() *RequesterListMap {
-	return &RequesterListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 2)}
+	l := new(RequesterListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 2)
+	return l
 }
 
 // targetResponders reference responders that should eventually respond to this eviction
@@ -2184,7 +2157,9 @@ func (d *EvictionStatusDie) Requesters() *RequesterListMap {
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
-	return &TargetResponderListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 3)}
+	l := new(TargetResponderListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 3)
+	return l
 }
 
 // responders represents the eviction process status of each declared responder.
@@ -2197,7 +2172,9 @@ func (d *EvictionStatusDie) TargetResponders() *TargetResponderListMap {
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
 func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
-	return &ResponderStatusListMap{ListMapBase: diefields.ListMapOf(d, &evictionStatusFields, 4)}
+	l := new(ResponderStatusListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &evictionStatusFields, 4)
+	return l
 }
 
 // conditions contain information about the eviction request.
@@ -2212,16 +2189,18 @@ func (d *EvictionStatusDie) Responders() *ResponderStatusListMap {
 //
 //     The maximum length of the conditions list is 100.
 func (d *EvictionStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 0)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 0)
+	return l
 }
 
 // observedGeneration is Eviction's .metadata.generation observed by the evictionrequest-controller.
 // The observed generation value cannot be negative and can only be incremented.
 // The minimum value is 1.
 // This field is managed by evictionrequest-controller.
-func (d *EvictionStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &evictionStatusFields, 1)
+func (d *EvictionStatusDieMut) ObservedGeneration() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &evictionStatusFields, 1)
 	return v
 }
 
@@ -2231,7 +2210,9 @@ func (d *EvictionStatusDieMut) ObservedGeneration() *diefields.Int64OptionalMut 
 // The maximum length of the requesters list is 100.
 // If this limit is exceeded, requesters with Withdrawn intent should be dropped first.
 func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
-	return &RequesterListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 2)}
+	l := new(RequesterListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 2)
+	return l
 }
 
 // targetResponders reference responders that should eventually respond to this eviction
@@ -2254,7 +2235,9 @@ func (d *EvictionStatusDieMut) Requesters() *RequesterListMapMut {
 // The length and keys of the list cannot change once set.
 // This field is managed by evictionrequest-controller.
 func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
-	return &TargetResponderListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 3)}
+	l := new(TargetResponderListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 3)
+	return l
 }
 
 // responders represents the eviction process status of each declared responder.
@@ -2267,7 +2250,9 @@ func (d *EvictionStatusDieMut) TargetResponders() *TargetResponderListMapMut {
 // Each ResponderStatus is initialized by evictionrequest-controller and then managed by
 // the designated responder.
 func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
-	return &ResponderStatusListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &evictionStatusFields, 4)}
+	l := new(ResponderStatusListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &evictionStatusFields, 4)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -2277,17 +2262,13 @@ func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
 //
 // EvictionTargetDie is immutable: it reads.
 // [EvictionTargetDieMut], its mutable die, also writes, as DieStamp passes it.
-type EvictionTargetDie struct {
-	diebase.DieBase
-}
+type EvictionTargetDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionTargetDieMut is the mutable die of [EvictionTarget]: see [EvictionTargetDie].
-type EvictionTargetDieMut struct {
-	diebase.DieMutBase
-}
+type EvictionTargetDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2301,14 +2282,14 @@ func (d *EvictionTargetDie) DieStamp(fn func(m *EvictionTargetDieMut)) *Eviction
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionTargetDie) DieStampE[F ~func(m *EvictionTargetDieMut) error](fn F) (*EvictionTargetDie, error) {
+func (d *EvictionTargetDie) DieStampE[T struct{}](fn die.StampFunc[*EvictionTargetDieMut, T]) (*EvictionTargetDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EvictionTargetDie) DieStampAtomic[F ~func(m *EvictionTargetDieMut) error](fns ...F) (*EvictionTargetDie, error) {
+func (d *EvictionTargetDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionTargetDieMut, T]) (*EvictionTargetDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2347,20 +2328,20 @@ func (d *EvictionTargetDieMut) DieStamp(fn func(m *EvictionTargetDieMut)) *Evict
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EvictionTargetDieMut) DieStampE[F ~func(m *EvictionTargetDieMut) error](fn F) (*EvictionTargetDieMut, error) {
+func (d *EvictionTargetDieMut) DieStampE[T struct{}](fn die.StampFunc[*EvictionTargetDieMut, T]) (*EvictionTargetDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EvictionTargetDieMut) DieStampAtomic[F ~func(m *EvictionTargetDieMut) error](fns ...F) (*EvictionTargetDieMut, error) {
+func (d *EvictionTargetDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EvictionTargetDieMut, T]) (*EvictionTargetDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EvictionTargetDieMut) DieObserve[F ~func(m *EvictionTargetDieMut, c diebase.Change[*EvictionTargetDie])](fn F) {
+func (d *EvictionTargetDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionTargetDieMut, *EvictionTargetDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2368,9 +2349,9 @@ func (d *EvictionTargetDieMut) DieObserve[F ~func(m *EvictionTargetDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EvictionTargetDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2431,17 +2412,13 @@ func (d *EvictionTargetDieMut) Pod() *EvictionPodReferenceDieMut {
 //
 // RequesterDie is immutable: it reads.
 // [RequesterDieMut], its mutable die, also writes, as DieStamp passes it.
-type RequesterDie struct {
-	diebase.DieBase
-}
+type RequesterDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RequesterDieMut is the mutable die of [Requester]: see [RequesterDie].
-type RequesterDieMut struct {
-	diebase.DieMutBase
-}
+type RequesterDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2455,14 +2432,14 @@ func (d *RequesterDie) DieStamp(fn func(m *RequesterDieMut)) *RequesterDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RequesterDie) DieStampE[F ~func(m *RequesterDieMut) error](fn F) (*RequesterDie, error) {
+func (d *RequesterDie) DieStampE[T struct{}](fn die.StampFunc[*RequesterDieMut, T]) (*RequesterDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *RequesterDie) DieStampAtomic[F ~func(m *RequesterDieMut) error](fns ...F) (*RequesterDie, error) {
+func (d *RequesterDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RequesterDieMut, T]) (*RequesterDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2501,20 +2478,20 @@ func (d *RequesterDieMut) DieStamp(fn func(m *RequesterDieMut)) *RequesterDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RequesterDieMut) DieStampE[F ~func(m *RequesterDieMut) error](fn F) (*RequesterDieMut, error) {
+func (d *RequesterDieMut) DieStampE[T struct{}](fn die.StampFunc[*RequesterDieMut, T]) (*RequesterDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *RequesterDieMut) DieStampAtomic[F ~func(m *RequesterDieMut) error](fns ...F) (*RequesterDieMut, error) {
+func (d *RequesterDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RequesterDieMut, T]) (*RequesterDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *RequesterDieMut) DieObserve[F ~func(m *RequesterDieMut, c diebase.Change[*RequesterDie])](fn F) {
+func (d *RequesterDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterDieMut, *RequesterDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2522,9 +2499,9 @@ func (d *RequesterDieMut) DieObserve[F ~func(m *RequesterDieMut, c diebase.Chang
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *RequesterDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2572,9 +2549,9 @@ var requesterFields = diefields.Table{Of: (*Requester)(nil), Annotated: &annotat
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each requester.
 // This field is required.
-func (d *RequesterDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &requesterFields, 0)
+func (d *RequesterDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &requesterFields, 0)
 	return v
 }
 
@@ -2589,7 +2566,7 @@ func (d *RequesterDie) Name() *diefields.StringValue {
 //   - Completed or Interrupted responders should not take any action.
 func (d *RequesterDie) Intent() *RequesterIntentValue {
 	v := new(RequesterIntentValue)
-	diefields.LocateField(&v.ValueBase, d, &requesterFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &requesterFields, 1)
 	return v
 }
 
@@ -2598,9 +2575,9 @@ func (d *RequesterDie) Intent() *RequesterIntentValue {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each requester.
 // This field is required.
-func (d *RequesterDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &requesterFields, 0)
+func (d *RequesterDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &requesterFields, 0)
 	return v
 }
 
@@ -2615,7 +2592,7 @@ func (d *RequesterDieMut) Name() *diefields.StringValueMut {
 //   - Completed or Interrupted responders should not take any action.
 func (d *RequesterDieMut) Intent() *RequesterIntentValueMut {
 	v := new(RequesterIntentValueMut)
-	diefields.LocateField(&v.ValueBase, d, &requesterFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &requesterFields, 1)
 	return v
 }
 
@@ -2627,17 +2604,13 @@ func (d *RequesterDieMut) Intent() *RequesterIntentValueMut {
 //
 // ResponderStatusDie is immutable: it reads.
 // [ResponderStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ResponderStatusDie struct {
-	diebase.DieBase
-}
+type ResponderStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResponderStatusDieMut is the mutable die of [ResponderStatus]: see [ResponderStatusDie].
-type ResponderStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ResponderStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2651,14 +2624,14 @@ func (d *ResponderStatusDie) DieStamp(fn func(m *ResponderStatusDieMut)) *Respon
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ResponderStatusDie) DieStampE[F ~func(m *ResponderStatusDieMut) error](fn F) (*ResponderStatusDie, error) {
+func (d *ResponderStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ResponderStatusDieMut, T]) (*ResponderStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ResponderStatusDie) DieStampAtomic[F ~func(m *ResponderStatusDieMut) error](fns ...F) (*ResponderStatusDie, error) {
+func (d *ResponderStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResponderStatusDieMut, T]) (*ResponderStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2697,20 +2670,20 @@ func (d *ResponderStatusDieMut) DieStamp(fn func(m *ResponderStatusDieMut)) *Res
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ResponderStatusDieMut) DieStampE[F ~func(m *ResponderStatusDieMut) error](fn F) (*ResponderStatusDieMut, error) {
+func (d *ResponderStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ResponderStatusDieMut, T]) (*ResponderStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ResponderStatusDieMut) DieStampAtomic[F ~func(m *ResponderStatusDieMut) error](fns ...F) (*ResponderStatusDieMut, error) {
+func (d *ResponderStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ResponderStatusDieMut, T]) (*ResponderStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ResponderStatusDieMut) DieObserve[F ~func(m *ResponderStatusDieMut, c diebase.Change[*ResponderStatusDie])](fn F) {
+func (d *ResponderStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusDieMut, *ResponderStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2718,9 +2691,9 @@ func (d *ResponderStatusDieMut) DieObserve[F ~func(m *ResponderStatusDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ResponderStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2772,9 +2745,9 @@ var responderStatusFields = diefields.Table{Of: (*ResponderStatus)(nil), Annotat
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field is initialized by Kubernetes and must be unique for each responder.
 // This field is required.
-func (d *ResponderStatusDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 0)
+func (d *ResponderStatusDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 0)
 	return v
 }
 
@@ -2785,7 +2758,7 @@ func (d *ResponderStatusDie) Name() *diefields.StringValue {
 // This field becomes immutable once set.
 func (d *ResponderStatusDie) StartTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 1)
 	return v
 }
 
@@ -2796,7 +2769,7 @@ func (d *ResponderStatusDie) StartTime() *diemetav1.TimeOptional {
 // control-plane.
 func (d *ResponderStatusDie) HeartbeatTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 2)
 	return v
 }
 
@@ -2806,7 +2779,7 @@ func (d *ResponderStatusDie) HeartbeatTime() *diemetav1.TimeOptional {
 // May be omitted if no estimate can be made.
 func (d *ResponderStatusDie) ExpectedCompletionTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 3)
 	return v
 }
 
@@ -2817,16 +2790,16 @@ func (d *ResponderStatusDie) ExpectedCompletionTime() *diemetav1.TimeOptional {
 // This field becomes immutable once set.
 func (d *ResponderStatusDie) CompletionTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 4)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 4)
 	return v
 }
 
 // message provides human-readable details about the state of the responder and the eviction
 // process.
 // Maximum length is 4000 characters.
-func (d *ResponderStatusDie) Message() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 5)
+func (d *ResponderStatusDie) Message() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &responderStatusFields, 5)
 	return v
 }
 
@@ -2835,9 +2808,9 @@ func (d *ResponderStatusDie) Message() *diefields.StringOptional {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field is initialized by Kubernetes and must be unique for each responder.
 // This field is required.
-func (d *ResponderStatusDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 0)
+func (d *ResponderStatusDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &responderStatusFields, 0)
 	return v
 }
 
@@ -2848,7 +2821,7 @@ func (d *ResponderStatusDieMut) Name() *diefields.StringValueMut {
 // This field becomes immutable once set.
 func (d *ResponderStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 1)
 	return v
 }
 
@@ -2859,7 +2832,7 @@ func (d *ResponderStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
 // control-plane.
 func (d *ResponderStatusDieMut) HeartbeatTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 2)
 	return v
 }
 
@@ -2869,7 +2842,7 @@ func (d *ResponderStatusDieMut) HeartbeatTime() *diemetav1.TimeOptionalMut {
 // May be omitted if no estimate can be made.
 func (d *ResponderStatusDieMut) ExpectedCompletionTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 3)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 3)
 	return v
 }
 
@@ -2880,16 +2853,16 @@ func (d *ResponderStatusDieMut) ExpectedCompletionTime() *diemetav1.TimeOptional
 // This field becomes immutable once set.
 func (d *ResponderStatusDieMut) CompletionTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 4)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 4)
 	return v
 }
 
 // message provides human-readable details about the state of the responder and the eviction
 // process.
 // Maximum length is 4000 characters.
-func (d *ResponderStatusDieMut) Message() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &responderStatusFields, 5)
+func (d *ResponderStatusDieMut) Message() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &responderStatusFields, 5)
 	return v
 }
 
@@ -2902,17 +2875,13 @@ func (d *ResponderStatusDieMut) Message() *diefields.StringOptionalMut {
 //
 // TargetResponderDie is immutable: it reads.
 // [TargetResponderDieMut], its mutable die, also writes, as DieStamp passes it.
-type TargetResponderDie struct {
-	diebase.DieBase
-}
+type TargetResponderDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // TargetResponderDieMut is the mutable die of [TargetResponder]: see [TargetResponderDie].
-type TargetResponderDieMut struct {
-	diebase.DieMutBase
-}
+type TargetResponderDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2926,14 +2895,14 @@ func (d *TargetResponderDie) DieStamp(fn func(m *TargetResponderDieMut)) *Target
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *TargetResponderDie) DieStampE[F ~func(m *TargetResponderDieMut) error](fn F) (*TargetResponderDie, error) {
+func (d *TargetResponderDie) DieStampE[T struct{}](fn die.StampFunc[*TargetResponderDieMut, T]) (*TargetResponderDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *TargetResponderDie) DieStampAtomic[F ~func(m *TargetResponderDieMut) error](fns ...F) (*TargetResponderDie, error) {
+func (d *TargetResponderDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*TargetResponderDieMut, T]) (*TargetResponderDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2972,20 +2941,20 @@ func (d *TargetResponderDieMut) DieStamp(fn func(m *TargetResponderDieMut)) *Tar
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *TargetResponderDieMut) DieStampE[F ~func(m *TargetResponderDieMut) error](fn F) (*TargetResponderDieMut, error) {
+func (d *TargetResponderDieMut) DieStampE[T struct{}](fn die.StampFunc[*TargetResponderDieMut, T]) (*TargetResponderDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *TargetResponderDieMut) DieStampAtomic[F ~func(m *TargetResponderDieMut) error](fns ...F) (*TargetResponderDieMut, error) {
+func (d *TargetResponderDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*TargetResponderDieMut, T]) (*TargetResponderDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *TargetResponderDieMut) DieObserve[F ~func(m *TargetResponderDieMut, c diebase.Change[*TargetResponderDie])](fn F) {
+func (d *TargetResponderDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderDieMut, *TargetResponderDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2993,9 +2962,9 @@ func (d *TargetResponderDieMut) DieObserve[F ~func(m *TargetResponderDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *TargetResponderDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3044,9 +3013,9 @@ var targetResponderFields = diefields.Table{Of: (*TargetResponder)(nil), Annotat
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each responder.
 // This field is required.
-func (d *TargetResponderDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 0)
+func (d *TargetResponderDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderFields, 0)
 	return v
 }
 
@@ -3062,9 +3031,9 @@ func (d *TargetResponderDie) Name() *diefields.StringValue {
 // The minimum value is 0 and the maximum value is 100000.
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required and immutable.
-func (d *TargetResponderDie) Priority() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 1)
+func (d *TargetResponderDie) Priority() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderFields, 1)
 	return v
 }
 
@@ -3095,7 +3064,7 @@ func (d *TargetResponderDie) Priority() *diefields.Int32Optional {
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
 func (d *TargetResponderDie) State() *ResponderStateTypeValue {
 	v := new(ResponderStateTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &targetResponderFields, 2)
 	return v
 }
 
@@ -3104,9 +3073,9 @@ func (d *TargetResponderDie) State() *ResponderStateTypeValue {
 // It must be a valid domain-prefixed key (such as "acme.io/foo").
 // This field must be unique for each responder.
 // This field is required.
-func (d *TargetResponderDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 0)
+func (d *TargetResponderDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &targetResponderFields, 0)
 	return v
 }
 
@@ -3122,9 +3091,9 @@ func (d *TargetResponderDieMut) Name() *diefields.StringValueMut {
 // The minimum value is 0 and the maximum value is 100000.
 // The interval 0-999 is reserved for responders with *.k8s.io suffix.
 // This field is required and immutable.
-func (d *TargetResponderDieMut) Priority() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 1)
+func (d *TargetResponderDieMut) Priority() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &targetResponderFields, 1)
 	return v
 }
 
@@ -3155,7 +3124,7 @@ func (d *TargetResponderDieMut) Priority() *diefields.Int32OptionalMut {
 // Please refer to the ResponderStatus in .status.responders for more details on each responder.
 func (d *TargetResponderDieMut) State() *ResponderStateTypeValueMut {
 	v := new(ResponderStateTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &targetResponderFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &targetResponderFields, 2)
 	return v
 }
 
@@ -3213,33 +3182,35 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // RequesterListMap is the list map of an immutable die's Requester elements, keyed
-// by name: see [diefields.ListMap].
-type RequesterListMap struct{ diefields.ListMapBase }
+// by name: see [die.ListMap].
+type RequesterListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*RequesterListMap) DieValue(*[]Requester) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *RequesterListMap) Get() []Requester {
-	return diefields.ListMapValue(&l.ListMapBase).([]Requester)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]Requester)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *RequesterListMap) At(k string) *RequesterDie {
 	d := new(RequesterDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *RequesterListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *RequesterListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *RequesterListMap) Lookup(k string) (*RequesterDie, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *RequesterListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Requester)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]Requester)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -3259,77 +3230,79 @@ func (l *RequesterListMap) All() iter.Seq2[string, *RequesterDie] {
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *RequesterListMap) AtEach() *RequesterDie {
 	d := new(RequesterDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *RequesterListMap) Map[R any](fn func(*RequesterDie) R) []R {
+func (l *RequesterListMap) Map[R any](fn func(r *RequesterDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RequesterListMap) Reduce[A any](initial A, fn func(A, *RequesterDie) A) A {
+func (l *RequesterListMap) Reduce[A any](initial A, fn func(acc A, r *RequesterDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RequesterListMap) Filter[B ~bool](fn func(*RequesterDie) B) iter.Seq2[string, *RequesterDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+func (l *RequesterListMap) Filter[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) iter.Seq2[string, *RequesterDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *RequesterListMap) Find[B ~bool](fn func(*RequesterDie) B) (*RequesterDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+func (l *RequesterListMap) Find[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) (*RequesterDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RequesterListMap) Any[B ~bool](fn func(*RequesterDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+func (l *RequesterListMap) Any[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RequesterListMap) Every[B ~bool](fn func(*RequesterDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+func (l *RequesterListMap) Every[T struct{}](fn die.ElemPredicate[*RequesterDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RequesterListMapMut is the list map of a mutable die's Requester elements, keyed
-// by name: see [diefields.ListMapMut].
-type RequesterListMapMut struct{ diefields.ListMapMutBase }
+// by name: see [die.ListMapMut].
+type RequesterListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*RequesterListMapMut) DieValue(*[]Requester) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *RequesterListMapMut) Get() []Requester {
-	return diefields.ListMapValue(&l.ListMapBase).([]Requester)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Requester)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *RequesterListMapMut) At(k string) *RequesterDieMut {
 	d := new(RequesterDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *RequesterListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *RequesterListMapMut) Has(k string) bool {
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *RequesterListMapMut) Lookup(k string) (*RequesterDieMut, bool) { return l.At(k), l.Has(k) }
 
 // Keys returns the element keys, in list order.
 func (l *RequesterListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Requester)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]Requester)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -3349,93 +3322,99 @@ func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterDieMut] {
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *RequesterListMapMut) AtEach() *RequesterDieMut {
 	d := new(RequesterDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *RequesterListMapMut) Map[R any](fn func(*RequesterDieMut) R) []R {
+func (l *RequesterListMapMut) Map[R any](fn func(r *RequesterDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *RequesterListMapMut) Reduce[A any](initial A, fn func(A, *RequesterDieMut) A) A {
+func (l *RequesterListMapMut) Reduce[A any](initial A, fn func(acc A, r *RequesterDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *RequesterListMapMut) Filter[B ~bool](fn func(*RequesterDieMut) B) iter.Seq2[string, *RequesterDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+func (l *RequesterListMapMut) Filter[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) iter.Seq2[string, *RequesterDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *RequesterListMapMut) Find[B ~bool](fn func(*RequesterDieMut) B) (*RequesterDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+func (l *RequesterListMapMut) Find[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) (*RequesterDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *RequesterListMapMut) Any[B ~bool](fn func(*RequesterDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+func (l *RequesterListMapMut) Any[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *RequesterListMapMut) Every[B ~bool](fn func(*RequesterDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+func (l *RequesterListMapMut) Every[T struct{}](fn die.ElemPredicate[*RequesterDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *RequesterListMapMut) DieReadOnly() *RequesterListMap {
-	return &RequesterListMap{ListMapBase: l.ListMapBase}
+	return (*RequesterListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *RequesterListMapMut) DieObserve[F ~func(l *RequesterListMapMut, c diebase.Change[*RequesterListMap])](fn F) {
+func (l *RequesterListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterListMapMut, *RequesterListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
-func (l *RequesterListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+func (l *RequesterListMapMut) Remove(k string) {
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+}
 
 // Set sets the element with c's key to a copy of c, as intent.
-func (l *RequesterListMapMut) Set(c Requester) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+func (l *RequesterListMapMut) Set(c Requester) {
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
+}
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *RequesterListMapMut) Replace(src diebase.LocatedAs[[]Requester]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *RequesterListMapMut) Replace(src die.LocatedAs[[]Requester]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResponderStatusListMap is the list map of an immutable die's ResponderStatus elements, keyed
-// by name: see [diefields.ListMap].
-type ResponderStatusListMap struct{ diefields.ListMapBase }
+// by name: see [die.ListMap].
+type ResponderStatusListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ResponderStatusListMap) DieValue(*[]ResponderStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ResponderStatusListMap) Get() []ResponderStatus {
-	return diefields.ListMapValue(&l.ListMapBase).([]ResponderStatus)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]ResponderStatus)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *ResponderStatusListMap) At(k string) *ResponderStatusDie {
 	d := new(ResponderStatusDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ResponderStatusListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *ResponderStatusListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *ResponderStatusListMap) Lookup(k string) (*ResponderStatusDie, bool) {
@@ -3444,7 +3423,7 @@ func (l *ResponderStatusListMap) Lookup(k string) (*ResponderStatusDie, bool) {
 
 // Keys returns the element keys, in list order.
 func (l *ResponderStatusListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ResponderStatus)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]ResponderStatus)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -3464,70 +3443,72 @@ func (l *ResponderStatusListMap) All() iter.Seq2[string, *ResponderStatusDie] {
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *ResponderStatusListMap) AtEach() *ResponderStatusDie {
 	d := new(ResponderStatusDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ResponderStatusListMap) Map[R any](fn func(*ResponderStatusDie) R) []R {
+func (l *ResponderStatusListMap) Map[R any](fn func(r *ResponderStatusDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResponderStatusListMap) Reduce[A any](initial A, fn func(A, *ResponderStatusDie) A) A {
+func (l *ResponderStatusListMap) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResponderStatusListMap) Filter[B ~bool](fn func(*ResponderStatusDie) B) iter.Seq2[string, *ResponderStatusDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+func (l *ResponderStatusListMap) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) iter.Seq2[string, *ResponderStatusDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ResponderStatusListMap) Find[B ~bool](fn func(*ResponderStatusDie) B) (*ResponderStatusDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+func (l *ResponderStatusListMap) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) (*ResponderStatusDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResponderStatusListMap) Any[B ~bool](fn func(*ResponderStatusDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+func (l *ResponderStatusListMap) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResponderStatusListMap) Every[B ~bool](fn func(*ResponderStatusDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+func (l *ResponderStatusListMap) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResponderStatusListMapMut is the list map of a mutable die's ResponderStatus elements, keyed
-// by name: see [diefields.ListMapMut].
-type ResponderStatusListMapMut struct{ diefields.ListMapMutBase }
+// by name: see [die.ListMapMut].
+type ResponderStatusListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ResponderStatusListMapMut) DieValue(*[]ResponderStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ResponderStatusListMapMut) Get() []ResponderStatus {
-	return diefields.ListMapValue(&l.ListMapBase).([]ResponderStatus)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]ResponderStatus)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *ResponderStatusListMapMut) At(k string) *ResponderStatusDieMut {
 	d := new(ResponderStatusDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *ResponderStatusListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *ResponderStatusListMapMut) Has(k string) bool {
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *ResponderStatusListMapMut) Lookup(k string) (*ResponderStatusDieMut, bool) {
@@ -3536,7 +3517,7 @@ func (l *ResponderStatusListMapMut) Lookup(k string) (*ResponderStatusDieMut, bo
 
 // Keys returns the element keys, in list order.
 func (l *ResponderStatusListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ResponderStatus)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]ResponderStatus)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -3556,93 +3537,99 @@ func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusDieM
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *ResponderStatusListMapMut) AtEach() *ResponderStatusDieMut {
 	d := new(ResponderStatusDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *ResponderStatusListMapMut) Map[R any](fn func(*ResponderStatusDieMut) R) []R {
+func (l *ResponderStatusListMapMut) Map[R any](fn func(r *ResponderStatusDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ResponderStatusListMapMut) Reduce[A any](initial A, fn func(A, *ResponderStatusDieMut) A) A {
+func (l *ResponderStatusListMapMut) Reduce[A any](initial A, fn func(acc A, r *ResponderStatusDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ResponderStatusListMapMut) Filter[B ~bool](fn func(*ResponderStatusDieMut) B) iter.Seq2[string, *ResponderStatusDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+func (l *ResponderStatusListMapMut) Filter[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) iter.Seq2[string, *ResponderStatusDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *ResponderStatusListMapMut) Find[B ~bool](fn func(*ResponderStatusDieMut) B) (*ResponderStatusDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+func (l *ResponderStatusListMapMut) Find[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) (*ResponderStatusDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ResponderStatusListMapMut) Any[B ~bool](fn func(*ResponderStatusDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+func (l *ResponderStatusListMapMut) Any[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ResponderStatusListMapMut) Every[B ~bool](fn func(*ResponderStatusDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+func (l *ResponderStatusListMapMut) Every[T struct{}](fn die.ElemPredicate[*ResponderStatusDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *ResponderStatusListMapMut) DieReadOnly() *ResponderStatusListMap {
-	return &ResponderStatusListMap{ListMapBase: l.ListMapBase}
+	return (*ResponderStatusListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ResponderStatusListMapMut) DieObserve[F ~func(l *ResponderStatusListMapMut, c diebase.Change[*ResponderStatusListMap])](fn F) {
+func (l *ResponderStatusListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStatusListMapMut, *ResponderStatusListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
-func (l *ResponderStatusListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+func (l *ResponderStatusListMapMut) Remove(k string) {
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+}
 
 // Set sets the element with c's key to a copy of c, as intent.
-func (l *ResponderStatusListMapMut) Set(c ResponderStatus) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+func (l *ResponderStatusListMapMut) Set(c ResponderStatus) {
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
+}
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ResponderStatusListMapMut) Replace(src diebase.LocatedAs[[]ResponderStatus]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *ResponderStatusListMapMut) Replace(src die.LocatedAs[[]ResponderStatus]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // TargetResponderListMap is the list map of an immutable die's TargetResponder elements, keyed
-// by name: see [diefields.ListMap].
-type TargetResponderListMap struct{ diefields.ListMapBase }
+// by name: see [die.ListMap].
+type TargetResponderListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*TargetResponderListMap) DieValue(*[]TargetResponder) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *TargetResponderListMap) Get() []TargetResponder {
-	return diefields.ListMapValue(&l.ListMapBase).([]TargetResponder)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]TargetResponder)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *TargetResponderListMap) At(k string) *TargetResponderDie {
 	d := new(TargetResponderDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *TargetResponderListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *TargetResponderListMap) Has(k string) bool {
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *TargetResponderListMap) Lookup(k string) (*TargetResponderDie, bool) {
@@ -3651,7 +3638,7 @@ func (l *TargetResponderListMap) Lookup(k string) (*TargetResponderDie, bool) {
 
 // Keys returns the element keys, in list order.
 func (l *TargetResponderListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]TargetResponder)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]TargetResponder)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -3671,70 +3658,72 @@ func (l *TargetResponderListMap) All() iter.Seq2[string, *TargetResponderDie] {
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *TargetResponderListMap) AtEach() *TargetResponderDie {
 	d := new(TargetResponderDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *TargetResponderListMap) Map[R any](fn func(*TargetResponderDie) R) []R {
+func (l *TargetResponderListMap) Map[R any](fn func(t *TargetResponderDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TargetResponderListMap) Reduce[A any](initial A, fn func(A, *TargetResponderDie) A) A {
+func (l *TargetResponderListMap) Reduce[A any](initial A, fn func(acc A, t *TargetResponderDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TargetResponderListMap) Filter[B ~bool](fn func(*TargetResponderDie) B) iter.Seq2[string, *TargetResponderDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+func (l *TargetResponderListMap) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) iter.Seq2[string, *TargetResponderDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *TargetResponderListMap) Find[B ~bool](fn func(*TargetResponderDie) B) (*TargetResponderDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+func (l *TargetResponderListMap) Find[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) (*TargetResponderDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TargetResponderListMap) Any[B ~bool](fn func(*TargetResponderDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+func (l *TargetResponderListMap) Any[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TargetResponderListMap) Every[B ~bool](fn func(*TargetResponderDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+func (l *TargetResponderListMap) Every[T struct{}](fn die.ElemPredicate[*TargetResponderDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // TargetResponderListMapMut is the list map of a mutable die's TargetResponder elements, keyed
-// by name: see [diefields.ListMapMut].
-type TargetResponderListMapMut struct{ diefields.ListMapMutBase }
+// by name: see [die.ListMapMut].
+type TargetResponderListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*TargetResponderListMapMut) DieValue(*[]TargetResponder) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *TargetResponderListMapMut) Get() []TargetResponder {
-	return diefields.ListMapValue(&l.ListMapBase).([]TargetResponder)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]TargetResponder)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *TargetResponderListMapMut) At(k string) *TargetResponderDieMut {
 	d := new(TargetResponderDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
-func (l *TargetResponderListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+func (l *TargetResponderListMapMut) Has(k string) bool {
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
+}
 
 // Lookup returns the element with key k, and whether it exists.
 func (l *TargetResponderListMapMut) Lookup(k string) (*TargetResponderDieMut, bool) {
@@ -3743,7 +3732,7 @@ func (l *TargetResponderListMapMut) Lookup(k string) (*TargetResponderDieMut, bo
 
 // Keys returns the element keys, in list order.
 func (l *TargetResponderListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]TargetResponder)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]TargetResponder)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -3763,82 +3752,86 @@ func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderDieM
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *TargetResponderListMapMut) AtEach() *TargetResponderDieMut {
 	d := new(TargetResponderDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *TargetResponderListMapMut) Map[R any](fn func(*TargetResponderDieMut) R) []R {
+func (l *TargetResponderListMapMut) Map[R any](fn func(t *TargetResponderDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TargetResponderListMapMut) Reduce[A any](initial A, fn func(A, *TargetResponderDieMut) A) A {
+func (l *TargetResponderListMapMut) Reduce[A any](initial A, fn func(acc A, t *TargetResponderDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TargetResponderListMapMut) Filter[B ~bool](fn func(*TargetResponderDieMut) B) iter.Seq2[string, *TargetResponderDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+func (l *TargetResponderListMapMut) Filter[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) iter.Seq2[string, *TargetResponderDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *TargetResponderListMapMut) Find[B ~bool](fn func(*TargetResponderDieMut) B) (*TargetResponderDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+func (l *TargetResponderListMapMut) Find[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) (*TargetResponderDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TargetResponderListMapMut) Any[B ~bool](fn func(*TargetResponderDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+func (l *TargetResponderListMapMut) Any[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TargetResponderListMapMut) Every[B ~bool](fn func(*TargetResponderDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+func (l *TargetResponderListMapMut) Every[T struct{}](fn die.ElemPredicate[*TargetResponderDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *TargetResponderListMapMut) DieReadOnly() *TargetResponderListMap {
-	return &TargetResponderListMap{ListMapBase: l.ListMapBase}
+	return (*TargetResponderListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *TargetResponderListMapMut) DieObserve[F ~func(l *TargetResponderListMapMut, c diebase.Change[*TargetResponderListMap])](fn F) {
+func (l *TargetResponderListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*TargetResponderListMapMut, *TargetResponderListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
-func (l *TargetResponderListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+func (l *TargetResponderListMapMut) Remove(k string) {
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
+}
 
 // Set sets the element with c's key to a copy of c, as intent.
-func (l *TargetResponderListMapMut) Set(c TargetResponder) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+func (l *TargetResponderListMapMut) Set(c TargetResponder) {
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
+}
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *TargetResponderListMapMut) Replace(src diebase.LocatedAs[[]TargetResponder]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *TargetResponderListMapMut) Replace(src die.LocatedAs[[]TargetResponder]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestIntentValue is the handle of a leaf of type EvictionRequestIntent of an immutable die: see
-// [diefields.Value].
-type EvictionRequestIntentValue struct{ diefields.ValueBase }
+// [die.Value].
+type EvictionRequestIntentValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*EvictionRequestIntentValue) DieValue(*EvictionRequestIntent) {}
 
 // Get returns a copy of the current value.
 func (v *EvictionRequestIntentValue) Get() EvictionRequestIntent {
-	return diefields.ReadValue(&v.ValueBase).(EvictionRequestIntent)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(EvictionRequestIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3848,15 +3841,15 @@ func (v *EvictionRequestIntentValue) Lookup() (EvictionRequestIntent, bool) { re
 // +k8s:deepcopy-gen=false
 
 // EvictionRequestIntentValueMut is the handle of a leaf of type EvictionRequestIntent of a mutable die: see
-// [diefields.ValueMut].
-type EvictionRequestIntentValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type EvictionRequestIntentValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*EvictionRequestIntentValueMut) DieValue(*EvictionRequestIntent) {}
 
 // Get returns a copy of the current value.
 func (v *EvictionRequestIntentValueMut) Get() EvictionRequestIntent {
-	return diefields.ReadValue(&v.ValueBase).(EvictionRequestIntent)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(EvictionRequestIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3866,38 +3859,38 @@ func (v *EvictionRequestIntentValueMut) Lookup() (EvictionRequestIntent, bool) {
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *EvictionRequestIntentValueMut) DieReadOnly() *EvictionRequestIntentValue {
-	return &EvictionRequestIntentValue{ValueBase: v.ValueBase}
+	return (*EvictionRequestIntentValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *EvictionRequestIntentValueMut) DieObserve[F ~func(v *EvictionRequestIntentValueMut, c diebase.Change[*EvictionRequestIntentValue])](fn F) {
+func (v *EvictionRequestIntentValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*EvictionRequestIntentValueMut, *EvictionRequestIntentValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *EvictionRequestIntentValueMut) Set(x EvictionRequestIntent) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *EvictionRequestIntentValueMut) Replace(src diebase.LocatedAs[EvictionRequestIntent]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *EvictionRequestIntentValueMut) Replace(src die.LocatedAs[EvictionRequestIntent]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RequesterIntentValue is the handle of a leaf of type RequesterIntent of an immutable die: see
-// [diefields.Value].
-type RequesterIntentValue struct{ diefields.ValueBase }
+// [die.Value].
+type RequesterIntentValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*RequesterIntentValue) DieValue(*RequesterIntent) {}
 
 // Get returns a copy of the current value.
 func (v *RequesterIntentValue) Get() RequesterIntent {
-	return diefields.ReadValue(&v.ValueBase).(RequesterIntent)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(RequesterIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3907,15 +3900,15 @@ func (v *RequesterIntentValue) Lookup() (RequesterIntent, bool) { return v.Get()
 // +k8s:deepcopy-gen=false
 
 // RequesterIntentValueMut is the handle of a leaf of type RequesterIntent of a mutable die: see
-// [diefields.ValueMut].
-type RequesterIntentValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type RequesterIntentValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*RequesterIntentValueMut) DieValue(*RequesterIntent) {}
 
 // Get returns a copy of the current value.
 func (v *RequesterIntentValueMut) Get() RequesterIntent {
-	return diefields.ReadValue(&v.ValueBase).(RequesterIntent)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(RequesterIntent)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3923,36 +3916,38 @@ func (v *RequesterIntentValueMut) Lookup() (RequesterIntent, bool) { return v.Ge
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *RequesterIntentValueMut) DieReadOnly() *RequesterIntentValue {
-	return &RequesterIntentValue{ValueBase: v.ValueBase}
+	return (*RequesterIntentValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *RequesterIntentValueMut) DieObserve[F ~func(v *RequesterIntentValueMut, c diebase.Change[*RequesterIntentValue])](fn F) {
+func (v *RequesterIntentValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*RequesterIntentValueMut, *RequesterIntentValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *RequesterIntentValueMut) Set(x RequesterIntent) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *RequesterIntentValueMut) Set(x RequesterIntent) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *RequesterIntentValueMut) Replace(src diebase.LocatedAs[RequesterIntent]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *RequesterIntentValueMut) Replace(src die.LocatedAs[RequesterIntent]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ResponderStateTypeValue is the handle of a leaf of type ResponderStateType of an immutable die: see
-// [diefields.Value].
-type ResponderStateTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type ResponderStateTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ResponderStateTypeValue) DieValue(*ResponderStateType) {}
 
 // Get returns a copy of the current value.
 func (v *ResponderStateTypeValue) Get() ResponderStateType {
-	return diefields.ReadValue(&v.ValueBase).(ResponderStateType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ResponderStateType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3962,15 +3957,15 @@ func (v *ResponderStateTypeValue) Lookup() (ResponderStateType, bool) { return v
 // +k8s:deepcopy-gen=false
 
 // ResponderStateTypeValueMut is the handle of a leaf of type ResponderStateType of a mutable die: see
-// [diefields.ValueMut].
-type ResponderStateTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ResponderStateTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ResponderStateTypeValueMut) DieValue(*ResponderStateType) {}
 
 // Get returns a copy of the current value.
 func (v *ResponderStateTypeValueMut) Get() ResponderStateType {
-	return diefields.ReadValue(&v.ValueBase).(ResponderStateType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ResponderStateType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -3978,23 +3973,23 @@ func (v *ResponderStateTypeValueMut) Lookup() (ResponderStateType, bool) { retur
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ResponderStateTypeValueMut) DieReadOnly() *ResponderStateTypeValue {
-	return &ResponderStateTypeValue{ValueBase: v.ValueBase}
+	return (*ResponderStateTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ResponderStateTypeValueMut) DieObserve[F ~func(v *ResponderStateTypeValueMut, c diebase.Change[*ResponderStateTypeValue])](fn F) {
+func (v *ResponderStateTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ResponderStateTypeValueMut, *ResponderStateTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *ResponderStateTypeValueMut) Set(x ResponderStateType) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ResponderStateTypeValueMut) Replace(src diebase.LocatedAs[ResponderStateType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ResponderStateTypeValueMut) Replace(src die.LocatedAs[ResponderStateType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

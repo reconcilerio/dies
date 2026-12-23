@@ -22,7 +22,6 @@ import (
 	dieadmissionregistrationv1 "reconciler.io/dies/apis/v2/admissionregistration/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	"reconciler.io/dies/v2/die"
-	diefields "reconciler.io/dies/v2/die/fields"
 )
 
 // conditionHelpers are the helpers of a condition die, immutable or mutable.
@@ -169,8 +168,8 @@ func TestConditionHelpersOfAMutableDieReadItsWrites(t *testing.T) {
 func TestConditionMarkOfAnImmutableDieMarksACopy(t *testing.T) {
 	type marked interface {
 		Status() *diemetav1.ConditionStatusValue
-		Reason() *diefields.StringValue
-		Message() *diefields.StringValue
+		Reason() *die.StringValue
+		Message() *die.StringValue
 	}
 	tests := []struct {
 		name   string

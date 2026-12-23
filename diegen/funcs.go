@@ -16,18 +16,42 @@ limitations under the License.
 
 package main
 
+import (
+	"strings"
+	"unicode"
+)
+
 // emitFuncs writes the functional methods of the handle type on, a list, list
 // map or map, whose receiver is named r and whose All yields k and e pairs.
 // Their functions take both, or, of a list map, whose elements have their
 // keys, only e. They are generic, so that they are compiled only where they are
-// called: see die/fields/funcs.go.
+// called: see die/fields/funcs.go. The parameters of their functions are named,
+// as editors name those of the function literal they complete.
 func (pg *pkgGen) emitFuncs(r, on, k, e string, listMap bool) {
 	f := pg.f
-	in, of := k+", "+e, "each of All"
+	key, elem := "key", "value"
+	if strings.HasPrefix(e, "*") {
+		elem = initial(e)
+	}
+	if k == "int" {
+		key = "i"
+		if elem == key {
+			elem = "e"
+		}
+	}
+	in, of := key+" "+k+", "+elem+" "+e, "each of All"
+	if k == e {
+		in = key + ", " + elem + " " + e
+	}
+	pred := "die.EntryPredicate[" + k + ", " + e + ", T]"
+	if k == "int" {
+		pred = "die.ItemPredicate[" + e + ", T]"
+	}
 	pass := func(string) string { return "fn" }
 	reduce := "fn"
 	if listMap {
-		in, of = e, "each element"
+		in, of = elem+" "+e, "each element"
+		pred = "die.ElemPredicate[" + e + ", T]"
 		pass = func(result string) string {
 			return "func(_ " + k + ", e " + e + ") " + result + " { return fn(e) }"
 		}
@@ -41,26 +65,33 @@ func (pg *pkgGen) emitFuncs(r, on, k, e string, listMap bool) {
 	f.p("")
 	f.p("// Reduce calls fn for %s, in order, with its last result, or", of)
 	f.p("// initial at first, and returns the last.")
-	method("Reduce[A any](initial A, fn func(A, "+in+") A) A", "ReduceSeq("+r+".All(), initial, "+reduce+")")
+	method("Reduce[A any](initial A, fn func(acc A, "+in+") A) A", "ReduceSeq("+r+".All(), initial, "+reduce+")")
 	f.p("")
 	f.p("// Filter returns those of All that fn is true for, in order.")
-	method("Filter[B ~bool](fn func("+in+") B) "+seq, "FilterSeq("+r+".All(), "+pass("B")+")")
+	method("Filter[T struct{}](fn "+pred+") "+seq, "FilterSeq("+r+".All(), "+pass("bool")+")")
 	f.p("")
 	if listMap {
 		f.p("// Find returns the first element that fn is true for, and whether there is")
 		f.p("// one: if not, the die is nil.")
-		f.p("func (%s *%s) Find[B ~bool](fn func(%s) B) (%s, bool) {", r, on, in, e)
-		f.p("	_, e, ok := die.FindSeq(%s.All(), %s)", r, pass("B"))
+		f.p("func (%s *%s) Find[T struct{}](fn %s) (%s, bool) {", r, on, pred, e)
+		f.p("	_, e, ok := die.FindSeq(%s.All(), %s)", r, pass("bool"))
 		f.p("	return e, ok")
 		f.p("}")
 	} else {
 		f.p("// Find returns the first of All that fn is true for, and whether there is one.")
-		method("Find[B ~bool](fn func("+in+") B) ("+k+", "+e+", bool)", "FindSeq("+r+".All(), fn)")
+		method("Find[T struct{}](fn "+pred+") ("+k+", "+e+", bool)", "FindSeq("+r+".All(), fn)")
 	}
 	f.p("")
 	f.p("// Any reports whether fn is true for any of All.")
-	method("Any[B ~bool](fn func("+in+") B) bool", "AnySeq("+r+".All(), "+pass("B")+")")
+	method("Any[T struct{}](fn "+pred+") bool", "AnySeq("+r+".All(), "+pass("bool")+")")
 	f.p("")
 	f.p("// Every reports whether fn is true for every one of All.")
-	method("Every[B ~bool](fn func("+in+") B) bool", "EverySeq("+r+".All(), "+pass("B")+")")
+	method("Every[T struct{}](fn "+pred+") bool", "EverySeq("+r+".All(), "+pass("bool")+")")
+}
+
+// initial returns the first letter of a type's name, without its package, in
+// lower case: c of *diecorev1.ContainerDie.
+func initial(typ string) string {
+	name := strings.TrimPrefix(typ[strings.LastIndex(typ, ".")+1:], "*")
+	return string(unicode.ToLower([]rune(name)[0]))
 }

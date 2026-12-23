@@ -27,6 +27,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecoordinationv1 "reconciler.io/dies/apis/v2/coordination/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -43,17 +44,13 @@ import (
 //
 // LeaseCandidateDie is immutable: it reads.
 // [LeaseCandidateDieMut], its mutable die, also writes, as DieStamp passes it.
-type LeaseCandidateDie struct {
-	diebase.DieBase
-}
+type LeaseCandidateDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // LeaseCandidateDieMut is the mutable die of [LeaseCandidate]: see [LeaseCandidateDie].
-type LeaseCandidateDieMut struct {
-	diebase.DieMutBase
-}
+type LeaseCandidateDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -67,14 +64,14 @@ func (d *LeaseCandidateDie) DieStamp(fn func(m *LeaseCandidateDieMut)) *LeaseCan
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *LeaseCandidateDie) DieStampE[F ~func(m *LeaseCandidateDieMut) error](fn F) (*LeaseCandidateDie, error) {
+func (d *LeaseCandidateDie) DieStampE[T struct{}](fn die.StampFunc[*LeaseCandidateDieMut, T]) (*LeaseCandidateDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *LeaseCandidateDie) DieStampAtomic[F ~func(m *LeaseCandidateDieMut) error](fns ...F) (*LeaseCandidateDie, error) {
+func (d *LeaseCandidateDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*LeaseCandidateDieMut, T]) (*LeaseCandidateDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -186,20 +183,20 @@ func (d *LeaseCandidateDieMut) DieStamp(fn func(m *LeaseCandidateDieMut)) *Lease
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *LeaseCandidateDieMut) DieStampE[F ~func(m *LeaseCandidateDieMut) error](fn F) (*LeaseCandidateDieMut, error) {
+func (d *LeaseCandidateDieMut) DieStampE[T struct{}](fn die.StampFunc[*LeaseCandidateDieMut, T]) (*LeaseCandidateDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *LeaseCandidateDieMut) DieStampAtomic[F ~func(m *LeaseCandidateDieMut) error](fns ...F) (*LeaseCandidateDieMut, error) {
+func (d *LeaseCandidateDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*LeaseCandidateDieMut, T]) (*LeaseCandidateDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *LeaseCandidateDieMut) DieObserve[F ~func(m *LeaseCandidateDieMut, c diebase.Change[*LeaseCandidateDie])](fn F) {
+func (d *LeaseCandidateDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*LeaseCandidateDieMut, *LeaseCandidateDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -207,9 +204,9 @@ func (d *LeaseCandidateDieMut) DieObserve[F ~func(m *LeaseCandidateDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *LeaseCandidateDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -343,9 +340,9 @@ var leaseCandidateFields = diefields.Table{Of: (*LeaseCandidate)(nil), Annotated
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LeaseCandidateDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 0)
+func (d *LeaseCandidateDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateFields, 0)
 	return v
 }
 
@@ -353,9 +350,9 @@ func (d *LeaseCandidateDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LeaseCandidateDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 1)
+func (d *LeaseCandidateDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateFields, 1)
 	return v
 }
 
@@ -376,9 +373,9 @@ func (d *LeaseCandidateDie) Spec() *LeaseCandidateSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *LeaseCandidateDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 0)
+func (d *LeaseCandidateDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &leaseCandidateFields, 0)
 	return v
 }
 
@@ -386,9 +383,9 @@ func (d *LeaseCandidateDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *LeaseCandidateDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateFields, 1)
+func (d *LeaseCandidateDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &leaseCandidateFields, 1)
 	return v
 }
 
@@ -433,17 +430,13 @@ func NewLeaseCandidateListMut(items ...*LeaseCandidateDieMut) *LeaseCandidateLis
 //
 // LeaseCandidateSpecDie is immutable: it reads.
 // [LeaseCandidateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type LeaseCandidateSpecDie struct {
-	diebase.DieBase
-}
+type LeaseCandidateSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // LeaseCandidateSpecDieMut is the mutable die of [LeaseCandidateSpec]: see [LeaseCandidateSpecDie].
-type LeaseCandidateSpecDieMut struct {
-	diebase.DieMutBase
-}
+type LeaseCandidateSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -457,14 +450,14 @@ func (d *LeaseCandidateSpecDie) DieStamp(fn func(m *LeaseCandidateSpecDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *LeaseCandidateSpecDie) DieStampE[F ~func(m *LeaseCandidateSpecDieMut) error](fn F) (*LeaseCandidateSpecDie, error) {
+func (d *LeaseCandidateSpecDie) DieStampE[T struct{}](fn die.StampFunc[*LeaseCandidateSpecDieMut, T]) (*LeaseCandidateSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *LeaseCandidateSpecDie) DieStampAtomic[F ~func(m *LeaseCandidateSpecDieMut) error](fns ...F) (*LeaseCandidateSpecDie, error) {
+func (d *LeaseCandidateSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*LeaseCandidateSpecDieMut, T]) (*LeaseCandidateSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -503,20 +496,20 @@ func (d *LeaseCandidateSpecDieMut) DieStamp(fn func(m *LeaseCandidateSpecDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *LeaseCandidateSpecDieMut) DieStampE[F ~func(m *LeaseCandidateSpecDieMut) error](fn F) (*LeaseCandidateSpecDieMut, error) {
+func (d *LeaseCandidateSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*LeaseCandidateSpecDieMut, T]) (*LeaseCandidateSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *LeaseCandidateSpecDieMut) DieStampAtomic[F ~func(m *LeaseCandidateSpecDieMut) error](fns ...F) (*LeaseCandidateSpecDieMut, error) {
+func (d *LeaseCandidateSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*LeaseCandidateSpecDieMut, T]) (*LeaseCandidateSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *LeaseCandidateSpecDieMut) DieObserve[F ~func(m *LeaseCandidateSpecDieMut, c diebase.Change[*LeaseCandidateSpecDie])](fn F) {
+func (d *LeaseCandidateSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*LeaseCandidateSpecDieMut, *LeaseCandidateSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -524,9 +517,9 @@ func (d *LeaseCandidateSpecDieMut) DieObserve[F ~func(m *LeaseCandidateSpecDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *LeaseCandidateSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -579,9 +572,9 @@ var leaseCandidateSpecFields = diefields.Table{Of: (*LeaseCandidateSpec)(nil), A
 
 // leaseName is the name of the lease for which this candidate is contending.
 // This field is immutable.
-func (d *LeaseCandidateSpecDie) LeaseName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 0)
+func (d *LeaseCandidateSpecDie) LeaseName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateSpecFields, 0)
 	return v
 }
 
@@ -591,7 +584,7 @@ func (d *LeaseCandidateSpecDie) LeaseName() *diefields.StringValue {
 // LeaseCandidate will respond by updating RenewTime.
 func (d *LeaseCandidateSpecDie) PingTime() *MicroTimeOptional {
 	v := new(MicroTimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateSpecFields, 1)
 	return v
 }
 
@@ -604,24 +597,24 @@ func (d *LeaseCandidateSpecDie) PingTime() *MicroTimeOptional {
 // garbage collection for still active LeaseCandidates.
 func (d *LeaseCandidateSpecDie) RenewTime() *MicroTimeOptional {
 	v := new(MicroTimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateSpecFields, 2)
 	return v
 }
 
 // binaryVersion is the binary version. It must be in a semver format without leading `v`.
 // This field is required.
-func (d *LeaseCandidateSpecDie) BinaryVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 3)
+func (d *LeaseCandidateSpecDie) BinaryVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateSpecFields, 3)
 	return v
 }
 
 // emulationVersion is the emulation version. It must be in a semver format without leading `v`.
 // EmulationVersion must be less than or equal to BinaryVersion.
 // This field is required when strategy is "OldestEmulationVersion"
-func (d *LeaseCandidateSpecDie) EmulationVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 4)
+func (d *LeaseCandidateSpecDie) EmulationVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateSpecFields, 4)
 	return v
 }
 
@@ -631,15 +624,15 @@ func (d *LeaseCandidateSpecDie) EmulationVersion() *diefields.StringValue {
 // this is a user error and coordinated leader election will not operate the Lease until resolved.
 func (d *LeaseCandidateSpecDie) Strategy() *CoordinatedLeaseStrategyValue {
 	v := new(CoordinatedLeaseStrategyValue)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 5)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &leaseCandidateSpecFields, 5)
 	return v
 }
 
 // leaseName is the name of the lease for which this candidate is contending.
 // This field is immutable.
-func (d *LeaseCandidateSpecDieMut) LeaseName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 0)
+func (d *LeaseCandidateSpecDieMut) LeaseName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &leaseCandidateSpecFields, 0)
 	return v
 }
 
@@ -649,7 +642,7 @@ func (d *LeaseCandidateSpecDieMut) LeaseName() *diefields.StringValueMut {
 // LeaseCandidate will respond by updating RenewTime.
 func (d *LeaseCandidateSpecDieMut) PingTime() *MicroTimeOptionalMut {
 	v := new(MicroTimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &leaseCandidateSpecFields, 1)
 	return v
 }
 
@@ -662,24 +655,24 @@ func (d *LeaseCandidateSpecDieMut) PingTime() *MicroTimeOptionalMut {
 // garbage collection for still active LeaseCandidates.
 func (d *LeaseCandidateSpecDieMut) RenewTime() *MicroTimeOptionalMut {
 	v := new(MicroTimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &leaseCandidateSpecFields, 2)
 	return v
 }
 
 // binaryVersion is the binary version. It must be in a semver format without leading `v`.
 // This field is required.
-func (d *LeaseCandidateSpecDieMut) BinaryVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 3)
+func (d *LeaseCandidateSpecDieMut) BinaryVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &leaseCandidateSpecFields, 3)
 	return v
 }
 
 // emulationVersion is the emulation version. It must be in a semver format without leading `v`.
 // EmulationVersion must be less than or equal to BinaryVersion.
 // This field is required when strategy is "OldestEmulationVersion"
-func (d *LeaseCandidateSpecDieMut) EmulationVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 4)
+func (d *LeaseCandidateSpecDieMut) EmulationVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &leaseCandidateSpecFields, 4)
 	return v
 }
 
@@ -689,7 +682,7 @@ func (d *LeaseCandidateSpecDieMut) EmulationVersion() *diefields.StringValueMut 
 // this is a user error and coordinated leader election will not operate the Lease until resolved.
 func (d *LeaseCandidateSpecDieMut) Strategy() *CoordinatedLeaseStrategyValueMut {
 	v := new(CoordinatedLeaseStrategyValueMut)
-	diefields.LocateField(&v.ValueBase, d, &leaseCandidateSpecFields, 5)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &leaseCandidateSpecFields, 5)
 	return v
 }
 
@@ -740,15 +733,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // CoordinatedLeaseStrategyValue is the handle of a leaf of type diecoordinationv1.CoordinatedLeaseStrategy of an immutable die: see
-// [diefields.Value].
-type CoordinatedLeaseStrategyValue struct{ diefields.ValueBase }
+// [die.Value].
+type CoordinatedLeaseStrategyValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*CoordinatedLeaseStrategyValue) DieValue(*diecoordinationv1.CoordinatedLeaseStrategy) {}
 
 // Get returns a copy of the current value.
 func (v *CoordinatedLeaseStrategyValue) Get() diecoordinationv1.CoordinatedLeaseStrategy {
-	return diefields.ReadValue(&v.ValueBase).(diecoordinationv1.CoordinatedLeaseStrategy)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(diecoordinationv1.CoordinatedLeaseStrategy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -760,15 +753,15 @@ func (v *CoordinatedLeaseStrategyValue) Lookup() (diecoordinationv1.CoordinatedL
 // +k8s:deepcopy-gen=false
 
 // CoordinatedLeaseStrategyValueMut is the handle of a leaf of type diecoordinationv1.CoordinatedLeaseStrategy of a mutable die: see
-// [diefields.ValueMut].
-type CoordinatedLeaseStrategyValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type CoordinatedLeaseStrategyValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*CoordinatedLeaseStrategyValueMut) DieValue(*diecoordinationv1.CoordinatedLeaseStrategy) {}
 
 // Get returns a copy of the current value.
 func (v *CoordinatedLeaseStrategyValueMut) Get() diecoordinationv1.CoordinatedLeaseStrategy {
-	return diefields.ReadValue(&v.ValueBase).(diecoordinationv1.CoordinatedLeaseStrategy)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(diecoordinationv1.CoordinatedLeaseStrategy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -778,31 +771,31 @@ func (v *CoordinatedLeaseStrategyValueMut) Lookup() (diecoordinationv1.Coordinat
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *CoordinatedLeaseStrategyValueMut) DieReadOnly() *CoordinatedLeaseStrategyValue {
-	return &CoordinatedLeaseStrategyValue{ValueBase: v.ValueBase}
+	return (*CoordinatedLeaseStrategyValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *CoordinatedLeaseStrategyValueMut) DieObserve[F ~func(v *CoordinatedLeaseStrategyValueMut, c diebase.Change[*CoordinatedLeaseStrategyValue])](fn F) {
+func (v *CoordinatedLeaseStrategyValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*CoordinatedLeaseStrategyValueMut, *CoordinatedLeaseStrategyValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *CoordinatedLeaseStrategyValueMut) Set(x diecoordinationv1.CoordinatedLeaseStrategy) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *CoordinatedLeaseStrategyValueMut) Replace(src diebase.LocatedAs[diecoordinationv1.CoordinatedLeaseStrategy]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *CoordinatedLeaseStrategyValueMut) Replace(src die.LocatedAs[diecoordinationv1.CoordinatedLeaseStrategy]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // MicroTimeOptional is the handle of a pointer leaf of type diemetav1.MicroTime of an immutable die: see
-// [diefields.Optional].
-type MicroTimeOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type MicroTimeOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*MicroTimeOptional) DieValue(**diemetav1.MicroTime) {}
@@ -817,7 +810,7 @@ func (v *MicroTimeOptional) Get() (x diemetav1.MicroTime) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *MicroTimeOptional) Ptr() *diemetav1.MicroTime {
-	return diefields.ReadValue(&v.ValueBase).(*diemetav1.MicroTime)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*diemetav1.MicroTime)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -827,8 +820,8 @@ func (v *MicroTimeOptional) Lookup() (diemetav1.MicroTime, bool) { return v.Get(
 // +k8s:deepcopy-gen=false
 
 // MicroTimeOptionalMut is the handle of a pointer leaf of type diemetav1.MicroTime of a mutable die: see
-// [diefields.OptionalMut].
-type MicroTimeOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type MicroTimeOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*MicroTimeOptionalMut) DieValue(**diemetav1.MicroTime) {}
@@ -843,7 +836,7 @@ func (v *MicroTimeOptionalMut) Get() (x diemetav1.MicroTime) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *MicroTimeOptionalMut) Ptr() *diemetav1.MicroTime {
-	return diefields.ReadValue(&v.ValueBase).(*diemetav1.MicroTime)
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*diemetav1.MicroTime)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -851,23 +844,23 @@ func (v *MicroTimeOptionalMut) Lookup() (diemetav1.MicroTime, bool) { return v.G
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *MicroTimeOptionalMut) DieReadOnly() *MicroTimeOptional {
-	return &MicroTimeOptional{ValueBase: v.ValueBase}
+	return (*MicroTimeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *MicroTimeOptionalMut) DieObserve[F ~func(v *MicroTimeOptionalMut, c diebase.Change[*MicroTimeOptional])](fn F) {
+func (v *MicroTimeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*MicroTimeOptionalMut, *MicroTimeOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *MicroTimeOptionalMut) Set(x diemetav1.MicroTime) {
-	diefields.SetOptional(&v.OptionalMutBase, &x)
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *MicroTimeOptionalMut) Replace(src diebase.LocatedAs[*diemetav1.MicroTime]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *MicroTimeOptionalMut) Replace(src die.LocatedAs[*diemetav1.MicroTime]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

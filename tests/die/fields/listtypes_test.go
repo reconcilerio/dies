@@ -23,7 +23,6 @@ import (
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 )
 
 // The handle types that dies and the library declare are the interfaces.
@@ -31,10 +30,10 @@ var (
 	_ die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]                             = (*diecorev1.ContainerListMap)(nil)
 	_ die.ListMapMut[corev1.Container, *diecorev1.ContainerDieMut, string]                       = (*diecorev1.ContainerListMapMut)(nil)
 	_ die.ListMap[corev1.ContainerPort, *diecorev1.ContainerPortDie, diecorev1.ContainerPortKey] = (*diecorev1.ContainerPortListMap)(nil)
-	_ fields.List[corev1.Toleration, *diecorev1.TolerationDie]                                   = (*diecorev1.TolerationItems)(nil)
-	_ fields.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                             = (*diecorev1.TolerationItemsMut)(nil)
-	_ fields.List[string, *fields.StringValue]                                                   = (*fields.StringItems)(nil)
-	_ fields.ListMut[string, *fields.StringValueMut]                                             = (*fields.StringItemsMut)(nil)
+	_ die.List[corev1.Toleration, *diecorev1.TolerationDie]                                      = (*diecorev1.TolerationItems)(nil)
+	_ die.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                                = (*diecorev1.TolerationItemsMut)(nil)
+	_ die.List[string, *die.StringValue]                                                         = (*die.StringItems)(nil)
+	_ die.ListMut[string, *die.StringValueMut]                                                   = (*die.StringItemsMut)(nil)
 )
 
 // keysOf and countOf are generic code that takes any package's lists.
@@ -45,7 +44,7 @@ func keysOf[C, CD, K any](l die.ListMap[C, CD, K]) (keys []K) {
 	return keys
 }
 
-func countOf[E, ED any](l fields.List[E, ED]) (n int) {
+func countOf[E, ED any](l die.List[E, ED]) (n int) {
 	for range l.All() {
 		n++
 	}

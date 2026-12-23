@@ -21,10 +21,8 @@ package v1beta1_test
 import (
 	nodev1beta1 "k8s.io/api/node/v1beta1"
 	dienodev1beta1 "reconciler.io/dies/apis/v2/node/v1beta1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -43,14 +41,14 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[dienodev1beta1.Overhead, *dienodev1beta1.OverheadDie, *dienodev1beta1.OverheadDieMut]                        = (*dienodev1beta1.OverheadDie)(nil)
-	_ diebase.DieMutOf[dienodev1beta1.Overhead, *dienodev1beta1.OverheadDie, *dienodev1beta1.OverheadDieMut]                     = (*dienodev1beta1.OverheadDieMut)(nil)
-	_ diefields.DieObjectOf[dienodev1beta1.RuntimeClass, *dienodev1beta1.RuntimeClassDie, *dienodev1beta1.RuntimeClassDieMut]    = (*dienodev1beta1.RuntimeClassDie)(nil)
-	_ diefields.DieObjectMutOf[dienodev1beta1.RuntimeClass, *dienodev1beta1.RuntimeClassDie, *dienodev1beta1.RuntimeClassDieMut] = (*dienodev1beta1.RuntimeClassDieMut)(nil)
-	_ diebase.DieOf[dienodev1beta1.Scheduling, *dienodev1beta1.SchedulingDie, *dienodev1beta1.SchedulingDieMut]                  = (*dienodev1beta1.SchedulingDie)(nil)
-	_ diebase.DieMutOf[dienodev1beta1.Scheduling, *dienodev1beta1.SchedulingDie, *dienodev1beta1.SchedulingDieMut]               = (*dienodev1beta1.SchedulingDieMut)(nil)
-	_ dielists.DieListOf[*dienodev1beta1.RuntimeClassDie]                                                                        = (*dienodev1beta1.RuntimeClassListDie)(nil)
-	_ dielists.DieListOf[*dienodev1beta1.RuntimeClassDieMut]                                                                     = (*dienodev1beta1.RuntimeClassListDieMut)(nil)
+	_ die.DieOf[dienodev1beta1.Overhead, *dienodev1beta1.OverheadDie, *dienodev1beta1.OverheadDieMut]                      = (*dienodev1beta1.OverheadDie)(nil)
+	_ die.DieMutOf[dienodev1beta1.Overhead, *dienodev1beta1.OverheadDie, *dienodev1beta1.OverheadDieMut]                   = (*dienodev1beta1.OverheadDieMut)(nil)
+	_ die.DieObjectOf[dienodev1beta1.RuntimeClass, *dienodev1beta1.RuntimeClassDie, *dienodev1beta1.RuntimeClassDieMut]    = (*dienodev1beta1.RuntimeClassDie)(nil)
+	_ die.DieObjectMutOf[dienodev1beta1.RuntimeClass, *dienodev1beta1.RuntimeClassDie, *dienodev1beta1.RuntimeClassDieMut] = (*dienodev1beta1.RuntimeClassDieMut)(nil)
+	_ die.DieOf[dienodev1beta1.Scheduling, *dienodev1beta1.SchedulingDie, *dienodev1beta1.SchedulingDieMut]                = (*dienodev1beta1.SchedulingDie)(nil)
+	_ die.DieMutOf[dienodev1beta1.Scheduling, *dienodev1beta1.SchedulingDie, *dienodev1beta1.SchedulingDieMut]             = (*dienodev1beta1.SchedulingDieMut)(nil)
+	_ die.DieListOf[*dienodev1beta1.RuntimeClassDie]                                                                       = (*dienodev1beta1.RuntimeClassListDie)(nil)
+	_ die.DieListOf[*dienodev1beta1.RuntimeClassDieMut]                                                                    = (*dienodev1beta1.RuntimeClassListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

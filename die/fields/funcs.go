@@ -25,8 +25,9 @@ import "iter"
 // index or key too, which their elements don't have. They are generic methods,
 // as Go compiles one where it is called, for what it is called with, and an
 // ordinary method for every handle type there is, called or not. That's why
-// those that take a predicate have a type parameter, B, for its result: it is
-// inferred, so they are called as if it was bool.
+// those that take a predicate have a type parameter, T, that only their
+// predicate's type has, such as die.ElemPredicate: it is inferred, as only one
+// type satisfies its constraint, so they are called as if they had none.
 //
 // An interface can't have generic methods, so [List], [ListMap] and [Map]
 // don't have them: generic code calls the functions with what All returns. They
@@ -54,10 +55,10 @@ func ReduceSeq[K, V, A any](seq iter.Seq2[K, V], initial A, fn func(A, K, V) A) 
 
 // FilterSeq returns the pairs of seq that fn is true for, in order. It calls fn
 // as they are ranged over.
-func FilterSeq[K, V any, B ~bool](seq iter.Seq2[K, V], fn func(K, V) B) iter.Seq2[K, V] {
+func FilterSeq[K, V any](seq iter.Seq2[K, V], fn func(K, V) bool) iter.Seq2[K, V] {
 	return func(yield func(K, V) bool) {
 		for k, v := range seq {
-			if bool(fn(k, v)) && !yield(k, v) {
+			if fn(k, v) && !yield(k, v) {
 				return
 			}
 		}
@@ -66,7 +67,7 @@ func FilterSeq[K, V any, B ~bool](seq iter.Seq2[K, V], fn func(K, V) B) iter.Seq
 
 // FindSeq returns the first pair of seq that fn is true for, and whether there
 // is one.
-func FindSeq[K, V any, B ~bool](seq iter.Seq2[K, V], fn func(K, V) B) (k K, v V, ok bool) {
+func FindSeq[K, V any](seq iter.Seq2[K, V], fn func(K, V) bool) (k K, v V, ok bool) {
 	for k, v := range seq {
 		if fn(k, v) {
 			return k, v, true
@@ -76,14 +77,14 @@ func FindSeq[K, V any, B ~bool](seq iter.Seq2[K, V], fn func(K, V) B) (k K, v V,
 }
 
 // AnySeq reports whether fn is true for a pair of seq.
-func AnySeq[K, V any, B ~bool](seq iter.Seq2[K, V], fn func(K, V) B) bool {
+func AnySeq[K, V any](seq iter.Seq2[K, V], fn func(K, V) bool) bool {
 	_, _, ok := FindSeq(seq, fn)
 	return ok
 }
 
 // EverySeq reports whether fn is true for every pair of seq, as it is if there
 // are none.
-func EverySeq[K, V any, B ~bool](seq iter.Seq2[K, V], fn func(K, V) B) bool {
+func EverySeq[K, V any](seq iter.Seq2[K, V], fn func(K, V) bool) bool {
 	for k, v := range seq {
 		if !fn(k, v) {
 			return false

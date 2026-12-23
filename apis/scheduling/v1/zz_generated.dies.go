@@ -28,6 +28,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -44,17 +45,13 @@ import (
 //
 // PriorityClassDie is immutable: it reads.
 // [PriorityClassDieMut], its mutable die, also writes, as DieStamp passes it.
-type PriorityClassDie struct {
-	diebase.DieBase
-}
+type PriorityClassDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PriorityClassDieMut is the mutable die of [PriorityClass]: see [PriorityClassDie].
-type PriorityClassDieMut struct {
-	diebase.DieMutBase
-}
+type PriorityClassDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -68,14 +65,14 @@ func (d *PriorityClassDie) DieStamp(fn func(m *PriorityClassDieMut)) *PriorityCl
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PriorityClassDie) DieStampE[F ~func(m *PriorityClassDieMut) error](fn F) (*PriorityClassDie, error) {
+func (d *PriorityClassDie) DieStampE[T struct{}](fn die.StampFunc[*PriorityClassDieMut, T]) (*PriorityClassDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PriorityClassDie) DieStampAtomic[F ~func(m *PriorityClassDieMut) error](fns ...F) (*PriorityClassDie, error) {
+func (d *PriorityClassDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PriorityClassDieMut, T]) (*PriorityClassDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -187,20 +184,20 @@ func (d *PriorityClassDieMut) DieStamp(fn func(m *PriorityClassDieMut)) *Priorit
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PriorityClassDieMut) DieStampE[F ~func(m *PriorityClassDieMut) error](fn F) (*PriorityClassDieMut, error) {
+func (d *PriorityClassDieMut) DieStampE[T struct{}](fn die.StampFunc[*PriorityClassDieMut, T]) (*PriorityClassDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PriorityClassDieMut) DieStampAtomic[F ~func(m *PriorityClassDieMut) error](fns ...F) (*PriorityClassDieMut, error) {
+func (d *PriorityClassDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PriorityClassDieMut, T]) (*PriorityClassDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PriorityClassDieMut) DieObserve[F ~func(m *PriorityClassDieMut, c diebase.Change[*PriorityClassDie])](fn F) {
+func (d *PriorityClassDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PriorityClassDieMut, *PriorityClassDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -208,9 +205,9 @@ func (d *PriorityClassDieMut) DieObserve[F ~func(m *PriorityClassDieMut, c dieba
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PriorityClassDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -345,9 +342,9 @@ var priorityClassFields = diefields.Table{Of: (*PriorityClass)(nil), Annotated: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityClassDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 0)
+func (d *PriorityClassDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 0)
 	return v
 }
 
@@ -355,9 +352,9 @@ func (d *PriorityClassDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityClassDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 1)
+func (d *PriorityClassDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 1)
 	return v
 }
 
@@ -369,9 +366,9 @@ func (d *PriorityClassDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // value represents the integer value of this priority class. This is the actual priority that pods
 // receive when they have the name of this class in their pod spec.
-func (d *PriorityClassDie) Value() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 3)
+func (d *PriorityClassDie) Value() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 3)
 	return v
 }
 
@@ -380,17 +377,17 @@ func (d *PriorityClassDie) Value() *diefields.Int32Value {
 // Only one PriorityClass can be marked as `globalDefault`. However, if more than
 // one PriorityClasses exists with their `globalDefault` field set to true,
 // the smallest value of such global default PriorityClasses will be used as the default priority.
-func (d *PriorityClassDie) GlobalDefault() *diefields.BoolValue {
-	v := new(diefields.BoolValue)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 4)
+func (d *PriorityClassDie) GlobalDefault() *die.BoolValue {
+	v := new(die.BoolValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 4)
 	return v
 }
 
 // description is an arbitrary string that usually provides guidelines on
 // when this priority class should be used.
-func (d *PriorityClassDie) Description() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 5)
+func (d *PriorityClassDie) Description() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 5)
 	return v
 }
 
@@ -399,7 +396,7 @@ func (d *PriorityClassDie) Description() *diefields.StringValue {
 // Defaults to PreemptLowerPriority if unset.
 func (d *PriorityClassDie) PreemptionPolicy() *diecorev1.PreemptionPolicyOptional {
 	v := new(diecorev1.PreemptionPolicyOptional)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 6)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &priorityClassFields, 6)
 	return v
 }
 
@@ -408,9 +405,9 @@ func (d *PriorityClassDie) PreemptionPolicy() *diecorev1.PreemptionPolicyOptiona
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *PriorityClassDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 0)
+func (d *PriorityClassDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 0)
 	return v
 }
 
@@ -418,9 +415,9 @@ func (d *PriorityClassDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *PriorityClassDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 1)
+func (d *PriorityClassDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 1)
 	return v
 }
 
@@ -432,9 +429,9 @@ func (d *PriorityClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 
 // value represents the integer value of this priority class. This is the actual priority that pods
 // receive when they have the name of this class in their pod spec.
-func (d *PriorityClassDieMut) Value() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 3)
+func (d *PriorityClassDieMut) Value() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 3)
 	return v
 }
 
@@ -443,17 +440,17 @@ func (d *PriorityClassDieMut) Value() *diefields.Int32ValueMut {
 // Only one PriorityClass can be marked as `globalDefault`. However, if more than
 // one PriorityClasses exists with their `globalDefault` field set to true,
 // the smallest value of such global default PriorityClasses will be used as the default priority.
-func (d *PriorityClassDieMut) GlobalDefault() *diefields.BoolValueMut {
-	v := new(diefields.BoolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 4)
+func (d *PriorityClassDieMut) GlobalDefault() *die.BoolValueMut {
+	v := new(die.BoolValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 4)
 	return v
 }
 
 // description is an arbitrary string that usually provides guidelines on
 // when this priority class should be used.
-func (d *PriorityClassDieMut) Description() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 5)
+func (d *PriorityClassDieMut) Description() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &priorityClassFields, 5)
 	return v
 }
 
@@ -462,7 +459,7 @@ func (d *PriorityClassDieMut) Description() *diefields.StringValueMut {
 // Defaults to PreemptLowerPriority if unset.
 func (d *PriorityClassDieMut) PreemptionPolicy() *diecorev1.PreemptionPolicyOptionalMut {
 	v := new(diecorev1.PreemptionPolicyOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &priorityClassFields, 6)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &priorityClassFields, 6)
 	return v
 }
 
@@ -496,17 +493,13 @@ func NewPriorityClassListMut(items ...*PriorityClassDieMut) *PriorityClassListDi
 //
 // WorkloadCompositePodGroupAllDisruptionModeDie is immutable: it reads.
 // [WorkloadCompositePodGroupAllDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupAllDisruptionModeDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupAllDisruptionModeDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupAllDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupAllDisruptionMode]: see [WorkloadCompositePodGroupAllDisruptionModeDie].
-type WorkloadCompositePodGroupAllDisruptionModeDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupAllDisruptionModeDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -520,14 +513,14 @@ func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieStamp(fn func(m *Work
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieStampE[F ~func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut) error](fn F) (*WorkloadCompositePodGroupAllDisruptionModeDie, error) {
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupAllDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupAllDisruptionModeDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut) error](fns ...F) (*WorkloadCompositePodGroupAllDisruptionModeDie, error) {
+func (d *WorkloadCompositePodGroupAllDisruptionModeDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupAllDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupAllDisruptionModeDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -573,20 +566,20 @@ func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieStamp(fn func(m *W
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut) error](fn F) (*WorkloadCompositePodGroupAllDisruptionModeDieMut, error) {
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupAllDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupAllDisruptionModeDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut) error](fns ...F) (*WorkloadCompositePodGroupAllDisruptionModeDieMut, error) {
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupAllDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupAllDisruptionModeDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupAllDisruptionModeDieMut, c diebase.Change[*WorkloadCompositePodGroupAllDisruptionModeDie])](fn F) {
+func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupAllDisruptionModeDieMut, *WorkloadCompositePodGroupAllDisruptionModeDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -594,9 +587,9 @@ func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieObserve[F ~func(m 
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupAllDisruptionModeDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -651,17 +644,13 @@ var workloadCompositePodGroupAllDisruptionModeFields = diefields.Table{Of: (*Wor
 //
 // WorkloadCompositePodGroupBasicSchedulingPolicyDie is immutable: it reads.
 // [WorkloadCompositePodGroupBasicSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupBasicSchedulingPolicyDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupBasicSchedulingPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupBasicSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupBasicSchedulingPolicy]: see [WorkloadCompositePodGroupBasicSchedulingPolicyDie].
-type WorkloadCompositePodGroupBasicSchedulingPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupBasicSchedulingPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -675,14 +664,14 @@ func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieStamp(fn func(m *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieStampE[F ~func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) error](fn F) (*WorkloadCompositePodGroupBasicSchedulingPolicyDie, error) {
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupBasicSchedulingPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) error](fns ...F) (*WorkloadCompositePodGroupBasicSchedulingPolicyDie, error) {
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupBasicSchedulingPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -728,20 +717,20 @@ func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieStamp(fn func(
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) error](fn F) (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, error) {
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) error](fns ...F) (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, error) {
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, c diebase.Change[*WorkloadCompositePodGroupBasicSchedulingPolicyDie])](fn F) {
+func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupBasicSchedulingPolicyDieMut, *WorkloadCompositePodGroupBasicSchedulingPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -749,9 +738,9 @@ func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieObserve[F ~fun
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupBasicSchedulingPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -828,17 +817,13 @@ var workloadCompositePodGroupBasicSchedulingPolicyFields = diefields.Table{Of: (
 //
 // WorkloadCompositePodGroupDisruptionModeDie is immutable: it reads.
 // [WorkloadCompositePodGroupDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupDisruptionModeDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupDisruptionModeDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupDisruptionMode]: see [WorkloadCompositePodGroupDisruptionModeDie].
-type WorkloadCompositePodGroupDisruptionModeDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupDisruptionModeDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -852,14 +837,14 @@ func (d *WorkloadCompositePodGroupDisruptionModeDie) DieStamp(fn func(m *Workloa
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupDisruptionModeDie) DieStampE[F ~func(m *WorkloadCompositePodGroupDisruptionModeDieMut) error](fn F) (*WorkloadCompositePodGroupDisruptionModeDie, error) {
+func (d *WorkloadCompositePodGroupDisruptionModeDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupDisruptionModeDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupDisruptionModeDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupDisruptionModeDieMut) error](fns ...F) (*WorkloadCompositePodGroupDisruptionModeDie, error) {
+func (d *WorkloadCompositePodGroupDisruptionModeDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupDisruptionModeDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -905,20 +890,20 @@ func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieStamp(fn func(m *Work
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupDisruptionModeDieMut) error](fn F) (*WorkloadCompositePodGroupDisruptionModeDieMut, error) {
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupDisruptionModeDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupDisruptionModeDieMut) error](fns ...F) (*WorkloadCompositePodGroupDisruptionModeDieMut, error) {
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupDisruptionModeDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupDisruptionModeDieMut, c diebase.Change[*WorkloadCompositePodGroupDisruptionModeDie])](fn F) {
+func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupDisruptionModeDieMut, *WorkloadCompositePodGroupDisruptionModeDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -926,9 +911,9 @@ func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieObserve[F ~func(m *Wo
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupDisruptionModeDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1008,17 +993,13 @@ func (d *WorkloadCompositePodGroupDisruptionModeDieMut) All() *WorkloadComposite
 //
 // WorkloadCompositePodGroupGangSchedulingPolicyDie is immutable: it reads.
 // [WorkloadCompositePodGroupGangSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupGangSchedulingPolicyDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupGangSchedulingPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupGangSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupGangSchedulingPolicy]: see [WorkloadCompositePodGroupGangSchedulingPolicyDie].
-type WorkloadCompositePodGroupGangSchedulingPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupGangSchedulingPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1032,14 +1013,14 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieStamp(fn func(m *W
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieStampE[F ~func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) error](fn F) (*WorkloadCompositePodGroupGangSchedulingPolicyDie, error) {
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupGangSchedulingPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) error](fns ...F) (*WorkloadCompositePodGroupGangSchedulingPolicyDie, error) {
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupGangSchedulingPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1085,20 +1066,20 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieStamp(fn func(m
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) error](fn F) (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, error) {
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) error](fns ...F) (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, error) {
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupGangSchedulingPolicyDieMut, c diebase.Change[*WorkloadCompositePodGroupGangSchedulingPolicyDie])](fn F) {
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupGangSchedulingPolicyDieMut, *WorkloadCompositePodGroupGangSchedulingPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1106,9 +1087,9 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieObserve[F ~func
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1164,9 +1145,9 @@ var workloadCompositePodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*
 // should inject a context-specific sane default (e.g., the number of
 // child groups).
 // If set, it must be a positive integer.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
 	return v
 }
 
@@ -1177,9 +1158,9 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDie) MinGroupCount() *dief
 // should inject a context-specific sane default (e.g., the number of
 // child groups).
 // If set, it must be a positive integer.
-func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
+func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadCompositePodGroupGangSchedulingPolicyFields, 0)
 	return v
 }
 
@@ -1212,17 +1193,13 @@ func (d *WorkloadCompositePodGroupGangSchedulingPolicyDieMut) MinGroupCount() *d
 //
 // WorkloadCompositePodGroupSchedulingConstraintsDie is immutable: it reads.
 // [WorkloadCompositePodGroupSchedulingConstraintsDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupSchedulingConstraintsDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupSchedulingConstraintsDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupSchedulingConstraintsDieMut is the mutable die of [WorkloadCompositePodGroupSchedulingConstraints]: see [WorkloadCompositePodGroupSchedulingConstraintsDie].
-type WorkloadCompositePodGroupSchedulingConstraintsDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupSchedulingConstraintsDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1236,14 +1213,14 @@ func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieStamp(fn func(m *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieStampE[F ~func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut) error](fn F) (*WorkloadCompositePodGroupSchedulingConstraintsDie, error) {
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupSchedulingConstraintsDieMut, T]) (*WorkloadCompositePodGroupSchedulingConstraintsDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut) error](fns ...F) (*WorkloadCompositePodGroupSchedulingConstraintsDie, error) {
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupSchedulingConstraintsDieMut, T]) (*WorkloadCompositePodGroupSchedulingConstraintsDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1289,20 +1266,20 @@ func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieStamp(fn func(
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut) error](fn F) (*WorkloadCompositePodGroupSchedulingConstraintsDieMut, error) {
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupSchedulingConstraintsDieMut, T]) (*WorkloadCompositePodGroupSchedulingConstraintsDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut) error](fns ...F) (*WorkloadCompositePodGroupSchedulingConstraintsDieMut, error) {
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupSchedulingConstraintsDieMut, T]) (*WorkloadCompositePodGroupSchedulingConstraintsDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupSchedulingConstraintsDieMut, c diebase.Change[*WorkloadCompositePodGroupSchedulingConstraintsDie])](fn F) {
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupSchedulingConstraintsDieMut, *WorkloadCompositePodGroupSchedulingConstraintsDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1310,9 +1287,9 @@ func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieObserve[F ~fun
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1365,14 +1342,18 @@ var workloadCompositePodGroupSchedulingConstraintsFields = diefields.Table{Of: (
 // within the composite group.
 // If unset, no topology placement is requested.
 func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
-	return &WorkloadTopologyConstraintItems{ListBase: diefields.ListOf(d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)}
+	l := new(WorkloadTopologyConstraintItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)
+	return l
 }
 
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
 func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
-	return &WorkloadTopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)}
+	l := new(WorkloadTopologyConstraintItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -1404,17 +1385,13 @@ func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *Workl
 //
 // WorkloadCompositePodGroupSchedulingPolicyDie is immutable: it reads.
 // [WorkloadCompositePodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupSchedulingPolicyDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupSchedulingPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupSchedulingPolicyDieMut is the mutable die of [WorkloadCompositePodGroupSchedulingPolicy]: see [WorkloadCompositePodGroupSchedulingPolicyDie].
-type WorkloadCompositePodGroupSchedulingPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupSchedulingPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1428,14 +1405,14 @@ func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieStamp(fn func(m *Workl
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieStampE[F ~func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut) error](fn F) (*WorkloadCompositePodGroupSchedulingPolicyDie, error) {
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupSchedulingPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut) error](fns ...F) (*WorkloadCompositePodGroupSchedulingPolicyDie, error) {
+func (d *WorkloadCompositePodGroupSchedulingPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupSchedulingPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1481,20 +1458,20 @@ func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieStamp(fn func(m *Wo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut) error](fn F) (*WorkloadCompositePodGroupSchedulingPolicyDieMut, error) {
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupSchedulingPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut) error](fns ...F) (*WorkloadCompositePodGroupSchedulingPolicyDieMut, error) {
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupSchedulingPolicyDieMut, T]) (*WorkloadCompositePodGroupSchedulingPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupSchedulingPolicyDieMut, c diebase.Change[*WorkloadCompositePodGroupSchedulingPolicyDie])](fn F) {
+func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupSchedulingPolicyDieMut, *WorkloadCompositePodGroupSchedulingPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1502,9 +1479,9 @@ func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieObserve[F ~func(m *
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1586,17 +1563,13 @@ func (d *WorkloadCompositePodGroupSchedulingPolicyDieMut) Gang() *WorkloadCompos
 //
 // WorkloadCompositePodGroupSingleDisruptionModeDie is immutable: it reads.
 // [WorkloadCompositePodGroupSingleDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadCompositePodGroupSingleDisruptionModeDie struct {
-	diebase.DieBase
-}
+type WorkloadCompositePodGroupSingleDisruptionModeDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadCompositePodGroupSingleDisruptionModeDieMut is the mutable die of [WorkloadCompositePodGroupSingleDisruptionMode]: see [WorkloadCompositePodGroupSingleDisruptionModeDie].
-type WorkloadCompositePodGroupSingleDisruptionModeDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadCompositePodGroupSingleDisruptionModeDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1610,14 +1583,14 @@ func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieStamp(fn func(m *W
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieStampE[F ~func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut) error](fn F) (*WorkloadCompositePodGroupSingleDisruptionModeDie, error) {
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupSingleDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupSingleDisruptionModeDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut) error](fns ...F) (*WorkloadCompositePodGroupSingleDisruptionModeDie, error) {
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupSingleDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupSingleDisruptionModeDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1663,20 +1636,20 @@ func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieStamp(fn func(m
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieStampE[F ~func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut) error](fn F) (*WorkloadCompositePodGroupSingleDisruptionModeDieMut, error) {
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadCompositePodGroupSingleDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupSingleDisruptionModeDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieStampAtomic[F ~func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut) error](fns ...F) (*WorkloadCompositePodGroupSingleDisruptionModeDieMut, error) {
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadCompositePodGroupSingleDisruptionModeDieMut, T]) (*WorkloadCompositePodGroupSingleDisruptionModeDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadCompositePodGroupSingleDisruptionModeDieMut, c diebase.Change[*WorkloadCompositePodGroupSingleDisruptionModeDie])](fn F) {
+func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadCompositePodGroupSingleDisruptionModeDieMut, *WorkloadCompositePodGroupSingleDisruptionModeDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1684,9 +1657,9 @@ func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieObserve[F ~func
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadCompositePodGroupSingleDisruptionModeDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1741,17 +1714,13 @@ var workloadCompositePodGroupSingleDisruptionModeFields = diefields.Table{Of: (*
 //
 // WorkloadPodGroupAllDisruptionModeDie is immutable: it reads.
 // [WorkloadPodGroupAllDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupAllDisruptionModeDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupAllDisruptionModeDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupAllDisruptionModeDieMut is the mutable die of [WorkloadPodGroupAllDisruptionMode]: see [WorkloadPodGroupAllDisruptionModeDie].
-type WorkloadPodGroupAllDisruptionModeDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupAllDisruptionModeDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1765,14 +1734,14 @@ func (d *WorkloadPodGroupAllDisruptionModeDie) DieStamp(fn func(m *WorkloadPodGr
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupAllDisruptionModeDie) DieStampE[F ~func(m *WorkloadPodGroupAllDisruptionModeDieMut) error](fn F) (*WorkloadPodGroupAllDisruptionModeDie, error) {
+func (d *WorkloadPodGroupAllDisruptionModeDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupAllDisruptionModeDieMut, T]) (*WorkloadPodGroupAllDisruptionModeDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupAllDisruptionModeDie) DieStampAtomic[F ~func(m *WorkloadPodGroupAllDisruptionModeDieMut) error](fns ...F) (*WorkloadPodGroupAllDisruptionModeDie, error) {
+func (d *WorkloadPodGroupAllDisruptionModeDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupAllDisruptionModeDieMut, T]) (*WorkloadPodGroupAllDisruptionModeDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1817,20 +1786,20 @@ func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieStamp(fn func(m *WorkloadPo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieStampE[F ~func(m *WorkloadPodGroupAllDisruptionModeDieMut) error](fn F) (*WorkloadPodGroupAllDisruptionModeDieMut, error) {
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupAllDisruptionModeDieMut, T]) (*WorkloadPodGroupAllDisruptionModeDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupAllDisruptionModeDieMut) error](fns ...F) (*WorkloadPodGroupAllDisruptionModeDieMut, error) {
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupAllDisruptionModeDieMut, T]) (*WorkloadPodGroupAllDisruptionModeDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadPodGroupAllDisruptionModeDieMut, c diebase.Change[*WorkloadPodGroupAllDisruptionModeDie])](fn F) {
+func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupAllDisruptionModeDieMut, *WorkloadPodGroupAllDisruptionModeDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1838,9 +1807,9 @@ func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieObserve[F ~func(m *Workload
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupAllDisruptionModeDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1894,17 +1863,13 @@ var workloadPodGroupAllDisruptionModeFields = diefields.Table{Of: (*WorkloadPodG
 //
 // WorkloadPodGroupBasicSchedulingPolicyDie is immutable: it reads.
 // [WorkloadPodGroupBasicSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupBasicSchedulingPolicyDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupBasicSchedulingPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupBasicSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupBasicSchedulingPolicy]: see [WorkloadPodGroupBasicSchedulingPolicyDie].
-type WorkloadPodGroupBasicSchedulingPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupBasicSchedulingPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1918,14 +1883,14 @@ func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieStamp(fn func(m *WorkloadP
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieStampE[F ~func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut) error](fn F) (*WorkloadPodGroupBasicSchedulingPolicyDie, error) {
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadPodGroupBasicSchedulingPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieStampAtomic[F ~func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut) error](fns ...F) (*WorkloadPodGroupBasicSchedulingPolicyDie, error) {
+func (d *WorkloadPodGroupBasicSchedulingPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadPodGroupBasicSchedulingPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1970,20 +1935,20 @@ func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieStamp(fn func(m *Worklo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieStampE[F ~func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut) error](fn F) (*WorkloadPodGroupBasicSchedulingPolicyDieMut, error) {
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadPodGroupBasicSchedulingPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut) error](fns ...F) (*WorkloadPodGroupBasicSchedulingPolicyDieMut, error) {
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupBasicSchedulingPolicyDieMut, T]) (*WorkloadPodGroupBasicSchedulingPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadPodGroupBasicSchedulingPolicyDieMut, c diebase.Change[*WorkloadPodGroupBasicSchedulingPolicyDie])](fn F) {
+func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupBasicSchedulingPolicyDieMut, *WorkloadPodGroupBasicSchedulingPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1991,9 +1956,9 @@ func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieObserve[F ~func(m *Work
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupBasicSchedulingPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2069,17 +2034,13 @@ var workloadPodGroupBasicSchedulingPolicyFields = diefields.Table{Of: (*Workload
 //
 // WorkloadPodGroupDisruptionModeDie is immutable: it reads.
 // [WorkloadPodGroupDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupDisruptionModeDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupDisruptionModeDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupDisruptionModeDieMut is the mutable die of [WorkloadPodGroupDisruptionMode]: see [WorkloadPodGroupDisruptionModeDie].
-type WorkloadPodGroupDisruptionModeDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupDisruptionModeDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2093,14 +2054,14 @@ func (d *WorkloadPodGroupDisruptionModeDie) DieStamp(fn func(m *WorkloadPodGroup
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupDisruptionModeDie) DieStampE[F ~func(m *WorkloadPodGroupDisruptionModeDieMut) error](fn F) (*WorkloadPodGroupDisruptionModeDie, error) {
+func (d *WorkloadPodGroupDisruptionModeDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupDisruptionModeDieMut, T]) (*WorkloadPodGroupDisruptionModeDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupDisruptionModeDie) DieStampAtomic[F ~func(m *WorkloadPodGroupDisruptionModeDieMut) error](fns ...F) (*WorkloadPodGroupDisruptionModeDie, error) {
+func (d *WorkloadPodGroupDisruptionModeDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupDisruptionModeDieMut, T]) (*WorkloadPodGroupDisruptionModeDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2143,20 +2104,20 @@ func (d *WorkloadPodGroupDisruptionModeDieMut) DieStamp(fn func(m *WorkloadPodGr
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupDisruptionModeDieMut) DieStampE[F ~func(m *WorkloadPodGroupDisruptionModeDieMut) error](fn F) (*WorkloadPodGroupDisruptionModeDieMut, error) {
+func (d *WorkloadPodGroupDisruptionModeDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupDisruptionModeDieMut, T]) (*WorkloadPodGroupDisruptionModeDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupDisruptionModeDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupDisruptionModeDieMut) error](fns ...F) (*WorkloadPodGroupDisruptionModeDieMut, error) {
+func (d *WorkloadPodGroupDisruptionModeDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupDisruptionModeDieMut, T]) (*WorkloadPodGroupDisruptionModeDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadPodGroupDisruptionModeDieMut, c diebase.Change[*WorkloadPodGroupDisruptionModeDie])](fn F) {
+func (d *WorkloadPodGroupDisruptionModeDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupDisruptionModeDieMut, *WorkloadPodGroupDisruptionModeDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2164,9 +2125,9 @@ func (d *WorkloadPodGroupDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadPod
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupDisruptionModeDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2243,17 +2204,13 @@ func (d *WorkloadPodGroupDisruptionModeDieMut) All() *WorkloadPodGroupAllDisrupt
 //
 // WorkloadPodGroupGangSchedulingPolicyDie is immutable: it reads.
 // [WorkloadPodGroupGangSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupGangSchedulingPolicyDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupGangSchedulingPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupGangSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupGangSchedulingPolicy]: see [WorkloadPodGroupGangSchedulingPolicyDie].
-type WorkloadPodGroupGangSchedulingPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupGangSchedulingPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2267,14 +2224,14 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieStamp(fn func(m *WorkloadPo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieStampE[F ~func(m *WorkloadPodGroupGangSchedulingPolicyDieMut) error](fn F) (*WorkloadPodGroupGangSchedulingPolicyDie, error) {
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadPodGroupGangSchedulingPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieStampAtomic[F ~func(m *WorkloadPodGroupGangSchedulingPolicyDieMut) error](fns ...F) (*WorkloadPodGroupGangSchedulingPolicyDie, error) {
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadPodGroupGangSchedulingPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2319,20 +2276,20 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieStamp(fn func(m *Workloa
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieStampE[F ~func(m *WorkloadPodGroupGangSchedulingPolicyDieMut) error](fn F) (*WorkloadPodGroupGangSchedulingPolicyDieMut, error) {
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadPodGroupGangSchedulingPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupGangSchedulingPolicyDieMut) error](fns ...F) (*WorkloadPodGroupGangSchedulingPolicyDieMut, error) {
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupGangSchedulingPolicyDieMut, T]) (*WorkloadPodGroupGangSchedulingPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadPodGroupGangSchedulingPolicyDieMut, c diebase.Change[*WorkloadPodGroupGangSchedulingPolicyDie])](fn F) {
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupGangSchedulingPolicyDieMut, *WorkloadPodGroupGangSchedulingPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2340,9 +2297,9 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieObserve[F ~func(m *Workl
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2396,9 +2353,9 @@ var workloadPodGroupGangSchedulingPolicyFields = diefields.Table{Of: (*WorkloadP
 // should inject a context-specific sane default (e.g.,
 // parallelism for a Job).
 // If set, it must be a positive integer.
-func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupGangSchedulingPolicyFields, 0)
+func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupGangSchedulingPolicyFields, 0)
 	return v
 }
 
@@ -2408,9 +2365,9 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDie) MinCount() *diefields.Int32Opt
 // should inject a context-specific sane default (e.g.,
 // parallelism for a Job).
 // If set, it must be a positive integer.
-func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupGangSchedulingPolicyFields, 0)
+func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupGangSchedulingPolicyFields, 0)
 	return v
 }
 
@@ -2450,17 +2407,13 @@ func (d *WorkloadPodGroupGangSchedulingPolicyDieMut) MinCount() *diefields.Int32
 //
 // WorkloadPodGroupResourceClaimDie is immutable: it reads.
 // [WorkloadPodGroupResourceClaimDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupResourceClaimDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupResourceClaimDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupResourceClaimDieMut is the mutable die of [WorkloadPodGroupResourceClaim]: see [WorkloadPodGroupResourceClaimDie].
-type WorkloadPodGroupResourceClaimDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupResourceClaimDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2474,14 +2427,14 @@ func (d *WorkloadPodGroupResourceClaimDie) DieStamp(fn func(m *WorkloadPodGroupR
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupResourceClaimDie) DieStampE[F ~func(m *WorkloadPodGroupResourceClaimDieMut) error](fn F) (*WorkloadPodGroupResourceClaimDie, error) {
+func (d *WorkloadPodGroupResourceClaimDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupResourceClaimDieMut, T]) (*WorkloadPodGroupResourceClaimDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupResourceClaimDie) DieStampAtomic[F ~func(m *WorkloadPodGroupResourceClaimDieMut) error](fns ...F) (*WorkloadPodGroupResourceClaimDie, error) {
+func (d *WorkloadPodGroupResourceClaimDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupResourceClaimDieMut, T]) (*WorkloadPodGroupResourceClaimDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2524,20 +2477,20 @@ func (d *WorkloadPodGroupResourceClaimDieMut) DieStamp(fn func(m *WorkloadPodGro
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupResourceClaimDieMut) DieStampE[F ~func(m *WorkloadPodGroupResourceClaimDieMut) error](fn F) (*WorkloadPodGroupResourceClaimDieMut, error) {
+func (d *WorkloadPodGroupResourceClaimDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupResourceClaimDieMut, T]) (*WorkloadPodGroupResourceClaimDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupResourceClaimDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupResourceClaimDieMut) error](fns ...F) (*WorkloadPodGroupResourceClaimDieMut, error) {
+func (d *WorkloadPodGroupResourceClaimDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupResourceClaimDieMut, T]) (*WorkloadPodGroupResourceClaimDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupResourceClaimDieMut) DieObserve[F ~func(m *WorkloadPodGroupResourceClaimDieMut, c diebase.Change[*WorkloadPodGroupResourceClaimDie])](fn F) {
+func (d *WorkloadPodGroupResourceClaimDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupResourceClaimDieMut, *WorkloadPodGroupResourceClaimDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2545,9 +2498,9 @@ func (d *WorkloadPodGroupResourceClaimDieMut) DieObserve[F ~func(m *WorkloadPodG
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupResourceClaimDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2599,9 +2552,9 @@ var workloadPodGroupResourceClaimFields = diefields.Table{Of: (*WorkloadPodGroup
 
 // name uniquely identifies this resource claim inside the group.
 // This field is required. It must be a DNS_LABEL.
-func (d *WorkloadPodGroupResourceClaimDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 0)
+func (d *WorkloadPodGroupResourceClaimDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimFields, 0)
 	return v
 }
 
@@ -2609,9 +2562,9 @@ func (d *WorkloadPodGroupResourceClaimDie) Name() *diefields.StringValue {
 // namespace.
 // This field is optional. If it is not specified, no resource claim
 // is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 1)
+func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimFields, 1)
 	return v
 }
 
@@ -2619,17 +2572,17 @@ func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimName() *diefields.String
 // object in the same namespace.
 // This field is optional. If it is not specified, no resource claim
 // template is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 2)
+func (d *WorkloadPodGroupResourceClaimDie) ResourceClaimTemplateName() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadPodGroupResourceClaimFields, 2)
 	return v
 }
 
 // name uniquely identifies this resource claim inside the group.
 // This field is required. It must be a DNS_LABEL.
-func (d *WorkloadPodGroupResourceClaimDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 0)
+func (d *WorkloadPodGroupResourceClaimDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &workloadPodGroupResourceClaimFields, 0)
 	return v
 }
 
@@ -2637,9 +2590,9 @@ func (d *WorkloadPodGroupResourceClaimDieMut) Name() *diefields.StringValueMut {
 // namespace.
 // This field is optional. If it is not specified, no resource claim
 // is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 1)
+func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupResourceClaimFields, 1)
 	return v
 }
 
@@ -2647,9 +2600,9 @@ func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimName() *diefields.Str
 // object in the same namespace.
 // This field is optional. If it is not specified, no resource claim
 // template is used. If set, it must be a DNS subdomain.
-func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &workloadPodGroupResourceClaimFields, 2)
+func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &workloadPodGroupResourceClaimFields, 2)
 	return v
 }
 
@@ -2681,17 +2634,13 @@ func (d *WorkloadPodGroupResourceClaimDieMut) ResourceClaimTemplateName() *diefi
 //
 // WorkloadPodGroupSchedulingConstraintsDie is immutable: it reads.
 // [WorkloadPodGroupSchedulingConstraintsDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupSchedulingConstraintsDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupSchedulingConstraintsDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupSchedulingConstraintsDieMut is the mutable die of [WorkloadPodGroupSchedulingConstraints]: see [WorkloadPodGroupSchedulingConstraintsDie].
-type WorkloadPodGroupSchedulingConstraintsDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupSchedulingConstraintsDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2705,14 +2654,14 @@ func (d *WorkloadPodGroupSchedulingConstraintsDie) DieStamp(fn func(m *WorkloadP
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupSchedulingConstraintsDie) DieStampE[F ~func(m *WorkloadPodGroupSchedulingConstraintsDieMut) error](fn F) (*WorkloadPodGroupSchedulingConstraintsDie, error) {
+func (d *WorkloadPodGroupSchedulingConstraintsDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupSchedulingConstraintsDieMut, T]) (*WorkloadPodGroupSchedulingConstraintsDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupSchedulingConstraintsDie) DieStampAtomic[F ~func(m *WorkloadPodGroupSchedulingConstraintsDieMut) error](fns ...F) (*WorkloadPodGroupSchedulingConstraintsDie, error) {
+func (d *WorkloadPodGroupSchedulingConstraintsDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupSchedulingConstraintsDieMut, T]) (*WorkloadPodGroupSchedulingConstraintsDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2757,20 +2706,20 @@ func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieStamp(fn func(m *Worklo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieStampE[F ~func(m *WorkloadPodGroupSchedulingConstraintsDieMut) error](fn F) (*WorkloadPodGroupSchedulingConstraintsDieMut, error) {
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupSchedulingConstraintsDieMut, T]) (*WorkloadPodGroupSchedulingConstraintsDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupSchedulingConstraintsDieMut) error](fns ...F) (*WorkloadPodGroupSchedulingConstraintsDieMut, error) {
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupSchedulingConstraintsDieMut, T]) (*WorkloadPodGroupSchedulingConstraintsDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieObserve[F ~func(m *WorkloadPodGroupSchedulingConstraintsDieMut, c diebase.Change[*WorkloadPodGroupSchedulingConstraintsDie])](fn F) {
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupSchedulingConstraintsDieMut, *WorkloadPodGroupSchedulingConstraintsDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2778,9 +2727,9 @@ func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieObserve[F ~func(m *Work
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupSchedulingConstraintsDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2833,14 +2782,18 @@ var workloadPodGroupSchedulingConstraintsFields = diefields.Table{Of: (*Workload
 // within the pod group.
 // If unset, no topology placement is requested.
 func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
-	return &WorkloadTopologyConstraintItems{ListBase: diefields.ListOf(d, &workloadPodGroupSchedulingConstraintsFields, 0)}
+	l := new(WorkloadTopologyConstraintItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &workloadPodGroupSchedulingConstraintsFields, 0)
+	return l
 }
 
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
 func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
-	return &WorkloadTopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &workloadPodGroupSchedulingConstraintsFields, 0)}
+	l := new(WorkloadTopologyConstraintItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &workloadPodGroupSchedulingConstraintsFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -2877,17 +2830,13 @@ func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopolo
 //
 // WorkloadPodGroupSchedulingPolicyDie is immutable: it reads.
 // [WorkloadPodGroupSchedulingPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupSchedulingPolicyDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupSchedulingPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupSchedulingPolicyDieMut is the mutable die of [WorkloadPodGroupSchedulingPolicy]: see [WorkloadPodGroupSchedulingPolicyDie].
-type WorkloadPodGroupSchedulingPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupSchedulingPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2901,14 +2850,14 @@ func (d *WorkloadPodGroupSchedulingPolicyDie) DieStamp(fn func(m *WorkloadPodGro
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupSchedulingPolicyDie) DieStampE[F ~func(m *WorkloadPodGroupSchedulingPolicyDieMut) error](fn F) (*WorkloadPodGroupSchedulingPolicyDie, error) {
+func (d *WorkloadPodGroupSchedulingPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupSchedulingPolicyDieMut, T]) (*WorkloadPodGroupSchedulingPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupSchedulingPolicyDie) DieStampAtomic[F ~func(m *WorkloadPodGroupSchedulingPolicyDieMut) error](fns ...F) (*WorkloadPodGroupSchedulingPolicyDie, error) {
+func (d *WorkloadPodGroupSchedulingPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupSchedulingPolicyDieMut, T]) (*WorkloadPodGroupSchedulingPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2953,20 +2902,20 @@ func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieStamp(fn func(m *WorkloadPod
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieStampE[F ~func(m *WorkloadPodGroupSchedulingPolicyDieMut) error](fn F) (*WorkloadPodGroupSchedulingPolicyDieMut, error) {
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupSchedulingPolicyDieMut, T]) (*WorkloadPodGroupSchedulingPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupSchedulingPolicyDieMut) error](fns ...F) (*WorkloadPodGroupSchedulingPolicyDieMut, error) {
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupSchedulingPolicyDieMut, T]) (*WorkloadPodGroupSchedulingPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadPodGroupSchedulingPolicyDieMut, c diebase.Change[*WorkloadPodGroupSchedulingPolicyDie])](fn F) {
+func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupSchedulingPolicyDieMut, *WorkloadPodGroupSchedulingPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2974,9 +2923,9 @@ func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieObserve[F ~func(m *WorkloadP
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupSchedulingPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3055,17 +3004,13 @@ func (d *WorkloadPodGroupSchedulingPolicyDieMut) Gang() *WorkloadPodGroupGangSch
 //
 // WorkloadPodGroupSingleDisruptionModeDie is immutable: it reads.
 // [WorkloadPodGroupSingleDisruptionModeDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadPodGroupSingleDisruptionModeDie struct {
-	diebase.DieBase
-}
+type WorkloadPodGroupSingleDisruptionModeDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupSingleDisruptionModeDieMut is the mutable die of [WorkloadPodGroupSingleDisruptionMode]: see [WorkloadPodGroupSingleDisruptionModeDie].
-type WorkloadPodGroupSingleDisruptionModeDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadPodGroupSingleDisruptionModeDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3079,14 +3024,14 @@ func (d *WorkloadPodGroupSingleDisruptionModeDie) DieStamp(fn func(m *WorkloadPo
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupSingleDisruptionModeDie) DieStampE[F ~func(m *WorkloadPodGroupSingleDisruptionModeDieMut) error](fn F) (*WorkloadPodGroupSingleDisruptionModeDie, error) {
+func (d *WorkloadPodGroupSingleDisruptionModeDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupSingleDisruptionModeDieMut, T]) (*WorkloadPodGroupSingleDisruptionModeDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadPodGroupSingleDisruptionModeDie) DieStampAtomic[F ~func(m *WorkloadPodGroupSingleDisruptionModeDieMut) error](fns ...F) (*WorkloadPodGroupSingleDisruptionModeDie, error) {
+func (d *WorkloadPodGroupSingleDisruptionModeDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupSingleDisruptionModeDieMut, T]) (*WorkloadPodGroupSingleDisruptionModeDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3131,20 +3076,20 @@ func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieStamp(fn func(m *Workloa
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieStampE[F ~func(m *WorkloadPodGroupSingleDisruptionModeDieMut) error](fn F) (*WorkloadPodGroupSingleDisruptionModeDieMut, error) {
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadPodGroupSingleDisruptionModeDieMut, T]) (*WorkloadPodGroupSingleDisruptionModeDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieStampAtomic[F ~func(m *WorkloadPodGroupSingleDisruptionModeDieMut) error](fns ...F) (*WorkloadPodGroupSingleDisruptionModeDieMut, error) {
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadPodGroupSingleDisruptionModeDieMut, T]) (*WorkloadPodGroupSingleDisruptionModeDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieObserve[F ~func(m *WorkloadPodGroupSingleDisruptionModeDieMut, c diebase.Change[*WorkloadPodGroupSingleDisruptionModeDie])](fn F) {
+func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupSingleDisruptionModeDieMut, *WorkloadPodGroupSingleDisruptionModeDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3152,9 +3097,9 @@ func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieObserve[F ~func(m *Workl
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadPodGroupSingleDisruptionModeDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3208,17 +3153,13 @@ var workloadPodGroupSingleDisruptionModeFields = diefields.Table{Of: (*WorkloadP
 //
 // WorkloadTopologyConstraintDie is immutable: it reads.
 // [WorkloadTopologyConstraintDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadTopologyConstraintDie struct {
-	diebase.DieBase
-}
+type WorkloadTopologyConstraintDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadTopologyConstraintDieMut is the mutable die of [WorkloadTopologyConstraint]: see [WorkloadTopologyConstraintDie].
-type WorkloadTopologyConstraintDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadTopologyConstraintDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3232,14 +3173,14 @@ func (d *WorkloadTopologyConstraintDie) DieStamp(fn func(m *WorkloadTopologyCons
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadTopologyConstraintDie) DieStampE[F ~func(m *WorkloadTopologyConstraintDieMut) error](fn F) (*WorkloadTopologyConstraintDie, error) {
+func (d *WorkloadTopologyConstraintDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadTopologyConstraintDieMut, T]) (*WorkloadTopologyConstraintDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadTopologyConstraintDie) DieStampAtomic[F ~func(m *WorkloadTopologyConstraintDieMut) error](fns ...F) (*WorkloadTopologyConstraintDie, error) {
+func (d *WorkloadTopologyConstraintDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadTopologyConstraintDieMut, T]) (*WorkloadTopologyConstraintDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3282,20 +3223,20 @@ func (d *WorkloadTopologyConstraintDieMut) DieStamp(fn func(m *WorkloadTopologyC
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadTopologyConstraintDieMut) DieStampE[F ~func(m *WorkloadTopologyConstraintDieMut) error](fn F) (*WorkloadTopologyConstraintDieMut, error) {
+func (d *WorkloadTopologyConstraintDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadTopologyConstraintDieMut, T]) (*WorkloadTopologyConstraintDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadTopologyConstraintDieMut) DieStampAtomic[F ~func(m *WorkloadTopologyConstraintDieMut) error](fns ...F) (*WorkloadTopologyConstraintDieMut, error) {
+func (d *WorkloadTopologyConstraintDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadTopologyConstraintDieMut, T]) (*WorkloadTopologyConstraintDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadTopologyConstraintDieMut) DieObserve[F ~func(m *WorkloadTopologyConstraintDieMut, c diebase.Change[*WorkloadTopologyConstraintDie])](fn F) {
+func (d *WorkloadTopologyConstraintDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadTopologyConstraintDieMut, *WorkloadTopologyConstraintDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3303,9 +3244,9 @@ func (d *WorkloadTopologyConstraintDieMut) DieObserve[F ~func(m *WorkloadTopolog
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadTopologyConstraintDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3358,9 +3299,9 @@ var workloadTopologyConstraintFields = diefields.Table{Of: (*WorkloadTopologyCon
 // is missing or has an empty value do not belong to any domain instance, so
 // pods within the PodGroup/CompositePodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
-func (d *WorkloadTopologyConstraintDie) Key() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &workloadTopologyConstraintFields, 0)
+func (d *WorkloadTopologyConstraintDie) Key() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &workloadTopologyConstraintFields, 0)
 	return v
 }
 
@@ -3371,9 +3312,9 @@ func (d *WorkloadTopologyConstraintDie) Key() *diefields.StringValue {
 // is missing or has an empty value do not belong to any domain instance, so
 // pods within the PodGroup/CompositePodGroup cannot be scheduled onto them.
 // Examples: "topology.kubernetes.io/rack"
-func (d *WorkloadTopologyConstraintDieMut) Key() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &workloadTopologyConstraintFields, 0)
+func (d *WorkloadTopologyConstraintDieMut) Key() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &workloadTopologyConstraintFields, 0)
 	return v
 }
 
@@ -3424,15 +3365,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // WorkloadTopologyConstraintItems is the handle of a list of WorkloadTopologyConstraint elements of an immutable die: see
-// [diefields.List].
-type WorkloadTopologyConstraintItems struct{ diefields.ListBase }
+// [die.List].
+type WorkloadTopologyConstraintItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*WorkloadTopologyConstraintItems) DieValue(*[]WorkloadTopologyConstraint) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *WorkloadTopologyConstraintItems) Get() []WorkloadTopologyConstraint {
-	return diefields.ListValue(&l.ListBase).([]WorkloadTopologyConstraint)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]WorkloadTopologyConstraint)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -3443,7 +3384,7 @@ func (l *WorkloadTopologyConstraintItems) Lookup() ([]WorkloadTopologyConstraint
 // At returns the handle of the element at index i.
 func (l *WorkloadTopologyConstraintItems) At(i int) *WorkloadTopologyConstraintDie {
 	d := new(WorkloadTopologyConstraintDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -3459,33 +3400,33 @@ func (l *WorkloadTopologyConstraintItems) All() iter.Seq2[int, *WorkloadTopology
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *WorkloadTopologyConstraintItems) Map[R any](fn func(int, *WorkloadTopologyConstraintDie) R) []R {
+func (l *WorkloadTopologyConstraintItems) Map[R any](fn func(i int, w *WorkloadTopologyConstraintDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadTopologyConstraintItems) Reduce[A any](initial A, fn func(A, int, *WorkloadTopologyConstraintDie) A) A {
+func (l *WorkloadTopologyConstraintItems) Reduce[A any](initial A, fn func(acc A, i int, w *WorkloadTopologyConstraintDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadTopologyConstraintItems) Filter[B ~bool](fn func(int, *WorkloadTopologyConstraintDie) B) iter.Seq2[int, *WorkloadTopologyConstraintDie] {
+func (l *WorkloadTopologyConstraintItems) Filter[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) iter.Seq2[int, *WorkloadTopologyConstraintDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *WorkloadTopologyConstraintItems) Find[B ~bool](fn func(int, *WorkloadTopologyConstraintDie) B) (int, *WorkloadTopologyConstraintDie, bool) {
+func (l *WorkloadTopologyConstraintItems) Find[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) (int, *WorkloadTopologyConstraintDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadTopologyConstraintItems) Any[B ~bool](fn func(int, *WorkloadTopologyConstraintDie) B) bool {
+func (l *WorkloadTopologyConstraintItems) Any[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadTopologyConstraintItems) Every[B ~bool](fn func(int, *WorkloadTopologyConstraintDie) B) bool {
+func (l *WorkloadTopologyConstraintItems) Every[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -3493,15 +3434,15 @@ func (l *WorkloadTopologyConstraintItems) Every[B ~bool](fn func(int, *WorkloadT
 // +k8s:deepcopy-gen=false
 
 // WorkloadTopologyConstraintItemsMut is the handle of a list of WorkloadTopologyConstraint elements of a mutable die: see
-// [diefields.ListMut].
-type WorkloadTopologyConstraintItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type WorkloadTopologyConstraintItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*WorkloadTopologyConstraintItemsMut) DieValue(*[]WorkloadTopologyConstraint) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *WorkloadTopologyConstraintItemsMut) Get() []WorkloadTopologyConstraint {
-	return diefields.ListValue(&l.ListBase).([]WorkloadTopologyConstraint)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]WorkloadTopologyConstraint)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -3512,7 +3453,7 @@ func (l *WorkloadTopologyConstraintItemsMut) Lookup() ([]WorkloadTopologyConstra
 // At returns the handle of the element at index i.
 func (l *WorkloadTopologyConstraintItemsMut) At(i int) *WorkloadTopologyConstraintDieMut {
 	d := new(WorkloadTopologyConstraintDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -3528,71 +3469,71 @@ func (l *WorkloadTopologyConstraintItemsMut) All() iter.Seq2[int, *WorkloadTopol
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *WorkloadTopologyConstraintItemsMut) Map[R any](fn func(int, *WorkloadTopologyConstraintDieMut) R) []R {
+func (l *WorkloadTopologyConstraintItemsMut) Map[R any](fn func(i int, w *WorkloadTopologyConstraintDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadTopologyConstraintItemsMut) Reduce[A any](initial A, fn func(A, int, *WorkloadTopologyConstraintDieMut) A) A {
+func (l *WorkloadTopologyConstraintItemsMut) Reduce[A any](initial A, fn func(acc A, i int, w *WorkloadTopologyConstraintDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadTopologyConstraintItemsMut) Filter[B ~bool](fn func(int, *WorkloadTopologyConstraintDieMut) B) iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
+func (l *WorkloadTopologyConstraintItemsMut) Filter[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *WorkloadTopologyConstraintItemsMut) Find[B ~bool](fn func(int, *WorkloadTopologyConstraintDieMut) B) (int, *WorkloadTopologyConstraintDieMut, bool) {
+func (l *WorkloadTopologyConstraintItemsMut) Find[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) (int, *WorkloadTopologyConstraintDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadTopologyConstraintItemsMut) Any[B ~bool](fn func(int, *WorkloadTopologyConstraintDieMut) B) bool {
+func (l *WorkloadTopologyConstraintItemsMut) Any[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadTopologyConstraintItemsMut) Every[B ~bool](fn func(int, *WorkloadTopologyConstraintDieMut) B) bool {
+func (l *WorkloadTopologyConstraintItemsMut) Every[T struct{}](fn die.ItemPredicate[*WorkloadTopologyConstraintDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *WorkloadTopologyConstraintItemsMut) DieReadOnly() *WorkloadTopologyConstraintItems {
-	return &WorkloadTopologyConstraintItems{ListBase: l.ListBase}
+	return (*WorkloadTopologyConstraintItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *WorkloadTopologyConstraintItemsMut) DieObserve[F ~func(l *WorkloadTopologyConstraintItemsMut, c diebase.Change[*WorkloadTopologyConstraintItems])](fn F) {
+func (l *WorkloadTopologyConstraintItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadTopologyConstraintItemsMut, *WorkloadTopologyConstraintItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *WorkloadTopologyConstraintItemsMut) Set(items ...diebase.LocatedAs[WorkloadTopologyConstraint]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *WorkloadTopologyConstraintItemsMut) Set(items ...die.LocatedAs[WorkloadTopologyConstraint]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *WorkloadTopologyConstraintItemsMut) SetValue(items ...WorkloadTopologyConstraint) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *WorkloadTopologyConstraintItemsMut) Append(items ...diebase.LocatedAs[WorkloadTopologyConstraint]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *WorkloadTopologyConstraintItemsMut) Append(items ...die.LocatedAs[WorkloadTopologyConstraint]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *WorkloadTopologyConstraintItemsMut) AppendValue(items ...WorkloadTopologyConstraint) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *WorkloadTopologyConstraintItemsMut) Replace(src diebase.LocatedAs[[]WorkloadTopologyConstraint]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *WorkloadTopologyConstraintItemsMut) Replace(src die.LocatedAs[[]WorkloadTopologyConstraint]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

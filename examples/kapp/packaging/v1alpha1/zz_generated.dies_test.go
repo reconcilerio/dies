@@ -20,10 +20,8 @@ package v1alpha1_test
 
 import (
 	packagingv1alpha1 "reconciler.io/dies/examples/kapp/packaging/v1alpha1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -50,28 +48,28 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[packagingv1alpha1.PackageInstall, *packagingv1alpha1.PackageInstallDie, *packagingv1alpha1.PackageInstallDieMut]                                         = (*packagingv1alpha1.PackageInstallDie)(nil)
-	_ diefields.DieObjectMutOf[packagingv1alpha1.PackageInstall, *packagingv1alpha1.PackageInstallDie, *packagingv1alpha1.PackageInstallDieMut]                                      = (*packagingv1alpha1.PackageInstallDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageInstallSpec, *packagingv1alpha1.PackageInstallSpecDie, *packagingv1alpha1.PackageInstallSpecDieMut]                                     = (*packagingv1alpha1.PackageInstallSpecDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageInstallSpec, *packagingv1alpha1.PackageInstallSpecDie, *packagingv1alpha1.PackageInstallSpecDieMut]                                  = (*packagingv1alpha1.PackageInstallSpecDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageInstallStatus, *packagingv1alpha1.PackageInstallStatusDie, *packagingv1alpha1.PackageInstallStatusDieMut]                               = (*packagingv1alpha1.PackageInstallStatusDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageInstallStatus, *packagingv1alpha1.PackageInstallStatusDie, *packagingv1alpha1.PackageInstallStatusDieMut]                            = (*packagingv1alpha1.PackageInstallStatusDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageInstallValues, *packagingv1alpha1.PackageInstallValuesDie, *packagingv1alpha1.PackageInstallValuesDieMut]                               = (*packagingv1alpha1.PackageInstallValuesDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageInstallValues, *packagingv1alpha1.PackageInstallValuesDie, *packagingv1alpha1.PackageInstallValuesDieMut]                            = (*packagingv1alpha1.PackageInstallValuesDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageInstallValuesSecretRef, *packagingv1alpha1.PackageInstallValuesSecretRefDie, *packagingv1alpha1.PackageInstallValuesSecretRefDieMut]    = (*packagingv1alpha1.PackageInstallValuesSecretRefDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageInstallValuesSecretRef, *packagingv1alpha1.PackageInstallValuesSecretRefDie, *packagingv1alpha1.PackageInstallValuesSecretRefDieMut] = (*packagingv1alpha1.PackageInstallValuesSecretRefDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageRef, *packagingv1alpha1.PackageRefDie, *packagingv1alpha1.PackageRefDieMut]                                                             = (*packagingv1alpha1.PackageRefDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageRef, *packagingv1alpha1.PackageRefDie, *packagingv1alpha1.PackageRefDieMut]                                                          = (*packagingv1alpha1.PackageRefDieMut)(nil)
-	_ diefields.DieObjectOf[packagingv1alpha1.PackageRepository, *packagingv1alpha1.PackageRepositoryDie, *packagingv1alpha1.PackageRepositoryDieMut]                                = (*packagingv1alpha1.PackageRepositoryDie)(nil)
-	_ diefields.DieObjectMutOf[packagingv1alpha1.PackageRepository, *packagingv1alpha1.PackageRepositoryDie, *packagingv1alpha1.PackageRepositoryDieMut]                             = (*packagingv1alpha1.PackageRepositoryDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageRepositoryFetch, *packagingv1alpha1.PackageRepositoryFetchDie, *packagingv1alpha1.PackageRepositoryFetchDieMut]                         = (*packagingv1alpha1.PackageRepositoryFetchDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageRepositoryFetch, *packagingv1alpha1.PackageRepositoryFetchDie, *packagingv1alpha1.PackageRepositoryFetchDieMut]                      = (*packagingv1alpha1.PackageRepositoryFetchDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageRepositorySpec, *packagingv1alpha1.PackageRepositorySpecDie, *packagingv1alpha1.PackageRepositorySpecDieMut]                            = (*packagingv1alpha1.PackageRepositorySpecDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageRepositorySpec, *packagingv1alpha1.PackageRepositorySpecDie, *packagingv1alpha1.PackageRepositorySpecDieMut]                         = (*packagingv1alpha1.PackageRepositorySpecDieMut)(nil)
-	_ diebase.DieOf[packagingv1alpha1.PackageRepositoryStatus, *packagingv1alpha1.PackageRepositoryStatusDie, *packagingv1alpha1.PackageRepositoryStatusDieMut]                      = (*packagingv1alpha1.PackageRepositoryStatusDie)(nil)
-	_ diebase.DieMutOf[packagingv1alpha1.PackageRepositoryStatus, *packagingv1alpha1.PackageRepositoryStatusDie, *packagingv1alpha1.PackageRepositoryStatusDieMut]                   = (*packagingv1alpha1.PackageRepositoryStatusDieMut)(nil)
-	_ dielists.DieListOf[*packagingv1alpha1.PackageInstallDie]                                                                                                                       = (*packagingv1alpha1.PackageInstallListDie)(nil)
-	_ dielists.DieListOf[*packagingv1alpha1.PackageInstallDieMut]                                                                                                                    = (*packagingv1alpha1.PackageInstallListDieMut)(nil)
-	_ dielists.DieListOf[*packagingv1alpha1.PackageRepositoryDie]                                                                                                                    = (*packagingv1alpha1.PackageRepositoryListDie)(nil)
-	_ dielists.DieListOf[*packagingv1alpha1.PackageRepositoryDieMut]                                                                                                                 = (*packagingv1alpha1.PackageRepositoryListDieMut)(nil)
+	_ die.DieObjectOf[packagingv1alpha1.PackageInstall, *packagingv1alpha1.PackageInstallDie, *packagingv1alpha1.PackageInstallDieMut]                                           = (*packagingv1alpha1.PackageInstallDie)(nil)
+	_ die.DieObjectMutOf[packagingv1alpha1.PackageInstall, *packagingv1alpha1.PackageInstallDie, *packagingv1alpha1.PackageInstallDieMut]                                        = (*packagingv1alpha1.PackageInstallDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageInstallSpec, *packagingv1alpha1.PackageInstallSpecDie, *packagingv1alpha1.PackageInstallSpecDieMut]                                     = (*packagingv1alpha1.PackageInstallSpecDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageInstallSpec, *packagingv1alpha1.PackageInstallSpecDie, *packagingv1alpha1.PackageInstallSpecDieMut]                                  = (*packagingv1alpha1.PackageInstallSpecDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageInstallStatus, *packagingv1alpha1.PackageInstallStatusDie, *packagingv1alpha1.PackageInstallStatusDieMut]                               = (*packagingv1alpha1.PackageInstallStatusDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageInstallStatus, *packagingv1alpha1.PackageInstallStatusDie, *packagingv1alpha1.PackageInstallStatusDieMut]                            = (*packagingv1alpha1.PackageInstallStatusDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageInstallValues, *packagingv1alpha1.PackageInstallValuesDie, *packagingv1alpha1.PackageInstallValuesDieMut]                               = (*packagingv1alpha1.PackageInstallValuesDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageInstallValues, *packagingv1alpha1.PackageInstallValuesDie, *packagingv1alpha1.PackageInstallValuesDieMut]                            = (*packagingv1alpha1.PackageInstallValuesDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageInstallValuesSecretRef, *packagingv1alpha1.PackageInstallValuesSecretRefDie, *packagingv1alpha1.PackageInstallValuesSecretRefDieMut]    = (*packagingv1alpha1.PackageInstallValuesSecretRefDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageInstallValuesSecretRef, *packagingv1alpha1.PackageInstallValuesSecretRefDie, *packagingv1alpha1.PackageInstallValuesSecretRefDieMut] = (*packagingv1alpha1.PackageInstallValuesSecretRefDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageRef, *packagingv1alpha1.PackageRefDie, *packagingv1alpha1.PackageRefDieMut]                                                             = (*packagingv1alpha1.PackageRefDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageRef, *packagingv1alpha1.PackageRefDie, *packagingv1alpha1.PackageRefDieMut]                                                          = (*packagingv1alpha1.PackageRefDieMut)(nil)
+	_ die.DieObjectOf[packagingv1alpha1.PackageRepository, *packagingv1alpha1.PackageRepositoryDie, *packagingv1alpha1.PackageRepositoryDieMut]                                  = (*packagingv1alpha1.PackageRepositoryDie)(nil)
+	_ die.DieObjectMutOf[packagingv1alpha1.PackageRepository, *packagingv1alpha1.PackageRepositoryDie, *packagingv1alpha1.PackageRepositoryDieMut]                               = (*packagingv1alpha1.PackageRepositoryDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageRepositoryFetch, *packagingv1alpha1.PackageRepositoryFetchDie, *packagingv1alpha1.PackageRepositoryFetchDieMut]                         = (*packagingv1alpha1.PackageRepositoryFetchDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageRepositoryFetch, *packagingv1alpha1.PackageRepositoryFetchDie, *packagingv1alpha1.PackageRepositoryFetchDieMut]                      = (*packagingv1alpha1.PackageRepositoryFetchDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageRepositorySpec, *packagingv1alpha1.PackageRepositorySpecDie, *packagingv1alpha1.PackageRepositorySpecDieMut]                            = (*packagingv1alpha1.PackageRepositorySpecDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageRepositorySpec, *packagingv1alpha1.PackageRepositorySpecDie, *packagingv1alpha1.PackageRepositorySpecDieMut]                         = (*packagingv1alpha1.PackageRepositorySpecDieMut)(nil)
+	_ die.DieOf[packagingv1alpha1.PackageRepositoryStatus, *packagingv1alpha1.PackageRepositoryStatusDie, *packagingv1alpha1.PackageRepositoryStatusDieMut]                      = (*packagingv1alpha1.PackageRepositoryStatusDie)(nil)
+	_ die.DieMutOf[packagingv1alpha1.PackageRepositoryStatus, *packagingv1alpha1.PackageRepositoryStatusDie, *packagingv1alpha1.PackageRepositoryStatusDieMut]                   = (*packagingv1alpha1.PackageRepositoryStatusDieMut)(nil)
+	_ die.DieListOf[*packagingv1alpha1.PackageInstallDie]                                                                                                                        = (*packagingv1alpha1.PackageInstallListDie)(nil)
+	_ die.DieListOf[*packagingv1alpha1.PackageInstallDieMut]                                                                                                                     = (*packagingv1alpha1.PackageInstallListDieMut)(nil)
+	_ die.DieListOf[*packagingv1alpha1.PackageRepositoryDie]                                                                                                                     = (*packagingv1alpha1.PackageRepositoryListDie)(nil)
+	_ die.DieListOf[*packagingv1alpha1.PackageRepositoryDieMut]                                                                                                                  = (*packagingv1alpha1.PackageRepositoryListDieMut)(nil)
 )

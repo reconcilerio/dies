@@ -26,6 +26,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -42,17 +43,13 @@ import (
 //
 // StorageVersionMigrationDie is immutable: it reads.
 // [StorageVersionMigrationDieMut], its mutable die, also writes, as DieStamp passes it.
-type StorageVersionMigrationDie struct {
-	diebase.DieBase
-}
+type StorageVersionMigrationDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // StorageVersionMigrationDieMut is the mutable die of [StorageVersionMigration]: see [StorageVersionMigrationDie].
-type StorageVersionMigrationDieMut struct {
-	diebase.DieMutBase
-}
+type StorageVersionMigrationDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -66,14 +63,14 @@ func (d *StorageVersionMigrationDie) DieStamp(fn func(m *StorageVersionMigration
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *StorageVersionMigrationDie) DieStampE[F ~func(m *StorageVersionMigrationDieMut) error](fn F) (*StorageVersionMigrationDie, error) {
+func (d *StorageVersionMigrationDie) DieStampE[T struct{}](fn die.StampFunc[*StorageVersionMigrationDieMut, T]) (*StorageVersionMigrationDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *StorageVersionMigrationDie) DieStampAtomic[F ~func(m *StorageVersionMigrationDieMut) error](fns ...F) (*StorageVersionMigrationDie, error) {
+func (d *StorageVersionMigrationDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageVersionMigrationDieMut, T]) (*StorageVersionMigrationDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -209,20 +206,20 @@ func (d *StorageVersionMigrationDieMut) DieStamp(fn func(m *StorageVersionMigrat
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *StorageVersionMigrationDieMut) DieStampE[F ~func(m *StorageVersionMigrationDieMut) error](fn F) (*StorageVersionMigrationDieMut, error) {
+func (d *StorageVersionMigrationDieMut) DieStampE[T struct{}](fn die.StampFunc[*StorageVersionMigrationDieMut, T]) (*StorageVersionMigrationDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *StorageVersionMigrationDieMut) DieStampAtomic[F ~func(m *StorageVersionMigrationDieMut) error](fns ...F) (*StorageVersionMigrationDieMut, error) {
+func (d *StorageVersionMigrationDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageVersionMigrationDieMut, T]) (*StorageVersionMigrationDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *StorageVersionMigrationDieMut) DieObserve[F ~func(m *StorageVersionMigrationDieMut, c diebase.Change[*StorageVersionMigrationDie])](fn F) {
+func (d *StorageVersionMigrationDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*StorageVersionMigrationDieMut, *StorageVersionMigrationDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -230,9 +227,9 @@ func (d *StorageVersionMigrationDieMut) DieObserve[F ~func(m *StorageVersionMigr
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *StorageVersionMigrationDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -391,9 +388,9 @@ var storageVersionMigrationFields = diefields.Table{Of: (*StorageVersionMigratio
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionMigrationDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 0)
+func (d *StorageVersionMigrationDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &storageVersionMigrationFields, 0)
 	return v
 }
 
@@ -401,9 +398,9 @@ func (d *StorageVersionMigrationDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionMigrationDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 1)
+func (d *StorageVersionMigrationDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &storageVersionMigrationFields, 1)
 	return v
 }
 
@@ -428,9 +425,9 @@ func (d *StorageVersionMigrationDie) Status() *StorageVersionMigrationStatusDie 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *StorageVersionMigrationDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 0)
+func (d *StorageVersionMigrationDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &storageVersionMigrationFields, 0)
 	return v
 }
 
@@ -438,9 +435,9 @@ func (d *StorageVersionMigrationDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *StorageVersionMigrationDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationFields, 1)
+func (d *StorageVersionMigrationDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &storageVersionMigrationFields, 1)
 	return v
 }
 
@@ -489,17 +486,13 @@ func NewStorageVersionMigrationListMut(items ...*StorageVersionMigrationDieMut) 
 //
 // StorageVersionMigrationSpecDie is immutable: it reads.
 // [StorageVersionMigrationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type StorageVersionMigrationSpecDie struct {
-	diebase.DieBase
-}
+type StorageVersionMigrationSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // StorageVersionMigrationSpecDieMut is the mutable die of [StorageVersionMigrationSpec]: see [StorageVersionMigrationSpecDie].
-type StorageVersionMigrationSpecDieMut struct {
-	diebase.DieMutBase
-}
+type StorageVersionMigrationSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -513,14 +506,14 @@ func (d *StorageVersionMigrationSpecDie) DieStamp(fn func(m *StorageVersionMigra
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *StorageVersionMigrationSpecDie) DieStampE[F ~func(m *StorageVersionMigrationSpecDieMut) error](fn F) (*StorageVersionMigrationSpecDie, error) {
+func (d *StorageVersionMigrationSpecDie) DieStampE[T struct{}](fn die.StampFunc[*StorageVersionMigrationSpecDieMut, T]) (*StorageVersionMigrationSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *StorageVersionMigrationSpecDie) DieStampAtomic[F ~func(m *StorageVersionMigrationSpecDieMut) error](fns ...F) (*StorageVersionMigrationSpecDie, error) {
+func (d *StorageVersionMigrationSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageVersionMigrationSpecDieMut, T]) (*StorageVersionMigrationSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -563,20 +556,20 @@ func (d *StorageVersionMigrationSpecDieMut) DieStamp(fn func(m *StorageVersionMi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *StorageVersionMigrationSpecDieMut) DieStampE[F ~func(m *StorageVersionMigrationSpecDieMut) error](fn F) (*StorageVersionMigrationSpecDieMut, error) {
+func (d *StorageVersionMigrationSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*StorageVersionMigrationSpecDieMut, T]) (*StorageVersionMigrationSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *StorageVersionMigrationSpecDieMut) DieStampAtomic[F ~func(m *StorageVersionMigrationSpecDieMut) error](fns ...F) (*StorageVersionMigrationSpecDieMut, error) {
+func (d *StorageVersionMigrationSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageVersionMigrationSpecDieMut, T]) (*StorageVersionMigrationSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *StorageVersionMigrationSpecDieMut) DieObserve[F ~func(m *StorageVersionMigrationSpecDieMut, c diebase.Change[*StorageVersionMigrationSpecDie])](fn F) {
+func (d *StorageVersionMigrationSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*StorageVersionMigrationSpecDieMut, *StorageVersionMigrationSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -584,9 +577,9 @@ func (d *StorageVersionMigrationSpecDieMut) DieObserve[F ~func(m *StorageVersion
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *StorageVersionMigrationSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -653,17 +646,13 @@ func (d *StorageVersionMigrationSpecDieMut) Resource() *diemetav1.GroupResourceD
 //
 // StorageVersionMigrationStatusDie is immutable: it reads.
 // [StorageVersionMigrationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type StorageVersionMigrationStatusDie struct {
-	diebase.DieBase
-}
+type StorageVersionMigrationStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // StorageVersionMigrationStatusDieMut is the mutable die of [StorageVersionMigrationStatus]: see [StorageVersionMigrationStatusDie].
-type StorageVersionMigrationStatusDieMut struct {
-	diebase.DieMutBase
-}
+type StorageVersionMigrationStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -677,14 +666,14 @@ func (d *StorageVersionMigrationStatusDie) DieStamp(fn func(m *StorageVersionMig
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *StorageVersionMigrationStatusDie) DieStampE[F ~func(m *StorageVersionMigrationStatusDieMut) error](fn F) (*StorageVersionMigrationStatusDie, error) {
+func (d *StorageVersionMigrationStatusDie) DieStampE[T struct{}](fn die.StampFunc[*StorageVersionMigrationStatusDieMut, T]) (*StorageVersionMigrationStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *StorageVersionMigrationStatusDie) DieStampAtomic[F ~func(m *StorageVersionMigrationStatusDieMut) error](fns ...F) (*StorageVersionMigrationStatusDie, error) {
+func (d *StorageVersionMigrationStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageVersionMigrationStatusDieMut, T]) (*StorageVersionMigrationStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -727,20 +716,20 @@ func (d *StorageVersionMigrationStatusDieMut) DieStamp(fn func(m *StorageVersion
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *StorageVersionMigrationStatusDieMut) DieStampE[F ~func(m *StorageVersionMigrationStatusDieMut) error](fn F) (*StorageVersionMigrationStatusDieMut, error) {
+func (d *StorageVersionMigrationStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*StorageVersionMigrationStatusDieMut, T]) (*StorageVersionMigrationStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *StorageVersionMigrationStatusDieMut) DieStampAtomic[F ~func(m *StorageVersionMigrationStatusDieMut) error](fns ...F) (*StorageVersionMigrationStatusDieMut, error) {
+func (d *StorageVersionMigrationStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*StorageVersionMigrationStatusDieMut, T]) (*StorageVersionMigrationStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *StorageVersionMigrationStatusDieMut) DieObserve[F ~func(m *StorageVersionMigrationStatusDieMut, c diebase.Change[*StorageVersionMigrationStatusDie])](fn F) {
+func (d *StorageVersionMigrationStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*StorageVersionMigrationStatusDieMut, *StorageVersionMigrationStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -748,9 +737,9 @@ func (d *StorageVersionMigrationStatusDieMut) DieObserve[F ~func(m *StorageVersi
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *StorageVersionMigrationStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -801,29 +790,33 @@ var storageVersionMigrationStatusFields = diefields.Table{Of: (*StorageVersionMi
 
 // conditions is the latest available observations of the migration's current state.
 func (d *StorageVersionMigrationStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &storageVersionMigrationStatusFields, 0)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &storageVersionMigrationStatusFields, 0)
+	return l
 }
 
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
 // This is the current resource version of given group, version and resource when
 // kube-controller-manager first observes this StorageVersionMigration resource.
-func (d *StorageVersionMigrationStatusDie) ResourceVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationStatusFields, 1)
+func (d *StorageVersionMigrationStatusDie) ResourceVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &storageVersionMigrationStatusFields, 1)
 	return v
 }
 
 // conditions is the latest available observations of the migration's current state.
 func (d *StorageVersionMigrationStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &storageVersionMigrationStatusFields, 0)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &storageVersionMigrationStatusFields, 0)
+	return l
 }
 
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
 // This is the current resource version of given group, version and resource when
 // kube-controller-manager first observes this StorageVersionMigration resource.
-func (d *StorageVersionMigrationStatusDieMut) ResourceVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &storageVersionMigrationStatusFields, 1)
+func (d *StorageVersionMigrationStatusDieMut) ResourceVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &storageVersionMigrationStatusFields, 1)
 	return v
 }
 

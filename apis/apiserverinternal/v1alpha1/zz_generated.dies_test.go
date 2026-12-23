@@ -21,10 +21,8 @@ package v1alpha1_test
 import (
 	apiserverinternalv1alpha1 "k8s.io/api/apiserverinternal/v1alpha1"
 	dieapiserverinternalv1alpha1 "reconciler.io/dies/apis/v2/apiserverinternal/v1alpha1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -45,18 +43,18 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[dieapiserverinternalv1alpha1.ServerStorageVersion, *dieapiserverinternalv1alpha1.ServerStorageVersionDie, *dieapiserverinternalv1alpha1.ServerStorageVersionDieMut]             = (*dieapiserverinternalv1alpha1.ServerStorageVersionDie)(nil)
-	_ diebase.DieMutOf[dieapiserverinternalv1alpha1.ServerStorageVersion, *dieapiserverinternalv1alpha1.ServerStorageVersionDie, *dieapiserverinternalv1alpha1.ServerStorageVersionDieMut]          = (*dieapiserverinternalv1alpha1.ServerStorageVersionDieMut)(nil)
-	_ diefields.DieObjectOf[dieapiserverinternalv1alpha1.StorageVersion, *dieapiserverinternalv1alpha1.StorageVersionDie, *dieapiserverinternalv1alpha1.StorageVersionDieMut]                       = (*dieapiserverinternalv1alpha1.StorageVersionDie)(nil)
-	_ diefields.DieObjectMutOf[dieapiserverinternalv1alpha1.StorageVersion, *dieapiserverinternalv1alpha1.StorageVersionDie, *dieapiserverinternalv1alpha1.StorageVersionDieMut]                    = (*dieapiserverinternalv1alpha1.StorageVersionDieMut)(nil)
-	_ diebase.DieOf[dieapiserverinternalv1alpha1.StorageVersionCondition, *dieapiserverinternalv1alpha1.StorageVersionConditionDie, *dieapiserverinternalv1alpha1.StorageVersionConditionDieMut]    = (*dieapiserverinternalv1alpha1.StorageVersionConditionDie)(nil)
-	_ diebase.DieMutOf[dieapiserverinternalv1alpha1.StorageVersionCondition, *dieapiserverinternalv1alpha1.StorageVersionConditionDie, *dieapiserverinternalv1alpha1.StorageVersionConditionDieMut] = (*dieapiserverinternalv1alpha1.StorageVersionConditionDieMut)(nil)
-	_ diebase.DieOf[dieapiserverinternalv1alpha1.StorageVersionSpec, *dieapiserverinternalv1alpha1.StorageVersionSpecDie, *dieapiserverinternalv1alpha1.StorageVersionSpecDieMut]                   = (*dieapiserverinternalv1alpha1.StorageVersionSpecDie)(nil)
-	_ diebase.DieMutOf[dieapiserverinternalv1alpha1.StorageVersionSpec, *dieapiserverinternalv1alpha1.StorageVersionSpecDie, *dieapiserverinternalv1alpha1.StorageVersionSpecDieMut]                = (*dieapiserverinternalv1alpha1.StorageVersionSpecDieMut)(nil)
-	_ diebase.DieOf[dieapiserverinternalv1alpha1.StorageVersionStatus, *dieapiserverinternalv1alpha1.StorageVersionStatusDie, *dieapiserverinternalv1alpha1.StorageVersionStatusDieMut]             = (*dieapiserverinternalv1alpha1.StorageVersionStatusDie)(nil)
-	_ diebase.DieMutOf[dieapiserverinternalv1alpha1.StorageVersionStatus, *dieapiserverinternalv1alpha1.StorageVersionStatusDie, *dieapiserverinternalv1alpha1.StorageVersionStatusDieMut]          = (*dieapiserverinternalv1alpha1.StorageVersionStatusDieMut)(nil)
-	_ dielists.DieListOf[*dieapiserverinternalv1alpha1.StorageVersionDie]                                                                                                                           = (*dieapiserverinternalv1alpha1.StorageVersionListDie)(nil)
-	_ dielists.DieListOf[*dieapiserverinternalv1alpha1.StorageVersionDieMut]                                                                                                                        = (*dieapiserverinternalv1alpha1.StorageVersionListDieMut)(nil)
+	_ die.DieOf[dieapiserverinternalv1alpha1.ServerStorageVersion, *dieapiserverinternalv1alpha1.ServerStorageVersionDie, *dieapiserverinternalv1alpha1.ServerStorageVersionDieMut]             = (*dieapiserverinternalv1alpha1.ServerStorageVersionDie)(nil)
+	_ die.DieMutOf[dieapiserverinternalv1alpha1.ServerStorageVersion, *dieapiserverinternalv1alpha1.ServerStorageVersionDie, *dieapiserverinternalv1alpha1.ServerStorageVersionDieMut]          = (*dieapiserverinternalv1alpha1.ServerStorageVersionDieMut)(nil)
+	_ die.DieObjectOf[dieapiserverinternalv1alpha1.StorageVersion, *dieapiserverinternalv1alpha1.StorageVersionDie, *dieapiserverinternalv1alpha1.StorageVersionDieMut]                         = (*dieapiserverinternalv1alpha1.StorageVersionDie)(nil)
+	_ die.DieObjectMutOf[dieapiserverinternalv1alpha1.StorageVersion, *dieapiserverinternalv1alpha1.StorageVersionDie, *dieapiserverinternalv1alpha1.StorageVersionDieMut]                      = (*dieapiserverinternalv1alpha1.StorageVersionDieMut)(nil)
+	_ die.DieOf[dieapiserverinternalv1alpha1.StorageVersionCondition, *dieapiserverinternalv1alpha1.StorageVersionConditionDie, *dieapiserverinternalv1alpha1.StorageVersionConditionDieMut]    = (*dieapiserverinternalv1alpha1.StorageVersionConditionDie)(nil)
+	_ die.DieMutOf[dieapiserverinternalv1alpha1.StorageVersionCondition, *dieapiserverinternalv1alpha1.StorageVersionConditionDie, *dieapiserverinternalv1alpha1.StorageVersionConditionDieMut] = (*dieapiserverinternalv1alpha1.StorageVersionConditionDieMut)(nil)
+	_ die.DieOf[dieapiserverinternalv1alpha1.StorageVersionSpec, *dieapiserverinternalv1alpha1.StorageVersionSpecDie, *dieapiserverinternalv1alpha1.StorageVersionSpecDieMut]                   = (*dieapiserverinternalv1alpha1.StorageVersionSpecDie)(nil)
+	_ die.DieMutOf[dieapiserverinternalv1alpha1.StorageVersionSpec, *dieapiserverinternalv1alpha1.StorageVersionSpecDie, *dieapiserverinternalv1alpha1.StorageVersionSpecDieMut]                = (*dieapiserverinternalv1alpha1.StorageVersionSpecDieMut)(nil)
+	_ die.DieOf[dieapiserverinternalv1alpha1.StorageVersionStatus, *dieapiserverinternalv1alpha1.StorageVersionStatusDie, *dieapiserverinternalv1alpha1.StorageVersionStatusDieMut]             = (*dieapiserverinternalv1alpha1.StorageVersionStatusDie)(nil)
+	_ die.DieMutOf[dieapiserverinternalv1alpha1.StorageVersionStatus, *dieapiserverinternalv1alpha1.StorageVersionStatusDie, *dieapiserverinternalv1alpha1.StorageVersionStatusDieMut]          = (*dieapiserverinternalv1alpha1.StorageVersionStatusDieMut)(nil)
+	_ die.DieListOf[*dieapiserverinternalv1alpha1.StorageVersionDie]                                                                                                                            = (*dieapiserverinternalv1alpha1.StorageVersionListDie)(nil)
+	_ die.DieListOf[*dieapiserverinternalv1alpha1.StorageVersionDieMut]                                                                                                                         = (*dieapiserverinternalv1alpha1.StorageVersionListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

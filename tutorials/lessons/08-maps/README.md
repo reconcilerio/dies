@@ -19,7 +19,7 @@ Each section introduces an idea, then gives you a task to try it in the editor t
 
 ## Map handles
 
-A map with string keys, such as an object's labels, is a `die.Map`, and a mutable die's is a `die.MapMut`. Labels and annotations are `*fields.StringMap`s:
+A map with string keys, such as an object's labels, is a `die.Map`, and a mutable die's is a `die.MapMut`. Labels and annotations are `*die.StringMap`s:
 
 | Read                                | Write (mutable dies only)         |
 | ----------------------------------- | --------------------------------- |

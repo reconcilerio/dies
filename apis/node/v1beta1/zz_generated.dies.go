@@ -29,6 +29,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -44,17 +45,13 @@ import (
 //
 // OverheadDie is immutable: it reads.
 // [OverheadDieMut], its mutable die, also writes, as DieStamp passes it.
-type OverheadDie struct {
-	diebase.DieBase
-}
+type OverheadDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // OverheadDieMut is the mutable die of [Overhead]: see [OverheadDie].
-type OverheadDieMut struct {
-	diebase.DieMutBase
-}
+type OverheadDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -68,14 +65,14 @@ func (d *OverheadDie) DieStamp(fn func(m *OverheadDieMut)) *OverheadDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *OverheadDie) DieStampE[F ~func(m *OverheadDieMut) error](fn F) (*OverheadDie, error) {
+func (d *OverheadDie) DieStampE[T struct{}](fn die.StampFunc[*OverheadDieMut, T]) (*OverheadDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *OverheadDie) DieStampAtomic[F ~func(m *OverheadDieMut) error](fns ...F) (*OverheadDie, error) {
+func (d *OverheadDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*OverheadDieMut, T]) (*OverheadDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -112,20 +109,20 @@ func (d *OverheadDieMut) DieStamp(fn func(m *OverheadDieMut)) *OverheadDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *OverheadDieMut) DieStampE[F ~func(m *OverheadDieMut) error](fn F) (*OverheadDieMut, error) {
+func (d *OverheadDieMut) DieStampE[T struct{}](fn die.StampFunc[*OverheadDieMut, T]) (*OverheadDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *OverheadDieMut) DieStampAtomic[F ~func(m *OverheadDieMut) error](fns ...F) (*OverheadDieMut, error) {
+func (d *OverheadDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*OverheadDieMut, T]) (*OverheadDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *OverheadDieMut) DieObserve[F ~func(m *OverheadDieMut, c diebase.Change[*OverheadDie])](fn F) {
+func (d *OverheadDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*OverheadDieMut, *OverheadDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -133,9 +130,9 @@ func (d *OverheadDieMut) DieObserve[F ~func(m *OverheadDieMut, c diebase.Change[
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *OverheadDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -178,14 +175,14 @@ var overheadFields = diefields.Table{Of: (*Overhead)(nil), Annotated: &annotated
 // podFixed represents the fixed resource overhead associated with running a pod.
 func (d *OverheadDie) PodFixed() *diecorev1.QuantityMapByResourceName {
 	m := new(diecorev1.QuantityMapByResourceName)
-	diefields.LocateMap(&m.MapBase, d, &overheadFields, 0)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &overheadFields, 0)
 	return m
 }
 
 // podFixed represents the fixed resource overhead associated with running a pod.
 func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityMapByResourceNameMut {
 	m := new(diecorev1.QuantityMapByResourceNameMut)
-	diefields.LocateMap(&m.MapBase, d, &overheadFields, 0)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &overheadFields, 0)
 	return m
 }
 
@@ -202,17 +199,13 @@ func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityMapByResourceNameMut {
 //
 // RuntimeClassDie is immutable: it reads.
 // [RuntimeClassDieMut], its mutable die, also writes, as DieStamp passes it.
-type RuntimeClassDie struct {
-	diebase.DieBase
-}
+type RuntimeClassDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // RuntimeClassDieMut is the mutable die of [RuntimeClass]: see [RuntimeClassDie].
-type RuntimeClassDieMut struct {
-	diebase.DieMutBase
-}
+type RuntimeClassDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -226,14 +219,14 @@ func (d *RuntimeClassDie) DieStamp(fn func(m *RuntimeClassDieMut)) *RuntimeClass
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RuntimeClassDie) DieStampE[F ~func(m *RuntimeClassDieMut) error](fn F) (*RuntimeClassDie, error) {
+func (d *RuntimeClassDie) DieStampE[T struct{}](fn die.StampFunc[*RuntimeClassDieMut, T]) (*RuntimeClassDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *RuntimeClassDie) DieStampAtomic[F ~func(m *RuntimeClassDieMut) error](fns ...F) (*RuntimeClassDie, error) {
+func (d *RuntimeClassDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RuntimeClassDieMut, T]) (*RuntimeClassDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -345,20 +338,20 @@ func (d *RuntimeClassDieMut) DieStamp(fn func(m *RuntimeClassDieMut)) *RuntimeCl
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *RuntimeClassDieMut) DieStampE[F ~func(m *RuntimeClassDieMut) error](fn F) (*RuntimeClassDieMut, error) {
+func (d *RuntimeClassDieMut) DieStampE[T struct{}](fn die.StampFunc[*RuntimeClassDieMut, T]) (*RuntimeClassDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *RuntimeClassDieMut) DieStampAtomic[F ~func(m *RuntimeClassDieMut) error](fns ...F) (*RuntimeClassDieMut, error) {
+func (d *RuntimeClassDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*RuntimeClassDieMut, T]) (*RuntimeClassDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *RuntimeClassDieMut) DieObserve[F ~func(m *RuntimeClassDieMut, c diebase.Change[*RuntimeClassDie])](fn F) {
+func (d *RuntimeClassDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*RuntimeClassDieMut, *RuntimeClassDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -366,9 +359,9 @@ func (d *RuntimeClassDieMut) DieObserve[F ~func(m *RuntimeClassDieMut, c diebase
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *RuntimeClassDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -500,9 +493,9 @@ var runtimeClassFields = diefields.Table{Of: (*RuntimeClass)(nil), Annotated: &a
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RuntimeClassDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 0)
+func (d *RuntimeClassDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassFields, 0)
 	return v
 }
 
@@ -510,9 +503,9 @@ func (d *RuntimeClassDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RuntimeClassDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 1)
+func (d *RuntimeClassDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassFields, 1)
 	return v
 }
 
@@ -532,9 +525,9 @@ func (d *RuntimeClassDie) Metadata() *diemetav1.ObjectMetaDie {
 // in a pod.
 // The handler must be lowercase, conform to the DNS Label (RFC 1123) requirements,
 // and is immutable.
-func (d *RuntimeClassDie) Handler() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 3)
+func (d *RuntimeClassDie) Handler() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &runtimeClassFields, 3)
 	return v
 }
 
@@ -558,9 +551,9 @@ func (d *RuntimeClassDie) Scheduling() *SchedulingDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *RuntimeClassDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 0)
+func (d *RuntimeClassDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassFields, 0)
 	return v
 }
 
@@ -568,9 +561,9 @@ func (d *RuntimeClassDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *RuntimeClassDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 1)
+func (d *RuntimeClassDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassFields, 1)
 	return v
 }
 
@@ -590,9 +583,9 @@ func (d *RuntimeClassDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // in a pod.
 // The handler must be lowercase, conform to the DNS Label (RFC 1123) requirements,
 // and is immutable.
-func (d *RuntimeClassDieMut) Handler() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &runtimeClassFields, 3)
+func (d *RuntimeClassDieMut) Handler() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &runtimeClassFields, 3)
 	return v
 }
 
@@ -641,17 +634,13 @@ func NewRuntimeClassListMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMu
 //
 // SchedulingDie is immutable: it reads.
 // [SchedulingDieMut], its mutable die, also writes, as DieStamp passes it.
-type SchedulingDie struct {
-	diebase.DieBase
-}
+type SchedulingDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SchedulingDieMut is the mutable die of [Scheduling]: see [SchedulingDie].
-type SchedulingDieMut struct {
-	diebase.DieMutBase
-}
+type SchedulingDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -665,14 +654,14 @@ func (d *SchedulingDie) DieStamp(fn func(m *SchedulingDieMut)) *SchedulingDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SchedulingDie) DieStampE[F ~func(m *SchedulingDieMut) error](fn F) (*SchedulingDie, error) {
+func (d *SchedulingDie) DieStampE[T struct{}](fn die.StampFunc[*SchedulingDieMut, T]) (*SchedulingDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SchedulingDie) DieStampAtomic[F ~func(m *SchedulingDieMut) error](fns ...F) (*SchedulingDie, error) {
+func (d *SchedulingDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SchedulingDieMut, T]) (*SchedulingDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -711,20 +700,20 @@ func (d *SchedulingDieMut) DieStamp(fn func(m *SchedulingDieMut)) *SchedulingDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SchedulingDieMut) DieStampE[F ~func(m *SchedulingDieMut) error](fn F) (*SchedulingDieMut, error) {
+func (d *SchedulingDieMut) DieStampE[T struct{}](fn die.StampFunc[*SchedulingDieMut, T]) (*SchedulingDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SchedulingDieMut) DieStampAtomic[F ~func(m *SchedulingDieMut) error](fns ...F) (*SchedulingDieMut, error) {
+func (d *SchedulingDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SchedulingDieMut, T]) (*SchedulingDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SchedulingDieMut) DieObserve[F ~func(m *SchedulingDieMut, c diebase.Change[*SchedulingDie])](fn F) {
+func (d *SchedulingDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SchedulingDieMut, *SchedulingDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -732,9 +721,9 @@ func (d *SchedulingDieMut) DieObserve[F ~func(m *SchedulingDieMut, c diebase.Cha
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SchedulingDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -782,9 +771,9 @@ var schedulingFields = diefields.Table{Of: (*Scheduling)(nil), Annotated: &annot
 // node matched by this selector. The RuntimeClass nodeSelector is merged
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
-func (d *SchedulingDie) NodeSelector() *diefields.StringMapValue {
-	v := new(diefields.StringMapValue)
-	diefields.LocateField(&v.ValueBase, d, &schedulingFields, 0)
+func (d *SchedulingDie) NodeSelector() *die.StringMapValue {
+	v := new(die.StringMapValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &schedulingFields, 0)
 	return v
 }
 
@@ -792,7 +781,9 @@ func (d *SchedulingDie) NodeSelector() *diefields.StringMapValue {
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
 func (d *SchedulingDie) Tolerations() *TolerationItems {
-	return &TolerationItems{ListBase: diefields.ListOf(d, &schedulingFields, 1)}
+	l := new(TolerationItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &schedulingFields, 1)
+	return l
 }
 
 // nodeSelector lists labels that must be present on nodes that support this
@@ -800,9 +791,9 @@ func (d *SchedulingDie) Tolerations() *TolerationItems {
 // node matched by this selector. The RuntimeClass nodeSelector is merged
 // with a pod's existing nodeSelector. Any conflicts will cause the pod to
 // be rejected in admission.
-func (d *SchedulingDieMut) NodeSelector() *diefields.StringMapValueMut {
-	v := new(diefields.StringMapValueMut)
-	diefields.LocateField(&v.ValueBase, d, &schedulingFields, 0)
+func (d *SchedulingDieMut) NodeSelector() *die.StringMapValueMut {
+	v := new(die.StringMapValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &schedulingFields, 0)
 	return v
 }
 
@@ -810,7 +801,9 @@ func (d *SchedulingDieMut) NodeSelector() *diefields.StringMapValueMut {
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
 func (d *SchedulingDieMut) Tolerations() *TolerationItemsMut {
-	return &TolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &schedulingFields, 1)}
+	l := new(TolerationItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &schedulingFields, 1)
+	return l
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -860,15 +853,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // TolerationItems is the handle of a list of diecorev1.Toleration elements of an immutable die: see
-// [diefields.List].
-type TolerationItems struct{ diefields.ListBase }
+// [die.List].
+type TolerationItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*TolerationItems) DieValue(*[]diecorev1.Toleration) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *TolerationItems) Get() []diecorev1.Toleration {
-	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]diecorev1.Toleration)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -877,7 +870,7 @@ func (l *TolerationItems) Lookup() ([]diecorev1.Toleration, bool) { return l.Get
 // At returns the handle of the element at index i.
 func (l *TolerationItems) At(i int) *diecorev1.TolerationDie {
 	d := new(diecorev1.TolerationDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -893,33 +886,33 @@ func (l *TolerationItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *TolerationItems) Map[R any](fn func(int, *diecorev1.TolerationDie) R) []R {
+func (l *TolerationItems) Map[R any](fn func(i int, t *diecorev1.TolerationDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TolerationItems) Reduce[A any](initial A, fn func(A, int, *diecorev1.TolerationDie) A) A {
+func (l *TolerationItems) Reduce[A any](initial A, fn func(acc A, i int, t *diecorev1.TolerationDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TolerationItems) Filter[B ~bool](fn func(int, *diecorev1.TolerationDie) B) iter.Seq2[int, *diecorev1.TolerationDie] {
+func (l *TolerationItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) iter.Seq2[int, *diecorev1.TolerationDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *TolerationItems) Find[B ~bool](fn func(int, *diecorev1.TolerationDie) B) (int, *diecorev1.TolerationDie, bool) {
+func (l *TolerationItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) (int, *diecorev1.TolerationDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TolerationItems) Any[B ~bool](fn func(int, *diecorev1.TolerationDie) B) bool {
+func (l *TolerationItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TolerationItems) Every[B ~bool](fn func(int, *diecorev1.TolerationDie) B) bool {
+func (l *TolerationItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -927,15 +920,15 @@ func (l *TolerationItems) Every[B ~bool](fn func(int, *diecorev1.TolerationDie) 
 // +k8s:deepcopy-gen=false
 
 // TolerationItemsMut is the handle of a list of diecorev1.Toleration elements of a mutable die: see
-// [diefields.ListMut].
-type TolerationItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type TolerationItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*TolerationItemsMut) DieValue(*[]diecorev1.Toleration) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *TolerationItemsMut) Get() []diecorev1.Toleration {
-	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diecorev1.Toleration)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -944,7 +937,7 @@ func (l *TolerationItemsMut) Lookup() ([]diecorev1.Toleration, bool) { return l.
 // At returns the handle of the element at index i.
 func (l *TolerationItemsMut) At(i int) *diecorev1.TolerationDieMut {
 	d := new(diecorev1.TolerationDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -960,71 +953,71 @@ func (l *TolerationItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *TolerationItemsMut) Map[R any](fn func(int, *diecorev1.TolerationDieMut) R) []R {
+func (l *TolerationItemsMut) Map[R any](fn func(i int, t *diecorev1.TolerationDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *TolerationItemsMut) Reduce[A any](initial A, fn func(A, int, *diecorev1.TolerationDieMut) A) A {
+func (l *TolerationItemsMut) Reduce[A any](initial A, fn func(acc A, i int, t *diecorev1.TolerationDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *TolerationItemsMut) Filter[B ~bool](fn func(int, *diecorev1.TolerationDieMut) B) iter.Seq2[int, *diecorev1.TolerationDieMut] {
+func (l *TolerationItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) iter.Seq2[int, *diecorev1.TolerationDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *TolerationItemsMut) Find[B ~bool](fn func(int, *diecorev1.TolerationDieMut) B) (int, *diecorev1.TolerationDieMut, bool) {
+func (l *TolerationItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) (int, *diecorev1.TolerationDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *TolerationItemsMut) Any[B ~bool](fn func(int, *diecorev1.TolerationDieMut) B) bool {
+func (l *TolerationItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *TolerationItemsMut) Every[B ~bool](fn func(int, *diecorev1.TolerationDieMut) B) bool {
+func (l *TolerationItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.TolerationDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *TolerationItemsMut) DieReadOnly() *TolerationItems {
-	return &TolerationItems{ListBase: l.ListBase}
+	return (*TolerationItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *TolerationItemsMut) DieObserve[F ~func(l *TolerationItemsMut, c diebase.Change[*TolerationItems])](fn F) {
+func (l *TolerationItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*TolerationItemsMut, *TolerationItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *TolerationItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Toleration]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *TolerationItemsMut) Set(items ...die.LocatedAs[diecorev1.Toleration]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *TolerationItemsMut) SetValue(items ...diecorev1.Toleration) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *TolerationItemsMut) Append(items ...diebase.LocatedAs[diecorev1.Toleration]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *TolerationItemsMut) Append(items ...die.LocatedAs[diecorev1.Toleration]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *TolerationItemsMut) AppendValue(items ...diecorev1.Toleration) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *TolerationItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.Toleration]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *TolerationItemsMut) Replace(src die.LocatedAs[[]diecorev1.Toleration]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

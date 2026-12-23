@@ -27,6 +27,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -47,17 +48,13 @@ import (
 //
 // EventDie is immutable: it reads.
 // [EventDieMut], its mutable die, also writes, as DieStamp passes it.
-type EventDie struct {
-	diebase.DieBase
-}
+type EventDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EventDieMut is the mutable die of [Event]: see [EventDie].
-type EventDieMut struct {
-	diebase.DieMutBase
-}
+type EventDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -71,14 +68,14 @@ func (d *EventDie) DieStamp(fn func(m *EventDieMut)) *EventDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EventDie) DieStampE[F ~func(m *EventDieMut) error](fn F) (*EventDie, error) {
+func (d *EventDie) DieStampE[T struct{}](fn die.StampFunc[*EventDieMut, T]) (*EventDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EventDie) DieStampAtomic[F ~func(m *EventDieMut) error](fns ...F) (*EventDie, error) {
+func (d *EventDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EventDieMut, T]) (*EventDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -180,20 +177,20 @@ func (d *EventDieMut) DieStamp(fn func(m *EventDieMut)) *EventDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EventDieMut) DieStampE[F ~func(m *EventDieMut) error](fn F) (*EventDieMut, error) {
+func (d *EventDieMut) DieStampE[T struct{}](fn die.StampFunc[*EventDieMut, T]) (*EventDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EventDieMut) DieStampAtomic[F ~func(m *EventDieMut) error](fns ...F) (*EventDieMut, error) {
+func (d *EventDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EventDieMut, T]) (*EventDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EventDieMut) DieObserve[F ~func(m *EventDieMut, c diebase.Change[*EventDie])](fn F) {
+func (d *EventDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EventDieMut, *EventDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -201,9 +198,9 @@ func (d *EventDieMut) DieObserve[F ~func(m *EventDieMut, c diebase.Change[*Event
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EventDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -338,9 +335,9 @@ var eventFields = diefields.Table{Of: (*Event)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EventDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 0)
+func (d *EventDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 0)
 	return v
 }
 
@@ -348,9 +345,9 @@ func (d *EventDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EventDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 1)
+func (d *EventDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 1)
 	return v
 }
 
@@ -363,7 +360,7 @@ func (d *EventDie) Metadata() *diemetav1.ObjectMetaDie {
 // eventTime is the time when this Event was first observed. It is required.
 func (d *EventDie) EventTime() *MicroTimeValue {
 	v := new(MicroTimeValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 3)
 	return v
 }
 
@@ -374,33 +371,33 @@ func (d *EventDie) Series() *EventSeriesDie {
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
-func (d *EventDie) ReportingController() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 5)
+func (d *EventDie) ReportingController() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 5)
 	return v
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 // This field cannot be empty for new Events and it can have at most 128 characters.
-func (d *EventDie) ReportingInstance() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 6)
+func (d *EventDie) ReportingInstance() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 6)
 	return v
 }
 
 // action is what action was taken/failed regarding to the regarding object. It is machine-readable.
 // This field can have at most 128 characters.
-func (d *EventDie) Action() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 7)
+func (d *EventDie) Action() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 7)
 	return v
 }
 
 // reason is why the action was taken. It is human-readable.
 // This field can have at most 128 characters.
-func (d *EventDie) Reason() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 8)
+func (d *EventDie) Reason() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 8)
 	return v
 }
 
@@ -420,17 +417,17 @@ func (d *EventDie) Related() *diecorev1.ObjectReferenceDie {
 // note is a human-readable description of the status of this operation.
 // Maximal length of the note is 1kB, but libraries should be prepared to
 // handle values up to 64kB.
-func (d *EventDie) Note() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 11)
+func (d *EventDie) Note() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 11)
 	return v
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future.
 // It is machine-readable.
-func (d *EventDie) Type() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 12)
+func (d *EventDie) Type() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 12)
 	return v
 }
 
@@ -442,21 +439,21 @@ func (d *EventDie) DeprecatedSource() *diecorev1.EventSourceDie {
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedFirstTimestamp() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 14)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 14)
 	return v
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDie) DeprecatedLastTimestamp() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 15)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 15)
 	return v
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDie) DeprecatedCount() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 16)
+func (d *EventDie) DeprecatedCount() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventFields, 16)
 	return v
 }
 
@@ -465,9 +462,9 @@ func (d *EventDie) DeprecatedCount() *diefields.Int32Value {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *EventDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 0)
+func (d *EventDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 0)
 	return v
 }
 
@@ -475,9 +472,9 @@ func (d *EventDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *EventDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 1)
+func (d *EventDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 1)
 	return v
 }
 
@@ -490,7 +487,7 @@ func (d *EventDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // eventTime is the time when this Event was first observed. It is required.
 func (d *EventDieMut) EventTime() *MicroTimeValueMut {
 	v := new(MicroTimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 3)
 	return v
 }
 
@@ -501,33 +498,33 @@ func (d *EventDieMut) Series() *EventSeriesDieMut {
 
 // reportingController is the name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.
 // This field cannot be empty for new Events.
-func (d *EventDieMut) ReportingController() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 5)
+func (d *EventDieMut) ReportingController() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 5)
 	return v
 }
 
 // reportingInstance is the ID of the controller instance, e.g. `kubelet-xyzf`.
 // This field cannot be empty for new Events and it can have at most 128 characters.
-func (d *EventDieMut) ReportingInstance() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 6)
+func (d *EventDieMut) ReportingInstance() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 6)
 	return v
 }
 
 // action is what action was taken/failed regarding to the regarding object. It is machine-readable.
 // This field can have at most 128 characters.
-func (d *EventDieMut) Action() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 7)
+func (d *EventDieMut) Action() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 7)
 	return v
 }
 
 // reason is why the action was taken. It is human-readable.
 // This field can have at most 128 characters.
-func (d *EventDieMut) Reason() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 8)
+func (d *EventDieMut) Reason() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 8)
 	return v
 }
 
@@ -547,17 +544,17 @@ func (d *EventDieMut) Related() *diecorev1.ObjectReferenceDieMut {
 // note is a human-readable description of the status of this operation.
 // Maximal length of the note is 1kB, but libraries should be prepared to
 // handle values up to 64kB.
-func (d *EventDieMut) Note() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 11)
+func (d *EventDieMut) Note() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 11)
 	return v
 }
 
 // type is the type of this event (Normal, Warning), new types could be added in the future.
 // It is machine-readable.
-func (d *EventDieMut) Type() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 12)
+func (d *EventDieMut) Type() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 12)
 	return v
 }
 
@@ -569,21 +566,21 @@ func (d *EventDieMut) DeprecatedSource() *diecorev1.EventSourceDieMut {
 // deprecatedFirstTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedFirstTimestamp() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 14)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 14)
 	return v
 }
 
 // deprecatedLastTimestamp is the deprecated field assuring backward compatibility with core.v1 Event type.
 func (d *EventDieMut) DeprecatedLastTimestamp() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 15)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 15)
 	return v
 }
 
 // deprecatedCount is the deprecated field assuring backward compatibility with core.v1 Event type.
-func (d *EventDieMut) DeprecatedCount() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventFields, 16)
+func (d *EventDieMut) DeprecatedCount() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventFields, 16)
 	return v
 }
 
@@ -617,17 +614,13 @@ func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
 //
 // EventSeriesDie is immutable: it reads.
 // [EventSeriesDieMut], its mutable die, also writes, as DieStamp passes it.
-type EventSeriesDie struct {
-	diebase.DieBase
-}
+type EventSeriesDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // EventSeriesDieMut is the mutable die of [EventSeries]: see [EventSeriesDie].
-type EventSeriesDieMut struct {
-	diebase.DieMutBase
-}
+type EventSeriesDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -641,14 +634,14 @@ func (d *EventSeriesDie) DieStamp(fn func(m *EventSeriesDieMut)) *EventSeriesDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EventSeriesDie) DieStampE[F ~func(m *EventSeriesDieMut) error](fn F) (*EventSeriesDie, error) {
+func (d *EventSeriesDie) DieStampE[T struct{}](fn die.StampFunc[*EventSeriesDieMut, T]) (*EventSeriesDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *EventSeriesDie) DieStampAtomic[F ~func(m *EventSeriesDieMut) error](fns ...F) (*EventSeriesDie, error) {
+func (d *EventSeriesDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EventSeriesDieMut, T]) (*EventSeriesDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -687,20 +680,20 @@ func (d *EventSeriesDieMut) DieStamp(fn func(m *EventSeriesDieMut)) *EventSeries
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *EventSeriesDieMut) DieStampE[F ~func(m *EventSeriesDieMut) error](fn F) (*EventSeriesDieMut, error) {
+func (d *EventSeriesDieMut) DieStampE[T struct{}](fn die.StampFunc[*EventSeriesDieMut, T]) (*EventSeriesDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *EventSeriesDieMut) DieStampAtomic[F ~func(m *EventSeriesDieMut) error](fns ...F) (*EventSeriesDieMut, error) {
+func (d *EventSeriesDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*EventSeriesDieMut, T]) (*EventSeriesDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *EventSeriesDieMut) DieObserve[F ~func(m *EventSeriesDieMut, c diebase.Change[*EventSeriesDie])](fn F) {
+func (d *EventSeriesDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*EventSeriesDieMut, *EventSeriesDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -708,9 +701,9 @@ func (d *EventSeriesDieMut) DieObserve[F ~func(m *EventSeriesDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *EventSeriesDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -754,30 +747,30 @@ var eventSeriesFields = diefields.Table{Of: (*EventSeries)(nil), Annotated: &ann
 }}
 
 // count is the number of occurrences in this series up to the last heartbeat time.
-func (d *EventSeriesDie) Count() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 0)
+func (d *EventSeriesDie) Count() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventSeriesFields, 0)
 	return v
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
 func (d *EventSeriesDie) LastObservedTime() *MicroTimeValue {
 	v := new(MicroTimeValue)
-	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &eventSeriesFields, 1)
 	return v
 }
 
 // count is the number of occurrences in this series up to the last heartbeat time.
-func (d *EventSeriesDieMut) Count() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 0)
+func (d *EventSeriesDieMut) Count() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventSeriesFields, 0)
 	return v
 }
 
 // lastObservedTime is the time when last Event from the series was seen before last heartbeat.
 func (d *EventSeriesDieMut) LastObservedTime() *MicroTimeValueMut {
 	v := new(MicroTimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &eventSeriesFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &eventSeriesFields, 1)
 	return v
 }
 
@@ -828,15 +821,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // MicroTimeValue is the handle of a leaf of type diemetav1.MicroTime of an immutable die: see
-// [diefields.Value].
-type MicroTimeValue struct{ diefields.ValueBase }
+// [die.Value].
+type MicroTimeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*MicroTimeValue) DieValue(*diemetav1.MicroTime) {}
 
 // Get returns a copy of the current value.
 func (v *MicroTimeValue) Get() diemetav1.MicroTime {
-	return diefields.ReadValue(&v.ValueBase).(diemetav1.MicroTime)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(diemetav1.MicroTime)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -846,15 +839,15 @@ func (v *MicroTimeValue) Lookup() (diemetav1.MicroTime, bool) { return v.Get(), 
 // +k8s:deepcopy-gen=false
 
 // MicroTimeValueMut is the handle of a leaf of type diemetav1.MicroTime of a mutable die: see
-// [diefields.ValueMut].
-type MicroTimeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type MicroTimeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*MicroTimeValueMut) DieValue(*diemetav1.MicroTime) {}
 
 // Get returns a copy of the current value.
 func (v *MicroTimeValueMut) Get() diemetav1.MicroTime {
-	return diefields.ReadValue(&v.ValueBase).(diemetav1.MicroTime)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(diemetav1.MicroTime)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -862,21 +855,23 @@ func (v *MicroTimeValueMut) Lookup() (diemetav1.MicroTime, bool) { return v.Get(
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *MicroTimeValueMut) DieReadOnly() *MicroTimeValue {
-	return &MicroTimeValue{ValueBase: v.ValueBase}
+	return (*MicroTimeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *MicroTimeValueMut) DieObserve[F ~func(v *MicroTimeValueMut, c diebase.Change[*MicroTimeValue])](fn F) {
+func (v *MicroTimeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*MicroTimeValueMut, *MicroTimeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *MicroTimeValueMut) Set(x diemetav1.MicroTime) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *MicroTimeValueMut) Set(x diemetav1.MicroTime) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *MicroTimeValueMut) Replace(src diebase.LocatedAs[diemetav1.MicroTime]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *MicroTimeValueMut) Replace(src die.LocatedAs[diemetav1.MicroTime]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

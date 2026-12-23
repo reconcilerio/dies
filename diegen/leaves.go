@@ -77,9 +77,9 @@ func libraryLeafName(t types.Type) (string, bool) {
 // those of libraryLeaves, and of a list and a map of strings.
 // TestLibraryHandles writes it.
 func libraryHandles() *file {
-	f := newFile(path.Base(fieldsPackage))
-	f.self = fieldsPackage
-	pg := &pkgGen{pkgMeta: &pkgMeta{p: &packages.Package{PkgPath: fieldsPackage}}, f: f}
+	f := newFile(path.Base(diePackage))
+	f.self = diePackage
+	pg := &pkgGen{pkgMeta: &pkgMeta{p: &packages.Package{PkgPath: diePackage}}, f: f}
 	pg.emitListType("StringItems", &listType{elem: types.Typ[types.String]})
 	pg.emitMapType("StringMap", &mapType{key: types.Typ[types.String], elem: types.Typ[types.String]})
 	for _, l := range libraryLeaves {
@@ -97,7 +97,7 @@ func libraryHandles() *file {
 func (pg *pkgGen) leafType(t types.Type, optional bool) string {
 	suffix := leafSuffix(optional)
 	if name, ok := libraryLeafName(t); ok {
-		return pg.f.use(fieldsPackage) + "." + name + suffix
+		return pg.f.use(diePackage) + "." + name + suffix
 	}
 	name := elemName(t)
 	owner := pg.ownerOf(t)
@@ -209,6 +209,7 @@ func (pg *pkgGen) emitLeafType(name string, l *leafType) {
 		kind, leaf, field, base, set = "Optional", "a pointer leaf", "*"+e, "OptionalMutBase", "SetOptional"
 	}
 	reads := func(on string) {
+		read := readBase("v", "ValueBase", base, on == mut)
 		f.p("")
 		f.p("// DieValue marks the handle as a location of its value. It does nothing.")
 		f.p("func (*%s) DieValue(*%s) {}", on, field)
@@ -223,10 +224,10 @@ func (pg *pkgGen) emitLeafType(name string, l *leafType) {
 			f.p("}")
 			f.p("")
 			f.p("// Ptr returns a copy of the current value, or nil when absent.")
-			f.p("func (v *%s) Ptr() *%s { return die.ReadValue(&v.ValueBase).(*%s) }", on, e, e)
+			f.p("func (v *%s) Ptr() *%s { return die.ReadValue(%s).(*%s) }", on, e, read, e)
 		} else {
 			f.p("// Get returns a copy of the current value.")
-			f.p("func (v *%s) Get() %s { return die.ReadValue(&v.ValueBase).(%s) }", on, e, e)
+			f.p("func (v *%s) Get() %s { return die.ReadValue(%s).(%s) }", on, e, read, e)
 		}
 		f.p("")
 		f.p("// Lookup returns the current value, and whether the leaf is present.")
@@ -234,27 +235,31 @@ func (pg *pkgGen) emitLeafType(name string, l *leafType) {
 	}
 	f.noDeepCopy()
 	f.p("// %s is the handle of %s of type %s of an immutable die: see", name, leaf, e)
-	f.p("// [%s.%s].", f.use(fieldsPackage), kind)
-	f.p("type %s struct{ die.ValueBase }", name)
+	f.p("// [%s.%s].", f.use(diePackage), kind)
+	f.p("type %s die.ValueBase", name)
 	reads(name)
 	f.p("")
 	f.noDeepCopy()
 	f.p("// %s is the handle of %s of type %s of a mutable die: see", mut, leaf, e)
-	f.p("// [%s.%sMut].", f.use(fieldsPackage), kind)
-	f.p("type %s struct{ die.%s }", mut, base)
+	f.p("// [%s.%sMut].", f.use(diePackage), kind)
+	f.p("type %s die.%s", mut, base)
 	reads(mut)
 	f.p("")
 	f.p("// DieReadOnly returns the immutable handle that shares this one's state.")
-	f.p("func (v *%s) DieReadOnly() *%s { return &%s{ValueBase: v.ValueBase} }", mut, name, name)
+	f.p("func (v *%s) DieReadOnly() *%s { return (*%s)(%s) }", mut, name, name, readBase("v", "ValueBase", base, true))
 	f.p("")
 	f.p("// DieObserve observes the value: after each mutation that changes it, fn is")
 	f.p("// called with it and the change.")
-	f.p("func (v *%s) DieObserve[F ~func(v *%s, c die.Change[*%s])](fn F) { die.ObserveLocation(v, fn) }", mut, mut, name)
+	f.p("func (v *%s) DieObserve[T struct{}](fn die.ObserveFunc[*%s, *%s, T]) { die.ObserveLocation(v, fn) }", mut, mut, name)
 	f.p("")
 	f.p("// Set records the value as intent, even when it is the zero value.")
-	f.p("func (v *%s) Set(x %s) { die.%s(&v.%s, &x) }", mut, e, set, base)
+	f.p("func (v *%s) Set(x %s) { die.%s((*die.%s)(v), &x) }", mut, e, set, base)
 	f.p("")
 	f.p("// Replace records src's value, or that the leaf is absent, as intent.")
-	f.p("func (v *%s) Replace(src die.LocatedAs[%s]) { die.ReplaceValue(&v.OptionalMutBase, src) }", mut, field)
+	optional := "(*die.OptionalMutBase)(v)"
+	if !l.optional {
+		optional = "die.OptionalOfMut((*die.ValueMutBase)(v))"
+	}
+	f.p("func (v *%s) Replace(src die.LocatedAs[%s]) { die.ReplaceValue(%s, src) }", mut, field, optional)
 	f.p("")
 }

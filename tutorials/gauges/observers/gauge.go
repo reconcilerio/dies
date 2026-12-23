@@ -21,7 +21,6 @@ import (
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 )
 
 // input is the Deployment input.yaml holds, embedded.
@@ -54,7 +53,7 @@ func Gauge() {
 
 	// label the pods with the app's image tag: an observer of one location,
 	// which writes within the spec, and so calls the spec's observer
-	m.DieObserveAt(m.Spec().Template().Spec().Containers().At("app").Image(), func(image *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	m.DieObserveAt(m.Spec().Template().Spec().Containers().At("app").Image(), func(image *die.StringValueMut, c die.Change[*die.StringValue]) {
 		_, tag, _ := strings.Cut(image.Get(), ":")
 		m := image.DieRoot().(*dieappsv1.DeploymentDieMut)
 		m.Spec().Template().Metadata().Labels().Set("version", tag)

@@ -44,7 +44,7 @@ func TestListTypeNames(t *testing.T) {
 		{types.Typ[types.Int64], "Int64Items"},
 		{types.NewSlice(types.Typ[types.Int64]), "Int64SliceItems"},
 		{types.NewMap(types.Typ[types.String], types.Typ[types.Int64]), "Int64MapItems"},
-		{types.Typ[types.String], "diefields.StringItems"},
+		{types.Typ[types.String], "die.StringItems"},
 	} {
 		if got := pg.listType(c.elem, nil); got != c.want {
 			t.Errorf("a list of %s is %s, want %s", c.elem, got, c.want)

@@ -23,6 +23,7 @@ package workload
 import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -37,17 +38,13 @@ import (
 //
 // WorkloadDie is immutable: it reads.
 // [WorkloadDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadDie struct {
-	diebase.DieBase
-}
+type WorkloadDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadDieMut is the mutable die of [Workload]: see [WorkloadDie].
-type WorkloadDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -61,14 +58,14 @@ func (d *WorkloadDie) DieStamp(fn func(m *WorkloadDieMut)) *WorkloadDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadDie) DieStampE[F ~func(m *WorkloadDieMut) error](fn F) (*WorkloadDie, error) {
+func (d *WorkloadDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadDie) DieStampAtomic[F ~func(m *WorkloadDieMut) error](fns ...F) (*WorkloadDie, error) {
+func (d *WorkloadDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -105,20 +102,20 @@ func (d *WorkloadDieMut) DieStamp(fn func(m *WorkloadDieMut)) *WorkloadDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadDieMut) DieStampE[F ~func(m *WorkloadDieMut) error](fn F) (*WorkloadDieMut, error) {
+func (d *WorkloadDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadDieMut) DieStampAtomic[F ~func(m *WorkloadDieMut) error](fns ...F) (*WorkloadDieMut, error) {
+func (d *WorkloadDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadDieMut) DieObserve[F ~func(m *WorkloadDieMut, c diebase.Change[*WorkloadDie])](fn F) {
+func (d *WorkloadDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadDieMut, *WorkloadDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -126,9 +123,9 @@ func (d *WorkloadDieMut) DieObserve[F ~func(m *WorkloadDieMut, c diebase.Change[
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 

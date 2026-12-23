@@ -27,23 +27,19 @@ import (
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/v2/die"
-	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/unstructured"
 )
-
-// countSpec is a named type of observer, which DieObserve takes as it does a
-// literal.
-type countSpec func(m *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie])
 
 // A mutable die's DieObserve observes the die in place, as part of its root,
 // and in the copies of its root.
 func TestDieObserveOfAMutableDie(t *testing.T) {
 	m := dieappsv1.DeploymentBlank.DieMutable()
 	var log []string
-	m.Spec().DieObserve(countSpec(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
+	count := func(spec *dieappsv1.DeploymentSpecDieMut, c die.Change[*dieappsv1.DeploymentSpecDie]) {
 		log = append(log, fmt.Sprintf("%d to %d", c.Before.MinReadySeconds().Get(), c.After.MinReadySeconds().Get()))
 		die.Root(spec).(*dieappsv1.DeploymentDieMut).Metadata().Labels().Set("ready", fmt.Sprint(spec.MinReadySeconds().Get()))
-	}))
+	}
+	m.Spec().DieObserve(count)     // a function, as it does a literal
 	m.Metadata().Name().Set("web") // not the spec
 	m.Spec().MinReadySeconds().Set(3)
 	stamped := m.DieImmutable().DieStamp(func(m *dieappsv1.DeploymentDieMut) { m.Spec().MinReadySeconds().Set(5) })
@@ -79,21 +75,21 @@ func TestDieObserveOfHandles(t *testing.T) {
 	pod.Tolerations().DieObserve(func(l *diecorev1.TolerationItemsMut, c die.Change[*diecorev1.TolerationItems]) {
 		note("tolerations %d to %d", c.Before.Len(), l.Len())
 	})
-	m.Metadata().Labels().DieObserve(func(l *fields.StringMapMut, c die.Change[*fields.StringMap]) {
+	m.Metadata().Labels().DieObserve(func(l *die.StringMapMut, c die.Change[*die.StringMap]) {
 		note("labels %q to %q", c.Before.Keys(), l.Keys())
 	})
-	m.Metadata().Labels().Entry("a").DieObserve(func(v *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	m.Metadata().Labels().Entry("a").DieObserve(func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
 		note("a %q to %q", c.Before.Get(), v.Get())
 	})
-	pod.HostNetwork().DieObserve(func(v *fields.BoolValueMut, c die.Change[*fields.BoolValue]) {
+	pod.HostNetwork().DieObserve(func(v *die.BoolValueMut, c die.Change[*die.BoolValue]) {
 		note("host network %t to %t", c.Before.Get(), v.Get())
 	})
-	pod.TerminationGracePeriodSeconds().DieObserve(func(v *fields.Int64OptionalMut, c die.Change[*fields.Int64Optional]) {
+	pod.TerminationGracePeriodSeconds().DieObserve(func(v *die.Int64OptionalMut, c die.Change[*die.Int64Optional]) {
 		note("grace period %t to %t", c.Before.Has(), v.Has())
 		// a handle's observer writes anywhere in the die
 		v.DieRoot().(*diecorev1.PodDieMut).Metadata().Annotations().Set("grace", fmt.Sprint(v.Get()))
 	})
-	fields.EntryMutOf(m.Metadata().Annotations(), "grace").DieObserve(func(v *fields.AnyValueMut[string], c die.Change[*fields.AnyValue[string]]) {
+	die.EntryMutOf(m.Metadata().Annotations(), "grace").DieObserve(func(v *die.AnyValueMut[string], c die.Change[*die.AnyValue[string]]) {
 		note("annotation %q to %q", c.Before.Get(), v.Get())
 	})
 
@@ -125,10 +121,10 @@ func TestDieObserveOfEveryElement(t *testing.T) {
 	pod.Containers().AtEach().DieObserve(func(m *diecorev1.ContainerDieMut, c die.Change[*diecorev1.ContainerDie]) {
 		log = append(log, fmt.Sprintf("%s %t to %t", m.DiePath(), die.Has(c.Before), die.Has(c.After)))
 	})
-	pod.Containers().AtEach().Image().DieObserve(func(v *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	pod.Containers().AtEach().Image().DieObserve(func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
 		log = append(log, fmt.Sprintf("%s %q to %q", v.DiePath(), c.Before.Get(), c.After.Get()))
 	})
-	d.Metadata().Labels().AtEach().DieObserve(func(v *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	d.Metadata().Labels().AtEach().DieObserve(func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
 		log = append(log, fmt.Sprintf("%s %q to %q", v.DiePath(), c.Before.Get(), c.After.Get()))
 	})
 	for _, o := range die.Observers(d) {
@@ -166,8 +162,8 @@ func TestCopiesKeepHandlesObservers(t *testing.T) {
 	calls := map[string]int{}
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	image := d.Spec().Template().Spec().Containers().At("app").Image()
-	image.DieObserve(func(*fields.StringValueMut, die.Change[*fields.StringValue]) { calls["handle"]++ })
-	d.DieObserveAt(image, func(*fields.StringValueMut, die.Change[*fields.StringValue]) { calls["root"]++ })
+	image.DieObserve(func(*die.StringValueMut, die.Change[*die.StringValue]) { calls["handle"]++ })
+	d.DieObserveAt(image, func(*die.StringValueMut, die.Change[*die.StringValue]) { calls["root"]++ })
 	d.Spec().Template().Spec().DieImmutable().DieStamp(func(m *diecorev1.PodSpecDieMut) { m.Containers().At("app").Image().Set("x") })
 	if calls["handle"] != 1 || calls["root"] != 0 {
 		t.Errorf("a pod spec's copy called %v, want only the handle's", calls)
@@ -185,8 +181,8 @@ func TestCopiesKeepHandlesObservers(t *testing.T) {
 // keeps it, as an observer of the copy alone.
 func TestCopiesOfAnElementKeepItsObservers(t *testing.T) {
 	var log []string
-	note := func(who string) func(*fields.StringValueMut, die.Change[*fields.StringValue]) {
-		return func(v *fields.StringValueMut, c die.Change[*fields.StringValue]) {
+	note := func(who string) func(*die.StringValueMut, die.Change[*die.StringValue]) {
+		return func(v *die.StringValueMut, c die.Change[*die.StringValue]) {
 			log = append(log, fmt.Sprintf("%s %s %q to %q", who, v.DiePath(), c.Before.Get(), c.After.Get()))
 		}
 	}
@@ -261,7 +257,7 @@ func TestCopiesOfAnElementKeepItsObservers(t *testing.T) {
 func TestDieObserveAtEveryElementOfAnother(t *testing.T) {
 	m := diecorev1.PodBlank.DieMutable()
 	containers := m.Spec().Containers()
-	fn := func(*fields.StringValueMut, die.Change[*fields.StringValue]) {}
+	fn := func(*die.StringValueMut, die.Change[*die.StringValue]) {}
 	panicsWith(t, "isn't within", func() { containers.AtEach().DieObserveAt(containers.At("app").Image(), fn) })
 	panicsWith(t, "isn't within", func() { containers.At("app").DieObserveAt(containers.AtEach().Image(), fn) })
 }

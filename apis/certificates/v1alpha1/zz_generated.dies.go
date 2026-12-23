@@ -26,6 +26,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -55,17 +56,13 @@ import (
 //
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
-type ClusterTrustBundleDie struct {
-	diebase.DieBase
-}
+type ClusterTrustBundleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
-type ClusterTrustBundleDieMut struct {
-	diebase.DieMutBase
-}
+type ClusterTrustBundleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -79,14 +76,14 @@ func (d *ClusterTrustBundleDie) DieStamp(fn func(m *ClusterTrustBundleDieMut)) *
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleDie) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDie, error) {
+func (d *ClusterTrustBundleDie) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ClusterTrustBundleDie) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDie, error) {
+func (d *ClusterTrustBundleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -206,20 +203,20 @@ func (d *ClusterTrustBundleDieMut) DieStamp(fn func(m *ClusterTrustBundleDieMut)
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleDieMut) DieStampE[F ~func(m *ClusterTrustBundleDieMut) error](fn F) (*ClusterTrustBundleDieMut, error) {
+func (d *ClusterTrustBundleDieMut) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ClusterTrustBundleDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleDieMut) error](fns ...F) (*ClusterTrustBundleDieMut, error) {
+func (d *ClusterTrustBundleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleDieMut, T]) (*ClusterTrustBundleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ClusterTrustBundleDieMut) DieObserve[F ~func(m *ClusterTrustBundleDieMut, c diebase.Change[*ClusterTrustBundleDie])](fn F) {
+func (d *ClusterTrustBundleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ClusterTrustBundleDieMut, *ClusterTrustBundleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -227,9 +224,9 @@ func (d *ClusterTrustBundleDieMut) DieObserve[F ~func(m *ClusterTrustBundleDieMu
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ClusterTrustBundleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -375,9 +372,9 @@ var clusterTrustBundleFields = diefields.Table{Of: (*ClusterTrustBundle)(nil), A
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+func (d *ClusterTrustBundleDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleFields, 0)
 	return v
 }
 
@@ -385,9 +382,9 @@ func (d *ClusterTrustBundleDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+func (d *ClusterTrustBundleDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleFields, 1)
 	return v
 }
 
@@ -406,9 +403,9 @@ func (d *ClusterTrustBundleDie) Spec() *ClusterTrustBundleSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ClusterTrustBundleDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 0)
+func (d *ClusterTrustBundleDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleFields, 0)
 	return v
 }
 
@@ -416,9 +413,9 @@ func (d *ClusterTrustBundleDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ClusterTrustBundleDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleFields, 1)
+func (d *ClusterTrustBundleDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleFields, 1)
 	return v
 }
 
@@ -461,17 +458,13 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 //
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase
-}
+type ClusterTrustBundleSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
-type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase
-}
+type ClusterTrustBundleSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -485,14 +478,14 @@ func (d *ClusterTrustBundleSpecDie) DieStamp(fn func(m *ClusterTrustBundleSpecDi
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleSpecDie) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDie, error) {
+func (d *ClusterTrustBundleSpecDie) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ClusterTrustBundleSpecDie) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDie, error) {
+func (d *ClusterTrustBundleSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -535,20 +528,20 @@ func (d *ClusterTrustBundleSpecDieMut) DieStamp(fn func(m *ClusterTrustBundleSpe
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ClusterTrustBundleSpecDieMut) DieStampE[F ~func(m *ClusterTrustBundleSpecDieMut) error](fn F) (*ClusterTrustBundleSpecDieMut, error) {
+func (d *ClusterTrustBundleSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ClusterTrustBundleSpecDieMut) DieStampAtomic[F ~func(m *ClusterTrustBundleSpecDieMut) error](fns ...F) (*ClusterTrustBundleSpecDieMut, error) {
+func (d *ClusterTrustBundleSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ClusterTrustBundleSpecDieMut, T]) (*ClusterTrustBundleSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ClusterTrustBundleSpecDieMut) DieObserve[F ~func(m *ClusterTrustBundleSpecDieMut, c diebase.Change[*ClusterTrustBundleSpecDie])](fn F) {
+func (d *ClusterTrustBundleSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ClusterTrustBundleSpecDieMut, *ClusterTrustBundleSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -556,9 +549,9 @@ func (d *ClusterTrustBundleSpecDieMut) DieObserve[F ~func(m *ClusterTrustBundleS
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ClusterTrustBundleSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -623,9 +616,9 @@ var clusterTrustBundleSpecFields = diefields.Table{Of: (*ClusterTrustBundleSpec)
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDie) SignerName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+func (d *ClusterTrustBundleSpecDie) SignerName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecFields, 0)
 	return v
 }
 
@@ -640,9 +633,9 @@ func (d *ClusterTrustBundleSpecDie) SignerName() *diefields.StringValue {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDie) TrustBundle() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+func (d *ClusterTrustBundleSpecDie) TrustBundle() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &clusterTrustBundleSpecFields, 1)
 	return v
 }
 
@@ -664,9 +657,9 @@ func (d *ClusterTrustBundleSpecDie) TrustBundle() *diefields.StringValue {
 //
 // List/watch requests for ClusterTrustBundles can filter on this field
 // using a `spec.signerName=NAME` field selector.
-func (d *ClusterTrustBundleSpecDieMut) SignerName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 0)
+func (d *ClusterTrustBundleSpecDieMut) SignerName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecFields, 0)
 	return v
 }
 
@@ -681,9 +674,9 @@ func (d *ClusterTrustBundleSpecDieMut) SignerName() *diefields.StringValueMut {
 // Users of ClusterTrustBundles, including Kubelet, are free to reorder and
 // deduplicate certificate blocks in this file according to their own logic,
 // as well as to drop PEM block headers and inter-block data.
-func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &clusterTrustBundleSpecFields, 1)
+func (d *ClusterTrustBundleSpecDieMut) TrustBundle() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &clusterTrustBundleSpecFields, 1)
 	return v
 }
 

@@ -29,6 +29,7 @@ import (
 	intstr "k8s.io/apimachinery/pkg/util/intstr"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -45,17 +46,13 @@ import (
 //
 // HTTPIngressPathDie is immutable: it reads.
 // [HTTPIngressPathDieMut], its mutable die, also writes, as DieStamp passes it.
-type HTTPIngressPathDie struct {
-	diebase.DieBase
-}
+type HTTPIngressPathDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // HTTPIngressPathDieMut is the mutable die of [HTTPIngressPath]: see [HTTPIngressPathDie].
-type HTTPIngressPathDieMut struct {
-	diebase.DieMutBase
-}
+type HTTPIngressPathDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -69,14 +66,14 @@ func (d *HTTPIngressPathDie) DieStamp(fn func(m *HTTPIngressPathDieMut)) *HTTPIn
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HTTPIngressPathDie) DieStampE[F ~func(m *HTTPIngressPathDieMut) error](fn F) (*HTTPIngressPathDie, error) {
+func (d *HTTPIngressPathDie) DieStampE[T struct{}](fn die.StampFunc[*HTTPIngressPathDieMut, T]) (*HTTPIngressPathDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *HTTPIngressPathDie) DieStampAtomic[F ~func(m *HTTPIngressPathDieMut) error](fns ...F) (*HTTPIngressPathDie, error) {
+func (d *HTTPIngressPathDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HTTPIngressPathDieMut, T]) (*HTTPIngressPathDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -115,20 +112,20 @@ func (d *HTTPIngressPathDieMut) DieStamp(fn func(m *HTTPIngressPathDieMut)) *HTT
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HTTPIngressPathDieMut) DieStampE[F ~func(m *HTTPIngressPathDieMut) error](fn F) (*HTTPIngressPathDieMut, error) {
+func (d *HTTPIngressPathDieMut) DieStampE[T struct{}](fn die.StampFunc[*HTTPIngressPathDieMut, T]) (*HTTPIngressPathDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *HTTPIngressPathDieMut) DieStampAtomic[F ~func(m *HTTPIngressPathDieMut) error](fns ...F) (*HTTPIngressPathDieMut, error) {
+func (d *HTTPIngressPathDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HTTPIngressPathDieMut, T]) (*HTTPIngressPathDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *HTTPIngressPathDieMut) DieObserve[F ~func(m *HTTPIngressPathDieMut, c diebase.Change[*HTTPIngressPathDie])](fn F) {
+func (d *HTTPIngressPathDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*HTTPIngressPathDieMut, *HTTPIngressPathDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -136,9 +133,9 @@ func (d *HTTPIngressPathDieMut) DieObserve[F ~func(m *HTTPIngressPathDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *HTTPIngressPathDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -186,9 +183,9 @@ var hTTPIngressPathFields = diefields.Table{Of: (*HTTPIngressPath)(nil), Annotat
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
-func (d *HTTPIngressPathDie) Path() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+func (d *HTTPIngressPathDie) Path() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &hTTPIngressPathFields, 0)
 	return v
 }
 
@@ -210,7 +207,7 @@ func (d *HTTPIngressPathDie) Path() *diefields.StringValue {
 // Defaults to ImplementationSpecific.
 func (d *HTTPIngressPathDie) PathType() *PathTypeOptional {
 	v := new(PathTypeOptional)
-	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &hTTPIngressPathFields, 1)
 	return v
 }
 
@@ -224,9 +221,9 @@ func (d *HTTPIngressPathDie) Backend() *IngressBackendDie {
 // contain characters disallowed from the conventional "path" part of a URL
 // as defined by RFC 3986. Paths must begin with a '/' and must be present
 // when using PathType with value "Exact" or "Prefix".
-func (d *HTTPIngressPathDieMut) Path() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 0)
+func (d *HTTPIngressPathDieMut) Path() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &hTTPIngressPathFields, 0)
 	return v
 }
 
@@ -248,7 +245,7 @@ func (d *HTTPIngressPathDieMut) Path() *diefields.StringValueMut {
 // Defaults to ImplementationSpecific.
 func (d *HTTPIngressPathDieMut) PathType() *PathTypeOptionalMut {
 	v := new(PathTypeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &hTTPIngressPathFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &hTTPIngressPathFields, 1)
 	return v
 }
 
@@ -269,17 +266,13 @@ func (d *HTTPIngressPathDieMut) Backend() *IngressBackendDieMut {
 //
 // HTTPIngressRuleValueDie is immutable: it reads.
 // [HTTPIngressRuleValueDieMut], its mutable die, also writes, as DieStamp passes it.
-type HTTPIngressRuleValueDie struct {
-	diebase.DieBase
-}
+type HTTPIngressRuleValueDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // HTTPIngressRuleValueDieMut is the mutable die of [HTTPIngressRuleValue]: see [HTTPIngressRuleValueDie].
-type HTTPIngressRuleValueDieMut struct {
-	diebase.DieMutBase
-}
+type HTTPIngressRuleValueDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -293,14 +286,14 @@ func (d *HTTPIngressRuleValueDie) DieStamp(fn func(m *HTTPIngressRuleValueDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HTTPIngressRuleValueDie) DieStampE[F ~func(m *HTTPIngressRuleValueDieMut) error](fn F) (*HTTPIngressRuleValueDie, error) {
+func (d *HTTPIngressRuleValueDie) DieStampE[T struct{}](fn die.StampFunc[*HTTPIngressRuleValueDieMut, T]) (*HTTPIngressRuleValueDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *HTTPIngressRuleValueDie) DieStampAtomic[F ~func(m *HTTPIngressRuleValueDieMut) error](fns ...F) (*HTTPIngressRuleValueDie, error) {
+func (d *HTTPIngressRuleValueDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HTTPIngressRuleValueDieMut, T]) (*HTTPIngressRuleValueDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -339,20 +332,20 @@ func (d *HTTPIngressRuleValueDieMut) DieStamp(fn func(m *HTTPIngressRuleValueDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *HTTPIngressRuleValueDieMut) DieStampE[F ~func(m *HTTPIngressRuleValueDieMut) error](fn F) (*HTTPIngressRuleValueDieMut, error) {
+func (d *HTTPIngressRuleValueDieMut) DieStampE[T struct{}](fn die.StampFunc[*HTTPIngressRuleValueDieMut, T]) (*HTTPIngressRuleValueDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *HTTPIngressRuleValueDieMut) DieStampAtomic[F ~func(m *HTTPIngressRuleValueDieMut) error](fns ...F) (*HTTPIngressRuleValueDieMut, error) {
+func (d *HTTPIngressRuleValueDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*HTTPIngressRuleValueDieMut, T]) (*HTTPIngressRuleValueDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *HTTPIngressRuleValueDieMut) DieObserve[F ~func(m *HTTPIngressRuleValueDieMut, c diebase.Change[*HTTPIngressRuleValueDie])](fn F) {
+func (d *HTTPIngressRuleValueDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*HTTPIngressRuleValueDieMut, *HTTPIngressRuleValueDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -360,9 +353,9 @@ func (d *HTTPIngressRuleValueDieMut) DieObserve[F ~func(m *HTTPIngressRuleValueD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *HTTPIngressRuleValueDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -410,12 +403,16 @@ var hTTPIngressRuleValueFields = diefields.Table{Of: (*HTTPIngressRuleValue)(nil
 
 // paths is a collection of paths that map requests to backends.
 func (d *HTTPIngressRuleValueDie) Paths() *HTTPIngressPathItems {
-	return &HTTPIngressPathItems{ListBase: diefields.ListOf(d, &hTTPIngressRuleValueFields, 0)}
+	l := new(HTTPIngressPathItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &hTTPIngressRuleValueFields, 0)
+	return l
 }
 
 // paths is a collection of paths that map requests to backends.
 func (d *HTTPIngressRuleValueDieMut) Paths() *HTTPIngressPathItemsMut {
-	return &HTTPIngressPathItemsMut{ListMutBase: diefields.ListMutOf(d, &hTTPIngressRuleValueFields, 0)}
+	l := new(HTTPIngressPathItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &hTTPIngressRuleValueFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -431,17 +428,13 @@ func (d *HTTPIngressRuleValueDieMut) Paths() *HTTPIngressPathItemsMut {
 //
 // IPAddressDie is immutable: it reads.
 // [IPAddressDieMut], its mutable die, also writes, as DieStamp passes it.
-type IPAddressDie struct {
-	diebase.DieBase
-}
+type IPAddressDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IPAddressDieMut is the mutable die of [IPAddress]: see [IPAddressDie].
-type IPAddressDieMut struct {
-	diebase.DieMutBase
-}
+type IPAddressDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -455,14 +448,14 @@ func (d *IPAddressDie) DieStamp(fn func(m *IPAddressDieMut)) *IPAddressDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IPAddressDie) DieStampE[F ~func(m *IPAddressDieMut) error](fn F) (*IPAddressDie, error) {
+func (d *IPAddressDie) DieStampE[T struct{}](fn die.StampFunc[*IPAddressDieMut, T]) (*IPAddressDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IPAddressDie) DieStampAtomic[F ~func(m *IPAddressDieMut) error](fns ...F) (*IPAddressDie, error) {
+func (d *IPAddressDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IPAddressDieMut, T]) (*IPAddressDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -570,20 +563,20 @@ func (d *IPAddressDieMut) DieStamp(fn func(m *IPAddressDieMut)) *IPAddressDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IPAddressDieMut) DieStampE[F ~func(m *IPAddressDieMut) error](fn F) (*IPAddressDieMut, error) {
+func (d *IPAddressDieMut) DieStampE[T struct{}](fn die.StampFunc[*IPAddressDieMut, T]) (*IPAddressDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IPAddressDieMut) DieStampAtomic[F ~func(m *IPAddressDieMut) error](fns ...F) (*IPAddressDieMut, error) {
+func (d *IPAddressDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IPAddressDieMut, T]) (*IPAddressDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IPAddressDieMut) DieObserve[F ~func(m *IPAddressDieMut, c diebase.Change[*IPAddressDie])](fn F) {
+func (d *IPAddressDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IPAddressDieMut, *IPAddressDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -591,9 +584,9 @@ func (d *IPAddressDieMut) DieObserve[F ~func(m *IPAddressDieMut, c diebase.Chang
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IPAddressDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -721,9 +714,9 @@ var iPAddressFields = diefields.Table{Of: (*IPAddress)(nil), Annotated: &annotat
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IPAddressDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 0)
+func (d *IPAddressDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &iPAddressFields, 0)
 	return v
 }
 
@@ -731,9 +724,9 @@ func (d *IPAddressDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IPAddressDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 1)
+func (d *IPAddressDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &iPAddressFields, 1)
 	return v
 }
 
@@ -754,9 +747,9 @@ func (d *IPAddressDie) Spec() *IPAddressSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IPAddressDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 0)
+func (d *IPAddressDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &iPAddressFields, 0)
 	return v
 }
 
@@ -764,9 +757,9 @@ func (d *IPAddressDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IPAddressDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &iPAddressFields, 1)
+func (d *IPAddressDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &iPAddressFields, 1)
 	return v
 }
 
@@ -811,17 +804,13 @@ func NewIPAddressListMut(items ...*IPAddressDieMut) *IPAddressListDieMut {
 //
 // IPAddressSpecDie is immutable: it reads.
 // [IPAddressSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type IPAddressSpecDie struct {
-	diebase.DieBase
-}
+type IPAddressSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IPAddressSpecDieMut is the mutable die of [IPAddressSpec]: see [IPAddressSpecDie].
-type IPAddressSpecDieMut struct {
-	diebase.DieMutBase
-}
+type IPAddressSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -835,14 +824,14 @@ func (d *IPAddressSpecDie) DieStamp(fn func(m *IPAddressSpecDieMut)) *IPAddressS
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IPAddressSpecDie) DieStampE[F ~func(m *IPAddressSpecDieMut) error](fn F) (*IPAddressSpecDie, error) {
+func (d *IPAddressSpecDie) DieStampE[T struct{}](fn die.StampFunc[*IPAddressSpecDieMut, T]) (*IPAddressSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IPAddressSpecDie) DieStampAtomic[F ~func(m *IPAddressSpecDieMut) error](fns ...F) (*IPAddressSpecDie, error) {
+func (d *IPAddressSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IPAddressSpecDieMut, T]) (*IPAddressSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -881,20 +870,20 @@ func (d *IPAddressSpecDieMut) DieStamp(fn func(m *IPAddressSpecDieMut)) *IPAddre
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IPAddressSpecDieMut) DieStampE[F ~func(m *IPAddressSpecDieMut) error](fn F) (*IPAddressSpecDieMut, error) {
+func (d *IPAddressSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*IPAddressSpecDieMut, T]) (*IPAddressSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IPAddressSpecDieMut) DieStampAtomic[F ~func(m *IPAddressSpecDieMut) error](fns ...F) (*IPAddressSpecDieMut, error) {
+func (d *IPAddressSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IPAddressSpecDieMut, T]) (*IPAddressSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IPAddressSpecDieMut) DieObserve[F ~func(m *IPAddressSpecDieMut, c diebase.Change[*IPAddressSpecDie])](fn F) {
+func (d *IPAddressSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IPAddressSpecDieMut, *IPAddressSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -902,9 +891,9 @@ func (d *IPAddressSpecDieMut) DieObserve[F ~func(m *IPAddressSpecDieMut, c dieba
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IPAddressSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -968,17 +957,13 @@ func (d *IPAddressSpecDieMut) ParentRef() *ParentReferenceDieMut {
 //
 // IngressDie is immutable: it reads.
 // [IngressDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressDie struct {
-	diebase.DieBase
-}
+type IngressDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressDieMut is the mutable die of [Ingress]: see [IngressDie].
-type IngressDieMut struct {
-	diebase.DieMutBase
-}
+type IngressDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -992,14 +977,14 @@ func (d *IngressDie) DieStamp(fn func(m *IngressDieMut)) *IngressDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressDie) DieStampE[F ~func(m *IngressDieMut) error](fn F) (*IngressDie, error) {
+func (d *IngressDie) DieStampE[T struct{}](fn die.StampFunc[*IngressDieMut, T]) (*IngressDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressDie) DieStampAtomic[F ~func(m *IngressDieMut) error](fns ...F) (*IngressDie, error) {
+func (d *IngressDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressDieMut, T]) (*IngressDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1105,20 +1090,20 @@ func (d *IngressDieMut) DieStamp(fn func(m *IngressDieMut)) *IngressDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressDieMut) DieStampE[F ~func(m *IngressDieMut) error](fn F) (*IngressDieMut, error) {
+func (d *IngressDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressDieMut, T]) (*IngressDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressDieMut) DieStampAtomic[F ~func(m *IngressDieMut) error](fns ...F) (*IngressDieMut, error) {
+func (d *IngressDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressDieMut, T]) (*IngressDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressDieMut) DieObserve[F ~func(m *IngressDieMut, c diebase.Change[*IngressDie])](fn F) {
+func (d *IngressDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressDieMut, *IngressDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1126,9 +1111,9 @@ func (d *IngressDieMut) DieObserve[F ~func(m *IngressDieMut, c diebase.Change[*I
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1253,9 +1238,9 @@ var ingressFields = diefields.Table{Of: (*Ingress)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+func (d *IngressDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressFields, 0)
 	return v
 }
 
@@ -1263,9 +1248,9 @@ func (d *IngressDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+func (d *IngressDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressFields, 1)
 	return v
 }
 
@@ -1292,9 +1277,9 @@ func (d *IngressDie) Status() *IngressStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressFields, 0)
+func (d *IngressDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressFields, 0)
 	return v
 }
 
@@ -1302,9 +1287,9 @@ func (d *IngressDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressFields, 1)
+func (d *IngressDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressFields, 1)
 	return v
 }
 
@@ -1333,17 +1318,13 @@ func (d *IngressDieMut) Status() *IngressStatusDieMut {
 //
 // IngressBackendDie is immutable: it reads.
 // [IngressBackendDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressBackendDie struct {
-	diebase.DieBase
-}
+type IngressBackendDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressBackendDieMut is the mutable die of [IngressBackend]: see [IngressBackendDie].
-type IngressBackendDieMut struct {
-	diebase.DieMutBase
-}
+type IngressBackendDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1357,14 +1338,14 @@ func (d *IngressBackendDie) DieStamp(fn func(m *IngressBackendDieMut)) *IngressB
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressBackendDie) DieStampE[F ~func(m *IngressBackendDieMut) error](fn F) (*IngressBackendDie, error) {
+func (d *IngressBackendDie) DieStampE[T struct{}](fn die.StampFunc[*IngressBackendDieMut, T]) (*IngressBackendDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressBackendDie) DieStampAtomic[F ~func(m *IngressBackendDieMut) error](fns ...F) (*IngressBackendDie, error) {
+func (d *IngressBackendDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressBackendDieMut, T]) (*IngressBackendDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1403,20 +1384,20 @@ func (d *IngressBackendDieMut) DieStamp(fn func(m *IngressBackendDieMut)) *Ingre
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressBackendDieMut) DieStampE[F ~func(m *IngressBackendDieMut) error](fn F) (*IngressBackendDieMut, error) {
+func (d *IngressBackendDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressBackendDieMut, T]) (*IngressBackendDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressBackendDieMut) DieStampAtomic[F ~func(m *IngressBackendDieMut) error](fns ...F) (*IngressBackendDieMut, error) {
+func (d *IngressBackendDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressBackendDieMut, T]) (*IngressBackendDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressBackendDieMut) DieObserve[F ~func(m *IngressBackendDieMut, c diebase.Change[*IngressBackendDie])](fn F) {
+func (d *IngressBackendDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressBackendDieMut, *IngressBackendDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1424,9 +1405,9 @@ func (d *IngressBackendDieMut) DieObserve[F ~func(m *IngressBackendDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressBackendDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1471,16 +1452,16 @@ var ingressBackendFields = diefields.Table{Of: (*IngressBackend)(nil), Annotated
 }}
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDie) ServiceName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+func (d *IngressBackendDie) ServiceName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressBackendFields, 0)
 	return v
 }
 
 // servicePort Specifies the port of the referenced service.
-func (d *IngressBackendDie) ServicePort() *diefields.IntOrStringValue {
-	v := new(diefields.IntOrStringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+func (d *IngressBackendDie) ServicePort() *die.IntOrStringValue {
+	v := new(die.IntOrStringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressBackendFields, 1)
 	return v
 }
 
@@ -1492,16 +1473,16 @@ func (d *IngressBackendDie) Resource() *diecorev1.TypedLocalObjectReferenceDie {
 }
 
 // serviceName specifies the name of the referenced service.
-func (d *IngressBackendDieMut) ServiceName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 0)
+func (d *IngressBackendDieMut) ServiceName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressBackendFields, 0)
 	return v
 }
 
 // servicePort Specifies the port of the referenced service.
-func (d *IngressBackendDieMut) ServicePort() *diefields.IntOrStringValueMut {
-	v := new(diefields.IntOrStringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressBackendFields, 1)
+func (d *IngressBackendDieMut) ServicePort() *die.IntOrStringValueMut {
+	v := new(die.IntOrStringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressBackendFields, 1)
 	return v
 }
 
@@ -1523,17 +1504,13 @@ func (d *IngressBackendDieMut) Resource() *diecorev1.TypedLocalObjectReferenceDi
 //
 // IngressClassDie is immutable: it reads.
 // [IngressClassDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressClassDie struct {
-	diebase.DieBase
-}
+type IngressClassDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressClassDieMut is the mutable die of [IngressClass]: see [IngressClassDie].
-type IngressClassDieMut struct {
-	diebase.DieMutBase
-}
+type IngressClassDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1547,14 +1524,14 @@ func (d *IngressClassDie) DieStamp(fn func(m *IngressClassDieMut)) *IngressClass
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressClassDie) DieStampE[F ~func(m *IngressClassDieMut) error](fn F) (*IngressClassDie, error) {
+func (d *IngressClassDie) DieStampE[T struct{}](fn die.StampFunc[*IngressClassDieMut, T]) (*IngressClassDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressClassDie) DieStampAtomic[F ~func(m *IngressClassDieMut) error](fns ...F) (*IngressClassDie, error) {
+func (d *IngressClassDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressClassDieMut, T]) (*IngressClassDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1666,20 +1643,20 @@ func (d *IngressClassDieMut) DieStamp(fn func(m *IngressClassDieMut)) *IngressCl
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressClassDieMut) DieStampE[F ~func(m *IngressClassDieMut) error](fn F) (*IngressClassDieMut, error) {
+func (d *IngressClassDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressClassDieMut, T]) (*IngressClassDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressClassDieMut) DieStampAtomic[F ~func(m *IngressClassDieMut) error](fns ...F) (*IngressClassDieMut, error) {
+func (d *IngressClassDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressClassDieMut, T]) (*IngressClassDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressClassDieMut) DieObserve[F ~func(m *IngressClassDieMut, c diebase.Change[*IngressClassDie])](fn F) {
+func (d *IngressClassDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressClassDieMut, *IngressClassDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1687,9 +1664,9 @@ func (d *IngressClassDieMut) DieObserve[F ~func(m *IngressClassDieMut, c diebase
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressClassDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1819,9 +1796,9 @@ var ingressClassFields = diefields.Table{Of: (*IngressClass)(nil), Annotated: &a
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressClassDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 0)
+func (d *IngressClassDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassFields, 0)
 	return v
 }
 
@@ -1829,9 +1806,9 @@ func (d *IngressClassDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressClassDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 1)
+func (d *IngressClassDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassFields, 1)
 	return v
 }
 
@@ -1852,9 +1829,9 @@ func (d *IngressClassDie) Spec() *IngressClassSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *IngressClassDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 0)
+func (d *IngressClassDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassFields, 0)
 	return v
 }
 
@@ -1862,9 +1839,9 @@ func (d *IngressClassDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *IngressClassDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassFields, 1)
+func (d *IngressClassDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassFields, 1)
 	return v
 }
 
@@ -1910,17 +1887,13 @@ func NewIngressClassListMut(items ...*IngressClassDieMut) *IngressClassListDieMu
 //
 // IngressClassParametersReferenceDie is immutable: it reads.
 // [IngressClassParametersReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressClassParametersReferenceDie struct {
-	diebase.DieBase
-}
+type IngressClassParametersReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressClassParametersReferenceDieMut is the mutable die of [IngressClassParametersReference]: see [IngressClassParametersReferenceDie].
-type IngressClassParametersReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type IngressClassParametersReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1934,14 +1907,14 @@ func (d *IngressClassParametersReferenceDie) DieStamp(fn func(m *IngressClassPar
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressClassParametersReferenceDie) DieStampE[F ~func(m *IngressClassParametersReferenceDieMut) error](fn F) (*IngressClassParametersReferenceDie, error) {
+func (d *IngressClassParametersReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*IngressClassParametersReferenceDieMut, T]) (*IngressClassParametersReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressClassParametersReferenceDie) DieStampAtomic[F ~func(m *IngressClassParametersReferenceDieMut) error](fns ...F) (*IngressClassParametersReferenceDie, error) {
+func (d *IngressClassParametersReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressClassParametersReferenceDieMut, T]) (*IngressClassParametersReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1984,20 +1957,20 @@ func (d *IngressClassParametersReferenceDieMut) DieStamp(fn func(m *IngressClass
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressClassParametersReferenceDieMut) DieStampE[F ~func(m *IngressClassParametersReferenceDieMut) error](fn F) (*IngressClassParametersReferenceDieMut, error) {
+func (d *IngressClassParametersReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressClassParametersReferenceDieMut, T]) (*IngressClassParametersReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressClassParametersReferenceDieMut) DieStampAtomic[F ~func(m *IngressClassParametersReferenceDieMut) error](fns ...F) (*IngressClassParametersReferenceDieMut, error) {
+func (d *IngressClassParametersReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressClassParametersReferenceDieMut, T]) (*IngressClassParametersReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressClassParametersReferenceDieMut) DieObserve[F ~func(m *IngressClassParametersReferenceDieMut, c diebase.Change[*IngressClassParametersReferenceDie])](fn F) {
+func (d *IngressClassParametersReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressClassParametersReferenceDieMut, *IngressClassParametersReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2005,9 +1978,9 @@ func (d *IngressClassParametersReferenceDieMut) DieObserve[F ~func(m *IngressCla
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressClassParametersReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2062,23 +2035,23 @@ var ingressClassParametersReferenceFields = diefields.Table{Of: (*IngressClassPa
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
-func (d *IngressClassParametersReferenceDie) APIGroup() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 0)
+func (d *IngressClassParametersReferenceDie) APIGroup() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 0)
 	return v
 }
 
 // kind is the type of resource being referenced.
-func (d *IngressClassParametersReferenceDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 1)
+func (d *IngressClassParametersReferenceDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 1)
 	return v
 }
 
 // name is the name of resource being referenced.
-func (d *IngressClassParametersReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 2)
+func (d *IngressClassParametersReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 2)
 	return v
 }
 
@@ -2086,41 +2059,41 @@ func (d *IngressClassParametersReferenceDie) Name() *diefields.StringValue {
 // This may be set to "Cluster" (default) or "Namespace".
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
-func (d *IngressClassParametersReferenceDie) Scope() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 3)
+func (d *IngressClassParametersReferenceDie) Scope() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 3)
 	return v
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
-func (d *IngressClassParametersReferenceDie) Namespace() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 4)
+func (d *IngressClassParametersReferenceDie) Namespace() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassParametersReferenceFields, 4)
 	return v
 }
 
 // apiGroup is the group for the resource being referenced. If APIGroup is
 // not specified, the specified Kind must be in the core API group. For any
 // other third-party types, APIGroup is required.
-func (d *IngressClassParametersReferenceDieMut) APIGroup() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 0)
+func (d *IngressClassParametersReferenceDieMut) APIGroup() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceFields, 0)
 	return v
 }
 
 // kind is the type of resource being referenced.
-func (d *IngressClassParametersReferenceDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 1)
+func (d *IngressClassParametersReferenceDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassParametersReferenceFields, 1)
 	return v
 }
 
 // name is the name of resource being referenced.
-func (d *IngressClassParametersReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 2)
+func (d *IngressClassParametersReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassParametersReferenceFields, 2)
 	return v
 }
 
@@ -2128,18 +2101,18 @@ func (d *IngressClassParametersReferenceDieMut) Name() *diefields.StringValueMut
 // This may be set to "Cluster" (default) or "Namespace".
 // Note: unlike networking.k8s.io/v1, this API version has no defaulting
 // for this field, so it must be set explicitly.
-func (d *IngressClassParametersReferenceDieMut) Scope() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 3)
+func (d *IngressClassParametersReferenceDieMut) Scope() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceFields, 3)
 	return v
 }
 
 // namespace is the namespace of the resource being referenced. This field is
 // required when scope is set to "Namespace" and must be unset when scope is set to
 // "Cluster".
-func (d *IngressClassParametersReferenceDieMut) Namespace() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassParametersReferenceFields, 4)
+func (d *IngressClassParametersReferenceDieMut) Namespace() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressClassParametersReferenceFields, 4)
 	return v
 }
 
@@ -2150,17 +2123,13 @@ func (d *IngressClassParametersReferenceDieMut) Namespace() *diefields.StringOpt
 //
 // IngressClassSpecDie is immutable: it reads.
 // [IngressClassSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressClassSpecDie struct {
-	diebase.DieBase
-}
+type IngressClassSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressClassSpecDieMut is the mutable die of [IngressClassSpec]: see [IngressClassSpecDie].
-type IngressClassSpecDieMut struct {
-	diebase.DieMutBase
-}
+type IngressClassSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2174,14 +2143,14 @@ func (d *IngressClassSpecDie) DieStamp(fn func(m *IngressClassSpecDieMut)) *Ingr
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressClassSpecDie) DieStampE[F ~func(m *IngressClassSpecDieMut) error](fn F) (*IngressClassSpecDie, error) {
+func (d *IngressClassSpecDie) DieStampE[T struct{}](fn die.StampFunc[*IngressClassSpecDieMut, T]) (*IngressClassSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressClassSpecDie) DieStampAtomic[F ~func(m *IngressClassSpecDieMut) error](fns ...F) (*IngressClassSpecDie, error) {
+func (d *IngressClassSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressClassSpecDieMut, T]) (*IngressClassSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2220,20 +2189,20 @@ func (d *IngressClassSpecDieMut) DieStamp(fn func(m *IngressClassSpecDieMut)) *I
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressClassSpecDieMut) DieStampE[F ~func(m *IngressClassSpecDieMut) error](fn F) (*IngressClassSpecDieMut, error) {
+func (d *IngressClassSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressClassSpecDieMut, T]) (*IngressClassSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressClassSpecDieMut) DieStampAtomic[F ~func(m *IngressClassSpecDieMut) error](fns ...F) (*IngressClassSpecDieMut, error) {
+func (d *IngressClassSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressClassSpecDieMut, T]) (*IngressClassSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressClassSpecDieMut) DieObserve[F ~func(m *IngressClassSpecDieMut, c diebase.Change[*IngressClassSpecDie])](fn F) {
+func (d *IngressClassSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressClassSpecDieMut, *IngressClassSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2241,9 +2210,9 @@ func (d *IngressClassSpecDieMut) DieObserve[F ~func(m *IngressClassSpecDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressClassSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2292,9 +2261,9 @@ var ingressClassSpecFields = diefields.Table{Of: (*IngressClassSpec)(nil), Annot
 // same implementing controller. This should be specified as a
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
-func (d *IngressClassSpecDie) Controller() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassSpecFields, 0)
+func (d *IngressClassSpecDie) Controller() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressClassSpecFields, 0)
 	return v
 }
 
@@ -2311,9 +2280,9 @@ func (d *IngressClassSpecDie) Parameters() *IngressClassParametersReferenceDie {
 // same implementing controller. This should be specified as a
 // domain-prefixed path no more than 250 characters in length, e.g.
 // "acme.io/ingress-controller". This field is immutable.
-func (d *IngressClassSpecDieMut) Controller() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressClassSpecFields, 0)
+func (d *IngressClassSpecDieMut) Controller() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressClassSpecFields, 0)
 	return v
 }
 
@@ -2353,17 +2322,13 @@ func NewIngressListMut(items ...*IngressDieMut) *IngressListDieMut {
 //
 // IngressLoadBalancerIngressDie is immutable: it reads.
 // [IngressLoadBalancerIngressDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressLoadBalancerIngressDie struct {
-	diebase.DieBase
-}
+type IngressLoadBalancerIngressDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressLoadBalancerIngressDieMut is the mutable die of [IngressLoadBalancerIngress]: see [IngressLoadBalancerIngressDie].
-type IngressLoadBalancerIngressDieMut struct {
-	diebase.DieMutBase
-}
+type IngressLoadBalancerIngressDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2377,14 +2342,14 @@ func (d *IngressLoadBalancerIngressDie) DieStamp(fn func(m *IngressLoadBalancerI
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressLoadBalancerIngressDie) DieStampE[F ~func(m *IngressLoadBalancerIngressDieMut) error](fn F) (*IngressLoadBalancerIngressDie, error) {
+func (d *IngressLoadBalancerIngressDie) DieStampE[T struct{}](fn die.StampFunc[*IngressLoadBalancerIngressDieMut, T]) (*IngressLoadBalancerIngressDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressLoadBalancerIngressDie) DieStampAtomic[F ~func(m *IngressLoadBalancerIngressDieMut) error](fns ...F) (*IngressLoadBalancerIngressDie, error) {
+func (d *IngressLoadBalancerIngressDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressLoadBalancerIngressDieMut, T]) (*IngressLoadBalancerIngressDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2427,20 +2392,20 @@ func (d *IngressLoadBalancerIngressDieMut) DieStamp(fn func(m *IngressLoadBalanc
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressLoadBalancerIngressDieMut) DieStampE[F ~func(m *IngressLoadBalancerIngressDieMut) error](fn F) (*IngressLoadBalancerIngressDieMut, error) {
+func (d *IngressLoadBalancerIngressDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressLoadBalancerIngressDieMut, T]) (*IngressLoadBalancerIngressDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressLoadBalancerIngressDieMut) DieStampAtomic[F ~func(m *IngressLoadBalancerIngressDieMut) error](fns ...F) (*IngressLoadBalancerIngressDieMut, error) {
+func (d *IngressLoadBalancerIngressDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressLoadBalancerIngressDieMut, T]) (*IngressLoadBalancerIngressDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressLoadBalancerIngressDieMut) DieObserve[F ~func(m *IngressLoadBalancerIngressDieMut, c diebase.Change[*IngressLoadBalancerIngressDie])](fn F) {
+func (d *IngressLoadBalancerIngressDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressLoadBalancerIngressDieMut, *IngressLoadBalancerIngressDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2448,9 +2413,9 @@ func (d *IngressLoadBalancerIngressDieMut) DieObserve[F ~func(m *IngressLoadBala
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressLoadBalancerIngressDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2499,41 +2464,45 @@ var ingressLoadBalancerIngressFields = diefields.Table{Of: (*IngressLoadBalancer
 }}
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDie) IP() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+func (d *IngressLoadBalancerIngressDie) IP() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressLoadBalancerIngressFields, 0)
 	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDie) Hostname() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+func (d *IngressLoadBalancerIngressDie) Hostname() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressLoadBalancerIngressFields, 1)
 	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
 func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusItems {
-	return &IngressPortStatusItems{ListBase: diefields.ListOf(d, &ingressLoadBalancerIngressFields, 2)}
+	l := new(IngressPortStatusItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressLoadBalancerIngressFields, 2)
+	return l
 }
 
 // ip is set for load-balancer ingress points that are IP based.
-func (d *IngressLoadBalancerIngressDieMut) IP() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 0)
+func (d *IngressLoadBalancerIngressDieMut) IP() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressLoadBalancerIngressFields, 0)
 	return v
 }
 
 // hostname is set for load-balancer ingress points that are DNS based.
-func (d *IngressLoadBalancerIngressDieMut) Hostname() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressLoadBalancerIngressFields, 1)
+func (d *IngressLoadBalancerIngressDieMut) Hostname() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressLoadBalancerIngressFields, 1)
 	return v
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
 func (d *IngressLoadBalancerIngressDieMut) Ports() *IngressPortStatusItemsMut {
-	return &IngressPortStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressLoadBalancerIngressFields, 2)}
+	l := new(IngressPortStatusItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressLoadBalancerIngressFields, 2)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -2543,17 +2512,13 @@ func (d *IngressLoadBalancerIngressDieMut) Ports() *IngressPortStatusItemsMut {
 //
 // IngressLoadBalancerStatusDie is immutable: it reads.
 // [IngressLoadBalancerStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressLoadBalancerStatusDie struct {
-	diebase.DieBase
-}
+type IngressLoadBalancerStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressLoadBalancerStatusDieMut is the mutable die of [IngressLoadBalancerStatus]: see [IngressLoadBalancerStatusDie].
-type IngressLoadBalancerStatusDieMut struct {
-	diebase.DieMutBase
-}
+type IngressLoadBalancerStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2567,14 +2532,14 @@ func (d *IngressLoadBalancerStatusDie) DieStamp(fn func(m *IngressLoadBalancerSt
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressLoadBalancerStatusDie) DieStampE[F ~func(m *IngressLoadBalancerStatusDieMut) error](fn F) (*IngressLoadBalancerStatusDie, error) {
+func (d *IngressLoadBalancerStatusDie) DieStampE[T struct{}](fn die.StampFunc[*IngressLoadBalancerStatusDieMut, T]) (*IngressLoadBalancerStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressLoadBalancerStatusDie) DieStampAtomic[F ~func(m *IngressLoadBalancerStatusDieMut) error](fns ...F) (*IngressLoadBalancerStatusDie, error) {
+func (d *IngressLoadBalancerStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressLoadBalancerStatusDieMut, T]) (*IngressLoadBalancerStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2617,20 +2582,20 @@ func (d *IngressLoadBalancerStatusDieMut) DieStamp(fn func(m *IngressLoadBalance
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressLoadBalancerStatusDieMut) DieStampE[F ~func(m *IngressLoadBalancerStatusDieMut) error](fn F) (*IngressLoadBalancerStatusDieMut, error) {
+func (d *IngressLoadBalancerStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressLoadBalancerStatusDieMut, T]) (*IngressLoadBalancerStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressLoadBalancerStatusDieMut) DieStampAtomic[F ~func(m *IngressLoadBalancerStatusDieMut) error](fns ...F) (*IngressLoadBalancerStatusDieMut, error) {
+func (d *IngressLoadBalancerStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressLoadBalancerStatusDieMut, T]) (*IngressLoadBalancerStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressLoadBalancerStatusDieMut) DieObserve[F ~func(m *IngressLoadBalancerStatusDieMut, c diebase.Change[*IngressLoadBalancerStatusDie])](fn F) {
+func (d *IngressLoadBalancerStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressLoadBalancerStatusDieMut, *IngressLoadBalancerStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2638,9 +2603,9 @@ func (d *IngressLoadBalancerStatusDieMut) DieObserve[F ~func(m *IngressLoadBalan
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressLoadBalancerStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2688,12 +2653,16 @@ var ingressLoadBalancerStatusFields = diefields.Table{Of: (*IngressLoadBalancerS
 
 // ingress is a list containing ingress points for the load-balancer.
 func (d *IngressLoadBalancerStatusDie) Ingress() *IngressLoadBalancerIngressItems {
-	return &IngressLoadBalancerIngressItems{ListBase: diefields.ListOf(d, &ingressLoadBalancerStatusFields, 0)}
+	l := new(IngressLoadBalancerIngressItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressLoadBalancerStatusFields, 0)
+	return l
 }
 
 // ingress is a list containing ingress points for the load-balancer.
 func (d *IngressLoadBalancerStatusDieMut) Ingress() *IngressLoadBalancerIngressItemsMut {
-	return &IngressLoadBalancerIngressItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressLoadBalancerStatusFields, 0)}
+	l := new(IngressLoadBalancerIngressItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressLoadBalancerStatusFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -2703,17 +2672,13 @@ func (d *IngressLoadBalancerStatusDieMut) Ingress() *IngressLoadBalancerIngressI
 //
 // IngressPortStatusDie is immutable: it reads.
 // [IngressPortStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressPortStatusDie struct {
-	diebase.DieBase
-}
+type IngressPortStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressPortStatusDieMut is the mutable die of [IngressPortStatus]: see [IngressPortStatusDie].
-type IngressPortStatusDieMut struct {
-	diebase.DieMutBase
-}
+type IngressPortStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2727,14 +2692,14 @@ func (d *IngressPortStatusDie) DieStamp(fn func(m *IngressPortStatusDieMut)) *In
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressPortStatusDie) DieStampE[F ~func(m *IngressPortStatusDieMut) error](fn F) (*IngressPortStatusDie, error) {
+func (d *IngressPortStatusDie) DieStampE[T struct{}](fn die.StampFunc[*IngressPortStatusDieMut, T]) (*IngressPortStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressPortStatusDie) DieStampAtomic[F ~func(m *IngressPortStatusDieMut) error](fns ...F) (*IngressPortStatusDie, error) {
+func (d *IngressPortStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressPortStatusDieMut, T]) (*IngressPortStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2773,20 +2738,20 @@ func (d *IngressPortStatusDieMut) DieStamp(fn func(m *IngressPortStatusDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressPortStatusDieMut) DieStampE[F ~func(m *IngressPortStatusDieMut) error](fn F) (*IngressPortStatusDieMut, error) {
+func (d *IngressPortStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressPortStatusDieMut, T]) (*IngressPortStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressPortStatusDieMut) DieStampAtomic[F ~func(m *IngressPortStatusDieMut) error](fns ...F) (*IngressPortStatusDieMut, error) {
+func (d *IngressPortStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressPortStatusDieMut, T]) (*IngressPortStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressPortStatusDieMut) DieObserve[F ~func(m *IngressPortStatusDieMut, c diebase.Change[*IngressPortStatusDie])](fn F) {
+func (d *IngressPortStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressPortStatusDieMut, *IngressPortStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2794,9 +2759,9 @@ func (d *IngressPortStatusDieMut) DieObserve[F ~func(m *IngressPortStatusDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressPortStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2841,9 +2806,9 @@ var ingressPortStatusFields = diefields.Table{Of: (*IngressPortStatus)(nil), Ann
 }}
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDie) Port() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+func (d *IngressPortStatusDie) Port() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusFields, 0)
 	return v
 }
 
@@ -2851,7 +2816,7 @@ func (d *IngressPortStatusDie) Port() *diefields.Int32Value {
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
 	v := new(diecorev1.ProtocolValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusFields, 1)
 	return v
 }
 
@@ -2864,16 +2829,16 @@ func (d *IngressPortStatusDie) Protocol() *diecorev1.ProtocolValue {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDie) Error() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+func (d *IngressPortStatusDie) Error() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressPortStatusFields, 2)
 	return v
 }
 
 // port is the port number of the ingress port.
-func (d *IngressPortStatusDieMut) Port() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 0)
+func (d *IngressPortStatusDieMut) Port() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressPortStatusFields, 0)
 	return v
 }
 
@@ -2881,7 +2846,7 @@ func (d *IngressPortStatusDieMut) Port() *diefields.Int32ValueMut {
 // The supported values are: "TCP", "UDP", "SCTP"
 func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
 	v := new(diecorev1.ProtocolValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressPortStatusFields, 1)
 	return v
 }
 
@@ -2894,9 +2859,9 @@ func (d *IngressPortStatusDieMut) Protocol() *diecorev1.ProtocolValueMut {
 //
 // ---
 // The regex it matches is (dns1123SubdomainFmt/)?(qualifiedNameFmt)
-func (d *IngressPortStatusDieMut) Error() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressPortStatusFields, 2)
+func (d *IngressPortStatusDieMut) Error() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressPortStatusFields, 2)
 	return v
 }
 
@@ -2909,17 +2874,13 @@ func (d *IngressPortStatusDieMut) Error() *diefields.StringOptionalMut {
 //
 // IngressRuleDie is immutable: it reads.
 // [IngressRuleDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressRuleDie struct {
-	diebase.DieBase
-}
+type IngressRuleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressRuleDieMut is the mutable die of [IngressRule]: see [IngressRuleDie].
-type IngressRuleDieMut struct {
-	diebase.DieMutBase
-}
+type IngressRuleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2933,14 +2894,14 @@ func (d *IngressRuleDie) DieStamp(fn func(m *IngressRuleDieMut)) *IngressRuleDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressRuleDie) DieStampE[F ~func(m *IngressRuleDieMut) error](fn F) (*IngressRuleDie, error) {
+func (d *IngressRuleDie) DieStampE[T struct{}](fn die.StampFunc[*IngressRuleDieMut, T]) (*IngressRuleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressRuleDie) DieStampAtomic[F ~func(m *IngressRuleDieMut) error](fns ...F) (*IngressRuleDie, error) {
+func (d *IngressRuleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressRuleDieMut, T]) (*IngressRuleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2979,20 +2940,20 @@ func (d *IngressRuleDieMut) DieStamp(fn func(m *IngressRuleDieMut)) *IngressRule
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressRuleDieMut) DieStampE[F ~func(m *IngressRuleDieMut) error](fn F) (*IngressRuleDieMut, error) {
+func (d *IngressRuleDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressRuleDieMut, T]) (*IngressRuleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressRuleDieMut) DieStampAtomic[F ~func(m *IngressRuleDieMut) error](fns ...F) (*IngressRuleDieMut, error) {
+func (d *IngressRuleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressRuleDieMut, T]) (*IngressRuleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressRuleDieMut) DieObserve[F ~func(m *IngressRuleDieMut, c diebase.Change[*IngressRuleDie])](fn F) {
+func (d *IngressRuleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressRuleDieMut, *IngressRuleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3000,9 +2961,9 @@ func (d *IngressRuleDieMut) DieObserve[F ~func(m *IngressRuleDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressRuleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3069,9 +3030,9 @@ var ingressRuleFields = diefields.Table{Of: (*IngressRule)(nil), Annotated: &ann
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDie) Host() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+func (d *IngressRuleDie) Host() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressRuleFields, 0)
 	return v
 }
 
@@ -3113,9 +3074,9 @@ func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
 // 1. If Host is precise, the request matches this rule if the http host header is equal to Host.
 // 2. If Host is a wildcard, then the request matches this rule if the http host header
 // is to equal to the suffix (removing the first label) of the wildcard rule.
-func (d *IngressRuleDieMut) Host() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressRuleFields, 0)
+func (d *IngressRuleDieMut) Host() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressRuleFields, 0)
 	return v
 }
 
@@ -3144,17 +3105,13 @@ func (d *IngressRuleDieMut) IngressRuleValue() *IngressRuleValueDieMut {
 //
 // IngressRuleValueDie is immutable: it reads.
 // [IngressRuleValueDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressRuleValueDie struct {
-	diebase.DieBase
-}
+type IngressRuleValueDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressRuleValueDieMut is the mutable die of [IngressRuleValue]: see [IngressRuleValueDie].
-type IngressRuleValueDieMut struct {
-	diebase.DieMutBase
-}
+type IngressRuleValueDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3168,14 +3125,14 @@ func (d *IngressRuleValueDie) DieStamp(fn func(m *IngressRuleValueDieMut)) *Ingr
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressRuleValueDie) DieStampE[F ~func(m *IngressRuleValueDieMut) error](fn F) (*IngressRuleValueDie, error) {
+func (d *IngressRuleValueDie) DieStampE[T struct{}](fn die.StampFunc[*IngressRuleValueDieMut, T]) (*IngressRuleValueDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressRuleValueDie) DieStampAtomic[F ~func(m *IngressRuleValueDieMut) error](fns ...F) (*IngressRuleValueDie, error) {
+func (d *IngressRuleValueDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressRuleValueDieMut, T]) (*IngressRuleValueDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3214,20 +3171,20 @@ func (d *IngressRuleValueDieMut) DieStamp(fn func(m *IngressRuleValueDieMut)) *I
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressRuleValueDieMut) DieStampE[F ~func(m *IngressRuleValueDieMut) error](fn F) (*IngressRuleValueDieMut, error) {
+func (d *IngressRuleValueDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressRuleValueDieMut, T]) (*IngressRuleValueDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressRuleValueDieMut) DieStampAtomic[F ~func(m *IngressRuleValueDieMut) error](fns ...F) (*IngressRuleValueDieMut, error) {
+func (d *IngressRuleValueDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressRuleValueDieMut, T]) (*IngressRuleValueDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressRuleValueDieMut) DieObserve[F ~func(m *IngressRuleValueDieMut, c diebase.Change[*IngressRuleValueDie])](fn F) {
+func (d *IngressRuleValueDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressRuleValueDieMut, *IngressRuleValueDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3235,9 +3192,9 @@ func (d *IngressRuleValueDieMut) DieObserve[F ~func(m *IngressRuleValueDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressRuleValueDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3296,17 +3253,13 @@ func (d *IngressRuleValueDieMut) HTTP() *HTTPIngressRuleValueDieMut {
 //
 // IngressSpecDie is immutable: it reads.
 // [IngressSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressSpecDie struct {
-	diebase.DieBase
-}
+type IngressSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressSpecDieMut is the mutable die of [IngressSpec]: see [IngressSpecDie].
-type IngressSpecDieMut struct {
-	diebase.DieMutBase
-}
+type IngressSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3320,14 +3273,14 @@ func (d *IngressSpecDie) DieStamp(fn func(m *IngressSpecDieMut)) *IngressSpecDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressSpecDie) DieStampE[F ~func(m *IngressSpecDieMut) error](fn F) (*IngressSpecDie, error) {
+func (d *IngressSpecDie) DieStampE[T struct{}](fn die.StampFunc[*IngressSpecDieMut, T]) (*IngressSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressSpecDie) DieStampAtomic[F ~func(m *IngressSpecDieMut) error](fns ...F) (*IngressSpecDie, error) {
+func (d *IngressSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressSpecDieMut, T]) (*IngressSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3366,20 +3319,20 @@ func (d *IngressSpecDieMut) DieStamp(fn func(m *IngressSpecDieMut)) *IngressSpec
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressSpecDieMut) DieStampE[F ~func(m *IngressSpecDieMut) error](fn F) (*IngressSpecDieMut, error) {
+func (d *IngressSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressSpecDieMut, T]) (*IngressSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressSpecDieMut) DieStampAtomic[F ~func(m *IngressSpecDieMut) error](fns ...F) (*IngressSpecDieMut, error) {
+func (d *IngressSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressSpecDieMut, T]) (*IngressSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressSpecDieMut) DieObserve[F ~func(m *IngressSpecDieMut, c diebase.Change[*IngressSpecDie])](fn F) {
+func (d *IngressSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressSpecDieMut, *IngressSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3387,9 +3340,9 @@ func (d *IngressSpecDieMut) DieObserve[F ~func(m *IngressSpecDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3444,9 +3397,9 @@ var ingressSpecFields = diefields.Table{Of: (*IngressSpec)(nil), Annotated: &ann
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDie) IngressClassName() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+func (d *IngressSpecDie) IngressClassName() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressSpecFields, 0)
 	return v
 }
 
@@ -3464,13 +3417,17 @@ func (d *IngressSpecDie) Backend() *IngressBackendDie {
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
 func (d *IngressSpecDie) TLS() *IngressTLSItems {
-	return &IngressTLSItems{ListBase: diefields.ListOf(d, &ingressSpecFields, 2)}
+	l := new(IngressTLSItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressSpecFields, 2)
+	return l
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
 func (d *IngressSpecDie) Rules() *IngressRuleItems {
-	return &IngressRuleItems{ListBase: diefields.ListOf(d, &ingressSpecFields, 3)}
+	l := new(IngressRuleItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressSpecFields, 3)
+	return l
 }
 
 // ingressClassName is the name of the IngressClass cluster resource. The
@@ -3483,9 +3440,9 @@ func (d *IngressSpecDie) Rules() *IngressRuleItems {
 // specified. An IngressClass resource may be marked as default, which can
 // be used to set a default value for this field. For more information,
 // refer to the IngressClass documentation.
-func (d *IngressSpecDieMut) IngressClassName() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressSpecFields, 0)
+func (d *IngressSpecDieMut) IngressClassName() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &ingressSpecFields, 0)
 	return v
 }
 
@@ -3503,13 +3460,17 @@ func (d *IngressSpecDieMut) Backend() *IngressBackendDieMut {
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
 func (d *IngressSpecDieMut) TLS() *IngressTLSItemsMut {
-	return &IngressTLSItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressSpecFields, 2)}
+	l := new(IngressTLSItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressSpecFields, 2)
+	return l
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified, or
 // no rule matches, all traffic is sent to the default backend.
 func (d *IngressSpecDieMut) Rules() *IngressRuleItemsMut {
-	return &IngressRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressSpecFields, 3)}
+	l := new(IngressRuleItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressSpecFields, 3)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -3519,17 +3480,13 @@ func (d *IngressSpecDieMut) Rules() *IngressRuleItemsMut {
 //
 // IngressStatusDie is immutable: it reads.
 // [IngressStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressStatusDie struct {
-	diebase.DieBase
-}
+type IngressStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressStatusDieMut is the mutable die of [IngressStatus]: see [IngressStatusDie].
-type IngressStatusDieMut struct {
-	diebase.DieMutBase
-}
+type IngressStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3543,14 +3500,14 @@ func (d *IngressStatusDie) DieStamp(fn func(m *IngressStatusDieMut)) *IngressSta
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressStatusDie) DieStampE[F ~func(m *IngressStatusDieMut) error](fn F) (*IngressStatusDie, error) {
+func (d *IngressStatusDie) DieStampE[T struct{}](fn die.StampFunc[*IngressStatusDieMut, T]) (*IngressStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressStatusDie) DieStampAtomic[F ~func(m *IngressStatusDieMut) error](fns ...F) (*IngressStatusDie, error) {
+func (d *IngressStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressStatusDieMut, T]) (*IngressStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3589,20 +3546,20 @@ func (d *IngressStatusDieMut) DieStamp(fn func(m *IngressStatusDieMut)) *Ingress
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressStatusDieMut) DieStampE[F ~func(m *IngressStatusDieMut) error](fn F) (*IngressStatusDieMut, error) {
+func (d *IngressStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressStatusDieMut, T]) (*IngressStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressStatusDieMut) DieStampAtomic[F ~func(m *IngressStatusDieMut) error](fns ...F) (*IngressStatusDieMut, error) {
+func (d *IngressStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressStatusDieMut, T]) (*IngressStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressStatusDieMut) DieObserve[F ~func(m *IngressStatusDieMut, c diebase.Change[*IngressStatusDie])](fn F) {
+func (d *IngressStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressStatusDieMut, *IngressStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3610,9 +3567,9 @@ func (d *IngressStatusDieMut) DieObserve[F ~func(m *IngressStatusDieMut, c dieba
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3671,17 +3628,13 @@ func (d *IngressStatusDieMut) LoadBalancer() *IngressLoadBalancerStatusDieMut {
 //
 // IngressTLSDie is immutable: it reads.
 // [IngressTLSDieMut], its mutable die, also writes, as DieStamp passes it.
-type IngressTLSDie struct {
-	diebase.DieBase
-}
+type IngressTLSDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressTLSDieMut is the mutable die of [IngressTLS]: see [IngressTLSDie].
-type IngressTLSDieMut struct {
-	diebase.DieMutBase
-}
+type IngressTLSDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3695,14 +3648,14 @@ func (d *IngressTLSDie) DieStamp(fn func(m *IngressTLSDieMut)) *IngressTLSDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressTLSDie) DieStampE[F ~func(m *IngressTLSDieMut) error](fn F) (*IngressTLSDie, error) {
+func (d *IngressTLSDie) DieStampE[T struct{}](fn die.StampFunc[*IngressTLSDieMut, T]) (*IngressTLSDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *IngressTLSDie) DieStampAtomic[F ~func(m *IngressTLSDieMut) error](fns ...F) (*IngressTLSDie, error) {
+func (d *IngressTLSDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressTLSDieMut, T]) (*IngressTLSDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3741,20 +3694,20 @@ func (d *IngressTLSDieMut) DieStamp(fn func(m *IngressTLSDieMut)) *IngressTLSDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *IngressTLSDieMut) DieStampE[F ~func(m *IngressTLSDieMut) error](fn F) (*IngressTLSDieMut, error) {
+func (d *IngressTLSDieMut) DieStampE[T struct{}](fn die.StampFunc[*IngressTLSDieMut, T]) (*IngressTLSDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *IngressTLSDieMut) DieStampAtomic[F ~func(m *IngressTLSDieMut) error](fns ...F) (*IngressTLSDieMut, error) {
+func (d *IngressTLSDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*IngressTLSDieMut, T]) (*IngressTLSDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *IngressTLSDieMut) DieObserve[F ~func(m *IngressTLSDieMut, c diebase.Change[*IngressTLSDie])](fn F) {
+func (d *IngressTLSDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressTLSDieMut, *IngressTLSDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3762,9 +3715,9 @@ func (d *IngressTLSDieMut) DieObserve[F ~func(m *IngressTLSDieMut, c diebase.Cha
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *IngressTLSDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3811,8 +3764,10 @@ var ingressTLSFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &annot
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
-func (d *IngressTLSDie) Hosts() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ingressTLSFields, 0)}
+func (d *IngressTLSDie) Hosts() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &ingressTLSFields, 0)
+	return l
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -3820,9 +3775,9 @@ func (d *IngressTLSDie) Hosts() *diefields.StringItems {
 // hostname alone. If the SNI host in a listener conflicts with the "Host"
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
-func (d *IngressTLSDie) SecretName() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+func (d *IngressTLSDie) SecretName() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &ingressTLSFields, 1)
 	return v
 }
 
@@ -3830,8 +3785,10 @@ func (d *IngressTLSDie) SecretName() *diefields.StringValue {
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
-func (d *IngressTLSDieMut) Hosts() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressTLSFields, 0)}
+func (d *IngressTLSDieMut) Hosts() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &ingressTLSFields, 0)
+	return l
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -3839,9 +3796,9 @@ func (d *IngressTLSDieMut) Hosts() *diefields.StringItemsMut {
 // hostname alone. If the SNI host in a listener conflicts with the "Host"
 // header field used by an IngressRule, the SNI host is used for termination
 // and value of the Host header is used for routing.
-func (d *IngressTLSDieMut) SecretName() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &ingressTLSFields, 1)
+func (d *IngressTLSDieMut) SecretName() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &ingressTLSFields, 1)
 	return v
 }
 
@@ -3852,17 +3809,13 @@ func (d *IngressTLSDieMut) SecretName() *diefields.StringValueMut {
 //
 // ParentReferenceDie is immutable: it reads.
 // [ParentReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ParentReferenceDie struct {
-	diebase.DieBase
-}
+type ParentReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ParentReferenceDieMut is the mutable die of [ParentReference]: see [ParentReferenceDie].
-type ParentReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type ParentReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3876,14 +3829,14 @@ func (d *ParentReferenceDie) DieStamp(fn func(m *ParentReferenceDieMut)) *Parent
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ParentReferenceDie) DieStampE[F ~func(m *ParentReferenceDieMut) error](fn F) (*ParentReferenceDie, error) {
+func (d *ParentReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*ParentReferenceDieMut, T]) (*ParentReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ParentReferenceDie) DieStampAtomic[F ~func(m *ParentReferenceDieMut) error](fns ...F) (*ParentReferenceDie, error) {
+func (d *ParentReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ParentReferenceDieMut, T]) (*ParentReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3922,20 +3875,20 @@ func (d *ParentReferenceDieMut) DieStamp(fn func(m *ParentReferenceDieMut)) *Par
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ParentReferenceDieMut) DieStampE[F ~func(m *ParentReferenceDieMut) error](fn F) (*ParentReferenceDieMut, error) {
+func (d *ParentReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ParentReferenceDieMut, T]) (*ParentReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ParentReferenceDieMut) DieStampAtomic[F ~func(m *ParentReferenceDieMut) error](fns ...F) (*ParentReferenceDieMut, error) {
+func (d *ParentReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ParentReferenceDieMut, T]) (*ParentReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ParentReferenceDieMut) DieObserve[F ~func(m *ParentReferenceDieMut, c diebase.Change[*ParentReferenceDie])](fn F) {
+func (d *ParentReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ParentReferenceDieMut, *ParentReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3943,9 +3896,9 @@ func (d *ParentReferenceDieMut) DieObserve[F ~func(m *ParentReferenceDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ParentReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3991,58 +3944,58 @@ var parentReferenceFields = diefields.Table{Of: (*ParentReference)(nil), Annotat
 }}
 
 // group is the group of the object being referenced.
-func (d *ParentReferenceDie) Group() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 0)
+func (d *ParentReferenceDie) Group() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 0)
 	return v
 }
 
 // resource is the resource of the object being referenced.
-func (d *ParentReferenceDie) Resource() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 1)
+func (d *ParentReferenceDie) Resource() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 1)
 	return v
 }
 
 // namespace is the namespace of the object being referenced.
-func (d *ParentReferenceDie) Namespace() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 2)
+func (d *ParentReferenceDie) Namespace() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 2)
 	return v
 }
 
 // name is the name of the object being referenced.
-func (d *ParentReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 3)
+func (d *ParentReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &parentReferenceFields, 3)
 	return v
 }
 
 // group is the group of the object being referenced.
-func (d *ParentReferenceDieMut) Group() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 0)
+func (d *ParentReferenceDieMut) Group() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 0)
 	return v
 }
 
 // resource is the resource of the object being referenced.
-func (d *ParentReferenceDieMut) Resource() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 1)
+func (d *ParentReferenceDieMut) Resource() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 1)
 	return v
 }
 
 // namespace is the namespace of the object being referenced.
-func (d *ParentReferenceDieMut) Namespace() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 2)
+func (d *ParentReferenceDieMut) Namespace() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 2)
 	return v
 }
 
 // name is the name of the object being referenced.
-func (d *ParentReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &parentReferenceFields, 3)
+func (d *ParentReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &parentReferenceFields, 3)
 	return v
 }
 
@@ -4054,17 +4007,13 @@ func (d *ParentReferenceDieMut) Name() *diefields.StringValueMut {
 //
 // ServiceCIDRDie is immutable: it reads.
 // [ServiceCIDRDieMut], its mutable die, also writes, as DieStamp passes it.
-type ServiceCIDRDie struct {
-	diebase.DieBase
-}
+type ServiceCIDRDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ServiceCIDRDieMut is the mutable die of [ServiceCIDR]: see [ServiceCIDRDie].
-type ServiceCIDRDieMut struct {
-	diebase.DieMutBase
-}
+type ServiceCIDRDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4078,14 +4027,14 @@ func (d *ServiceCIDRDie) DieStamp(fn func(m *ServiceCIDRDieMut)) *ServiceCIDRDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceCIDRDie) DieStampE[F ~func(m *ServiceCIDRDieMut) error](fn F) (*ServiceCIDRDie, error) {
+func (d *ServiceCIDRDie) DieStampE[T struct{}](fn die.StampFunc[*ServiceCIDRDieMut, T]) (*ServiceCIDRDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ServiceCIDRDie) DieStampAtomic[F ~func(m *ServiceCIDRDieMut) error](fns ...F) (*ServiceCIDRDie, error) {
+func (d *ServiceCIDRDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceCIDRDieMut, T]) (*ServiceCIDRDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4195,20 +4144,20 @@ func (d *ServiceCIDRDieMut) DieStamp(fn func(m *ServiceCIDRDieMut)) *ServiceCIDR
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceCIDRDieMut) DieStampE[F ~func(m *ServiceCIDRDieMut) error](fn F) (*ServiceCIDRDieMut, error) {
+func (d *ServiceCIDRDieMut) DieStampE[T struct{}](fn die.StampFunc[*ServiceCIDRDieMut, T]) (*ServiceCIDRDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ServiceCIDRDieMut) DieStampAtomic[F ~func(m *ServiceCIDRDieMut) error](fns ...F) (*ServiceCIDRDieMut, error) {
+func (d *ServiceCIDRDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceCIDRDieMut, T]) (*ServiceCIDRDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ServiceCIDRDieMut) DieObserve[F ~func(m *ServiceCIDRDieMut, c diebase.Change[*ServiceCIDRDie])](fn F) {
+func (d *ServiceCIDRDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ServiceCIDRDieMut, *ServiceCIDRDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4216,9 +4165,9 @@ func (d *ServiceCIDRDieMut) DieObserve[F ~func(m *ServiceCIDRDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ServiceCIDRDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4347,9 +4296,9 @@ var serviceCIDRFields = diefields.Table{Of: (*ServiceCIDR)(nil), Annotated: &ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceCIDRDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 0)
+func (d *ServiceCIDRDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceCIDRFields, 0)
 	return v
 }
 
@@ -4357,9 +4306,9 @@ func (d *ServiceCIDRDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceCIDRDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 1)
+func (d *ServiceCIDRDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &serviceCIDRFields, 1)
 	return v
 }
 
@@ -4386,9 +4335,9 @@ func (d *ServiceCIDRDie) Status() *ServiceCIDRStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *ServiceCIDRDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 0)
+func (d *ServiceCIDRDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceCIDRFields, 0)
 	return v
 }
 
@@ -4396,9 +4345,9 @@ func (d *ServiceCIDRDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *ServiceCIDRDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &serviceCIDRFields, 1)
+func (d *ServiceCIDRDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &serviceCIDRFields, 1)
 	return v
 }
 
@@ -4449,17 +4398,13 @@ func NewServiceCIDRListMut(items ...*ServiceCIDRDieMut) *ServiceCIDRListDieMut {
 //
 // ServiceCIDRSpecDie is immutable: it reads.
 // [ServiceCIDRSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type ServiceCIDRSpecDie struct {
-	diebase.DieBase
-}
+type ServiceCIDRSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ServiceCIDRSpecDieMut is the mutable die of [ServiceCIDRSpec]: see [ServiceCIDRSpecDie].
-type ServiceCIDRSpecDieMut struct {
-	diebase.DieMutBase
-}
+type ServiceCIDRSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4473,14 +4418,14 @@ func (d *ServiceCIDRSpecDie) DieStamp(fn func(m *ServiceCIDRSpecDieMut)) *Servic
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceCIDRSpecDie) DieStampE[F ~func(m *ServiceCIDRSpecDieMut) error](fn F) (*ServiceCIDRSpecDie, error) {
+func (d *ServiceCIDRSpecDie) DieStampE[T struct{}](fn die.StampFunc[*ServiceCIDRSpecDieMut, T]) (*ServiceCIDRSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ServiceCIDRSpecDie) DieStampAtomic[F ~func(m *ServiceCIDRSpecDieMut) error](fns ...F) (*ServiceCIDRSpecDie, error) {
+func (d *ServiceCIDRSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceCIDRSpecDieMut, T]) (*ServiceCIDRSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4519,20 +4464,20 @@ func (d *ServiceCIDRSpecDieMut) DieStamp(fn func(m *ServiceCIDRSpecDieMut)) *Ser
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceCIDRSpecDieMut) DieStampE[F ~func(m *ServiceCIDRSpecDieMut) error](fn F) (*ServiceCIDRSpecDieMut, error) {
+func (d *ServiceCIDRSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*ServiceCIDRSpecDieMut, T]) (*ServiceCIDRSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ServiceCIDRSpecDieMut) DieStampAtomic[F ~func(m *ServiceCIDRSpecDieMut) error](fns ...F) (*ServiceCIDRSpecDieMut, error) {
+func (d *ServiceCIDRSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceCIDRSpecDieMut, T]) (*ServiceCIDRSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ServiceCIDRSpecDieMut) DieObserve[F ~func(m *ServiceCIDRSpecDieMut, c diebase.Change[*ServiceCIDRSpecDie])](fn F) {
+func (d *ServiceCIDRSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ServiceCIDRSpecDieMut, *ServiceCIDRSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4540,9 +4485,9 @@ func (d *ServiceCIDRSpecDieMut) DieObserve[F ~func(m *ServiceCIDRSpecDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ServiceCIDRSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4587,15 +4532,19 @@ var serviceCIDRSpecFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotat
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
-func (d *ServiceCIDRSpecDie) CIDRs() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serviceCIDRSpecFields, 0)}
+func (d *ServiceCIDRSpecDie) CIDRs() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &serviceCIDRSpecFields, 0)
+	return l
 }
 
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
-func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serviceCIDRSpecFields, 0)}
+func (d *ServiceCIDRSpecDieMut) CIDRs() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &serviceCIDRSpecFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -4605,17 +4554,13 @@ func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.StringItemsMut {
 //
 // ServiceCIDRStatusDie is immutable: it reads.
 // [ServiceCIDRStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type ServiceCIDRStatusDie struct {
-	diebase.DieBase
-}
+type ServiceCIDRStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ServiceCIDRStatusDieMut is the mutable die of [ServiceCIDRStatus]: see [ServiceCIDRStatusDie].
-type ServiceCIDRStatusDieMut struct {
-	diebase.DieMutBase
-}
+type ServiceCIDRStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4629,14 +4574,14 @@ func (d *ServiceCIDRStatusDie) DieStamp(fn func(m *ServiceCIDRStatusDieMut)) *Se
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceCIDRStatusDie) DieStampE[F ~func(m *ServiceCIDRStatusDieMut) error](fn F) (*ServiceCIDRStatusDie, error) {
+func (d *ServiceCIDRStatusDie) DieStampE[T struct{}](fn die.StampFunc[*ServiceCIDRStatusDieMut, T]) (*ServiceCIDRStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ServiceCIDRStatusDie) DieStampAtomic[F ~func(m *ServiceCIDRStatusDieMut) error](fns ...F) (*ServiceCIDRStatusDie, error) {
+func (d *ServiceCIDRStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceCIDRStatusDieMut, T]) (*ServiceCIDRStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4675,20 +4620,20 @@ func (d *ServiceCIDRStatusDieMut) DieStamp(fn func(m *ServiceCIDRStatusDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ServiceCIDRStatusDieMut) DieStampE[F ~func(m *ServiceCIDRStatusDieMut) error](fn F) (*ServiceCIDRStatusDieMut, error) {
+func (d *ServiceCIDRStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*ServiceCIDRStatusDieMut, T]) (*ServiceCIDRStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ServiceCIDRStatusDieMut) DieStampAtomic[F ~func(m *ServiceCIDRStatusDieMut) error](fns ...F) (*ServiceCIDRStatusDieMut, error) {
+func (d *ServiceCIDRStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ServiceCIDRStatusDieMut, T]) (*ServiceCIDRStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ServiceCIDRStatusDieMut) DieObserve[F ~func(m *ServiceCIDRStatusDieMut, c diebase.Change[*ServiceCIDRStatusDie])](fn F) {
+func (d *ServiceCIDRStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ServiceCIDRStatusDieMut, *ServiceCIDRStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4696,9 +4641,9 @@ func (d *ServiceCIDRStatusDieMut) DieObserve[F ~func(m *ServiceCIDRStatusDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ServiceCIDRStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4743,13 +4688,17 @@ var serviceCIDRStatusFields = diefields.Table{Of: (*ServiceCIDRStatus)(nil), Ann
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &serviceCIDRStatusFields, 0)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &serviceCIDRStatusFields, 0)
+	return l
 }
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &serviceCIDRStatusFields, 0)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &serviceCIDRStatusFields, 0)
+	return l
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4820,15 +4769,15 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // HTTPIngressPathItems is the handle of a list of HTTPIngressPath elements of an immutable die: see
-// [diefields.List].
-type HTTPIngressPathItems struct{ diefields.ListBase }
+// [die.List].
+type HTTPIngressPathItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*HTTPIngressPathItems) DieValue(*[]HTTPIngressPath) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *HTTPIngressPathItems) Get() []HTTPIngressPath {
-	return diefields.ListValue(&l.ListBase).([]HTTPIngressPath)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]HTTPIngressPath)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4837,7 +4786,7 @@ func (l *HTTPIngressPathItems) Lookup() ([]HTTPIngressPath, bool) { return l.Get
 // At returns the handle of the element at index i.
 func (l *HTTPIngressPathItems) At(i int) *HTTPIngressPathDie {
 	d := new(HTTPIngressPathDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -4853,33 +4802,33 @@ func (l *HTTPIngressPathItems) All() iter.Seq2[int, *HTTPIngressPathDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *HTTPIngressPathItems) Map[R any](fn func(int, *HTTPIngressPathDie) R) []R {
+func (l *HTTPIngressPathItems) Map[R any](fn func(i int, h *HTTPIngressPathDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *HTTPIngressPathItems) Reduce[A any](initial A, fn func(A, int, *HTTPIngressPathDie) A) A {
+func (l *HTTPIngressPathItems) Reduce[A any](initial A, fn func(acc A, i int, h *HTTPIngressPathDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *HTTPIngressPathItems) Filter[B ~bool](fn func(int, *HTTPIngressPathDie) B) iter.Seq2[int, *HTTPIngressPathDie] {
+func (l *HTTPIngressPathItems) Filter[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) iter.Seq2[int, *HTTPIngressPathDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *HTTPIngressPathItems) Find[B ~bool](fn func(int, *HTTPIngressPathDie) B) (int, *HTTPIngressPathDie, bool) {
+func (l *HTTPIngressPathItems) Find[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) (int, *HTTPIngressPathDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *HTTPIngressPathItems) Any[B ~bool](fn func(int, *HTTPIngressPathDie) B) bool {
+func (l *HTTPIngressPathItems) Any[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *HTTPIngressPathItems) Every[B ~bool](fn func(int, *HTTPIngressPathDie) B) bool {
+func (l *HTTPIngressPathItems) Every[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -4887,15 +4836,15 @@ func (l *HTTPIngressPathItems) Every[B ~bool](fn func(int, *HTTPIngressPathDie) 
 // +k8s:deepcopy-gen=false
 
 // HTTPIngressPathItemsMut is the handle of a list of HTTPIngressPath elements of a mutable die: see
-// [diefields.ListMut].
-type HTTPIngressPathItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type HTTPIngressPathItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*HTTPIngressPathItemsMut) DieValue(*[]HTTPIngressPath) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *HTTPIngressPathItemsMut) Get() []HTTPIngressPath {
-	return diefields.ListValue(&l.ListBase).([]HTTPIngressPath)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]HTTPIngressPath)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4904,7 +4853,7 @@ func (l *HTTPIngressPathItemsMut) Lookup() ([]HTTPIngressPath, bool) { return l.
 // At returns the handle of the element at index i.
 func (l *HTTPIngressPathItemsMut) At(i int) *HTTPIngressPathDieMut {
 	d := new(HTTPIngressPathDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -4920,86 +4869,86 @@ func (l *HTTPIngressPathItemsMut) All() iter.Seq2[int, *HTTPIngressPathDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *HTTPIngressPathItemsMut) Map[R any](fn func(int, *HTTPIngressPathDieMut) R) []R {
+func (l *HTTPIngressPathItemsMut) Map[R any](fn func(i int, h *HTTPIngressPathDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *HTTPIngressPathItemsMut) Reduce[A any](initial A, fn func(A, int, *HTTPIngressPathDieMut) A) A {
+func (l *HTTPIngressPathItemsMut) Reduce[A any](initial A, fn func(acc A, i int, h *HTTPIngressPathDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *HTTPIngressPathItemsMut) Filter[B ~bool](fn func(int, *HTTPIngressPathDieMut) B) iter.Seq2[int, *HTTPIngressPathDieMut] {
+func (l *HTTPIngressPathItemsMut) Filter[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) iter.Seq2[int, *HTTPIngressPathDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *HTTPIngressPathItemsMut) Find[B ~bool](fn func(int, *HTTPIngressPathDieMut) B) (int, *HTTPIngressPathDieMut, bool) {
+func (l *HTTPIngressPathItemsMut) Find[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) (int, *HTTPIngressPathDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *HTTPIngressPathItemsMut) Any[B ~bool](fn func(int, *HTTPIngressPathDieMut) B) bool {
+func (l *HTTPIngressPathItemsMut) Any[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *HTTPIngressPathItemsMut) Every[B ~bool](fn func(int, *HTTPIngressPathDieMut) B) bool {
+func (l *HTTPIngressPathItemsMut) Every[T struct{}](fn die.ItemPredicate[*HTTPIngressPathDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *HTTPIngressPathItemsMut) DieReadOnly() *HTTPIngressPathItems {
-	return &HTTPIngressPathItems{ListBase: l.ListBase}
+	return (*HTTPIngressPathItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *HTTPIngressPathItemsMut) DieObserve[F ~func(l *HTTPIngressPathItemsMut, c diebase.Change[*HTTPIngressPathItems])](fn F) {
+func (l *HTTPIngressPathItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*HTTPIngressPathItemsMut, *HTTPIngressPathItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *HTTPIngressPathItemsMut) Set(items ...diebase.LocatedAs[HTTPIngressPath]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *HTTPIngressPathItemsMut) Set(items ...die.LocatedAs[HTTPIngressPath]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *HTTPIngressPathItemsMut) SetValue(items ...HTTPIngressPath) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *HTTPIngressPathItemsMut) Append(items ...diebase.LocatedAs[HTTPIngressPath]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *HTTPIngressPathItemsMut) Append(items ...die.LocatedAs[HTTPIngressPath]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *HTTPIngressPathItemsMut) AppendValue(items ...HTTPIngressPath) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *HTTPIngressPathItemsMut) Replace(src diebase.LocatedAs[[]HTTPIngressPath]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *HTTPIngressPathItemsMut) Replace(src die.LocatedAs[[]HTTPIngressPath]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressLoadBalancerIngressItems is the handle of a list of IngressLoadBalancerIngress elements of an immutable die: see
-// [diefields.List].
-type IngressLoadBalancerIngressItems struct{ diefields.ListBase }
+// [die.List].
+type IngressLoadBalancerIngressItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressLoadBalancerIngressItems) DieValue(*[]IngressLoadBalancerIngress) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressLoadBalancerIngressItems) Get() []IngressLoadBalancerIngress {
-	return diefields.ListValue(&l.ListBase).([]IngressLoadBalancerIngress)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressLoadBalancerIngress)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5010,7 +4959,7 @@ func (l *IngressLoadBalancerIngressItems) Lookup() ([]IngressLoadBalancerIngress
 // At returns the handle of the element at index i.
 func (l *IngressLoadBalancerIngressItems) At(i int) *IngressLoadBalancerIngressDie {
 	d := new(IngressLoadBalancerIngressDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5026,33 +4975,33 @@ func (l *IngressLoadBalancerIngressItems) All() iter.Seq2[int, *IngressLoadBalan
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressLoadBalancerIngressItems) Map[R any](fn func(int, *IngressLoadBalancerIngressDie) R) []R {
+func (l *IngressLoadBalancerIngressItems) Map[R any](fn func(i int, e *IngressLoadBalancerIngressDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressLoadBalancerIngressItems) Reduce[A any](initial A, fn func(A, int, *IngressLoadBalancerIngressDie) A) A {
+func (l *IngressLoadBalancerIngressItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressLoadBalancerIngressDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressLoadBalancerIngressItems) Filter[B ~bool](fn func(int, *IngressLoadBalancerIngressDie) B) iter.Seq2[int, *IngressLoadBalancerIngressDie] {
+func (l *IngressLoadBalancerIngressItems) Filter[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) iter.Seq2[int, *IngressLoadBalancerIngressDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressLoadBalancerIngressItems) Find[B ~bool](fn func(int, *IngressLoadBalancerIngressDie) B) (int, *IngressLoadBalancerIngressDie, bool) {
+func (l *IngressLoadBalancerIngressItems) Find[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) (int, *IngressLoadBalancerIngressDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressLoadBalancerIngressItems) Any[B ~bool](fn func(int, *IngressLoadBalancerIngressDie) B) bool {
+func (l *IngressLoadBalancerIngressItems) Any[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressLoadBalancerIngressItems) Every[B ~bool](fn func(int, *IngressLoadBalancerIngressDie) B) bool {
+func (l *IngressLoadBalancerIngressItems) Every[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5060,15 +5009,15 @@ func (l *IngressLoadBalancerIngressItems) Every[B ~bool](fn func(int, *IngressLo
 // +k8s:deepcopy-gen=false
 
 // IngressLoadBalancerIngressItemsMut is the handle of a list of IngressLoadBalancerIngress elements of a mutable die: see
-// [diefields.ListMut].
-type IngressLoadBalancerIngressItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type IngressLoadBalancerIngressItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressLoadBalancerIngressItemsMut) DieValue(*[]IngressLoadBalancerIngress) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressLoadBalancerIngressItemsMut) Get() []IngressLoadBalancerIngress {
-	return diefields.ListValue(&l.ListBase).([]IngressLoadBalancerIngress)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressLoadBalancerIngress)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5079,7 +5028,7 @@ func (l *IngressLoadBalancerIngressItemsMut) Lookup() ([]IngressLoadBalancerIngr
 // At returns the handle of the element at index i.
 func (l *IngressLoadBalancerIngressItemsMut) At(i int) *IngressLoadBalancerIngressDieMut {
 	d := new(IngressLoadBalancerIngressDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5095,86 +5044,86 @@ func (l *IngressLoadBalancerIngressItemsMut) All() iter.Seq2[int, *IngressLoadBa
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressLoadBalancerIngressItemsMut) Map[R any](fn func(int, *IngressLoadBalancerIngressDieMut) R) []R {
+func (l *IngressLoadBalancerIngressItemsMut) Map[R any](fn func(i int, e *IngressLoadBalancerIngressDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressLoadBalancerIngressItemsMut) Reduce[A any](initial A, fn func(A, int, *IngressLoadBalancerIngressDieMut) A) A {
+func (l *IngressLoadBalancerIngressItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressLoadBalancerIngressDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressLoadBalancerIngressItemsMut) Filter[B ~bool](fn func(int, *IngressLoadBalancerIngressDieMut) B) iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
+func (l *IngressLoadBalancerIngressItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressLoadBalancerIngressItemsMut) Find[B ~bool](fn func(int, *IngressLoadBalancerIngressDieMut) B) (int, *IngressLoadBalancerIngressDieMut, bool) {
+func (l *IngressLoadBalancerIngressItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) (int, *IngressLoadBalancerIngressDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressLoadBalancerIngressItemsMut) Any[B ~bool](fn func(int, *IngressLoadBalancerIngressDieMut) B) bool {
+func (l *IngressLoadBalancerIngressItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressLoadBalancerIngressItemsMut) Every[B ~bool](fn func(int, *IngressLoadBalancerIngressDieMut) B) bool {
+func (l *IngressLoadBalancerIngressItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressLoadBalancerIngressDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *IngressLoadBalancerIngressItemsMut) DieReadOnly() *IngressLoadBalancerIngressItems {
-	return &IngressLoadBalancerIngressItems{ListBase: l.ListBase}
+	return (*IngressLoadBalancerIngressItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressLoadBalancerIngressItemsMut) DieObserve[F ~func(l *IngressLoadBalancerIngressItemsMut, c diebase.Change[*IngressLoadBalancerIngressItems])](fn F) {
+func (l *IngressLoadBalancerIngressItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressLoadBalancerIngressItemsMut, *IngressLoadBalancerIngressItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressLoadBalancerIngressItemsMut) Set(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *IngressLoadBalancerIngressItemsMut) Set(items ...die.LocatedAs[IngressLoadBalancerIngress]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *IngressLoadBalancerIngressItemsMut) SetValue(items ...IngressLoadBalancerIngress) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressLoadBalancerIngressItemsMut) Append(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *IngressLoadBalancerIngressItemsMut) Append(items ...die.LocatedAs[IngressLoadBalancerIngress]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *IngressLoadBalancerIngressItemsMut) AppendValue(items ...IngressLoadBalancerIngress) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressLoadBalancerIngressItemsMut) Replace(src diebase.LocatedAs[[]IngressLoadBalancerIngress]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *IngressLoadBalancerIngressItemsMut) Replace(src die.LocatedAs[[]IngressLoadBalancerIngress]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressPortStatusItems is the handle of a list of IngressPortStatus elements of an immutable die: see
-// [diefields.List].
-type IngressPortStatusItems struct{ diefields.ListBase }
+// [die.List].
+type IngressPortStatusItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressPortStatusItems) DieValue(*[]IngressPortStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressPortStatusItems) Get() []IngressPortStatus {
-	return diefields.ListValue(&l.ListBase).([]IngressPortStatus)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressPortStatus)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5183,7 +5132,7 @@ func (l *IngressPortStatusItems) Lookup() ([]IngressPortStatus, bool) { return l
 // At returns the handle of the element at index i.
 func (l *IngressPortStatusItems) At(i int) *IngressPortStatusDie {
 	d := new(IngressPortStatusDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5199,33 +5148,33 @@ func (l *IngressPortStatusItems) All() iter.Seq2[int, *IngressPortStatusDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressPortStatusItems) Map[R any](fn func(int, *IngressPortStatusDie) R) []R {
+func (l *IngressPortStatusItems) Map[R any](fn func(i int, e *IngressPortStatusDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressPortStatusItems) Reduce[A any](initial A, fn func(A, int, *IngressPortStatusDie) A) A {
+func (l *IngressPortStatusItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressPortStatusDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressPortStatusItems) Filter[B ~bool](fn func(int, *IngressPortStatusDie) B) iter.Seq2[int, *IngressPortStatusDie] {
+func (l *IngressPortStatusItems) Filter[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) iter.Seq2[int, *IngressPortStatusDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressPortStatusItems) Find[B ~bool](fn func(int, *IngressPortStatusDie) B) (int, *IngressPortStatusDie, bool) {
+func (l *IngressPortStatusItems) Find[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) (int, *IngressPortStatusDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressPortStatusItems) Any[B ~bool](fn func(int, *IngressPortStatusDie) B) bool {
+func (l *IngressPortStatusItems) Any[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressPortStatusItems) Every[B ~bool](fn func(int, *IngressPortStatusDie) B) bool {
+func (l *IngressPortStatusItems) Every[T struct{}](fn die.ItemPredicate[*IngressPortStatusDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5233,15 +5182,15 @@ func (l *IngressPortStatusItems) Every[B ~bool](fn func(int, *IngressPortStatusD
 // +k8s:deepcopy-gen=false
 
 // IngressPortStatusItemsMut is the handle of a list of IngressPortStatus elements of a mutable die: see
-// [diefields.ListMut].
-type IngressPortStatusItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type IngressPortStatusItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressPortStatusItemsMut) DieValue(*[]IngressPortStatus) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressPortStatusItemsMut) Get() []IngressPortStatus {
-	return diefields.ListValue(&l.ListBase).([]IngressPortStatus)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressPortStatus)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5250,7 +5199,7 @@ func (l *IngressPortStatusItemsMut) Lookup() ([]IngressPortStatus, bool) { retur
 // At returns the handle of the element at index i.
 func (l *IngressPortStatusItemsMut) At(i int) *IngressPortStatusDieMut {
 	d := new(IngressPortStatusDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5266,86 +5215,86 @@ func (l *IngressPortStatusItemsMut) All() iter.Seq2[int, *IngressPortStatusDieMu
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressPortStatusItemsMut) Map[R any](fn func(int, *IngressPortStatusDieMut) R) []R {
+func (l *IngressPortStatusItemsMut) Map[R any](fn func(i int, e *IngressPortStatusDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressPortStatusItemsMut) Reduce[A any](initial A, fn func(A, int, *IngressPortStatusDieMut) A) A {
+func (l *IngressPortStatusItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressPortStatusDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressPortStatusItemsMut) Filter[B ~bool](fn func(int, *IngressPortStatusDieMut) B) iter.Seq2[int, *IngressPortStatusDieMut] {
+func (l *IngressPortStatusItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) iter.Seq2[int, *IngressPortStatusDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressPortStatusItemsMut) Find[B ~bool](fn func(int, *IngressPortStatusDieMut) B) (int, *IngressPortStatusDieMut, bool) {
+func (l *IngressPortStatusItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) (int, *IngressPortStatusDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressPortStatusItemsMut) Any[B ~bool](fn func(int, *IngressPortStatusDieMut) B) bool {
+func (l *IngressPortStatusItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressPortStatusItemsMut) Every[B ~bool](fn func(int, *IngressPortStatusDieMut) B) bool {
+func (l *IngressPortStatusItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressPortStatusDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *IngressPortStatusItemsMut) DieReadOnly() *IngressPortStatusItems {
-	return &IngressPortStatusItems{ListBase: l.ListBase}
+	return (*IngressPortStatusItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressPortStatusItemsMut) DieObserve[F ~func(l *IngressPortStatusItemsMut, c diebase.Change[*IngressPortStatusItems])](fn F) {
+func (l *IngressPortStatusItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressPortStatusItemsMut, *IngressPortStatusItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressPortStatusItemsMut) Set(items ...diebase.LocatedAs[IngressPortStatus]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *IngressPortStatusItemsMut) Set(items ...die.LocatedAs[IngressPortStatus]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *IngressPortStatusItemsMut) SetValue(items ...IngressPortStatus) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressPortStatusItemsMut) Append(items ...diebase.LocatedAs[IngressPortStatus]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *IngressPortStatusItemsMut) Append(items ...die.LocatedAs[IngressPortStatus]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *IngressPortStatusItemsMut) AppendValue(items ...IngressPortStatus) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressPortStatusItemsMut) Replace(src diebase.LocatedAs[[]IngressPortStatus]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *IngressPortStatusItemsMut) Replace(src die.LocatedAs[[]IngressPortStatus]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressRuleItems is the handle of a list of IngressRule elements of an immutable die: see
-// [diefields.List].
-type IngressRuleItems struct{ diefields.ListBase }
+// [die.List].
+type IngressRuleItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressRuleItems) DieValue(*[]IngressRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressRuleItems) Get() []IngressRule {
-	return diefields.ListValue(&l.ListBase).([]IngressRule)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5354,7 +5303,7 @@ func (l *IngressRuleItems) Lookup() ([]IngressRule, bool) { return l.Get(), l.Ha
 // At returns the handle of the element at index i.
 func (l *IngressRuleItems) At(i int) *IngressRuleDie {
 	d := new(IngressRuleDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5370,33 +5319,33 @@ func (l *IngressRuleItems) All() iter.Seq2[int, *IngressRuleDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressRuleItems) Map[R any](fn func(int, *IngressRuleDie) R) []R {
+func (l *IngressRuleItems) Map[R any](fn func(i int, e *IngressRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressRuleItems) Reduce[A any](initial A, fn func(A, int, *IngressRuleDie) A) A {
+func (l *IngressRuleItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressRuleItems) Filter[B ~bool](fn func(int, *IngressRuleDie) B) iter.Seq2[int, *IngressRuleDie] {
+func (l *IngressRuleItems) Filter[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) iter.Seq2[int, *IngressRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressRuleItems) Find[B ~bool](fn func(int, *IngressRuleDie) B) (int, *IngressRuleDie, bool) {
+func (l *IngressRuleItems) Find[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) (int, *IngressRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressRuleItems) Any[B ~bool](fn func(int, *IngressRuleDie) B) bool {
+func (l *IngressRuleItems) Any[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressRuleItems) Every[B ~bool](fn func(int, *IngressRuleDie) B) bool {
+func (l *IngressRuleItems) Every[T struct{}](fn die.ItemPredicate[*IngressRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5404,15 +5353,15 @@ func (l *IngressRuleItems) Every[B ~bool](fn func(int, *IngressRuleDie) B) bool 
 // +k8s:deepcopy-gen=false
 
 // IngressRuleItemsMut is the handle of a list of IngressRule elements of a mutable die: see
-// [diefields.ListMut].
-type IngressRuleItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type IngressRuleItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressRuleItemsMut) DieValue(*[]IngressRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressRuleItemsMut) Get() []IngressRule {
-	return diefields.ListValue(&l.ListBase).([]IngressRule)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5421,7 +5370,7 @@ func (l *IngressRuleItemsMut) Lookup() ([]IngressRule, bool) { return l.Get(), l
 // At returns the handle of the element at index i.
 func (l *IngressRuleItemsMut) At(i int) *IngressRuleDieMut {
 	d := new(IngressRuleDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5437,85 +5386,87 @@ func (l *IngressRuleItemsMut) All() iter.Seq2[int, *IngressRuleDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressRuleItemsMut) Map[R any](fn func(int, *IngressRuleDieMut) R) []R {
+func (l *IngressRuleItemsMut) Map[R any](fn func(i int, e *IngressRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressRuleItemsMut) Reduce[A any](initial A, fn func(A, int, *IngressRuleDieMut) A) A {
+func (l *IngressRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressRuleItemsMut) Filter[B ~bool](fn func(int, *IngressRuleDieMut) B) iter.Seq2[int, *IngressRuleDieMut] {
+func (l *IngressRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) iter.Seq2[int, *IngressRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressRuleItemsMut) Find[B ~bool](fn func(int, *IngressRuleDieMut) B) (int, *IngressRuleDieMut, bool) {
+func (l *IngressRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) (int, *IngressRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressRuleItemsMut) Any[B ~bool](fn func(int, *IngressRuleDieMut) B) bool {
+func (l *IngressRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressRuleItemsMut) Every[B ~bool](fn func(int, *IngressRuleDieMut) B) bool {
+func (l *IngressRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *IngressRuleItemsMut) DieReadOnly() *IngressRuleItems {
-	return &IngressRuleItems{ListBase: l.ListBase}
+	return (*IngressRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressRuleItemsMut) DieObserve[F ~func(l *IngressRuleItemsMut, c diebase.Change[*IngressRuleItems])](fn F) {
+func (l *IngressRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressRuleItemsMut, *IngressRuleItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressRuleItemsMut) Set(items ...diebase.LocatedAs[IngressRule]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *IngressRuleItemsMut) Set(items ...die.LocatedAs[IngressRule]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *IngressRuleItemsMut) SetValue(items ...IngressRule) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressRuleItemsMut) Append(items ...diebase.LocatedAs[IngressRule]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *IngressRuleItemsMut) Append(items ...die.LocatedAs[IngressRule]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *IngressRuleItemsMut) AppendValue(items ...IngressRule) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressRuleItemsMut) Replace(src diebase.LocatedAs[[]IngressRule]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *IngressRuleItemsMut) Replace(src die.LocatedAs[[]IngressRule]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // IngressTLSItems is the handle of a list of IngressTLS elements of an immutable die: see
-// [diefields.List].
-type IngressTLSItems struct{ diefields.ListBase }
+// [die.List].
+type IngressTLSItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressTLSItems) DieValue(*[]IngressTLS) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *IngressTLSItems) Get() []IngressTLS { return diefields.ListValue(&l.ListBase).([]IngressTLS) }
+func (l *IngressTLSItems) Get() []IngressTLS {
+	return diefields.ListValue((*diefields.ListBase)(l)).([]IngressTLS)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *IngressTLSItems) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
@@ -5523,7 +5474,7 @@ func (l *IngressTLSItems) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has(
 // At returns the handle of the element at index i.
 func (l *IngressTLSItems) At(i int) *IngressTLSDie {
 	d := new(IngressTLSDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5539,33 +5490,33 @@ func (l *IngressTLSItems) All() iter.Seq2[int, *IngressTLSDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressTLSItems) Map[R any](fn func(int, *IngressTLSDie) R) []R {
+func (l *IngressTLSItems) Map[R any](fn func(i int, e *IngressTLSDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressTLSItems) Reduce[A any](initial A, fn func(A, int, *IngressTLSDie) A) A {
+func (l *IngressTLSItems) Reduce[A any](initial A, fn func(acc A, i int, e *IngressTLSDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressTLSItems) Filter[B ~bool](fn func(int, *IngressTLSDie) B) iter.Seq2[int, *IngressTLSDie] {
+func (l *IngressTLSItems) Filter[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) iter.Seq2[int, *IngressTLSDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressTLSItems) Find[B ~bool](fn func(int, *IngressTLSDie) B) (int, *IngressTLSDie, bool) {
+func (l *IngressTLSItems) Find[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) (int, *IngressTLSDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressTLSItems) Any[B ~bool](fn func(int, *IngressTLSDie) B) bool {
+func (l *IngressTLSItems) Any[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressTLSItems) Every[B ~bool](fn func(int, *IngressTLSDie) B) bool {
+func (l *IngressTLSItems) Every[T struct{}](fn die.ItemPredicate[*IngressTLSDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5573,15 +5524,15 @@ func (l *IngressTLSItems) Every[B ~bool](fn func(int, *IngressTLSDie) B) bool {
 // +k8s:deepcopy-gen=false
 
 // IngressTLSItemsMut is the handle of a list of IngressTLS elements of a mutable die: see
-// [diefields.ListMut].
-type IngressTLSItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type IngressTLSItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*IngressTLSItemsMut) DieValue(*[]IngressTLS) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *IngressTLSItemsMut) Get() []IngressTLS {
-	return diefields.ListValue(&l.ListBase).([]IngressTLS)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]IngressTLS)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5590,7 +5541,7 @@ func (l *IngressTLSItemsMut) Lookup() ([]IngressTLS, bool) { return l.Get(), l.H
 // At returns the handle of the element at index i.
 func (l *IngressTLSItemsMut) At(i int) *IngressTLSDieMut {
 	d := new(IngressTLSDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5606,79 +5557,79 @@ func (l *IngressTLSItemsMut) All() iter.Seq2[int, *IngressTLSDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *IngressTLSItemsMut) Map[R any](fn func(int, *IngressTLSDieMut) R) []R {
+func (l *IngressTLSItemsMut) Map[R any](fn func(i int, e *IngressTLSDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *IngressTLSItemsMut) Reduce[A any](initial A, fn func(A, int, *IngressTLSDieMut) A) A {
+func (l *IngressTLSItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *IngressTLSDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *IngressTLSItemsMut) Filter[B ~bool](fn func(int, *IngressTLSDieMut) B) iter.Seq2[int, *IngressTLSDieMut] {
+func (l *IngressTLSItemsMut) Filter[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) iter.Seq2[int, *IngressTLSDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *IngressTLSItemsMut) Find[B ~bool](fn func(int, *IngressTLSDieMut) B) (int, *IngressTLSDieMut, bool) {
+func (l *IngressTLSItemsMut) Find[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) (int, *IngressTLSDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *IngressTLSItemsMut) Any[B ~bool](fn func(int, *IngressTLSDieMut) B) bool {
+func (l *IngressTLSItemsMut) Any[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *IngressTLSItemsMut) Every[B ~bool](fn func(int, *IngressTLSDieMut) B) bool {
+func (l *IngressTLSItemsMut) Every[T struct{}](fn die.ItemPredicate[*IngressTLSDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *IngressTLSItemsMut) DieReadOnly() *IngressTLSItems {
-	return &IngressTLSItems{ListBase: l.ListBase}
+	return (*IngressTLSItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *IngressTLSItemsMut) DieObserve[F ~func(l *IngressTLSItemsMut, c diebase.Change[*IngressTLSItems])](fn F) {
+func (l *IngressTLSItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*IngressTLSItemsMut, *IngressTLSItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *IngressTLSItemsMut) Set(items ...diebase.LocatedAs[IngressTLS]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *IngressTLSItemsMut) Set(items ...die.LocatedAs[IngressTLS]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *IngressTLSItemsMut) SetValue(items ...IngressTLS) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *IngressTLSItemsMut) Append(items ...diebase.LocatedAs[IngressTLS]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *IngressTLSItemsMut) Append(items ...die.LocatedAs[IngressTLS]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *IngressTLSItemsMut) AppendValue(items ...IngressTLS) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *IngressTLSItemsMut) Replace(src diebase.LocatedAs[[]IngressTLS]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *IngressTLSItemsMut) Replace(src die.LocatedAs[[]IngressTLS]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PathTypeOptional is the handle of a pointer leaf of type PathType of an immutable die: see
-// [diefields.Optional].
-type PathTypeOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type PathTypeOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PathTypeOptional) DieValue(**PathType) {}
@@ -5692,7 +5643,9 @@ func (v *PathTypeOptional) Get() (x PathType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *PathTypeOptional) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+func (v *PathTypeOptional) Ptr() *PathType {
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*PathType)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *PathTypeOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
@@ -5701,8 +5654,8 @@ func (v *PathTypeOptional) Lookup() (PathType, bool) { return v.Get(), v.Has() }
 // +k8s:deepcopy-gen=false
 
 // PathTypeOptionalMut is the handle of a pointer leaf of type PathType of a mutable die: see
-// [diefields.OptionalMut].
-type PathTypeOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type PathTypeOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PathTypeOptionalMut) DieValue(**PathType) {}
@@ -5716,28 +5669,32 @@ func (v *PathTypeOptionalMut) Get() (x PathType) {
 }
 
 // Ptr returns a copy of the current value, or nil when absent.
-func (v *PathTypeOptionalMut) Ptr() *PathType { return diefields.ReadValue(&v.ValueBase).(*PathType) }
+func (v *PathTypeOptionalMut) Ptr() *PathType {
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*PathType)
+}
 
 // Lookup returns the current value, and whether the leaf is present.
 func (v *PathTypeOptionalMut) Lookup() (PathType, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PathTypeOptionalMut) DieReadOnly() *PathTypeOptional {
-	return &PathTypeOptional{ValueBase: v.ValueBase}
+	return (*PathTypeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *PathTypeOptionalMut) DieObserve[F ~func(v *PathTypeOptionalMut, c diebase.Change[*PathTypeOptional])](fn F) {
+func (v *PathTypeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*PathTypeOptionalMut, *PathTypeOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *PathTypeOptionalMut) Set(x PathType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
+func (v *PathTypeOptionalMut) Set(x PathType) {
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *PathTypeOptionalMut) Replace(src diebase.LocatedAs[*PathType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *PathTypeOptionalMut) Replace(src die.LocatedAs[*PathType]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

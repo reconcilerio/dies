@@ -24,6 +24,7 @@ import (
 	iter "iter"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -39,17 +40,13 @@ import (
 //
 // BatchDie is immutable: it reads.
 // [BatchDieMut], its mutable die, also writes, as DieStamp passes it.
-type BatchDie struct {
-	diebase.DieBase
-}
+type BatchDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // BatchDieMut is the mutable die of [Batch]: see [BatchDie].
-type BatchDieMut struct {
-	diebase.DieMutBase
-}
+type BatchDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -63,14 +60,14 @@ func (d *BatchDie) DieStamp(fn func(m *BatchDieMut)) *BatchDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BatchDie) DieStampE[F ~func(m *BatchDieMut) error](fn F) (*BatchDie, error) {
+func (d *BatchDie) DieStampE[T struct{}](fn die.StampFunc[*BatchDieMut, T]) (*BatchDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *BatchDie) DieStampAtomic[F ~func(m *BatchDieMut) error](fns ...F) (*BatchDie, error) {
+func (d *BatchDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BatchDieMut, T]) (*BatchDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -107,20 +104,20 @@ func (d *BatchDieMut) DieStamp(fn func(m *BatchDieMut)) *BatchDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BatchDieMut) DieStampE[F ~func(m *BatchDieMut) error](fn F) (*BatchDieMut, error) {
+func (d *BatchDieMut) DieStampE[T struct{}](fn die.StampFunc[*BatchDieMut, T]) (*BatchDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *BatchDieMut) DieStampAtomic[F ~func(m *BatchDieMut) error](fns ...F) (*BatchDieMut, error) {
+func (d *BatchDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BatchDieMut, T]) (*BatchDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *BatchDieMut) DieObserve[F ~func(m *BatchDieMut, c diebase.Change[*BatchDie])](fn F) {
+func (d *BatchDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*BatchDieMut, *BatchDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -128,9 +125,9 @@ func (d *BatchDieMut) DieObserve[F ~func(m *BatchDieMut, c diebase.Change[*Batch
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *BatchDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -172,7 +169,9 @@ var batchFields = diefields.Table{Of: (*Batch)(nil), Annotated: &annotated, Fiel
 }}
 
 func (d *BatchDie) Containers() *ContainerItems {
-	return &ContainerItems{ListBase: diefields.ListOf(d, &batchFields, 0)}
+	l := new(ContainerItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &batchFields, 0)
+	return l
 }
 
 func (d *BatchDie) Init() *diecorev1.ContainerDie {
@@ -180,7 +179,9 @@ func (d *BatchDie) Init() *diecorev1.ContainerDie {
 }
 
 func (d *BatchDieMut) Containers() *ContainerItemsMut {
-	return &ContainerItemsMut{ListMutBase: diefields.ListMutOf(d, &batchFields, 0)}
+	l := new(ContainerItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &batchFields, 0)
+	return l
 }
 
 func (d *BatchDieMut) Init() *diecorev1.ContainerDieMut {
@@ -192,17 +193,13 @@ func (d *BatchDieMut) Init() *diecorev1.ContainerDieMut {
 
 // BuilderDie is immutable: it reads.
 // [BuilderDieMut], its mutable die, also writes, as DieStamp passes it.
-type BuilderDie struct {
-	diebase.DieBase
-}
+type BuilderDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // BuilderDieMut is the mutable die of [Builder]: see [BuilderDie].
-type BuilderDieMut struct {
-	diebase.DieMutBase
-}
+type BuilderDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -216,14 +213,14 @@ func (d *BuilderDie) DieStamp(fn func(m *BuilderDieMut)) *BuilderDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BuilderDie) DieStampE[F ~func(m *BuilderDieMut) error](fn F) (*BuilderDie, error) {
+func (d *BuilderDie) DieStampE[T struct{}](fn die.StampFunc[*BuilderDieMut, T]) (*BuilderDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *BuilderDie) DieStampAtomic[F ~func(m *BuilderDieMut) error](fns ...F) (*BuilderDie, error) {
+func (d *BuilderDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BuilderDieMut, T]) (*BuilderDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -260,20 +257,20 @@ func (d *BuilderDieMut) DieStamp(fn func(m *BuilderDieMut)) *BuilderDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BuilderDieMut) DieStampE[F ~func(m *BuilderDieMut) error](fn F) (*BuilderDieMut, error) {
+func (d *BuilderDieMut) DieStampE[T struct{}](fn die.StampFunc[*BuilderDieMut, T]) (*BuilderDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *BuilderDieMut) DieStampAtomic[F ~func(m *BuilderDieMut) error](fns ...F) (*BuilderDieMut, error) {
+func (d *BuilderDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BuilderDieMut, T]) (*BuilderDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *BuilderDieMut) DieObserve[F ~func(m *BuilderDieMut, c diebase.Change[*BuilderDie])](fn F) {
+func (d *BuilderDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*BuilderDieMut, *BuilderDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -281,9 +278,9 @@ func (d *BuilderDieMut) DieObserve[F ~func(m *BuilderDieMut, c diebase.Change[*B
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *BuilderDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -325,36 +322,40 @@ var builderFields = diefields.Table{Of: (*Builder)(nil), Annotated: &annotated, 
 	{Wire: "env", Kind: diefields.KeyedBy, Type: (*diecorev1.EnvVar)(nil), Die: (*diecorev1.EnvVarDie)(nil), DieMut: (*diecorev1.EnvVarDieMut)(nil)},
 }}
 
-func (d *BuilderDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &builderFields, 0)
+func (d *BuilderDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &builderFields, 0)
 	return v
 }
 
-func (d *BuilderDie) Image() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &builderFields, 1)
+func (d *BuilderDie) Image() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &builderFields, 1)
 	return v
 }
 
 func (d *BuilderDie) Env() *diecorev1.EnvVarListMap {
-	return &diecorev1.EnvVarListMap{ListMapBase: diefields.ListMapOf(d, &builderFields, 2)}
+	l := new(diecorev1.EnvVarListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &builderFields, 2)
+	return l
 }
 
-func (d *BuilderDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &builderFields, 0)
+func (d *BuilderDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &builderFields, 0)
 	return v
 }
 
-func (d *BuilderDieMut) Image() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &builderFields, 1)
+func (d *BuilderDieMut) Image() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &builderFields, 1)
 	return v
 }
 
 func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
-	return &diecorev1.EnvVarListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &builderFields, 2)}
+	l := new(diecorev1.EnvVarListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &builderFields, 2)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -364,17 +365,13 @@ func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
 //
 // ConditionedDie is immutable: it reads.
 // [ConditionedDieMut], its mutable die, also writes, as DieStamp passes it.
-type ConditionedDie struct {
-	diebase.DieBase
-}
+type ConditionedDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConditionedDieMut is the mutable die of [Conditioned]: see [ConditionedDie].
-type ConditionedDieMut struct {
-	diebase.DieMutBase
-}
+type ConditionedDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -388,14 +385,14 @@ func (d *ConditionedDie) DieStamp(fn func(m *ConditionedDieMut)) *ConditionedDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConditionedDie) DieStampE[F ~func(m *ConditionedDieMut) error](fn F) (*ConditionedDie, error) {
+func (d *ConditionedDie) DieStampE[T struct{}](fn die.StampFunc[*ConditionedDieMut, T]) (*ConditionedDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ConditionedDie) DieStampAtomic[F ~func(m *ConditionedDieMut) error](fns ...F) (*ConditionedDie, error) {
+func (d *ConditionedDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConditionedDieMut, T]) (*ConditionedDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -434,20 +431,20 @@ func (d *ConditionedDieMut) DieStamp(fn func(m *ConditionedDieMut)) *Conditioned
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ConditionedDieMut) DieStampE[F ~func(m *ConditionedDieMut) error](fn F) (*ConditionedDieMut, error) {
+func (d *ConditionedDieMut) DieStampE[T struct{}](fn die.StampFunc[*ConditionedDieMut, T]) (*ConditionedDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ConditionedDieMut) DieStampAtomic[F ~func(m *ConditionedDieMut) error](fns ...F) (*ConditionedDieMut, error) {
+func (d *ConditionedDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ConditionedDieMut, T]) (*ConditionedDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ConditionedDieMut) DieObserve[F ~func(m *ConditionedDieMut, c diebase.Change[*ConditionedDie])](fn F) {
+func (d *ConditionedDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConditionedDieMut, *ConditionedDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -455,9 +452,9 @@ func (d *ConditionedDieMut) DieObserve[F ~func(m *ConditionedDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ConditionedDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -500,11 +497,15 @@ var conditionedFields = diefields.Table{Of: (*Conditioned)(nil), Annotated: &ann
 }}
 
 func (d *ConditionedDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &conditionedFields, 0)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &conditionedFields, 0)
+	return l
 }
 
 func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &conditionedFields, 0)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &conditionedFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -514,17 +515,13 @@ func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionListMapMut {
 //
 // ContainerImageDie is immutable: it reads.
 // [ContainerImageDieMut], its mutable die, also writes, as DieStamp passes it.
-type ContainerImageDie struct {
-	diebase.DieBase
-}
+type ContainerImageDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ContainerImageDieMut is the mutable die of [ContainerImage]: see [ContainerImageDie].
-type ContainerImageDieMut struct {
-	diebase.DieMutBase
-}
+type ContainerImageDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -538,14 +535,14 @@ func (d *ContainerImageDie) DieStamp(fn func(m *ContainerImageDieMut)) *Containe
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ContainerImageDie) DieStampE[F ~func(m *ContainerImageDieMut) error](fn F) (*ContainerImageDie, error) {
+func (d *ContainerImageDie) DieStampE[T struct{}](fn die.StampFunc[*ContainerImageDieMut, T]) (*ContainerImageDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ContainerImageDie) DieStampAtomic[F ~func(m *ContainerImageDieMut) error](fns ...F) (*ContainerImageDie, error) {
+func (d *ContainerImageDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ContainerImageDieMut, T]) (*ContainerImageDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -584,20 +581,20 @@ func (d *ContainerImageDieMut) DieStamp(fn func(m *ContainerImageDieMut)) *Conta
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ContainerImageDieMut) DieStampE[F ~func(m *ContainerImageDieMut) error](fn F) (*ContainerImageDieMut, error) {
+func (d *ContainerImageDieMut) DieStampE[T struct{}](fn die.StampFunc[*ContainerImageDieMut, T]) (*ContainerImageDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ContainerImageDieMut) DieStampAtomic[F ~func(m *ContainerImageDieMut) error](fns ...F) (*ContainerImageDieMut, error) {
+func (d *ContainerImageDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ContainerImageDieMut, T]) (*ContainerImageDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ContainerImageDieMut) DieObserve[F ~func(m *ContainerImageDieMut, c diebase.Change[*ContainerImageDie])](fn F) {
+func (d *ContainerImageDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ContainerImageDieMut, *ContainerImageDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -605,9 +602,9 @@ func (d *ContainerImageDieMut) DieObserve[F ~func(m *ContainerImageDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ContainerImageDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -650,9 +647,9 @@ var containerImageFields = diefields.Table{Of: (*ContainerImage)(nil), Annotated
 	{Wire: "image", Kind: diefields.Struct, Die: (*ImageReferenceDie)(nil), DieMut: (*ImageReferenceDieMut)(nil)},
 }}
 
-func (d *ContainerImageDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &containerImageFields, 0)
+func (d *ContainerImageDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &containerImageFields, 0)
 	return v
 }
 
@@ -660,9 +657,9 @@ func (d *ContainerImageDie) Image() *ImageReferenceDie {
 	return diefields.Child(d, &containerImageFields, 1).(*ImageReferenceDie)
 }
 
-func (d *ContainerImageDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &containerImageFields, 0)
+func (d *ContainerImageDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &containerImageFields, 0)
 	return v
 }
 
@@ -678,17 +675,13 @@ func (d *ContainerImageDieMut) Image() *ImageReferenceDieMut {
 //
 // ImageReferenceDie is immutable: it reads.
 // [ImageReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ImageReferenceDie struct {
-	diebase.DieBase
-}
+type ImageReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ImageReferenceDieMut is the mutable die of [ImageReference]: see [ImageReferenceDie].
-type ImageReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type ImageReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -702,14 +695,14 @@ func (d *ImageReferenceDie) DieStamp(fn func(m *ImageReferenceDieMut)) *ImageRef
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReferenceDie) DieStampE[F ~func(m *ImageReferenceDieMut) error](fn F) (*ImageReferenceDie, error) {
+func (d *ImageReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*ImageReferenceDieMut, T]) (*ImageReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ImageReferenceDie) DieStampAtomic[F ~func(m *ImageReferenceDieMut) error](fns ...F) (*ImageReferenceDie, error) {
+func (d *ImageReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReferenceDieMut, T]) (*ImageReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -748,20 +741,20 @@ func (d *ImageReferenceDieMut) DieStamp(fn func(m *ImageReferenceDieMut)) *Image
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ImageReferenceDieMut) DieStampE[F ~func(m *ImageReferenceDieMut) error](fn F) (*ImageReferenceDieMut, error) {
+func (d *ImageReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ImageReferenceDieMut, T]) (*ImageReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ImageReferenceDieMut) DieStampAtomic[F ~func(m *ImageReferenceDieMut) error](fns ...F) (*ImageReferenceDieMut, error) {
+func (d *ImageReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ImageReferenceDieMut, T]) (*ImageReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ImageReferenceDieMut) DieObserve[F ~func(m *ImageReferenceDieMut, c diebase.Change[*ImageReferenceDie])](fn F) {
+func (d *ImageReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ImageReferenceDieMut, *ImageReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -769,9 +762,9 @@ func (d *ImageReferenceDieMut) DieObserve[F ~func(m *ImageReferenceDieMut, c die
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ImageReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -815,39 +808,39 @@ var imageReferenceFields = diefields.Table{Of: (*ImageReference)(nil), Annotated
 	{Wire: "digest", Type: (*string)(nil)},
 }}
 
-func (d *ImageReferenceDie) Repository() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 0)
+func (d *ImageReferenceDie) Repository() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceFields, 0)
 	return v
 }
 
-func (d *ImageReferenceDie) Tag() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 1)
+func (d *ImageReferenceDie) Tag() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceFields, 1)
 	return v
 }
 
-func (d *ImageReferenceDie) Digest() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 2)
+func (d *ImageReferenceDie) Digest() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &imageReferenceFields, 2)
 	return v
 }
 
-func (d *ImageReferenceDieMut) Repository() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 0)
+func (d *ImageReferenceDieMut) Repository() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceFields, 0)
 	return v
 }
 
-func (d *ImageReferenceDieMut) Tag() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 1)
+func (d *ImageReferenceDieMut) Tag() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceFields, 1)
 	return v
 }
 
-func (d *ImageReferenceDieMut) Digest() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &imageReferenceFields, 2)
+func (d *ImageReferenceDieMut) Digest() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &imageReferenceFields, 2)
 	return v
 }
 
@@ -859,17 +852,13 @@ func (d *ImageReferenceDieMut) Digest() *diefields.StringValueMut {
 //
 // PipelineDie is immutable: it reads.
 // [PipelineDieMut], its mutable die, also writes, as DieStamp passes it.
-type PipelineDie struct {
-	diebase.DieBase
-}
+type PipelineDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PipelineDieMut is the mutable die of [Pipeline]: see [PipelineDie].
-type PipelineDieMut struct {
-	diebase.DieMutBase
-}
+type PipelineDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -883,14 +872,14 @@ func (d *PipelineDie) DieStamp(fn func(m *PipelineDieMut)) *PipelineDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PipelineDie) DieStampE[F ~func(m *PipelineDieMut) error](fn F) (*PipelineDie, error) {
+func (d *PipelineDie) DieStampE[T struct{}](fn die.StampFunc[*PipelineDieMut, T]) (*PipelineDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PipelineDie) DieStampAtomic[F ~func(m *PipelineDieMut) error](fns ...F) (*PipelineDie, error) {
+func (d *PipelineDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PipelineDieMut, T]) (*PipelineDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -927,20 +916,20 @@ func (d *PipelineDieMut) DieStamp(fn func(m *PipelineDieMut)) *PipelineDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PipelineDieMut) DieStampE[F ~func(m *PipelineDieMut) error](fn F) (*PipelineDieMut, error) {
+func (d *PipelineDieMut) DieStampE[T struct{}](fn die.StampFunc[*PipelineDieMut, T]) (*PipelineDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PipelineDieMut) DieStampAtomic[F ~func(m *PipelineDieMut) error](fns ...F) (*PipelineDieMut, error) {
+func (d *PipelineDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PipelineDieMut, T]) (*PipelineDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PipelineDieMut) DieObserve[F ~func(m *PipelineDieMut, c diebase.Change[*PipelineDie])](fn F) {
+func (d *PipelineDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PipelineDieMut, *PipelineDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -948,9 +937,9 @@ func (d *PipelineDieMut) DieObserve[F ~func(m *PipelineDieMut, c diebase.Change[
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PipelineDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -993,7 +982,9 @@ var pipelineFields = diefields.Table{Of: (*Pipeline)(nil), Annotated: &annotated
 }}
 
 func (d *PipelineDie) Steps() *diecorev1.ContainerListMap {
-	return &diecorev1.ContainerListMap{ListMapBase: diefields.ListMapOf(d, &pipelineFields, 0)}
+	l := new(diecorev1.ContainerListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &pipelineFields, 0)
+	return l
 }
 
 func (d *PipelineDie) Sidecar() *diecorev1.ContainerDie {
@@ -1005,7 +996,9 @@ func (d *PipelineDie) Builder() *BuilderDie {
 }
 
 func (d *PipelineDieMut) Steps() *diecorev1.ContainerListMapMut {
-	return &diecorev1.ContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &pipelineFields, 0)}
+	l := new(diecorev1.ContainerListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &pipelineFields, 0)
+	return l
 }
 
 func (d *PipelineDieMut) Sidecar() *diecorev1.ContainerDieMut {
@@ -1023,17 +1016,13 @@ func (d *PipelineDieMut) Builder() *BuilderDieMut {
 //
 // PodSpecableDie is immutable: it reads.
 // [PodSpecableDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodSpecableDie struct {
-	diebase.DieBase
-}
+type PodSpecableDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodSpecableDieMut is the mutable die of [PodSpecable]: see [PodSpecableDie].
-type PodSpecableDieMut struct {
-	diebase.DieMutBase
-}
+type PodSpecableDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1047,14 +1036,14 @@ func (d *PodSpecableDie) DieStamp(fn func(m *PodSpecableDieMut)) *PodSpecableDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodSpecableDie) DieStampE[F ~func(m *PodSpecableDieMut) error](fn F) (*PodSpecableDie, error) {
+func (d *PodSpecableDie) DieStampE[T struct{}](fn die.StampFunc[*PodSpecableDieMut, T]) (*PodSpecableDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodSpecableDie) DieStampAtomic[F ~func(m *PodSpecableDieMut) error](fns ...F) (*PodSpecableDie, error) {
+func (d *PodSpecableDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodSpecableDieMut, T]) (*PodSpecableDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1093,20 +1082,20 @@ func (d *PodSpecableDieMut) DieStamp(fn func(m *PodSpecableDieMut)) *PodSpecable
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodSpecableDieMut) DieStampE[F ~func(m *PodSpecableDieMut) error](fn F) (*PodSpecableDieMut, error) {
+func (d *PodSpecableDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodSpecableDieMut, T]) (*PodSpecableDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodSpecableDieMut) DieStampAtomic[F ~func(m *PodSpecableDieMut) error](fns ...F) (*PodSpecableDieMut, error) {
+func (d *PodSpecableDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodSpecableDieMut, T]) (*PodSpecableDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodSpecableDieMut) DieObserve[F ~func(m *PodSpecableDieMut, c diebase.Change[*PodSpecableDie])](fn F) {
+func (d *PodSpecableDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodSpecableDieMut, *PodSpecableDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1114,9 +1103,9 @@ func (d *PodSpecableDieMut) DieObserve[F ~func(m *PodSpecableDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodSpecableDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1184,17 +1173,13 @@ func (d *PodSpecableDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 //
 // WorkloadDie is immutable: it reads.
 // [WorkloadDieMut], its mutable die, also writes, as DieStamp passes it.
-type WorkloadDie struct {
-	diebase.DieBase
-}
+type WorkloadDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadDieMut is the mutable die of [Workload]: see [WorkloadDie].
-type WorkloadDieMut struct {
-	diebase.DieMutBase
-}
+type WorkloadDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1208,14 +1193,14 @@ func (d *WorkloadDie) DieStamp(fn func(m *WorkloadDieMut)) *WorkloadDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadDie) DieStampE[F ~func(m *WorkloadDieMut) error](fn F) (*WorkloadDie, error) {
+func (d *WorkloadDie) DieStampE[T struct{}](fn die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *WorkloadDie) DieStampAtomic[F ~func(m *WorkloadDieMut) error](fns ...F) (*WorkloadDie, error) {
+func (d *WorkloadDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1252,20 +1237,20 @@ func (d *WorkloadDieMut) DieStamp(fn func(m *WorkloadDieMut)) *WorkloadDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *WorkloadDieMut) DieStampE[F ~func(m *WorkloadDieMut) error](fn F) (*WorkloadDieMut, error) {
+func (d *WorkloadDieMut) DieStampE[T struct{}](fn die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *WorkloadDieMut) DieStampAtomic[F ~func(m *WorkloadDieMut) error](fns ...F) (*WorkloadDieMut, error) {
+func (d *WorkloadDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*WorkloadDieMut, T]) (*WorkloadDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *WorkloadDieMut) DieObserve[F ~func(m *WorkloadDieMut, c diebase.Change[*WorkloadDie])](fn F) {
+func (d *WorkloadDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadDieMut, *WorkloadDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1273,9 +1258,9 @@ func (d *WorkloadDieMut) DieObserve[F ~func(m *WorkloadDieMut, c diebase.Change[
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *WorkloadDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1325,18 +1310,22 @@ func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
 // PodAnnotations are the pod template's annotations, not the workload's:
 // a ServiceBinding writes a binding's overridden values there, which a
 // downward API volume projects into the pod.
-func (d *WorkloadDie) PodAnnotations() *diefields.StringMap {
-	m := new(diefields.StringMap)
-	diefields.LocateMap(&m.MapBase, d, &workloadFields, 1)
+func (d *WorkloadDie) PodAnnotations() *die.StringMap {
+	m := new(die.StringMap)
+	diefields.LocateMap((*diefields.MapBase)(m), d, &workloadFields, 1)
 	return m
 }
 
 func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
-	return &diecorev1.ContainerListMap{ListMapBase: diefields.ListMapOf(d, &workloadFields, 2)}
+	l := new(diecorev1.ContainerListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &workloadFields, 2)
+	return l
 }
 
 func (d *WorkloadDie) Volumes() *diecorev1.VolumeListMap {
-	return &diecorev1.VolumeListMap{ListMapBase: diefields.ListMapOf(d, &workloadFields, 3)}
+	l := new(diecorev1.VolumeListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &workloadFields, 3)
+	return l
 }
 
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -1346,18 +1335,22 @@ func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // PodAnnotations are the pod template's annotations, not the workload's:
 // a ServiceBinding writes a binding's overridden values there, which a
 // downward API volume projects into the pod.
-func (d *WorkloadDieMut) PodAnnotations() *diefields.StringMapMut {
-	m := new(diefields.StringMapMut)
-	diefields.LocateMap(&m.MapBase, d, &workloadFields, 1)
+func (d *WorkloadDieMut) PodAnnotations() *die.StringMapMut {
+	m := new(die.StringMapMut)
+	diefields.LocateMapMut((*diefields.MapMutBase)(m), d, &workloadFields, 1)
 	return m
 }
 
 func (d *WorkloadDieMut) Containers() *diecorev1.ContainerListMapMut {
-	return &diecorev1.ContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &workloadFields, 2)}
+	l := new(diecorev1.ContainerListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &workloadFields, 2)
+	return l
 }
 
 func (d *WorkloadDieMut) Volumes() *diecorev1.VolumeListMapMut {
-	return &diecorev1.VolumeListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &workloadFields, 3)}
+	l := new(diecorev1.VolumeListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &workloadFields, 3)
+	return l
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -1372,15 +1365,15 @@ var AddToScheme = SchemeBuilder.AddToScheme
 // +k8s:deepcopy-gen=false
 
 // ContainerItems is the handle of a list of diecorev1.Container elements of an immutable die: see
-// [diefields.List].
-type ContainerItems struct{ diefields.ListBase }
+// [die.List].
+type ContainerItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ContainerItems) DieValue(*[]diecorev1.Container) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ContainerItems) Get() []diecorev1.Container {
-	return diefields.ListValue(&l.ListBase).([]diecorev1.Container)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]diecorev1.Container)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -1389,7 +1382,7 @@ func (l *ContainerItems) Lookup() ([]diecorev1.Container, bool) { return l.Get()
 // At returns the handle of the element at index i.
 func (l *ContainerItems) At(i int) *diecorev1.ContainerDie {
 	d := new(diecorev1.ContainerDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -1405,33 +1398,33 @@ func (l *ContainerItems) All() iter.Seq2[int, *diecorev1.ContainerDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ContainerItems) Map[R any](fn func(int, *diecorev1.ContainerDie) R) []R {
+func (l *ContainerItems) Map[R any](fn func(i int, c *diecorev1.ContainerDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ContainerItems) Reduce[A any](initial A, fn func(A, int, *diecorev1.ContainerDie) A) A {
+func (l *ContainerItems) Reduce[A any](initial A, fn func(acc A, i int, c *diecorev1.ContainerDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ContainerItems) Filter[B ~bool](fn func(int, *diecorev1.ContainerDie) B) iter.Seq2[int, *diecorev1.ContainerDie] {
+func (l *ContainerItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) iter.Seq2[int, *diecorev1.ContainerDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ContainerItems) Find[B ~bool](fn func(int, *diecorev1.ContainerDie) B) (int, *diecorev1.ContainerDie, bool) {
+func (l *ContainerItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) (int, *diecorev1.ContainerDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ContainerItems) Any[B ~bool](fn func(int, *diecorev1.ContainerDie) B) bool {
+func (l *ContainerItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ContainerItems) Every[B ~bool](fn func(int, *diecorev1.ContainerDie) B) bool {
+func (l *ContainerItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -1439,15 +1432,15 @@ func (l *ContainerItems) Every[B ~bool](fn func(int, *diecorev1.ContainerDie) B)
 // +k8s:deepcopy-gen=false
 
 // ContainerItemsMut is the handle of a list of diecorev1.Container elements of a mutable die: see
-// [diefields.ListMut].
-type ContainerItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type ContainerItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ContainerItemsMut) DieValue(*[]diecorev1.Container) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ContainerItemsMut) Get() []diecorev1.Container {
-	return diefields.ListValue(&l.ListBase).([]diecorev1.Container)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diecorev1.Container)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -1456,7 +1449,7 @@ func (l *ContainerItemsMut) Lookup() ([]diecorev1.Container, bool) { return l.Ge
 // At returns the handle of the element at index i.
 func (l *ContainerItemsMut) At(i int) *diecorev1.ContainerDieMut {
 	d := new(diecorev1.ContainerDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -1472,71 +1465,71 @@ func (l *ContainerItemsMut) All() iter.Seq2[int, *diecorev1.ContainerDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ContainerItemsMut) Map[R any](fn func(int, *diecorev1.ContainerDieMut) R) []R {
+func (l *ContainerItemsMut) Map[R any](fn func(i int, c *diecorev1.ContainerDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ContainerItemsMut) Reduce[A any](initial A, fn func(A, int, *diecorev1.ContainerDieMut) A) A {
+func (l *ContainerItemsMut) Reduce[A any](initial A, fn func(acc A, i int, c *diecorev1.ContainerDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ContainerItemsMut) Filter[B ~bool](fn func(int, *diecorev1.ContainerDieMut) B) iter.Seq2[int, *diecorev1.ContainerDieMut] {
+func (l *ContainerItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) iter.Seq2[int, *diecorev1.ContainerDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ContainerItemsMut) Find[B ~bool](fn func(int, *diecorev1.ContainerDieMut) B) (int, *diecorev1.ContainerDieMut, bool) {
+func (l *ContainerItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) (int, *diecorev1.ContainerDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ContainerItemsMut) Any[B ~bool](fn func(int, *diecorev1.ContainerDieMut) B) bool {
+func (l *ContainerItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ContainerItemsMut) Every[B ~bool](fn func(int, *diecorev1.ContainerDieMut) B) bool {
+func (l *ContainerItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ContainerDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *ContainerItemsMut) DieReadOnly() *ContainerItems {
-	return &ContainerItems{ListBase: l.ListBase}
+	return (*ContainerItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ContainerItemsMut) DieObserve[F ~func(l *ContainerItemsMut, c diebase.Change[*ContainerItems])](fn F) {
+func (l *ContainerItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ContainerItemsMut, *ContainerItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ContainerItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Container]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *ContainerItemsMut) Set(items ...die.LocatedAs[diecorev1.Container]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *ContainerItemsMut) SetValue(items ...diecorev1.Container) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ContainerItemsMut) Append(items ...diebase.LocatedAs[diecorev1.Container]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *ContainerItemsMut) Append(items ...die.LocatedAs[diecorev1.Container]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *ContainerItemsMut) AppendValue(items ...diecorev1.Container) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ContainerItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.Container]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *ContainerItemsMut) Replace(src die.LocatedAs[[]diecorev1.Container]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

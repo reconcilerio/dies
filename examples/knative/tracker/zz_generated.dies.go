@@ -22,6 +22,7 @@ package tracker
 
 import (
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -38,17 +39,13 @@ import (
 //
 // ReferenceDie is immutable: it reads.
 // [ReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
-type ReferenceDie struct {
-	diebase.DieBase
-}
+type ReferenceDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ReferenceDieMut is the mutable die of [Reference]: see [ReferenceDie].
-type ReferenceDieMut struct {
-	diebase.DieMutBase
-}
+type ReferenceDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -62,14 +59,14 @@ func (d *ReferenceDie) DieStamp(fn func(m *ReferenceDieMut)) *ReferenceDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ReferenceDie) DieStampE[F ~func(m *ReferenceDieMut) error](fn F) (*ReferenceDie, error) {
+func (d *ReferenceDie) DieStampE[T struct{}](fn die.StampFunc[*ReferenceDieMut, T]) (*ReferenceDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *ReferenceDie) DieStampAtomic[F ~func(m *ReferenceDieMut) error](fns ...F) (*ReferenceDie, error) {
+func (d *ReferenceDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ReferenceDieMut, T]) (*ReferenceDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -108,20 +105,20 @@ func (d *ReferenceDieMut) DieStamp(fn func(m *ReferenceDieMut)) *ReferenceDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *ReferenceDieMut) DieStampE[F ~func(m *ReferenceDieMut) error](fn F) (*ReferenceDieMut, error) {
+func (d *ReferenceDieMut) DieStampE[T struct{}](fn die.StampFunc[*ReferenceDieMut, T]) (*ReferenceDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *ReferenceDieMut) DieStampAtomic[F ~func(m *ReferenceDieMut) error](fns ...F) (*ReferenceDieMut, error) {
+func (d *ReferenceDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*ReferenceDieMut, T]) (*ReferenceDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *ReferenceDieMut) DieObserve[F ~func(m *ReferenceDieMut, c diebase.Change[*ReferenceDie])](fn F) {
+func (d *ReferenceDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*ReferenceDieMut, *ReferenceDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -129,9 +126,9 @@ func (d *ReferenceDieMut) DieObserve[F ~func(m *ReferenceDieMut, c diebase.Chang
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *ReferenceDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -178,31 +175,31 @@ var referenceFields = diefields.Table{Of: (*Reference)(nil), Annotated: &annotat
 }}
 
 // API version of the referent.
-func (d *ReferenceDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 0)
+func (d *ReferenceDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 0)
 	return v
 }
 
 // Kind of the referent.
-func (d *ReferenceDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 1)
+func (d *ReferenceDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 1)
 	return v
 }
 
 // Namespace of the referent.
-func (d *ReferenceDie) Namespace() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 2)
+func (d *ReferenceDie) Namespace() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 2)
 	return v
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
-func (d *ReferenceDie) Name() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 3)
+func (d *ReferenceDie) Name() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &referenceFields, 3)
 	return v
 }
 
@@ -213,31 +210,31 @@ func (d *ReferenceDie) Selector() *diemetav1.LabelSelectorDie {
 }
 
 // API version of the referent.
-func (d *ReferenceDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 0)
+func (d *ReferenceDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 0)
 	return v
 }
 
 // Kind of the referent.
-func (d *ReferenceDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 1)
+func (d *ReferenceDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 1)
 	return v
 }
 
 // Namespace of the referent.
-func (d *ReferenceDieMut) Namespace() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 2)
+func (d *ReferenceDieMut) Namespace() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 2)
 	return v
 }
 
 // Name of the referent.
 // Mutually exclusive with Selector.
-func (d *ReferenceDieMut) Name() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &referenceFields, 3)
+func (d *ReferenceDieMut) Name() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &referenceFields, 3)
 	return v
 }
 

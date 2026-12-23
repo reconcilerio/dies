@@ -20,8 +20,8 @@ import (
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/utils/ptr"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
-	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/schemes"
 )
 
@@ -31,14 +31,14 @@ import (
 // doesn't depend on one; code that reaches into an object's metadata through
 // its die names this one instead.
 type DieObjectOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
-	fields.DieObjectOf[T, D, M]
+	die.DieObjectOf[T, D, M]
 	Metadata() *ObjectMetaDie
 }
 
 // DieObjectMutOf carries a mutable object die's types for generic code, as
 // [DieObjectOf] does an immutable one's.
 type DieObjectMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] interface {
-	fields.DieObjectMutOf[T, D, M]
+	die.DieObjectMutOf[T, D, M]
 	Metadata() *ObjectMetaDieMut
 }
 

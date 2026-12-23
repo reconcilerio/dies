@@ -4,9 +4,8 @@ package main_test
 
 import (
 	owntypes "reconciler.io/dies/tutorials/gauges/owntypes"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -25,12 +24,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[owntypes.Ingredient, *owntypes.IngredientDie, *owntypes.IngredientDieMut]          = (*owntypes.IngredientDie)(nil)
-	_ diebase.DieMutOf[owntypes.Ingredient, *owntypes.IngredientDie, *owntypes.IngredientDieMut]       = (*owntypes.IngredientDieMut)(nil)
-	_ diefields.DieObjectOf[owntypes.Recipe, *owntypes.RecipeDie, *owntypes.RecipeDieMut]              = (*owntypes.RecipeDie)(nil)
-	_ diefields.DieObjectMutOf[owntypes.Recipe, *owntypes.RecipeDie, *owntypes.RecipeDieMut]           = (*owntypes.RecipeDieMut)(nil)
-	_ diebase.DieOf[owntypes.RecipeSpec, *owntypes.RecipeSpecDie, *owntypes.RecipeSpecDieMut]          = (*owntypes.RecipeSpecDie)(nil)
-	_ diebase.DieMutOf[owntypes.RecipeSpec, *owntypes.RecipeSpecDie, *owntypes.RecipeSpecDieMut]       = (*owntypes.RecipeSpecDieMut)(nil)
-	_ diebase.DieOf[owntypes.RecipeStatus, *owntypes.RecipeStatusDie, *owntypes.RecipeStatusDieMut]    = (*owntypes.RecipeStatusDie)(nil)
-	_ diebase.DieMutOf[owntypes.RecipeStatus, *owntypes.RecipeStatusDie, *owntypes.RecipeStatusDieMut] = (*owntypes.RecipeStatusDieMut)(nil)
+	_ die.DieOf[owntypes.Ingredient, *owntypes.IngredientDie, *owntypes.IngredientDieMut]          = (*owntypes.IngredientDie)(nil)
+	_ die.DieMutOf[owntypes.Ingredient, *owntypes.IngredientDie, *owntypes.IngredientDieMut]       = (*owntypes.IngredientDieMut)(nil)
+	_ die.DieObjectOf[owntypes.Recipe, *owntypes.RecipeDie, *owntypes.RecipeDieMut]                = (*owntypes.RecipeDie)(nil)
+	_ die.DieObjectMutOf[owntypes.Recipe, *owntypes.RecipeDie, *owntypes.RecipeDieMut]             = (*owntypes.RecipeDieMut)(nil)
+	_ die.DieOf[owntypes.RecipeSpec, *owntypes.RecipeSpecDie, *owntypes.RecipeSpecDieMut]          = (*owntypes.RecipeSpecDie)(nil)
+	_ die.DieMutOf[owntypes.RecipeSpec, *owntypes.RecipeSpecDie, *owntypes.RecipeSpecDieMut]       = (*owntypes.RecipeSpecDieMut)(nil)
+	_ die.DieOf[owntypes.RecipeStatus, *owntypes.RecipeStatusDie, *owntypes.RecipeStatusDieMut]    = (*owntypes.RecipeStatusDie)(nil)
+	_ die.DieMutOf[owntypes.RecipeStatus, *owntypes.RecipeStatusDie, *owntypes.RecipeStatusDieMut] = (*owntypes.RecipeStatusDieMut)(nil)
 )

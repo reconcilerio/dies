@@ -26,6 +26,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -40,17 +41,13 @@ import (
 //
 // BookingDie is immutable: it reads.
 // [BookingDieMut], its mutable die, also writes, as DieStamp passes it.
-type BookingDie struct {
-	diebase.DieBase
-}
+type BookingDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // BookingDieMut is the mutable die of [Booking]: see [BookingDie].
-type BookingDieMut struct {
-	diebase.DieMutBase
-}
+type BookingDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -64,14 +61,14 @@ func (d *BookingDie) DieStamp(fn func(m *BookingDieMut)) *BookingDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BookingDie) DieStampE[F ~func(m *BookingDieMut) error](fn F) (*BookingDie, error) {
+func (d *BookingDie) DieStampE[T struct{}](fn die.StampFunc[*BookingDieMut, T]) (*BookingDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *BookingDie) DieStampAtomic[F ~func(m *BookingDieMut) error](fns ...F) (*BookingDie, error) {
+func (d *BookingDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BookingDieMut, T]) (*BookingDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -177,20 +174,20 @@ func (d *BookingDieMut) DieStamp(fn func(m *BookingDieMut)) *BookingDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BookingDieMut) DieStampE[F ~func(m *BookingDieMut) error](fn F) (*BookingDieMut, error) {
+func (d *BookingDieMut) DieStampE[T struct{}](fn die.StampFunc[*BookingDieMut, T]) (*BookingDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *BookingDieMut) DieStampAtomic[F ~func(m *BookingDieMut) error](fns ...F) (*BookingDieMut, error) {
+func (d *BookingDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BookingDieMut, T]) (*BookingDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *BookingDieMut) DieObserve[F ~func(m *BookingDieMut, c diebase.Change[*BookingDie])](fn F) {
+func (d *BookingDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*BookingDieMut, *BookingDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -198,9 +195,9 @@ func (d *BookingDieMut) DieObserve[F ~func(m *BookingDieMut, c diebase.Change[*B
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *BookingDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -324,9 +321,9 @@ var bookingFields = diefields.Table{Of: (*Booking)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BookingDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &bookingFields, 0)
+func (d *BookingDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingFields, 0)
 	return v
 }
 
@@ -334,9 +331,9 @@ func (d *BookingDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BookingDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &bookingFields, 1)
+func (d *BookingDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingFields, 1)
 	return v
 }
 
@@ -353,9 +350,9 @@ func (d *BookingDie) Spec() *BookingSpecDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *BookingDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &bookingFields, 0)
+func (d *BookingDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingFields, 0)
 	return v
 }
 
@@ -363,9 +360,9 @@ func (d *BookingDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *BookingDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &bookingFields, 1)
+func (d *BookingDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingFields, 1)
 	return v
 }
 
@@ -384,17 +381,13 @@ func (d *BookingDieMut) Spec() *BookingSpecDieMut {
 //
 // BookingSpecDie is immutable: it reads.
 // [BookingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type BookingSpecDie struct {
-	diebase.DieBase
-}
+type BookingSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // BookingSpecDieMut is the mutable die of [BookingSpec]: see [BookingSpecDie].
-type BookingSpecDieMut struct {
-	diebase.DieMutBase
-}
+type BookingSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -408,14 +401,14 @@ func (d *BookingSpecDie) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpecDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BookingSpecDie) DieStampE[F ~func(m *BookingSpecDieMut) error](fn F) (*BookingSpecDie, error) {
+func (d *BookingSpecDie) DieStampE[T struct{}](fn die.StampFunc[*BookingSpecDieMut, T]) (*BookingSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *BookingSpecDie) DieStampAtomic[F ~func(m *BookingSpecDieMut) error](fns ...F) (*BookingSpecDie, error) {
+func (d *BookingSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BookingSpecDieMut, T]) (*BookingSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -454,20 +447,20 @@ func (d *BookingSpecDieMut) DieStamp(fn func(m *BookingSpecDieMut)) *BookingSpec
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *BookingSpecDieMut) DieStampE[F ~func(m *BookingSpecDieMut) error](fn F) (*BookingSpecDieMut, error) {
+func (d *BookingSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*BookingSpecDieMut, T]) (*BookingSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *BookingSpecDieMut) DieStampAtomic[F ~func(m *BookingSpecDieMut) error](fns ...F) (*BookingSpecDieMut, error) {
+func (d *BookingSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*BookingSpecDieMut, T]) (*BookingSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *BookingSpecDieMut) DieObserve[F ~func(m *BookingSpecDieMut, c diebase.Change[*BookingSpecDie])](fn F) {
+func (d *BookingSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*BookingSpecDieMut, *BookingSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -475,9 +468,9 @@ func (d *BookingSpecDieMut) DieObserve[F ~func(m *BookingSpecDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *BookingSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -523,57 +516,61 @@ var bookingSpecFields = diefields.Table{Of: (*BookingSpec)(nil), Annotated: &ann
 }}
 
 // Guests is how many are coming: at least 1, and at most 12.
-func (d *BookingSpecDie) Guests() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 0)
+func (d *BookingSpecDie) Guests() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecFields, 0)
 	return v
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
-func (d *BookingSpecDie) Table() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 1)
+func (d *BookingSpecDie) Table() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecFields, 1)
 	return v
 }
 
 // Seating is indoor or outdoor.
-func (d *BookingSpecDie) Seating() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 2)
+func (d *BookingSpecDie) Seating() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &bookingSpecFields, 2)
 	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
-func (d *BookingSpecDie) Requests() *diefields.StringItems {
-	return &diefields.StringItems{ListBase: diefields.ListOf(d, &bookingSpecFields, 3)}
+func (d *BookingSpecDie) Requests() *die.StringItems {
+	l := new(die.StringItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &bookingSpecFields, 3)
+	return l
 }
 
 // Guests is how many are coming: at least 1, and at most 12.
-func (d *BookingSpecDieMut) Guests() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 0)
+func (d *BookingSpecDieMut) Guests() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecFields, 0)
 	return v
 }
 
 // Table is the table's name, which must be set, and a short name, such
 // as window-2.
-func (d *BookingSpecDieMut) Table() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 1)
+func (d *BookingSpecDieMut) Table() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecFields, 1)
 	return v
 }
 
 // Seating is indoor or outdoor.
-func (d *BookingSpecDieMut) Seating() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &bookingSpecFields, 2)
+func (d *BookingSpecDieMut) Seating() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &bookingSpecFields, 2)
 	return v
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
-func (d *BookingSpecDieMut) Requests() *diefields.StringItemsMut {
-	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &bookingSpecFields, 3)}
+func (d *BookingSpecDieMut) Requests() *die.StringItemsMut {
+	l := new(die.StringItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &bookingSpecFields, 3)
+	return l
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

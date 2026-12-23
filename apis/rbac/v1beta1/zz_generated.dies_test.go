@@ -21,10 +21,8 @@ package v1beta1_test
 import (
 	rbacv1beta1 "k8s.io/api/rbac/v1beta1"
 	dierbacv1beta1 "reconciler.io/dies/apis/v2/rbac/v1beta1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
-	dielists "reconciler.io/dies/v2/die/lists"
 	testing "testing"
 )
 
@@ -51,30 +49,30 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[dierbacv1beta1.AggregationRule, *dierbacv1beta1.AggregationRuleDie, *dierbacv1beta1.AggregationRuleDieMut]                     = (*dierbacv1beta1.AggregationRuleDie)(nil)
-	_ diebase.DieMutOf[dierbacv1beta1.AggregationRule, *dierbacv1beta1.AggregationRuleDie, *dierbacv1beta1.AggregationRuleDieMut]                  = (*dierbacv1beta1.AggregationRuleDieMut)(nil)
-	_ diefields.DieObjectOf[dierbacv1beta1.ClusterRole, *dierbacv1beta1.ClusterRoleDie, *dierbacv1beta1.ClusterRoleDieMut]                         = (*dierbacv1beta1.ClusterRoleDie)(nil)
-	_ diefields.DieObjectMutOf[dierbacv1beta1.ClusterRole, *dierbacv1beta1.ClusterRoleDie, *dierbacv1beta1.ClusterRoleDieMut]                      = (*dierbacv1beta1.ClusterRoleDieMut)(nil)
-	_ diefields.DieObjectOf[dierbacv1beta1.ClusterRoleBinding, *dierbacv1beta1.ClusterRoleBindingDie, *dierbacv1beta1.ClusterRoleBindingDieMut]    = (*dierbacv1beta1.ClusterRoleBindingDie)(nil)
-	_ diefields.DieObjectMutOf[dierbacv1beta1.ClusterRoleBinding, *dierbacv1beta1.ClusterRoleBindingDie, *dierbacv1beta1.ClusterRoleBindingDieMut] = (*dierbacv1beta1.ClusterRoleBindingDieMut)(nil)
-	_ diebase.DieOf[dierbacv1beta1.PolicyRule, *dierbacv1beta1.PolicyRuleDie, *dierbacv1beta1.PolicyRuleDieMut]                                    = (*dierbacv1beta1.PolicyRuleDie)(nil)
-	_ diebase.DieMutOf[dierbacv1beta1.PolicyRule, *dierbacv1beta1.PolicyRuleDie, *dierbacv1beta1.PolicyRuleDieMut]                                 = (*dierbacv1beta1.PolicyRuleDieMut)(nil)
-	_ diefields.DieObjectOf[dierbacv1beta1.Role, *dierbacv1beta1.RoleDie, *dierbacv1beta1.RoleDieMut]                                              = (*dierbacv1beta1.RoleDie)(nil)
-	_ diefields.DieObjectMutOf[dierbacv1beta1.Role, *dierbacv1beta1.RoleDie, *dierbacv1beta1.RoleDieMut]                                           = (*dierbacv1beta1.RoleDieMut)(nil)
-	_ diefields.DieObjectOf[dierbacv1beta1.RoleBinding, *dierbacv1beta1.RoleBindingDie, *dierbacv1beta1.RoleBindingDieMut]                         = (*dierbacv1beta1.RoleBindingDie)(nil)
-	_ diefields.DieObjectMutOf[dierbacv1beta1.RoleBinding, *dierbacv1beta1.RoleBindingDie, *dierbacv1beta1.RoleBindingDieMut]                      = (*dierbacv1beta1.RoleBindingDieMut)(nil)
-	_ diebase.DieOf[dierbacv1beta1.RoleRef, *dierbacv1beta1.RoleRefDie, *dierbacv1beta1.RoleRefDieMut]                                             = (*dierbacv1beta1.RoleRefDie)(nil)
-	_ diebase.DieMutOf[dierbacv1beta1.RoleRef, *dierbacv1beta1.RoleRefDie, *dierbacv1beta1.RoleRefDieMut]                                          = (*dierbacv1beta1.RoleRefDieMut)(nil)
-	_ diebase.DieOf[dierbacv1beta1.Subject, *dierbacv1beta1.SubjectDie, *dierbacv1beta1.SubjectDieMut]                                             = (*dierbacv1beta1.SubjectDie)(nil)
-	_ diebase.DieMutOf[dierbacv1beta1.Subject, *dierbacv1beta1.SubjectDie, *dierbacv1beta1.SubjectDieMut]                                          = (*dierbacv1beta1.SubjectDieMut)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.ClusterRoleBindingDie]                                                                                    = (*dierbacv1beta1.ClusterRoleBindingListDie)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.ClusterRoleBindingDieMut]                                                                                 = (*dierbacv1beta1.ClusterRoleBindingListDieMut)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.ClusterRoleDie]                                                                                           = (*dierbacv1beta1.ClusterRoleListDie)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.ClusterRoleDieMut]                                                                                        = (*dierbacv1beta1.ClusterRoleListDieMut)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.RoleBindingDie]                                                                                           = (*dierbacv1beta1.RoleBindingListDie)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.RoleBindingDieMut]                                                                                        = (*dierbacv1beta1.RoleBindingListDieMut)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.RoleDie]                                                                                                  = (*dierbacv1beta1.RoleListDie)(nil)
-	_ dielists.DieListOf[*dierbacv1beta1.RoleDieMut]                                                                                               = (*dierbacv1beta1.RoleListDieMut)(nil)
+	_ die.DieOf[dierbacv1beta1.AggregationRule, *dierbacv1beta1.AggregationRuleDie, *dierbacv1beta1.AggregationRuleDieMut]                   = (*dierbacv1beta1.AggregationRuleDie)(nil)
+	_ die.DieMutOf[dierbacv1beta1.AggregationRule, *dierbacv1beta1.AggregationRuleDie, *dierbacv1beta1.AggregationRuleDieMut]                = (*dierbacv1beta1.AggregationRuleDieMut)(nil)
+	_ die.DieObjectOf[dierbacv1beta1.ClusterRole, *dierbacv1beta1.ClusterRoleDie, *dierbacv1beta1.ClusterRoleDieMut]                         = (*dierbacv1beta1.ClusterRoleDie)(nil)
+	_ die.DieObjectMutOf[dierbacv1beta1.ClusterRole, *dierbacv1beta1.ClusterRoleDie, *dierbacv1beta1.ClusterRoleDieMut]                      = (*dierbacv1beta1.ClusterRoleDieMut)(nil)
+	_ die.DieObjectOf[dierbacv1beta1.ClusterRoleBinding, *dierbacv1beta1.ClusterRoleBindingDie, *dierbacv1beta1.ClusterRoleBindingDieMut]    = (*dierbacv1beta1.ClusterRoleBindingDie)(nil)
+	_ die.DieObjectMutOf[dierbacv1beta1.ClusterRoleBinding, *dierbacv1beta1.ClusterRoleBindingDie, *dierbacv1beta1.ClusterRoleBindingDieMut] = (*dierbacv1beta1.ClusterRoleBindingDieMut)(nil)
+	_ die.DieOf[dierbacv1beta1.PolicyRule, *dierbacv1beta1.PolicyRuleDie, *dierbacv1beta1.PolicyRuleDieMut]                                  = (*dierbacv1beta1.PolicyRuleDie)(nil)
+	_ die.DieMutOf[dierbacv1beta1.PolicyRule, *dierbacv1beta1.PolicyRuleDie, *dierbacv1beta1.PolicyRuleDieMut]                               = (*dierbacv1beta1.PolicyRuleDieMut)(nil)
+	_ die.DieObjectOf[dierbacv1beta1.Role, *dierbacv1beta1.RoleDie, *dierbacv1beta1.RoleDieMut]                                              = (*dierbacv1beta1.RoleDie)(nil)
+	_ die.DieObjectMutOf[dierbacv1beta1.Role, *dierbacv1beta1.RoleDie, *dierbacv1beta1.RoleDieMut]                                           = (*dierbacv1beta1.RoleDieMut)(nil)
+	_ die.DieObjectOf[dierbacv1beta1.RoleBinding, *dierbacv1beta1.RoleBindingDie, *dierbacv1beta1.RoleBindingDieMut]                         = (*dierbacv1beta1.RoleBindingDie)(nil)
+	_ die.DieObjectMutOf[dierbacv1beta1.RoleBinding, *dierbacv1beta1.RoleBindingDie, *dierbacv1beta1.RoleBindingDieMut]                      = (*dierbacv1beta1.RoleBindingDieMut)(nil)
+	_ die.DieOf[dierbacv1beta1.RoleRef, *dierbacv1beta1.RoleRefDie, *dierbacv1beta1.RoleRefDieMut]                                           = (*dierbacv1beta1.RoleRefDie)(nil)
+	_ die.DieMutOf[dierbacv1beta1.RoleRef, *dierbacv1beta1.RoleRefDie, *dierbacv1beta1.RoleRefDieMut]                                        = (*dierbacv1beta1.RoleRefDieMut)(nil)
+	_ die.DieOf[dierbacv1beta1.Subject, *dierbacv1beta1.SubjectDie, *dierbacv1beta1.SubjectDieMut]                                           = (*dierbacv1beta1.SubjectDie)(nil)
+	_ die.DieMutOf[dierbacv1beta1.Subject, *dierbacv1beta1.SubjectDie, *dierbacv1beta1.SubjectDieMut]                                        = (*dierbacv1beta1.SubjectDieMut)(nil)
+	_ die.DieListOf[*dierbacv1beta1.ClusterRoleBindingDie]                                                                                   = (*dierbacv1beta1.ClusterRoleBindingListDie)(nil)
+	_ die.DieListOf[*dierbacv1beta1.ClusterRoleBindingDieMut]                                                                                = (*dierbacv1beta1.ClusterRoleBindingListDieMut)(nil)
+	_ die.DieListOf[*dierbacv1beta1.ClusterRoleDie]                                                                                          = (*dierbacv1beta1.ClusterRoleListDie)(nil)
+	_ die.DieListOf[*dierbacv1beta1.ClusterRoleDieMut]                                                                                       = (*dierbacv1beta1.ClusterRoleListDieMut)(nil)
+	_ die.DieListOf[*dierbacv1beta1.RoleBindingDie]                                                                                          = (*dierbacv1beta1.RoleBindingListDie)(nil)
+	_ die.DieListOf[*dierbacv1beta1.RoleBindingDieMut]                                                                                       = (*dierbacv1beta1.RoleBindingListDieMut)(nil)
+	_ die.DieListOf[*dierbacv1beta1.RoleDie]                                                                                                 = (*dierbacv1beta1.RoleListDie)(nil)
+	_ die.DieListOf[*dierbacv1beta1.RoleDieMut]                                                                                              = (*dierbacv1beta1.RoleListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

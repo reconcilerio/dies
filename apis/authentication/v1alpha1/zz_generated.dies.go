@@ -27,6 +27,7 @@ import (
 	types "k8s.io/apimachinery/pkg/types"
 	dieauthenticationv1 "reconciler.io/dies/apis/v2/authentication/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -43,17 +44,13 @@ import (
 //
 // SelfSubjectReviewDie is immutable: it reads.
 // [SelfSubjectReviewDieMut], its mutable die, also writes, as DieStamp passes it.
-type SelfSubjectReviewDie struct {
-	diebase.DieBase
-}
+type SelfSubjectReviewDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SelfSubjectReviewDieMut is the mutable die of [SelfSubjectReview]: see [SelfSubjectReviewDie].
-type SelfSubjectReviewDieMut struct {
-	diebase.DieMutBase
-}
+type SelfSubjectReviewDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -67,14 +64,14 @@ func (d *SelfSubjectReviewDie) DieStamp(fn func(m *SelfSubjectReviewDieMut)) *Se
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SelfSubjectReviewDie) DieStampE[F ~func(m *SelfSubjectReviewDieMut) error](fn F) (*SelfSubjectReviewDie, error) {
+func (d *SelfSubjectReviewDie) DieStampE[T struct{}](fn die.StampFunc[*SelfSubjectReviewDieMut, T]) (*SelfSubjectReviewDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SelfSubjectReviewDie) DieStampAtomic[F ~func(m *SelfSubjectReviewDieMut) error](fns ...F) (*SelfSubjectReviewDie, error) {
+func (d *SelfSubjectReviewDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SelfSubjectReviewDieMut, T]) (*SelfSubjectReviewDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -192,20 +189,20 @@ func (d *SelfSubjectReviewDieMut) DieStamp(fn func(m *SelfSubjectReviewDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SelfSubjectReviewDieMut) DieStampE[F ~func(m *SelfSubjectReviewDieMut) error](fn F) (*SelfSubjectReviewDieMut, error) {
+func (d *SelfSubjectReviewDieMut) DieStampE[T struct{}](fn die.StampFunc[*SelfSubjectReviewDieMut, T]) (*SelfSubjectReviewDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SelfSubjectReviewDieMut) DieStampAtomic[F ~func(m *SelfSubjectReviewDieMut) error](fns ...F) (*SelfSubjectReviewDieMut, error) {
+func (d *SelfSubjectReviewDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SelfSubjectReviewDieMut, T]) (*SelfSubjectReviewDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SelfSubjectReviewDieMut) DieObserve[F ~func(m *SelfSubjectReviewDieMut, c diebase.Change[*SelfSubjectReviewDie])](fn F) {
+func (d *SelfSubjectReviewDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SelfSubjectReviewDieMut, *SelfSubjectReviewDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -213,9 +210,9 @@ func (d *SelfSubjectReviewDieMut) DieObserve[F ~func(m *SelfSubjectReviewDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SelfSubjectReviewDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -351,9 +348,9 @@ var selfSubjectReviewFields = diefields.Table{Of: (*SelfSubjectReview)(nil), Ann
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectReviewDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 0)
+func (d *SelfSubjectReviewDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewFields, 0)
 	return v
 }
 
@@ -361,9 +358,9 @@ func (d *SelfSubjectReviewDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectReviewDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 1)
+func (d *SelfSubjectReviewDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &selfSubjectReviewFields, 1)
 	return v
 }
 
@@ -383,9 +380,9 @@ func (d *SelfSubjectReviewDie) Status() *SelfSubjectReviewStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *SelfSubjectReviewDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 0)
+func (d *SelfSubjectReviewDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewFields, 0)
 	return v
 }
 
@@ -393,9 +390,9 @@ func (d *SelfSubjectReviewDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *SelfSubjectReviewDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &selfSubjectReviewFields, 1)
+func (d *SelfSubjectReviewDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &selfSubjectReviewFields, 1)
 	return v
 }
 
@@ -417,17 +414,13 @@ func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
 //
 // SelfSubjectReviewStatusDie is immutable: it reads.
 // [SelfSubjectReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type SelfSubjectReviewStatusDie struct {
-	diebase.DieBase
-}
+type SelfSubjectReviewStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SelfSubjectReviewStatusDieMut is the mutable die of [SelfSubjectReviewStatus]: see [SelfSubjectReviewStatusDie].
-type SelfSubjectReviewStatusDieMut struct {
-	diebase.DieMutBase
-}
+type SelfSubjectReviewStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -441,14 +434,14 @@ func (d *SelfSubjectReviewStatusDie) DieStamp(fn func(m *SelfSubjectReviewStatus
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SelfSubjectReviewStatusDie) DieStampE[F ~func(m *SelfSubjectReviewStatusDieMut) error](fn F) (*SelfSubjectReviewStatusDie, error) {
+func (d *SelfSubjectReviewStatusDie) DieStampE[T struct{}](fn die.StampFunc[*SelfSubjectReviewStatusDieMut, T]) (*SelfSubjectReviewStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SelfSubjectReviewStatusDie) DieStampAtomic[F ~func(m *SelfSubjectReviewStatusDieMut) error](fns ...F) (*SelfSubjectReviewStatusDie, error) {
+func (d *SelfSubjectReviewStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SelfSubjectReviewStatusDieMut, T]) (*SelfSubjectReviewStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -491,20 +484,20 @@ func (d *SelfSubjectReviewStatusDieMut) DieStamp(fn func(m *SelfSubjectReviewSta
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SelfSubjectReviewStatusDieMut) DieStampE[F ~func(m *SelfSubjectReviewStatusDieMut) error](fn F) (*SelfSubjectReviewStatusDieMut, error) {
+func (d *SelfSubjectReviewStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*SelfSubjectReviewStatusDieMut, T]) (*SelfSubjectReviewStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SelfSubjectReviewStatusDieMut) DieStampAtomic[F ~func(m *SelfSubjectReviewStatusDieMut) error](fns ...F) (*SelfSubjectReviewStatusDieMut, error) {
+func (d *SelfSubjectReviewStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SelfSubjectReviewStatusDieMut, T]) (*SelfSubjectReviewStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SelfSubjectReviewStatusDieMut) DieObserve[F ~func(m *SelfSubjectReviewStatusDieMut, c diebase.Change[*SelfSubjectReviewStatusDie])](fn F) {
+func (d *SelfSubjectReviewStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SelfSubjectReviewStatusDieMut, *SelfSubjectReviewStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -512,9 +505,9 @@ func (d *SelfSubjectReviewStatusDieMut) DieObserve[F ~func(m *SelfSubjectReviewS
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SelfSubjectReviewStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 

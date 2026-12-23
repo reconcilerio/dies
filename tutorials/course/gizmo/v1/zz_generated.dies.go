@@ -26,6 +26,7 @@ import (
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -40,17 +41,13 @@ import (
 //
 // GizmoDie is immutable: it reads.
 // [GizmoDieMut], its mutable die, also writes, as DieStamp passes it.
-type GizmoDie struct {
-	diebase.DieBase
-}
+type GizmoDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GizmoDieMut is the mutable die of [Gizmo]: see [GizmoDie].
-type GizmoDieMut struct {
-	diebase.DieMutBase
-}
+type GizmoDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -64,14 +61,14 @@ func (d *GizmoDie) DieStamp(fn func(m *GizmoDieMut)) *GizmoDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GizmoDie) DieStampE[F ~func(m *GizmoDieMut) error](fn F) (*GizmoDie, error) {
+func (d *GizmoDie) DieStampE[T struct{}](fn die.StampFunc[*GizmoDieMut, T]) (*GizmoDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *GizmoDie) DieStampAtomic[F ~func(m *GizmoDieMut) error](fns ...F) (*GizmoDie, error) {
+func (d *GizmoDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GizmoDieMut, T]) (*GizmoDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -173,20 +170,20 @@ func (d *GizmoDieMut) DieStamp(fn func(m *GizmoDieMut)) *GizmoDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GizmoDieMut) DieStampE[F ~func(m *GizmoDieMut) error](fn F) (*GizmoDieMut, error) {
+func (d *GizmoDieMut) DieStampE[T struct{}](fn die.StampFunc[*GizmoDieMut, T]) (*GizmoDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *GizmoDieMut) DieStampAtomic[F ~func(m *GizmoDieMut) error](fns ...F) (*GizmoDieMut, error) {
+func (d *GizmoDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GizmoDieMut, T]) (*GizmoDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *GizmoDieMut) DieObserve[F ~func(m *GizmoDieMut, c diebase.Change[*GizmoDie])](fn F) {
+func (d *GizmoDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*GizmoDieMut, *GizmoDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -194,9 +191,9 @@ func (d *GizmoDieMut) DieObserve[F ~func(m *GizmoDieMut, c diebase.Change[*Gizmo
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *GizmoDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -319,9 +316,9 @@ var gizmoFields = diefields.Table{Of: (*Gizmo)(nil), Annotated: &annotated, Fiel
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *GizmoDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 0)
+func (d *GizmoDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoFields, 0)
 	return v
 }
 
@@ -329,9 +326,9 @@ func (d *GizmoDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *GizmoDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 1)
+func (d *GizmoDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoFields, 1)
 	return v
 }
 
@@ -350,9 +347,9 @@ func (d *GizmoDie) Status() *GizmoStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *GizmoDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 0)
+func (d *GizmoDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoFields, 0)
 	return v
 }
 
@@ -360,9 +357,9 @@ func (d *GizmoDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *GizmoDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gizmoFields, 1)
+func (d *GizmoDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoFields, 1)
 	return v
 }
 
@@ -383,17 +380,13 @@ func (d *GizmoDieMut) Status() *GizmoStatusDieMut {
 
 // GizmoSpecDie is immutable: it reads.
 // [GizmoSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type GizmoSpecDie struct {
-	diebase.DieBase
-}
+type GizmoSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GizmoSpecDieMut is the mutable die of [GizmoSpec]: see [GizmoSpecDie].
-type GizmoSpecDieMut struct {
-	diebase.DieMutBase
-}
+type GizmoSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -407,14 +400,14 @@ func (d *GizmoSpecDie) DieStamp(fn func(m *GizmoSpecDieMut)) *GizmoSpecDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GizmoSpecDie) DieStampE[F ~func(m *GizmoSpecDieMut) error](fn F) (*GizmoSpecDie, error) {
+func (d *GizmoSpecDie) DieStampE[T struct{}](fn die.StampFunc[*GizmoSpecDieMut, T]) (*GizmoSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *GizmoSpecDie) DieStampAtomic[F ~func(m *GizmoSpecDieMut) error](fns ...F) (*GizmoSpecDie, error) {
+func (d *GizmoSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GizmoSpecDieMut, T]) (*GizmoSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -453,20 +446,20 @@ func (d *GizmoSpecDieMut) DieStamp(fn func(m *GizmoSpecDieMut)) *GizmoSpecDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GizmoSpecDieMut) DieStampE[F ~func(m *GizmoSpecDieMut) error](fn F) (*GizmoSpecDieMut, error) {
+func (d *GizmoSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*GizmoSpecDieMut, T]) (*GizmoSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *GizmoSpecDieMut) DieStampAtomic[F ~func(m *GizmoSpecDieMut) error](fns ...F) (*GizmoSpecDieMut, error) {
+func (d *GizmoSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GizmoSpecDieMut, T]) (*GizmoSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *GizmoSpecDieMut) DieObserve[F ~func(m *GizmoSpecDieMut, c diebase.Change[*GizmoSpecDie])](fn F) {
+func (d *GizmoSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*GizmoSpecDieMut, *GizmoSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -474,9 +467,9 @@ func (d *GizmoSpecDieMut) DieObserve[F ~func(m *GizmoSpecDieMut, c diebase.Chang
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *GizmoSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -521,44 +514,44 @@ var gizmoSpecFields = diefields.Table{Of: (*GizmoSpec)(nil), Annotated: &annotat
 }}
 
 // Size is the gizmo's diameter: v2 calls it diameter.
-func (d *GizmoSpecDie) Size() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 0)
+func (d *GizmoSpecDie) Size() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecFields, 0)
 	return v
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
-func (d *GizmoSpecDie) Tags() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 1)
+func (d *GizmoSpecDie) Tags() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecFields, 1)
 	return v
 }
 
 // Mode has no place in v2.
-func (d *GizmoSpecDie) Mode() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 2)
+func (d *GizmoSpecDie) Mode() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoSpecFields, 2)
 	return v
 }
 
 // Size is the gizmo's diameter: v2 calls it diameter.
-func (d *GizmoSpecDieMut) Size() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 0)
+func (d *GizmoSpecDieMut) Size() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecFields, 0)
 	return v
 }
 
 // Tags are comma separated, such as "red,round": v2 lists them.
-func (d *GizmoSpecDieMut) Tags() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 1)
+func (d *GizmoSpecDieMut) Tags() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecFields, 1)
 	return v
 }
 
 // Mode has no place in v2.
-func (d *GizmoSpecDieMut) Mode() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gizmoSpecFields, 2)
+func (d *GizmoSpecDieMut) Mode() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoSpecFields, 2)
 	return v
 }
 
@@ -567,17 +560,13 @@ func (d *GizmoSpecDieMut) Mode() *diefields.StringValueMut {
 
 // GizmoStatusDie is immutable: it reads.
 // [GizmoStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type GizmoStatusDie struct {
-	diebase.DieBase
-}
+type GizmoStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // GizmoStatusDieMut is the mutable die of [GizmoStatus]: see [GizmoStatusDie].
-type GizmoStatusDieMut struct {
-	diebase.DieMutBase
-}
+type GizmoStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -591,14 +580,14 @@ func (d *GizmoStatusDie) DieStamp(fn func(m *GizmoStatusDieMut)) *GizmoStatusDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GizmoStatusDie) DieStampE[F ~func(m *GizmoStatusDieMut) error](fn F) (*GizmoStatusDie, error) {
+func (d *GizmoStatusDie) DieStampE[T struct{}](fn die.StampFunc[*GizmoStatusDieMut, T]) (*GizmoStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *GizmoStatusDie) DieStampAtomic[F ~func(m *GizmoStatusDieMut) error](fns ...F) (*GizmoStatusDie, error) {
+func (d *GizmoStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GizmoStatusDieMut, T]) (*GizmoStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -637,20 +626,20 @@ func (d *GizmoStatusDieMut) DieStamp(fn func(m *GizmoStatusDieMut)) *GizmoStatus
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *GizmoStatusDieMut) DieStampE[F ~func(m *GizmoStatusDieMut) error](fn F) (*GizmoStatusDieMut, error) {
+func (d *GizmoStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*GizmoStatusDieMut, T]) (*GizmoStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *GizmoStatusDieMut) DieStampAtomic[F ~func(m *GizmoStatusDieMut) error](fns ...F) (*GizmoStatusDieMut, error) {
+func (d *GizmoStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*GizmoStatusDieMut, T]) (*GizmoStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *GizmoStatusDieMut) DieObserve[F ~func(m *GizmoStatusDieMut, c diebase.Change[*GizmoStatusDie])](fn F) {
+func (d *GizmoStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*GizmoStatusDieMut, *GizmoStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -658,9 +647,9 @@ func (d *GizmoStatusDieMut) DieObserve[F ~func(m *GizmoStatusDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *GizmoStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -703,24 +692,28 @@ var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &ann
 	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
-func (d *GizmoStatusDie) ObservedGeneration() *diefields.Int64Value {
-	v := new(diefields.Int64Value)
-	diefields.LocateField(&v.ValueBase, d, &gizmoStatusFields, 0)
+func (d *GizmoStatusDie) ObservedGeneration() *die.Int64Value {
+	v := new(die.Int64Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &gizmoStatusFields, 0)
 	return v
 }
 
 func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &gizmoStatusFields, 1)}
+	l := new(diemetav1.ConditionListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &gizmoStatusFields, 1)
+	return l
 }
 
-func (d *GizmoStatusDieMut) ObservedGeneration() *diefields.Int64ValueMut {
-	v := new(diefields.Int64ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &gizmoStatusFields, 0)
+func (d *GizmoStatusDieMut) ObservedGeneration() *die.Int64ValueMut {
+	v := new(die.Int64ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &gizmoStatusFields, 0)
 	return v
 }
 
 func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &gizmoStatusFields, 1)}
+	l := new(diemetav1.ConditionListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &gizmoStatusFields, 1)
+	return l
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

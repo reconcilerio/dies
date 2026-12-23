@@ -20,9 +20,8 @@ package ovens_test
 
 import (
 	solution "reconciler.io/dies/tutorials/lessons/17-foreign/solution"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -40,10 +39,10 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diefields.DieObjectOf[solution.Oven, *solution.OvenDie, *solution.OvenDieMut]        = (*solution.OvenDie)(nil)
-	_ diefields.DieObjectMutOf[solution.Oven, *solution.OvenDie, *solution.OvenDieMut]     = (*solution.OvenDieMut)(nil)
-	_ diebase.DieOf[solution.OvenSpec, *solution.OvenSpecDie, *solution.OvenSpecDieMut]    = (*solution.OvenSpecDie)(nil)
-	_ diebase.DieMutOf[solution.OvenSpec, *solution.OvenSpecDie, *solution.OvenSpecDieMut] = (*solution.OvenSpecDieMut)(nil)
-	_ diebase.DieOf[solution.Rack, *solution.RackDie, *solution.RackDieMut]                = (*solution.RackDie)(nil)
-	_ diebase.DieMutOf[solution.Rack, *solution.RackDie, *solution.RackDieMut]             = (*solution.RackDieMut)(nil)
+	_ die.DieObjectOf[solution.Oven, *solution.OvenDie, *solution.OvenDieMut]          = (*solution.OvenDie)(nil)
+	_ die.DieObjectMutOf[solution.Oven, *solution.OvenDie, *solution.OvenDieMut]       = (*solution.OvenDieMut)(nil)
+	_ die.DieOf[solution.OvenSpec, *solution.OvenSpecDie, *solution.OvenSpecDieMut]    = (*solution.OvenSpecDie)(nil)
+	_ die.DieMutOf[solution.OvenSpec, *solution.OvenSpecDie, *solution.OvenSpecDieMut] = (*solution.OvenSpecDieMut)(nil)
+	_ die.DieOf[solution.Rack, *solution.RackDie, *solution.RackDieMut]                = (*solution.RackDie)(nil)
+	_ die.DieMutOf[solution.Rack, *solution.RackDie, *solution.RackDieMut]             = (*solution.RackDieMut)(nil)
 )

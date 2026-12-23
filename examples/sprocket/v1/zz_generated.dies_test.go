@@ -20,9 +20,8 @@ package v1_test
 
 import (
 	sprocketv1 "reconciler.io/dies/examples/sprocket/v1"
-	diebase "reconciler.io/dies/v2/die/base"
+	die "reconciler.io/dies/v2/die"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
-	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -41,12 +40,12 @@ func TestDiesMatchTypes(t *testing.T) {
 
 // typed, object and list dies have the methods of their interfaces
 var (
-	_ diebase.DieOf[sprocketv1.Gear, *sprocketv1.GearDie, *sprocketv1.GearDieMut]                                  = (*sprocketv1.GearDie)(nil)
-	_ diebase.DieMutOf[sprocketv1.Gear, *sprocketv1.GearDie, *sprocketv1.GearDieMut]                               = (*sprocketv1.GearDieMut)(nil)
-	_ diefields.DieObjectOf[sprocketv1.Sprocket, *sprocketv1.SprocketDie, *sprocketv1.SprocketDieMut]              = (*sprocketv1.SprocketDie)(nil)
-	_ diefields.DieObjectMutOf[sprocketv1.Sprocket, *sprocketv1.SprocketDie, *sprocketv1.SprocketDieMut]           = (*sprocketv1.SprocketDieMut)(nil)
-	_ diebase.DieOf[sprocketv1.SprocketSpec, *sprocketv1.SprocketSpecDie, *sprocketv1.SprocketSpecDieMut]          = (*sprocketv1.SprocketSpecDie)(nil)
-	_ diebase.DieMutOf[sprocketv1.SprocketSpec, *sprocketv1.SprocketSpecDie, *sprocketv1.SprocketSpecDieMut]       = (*sprocketv1.SprocketSpecDieMut)(nil)
-	_ diebase.DieOf[sprocketv1.SprocketStatus, *sprocketv1.SprocketStatusDie, *sprocketv1.SprocketStatusDieMut]    = (*sprocketv1.SprocketStatusDie)(nil)
-	_ diebase.DieMutOf[sprocketv1.SprocketStatus, *sprocketv1.SprocketStatusDie, *sprocketv1.SprocketStatusDieMut] = (*sprocketv1.SprocketStatusDieMut)(nil)
+	_ die.DieOf[sprocketv1.Gear, *sprocketv1.GearDie, *sprocketv1.GearDieMut]                                  = (*sprocketv1.GearDie)(nil)
+	_ die.DieMutOf[sprocketv1.Gear, *sprocketv1.GearDie, *sprocketv1.GearDieMut]                               = (*sprocketv1.GearDieMut)(nil)
+	_ die.DieObjectOf[sprocketv1.Sprocket, *sprocketv1.SprocketDie, *sprocketv1.SprocketDieMut]                = (*sprocketv1.SprocketDie)(nil)
+	_ die.DieObjectMutOf[sprocketv1.Sprocket, *sprocketv1.SprocketDie, *sprocketv1.SprocketDieMut]             = (*sprocketv1.SprocketDieMut)(nil)
+	_ die.DieOf[sprocketv1.SprocketSpec, *sprocketv1.SprocketSpecDie, *sprocketv1.SprocketSpecDieMut]          = (*sprocketv1.SprocketSpecDie)(nil)
+	_ die.DieMutOf[sprocketv1.SprocketSpec, *sprocketv1.SprocketSpecDie, *sprocketv1.SprocketSpecDieMut]       = (*sprocketv1.SprocketSpecDieMut)(nil)
+	_ die.DieOf[sprocketv1.SprocketStatus, *sprocketv1.SprocketStatusDie, *sprocketv1.SprocketStatusDieMut]    = (*sprocketv1.SprocketStatusDie)(nil)
+	_ die.DieMutOf[sprocketv1.SprocketStatus, *sprocketv1.SprocketStatusDie, *sprocketv1.SprocketStatusDieMut] = (*sprocketv1.SprocketStatusDieMut)(nil)
 )

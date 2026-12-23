@@ -29,6 +29,7 @@ import (
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	dieschedulingv1 "reconciler.io/dies/apis/v2/scheduling/v1"
+	die "reconciler.io/dies/v2/die"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -44,17 +45,13 @@ import (
 //
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
-type CronJobDie struct {
-	diebase.DieBase
-}
+type CronJobDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
-type CronJobDieMut struct {
-	diebase.DieMutBase
-}
+type CronJobDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -68,14 +65,14 @@ func (d *CronJobDie) DieStamp(fn func(m *CronJobDieMut)) *CronJobDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CronJobDie) DieStampE[F ~func(m *CronJobDieMut) error](fn F) (*CronJobDie, error) {
+func (d *CronJobDie) DieStampE[T struct{}](fn die.StampFunc[*CronJobDieMut, T]) (*CronJobDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CronJobDie) DieStampAtomic[F ~func(m *CronJobDieMut) error](fns ...F) (*CronJobDie, error) {
+func (d *CronJobDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CronJobDieMut, T]) (*CronJobDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -181,20 +178,20 @@ func (d *CronJobDieMut) DieStamp(fn func(m *CronJobDieMut)) *CronJobDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CronJobDieMut) DieStampE[F ~func(m *CronJobDieMut) error](fn F) (*CronJobDieMut, error) {
+func (d *CronJobDieMut) DieStampE[T struct{}](fn die.StampFunc[*CronJobDieMut, T]) (*CronJobDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CronJobDieMut) DieStampAtomic[F ~func(m *CronJobDieMut) error](fns ...F) (*CronJobDieMut, error) {
+func (d *CronJobDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CronJobDieMut, T]) (*CronJobDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CronJobDieMut) DieObserve[F ~func(m *CronJobDieMut, c diebase.Change[*CronJobDie])](fn F) {
+func (d *CronJobDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CronJobDieMut, *CronJobDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -202,9 +199,9 @@ func (d *CronJobDieMut) DieObserve[F ~func(m *CronJobDieMut, c diebase.Change[*C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CronJobDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -329,9 +326,9 @@ var cronJobFields = diefields.Table{Of: (*CronJob)(nil), Annotated: &annotated, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+func (d *CronJobDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobFields, 0)
 	return v
 }
 
@@ -339,9 +336,9 @@ func (d *CronJobDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+func (d *CronJobDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobFields, 1)
 	return v
 }
 
@@ -368,9 +365,9 @@ func (d *CronJobDie) Status() *CronJobStatusDie {
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *CronJobDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 0)
+func (d *CronJobDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobFields, 0)
 	return v
 }
 
@@ -378,9 +375,9 @@ func (d *CronJobDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *CronJobDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobFields, 1)
+func (d *CronJobDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobFields, 1)
 	return v
 }
 
@@ -431,17 +428,13 @@ func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
 //
 // CronJobSpecDie is immutable: it reads.
 // [CronJobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type CronJobSpecDie struct {
-	diebase.DieBase
-}
+type CronJobSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CronJobSpecDieMut is the mutable die of [CronJobSpec]: see [CronJobSpecDie].
-type CronJobSpecDieMut struct {
-	diebase.DieMutBase
-}
+type CronJobSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -455,14 +448,14 @@ func (d *CronJobSpecDie) DieStamp(fn func(m *CronJobSpecDieMut)) *CronJobSpecDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CronJobSpecDie) DieStampE[F ~func(m *CronJobSpecDieMut) error](fn F) (*CronJobSpecDie, error) {
+func (d *CronJobSpecDie) DieStampE[T struct{}](fn die.StampFunc[*CronJobSpecDieMut, T]) (*CronJobSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CronJobSpecDie) DieStampAtomic[F ~func(m *CronJobSpecDieMut) error](fns ...F) (*CronJobSpecDie, error) {
+func (d *CronJobSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CronJobSpecDieMut, T]) (*CronJobSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -501,20 +494,20 @@ func (d *CronJobSpecDieMut) DieStamp(fn func(m *CronJobSpecDieMut)) *CronJobSpec
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CronJobSpecDieMut) DieStampE[F ~func(m *CronJobSpecDieMut) error](fn F) (*CronJobSpecDieMut, error) {
+func (d *CronJobSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*CronJobSpecDieMut, T]) (*CronJobSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CronJobSpecDieMut) DieStampAtomic[F ~func(m *CronJobSpecDieMut) error](fns ...F) (*CronJobSpecDieMut, error) {
+func (d *CronJobSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CronJobSpecDieMut, T]) (*CronJobSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CronJobSpecDieMut) DieObserve[F ~func(m *CronJobSpecDieMut, c diebase.Change[*CronJobSpecDie])](fn F) {
+func (d *CronJobSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CronJobSpecDieMut, *CronJobSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -522,9 +515,9 @@ func (d *CronJobSpecDieMut) DieObserve[F ~func(m *CronJobSpecDieMut, c diebase.C
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CronJobSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -574,9 +567,9 @@ var cronJobSpecFields = diefields.Table{Of: (*CronJobSpec)(nil), Annotated: &ann
 }}
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
-func (d *CronJobSpecDie) Schedule() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 0)
+func (d *CronJobSpecDie) Schedule() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 0)
 	return v
 }
 
@@ -589,17 +582,17 @@ func (d *CronJobSpecDie) Schedule() *diefields.StringValue {
 // configuration, the controller will stop creating new new Jobs and will create a system event with the
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
-func (d *CronJobSpecDie) TimeZone() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 1)
+func (d *CronJobSpecDie) TimeZone() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 1)
 	return v
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
-func (d *CronJobSpecDie) StartingDeadlineSeconds() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 2)
+func (d *CronJobSpecDie) StartingDeadlineSeconds() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 2)
 	return v
 }
 
@@ -611,15 +604,15 @@ func (d *CronJobSpecDie) StartingDeadlineSeconds() *diefields.Int64Optional {
 // - "Replace": cancels currently running job and replaces it with a new one
 func (d *CronJobSpecDie) ConcurrencyPolicy() *ConcurrencyPolicyValue {
 	v := new(ConcurrencyPolicyValue)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 3)
 	return v
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
-func (d *CronJobSpecDie) Suspend() *diefields.BoolOptional {
-	v := new(diefields.BoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 4)
+func (d *CronJobSpecDie) Suspend() *die.BoolOptional {
+	v := new(die.BoolOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 4)
 	return v
 }
 
@@ -630,24 +623,24 @@ func (d *CronJobSpecDie) JobTemplate() *JobTemplateSpecDie {
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain. Value must be non-negative integer.
 // Defaults to 3.
-func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 6)
+func (d *CronJobSpecDie) SuccessfulJobsHistoryLimit() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 6)
 	return v
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain. Value must be non-negative integer.
 // Defaults to 1.
-func (d *CronJobSpecDie) FailedJobsHistoryLimit() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 7)
+func (d *CronJobSpecDie) FailedJobsHistoryLimit() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobSpecFields, 7)
 	return v
 }
 
 // schedule is the schedule in Cron format, see https://en.wikipedia.org/wiki/Cron.
-func (d *CronJobSpecDieMut) Schedule() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 0)
+func (d *CronJobSpecDieMut) Schedule() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobSpecFields, 0)
 	return v
 }
 
@@ -660,17 +653,17 @@ func (d *CronJobSpecDieMut) Schedule() *diefields.StringValueMut {
 // configuration, the controller will stop creating new new Jobs and will create a system event with the
 // reason UnknownTimeZone.
 // More information can be found in https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones
-func (d *CronJobSpecDieMut) TimeZone() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 1)
+func (d *CronJobSpecDieMut) TimeZone() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 1)
 	return v
 }
 
 // startingDeadlineSeconds is the optional deadline in seconds for starting the job if it misses scheduled
 // time for any reason.  Missed jobs executions will be counted as failed ones.
-func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 2)
+func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 2)
 	return v
 }
 
@@ -682,15 +675,15 @@ func (d *CronJobSpecDieMut) StartingDeadlineSeconds() *diefields.Int64OptionalMu
 // - "Replace": cancels currently running job and replaces it with a new one
 func (d *CronJobSpecDieMut) ConcurrencyPolicy() *ConcurrencyPolicyValueMut {
 	v := new(ConcurrencyPolicyValueMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &cronJobSpecFields, 3)
 	return v
 }
 
 // suspend is a flag that tells the controller to suspend subsequent executions, it does
 // not apply to already started executions.  Defaults to false.
-func (d *CronJobSpecDieMut) Suspend() *diefields.BoolOptionalMut {
-	v := new(diefields.BoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 4)
+func (d *CronJobSpecDieMut) Suspend() *die.BoolOptionalMut {
+	v := new(die.BoolOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 4)
 	return v
 }
 
@@ -701,17 +694,17 @@ func (d *CronJobSpecDieMut) JobTemplate() *JobTemplateSpecDieMut {
 
 // successfulJobsHistoryLimit is the number of successful finished jobs to retain. Value must be non-negative integer.
 // Defaults to 3.
-func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 6)
+func (d *CronJobSpecDieMut) SuccessfulJobsHistoryLimit() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 6)
 	return v
 }
 
 // failedJobsHistoryLimit is the number of failed finished jobs to retain. Value must be non-negative integer.
 // Defaults to 1.
-func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobSpecFields, 7)
+func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobSpecFields, 7)
 	return v
 }
 
@@ -722,17 +715,13 @@ func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() *diefields.Int32OptionalMut
 //
 // CronJobStatusDie is immutable: it reads.
 // [CronJobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type CronJobStatusDie struct {
-	diebase.DieBase
-}
+type CronJobStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CronJobStatusDieMut is the mutable die of [CronJobStatus]: see [CronJobStatusDie].
-type CronJobStatusDieMut struct {
-	diebase.DieMutBase
-}
+type CronJobStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -746,14 +735,14 @@ func (d *CronJobStatusDie) DieStamp(fn func(m *CronJobStatusDieMut)) *CronJobSta
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CronJobStatusDie) DieStampE[F ~func(m *CronJobStatusDieMut) error](fn F) (*CronJobStatusDie, error) {
+func (d *CronJobStatusDie) DieStampE[T struct{}](fn die.StampFunc[*CronJobStatusDieMut, T]) (*CronJobStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *CronJobStatusDie) DieStampAtomic[F ~func(m *CronJobStatusDieMut) error](fns ...F) (*CronJobStatusDie, error) {
+func (d *CronJobStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CronJobStatusDieMut, T]) (*CronJobStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -792,20 +781,20 @@ func (d *CronJobStatusDieMut) DieStamp(fn func(m *CronJobStatusDieMut)) *CronJob
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *CronJobStatusDieMut) DieStampE[F ~func(m *CronJobStatusDieMut) error](fn F) (*CronJobStatusDieMut, error) {
+func (d *CronJobStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*CronJobStatusDieMut, T]) (*CronJobStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *CronJobStatusDieMut) DieStampAtomic[F ~func(m *CronJobStatusDieMut) error](fns ...F) (*CronJobStatusDieMut, error) {
+func (d *CronJobStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*CronJobStatusDieMut, T]) (*CronJobStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *CronJobStatusDieMut) DieObserve[F ~func(m *CronJobStatusDieMut, c diebase.Change[*CronJobStatusDie])](fn F) {
+func (d *CronJobStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*CronJobStatusDieMut, *CronJobStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -813,9 +802,9 @@ func (d *CronJobStatusDieMut) DieObserve[F ~func(m *CronJobStatusDieMut, c dieba
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *CronJobStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -861,39 +850,43 @@ var cronJobStatusFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: 
 
 // A list of pointers to currently running jobs.
 func (d *CronJobStatusDie) Active() *ObjectReferenceItems {
-	return &ObjectReferenceItems{ListBase: diefields.ListOf(d, &cronJobStatusFields, 0)}
+	l := new(ObjectReferenceItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &cronJobStatusFields, 0)
+	return l
 }
 
 // Information when was the last time the job was successfully scheduled.
 func (d *CronJobStatusDie) LastScheduleTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobStatusFields, 1)
 	return v
 }
 
 // Information when was the last time the job successfully completed.
 func (d *CronJobStatusDie) LastSuccessfulTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &cronJobStatusFields, 2)
 	return v
 }
 
 // A list of pointers to currently running jobs.
 func (d *CronJobStatusDieMut) Active() *ObjectReferenceItemsMut {
-	return &ObjectReferenceItemsMut{ListMutBase: diefields.ListMutOf(d, &cronJobStatusFields, 0)}
+	l := new(ObjectReferenceItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &cronJobStatusFields, 0)
+	return l
 }
 
 // Information when was the last time the job was successfully scheduled.
 func (d *CronJobStatusDieMut) LastScheduleTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobStatusFields, 1)
 	return v
 }
 
 // Information when was the last time the job successfully completed.
 func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &cronJobStatusFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &cronJobStatusFields, 2)
 	return v
 }
 
@@ -904,17 +897,13 @@ func (d *CronJobStatusDieMut) LastSuccessfulTime() *diemetav1.TimeOptionalMut {
 //
 // JobDie is immutable: it reads.
 // [JobDieMut], its mutable die, also writes, as DieStamp passes it.
-type JobDie struct {
-	diebase.DieBase
-}
+type JobDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobDieMut is the mutable die of [Job]: see [JobDie].
-type JobDieMut struct {
-	diebase.DieMutBase
-}
+type JobDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -928,14 +917,14 @@ func (d *JobDie) DieStamp(fn func(m *JobDieMut)) *JobDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobDie) DieStampE[F ~func(m *JobDieMut) error](fn F) (*JobDie, error) {
+func (d *JobDie) DieStampE[T struct{}](fn die.StampFunc[*JobDieMut, T]) (*JobDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JobDie) DieStampAtomic[F ~func(m *JobDieMut) error](fns ...F) (*JobDie, error) {
+func (d *JobDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobDieMut, T]) (*JobDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1035,20 +1024,20 @@ func (d *JobDieMut) DieStamp(fn func(m *JobDieMut)) *JobDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobDieMut) DieStampE[F ~func(m *JobDieMut) error](fn F) (*JobDieMut, error) {
+func (d *JobDieMut) DieStampE[T struct{}](fn die.StampFunc[*JobDieMut, T]) (*JobDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JobDieMut) DieStampAtomic[F ~func(m *JobDieMut) error](fns ...F) (*JobDieMut, error) {
+func (d *JobDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobDieMut, T]) (*JobDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JobDieMut) DieObserve[F ~func(m *JobDieMut, c diebase.Change[*JobDie])](fn F) {
+func (d *JobDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobDieMut, *JobDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1056,9 +1045,9 @@ func (d *JobDieMut) DieObserve[F ~func(m *JobDieMut, c diebase.Change[*JobDie])]
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JobDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1179,9 +1168,9 @@ var jobFields = diefields.Table{Of: (*Job)(nil), Annotated: &annotated, Fields: 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *JobDie) Kind() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jobFields, 0)
+func (d *JobDie) Kind() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobFields, 0)
 	return v
 }
 
@@ -1189,9 +1178,9 @@ func (d *JobDie) Kind() *diefields.StringValue {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *JobDie) APIVersion() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jobFields, 1)
+func (d *JobDie) APIVersion() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobFields, 1)
 	return v
 }
 
@@ -1214,9 +1203,9 @@ func (d *JobDie) Status() *JobStatusDie { return diefields.Child(d, &jobFields, 
 // Cannot be updated.
 // In CamelCase.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
-func (d *JobDieMut) Kind() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobFields, 0)
+func (d *JobDieMut) Kind() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobFields, 0)
 	return v
 }
 
@@ -1224,9 +1213,9 @@ func (d *JobDieMut) Kind() *diefields.StringValueMut {
 // Servers should convert recognized schemas to the latest internal value, and
 // may reject unrecognized values.
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
-func (d *JobDieMut) APIVersion() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobFields, 1)
+func (d *JobDieMut) APIVersion() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobFields, 1)
 	return v
 }
 
@@ -1255,17 +1244,13 @@ func (d *JobDieMut) Status() *JobStatusDieMut {
 //
 // JobConditionDie is immutable: it reads.
 // [JobConditionDieMut], its mutable die, also writes, as DieStamp passes it.
-type JobConditionDie struct {
-	diebase.DieBase
-}
+type JobConditionDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobConditionDieMut is the mutable die of [JobCondition]: see [JobConditionDie].
-type JobConditionDieMut struct {
-	diebase.DieMutBase
-}
+type JobConditionDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1279,14 +1264,14 @@ func (d *JobConditionDie) DieStamp(fn func(m *JobConditionDieMut)) *JobCondition
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobConditionDie) DieStampE[F ~func(m *JobConditionDieMut) error](fn F) (*JobConditionDie, error) {
+func (d *JobConditionDie) DieStampE[T struct{}](fn die.StampFunc[*JobConditionDieMut, T]) (*JobConditionDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JobConditionDie) DieStampAtomic[F ~func(m *JobConditionDieMut) error](fns ...F) (*JobConditionDie, error) {
+func (d *JobConditionDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobConditionDieMut, T]) (*JobConditionDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1325,20 +1310,20 @@ func (d *JobConditionDieMut) DieStamp(fn func(m *JobConditionDieMut)) *JobCondit
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobConditionDieMut) DieStampE[F ~func(m *JobConditionDieMut) error](fn F) (*JobConditionDieMut, error) {
+func (d *JobConditionDieMut) DieStampE[T struct{}](fn die.StampFunc[*JobConditionDieMut, T]) (*JobConditionDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JobConditionDieMut) DieStampAtomic[F ~func(m *JobConditionDieMut) error](fns ...F) (*JobConditionDieMut, error) {
+func (d *JobConditionDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobConditionDieMut, T]) (*JobConditionDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JobConditionDieMut) DieObserve[F ~func(m *JobConditionDieMut, c diebase.Change[*JobConditionDie])](fn F) {
+func (d *JobConditionDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobConditionDieMut, *JobConditionDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1346,9 +1331,9 @@ func (d *JobConditionDieMut) DieObserve[F ~func(m *JobConditionDieMut, c diebase
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JobConditionDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1398,84 +1383,84 @@ var jobConditionFields = diefields.Table{Of: (*JobCondition)(nil), Annotated: &a
 // type is the type of job condition, Complete or Failed.
 func (d *JobConditionDie) Type() *JobConditionTypeValue {
 	v := new(JobConditionTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobConditionFields, 0)
 	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
 func (d *JobConditionDie) Status() *diecorev1.ConditionStatusValue {
 	v := new(diecorev1.ConditionStatusValue)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobConditionFields, 1)
 	return v
 }
 
 // lastProbeTime is the last time the condition was checked.
 func (d *JobConditionDie) LastProbeTime() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobConditionFields, 2)
 	return v
 }
 
 // lastTransitionTime is the last time the condition transit from one status to another.
 func (d *JobConditionDie) LastTransitionTime() *diemetav1.TimeValue {
 	v := new(diemetav1.TimeValue)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 3)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobConditionFields, 3)
 	return v
 }
 
 // reason is the brief reason for the condition's last transition.
-func (d *JobConditionDie) Reason() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 4)
+func (d *JobConditionDie) Reason() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobConditionFields, 4)
 	return v
 }
 
 // message is human readable message indicating details about last transition.
-func (d *JobConditionDie) Message() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 5)
+func (d *JobConditionDie) Message() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobConditionFields, 5)
 	return v
 }
 
 // type is the type of job condition, Complete or Failed.
 func (d *JobConditionDieMut) Type() *JobConditionTypeValueMut {
 	v := new(JobConditionTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobConditionFields, 0)
 	return v
 }
 
 // status is the status of the condition, one of True, False, Unknown.
 func (d *JobConditionDieMut) Status() *diecorev1.ConditionStatusValueMut {
 	v := new(diecorev1.ConditionStatusValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobConditionFields, 1)
 	return v
 }
 
 // lastProbeTime is the last time the condition was checked.
 func (d *JobConditionDieMut) LastProbeTime() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 2)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobConditionFields, 2)
 	return v
 }
 
 // lastTransitionTime is the last time the condition transit from one status to another.
 func (d *JobConditionDieMut) LastTransitionTime() *diemetav1.TimeValueMut {
 	v := new(diemetav1.TimeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 3)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobConditionFields, 3)
 	return v
 }
 
 // reason is the brief reason for the condition's last transition.
-func (d *JobConditionDieMut) Reason() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 4)
+func (d *JobConditionDieMut) Reason() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobConditionFields, 4)
 	return v
 }
 
 // message is human readable message indicating details about last transition.
-func (d *JobConditionDieMut) Message() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobConditionFields, 5)
+func (d *JobConditionDieMut) Message() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobConditionFields, 5)
 	return v
 }
 
@@ -1509,17 +1494,13 @@ func NewJobListMut(items ...*JobDieMut) *JobListDieMut {
 //
 // JobSchedulingConfigurationDie is immutable: it reads.
 // [JobSchedulingConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
-type JobSchedulingConfigurationDie struct {
-	diebase.DieBase
-}
+type JobSchedulingConfigurationDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobSchedulingConfigurationDieMut is the mutable die of [JobSchedulingConfiguration]: see [JobSchedulingConfigurationDie].
-type JobSchedulingConfigurationDieMut struct {
-	diebase.DieMutBase
-}
+type JobSchedulingConfigurationDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1533,14 +1514,14 @@ func (d *JobSchedulingConfigurationDie) DieStamp(fn func(m *JobSchedulingConfigu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobSchedulingConfigurationDie) DieStampE[F ~func(m *JobSchedulingConfigurationDieMut) error](fn F) (*JobSchedulingConfigurationDie, error) {
+func (d *JobSchedulingConfigurationDie) DieStampE[T struct{}](fn die.StampFunc[*JobSchedulingConfigurationDieMut, T]) (*JobSchedulingConfigurationDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JobSchedulingConfigurationDie) DieStampAtomic[F ~func(m *JobSchedulingConfigurationDieMut) error](fns ...F) (*JobSchedulingConfigurationDie, error) {
+func (d *JobSchedulingConfigurationDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobSchedulingConfigurationDieMut, T]) (*JobSchedulingConfigurationDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1583,20 +1564,20 @@ func (d *JobSchedulingConfigurationDieMut) DieStamp(fn func(m *JobSchedulingConf
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobSchedulingConfigurationDieMut) DieStampE[F ~func(m *JobSchedulingConfigurationDieMut) error](fn F) (*JobSchedulingConfigurationDieMut, error) {
+func (d *JobSchedulingConfigurationDieMut) DieStampE[T struct{}](fn die.StampFunc[*JobSchedulingConfigurationDieMut, T]) (*JobSchedulingConfigurationDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JobSchedulingConfigurationDieMut) DieStampAtomic[F ~func(m *JobSchedulingConfigurationDieMut) error](fns ...F) (*JobSchedulingConfigurationDieMut, error) {
+func (d *JobSchedulingConfigurationDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobSchedulingConfigurationDieMut, T]) (*JobSchedulingConfigurationDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JobSchedulingConfigurationDieMut) DieObserve[F ~func(m *JobSchedulingConfigurationDieMut, c diebase.Change[*JobSchedulingConfigurationDie])](fn F) {
+func (d *JobSchedulingConfigurationDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobSchedulingConfigurationDieMut, *JobSchedulingConfigurationDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1604,9 +1585,9 @@ func (d *JobSchedulingConfigurationDieMut) DieObserve[F ~func(m *JobSchedulingCo
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JobSchedulingConfigurationDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1688,7 +1669,9 @@ func (d *JobSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1.Worklo
 // This list is immutable after creation: entries may neither be added,
 // removed, nor modified.
 func (d *JobSchedulingConfigurationDie) ResourceClaims() *WorkloadPodGroupResourceClaimListMap {
-	return &WorkloadPodGroupResourceClaimListMap{ListMapBase: diefields.ListMapOf(d, &jobSchedulingConfigurationFields, 3)}
+	l := new(WorkloadPodGroupResourceClaimListMap)
+	diefields.LocateListMap((*diefields.ListMapBase)(l), d, &jobSchedulingConfigurationFields, 3)
+	return l
 }
 
 // schedulingPolicy defines the scheduling policy for this Job.
@@ -1724,7 +1707,9 @@ func (d *JobSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1.Wor
 // This list is immutable after creation: entries may neither be added,
 // removed, nor modified.
 func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *WorkloadPodGroupResourceClaimListMapMut {
-	return &WorkloadPodGroupResourceClaimListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &jobSchedulingConfigurationFields, 3)}
+	l := new(WorkloadPodGroupResourceClaimListMapMut)
+	diefields.LocateListMapMut((*diefields.ListMapMutBase)(l), d, &jobSchedulingConfigurationFields, 3)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -1734,17 +1719,13 @@ func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *WorkloadPodGroupRes
 //
 // JobSpecDie is immutable: it reads.
 // [JobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type JobSpecDie struct {
-	diebase.DieBase
-}
+type JobSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobSpecDieMut is the mutable die of [JobSpec]: see [JobSpecDie].
-type JobSpecDieMut struct {
-	diebase.DieMutBase
-}
+type JobSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -1758,14 +1739,14 @@ func (d *JobSpecDie) DieStamp(fn func(m *JobSpecDieMut)) *JobSpecDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobSpecDie) DieStampE[F ~func(m *JobSpecDieMut) error](fn F) (*JobSpecDie, error) {
+func (d *JobSpecDie) DieStampE[T struct{}](fn die.StampFunc[*JobSpecDieMut, T]) (*JobSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JobSpecDie) DieStampAtomic[F ~func(m *JobSpecDieMut) error](fns ...F) (*JobSpecDie, error) {
+func (d *JobSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobSpecDieMut, T]) (*JobSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -1802,20 +1783,20 @@ func (d *JobSpecDieMut) DieStamp(fn func(m *JobSpecDieMut)) *JobSpecDieMut {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobSpecDieMut) DieStampE[F ~func(m *JobSpecDieMut) error](fn F) (*JobSpecDieMut, error) {
+func (d *JobSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*JobSpecDieMut, T]) (*JobSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JobSpecDieMut) DieStampAtomic[F ~func(m *JobSpecDieMut) error](fns ...F) (*JobSpecDieMut, error) {
+func (d *JobSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobSpecDieMut, T]) (*JobSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JobSpecDieMut) DieObserve[F ~func(m *JobSpecDieMut, c diebase.Change[*JobSpecDie])](fn F) {
+func (d *JobSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobSpecDieMut, *JobSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -1823,9 +1804,9 @@ func (d *JobSpecDieMut) DieObserve[F ~func(m *JobSpecDieMut, c diebase.Change[*J
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JobSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -1886,9 +1867,9 @@ var jobSpecFields = diefields.Table{Of: (*JobSpec)(nil), Annotated: &annotated, 
 // be less than this number when ((.spec.completions - .status.successful) < .spec.parallelism),
 // i.e. when the work left to do is less than max parallelism.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDie) Parallelism() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 0)
+func (d *JobSpecDie) Parallelism() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 0)
 	return v
 }
 
@@ -1898,9 +1879,9 @@ func (d *JobSpecDie) Parallelism() *diefields.Int32Optional {
 // value.  Setting to 1 means that parallelism is limited to 1 and the success of that
 // pod signals the success of the job.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDie) Completions() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 1)
+func (d *JobSpecDie) Completions() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 1)
 	return v
 }
 
@@ -1909,9 +1890,9 @@ func (d *JobSpecDie) Completions() *diefields.Int32Optional {
 // must be positive integer. If a Job is suspended (at creation or through an
 // update), this timer will effectively be stopped and reset when the Job is
 // resumed again.
-func (d *JobSpecDie) ActiveDeadlineSeconds() *diefields.Int64Optional {
-	v := new(diefields.Int64Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 2)
+func (d *JobSpecDie) ActiveDeadlineSeconds() *die.Int64Optional {
+	v := new(die.Int64Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 2)
 	return v
 }
 
@@ -1938,9 +1919,9 @@ func (d *JobSpecDie) SuccessPolicy() *SuccessPolicyDie {
 // backoffLimit specifies the number of retries before marking this job failed.
 // Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified.
 // When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.
-func (d *JobSpecDie) BackoffLimit() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 5)
+func (d *JobSpecDie) BackoffLimit() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 5)
 	return v
 }
 
@@ -1950,9 +1931,9 @@ func (d *JobSpecDie) BackoffLimit() *diefields.Int32Optional {
 // batch.kubernetes.io/job-index-failure-count annotation. It can only
 // be set when Job's completionMode=Indexed, and the Pod's restart
 // policy is Never. The field is immutable.
-func (d *JobSpecDie) BackoffLimitPerIndex() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 6)
+func (d *JobSpecDie) BackoffLimitPerIndex() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 6)
 	return v
 }
 
@@ -1964,9 +1945,9 @@ func (d *JobSpecDie) BackoffLimitPerIndex() *diefields.Int32Optional {
 // It can only be specified when backoffLimitPerIndex is set.
 // It can be null or up to completions. It is required and must be
 // less than or equal to 10^4 when is completions greater than 10^5.
-func (d *JobSpecDie) MaxFailedIndexes() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 7)
+func (d *JobSpecDie) MaxFailedIndexes() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 7)
 	return v
 }
 
@@ -1987,9 +1968,9 @@ func (d *JobSpecDie) Selector() *diemetav1.LabelSelectorDie {
 // `manualSelector=true` in jobs that were created with the old `extensions/v1beta1`
 // API.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/#specifying-your-own-pod-selector
-func (d *JobSpecDie) ManualSelector() *diefields.BoolOptional {
-	v := new(diefields.BoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 9)
+func (d *JobSpecDie) ManualSelector() *die.BoolOptional {
+	v := new(die.BoolOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 9)
 	return v
 }
 
@@ -2007,9 +1988,9 @@ func (d *JobSpecDie) Template() *diecorev1.PodTemplateSpecDie {
 // guarantees (e.g. finalizers) will be honored. If this field is unset,
 // the Job won't be automatically deleted. If this field is set to zero,
 // the Job becomes eligible to be deleted immediately after it finishes.
-func (d *JobSpecDie) TTLSecondsAfterFinished() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 11)
+func (d *JobSpecDie) TTLSecondsAfterFinished() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 11)
 	return v
 }
 
@@ -2037,7 +2018,7 @@ func (d *JobSpecDie) TTLSecondsAfterFinished() *diefields.Int32Optional {
 // skips updates for the Job.
 func (d *JobSpecDie) CompletionMode() *CompletionModeOptional {
 	v := new(CompletionModeOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 12)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 12)
 	return v
 }
 
@@ -2048,9 +2029,9 @@ func (d *JobSpecDie) CompletionMode() *CompletionModeOptional {
 // with this Job. Users must design their workload to gracefully handle this.
 // Suspending a Job will reset the StartTime field of the Job, effectively
 // resetting the ActiveDeadlineSeconds timer too. Defaults to false.
-func (d *JobSpecDie) Suspend() *diefields.BoolOptional {
-	v := new(diefields.BoolOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 13)
+func (d *JobSpecDie) Suspend() *die.BoolOptional {
+	v := new(die.BoolOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 13)
 	return v
 }
 
@@ -2065,7 +2046,7 @@ func (d *JobSpecDie) Suspend() *diefields.BoolOptional {
 // TerminatingOrFailed and Failed are allowed values when podFailurePolicy is not in use.
 func (d *JobSpecDie) PodReplacementPolicy() *PodReplacementPolicyOptional {
 	v := new(PodReplacementPolicyOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 14)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 14)
 	return v
 }
 
@@ -2078,9 +2059,9 @@ func (d *JobSpecDie) PodReplacementPolicy() *PodReplacementPolicyOptional {
 // by RFC 1123. All characters trailing the first "/" must be valid HTTP Path
 // characters as defined by RFC 3986. The value cannot exceed 63 characters.
 // This field is immutable.
-func (d *JobSpecDie) ManagedBy() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 15)
+func (d *JobSpecDie) ManagedBy() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobSpecFields, 15)
 	return v
 }
 
@@ -2102,9 +2083,9 @@ func (d *JobSpecDie) Scheduling() *JobSchedulingConfigurationDie {
 // be less than this number when ((.spec.completions - .status.successful) < .spec.parallelism),
 // i.e. when the work left to do is less than max parallelism.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDieMut) Parallelism() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 0)
+func (d *JobSpecDieMut) Parallelism() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 0)
 	return v
 }
 
@@ -2114,9 +2095,9 @@ func (d *JobSpecDieMut) Parallelism() *diefields.Int32OptionalMut {
 // value.  Setting to 1 means that parallelism is limited to 1 and the success of that
 // pod signals the success of the job.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobSpecDieMut) Completions() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 1)
+func (d *JobSpecDieMut) Completions() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 1)
 	return v
 }
 
@@ -2125,9 +2106,9 @@ func (d *JobSpecDieMut) Completions() *diefields.Int32OptionalMut {
 // must be positive integer. If a Job is suspended (at creation or through an
 // update), this timer will effectively be stopped and reset when the Job is
 // resumed again.
-func (d *JobSpecDieMut) ActiveDeadlineSeconds() *diefields.Int64OptionalMut {
-	v := new(diefields.Int64OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 2)
+func (d *JobSpecDieMut) ActiveDeadlineSeconds() *die.Int64OptionalMut {
+	v := new(die.Int64OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 2)
 	return v
 }
 
@@ -2154,9 +2135,9 @@ func (d *JobSpecDieMut) SuccessPolicy() *SuccessPolicyDieMut {
 // backoffLimit specifies the number of retries before marking this job failed.
 // Defaults to 6, unless backoffLimitPerIndex (only Indexed Job) is specified.
 // When backoffLimitPerIndex is specified, backoffLimit defaults to 2147483647.
-func (d *JobSpecDieMut) BackoffLimit() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 5)
+func (d *JobSpecDieMut) BackoffLimit() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 5)
 	return v
 }
 
@@ -2166,9 +2147,9 @@ func (d *JobSpecDieMut) BackoffLimit() *diefields.Int32OptionalMut {
 // batch.kubernetes.io/job-index-failure-count annotation. It can only
 // be set when Job's completionMode=Indexed, and the Pod's restart
 // policy is Never. The field is immutable.
-func (d *JobSpecDieMut) BackoffLimitPerIndex() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 6)
+func (d *JobSpecDieMut) BackoffLimitPerIndex() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 6)
 	return v
 }
 
@@ -2180,9 +2161,9 @@ func (d *JobSpecDieMut) BackoffLimitPerIndex() *diefields.Int32OptionalMut {
 // It can only be specified when backoffLimitPerIndex is set.
 // It can be null or up to completions. It is required and must be
 // less than or equal to 10^4 when is completions greater than 10^5.
-func (d *JobSpecDieMut) MaxFailedIndexes() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 7)
+func (d *JobSpecDieMut) MaxFailedIndexes() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 7)
 	return v
 }
 
@@ -2203,9 +2184,9 @@ func (d *JobSpecDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 // `manualSelector=true` in jobs that were created with the old `extensions/v1beta1`
 // API.
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/#specifying-your-own-pod-selector
-func (d *JobSpecDieMut) ManualSelector() *diefields.BoolOptionalMut {
-	v := new(diefields.BoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 9)
+func (d *JobSpecDieMut) ManualSelector() *die.BoolOptionalMut {
+	v := new(die.BoolOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 9)
 	return v
 }
 
@@ -2223,9 +2204,9 @@ func (d *JobSpecDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 // guarantees (e.g. finalizers) will be honored. If this field is unset,
 // the Job won't be automatically deleted. If this field is set to zero,
 // the Job becomes eligible to be deleted immediately after it finishes.
-func (d *JobSpecDieMut) TTLSecondsAfterFinished() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 11)
+func (d *JobSpecDieMut) TTLSecondsAfterFinished() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 11)
 	return v
 }
 
@@ -2253,7 +2234,7 @@ func (d *JobSpecDieMut) TTLSecondsAfterFinished() *diefields.Int32OptionalMut {
 // skips updates for the Job.
 func (d *JobSpecDieMut) CompletionMode() *CompletionModeOptionalMut {
 	v := new(CompletionModeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 12)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 12)
 	return v
 }
 
@@ -2264,9 +2245,9 @@ func (d *JobSpecDieMut) CompletionMode() *CompletionModeOptionalMut {
 // with this Job. Users must design their workload to gracefully handle this.
 // Suspending a Job will reset the StartTime field of the Job, effectively
 // resetting the ActiveDeadlineSeconds timer too. Defaults to false.
-func (d *JobSpecDieMut) Suspend() *diefields.BoolOptionalMut {
-	v := new(diefields.BoolOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 13)
+func (d *JobSpecDieMut) Suspend() *die.BoolOptionalMut {
+	v := new(die.BoolOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 13)
 	return v
 }
 
@@ -2281,7 +2262,7 @@ func (d *JobSpecDieMut) Suspend() *diefields.BoolOptionalMut {
 // TerminatingOrFailed and Failed are allowed values when podFailurePolicy is not in use.
 func (d *JobSpecDieMut) PodReplacementPolicy() *PodReplacementPolicyOptionalMut {
 	v := new(PodReplacementPolicyOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 14)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 14)
 	return v
 }
 
@@ -2294,9 +2275,9 @@ func (d *JobSpecDieMut) PodReplacementPolicy() *PodReplacementPolicyOptionalMut 
 // by RFC 1123. All characters trailing the first "/" must be valid HTTP Path
 // characters as defined by RFC 3986. The value cannot exceed 63 characters.
 // This field is immutable.
-func (d *JobSpecDieMut) ManagedBy() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobSpecFields, 15)
+func (d *JobSpecDieMut) ManagedBy() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobSpecFields, 15)
 	return v
 }
 
@@ -2320,17 +2301,13 @@ func (d *JobSpecDieMut) Scheduling() *JobSchedulingConfigurationDieMut {
 //
 // JobStatusDie is immutable: it reads.
 // [JobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
-type JobStatusDie struct {
-	diebase.DieBase
-}
+type JobStatusDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobStatusDieMut is the mutable die of [JobStatus]: see [JobStatusDie].
-type JobStatusDieMut struct {
-	diebase.DieMutBase
-}
+type JobStatusDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2344,14 +2321,14 @@ func (d *JobStatusDie) DieStamp(fn func(m *JobStatusDieMut)) *JobStatusDie {
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobStatusDie) DieStampE[F ~func(m *JobStatusDieMut) error](fn F) (*JobStatusDie, error) {
+func (d *JobStatusDie) DieStampE[T struct{}](fn die.StampFunc[*JobStatusDieMut, T]) (*JobStatusDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JobStatusDie) DieStampAtomic[F ~func(m *JobStatusDieMut) error](fns ...F) (*JobStatusDie, error) {
+func (d *JobStatusDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobStatusDieMut, T]) (*JobStatusDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2390,20 +2367,20 @@ func (d *JobStatusDieMut) DieStamp(fn func(m *JobStatusDieMut)) *JobStatusDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobStatusDieMut) DieStampE[F ~func(m *JobStatusDieMut) error](fn F) (*JobStatusDieMut, error) {
+func (d *JobStatusDieMut) DieStampE[T struct{}](fn die.StampFunc[*JobStatusDieMut, T]) (*JobStatusDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JobStatusDieMut) DieStampAtomic[F ~func(m *JobStatusDieMut) error](fns ...F) (*JobStatusDieMut, error) {
+func (d *JobStatusDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobStatusDieMut, T]) (*JobStatusDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JobStatusDieMut) DieObserve[F ~func(m *JobStatusDieMut, c diebase.Change[*JobStatusDie])](fn F) {
+func (d *JobStatusDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobStatusDieMut, *JobStatusDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2411,9 +2388,9 @@ func (d *JobStatusDieMut) DieObserve[F ~func(m *JobStatusDieMut, c diebase.Chang
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JobStatusDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2479,7 +2456,9 @@ var jobStatusFields = diefields.Table{Of: (*JobStatus)(nil), Annotated: &annotat
 //
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
 func (d *JobStatusDie) Conditions() *JobConditionItems {
-	return &JobConditionItems{ListBase: diefields.ListOf(d, &jobStatusFields, 0)}
+	l := new(JobConditionItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &jobStatusFields, 0)
+	return l
 }
 
 // Represents time when the job controller started processing a job. When a
@@ -2491,7 +2470,7 @@ func (d *JobStatusDie) Conditions() *JobConditionItems {
 // The field cannot be modified while the job is unsuspended or finished.
 func (d *JobStatusDie) StartTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 1)
 	return v
 }
 
@@ -2503,41 +2482,41 @@ func (d *JobStatusDie) StartTime() *diemetav1.TimeOptional {
 // later point in time as the startTime field.
 func (d *JobStatusDie) CompletionTime() *diemetav1.TimeOptional {
 	v := new(diemetav1.TimeOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 2)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 2)
 	return v
 }
 
 // The number of pending and running pods which are not terminating (without
 // a deletionTimestamp).
 // The value is zero for finished jobs.
-func (d *JobStatusDie) Active() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 3)
+func (d *JobStatusDie) Active() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 3)
 	return v
 }
 
 // The number of pods which reached phase Succeeded.
 // The value increases monotonically for a given spec. However, it may
 // decrease in reaction to scale down of elastic indexed jobs.
-func (d *JobStatusDie) Succeeded() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 4)
+func (d *JobStatusDie) Succeeded() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 4)
 	return v
 }
 
 // The number of pods which reached phase Failed.
 // The value increases monotonically.
-func (d *JobStatusDie) Failed() *diefields.Int32Value {
-	v := new(diefields.Int32Value)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 5)
+func (d *JobStatusDie) Failed() *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 5)
 	return v
 }
 
 // The number of pods which are terminating (in phase Pending or Running
 // and have a deletionTimestamp).
-func (d *JobStatusDie) Terminating() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 6)
+func (d *JobStatusDie) Terminating() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 6)
 	return v
 }
 
@@ -2548,9 +2527,9 @@ func (d *JobStatusDie) Terminating() *diefields.Int32Optional {
 // last element of the series, separated by a hyphen.
 // For example, if the completed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
-func (d *JobStatusDie) CompletedIndexes() *diefields.StringValue {
-	v := new(diefields.StringValue)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 7)
+func (d *JobStatusDie) CompletedIndexes() *die.StringValue {
+	v := new(die.StringValue)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 7)
 	return v
 }
 
@@ -2563,9 +2542,9 @@ func (d *JobStatusDie) CompletedIndexes() *diefields.StringValue {
 // For example, if the failed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
 // The set of failed indexes cannot overlap with the set of completed indexes.
-func (d *JobStatusDie) FailedIndexes() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 8)
+func (d *JobStatusDie) FailedIndexes() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 8)
 	return v
 }
 
@@ -2590,9 +2569,9 @@ func (d *JobStatusDie) UncountedTerminatedPods() *UncountedTerminatedPodsDie {
 
 // The number of active pods which have a Ready condition and are not
 // terminating (without a deletionTimestamp).
-func (d *JobStatusDie) Ready() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 10)
+func (d *JobStatusDie) Ready() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &jobStatusFields, 10)
 	return v
 }
 
@@ -2610,7 +2589,9 @@ func (d *JobStatusDie) Ready() *diefields.Int32Optional {
 //
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
 func (d *JobStatusDieMut) Conditions() *JobConditionItemsMut {
-	return &JobConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &jobStatusFields, 0)}
+	l := new(JobConditionItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &jobStatusFields, 0)
+	return l
 }
 
 // Represents time when the job controller started processing a job. When a
@@ -2622,7 +2603,7 @@ func (d *JobStatusDieMut) Conditions() *JobConditionItemsMut {
 // The field cannot be modified while the job is unsuspended or finished.
 func (d *JobStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 1)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobStatusFields, 1)
 	return v
 }
 
@@ -2634,41 +2615,41 @@ func (d *JobStatusDieMut) StartTime() *diemetav1.TimeOptionalMut {
 // later point in time as the startTime field.
 func (d *JobStatusDieMut) CompletionTime() *diemetav1.TimeOptionalMut {
 	v := new(diemetav1.TimeOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 2)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobStatusFields, 2)
 	return v
 }
 
 // The number of pending and running pods which are not terminating (without
 // a deletionTimestamp).
 // The value is zero for finished jobs.
-func (d *JobStatusDieMut) Active() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 3)
+func (d *JobStatusDieMut) Active() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobStatusFields, 3)
 	return v
 }
 
 // The number of pods which reached phase Succeeded.
 // The value increases monotonically for a given spec. However, it may
 // decrease in reaction to scale down of elastic indexed jobs.
-func (d *JobStatusDieMut) Succeeded() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 4)
+func (d *JobStatusDieMut) Succeeded() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobStatusFields, 4)
 	return v
 }
 
 // The number of pods which reached phase Failed.
 // The value increases monotonically.
-func (d *JobStatusDieMut) Failed() *diefields.Int32ValueMut {
-	v := new(diefields.Int32ValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 5)
+func (d *JobStatusDieMut) Failed() *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobStatusFields, 5)
 	return v
 }
 
 // The number of pods which are terminating (in phase Pending or Running
 // and have a deletionTimestamp).
-func (d *JobStatusDieMut) Terminating() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 6)
+func (d *JobStatusDieMut) Terminating() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobStatusFields, 6)
 	return v
 }
 
@@ -2679,9 +2660,9 @@ func (d *JobStatusDieMut) Terminating() *diefields.Int32OptionalMut {
 // last element of the series, separated by a hyphen.
 // For example, if the completed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
-func (d *JobStatusDieMut) CompletedIndexes() *diefields.StringValueMut {
-	v := new(diefields.StringValueMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 7)
+func (d *JobStatusDieMut) CompletedIndexes() *die.StringValueMut {
+	v := new(die.StringValueMut)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &jobStatusFields, 7)
 	return v
 }
 
@@ -2694,9 +2675,9 @@ func (d *JobStatusDieMut) CompletedIndexes() *diefields.StringValueMut {
 // For example, if the failed indexes are 1, 3, 4, 5 and 7, they are
 // represented as "1,3-5,7".
 // The set of failed indexes cannot overlap with the set of completed indexes.
-func (d *JobStatusDieMut) FailedIndexes() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 8)
+func (d *JobStatusDieMut) FailedIndexes() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobStatusFields, 8)
 	return v
 }
 
@@ -2721,9 +2702,9 @@ func (d *JobStatusDieMut) UncountedTerminatedPods() *UncountedTerminatedPodsDieM
 
 // The number of active pods which have a Ready condition and are not
 // terminating (without a deletionTimestamp).
-func (d *JobStatusDieMut) Ready() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &jobStatusFields, 10)
+func (d *JobStatusDieMut) Ready() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &jobStatusFields, 10)
 	return v
 }
 
@@ -2734,17 +2715,13 @@ func (d *JobStatusDieMut) Ready() *diefields.Int32OptionalMut {
 //
 // JobTemplateSpecDie is immutable: it reads.
 // [JobTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
-type JobTemplateSpecDie struct {
-	diebase.DieBase
-}
+type JobTemplateSpecDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobTemplateSpecDieMut is the mutable die of [JobTemplateSpec]: see [JobTemplateSpecDie].
-type JobTemplateSpecDieMut struct {
-	diebase.DieMutBase
-}
+type JobTemplateSpecDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2758,14 +2735,14 @@ func (d *JobTemplateSpecDie) DieStamp(fn func(m *JobTemplateSpecDieMut)) *JobTem
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobTemplateSpecDie) DieStampE[F ~func(m *JobTemplateSpecDieMut) error](fn F) (*JobTemplateSpecDie, error) {
+func (d *JobTemplateSpecDie) DieStampE[T struct{}](fn die.StampFunc[*JobTemplateSpecDieMut, T]) (*JobTemplateSpecDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *JobTemplateSpecDie) DieStampAtomic[F ~func(m *JobTemplateSpecDieMut) error](fns ...F) (*JobTemplateSpecDie, error) {
+func (d *JobTemplateSpecDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobTemplateSpecDieMut, T]) (*JobTemplateSpecDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2804,20 +2781,20 @@ func (d *JobTemplateSpecDieMut) DieStamp(fn func(m *JobTemplateSpecDieMut)) *Job
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *JobTemplateSpecDieMut) DieStampE[F ~func(m *JobTemplateSpecDieMut) error](fn F) (*JobTemplateSpecDieMut, error) {
+func (d *JobTemplateSpecDieMut) DieStampE[T struct{}](fn die.StampFunc[*JobTemplateSpecDieMut, T]) (*JobTemplateSpecDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *JobTemplateSpecDieMut) DieStampAtomic[F ~func(m *JobTemplateSpecDieMut) error](fns ...F) (*JobTemplateSpecDieMut, error) {
+func (d *JobTemplateSpecDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*JobTemplateSpecDieMut, T]) (*JobTemplateSpecDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *JobTemplateSpecDieMut) DieObserve[F ~func(m *JobTemplateSpecDieMut, c diebase.Change[*JobTemplateSpecDie])](fn F) {
+func (d *JobTemplateSpecDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobTemplateSpecDieMut, *JobTemplateSpecDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2825,9 +2802,9 @@ func (d *JobTemplateSpecDieMut) DieObserve[F ~func(m *JobTemplateSpecDieMut, c d
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *JobTemplateSpecDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -2901,17 +2878,13 @@ func (d *JobTemplateSpecDieMut) Spec() *JobSpecDieMut {
 //
 // PodFailurePolicyDie is immutable: it reads.
 // [PodFailurePolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodFailurePolicyDie struct {
-	diebase.DieBase
-}
+type PodFailurePolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyDieMut is the mutable die of [PodFailurePolicy]: see [PodFailurePolicyDie].
-type PodFailurePolicyDieMut struct {
-	diebase.DieMutBase
-}
+type PodFailurePolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -2925,14 +2898,14 @@ func (d *PodFailurePolicyDie) DieStamp(fn func(m *PodFailurePolicyDieMut)) *PodF
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyDie) DieStampE[F ~func(m *PodFailurePolicyDieMut) error](fn F) (*PodFailurePolicyDie, error) {
+func (d *PodFailurePolicyDie) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyDieMut, T]) (*PodFailurePolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodFailurePolicyDie) DieStampAtomic[F ~func(m *PodFailurePolicyDieMut) error](fns ...F) (*PodFailurePolicyDie, error) {
+func (d *PodFailurePolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyDieMut, T]) (*PodFailurePolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -2971,20 +2944,20 @@ func (d *PodFailurePolicyDieMut) DieStamp(fn func(m *PodFailurePolicyDieMut)) *P
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyDieMut) DieStampE[F ~func(m *PodFailurePolicyDieMut) error](fn F) (*PodFailurePolicyDieMut, error) {
+func (d *PodFailurePolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyDieMut, T]) (*PodFailurePolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodFailurePolicyDieMut) DieStampAtomic[F ~func(m *PodFailurePolicyDieMut) error](fns ...F) (*PodFailurePolicyDieMut, error) {
+func (d *PodFailurePolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyDieMut, T]) (*PodFailurePolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodFailurePolicyDieMut) DieObserve[F ~func(m *PodFailurePolicyDieMut, c diebase.Change[*PodFailurePolicyDie])](fn F) {
+func (d *PodFailurePolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyDieMut, *PodFailurePolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -2992,9 +2965,9 @@ func (d *PodFailurePolicyDieMut) DieObserve[F ~func(m *PodFailurePolicyDieMut, c
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodFailurePolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3042,7 +3015,9 @@ var podFailurePolicyFields = diefields.Table{Of: (*PodFailurePolicy)(nil), Annot
 // counter of pod failures is incremented and it is checked against
 // the backoffLimit. At most 20 elements are allowed.
 func (d *PodFailurePolicyDie) Rules() *PodFailurePolicyRuleItems {
-	return &PodFailurePolicyRuleItems{ListBase: diefields.ListOf(d, &podFailurePolicyFields, 0)}
+	l := new(PodFailurePolicyRuleItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &podFailurePolicyFields, 0)
+	return l
 }
 
 // rules is a list of pod failure policy rules. The rules are evaluated in order.
@@ -3051,7 +3026,9 @@ func (d *PodFailurePolicyDie) Rules() *PodFailurePolicyRuleItems {
 // counter of pod failures is incremented and it is checked against
 // the backoffLimit. At most 20 elements are allowed.
 func (d *PodFailurePolicyDieMut) Rules() *PodFailurePolicyRuleItemsMut {
-	return &PodFailurePolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &podFailurePolicyFields, 0)}
+	l := new(PodFailurePolicyRuleItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &podFailurePolicyFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -3066,17 +3043,13 @@ func (d *PodFailurePolicyDieMut) Rules() *PodFailurePolicyRuleItemsMut {
 //
 // PodFailurePolicyOnExitCodesRequirementDie is immutable: it reads.
 // [PodFailurePolicyOnExitCodesRequirementDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodFailurePolicyOnExitCodesRequirementDie struct {
-	diebase.DieBase
-}
+type PodFailurePolicyOnExitCodesRequirementDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyOnExitCodesRequirementDieMut is the mutable die of [PodFailurePolicyOnExitCodesRequirement]: see [PodFailurePolicyOnExitCodesRequirementDie].
-type PodFailurePolicyOnExitCodesRequirementDieMut struct {
-	diebase.DieMutBase
-}
+type PodFailurePolicyOnExitCodesRequirementDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3090,14 +3063,14 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) DieStamp(fn func(m *PodFailu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) DieStampE[F ~func(m *PodFailurePolicyOnExitCodesRequirementDieMut) error](fn F) (*PodFailurePolicyOnExitCodesRequirementDie, error) {
+func (d *PodFailurePolicyOnExitCodesRequirementDie) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyOnExitCodesRequirementDieMut, T]) (*PodFailurePolicyOnExitCodesRequirementDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) DieStampAtomic[F ~func(m *PodFailurePolicyOnExitCodesRequirementDieMut) error](fns ...F) (*PodFailurePolicyOnExitCodesRequirementDie, error) {
+func (d *PodFailurePolicyOnExitCodesRequirementDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyOnExitCodesRequirementDieMut, T]) (*PodFailurePolicyOnExitCodesRequirementDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3142,20 +3115,20 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieStamp(fn func(m *PodFa
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieStampE[F ~func(m *PodFailurePolicyOnExitCodesRequirementDieMut) error](fn F) (*PodFailurePolicyOnExitCodesRequirementDieMut, error) {
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyOnExitCodesRequirementDieMut, T]) (*PodFailurePolicyOnExitCodesRequirementDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieStampAtomic[F ~func(m *PodFailurePolicyOnExitCodesRequirementDieMut) error](fns ...F) (*PodFailurePolicyOnExitCodesRequirementDieMut, error) {
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyOnExitCodesRequirementDieMut, T]) (*PodFailurePolicyOnExitCodesRequirementDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieObserve[F ~func(m *PodFailurePolicyOnExitCodesRequirementDieMut, c diebase.Change[*PodFailurePolicyOnExitCodesRequirementDie])](fn F) {
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyOnExitCodesRequirementDieMut, *PodFailurePolicyOnExitCodesRequirementDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3163,9 +3136,9 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieObserve[F ~func(m *Pod
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3220,9 +3193,9 @@ var podFailurePolicyOnExitCodesRequirementFields = diefields.Table{Of: (*PodFail
 // specified name. When null, the rule applies to all containers.
 // When specified, it should match one the container or initContainer
 // names in the pod template.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 0)
+func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podFailurePolicyOnExitCodesRequirementFields, 0)
 	return v
 }
 
@@ -3241,7 +3214,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) ContainerName() *diefields.S
 // react to an unknown operator by assuming the requirement is not satisfied.
 func (d *PodFailurePolicyOnExitCodesRequirementDie) Operator() *PodFailurePolicyOnExitCodesOperatorValue {
 	v := new(PodFailurePolicyOnExitCodesOperatorValue)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podFailurePolicyOnExitCodesRequirementFields, 1)
 	return v
 }
 
@@ -3251,16 +3224,18 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) Operator() *PodFailurePolicy
 // and must not contain duplicates. Value '0' cannot be used for the In operator.
 // At least one element is required. At most 255 elements are allowed.
 func (d *PodFailurePolicyOnExitCodesRequirementDie) Values() *Int32Items {
-	return &Int32Items{ListBase: diefields.ListOf(d, &podFailurePolicyOnExitCodesRequirementFields, 2)}
+	l := new(Int32Items)
+	diefields.LocateList((*diefields.ListBase)(l), d, &podFailurePolicyOnExitCodesRequirementFields, 2)
+	return l
 }
 
 // containerName restricts the check for exit codes to the container with the
 // specified name. When null, the rule applies to all containers.
 // When specified, it should match one the container or initContainer
 // names in the pod template.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 0)
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podFailurePolicyOnExitCodesRequirementFields, 0)
 	return v
 }
 
@@ -3279,7 +3254,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) ContainerName() *diefield
 // react to an unknown operator by assuming the requirement is not satisfied.
 func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Operator() *PodFailurePolicyOnExitCodesOperatorValueMut {
 	v := new(PodFailurePolicyOnExitCodesOperatorValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnExitCodesRequirementFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podFailurePolicyOnExitCodesRequirementFields, 1)
 	return v
 }
 
@@ -3289,7 +3264,9 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Operator() *PodFailurePol
 // and must not contain duplicates. Value '0' cannot be used for the In operator.
 // At least one element is required. At most 255 elements are allowed.
 func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Values() *Int32ItemsMut {
-	return &Int32ItemsMut{ListMutBase: diefields.ListMutOf(d, &podFailurePolicyOnExitCodesRequirementFields, 2)}
+	l := new(Int32ItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &podFailurePolicyOnExitCodesRequirementFields, 2)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -3300,17 +3277,13 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Values() *Int32ItemsMut {
 //
 // PodFailurePolicyOnPodConditionsPatternDie is immutable: it reads.
 // [PodFailurePolicyOnPodConditionsPatternDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodFailurePolicyOnPodConditionsPatternDie struct {
-	diebase.DieBase
-}
+type PodFailurePolicyOnPodConditionsPatternDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyOnPodConditionsPatternDieMut is the mutable die of [PodFailurePolicyOnPodConditionsPattern]: see [PodFailurePolicyOnPodConditionsPatternDie].
-type PodFailurePolicyOnPodConditionsPatternDieMut struct {
-	diebase.DieMutBase
-}
+type PodFailurePolicyOnPodConditionsPatternDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3324,14 +3297,14 @@ func (d *PodFailurePolicyOnPodConditionsPatternDie) DieStamp(fn func(m *PodFailu
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyOnPodConditionsPatternDie) DieStampE[F ~func(m *PodFailurePolicyOnPodConditionsPatternDieMut) error](fn F) (*PodFailurePolicyOnPodConditionsPatternDie, error) {
+func (d *PodFailurePolicyOnPodConditionsPatternDie) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) (*PodFailurePolicyOnPodConditionsPatternDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodFailurePolicyOnPodConditionsPatternDie) DieStampAtomic[F ~func(m *PodFailurePolicyOnPodConditionsPatternDieMut) error](fns ...F) (*PodFailurePolicyOnPodConditionsPatternDie, error) {
+func (d *PodFailurePolicyOnPodConditionsPatternDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) (*PodFailurePolicyOnPodConditionsPatternDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3376,20 +3349,20 @@ func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieStamp(fn func(m *PodFa
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieStampE[F ~func(m *PodFailurePolicyOnPodConditionsPatternDieMut) error](fn F) (*PodFailurePolicyOnPodConditionsPatternDieMut, error) {
+func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) (*PodFailurePolicyOnPodConditionsPatternDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieStampAtomic[F ~func(m *PodFailurePolicyOnPodConditionsPatternDieMut) error](fns ...F) (*PodFailurePolicyOnPodConditionsPatternDieMut, error) {
+func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) (*PodFailurePolicyOnPodConditionsPatternDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieObserve[F ~func(m *PodFailurePolicyOnPodConditionsPatternDieMut, c diebase.Change[*PodFailurePolicyOnPodConditionsPatternDie])](fn F) {
+func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyOnPodConditionsPatternDieMut, *PodFailurePolicyOnPodConditionsPatternDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3397,9 +3370,9 @@ func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieObserve[F ~func(m *Pod
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3453,7 +3426,7 @@ var podFailurePolicyOnPodConditionsPatternFields = diefields.Table{Of: (*PodFail
 // it is required that specified type equals the pod condition type.
 func (d *PodFailurePolicyOnPodConditionsPatternDie) Type() *diecorev1.PodConditionTypeValue {
 	v := new(diecorev1.PodConditionTypeValue)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podFailurePolicyOnPodConditionsPatternFields, 0)
 	return v
 }
 
@@ -3462,7 +3435,7 @@ func (d *PodFailurePolicyOnPodConditionsPatternDie) Type() *diecorev1.PodConditi
 // Defaults to True.
 func (d *PodFailurePolicyOnPodConditionsPatternDie) Status() *diecorev1.ConditionStatusValue {
 	v := new(diecorev1.ConditionStatusValue)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 1)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podFailurePolicyOnPodConditionsPatternFields, 1)
 	return v
 }
 
@@ -3470,7 +3443,7 @@ func (d *PodFailurePolicyOnPodConditionsPatternDie) Status() *diecorev1.Conditio
 // it is required that specified type equals the pod condition type.
 func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Type() *diecorev1.PodConditionTypeValueMut {
 	v := new(diecorev1.PodConditionTypeValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podFailurePolicyOnPodConditionsPatternFields, 0)
 	return v
 }
 
@@ -3479,7 +3452,7 @@ func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Type() *diecorev1.PodCond
 // Defaults to True.
 func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Status() *diecorev1.ConditionStatusValueMut {
 	v := new(diecorev1.ConditionStatusValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyOnPodConditionsPatternFields, 1)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podFailurePolicyOnPodConditionsPatternFields, 1)
 	return v
 }
 
@@ -3491,17 +3464,13 @@ func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Status() *diecorev1.Condi
 //
 // PodFailurePolicyRuleDie is immutable: it reads.
 // [PodFailurePolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
-type PodFailurePolicyRuleDie struct {
-	diebase.DieBase
-}
+type PodFailurePolicyRuleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyRuleDieMut is the mutable die of [PodFailurePolicyRule]: see [PodFailurePolicyRuleDie].
-type PodFailurePolicyRuleDieMut struct {
-	diebase.DieMutBase
-}
+type PodFailurePolicyRuleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3515,14 +3484,14 @@ func (d *PodFailurePolicyRuleDie) DieStamp(fn func(m *PodFailurePolicyRuleDieMut
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyRuleDie) DieStampE[F ~func(m *PodFailurePolicyRuleDieMut) error](fn F) (*PodFailurePolicyRuleDie, error) {
+func (d *PodFailurePolicyRuleDie) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyRuleDieMut, T]) (*PodFailurePolicyRuleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *PodFailurePolicyRuleDie) DieStampAtomic[F ~func(m *PodFailurePolicyRuleDieMut) error](fns ...F) (*PodFailurePolicyRuleDie, error) {
+func (d *PodFailurePolicyRuleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyRuleDieMut, T]) (*PodFailurePolicyRuleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3561,20 +3530,20 @@ func (d *PodFailurePolicyRuleDieMut) DieStamp(fn func(m *PodFailurePolicyRuleDie
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *PodFailurePolicyRuleDieMut) DieStampE[F ~func(m *PodFailurePolicyRuleDieMut) error](fn F) (*PodFailurePolicyRuleDieMut, error) {
+func (d *PodFailurePolicyRuleDieMut) DieStampE[T struct{}](fn die.StampFunc[*PodFailurePolicyRuleDieMut, T]) (*PodFailurePolicyRuleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *PodFailurePolicyRuleDieMut) DieStampAtomic[F ~func(m *PodFailurePolicyRuleDieMut) error](fns ...F) (*PodFailurePolicyRuleDieMut, error) {
+func (d *PodFailurePolicyRuleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*PodFailurePolicyRuleDieMut, T]) (*PodFailurePolicyRuleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *PodFailurePolicyRuleDieMut) DieObserve[F ~func(m *PodFailurePolicyRuleDieMut, c diebase.Change[*PodFailurePolicyRuleDie])](fn F) {
+func (d *PodFailurePolicyRuleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyRuleDieMut, *PodFailurePolicyRuleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3582,9 +3551,9 @@ func (d *PodFailurePolicyRuleDieMut) DieObserve[F ~func(m *PodFailurePolicyRuleD
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *PodFailurePolicyRuleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3649,7 +3618,7 @@ var podFailurePolicyRuleFields = diefields.Table{Of: (*PodFailurePolicyRule)(nil
 // react to an unknown action by skipping the rule.
 func (d *PodFailurePolicyRuleDie) Action() *PodFailurePolicyActionValue {
 	v := new(PodFailurePolicyActionValue)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 0)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podFailurePolicyRuleFields, 0)
 	return v
 }
 
@@ -3662,7 +3631,9 @@ func (d *PodFailurePolicyRuleDie) OnExitCodes() *PodFailurePolicyOnExitCodesRequ
 // as a list of pod condition patterns. The requirement is satisfied if at
 // least one pattern matches an actual pod condition. At most 20 elements are allowed.
 func (d *PodFailurePolicyRuleDie) OnPodConditions() *PodFailurePolicyOnPodConditionsPatternItems {
-	return &PodFailurePolicyOnPodConditionsPatternItems{ListBase: diefields.ListOf(d, &podFailurePolicyRuleFields, 2)}
+	l := new(PodFailurePolicyOnPodConditionsPatternItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &podFailurePolicyRuleFields, 2)
+	return l
 }
 
 // name of the pod failure policy rule. When a rule with the FailJob action
@@ -3674,9 +3645,9 @@ func (d *PodFailurePolicyRuleDie) OnPodConditions() *PodFailurePolicyOnPodCondit
 // an alphanumeric character, and must be unique within the Job.
 // This field is alpha-level and is only honored by servers that enable the
 // PodFailurePolicyName feature gate.
-func (d *PodFailurePolicyRuleDie) Name() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 3)
+func (d *PodFailurePolicyRuleDie) Name() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &podFailurePolicyRuleFields, 3)
 	return v
 }
 
@@ -3696,7 +3667,7 @@ func (d *PodFailurePolicyRuleDie) Name() *diefields.StringOptional {
 // react to an unknown action by skipping the rule.
 func (d *PodFailurePolicyRuleDieMut) Action() *PodFailurePolicyActionValueMut {
 	v := new(PodFailurePolicyActionValueMut)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 0)
+	diefields.LocateFieldMut((*diefields.ValueMutBase)(v), d, &podFailurePolicyRuleFields, 0)
 	return v
 }
 
@@ -3709,7 +3680,9 @@ func (d *PodFailurePolicyRuleDieMut) OnExitCodes() *PodFailurePolicyOnExitCodesR
 // as a list of pod condition patterns. The requirement is satisfied if at
 // least one pattern matches an actual pod condition. At most 20 elements are allowed.
 func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *PodFailurePolicyOnPodConditionsPatternItemsMut {
-	return &PodFailurePolicyOnPodConditionsPatternItemsMut{ListMutBase: diefields.ListMutOf(d, &podFailurePolicyRuleFields, 2)}
+	l := new(PodFailurePolicyOnPodConditionsPatternItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &podFailurePolicyRuleFields, 2)
+	return l
 }
 
 // name of the pod failure policy rule. When a rule with the FailJob action
@@ -3721,9 +3694,9 @@ func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *PodFailurePolicyOnPodCon
 // an alphanumeric character, and must be unique within the Job.
 // This field is alpha-level and is only honored by servers that enable the
 // PodFailurePolicyName feature gate.
-func (d *PodFailurePolicyRuleDieMut) Name() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &podFailurePolicyRuleFields, 3)
+func (d *PodFailurePolicyRuleDieMut) Name() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &podFailurePolicyRuleFields, 3)
 	return v
 }
 
@@ -3734,17 +3707,13 @@ func (d *PodFailurePolicyRuleDieMut) Name() *diefields.StringOptionalMut {
 //
 // SuccessPolicyDie is immutable: it reads.
 // [SuccessPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
-type SuccessPolicyDie struct {
-	diebase.DieBase
-}
+type SuccessPolicyDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SuccessPolicyDieMut is the mutable die of [SuccessPolicy]: see [SuccessPolicyDie].
-type SuccessPolicyDieMut struct {
-	diebase.DieMutBase
-}
+type SuccessPolicyDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3758,14 +3727,14 @@ func (d *SuccessPolicyDie) DieStamp(fn func(m *SuccessPolicyDieMut)) *SuccessPol
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SuccessPolicyDie) DieStampE[F ~func(m *SuccessPolicyDieMut) error](fn F) (*SuccessPolicyDie, error) {
+func (d *SuccessPolicyDie) DieStampE[T struct{}](fn die.StampFunc[*SuccessPolicyDieMut, T]) (*SuccessPolicyDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SuccessPolicyDie) DieStampAtomic[F ~func(m *SuccessPolicyDieMut) error](fns ...F) (*SuccessPolicyDie, error) {
+func (d *SuccessPolicyDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SuccessPolicyDieMut, T]) (*SuccessPolicyDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3804,20 +3773,20 @@ func (d *SuccessPolicyDieMut) DieStamp(fn func(m *SuccessPolicyDieMut)) *Success
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SuccessPolicyDieMut) DieStampE[F ~func(m *SuccessPolicyDieMut) error](fn F) (*SuccessPolicyDieMut, error) {
+func (d *SuccessPolicyDieMut) DieStampE[T struct{}](fn die.StampFunc[*SuccessPolicyDieMut, T]) (*SuccessPolicyDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SuccessPolicyDieMut) DieStampAtomic[F ~func(m *SuccessPolicyDieMut) error](fns ...F) (*SuccessPolicyDieMut, error) {
+func (d *SuccessPolicyDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SuccessPolicyDieMut, T]) (*SuccessPolicyDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SuccessPolicyDieMut) DieObserve[F ~func(m *SuccessPolicyDieMut, c diebase.Change[*SuccessPolicyDie])](fn F) {
+func (d *SuccessPolicyDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SuccessPolicyDieMut, *SuccessPolicyDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3825,9 +3794,9 @@ func (d *SuccessPolicyDieMut) DieObserve[F ~func(m *SuccessPolicyDieMut, c dieba
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SuccessPolicyDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -3876,7 +3845,9 @@ var successPolicyFields = diefields.Table{Of: (*SuccessPolicy)(nil), Annotated: 
 // Additionally, these rules are evaluated in order; Once the Job meets one of the rules,
 // other rules are ignored. At most 20 elements are allowed.
 func (d *SuccessPolicyDie) Rules() *SuccessPolicyRuleItems {
-	return &SuccessPolicyRuleItems{ListBase: diefields.ListOf(d, &successPolicyFields, 0)}
+	l := new(SuccessPolicyRuleItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &successPolicyFields, 0)
+	return l
 }
 
 // rules represents the list of alternative rules for the declaring the Jobs
@@ -3886,7 +3857,9 @@ func (d *SuccessPolicyDie) Rules() *SuccessPolicyRuleItems {
 // Additionally, these rules are evaluated in order; Once the Job meets one of the rules,
 // other rules are ignored. At most 20 elements are allowed.
 func (d *SuccessPolicyDieMut) Rules() *SuccessPolicyRuleItemsMut {
-	return &SuccessPolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &successPolicyFields, 0)}
+	l := new(SuccessPolicyRuleItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &successPolicyFields, 0)
+	return l
 }
 
 // +kubebuilder:object:generate=false
@@ -3897,17 +3870,13 @@ func (d *SuccessPolicyDieMut) Rules() *SuccessPolicyRuleItemsMut {
 //
 // SuccessPolicyRuleDie is immutable: it reads.
 // [SuccessPolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
-type SuccessPolicyRuleDie struct {
-	diebase.DieBase
-}
+type SuccessPolicyRuleDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SuccessPolicyRuleDieMut is the mutable die of [SuccessPolicyRule]: see [SuccessPolicyRuleDie].
-type SuccessPolicyRuleDieMut struct {
-	diebase.DieMutBase
-}
+type SuccessPolicyRuleDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -3921,14 +3890,14 @@ func (d *SuccessPolicyRuleDie) DieStamp(fn func(m *SuccessPolicyRuleDieMut)) *Su
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SuccessPolicyRuleDie) DieStampE[F ~func(m *SuccessPolicyRuleDieMut) error](fn F) (*SuccessPolicyRuleDie, error) {
+func (d *SuccessPolicyRuleDie) DieStampE[T struct{}](fn die.StampFunc[*SuccessPolicyRuleDieMut, T]) (*SuccessPolicyRuleDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *SuccessPolicyRuleDie) DieStampAtomic[F ~func(m *SuccessPolicyRuleDieMut) error](fns ...F) (*SuccessPolicyRuleDie, error) {
+func (d *SuccessPolicyRuleDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SuccessPolicyRuleDieMut, T]) (*SuccessPolicyRuleDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -3967,20 +3936,20 @@ func (d *SuccessPolicyRuleDieMut) DieStamp(fn func(m *SuccessPolicyRuleDieMut)) 
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *SuccessPolicyRuleDieMut) DieStampE[F ~func(m *SuccessPolicyRuleDieMut) error](fn F) (*SuccessPolicyRuleDieMut, error) {
+func (d *SuccessPolicyRuleDieMut) DieStampE[T struct{}](fn die.StampFunc[*SuccessPolicyRuleDieMut, T]) (*SuccessPolicyRuleDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *SuccessPolicyRuleDieMut) DieStampAtomic[F ~func(m *SuccessPolicyRuleDieMut) error](fns ...F) (*SuccessPolicyRuleDieMut, error) {
+func (d *SuccessPolicyRuleDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*SuccessPolicyRuleDieMut, T]) (*SuccessPolicyRuleDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *SuccessPolicyRuleDieMut) DieObserve[F ~func(m *SuccessPolicyRuleDieMut, c diebase.Change[*SuccessPolicyRuleDie])](fn F) {
+func (d *SuccessPolicyRuleDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*SuccessPolicyRuleDieMut, *SuccessPolicyRuleDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -3988,9 +3957,9 @@ func (d *SuccessPolicyRuleDieMut) DieObserve[F ~func(m *SuccessPolicyRuleDieMut,
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *SuccessPolicyRuleDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4045,9 +4014,9 @@ var successPolicyRuleFields = diefields.Table{Of: (*SuccessPolicyRule)(nil), Ann
 // represented as "1,3-5,7".
 // When this field is null, this field doesn't default to any value
 // and is never evaluated at any time.
-func (d *SuccessPolicyRuleDie) SucceededIndexes() *diefields.StringOptional {
-	v := new(diefields.StringOptional)
-	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 0)
+func (d *SuccessPolicyRuleDie) SucceededIndexes() *die.StringOptional {
+	v := new(die.StringOptional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &successPolicyRuleFields, 0)
 	return v
 }
 
@@ -4060,9 +4029,9 @@ func (d *SuccessPolicyRuleDie) SucceededIndexes() *diefields.StringOptional {
 // When this field is null, this doesn't default to any value and
 // is never evaluated at any time.
 // When specified it needs to be a positive integer.
-func (d *SuccessPolicyRuleDie) SucceededCount() *diefields.Int32Optional {
-	v := new(diefields.Int32Optional)
-	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 1)
+func (d *SuccessPolicyRuleDie) SucceededCount() *die.Int32Optional {
+	v := new(die.Int32Optional)
+	diefields.LocateField((*diefields.ValueBase)(v), d, &successPolicyRuleFields, 1)
 	return v
 }
 
@@ -4078,9 +4047,9 @@ func (d *SuccessPolicyRuleDie) SucceededCount() *diefields.Int32Optional {
 // represented as "1,3-5,7".
 // When this field is null, this field doesn't default to any value
 // and is never evaluated at any time.
-func (d *SuccessPolicyRuleDieMut) SucceededIndexes() *diefields.StringOptionalMut {
-	v := new(diefields.StringOptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 0)
+func (d *SuccessPolicyRuleDieMut) SucceededIndexes() *die.StringOptionalMut {
+	v := new(die.StringOptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &successPolicyRuleFields, 0)
 	return v
 }
 
@@ -4093,9 +4062,9 @@ func (d *SuccessPolicyRuleDieMut) SucceededIndexes() *diefields.StringOptionalMu
 // When this field is null, this doesn't default to any value and
 // is never evaluated at any time.
 // When specified it needs to be a positive integer.
-func (d *SuccessPolicyRuleDieMut) SucceededCount() *diefields.Int32OptionalMut {
-	v := new(diefields.Int32OptionalMut)
-	diefields.LocateField(&v.ValueBase, d, &successPolicyRuleFields, 1)
+func (d *SuccessPolicyRuleDieMut) SucceededCount() *die.Int32OptionalMut {
+	v := new(die.Int32OptionalMut)
+	diefields.LocateOptionalMut((*diefields.OptionalMutBase)(v), d, &successPolicyRuleFields, 1)
 	return v
 }
 
@@ -4107,17 +4076,13 @@ func (d *SuccessPolicyRuleDieMut) SucceededCount() *diefields.Int32OptionalMut {
 //
 // UncountedTerminatedPodsDie is immutable: it reads.
 // [UncountedTerminatedPodsDieMut], its mutable die, also writes, as DieStamp passes it.
-type UncountedTerminatedPodsDie struct {
-	diebase.DieBase
-}
+type UncountedTerminatedPodsDie diebase.DieBase
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // UncountedTerminatedPodsDieMut is the mutable die of [UncountedTerminatedPods]: see [UncountedTerminatedPodsDie].
-type UncountedTerminatedPodsDieMut struct {
-	diebase.DieMutBase
-}
+type UncountedTerminatedPodsDieMut diebase.DieMutBase
 
 // DieStamp passes a mutable copy of the die to fn, and returns an immutable
 // die of the copy, as fn left it.
@@ -4131,14 +4096,14 @@ func (d *UncountedTerminatedPodsDie) DieStamp(fn func(m *UncountedTerminatedPods
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *UncountedTerminatedPodsDie) DieStampE[F ~func(m *UncountedTerminatedPodsDieMut) error](fn F) (*UncountedTerminatedPodsDie, error) {
+func (d *UncountedTerminatedPodsDie) DieStampE[T struct{}](fn die.StampFunc[*UncountedTerminatedPodsDieMut, T]) (*UncountedTerminatedPodsDie, error) {
 	return diebase.StampE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, it returns the die, unchanged, with the
 // error.
-func (d *UncountedTerminatedPodsDie) DieStampAtomic[F ~func(m *UncountedTerminatedPodsDieMut) error](fns ...F) (*UncountedTerminatedPodsDie, error) {
+func (d *UncountedTerminatedPodsDie) DieStampAtomic[T struct{}](fns ...die.StampFunc[*UncountedTerminatedPodsDieMut, T]) (*UncountedTerminatedPodsDie, error) {
 	return diebase.StampAtomic(d, diebase.StampFuncs(fns)...)
 }
 
@@ -4181,20 +4146,20 @@ func (d *UncountedTerminatedPodsDieMut) DieStamp(fn func(m *UncountedTerminatedP
 
 // DieStampE is DieStamp for a fn that can fail, such as a client reading into
 // the die: it returns the die as fn left it, with fn's error.
-func (d *UncountedTerminatedPodsDieMut) DieStampE[F ~func(m *UncountedTerminatedPodsDieMut) error](fn F) (*UncountedTerminatedPodsDieMut, error) {
+func (d *UncountedTerminatedPodsDieMut) DieStampE[T struct{}](fn die.StampFunc[*UncountedTerminatedPodsDieMut, T]) (*UncountedTerminatedPodsDieMut, error) {
 	return diebase.StampMutE(d, fn)
 }
 
 // DieStampAtomic is DieStamp of several fns, with each fn's writes one change to
 // observers. If a fn returns an error, or panics, the die is rolled back to what
 // it was before the stamp.
-func (d *UncountedTerminatedPodsDieMut) DieStampAtomic[F ~func(m *UncountedTerminatedPodsDieMut) error](fns ...F) (*UncountedTerminatedPodsDieMut, error) {
+func (d *UncountedTerminatedPodsDieMut) DieStampAtomic[T struct{}](fns ...die.StampFunc[*UncountedTerminatedPodsDieMut, T]) (*UncountedTerminatedPodsDieMut, error) {
 	return diebase.StampMutAtomic(d, diebase.StampFuncs(fns)...)
 }
 
 // DieObserve observes the die: after each mutation that changes it, fn is called
 // with it and the change.
-func (d *UncountedTerminatedPodsDieMut) DieObserve[F ~func(m *UncountedTerminatedPodsDieMut, c diebase.Change[*UncountedTerminatedPodsDie])](fn F) {
+func (d *UncountedTerminatedPodsDieMut) DieObserve[T struct{}](fn die.ObserveFunc[*UncountedTerminatedPodsDieMut, *UncountedTerminatedPodsDie, T]) {
 	diebase.ObserveMut(d, fn)
 }
 
@@ -4202,9 +4167,9 @@ func (d *UncountedTerminatedPodsDieMut) DieObserve[F ~func(m *UncountedTerminate
 // field's or a list map's handle: after each mutation that changes the target,
 // fn is called with it and the change.
 func (d *UncountedTerminatedPodsDieMut) DieObserveAt[L interface {
-	diebase.Located
+	die.Located
 	DieReadOnly() LI
-}, LI any](target L, fn func(l L, c diebase.Change[LI])) {
+}, LI any](target L, fn func(l L, c die.Change[LI])) {
 	diebase.ObserveAt(d, target, fn)
 }
 
@@ -4253,22 +4218,30 @@ var uncountedTerminatedPodsFields = diefields.Table{Of: (*UncountedTerminatedPod
 
 // succeeded holds UIDs of succeeded Pods.
 func (d *UncountedTerminatedPodsDie) Succeeded() *UIDItems {
-	return &UIDItems{ListBase: diefields.ListOf(d, &uncountedTerminatedPodsFields, 0)}
+	l := new(UIDItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &uncountedTerminatedPodsFields, 0)
+	return l
 }
 
 // failed holds UIDs of failed Pods.
 func (d *UncountedTerminatedPodsDie) Failed() *UIDItems {
-	return &UIDItems{ListBase: diefields.ListOf(d, &uncountedTerminatedPodsFields, 1)}
+	l := new(UIDItems)
+	diefields.LocateList((*diefields.ListBase)(l), d, &uncountedTerminatedPodsFields, 1)
+	return l
 }
 
 // succeeded holds UIDs of succeeded Pods.
 func (d *UncountedTerminatedPodsDieMut) Succeeded() *UIDItemsMut {
-	return &UIDItemsMut{ListMutBase: diefields.ListMutOf(d, &uncountedTerminatedPodsFields, 0)}
+	l := new(UIDItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &uncountedTerminatedPodsFields, 0)
+	return l
 }
 
 // failed holds UIDs of failed Pods.
 func (d *UncountedTerminatedPodsDieMut) Failed() *UIDItemsMut {
-	return &UIDItemsMut{ListMutBase: diefields.ListMutOf(d, &uncountedTerminatedPodsFields, 1)}
+	l := new(UIDItemsMut)
+	diefields.LocateListMut((*diefields.ListMutBase)(l), d, &uncountedTerminatedPodsFields, 1)
+	return l
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4325,26 +4298,28 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 // +k8s:deepcopy-gen=false
 
 // Int32Items is the handle of a list of int32 elements of an immutable die: see
-// [diefields.List].
-type Int32Items struct{ diefields.ListBase }
+// [die.List].
+type Int32Items diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*Int32Items) DieValue(*[]int32) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *Int32Items) Get() []int32 { return diefields.ListValue(&l.ListBase).([]int32) }
+func (l *Int32Items) Get() []int32 { return diefields.ListValue((*diefields.ListBase)(l)).([]int32) }
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *Int32Items) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int32Items) At(i int) *diefields.Int32Value {
-	return &diefields.Int32Value{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+func (l *Int32Items) At(i int) *die.Int32Value {
+	v := new(die.Int32Value)
+	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int32Items) All() iter.Seq2[int, *diefields.Int32Value] {
-	return func(yield func(int, *diefields.Int32Value) bool) {
+func (l *Int32Items) All() iter.Seq2[int, *die.Int32Value] {
+	return func(yield func(int, *die.Int32Value) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4354,33 +4329,33 @@ func (l *Int32Items) All() iter.Seq2[int, *diefields.Int32Value] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *Int32Items) Map[R any](fn func(int, *diefields.Int32Value) R) []R {
+func (l *Int32Items) Map[R any](fn func(i int, e *die.Int32Value) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *Int32Items) Reduce[A any](initial A, fn func(A, int, *diefields.Int32Value) A) A {
+func (l *Int32Items) Reduce[A any](initial A, fn func(acc A, i int, e *die.Int32Value) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *Int32Items) Filter[B ~bool](fn func(int, *diefields.Int32Value) B) iter.Seq2[int, *diefields.Int32Value] {
+func (l *Int32Items) Filter[T struct{}](fn die.ItemPredicate[*die.Int32Value, T]) iter.Seq2[int, *die.Int32Value] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *Int32Items) Find[B ~bool](fn func(int, *diefields.Int32Value) B) (int, *diefields.Int32Value, bool) {
+func (l *Int32Items) Find[T struct{}](fn die.ItemPredicate[*die.Int32Value, T]) (int, *die.Int32Value, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *Int32Items) Any[B ~bool](fn func(int, *diefields.Int32Value) B) bool {
+func (l *Int32Items) Any[T struct{}](fn die.ItemPredicate[*die.Int32Value, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *Int32Items) Every[B ~bool](fn func(int, *diefields.Int32Value) B) bool {
+func (l *Int32Items) Every[T struct{}](fn die.ItemPredicate[*die.Int32Value, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -4388,26 +4363,30 @@ func (l *Int32Items) Every[B ~bool](fn func(int, *diefields.Int32Value) B) bool 
 // +k8s:deepcopy-gen=false
 
 // Int32ItemsMut is the handle of a list of int32 elements of a mutable die: see
-// [diefields.ListMut].
-type Int32ItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type Int32ItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*Int32ItemsMut) DieValue(*[]int32) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *Int32ItemsMut) Get() []int32 { return diefields.ListValue(&l.ListBase).([]int32) }
+func (l *Int32ItemsMut) Get() []int32 {
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]int32)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *Int32ItemsMut) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *Int32ItemsMut) At(i int) *diefields.Int32ValueMut {
-	return &diefields.Int32ValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+func (l *Int32ItemsMut) At(i int) *die.Int32ValueMut {
+	v := new(die.Int32ValueMut)
+	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *Int32ItemsMut) All() iter.Seq2[int, *diefields.Int32ValueMut] {
-	return func(yield func(int, *diefields.Int32ValueMut) bool) {
+func (l *Int32ItemsMut) All() iter.Seq2[int, *die.Int32ValueMut] {
+	return func(yield func(int, *die.Int32ValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -4417,82 +4396,86 @@ func (l *Int32ItemsMut) All() iter.Seq2[int, *diefields.Int32ValueMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *Int32ItemsMut) Map[R any](fn func(int, *diefields.Int32ValueMut) R) []R {
+func (l *Int32ItemsMut) Map[R any](fn func(i int, e *die.Int32ValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *Int32ItemsMut) Reduce[A any](initial A, fn func(A, int, *diefields.Int32ValueMut) A) A {
+func (l *Int32ItemsMut) Reduce[A any](initial A, fn func(acc A, i int, e *die.Int32ValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *Int32ItemsMut) Filter[B ~bool](fn func(int, *diefields.Int32ValueMut) B) iter.Seq2[int, *diefields.Int32ValueMut] {
+func (l *Int32ItemsMut) Filter[T struct{}](fn die.ItemPredicate[*die.Int32ValueMut, T]) iter.Seq2[int, *die.Int32ValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *Int32ItemsMut) Find[B ~bool](fn func(int, *diefields.Int32ValueMut) B) (int, *diefields.Int32ValueMut, bool) {
+func (l *Int32ItemsMut) Find[T struct{}](fn die.ItemPredicate[*die.Int32ValueMut, T]) (int, *die.Int32ValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *Int32ItemsMut) Any[B ~bool](fn func(int, *diefields.Int32ValueMut) B) bool {
+func (l *Int32ItemsMut) Any[T struct{}](fn die.ItemPredicate[*die.Int32ValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *Int32ItemsMut) Every[B ~bool](fn func(int, *diefields.Int32ValueMut) B) bool {
+func (l *Int32ItemsMut) Every[T struct{}](fn die.ItemPredicate[*die.Int32ValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *Int32ItemsMut) DieReadOnly() *Int32Items { return &Int32Items{ListBase: l.ListBase} }
+func (l *Int32ItemsMut) DieReadOnly() *Int32Items {
+	return (*Int32Items)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+}
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *Int32ItemsMut) DieObserve[F ~func(l *Int32ItemsMut, c diebase.Change[*Int32Items])](fn F) {
+func (l *Int32ItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*Int32ItemsMut, *Int32Items, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *Int32ItemsMut) Set(items ...diebase.LocatedAs[int32]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *Int32ItemsMut) Set(items ...die.LocatedAs[int32]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *Int32ItemsMut) SetValue(items ...int32) { diefields.SetElemValues(&l.ListMutBase, items) }
+func (l *Int32ItemsMut) SetValue(items ...int32) {
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
+}
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *Int32ItemsMut) Append(items ...diebase.LocatedAs[int32]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *Int32ItemsMut) Append(items ...die.LocatedAs[int32]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *Int32ItemsMut) AppendValue(items ...int32) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *Int32ItemsMut) Replace(src diebase.LocatedAs[[]int32]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *Int32ItemsMut) Replace(src die.LocatedAs[[]int32]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobConditionItems is the handle of a list of JobCondition elements of an immutable die: see
-// [diefields.List].
-type JobConditionItems struct{ diefields.ListBase }
+// [die.List].
+type JobConditionItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*JobConditionItems) DieValue(*[]JobCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *JobConditionItems) Get() []JobCondition {
-	return diefields.ListValue(&l.ListBase).([]JobCondition)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]JobCondition)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4501,7 +4484,7 @@ func (l *JobConditionItems) Lookup() ([]JobCondition, bool) { return l.Get(), l.
 // At returns the handle of the element at index i.
 func (l *JobConditionItems) At(i int) *JobConditionDie {
 	d := new(JobConditionDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -4517,33 +4500,33 @@ func (l *JobConditionItems) All() iter.Seq2[int, *JobConditionDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *JobConditionItems) Map[R any](fn func(int, *JobConditionDie) R) []R {
+func (l *JobConditionItems) Map[R any](fn func(i int, j *JobConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *JobConditionItems) Reduce[A any](initial A, fn func(A, int, *JobConditionDie) A) A {
+func (l *JobConditionItems) Reduce[A any](initial A, fn func(acc A, i int, j *JobConditionDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *JobConditionItems) Filter[B ~bool](fn func(int, *JobConditionDie) B) iter.Seq2[int, *JobConditionDie] {
+func (l *JobConditionItems) Filter[T struct{}](fn die.ItemPredicate[*JobConditionDie, T]) iter.Seq2[int, *JobConditionDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *JobConditionItems) Find[B ~bool](fn func(int, *JobConditionDie) B) (int, *JobConditionDie, bool) {
+func (l *JobConditionItems) Find[T struct{}](fn die.ItemPredicate[*JobConditionDie, T]) (int, *JobConditionDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *JobConditionItems) Any[B ~bool](fn func(int, *JobConditionDie) B) bool {
+func (l *JobConditionItems) Any[T struct{}](fn die.ItemPredicate[*JobConditionDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *JobConditionItems) Every[B ~bool](fn func(int, *JobConditionDie) B) bool {
+func (l *JobConditionItems) Every[T struct{}](fn die.ItemPredicate[*JobConditionDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -4551,15 +4534,15 @@ func (l *JobConditionItems) Every[B ~bool](fn func(int, *JobConditionDie) B) boo
 // +k8s:deepcopy-gen=false
 
 // JobConditionItemsMut is the handle of a list of JobCondition elements of a mutable die: see
-// [diefields.ListMut].
-type JobConditionItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type JobConditionItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*JobConditionItemsMut) DieValue(*[]JobCondition) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *JobConditionItemsMut) Get() []JobCondition {
-	return diefields.ListValue(&l.ListBase).([]JobCondition)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]JobCondition)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4568,7 +4551,7 @@ func (l *JobConditionItemsMut) Lookup() ([]JobCondition, bool) { return l.Get(),
 // At returns the handle of the element at index i.
 func (l *JobConditionItemsMut) At(i int) *JobConditionDieMut {
 	d := new(JobConditionDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -4584,86 +4567,86 @@ func (l *JobConditionItemsMut) All() iter.Seq2[int, *JobConditionDieMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *JobConditionItemsMut) Map[R any](fn func(int, *JobConditionDieMut) R) []R {
+func (l *JobConditionItemsMut) Map[R any](fn func(i int, j *JobConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *JobConditionItemsMut) Reduce[A any](initial A, fn func(A, int, *JobConditionDieMut) A) A {
+func (l *JobConditionItemsMut) Reduce[A any](initial A, fn func(acc A, i int, j *JobConditionDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *JobConditionItemsMut) Filter[B ~bool](fn func(int, *JobConditionDieMut) B) iter.Seq2[int, *JobConditionDieMut] {
+func (l *JobConditionItemsMut) Filter[T struct{}](fn die.ItemPredicate[*JobConditionDieMut, T]) iter.Seq2[int, *JobConditionDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *JobConditionItemsMut) Find[B ~bool](fn func(int, *JobConditionDieMut) B) (int, *JobConditionDieMut, bool) {
+func (l *JobConditionItemsMut) Find[T struct{}](fn die.ItemPredicate[*JobConditionDieMut, T]) (int, *JobConditionDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *JobConditionItemsMut) Any[B ~bool](fn func(int, *JobConditionDieMut) B) bool {
+func (l *JobConditionItemsMut) Any[T struct{}](fn die.ItemPredicate[*JobConditionDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *JobConditionItemsMut) Every[B ~bool](fn func(int, *JobConditionDieMut) B) bool {
+func (l *JobConditionItemsMut) Every[T struct{}](fn die.ItemPredicate[*JobConditionDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *JobConditionItemsMut) DieReadOnly() *JobConditionItems {
-	return &JobConditionItems{ListBase: l.ListBase}
+	return (*JobConditionItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *JobConditionItemsMut) DieObserve[F ~func(l *JobConditionItemsMut, c diebase.Change[*JobConditionItems])](fn F) {
+func (l *JobConditionItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobConditionItemsMut, *JobConditionItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *JobConditionItemsMut) Set(items ...diebase.LocatedAs[JobCondition]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *JobConditionItemsMut) Set(items ...die.LocatedAs[JobCondition]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *JobConditionItemsMut) SetValue(items ...JobCondition) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *JobConditionItemsMut) Append(items ...diebase.LocatedAs[JobCondition]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *JobConditionItemsMut) Append(items ...die.LocatedAs[JobCondition]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *JobConditionItemsMut) AppendValue(items ...JobCondition) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *JobConditionItemsMut) Replace(src diebase.LocatedAs[[]JobCondition]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *JobConditionItemsMut) Replace(src die.LocatedAs[[]JobCondition]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ObjectReferenceItems is the handle of a list of diecorev1.ObjectReference elements of an immutable die: see
-// [diefields.List].
-type ObjectReferenceItems struct{ diefields.ListBase }
+// [die.List].
+type ObjectReferenceItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ObjectReferenceItems) DieValue(*[]diecorev1.ObjectReference) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ObjectReferenceItems) Get() []diecorev1.ObjectReference {
-	return diefields.ListValue(&l.ListBase).([]diecorev1.ObjectReference)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]diecorev1.ObjectReference)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4672,7 +4655,7 @@ func (l *ObjectReferenceItems) Lookup() ([]diecorev1.ObjectReference, bool) { re
 // At returns the handle of the element at index i.
 func (l *ObjectReferenceItems) At(i int) *diecorev1.ObjectReferenceDie {
 	d := new(diecorev1.ObjectReferenceDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -4688,33 +4671,33 @@ func (l *ObjectReferenceItems) All() iter.Seq2[int, *diecorev1.ObjectReferenceDi
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ObjectReferenceItems) Map[R any](fn func(int, *diecorev1.ObjectReferenceDie) R) []R {
+func (l *ObjectReferenceItems) Map[R any](fn func(i int, o *diecorev1.ObjectReferenceDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ObjectReferenceItems) Reduce[A any](initial A, fn func(A, int, *diecorev1.ObjectReferenceDie) A) A {
+func (l *ObjectReferenceItems) Reduce[A any](initial A, fn func(acc A, i int, o *diecorev1.ObjectReferenceDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ObjectReferenceItems) Filter[B ~bool](fn func(int, *diecorev1.ObjectReferenceDie) B) iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
+func (l *ObjectReferenceItems) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ObjectReferenceItems) Find[B ~bool](fn func(int, *diecorev1.ObjectReferenceDie) B) (int, *diecorev1.ObjectReferenceDie, bool) {
+func (l *ObjectReferenceItems) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) (int, *diecorev1.ObjectReferenceDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ObjectReferenceItems) Any[B ~bool](fn func(int, *diecorev1.ObjectReferenceDie) B) bool {
+func (l *ObjectReferenceItems) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ObjectReferenceItems) Every[B ~bool](fn func(int, *diecorev1.ObjectReferenceDie) B) bool {
+func (l *ObjectReferenceItems) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -4722,15 +4705,15 @@ func (l *ObjectReferenceItems) Every[B ~bool](fn func(int, *diecorev1.ObjectRefe
 // +k8s:deepcopy-gen=false
 
 // ObjectReferenceItemsMut is the handle of a list of diecorev1.ObjectReference elements of a mutable die: see
-// [diefields.ListMut].
-type ObjectReferenceItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type ObjectReferenceItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*ObjectReferenceItemsMut) DieValue(*[]diecorev1.ObjectReference) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *ObjectReferenceItemsMut) Get() []diecorev1.ObjectReference {
-	return diefields.ListValue(&l.ListBase).([]diecorev1.ObjectReference)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]diecorev1.ObjectReference)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4741,7 +4724,7 @@ func (l *ObjectReferenceItemsMut) Lookup() ([]diecorev1.ObjectReference, bool) {
 // At returns the handle of the element at index i.
 func (l *ObjectReferenceItemsMut) At(i int) *diecorev1.ObjectReferenceDieMut {
 	d := new(diecorev1.ObjectReferenceDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -4757,79 +4740,79 @@ func (l *ObjectReferenceItemsMut) All() iter.Seq2[int, *diecorev1.ObjectReferenc
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *ObjectReferenceItemsMut) Map[R any](fn func(int, *diecorev1.ObjectReferenceDieMut) R) []R {
+func (l *ObjectReferenceItemsMut) Map[R any](fn func(i int, o *diecorev1.ObjectReferenceDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *ObjectReferenceItemsMut) Reduce[A any](initial A, fn func(A, int, *diecorev1.ObjectReferenceDieMut) A) A {
+func (l *ObjectReferenceItemsMut) Reduce[A any](initial A, fn func(acc A, i int, o *diecorev1.ObjectReferenceDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *ObjectReferenceItemsMut) Filter[B ~bool](fn func(int, *diecorev1.ObjectReferenceDieMut) B) iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
+func (l *ObjectReferenceItemsMut) Filter[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *ObjectReferenceItemsMut) Find[B ~bool](fn func(int, *diecorev1.ObjectReferenceDieMut) B) (int, *diecorev1.ObjectReferenceDieMut, bool) {
+func (l *ObjectReferenceItemsMut) Find[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) (int, *diecorev1.ObjectReferenceDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *ObjectReferenceItemsMut) Any[B ~bool](fn func(int, *diecorev1.ObjectReferenceDieMut) B) bool {
+func (l *ObjectReferenceItemsMut) Any[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *ObjectReferenceItemsMut) Every[B ~bool](fn func(int, *diecorev1.ObjectReferenceDieMut) B) bool {
+func (l *ObjectReferenceItemsMut) Every[T struct{}](fn die.ItemPredicate[*diecorev1.ObjectReferenceDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *ObjectReferenceItemsMut) DieReadOnly() *ObjectReferenceItems {
-	return &ObjectReferenceItems{ListBase: l.ListBase}
+	return (*ObjectReferenceItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *ObjectReferenceItemsMut) DieObserve[F ~func(l *ObjectReferenceItemsMut, c diebase.Change[*ObjectReferenceItems])](fn F) {
+func (l *ObjectReferenceItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*ObjectReferenceItemsMut, *ObjectReferenceItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *ObjectReferenceItemsMut) Set(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *ObjectReferenceItemsMut) Set(items ...die.LocatedAs[diecorev1.ObjectReference]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *ObjectReferenceItemsMut) SetValue(items ...diecorev1.ObjectReference) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *ObjectReferenceItemsMut) Append(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *ObjectReferenceItemsMut) Append(items ...die.LocatedAs[diecorev1.ObjectReference]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *ObjectReferenceItemsMut) AppendValue(items ...diecorev1.ObjectReference) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *ObjectReferenceItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.ObjectReference]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *ObjectReferenceItemsMut) Replace(src die.LocatedAs[[]diecorev1.ObjectReference]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyOnPodConditionsPatternItems is the handle of a list of PodFailurePolicyOnPodConditionsPattern elements of an immutable die: see
-// [diefields.List].
-type PodFailurePolicyOnPodConditionsPatternItems struct{ diefields.ListBase }
+// [die.List].
+type PodFailurePolicyOnPodConditionsPatternItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*PodFailurePolicyOnPodConditionsPatternItems) DieValue(*[]PodFailurePolicyOnPodConditionsPattern) {
@@ -4837,7 +4820,7 @@ func (*PodFailurePolicyOnPodConditionsPatternItems) DieValue(*[]PodFailurePolicy
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *PodFailurePolicyOnPodConditionsPatternItems) Get() []PodFailurePolicyOnPodConditionsPattern {
-	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyOnPodConditionsPattern)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]PodFailurePolicyOnPodConditionsPattern)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4848,7 +4831,7 @@ func (l *PodFailurePolicyOnPodConditionsPatternItems) Lookup() ([]PodFailurePoli
 // At returns the handle of the element at index i.
 func (l *PodFailurePolicyOnPodConditionsPatternItems) At(i int) *PodFailurePolicyOnPodConditionsPatternDie {
 	d := new(PodFailurePolicyOnPodConditionsPatternDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -4864,33 +4847,33 @@ func (l *PodFailurePolicyOnPodConditionsPatternItems) All() iter.Seq2[int, *PodF
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PodFailurePolicyOnPodConditionsPatternItems) Map[R any](fn func(int, *PodFailurePolicyOnPodConditionsPatternDie) R) []R {
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Map[R any](fn func(i int, p *PodFailurePolicyOnPodConditionsPatternDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodFailurePolicyOnPodConditionsPatternItems) Reduce[A any](initial A, fn func(A, int, *PodFailurePolicyOnPodConditionsPatternDie) A) A {
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Reduce[A any](initial A, fn func(acc A, i int, p *PodFailurePolicyOnPodConditionsPatternDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodFailurePolicyOnPodConditionsPatternItems) Filter[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDie) B) iter.Seq2[int, *PodFailurePolicyOnPodConditionsPatternDie] {
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Filter[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDie, T]) iter.Seq2[int, *PodFailurePolicyOnPodConditionsPatternDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PodFailurePolicyOnPodConditionsPatternItems) Find[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDie) B) (int, *PodFailurePolicyOnPodConditionsPatternDie, bool) {
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Find[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDie, T]) (int, *PodFailurePolicyOnPodConditionsPatternDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodFailurePolicyOnPodConditionsPatternItems) Any[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDie) B) bool {
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Any[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodFailurePolicyOnPodConditionsPatternItems) Every[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDie) B) bool {
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Every[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -4898,8 +4881,8 @@ func (l *PodFailurePolicyOnPodConditionsPatternItems) Every[B ~bool](fn func(int
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyOnPodConditionsPatternItemsMut is the handle of a list of PodFailurePolicyOnPodConditionsPattern elements of a mutable die: see
-// [diefields.ListMut].
-type PodFailurePolicyOnPodConditionsPatternItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type PodFailurePolicyOnPodConditionsPatternItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*PodFailurePolicyOnPodConditionsPatternItemsMut) DieValue(*[]PodFailurePolicyOnPodConditionsPattern) {
@@ -4907,7 +4890,7 @@ func (*PodFailurePolicyOnPodConditionsPatternItemsMut) DieValue(*[]PodFailurePol
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Get() []PodFailurePolicyOnPodConditionsPattern {
-	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyOnPodConditionsPattern)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]PodFailurePolicyOnPodConditionsPattern)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -4918,7 +4901,7 @@ func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Lookup() ([]PodFailureP
 // At returns the handle of the element at index i.
 func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) At(i int) *PodFailurePolicyOnPodConditionsPatternDieMut {
 	d := new(PodFailurePolicyOnPodConditionsPatternDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -4934,86 +4917,86 @@ func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) All() iter.Seq2[int, *P
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Map[R any](fn func(int, *PodFailurePolicyOnPodConditionsPatternDieMut) R) []R {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Map[R any](fn func(i int, p *PodFailurePolicyOnPodConditionsPatternDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Reduce[A any](initial A, fn func(A, int, *PodFailurePolicyOnPodConditionsPatternDieMut) A) A {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Reduce[A any](initial A, fn func(acc A, i int, p *PodFailurePolicyOnPodConditionsPatternDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Filter[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDieMut) B) iter.Seq2[int, *PodFailurePolicyOnPodConditionsPatternDieMut] {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Filter[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) iter.Seq2[int, *PodFailurePolicyOnPodConditionsPatternDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Find[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDieMut) B) (int, *PodFailurePolicyOnPodConditionsPatternDieMut, bool) {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Find[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) (int, *PodFailurePolicyOnPodConditionsPatternDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Any[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDieMut) B) bool {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Any[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Every[B ~bool](fn func(int, *PodFailurePolicyOnPodConditionsPatternDieMut) B) bool {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Every[T struct{}](fn die.ItemPredicate[*PodFailurePolicyOnPodConditionsPatternDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) DieReadOnly() *PodFailurePolicyOnPodConditionsPatternItems {
-	return &PodFailurePolicyOnPodConditionsPatternItems{ListBase: l.ListBase}
+	return (*PodFailurePolicyOnPodConditionsPatternItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) DieObserve[F ~func(l *PodFailurePolicyOnPodConditionsPatternItemsMut, c diebase.Change[*PodFailurePolicyOnPodConditionsPatternItems])](fn F) {
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyOnPodConditionsPatternItemsMut, *PodFailurePolicyOnPodConditionsPatternItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Set(items ...diebase.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Set(items ...die.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) SetValue(items ...PodFailurePolicyOnPodConditionsPattern) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Append(items ...diebase.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Append(items ...die.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) AppendValue(items ...PodFailurePolicyOnPodConditionsPattern) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Replace(src diebase.LocatedAs[[]PodFailurePolicyOnPodConditionsPattern]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Replace(src die.LocatedAs[[]PodFailurePolicyOnPodConditionsPattern]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyRuleItems is the handle of a list of PodFailurePolicyRule elements of an immutable die: see
-// [diefields.List].
-type PodFailurePolicyRuleItems struct{ diefields.ListBase }
+// [die.List].
+type PodFailurePolicyRuleItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*PodFailurePolicyRuleItems) DieValue(*[]PodFailurePolicyRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *PodFailurePolicyRuleItems) Get() []PodFailurePolicyRule {
-	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyRule)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]PodFailurePolicyRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5022,7 +5005,7 @@ func (l *PodFailurePolicyRuleItems) Lookup() ([]PodFailurePolicyRule, bool) { re
 // At returns the handle of the element at index i.
 func (l *PodFailurePolicyRuleItems) At(i int) *PodFailurePolicyRuleDie {
 	d := new(PodFailurePolicyRuleDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5038,33 +5021,33 @@ func (l *PodFailurePolicyRuleItems) All() iter.Seq2[int, *PodFailurePolicyRuleDi
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PodFailurePolicyRuleItems) Map[R any](fn func(int, *PodFailurePolicyRuleDie) R) []R {
+func (l *PodFailurePolicyRuleItems) Map[R any](fn func(i int, p *PodFailurePolicyRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodFailurePolicyRuleItems) Reduce[A any](initial A, fn func(A, int, *PodFailurePolicyRuleDie) A) A {
+func (l *PodFailurePolicyRuleItems) Reduce[A any](initial A, fn func(acc A, i int, p *PodFailurePolicyRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodFailurePolicyRuleItems) Filter[B ~bool](fn func(int, *PodFailurePolicyRuleDie) B) iter.Seq2[int, *PodFailurePolicyRuleDie] {
+func (l *PodFailurePolicyRuleItems) Filter[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDie, T]) iter.Seq2[int, *PodFailurePolicyRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PodFailurePolicyRuleItems) Find[B ~bool](fn func(int, *PodFailurePolicyRuleDie) B) (int, *PodFailurePolicyRuleDie, bool) {
+func (l *PodFailurePolicyRuleItems) Find[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDie, T]) (int, *PodFailurePolicyRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodFailurePolicyRuleItems) Any[B ~bool](fn func(int, *PodFailurePolicyRuleDie) B) bool {
+func (l *PodFailurePolicyRuleItems) Any[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodFailurePolicyRuleItems) Every[B ~bool](fn func(int, *PodFailurePolicyRuleDie) B) bool {
+func (l *PodFailurePolicyRuleItems) Every[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5072,15 +5055,15 @@ func (l *PodFailurePolicyRuleItems) Every[B ~bool](fn func(int, *PodFailurePolic
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyRuleItemsMut is the handle of a list of PodFailurePolicyRule elements of a mutable die: see
-// [diefields.ListMut].
-type PodFailurePolicyRuleItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type PodFailurePolicyRuleItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*PodFailurePolicyRuleItemsMut) DieValue(*[]PodFailurePolicyRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *PodFailurePolicyRuleItemsMut) Get() []PodFailurePolicyRule {
-	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyRule)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]PodFailurePolicyRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5091,7 +5074,7 @@ func (l *PodFailurePolicyRuleItemsMut) Lookup() ([]PodFailurePolicyRule, bool) {
 // At returns the handle of the element at index i.
 func (l *PodFailurePolicyRuleItemsMut) At(i int) *PodFailurePolicyRuleDieMut {
 	d := new(PodFailurePolicyRuleDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5107,86 +5090,86 @@ func (l *PodFailurePolicyRuleItemsMut) All() iter.Seq2[int, *PodFailurePolicyRul
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *PodFailurePolicyRuleItemsMut) Map[R any](fn func(int, *PodFailurePolicyRuleDieMut) R) []R {
+func (l *PodFailurePolicyRuleItemsMut) Map[R any](fn func(i int, p *PodFailurePolicyRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *PodFailurePolicyRuleItemsMut) Reduce[A any](initial A, fn func(A, int, *PodFailurePolicyRuleDieMut) A) A {
+func (l *PodFailurePolicyRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, p *PodFailurePolicyRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *PodFailurePolicyRuleItemsMut) Filter[B ~bool](fn func(int, *PodFailurePolicyRuleDieMut) B) iter.Seq2[int, *PodFailurePolicyRuleDieMut] {
+func (l *PodFailurePolicyRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDieMut, T]) iter.Seq2[int, *PodFailurePolicyRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *PodFailurePolicyRuleItemsMut) Find[B ~bool](fn func(int, *PodFailurePolicyRuleDieMut) B) (int, *PodFailurePolicyRuleDieMut, bool) {
+func (l *PodFailurePolicyRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDieMut, T]) (int, *PodFailurePolicyRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *PodFailurePolicyRuleItemsMut) Any[B ~bool](fn func(int, *PodFailurePolicyRuleDieMut) B) bool {
+func (l *PodFailurePolicyRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *PodFailurePolicyRuleItemsMut) Every[B ~bool](fn func(int, *PodFailurePolicyRuleDieMut) B) bool {
+func (l *PodFailurePolicyRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*PodFailurePolicyRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *PodFailurePolicyRuleItemsMut) DieReadOnly() *PodFailurePolicyRuleItems {
-	return &PodFailurePolicyRuleItems{ListBase: l.ListBase}
+	return (*PodFailurePolicyRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *PodFailurePolicyRuleItemsMut) DieObserve[F ~func(l *PodFailurePolicyRuleItemsMut, c diebase.Change[*PodFailurePolicyRuleItems])](fn F) {
+func (l *PodFailurePolicyRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyRuleItemsMut, *PodFailurePolicyRuleItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *PodFailurePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PodFailurePolicyRule]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *PodFailurePolicyRuleItemsMut) Set(items ...die.LocatedAs[PodFailurePolicyRule]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *PodFailurePolicyRuleItemsMut) SetValue(items ...PodFailurePolicyRule) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *PodFailurePolicyRuleItemsMut) Append(items ...diebase.LocatedAs[PodFailurePolicyRule]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *PodFailurePolicyRuleItemsMut) Append(items ...die.LocatedAs[PodFailurePolicyRule]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *PodFailurePolicyRuleItemsMut) AppendValue(items ...PodFailurePolicyRule) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *PodFailurePolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]PodFailurePolicyRule]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *PodFailurePolicyRuleItemsMut) Replace(src die.LocatedAs[[]PodFailurePolicyRule]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // SuccessPolicyRuleItems is the handle of a list of SuccessPolicyRule elements of an immutable die: see
-// [diefields.List].
-type SuccessPolicyRuleItems struct{ diefields.ListBase }
+// [die.List].
+type SuccessPolicyRuleItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*SuccessPolicyRuleItems) DieValue(*[]SuccessPolicyRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *SuccessPolicyRuleItems) Get() []SuccessPolicyRule {
-	return diefields.ListValue(&l.ListBase).([]SuccessPolicyRule)
+	return diefields.ListValue((*diefields.ListBase)(l)).([]SuccessPolicyRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5195,7 +5178,7 @@ func (l *SuccessPolicyRuleItems) Lookup() ([]SuccessPolicyRule, bool) { return l
 // At returns the handle of the element at index i.
 func (l *SuccessPolicyRuleItems) At(i int) *SuccessPolicyRuleDie {
 	d := new(SuccessPolicyRuleDie)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt((*diefields.ListBase)(l), d, i)
 	return d
 }
 
@@ -5211,33 +5194,33 @@ func (l *SuccessPolicyRuleItems) All() iter.Seq2[int, *SuccessPolicyRuleDie] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *SuccessPolicyRuleItems) Map[R any](fn func(int, *SuccessPolicyRuleDie) R) []R {
+func (l *SuccessPolicyRuleItems) Map[R any](fn func(i int, s *SuccessPolicyRuleDie) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *SuccessPolicyRuleItems) Reduce[A any](initial A, fn func(A, int, *SuccessPolicyRuleDie) A) A {
+func (l *SuccessPolicyRuleItems) Reduce[A any](initial A, fn func(acc A, i int, s *SuccessPolicyRuleDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *SuccessPolicyRuleItems) Filter[B ~bool](fn func(int, *SuccessPolicyRuleDie) B) iter.Seq2[int, *SuccessPolicyRuleDie] {
+func (l *SuccessPolicyRuleItems) Filter[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDie, T]) iter.Seq2[int, *SuccessPolicyRuleDie] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *SuccessPolicyRuleItems) Find[B ~bool](fn func(int, *SuccessPolicyRuleDie) B) (int, *SuccessPolicyRuleDie, bool) {
+func (l *SuccessPolicyRuleItems) Find[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDie, T]) (int, *SuccessPolicyRuleDie, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *SuccessPolicyRuleItems) Any[B ~bool](fn func(int, *SuccessPolicyRuleDie) B) bool {
+func (l *SuccessPolicyRuleItems) Any[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDie, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *SuccessPolicyRuleItems) Every[B ~bool](fn func(int, *SuccessPolicyRuleDie) B) bool {
+func (l *SuccessPolicyRuleItems) Every[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDie, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5245,15 +5228,15 @@ func (l *SuccessPolicyRuleItems) Every[B ~bool](fn func(int, *SuccessPolicyRuleD
 // +k8s:deepcopy-gen=false
 
 // SuccessPolicyRuleItemsMut is the handle of a list of SuccessPolicyRule elements of a mutable die: see
-// [diefields.ListMut].
-type SuccessPolicyRuleItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type SuccessPolicyRuleItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*SuccessPolicyRuleItemsMut) DieValue(*[]SuccessPolicyRule) {}
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *SuccessPolicyRuleItemsMut) Get() []SuccessPolicyRule {
-	return diefields.ListValue(&l.ListBase).([]SuccessPolicyRule)
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]SuccessPolicyRule)
 }
 
 // Lookup returns a copy of the list, and whether it is present.
@@ -5262,7 +5245,7 @@ func (l *SuccessPolicyRuleItemsMut) Lookup() ([]SuccessPolicyRule, bool) { retur
 // At returns the handle of the element at index i.
 func (l *SuccessPolicyRuleItemsMut) At(i int) *SuccessPolicyRuleDieMut {
 	d := new(SuccessPolicyRuleDieMut)
-	diefields.ElemAt(&l.ListBase, d, i)
+	diefields.ElemAt(diefields.ListOfMut((*diefields.ListMutBase)(l)), d, i)
 	return d
 }
 
@@ -5278,97 +5261,101 @@ func (l *SuccessPolicyRuleItemsMut) All() iter.Seq2[int, *SuccessPolicyRuleDieMu
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *SuccessPolicyRuleItemsMut) Map[R any](fn func(int, *SuccessPolicyRuleDieMut) R) []R {
+func (l *SuccessPolicyRuleItemsMut) Map[R any](fn func(i int, s *SuccessPolicyRuleDieMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *SuccessPolicyRuleItemsMut) Reduce[A any](initial A, fn func(A, int, *SuccessPolicyRuleDieMut) A) A {
+func (l *SuccessPolicyRuleItemsMut) Reduce[A any](initial A, fn func(acc A, i int, s *SuccessPolicyRuleDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *SuccessPolicyRuleItemsMut) Filter[B ~bool](fn func(int, *SuccessPolicyRuleDieMut) B) iter.Seq2[int, *SuccessPolicyRuleDieMut] {
+func (l *SuccessPolicyRuleItemsMut) Filter[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDieMut, T]) iter.Seq2[int, *SuccessPolicyRuleDieMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *SuccessPolicyRuleItemsMut) Find[B ~bool](fn func(int, *SuccessPolicyRuleDieMut) B) (int, *SuccessPolicyRuleDieMut, bool) {
+func (l *SuccessPolicyRuleItemsMut) Find[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDieMut, T]) (int, *SuccessPolicyRuleDieMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *SuccessPolicyRuleItemsMut) Any[B ~bool](fn func(int, *SuccessPolicyRuleDieMut) B) bool {
+func (l *SuccessPolicyRuleItemsMut) Any[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDieMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *SuccessPolicyRuleItemsMut) Every[B ~bool](fn func(int, *SuccessPolicyRuleDieMut) B) bool {
+func (l *SuccessPolicyRuleItemsMut) Every[T struct{}](fn die.ItemPredicate[*SuccessPolicyRuleDieMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *SuccessPolicyRuleItemsMut) DieReadOnly() *SuccessPolicyRuleItems {
-	return &SuccessPolicyRuleItems{ListBase: l.ListBase}
+	return (*SuccessPolicyRuleItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
 }
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *SuccessPolicyRuleItemsMut) DieObserve[F ~func(l *SuccessPolicyRuleItemsMut, c diebase.Change[*SuccessPolicyRuleItems])](fn F) {
+func (l *SuccessPolicyRuleItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*SuccessPolicyRuleItemsMut, *SuccessPolicyRuleItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *SuccessPolicyRuleItemsMut) Set(items ...diebase.LocatedAs[SuccessPolicyRule]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *SuccessPolicyRuleItemsMut) Set(items ...die.LocatedAs[SuccessPolicyRule]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
 func (l *SuccessPolicyRuleItemsMut) SetValue(items ...SuccessPolicyRule) {
-	diefields.SetElemValues(&l.ListMutBase, items)
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *SuccessPolicyRuleItemsMut) Append(items ...diebase.LocatedAs[SuccessPolicyRule]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *SuccessPolicyRuleItemsMut) Append(items ...die.LocatedAs[SuccessPolicyRule]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *SuccessPolicyRuleItemsMut) AppendValue(items ...SuccessPolicyRule) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *SuccessPolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]SuccessPolicyRule]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *SuccessPolicyRuleItemsMut) Replace(src die.LocatedAs[[]SuccessPolicyRule]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // UIDItems is the handle of a list of types.UID elements of an immutable die: see
-// [diefields.List].
-type UIDItems struct{ diefields.ListBase }
+// [die.List].
+type UIDItems diefields.ListBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*UIDItems) DieValue(*[]types.UID) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *UIDItems) Get() []types.UID { return diefields.ListValue(&l.ListBase).([]types.UID) }
+func (l *UIDItems) Get() []types.UID {
+	return diefields.ListValue((*diefields.ListBase)(l)).([]types.UID)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *UIDItems) Lookup() ([]types.UID, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *UIDItems) At(i int) *diefields.UIDValue {
-	return &diefields.UIDValue{ValueBase: diefields.ElemValueAt(&l.ListBase, i)}
+func (l *UIDItems) At(i int) *die.UIDValue {
+	v := new(die.UIDValue)
+	diefields.LocateElem((*diefields.ValueBase)(v), (*diefields.ListBase)(l), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *UIDItems) All() iter.Seq2[int, *diefields.UIDValue] {
-	return func(yield func(int, *diefields.UIDValue) bool) {
+func (l *UIDItems) All() iter.Seq2[int, *die.UIDValue] {
+	return func(yield func(int, *die.UIDValue) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -5378,33 +5365,33 @@ func (l *UIDItems) All() iter.Seq2[int, *diefields.UIDValue] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *UIDItems) Map[R any](fn func(int, *diefields.UIDValue) R) []R {
+func (l *UIDItems) Map[R any](fn func(i int, u *die.UIDValue) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *UIDItems) Reduce[A any](initial A, fn func(A, int, *diefields.UIDValue) A) A {
+func (l *UIDItems) Reduce[A any](initial A, fn func(acc A, i int, u *die.UIDValue) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *UIDItems) Filter[B ~bool](fn func(int, *diefields.UIDValue) B) iter.Seq2[int, *diefields.UIDValue] {
+func (l *UIDItems) Filter[T struct{}](fn die.ItemPredicate[*die.UIDValue, T]) iter.Seq2[int, *die.UIDValue] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *UIDItems) Find[B ~bool](fn func(int, *diefields.UIDValue) B) (int, *diefields.UIDValue, bool) {
+func (l *UIDItems) Find[T struct{}](fn die.ItemPredicate[*die.UIDValue, T]) (int, *die.UIDValue, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *UIDItems) Any[B ~bool](fn func(int, *diefields.UIDValue) B) bool {
+func (l *UIDItems) Any[T struct{}](fn die.ItemPredicate[*die.UIDValue, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *UIDItems) Every[B ~bool](fn func(int, *diefields.UIDValue) B) bool {
+func (l *UIDItems) Every[T struct{}](fn die.ItemPredicate[*die.UIDValue, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
@@ -5412,26 +5399,30 @@ func (l *UIDItems) Every[B ~bool](fn func(int, *diefields.UIDValue) B) bool {
 // +k8s:deepcopy-gen=false
 
 // UIDItemsMut is the handle of a list of types.UID elements of a mutable die: see
-// [diefields.ListMut].
-type UIDItemsMut struct{ diefields.ListMutBase }
+// [die.ListMut].
+type UIDItemsMut diefields.ListMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*UIDItemsMut) DieValue(*[]types.UID) {}
 
 // Get returns a copy of the list, or nil when it is absent.
-func (l *UIDItemsMut) Get() []types.UID { return diefields.ListValue(&l.ListBase).([]types.UID) }
+func (l *UIDItemsMut) Get() []types.UID {
+	return diefields.ListValue(diefields.ListOfMut((*diefields.ListMutBase)(l))).([]types.UID)
+}
 
 // Lookup returns a copy of the list, and whether it is present.
 func (l *UIDItemsMut) Lookup() ([]types.UID, bool) { return l.Get(), l.Has() }
 
 // At returns the handle of the element at index i.
-func (l *UIDItemsMut) At(i int) *diefields.UIDValueMut {
-	return &diefields.UIDValueMut{ValueMutBase: diefields.ElemValueMutAt(&l.ListBase, i)}
+func (l *UIDItemsMut) At(i int) *die.UIDValueMut {
+	v := new(die.UIDValueMut)
+	diefields.LocateElem(diefields.ValueOfMut((*diefields.ValueMutBase)(v)), diefields.ListOfMut((*diefields.ListMutBase)(l)), i)
+	return v
 }
 
 // All returns the index and handle of each element, in order.
-func (l *UIDItemsMut) All() iter.Seq2[int, *diefields.UIDValueMut] {
-	return func(yield func(int, *diefields.UIDValueMut) bool) {
+func (l *UIDItemsMut) All() iter.Seq2[int, *die.UIDValueMut] {
+	return func(yield func(int, *die.UIDValueMut) bool) {
 		for i := range l.Len() {
 			if !yield(i, l.At(i)) {
 				return
@@ -5441,75 +5432,79 @@ func (l *UIDItemsMut) All() iter.Seq2[int, *diefields.UIDValueMut] {
 }
 
 // Map returns fn's result for each of All, in order.
-func (l *UIDItemsMut) Map[R any](fn func(int, *diefields.UIDValueMut) R) []R {
+func (l *UIDItemsMut) Map[R any](fn func(i int, u *die.UIDValueMut) R) []R {
 	return diefields.MapSeq(l.All(), fn)
 }
 
 // Reduce calls fn for each of All, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *UIDItemsMut) Reduce[A any](initial A, fn func(A, int, *diefields.UIDValueMut) A) A {
+func (l *UIDItemsMut) Reduce[A any](initial A, fn func(acc A, i int, u *die.UIDValueMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, fn)
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *UIDItemsMut) Filter[B ~bool](fn func(int, *diefields.UIDValueMut) B) iter.Seq2[int, *diefields.UIDValueMut] {
+func (l *UIDItemsMut) Filter[T struct{}](fn die.ItemPredicate[*die.UIDValueMut, T]) iter.Seq2[int, *die.UIDValueMut] {
 	return diefields.FilterSeq(l.All(), fn)
 }
 
 // Find returns the first of All that fn is true for, and whether there is one.
-func (l *UIDItemsMut) Find[B ~bool](fn func(int, *diefields.UIDValueMut) B) (int, *diefields.UIDValueMut, bool) {
+func (l *UIDItemsMut) Find[T struct{}](fn die.ItemPredicate[*die.UIDValueMut, T]) (int, *die.UIDValueMut, bool) {
 	return diefields.FindSeq(l.All(), fn)
 }
 
 // Any reports whether fn is true for any of All.
-func (l *UIDItemsMut) Any[B ~bool](fn func(int, *diefields.UIDValueMut) B) bool {
+func (l *UIDItemsMut) Any[T struct{}](fn die.ItemPredicate[*die.UIDValueMut, T]) bool {
 	return diefields.AnySeq(l.All(), fn)
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *UIDItemsMut) Every[B ~bool](fn func(int, *diefields.UIDValueMut) B) bool {
+func (l *UIDItemsMut) Every[T struct{}](fn die.ItemPredicate[*die.UIDValueMut, T]) bool {
 	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
-func (l *UIDItemsMut) DieReadOnly() *UIDItems { return &UIDItems{ListBase: l.ListBase} }
+func (l *UIDItemsMut) DieReadOnly() *UIDItems {
+	return (*UIDItems)(diefields.ListOfMut((*diefields.ListMutBase)(l)))
+}
 
 // DieObserve observes the list: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *UIDItemsMut) DieObserve[F ~func(l *UIDItemsMut, c diebase.Change[*UIDItems])](fn F) {
+func (l *UIDItemsMut) DieObserve[T struct{}](fn die.ObserveFunc[*UIDItemsMut, *UIDItems, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
-func (l *UIDItemsMut) Set(items ...diebase.LocatedAs[types.UID]) {
-	diefields.SetElems(&l.ListMutBase, items)
+func (l *UIDItemsMut) Set(items ...die.LocatedAs[types.UID]) {
+	diefields.SetElems((*diefields.ListMutBase)(l), items)
 }
 
 // SetValue sets the list to copies of the values.
-func (l *UIDItemsMut) SetValue(items ...types.UID) { diefields.SetElemValues(&l.ListMutBase, items) }
+func (l *UIDItemsMut) SetValue(items ...types.UID) {
+	diefields.SetElemValues((*diefields.ListMutBase)(l), items)
+}
 
 // Append appends copies of the items, dies or handles of any root.
-func (l *UIDItemsMut) Append(items ...diebase.LocatedAs[types.UID]) {
-	diefields.AppendElems(&l.ListMutBase, items)
+func (l *UIDItemsMut) Append(items ...die.LocatedAs[types.UID]) {
+	diefields.AppendElems((*diefields.ListMutBase)(l), items)
 }
 
 // AppendValue appends copies of the values.
 func (l *UIDItemsMut) AppendValue(items ...types.UID) {
-	diefields.AppendElemValues(&l.ListMutBase, items)
+	diefields.AppendElemValues((*diefields.ListMutBase)(l), items)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *UIDItemsMut) Replace(src diebase.LocatedAs[[]types.UID]) {
-	diefields.ReplaceList(&l.ListMutBase, src)
+func (l *UIDItemsMut) Replace(src die.LocatedAs[[]types.UID]) {
+	diefields.ReplaceList((*diefields.ListMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupResourceClaimListMap is the list map of an immutable die's dieschedulingv1.WorkloadPodGroupResourceClaim elements, keyed
-// by name: see [diefields.ListMap].
-type WorkloadPodGroupResourceClaimListMap struct{ diefields.ListMapBase }
+// by name: see [die.ListMap].
+type WorkloadPodGroupResourceClaimListMap diefields.ListMapBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*WorkloadPodGroupResourceClaimListMap) DieValue(*[]dieschedulingv1.WorkloadPodGroupResourceClaim) {
@@ -5517,19 +5512,19 @@ func (*WorkloadPodGroupResourceClaimListMap) DieValue(*[]dieschedulingv1.Workloa
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *WorkloadPodGroupResourceClaimListMap) Get() []dieschedulingv1.WorkloadPodGroupResourceClaim {
-	return diefields.ListMapValue(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+	return diefields.ListMapValue((*diefields.ListMapBase)(l)).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *WorkloadPodGroupResourceClaimListMap) At(k string) *dieschedulingv1.WorkloadPodGroupResourceClaimDie {
 	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDie)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey((*diefields.ListMapBase)(l), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *WorkloadPodGroupResourceClaimListMap) Has(k string) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey((*diefields.ListMapBase)(l), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -5539,7 +5534,7 @@ func (l *WorkloadPodGroupResourceClaimListMap) Lookup(k string) (*dieschedulingv
 
 // Keys returns the element keys, in list order.
 func (l *WorkloadPodGroupResourceClaimListMap) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+	elems := diefields.ListMapKeyed((*diefields.ListMapBase)(l)).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -5559,52 +5554,52 @@ func (l *WorkloadPodGroupResourceClaimListMap) All() iter.Seq2[string, *diesched
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *WorkloadPodGroupResourceClaimListMap) AtEach() *dieschedulingv1.WorkloadPodGroupResourceClaimDie {
 	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDie)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem((*diefields.ListMapBase)(l), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *WorkloadPodGroupResourceClaimListMap) Map[R any](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDie) R) []R {
+func (l *WorkloadPodGroupResourceClaimListMap) Map[R any](fn func(w *dieschedulingv1.WorkloadPodGroupResourceClaimDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadPodGroupResourceClaimListMap) Reduce[A any](initial A, fn func(A, *dieschedulingv1.WorkloadPodGroupResourceClaimDie) A) A {
+func (l *WorkloadPodGroupResourceClaimListMap) Reduce[A any](initial A, fn func(acc A, w *dieschedulingv1.WorkloadPodGroupResourceClaimDie) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadPodGroupResourceClaimListMap) Filter[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDie) B) iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDie] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMap) Filter[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDie, T]) iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *WorkloadPodGroupResourceClaimListMap) Find[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDie) B) (*dieschedulingv1.WorkloadPodGroupResourceClaimDie, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMap) Find[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDie, T]) (*dieschedulingv1.WorkloadPodGroupResourceClaimDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadPodGroupResourceClaimListMap) Any[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDie) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMap) Any[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDie, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadPodGroupResourceClaimListMap) Every[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDie) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMap) Every[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDie, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDie) bool { return fn(e) })
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // WorkloadPodGroupResourceClaimListMapMut is the list map of a mutable die's dieschedulingv1.WorkloadPodGroupResourceClaim elements, keyed
-// by name: see [diefields.ListMapMut].
-type WorkloadPodGroupResourceClaimListMapMut struct{ diefields.ListMapMutBase }
+// by name: see [die.ListMapMut].
+type WorkloadPodGroupResourceClaimListMapMut diefields.ListMapMutBase
 
 // DieValue marks the list as a location of its value. It does nothing.
 func (*WorkloadPodGroupResourceClaimListMapMut) DieValue(*[]dieschedulingv1.WorkloadPodGroupResourceClaim) {
@@ -5612,19 +5607,19 @@ func (*WorkloadPodGroupResourceClaimListMapMut) DieValue(*[]dieschedulingv1.Work
 
 // Get returns a copy of the list, or nil when it is absent.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Get() []dieschedulingv1.WorkloadPodGroupResourceClaim {
-	return diefields.ListMapValue(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+	return diefields.ListMapValue(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
 }
 
 // At returns the element with key k, which its die's first write creates.
 func (l *WorkloadPodGroupResourceClaimListMapMut) At(k string) *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
 	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
-	diefields.ElemByKey(&l.ListMapBase, d, k)
+	diefields.ElemByKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d, k)
 	return d
 }
 
 // Has reports whether an element with key k exists.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Has(k string) bool {
-	return diefields.HasKey(&l.ListMapBase, k)
+	return diefields.HasKey(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), k)
 }
 
 // Lookup returns the element with key k, and whether it exists.
@@ -5634,7 +5629,7 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) Lookup(k string) (*diescheduli
 
 // Keys returns the element keys, in list order.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Keys() []string {
-	elems := diefields.ListMapKeyed(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+	elems := diefields.ListMapKeyed(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l))).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
 	keys := make([]string, len(elems))
 	for i := range elems {
 		keys[i] = elems[i].Name
@@ -5654,79 +5649,79 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) All() iter.Seq2[string, *diesc
 }
 
 // AtEach returns the die of every element, as a location, such as to observe:
-// see [diefields.ListMap].
+// see [die.ListMap].
 func (l *WorkloadPodGroupResourceClaimListMapMut) AtEach() *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
 	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
-	diefields.EachElem(&l.ListMapBase, d)
+	diefields.EachElem(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)), d)
 	return d
 }
 
 // Map returns fn's result for each element, in order.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Map[R any](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R) []R {
+func (l *WorkloadPodGroupResourceClaimListMapMut) Map[R any](fn func(w *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R { return fn(e) })
 }
 
 // Reduce calls fn for each element, in order, with its last result, or
 // initial at first, and returns the last.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Reduce[A any](initial A, fn func(A, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) A) A {
+func (l *WorkloadPodGroupResourceClaimListMapMut) Reduce[A any](initial A, fn func(acc A, w *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) A) A {
 	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) A { return fn(a, e) })
 }
 
 // Filter returns those of All that fn is true for, in order.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Filter[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B) iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut] {
-	return diefields.FilterSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Filter[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
 }
 
 // Find returns the first element that fn is true for, and whether there is
 // one: if not, the die is nil.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Find[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B) (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, bool) {
-	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Find[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
 	return e, ok
 }
 
 // Any reports whether fn is true for any of All.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Any[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B) bool {
-	return diefields.AnySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Any[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
 }
 
 // Every reports whether fn is true for every one of All.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Every[B ~bool](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B) bool {
-	return diefields.EverySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) B { return fn(e) })
+func (l *WorkloadPodGroupResourceClaimListMapMut) Every[T struct{}](fn die.ElemPredicate[*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, T]) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *WorkloadPodGroupResourceClaimListMapMut) DieReadOnly() *WorkloadPodGroupResourceClaimListMap {
-	return &WorkloadPodGroupResourceClaimListMap{ListMapBase: l.ListMapBase}
+	return (*WorkloadPodGroupResourceClaimListMap)(diefields.ListMapOfMut((*diefields.ListMapMutBase)(l)))
 }
 
 // DieObserve observes the list map: after each mutation that changes it, fn is
 // called with it and the change.
-func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserve[F ~func(l *WorkloadPodGroupResourceClaimListMapMut, c diebase.Change[*WorkloadPodGroupResourceClaimListMap])](fn F) {
+func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserve[T struct{}](fn die.ObserveFunc[*WorkloadPodGroupResourceClaimListMapMut, *WorkloadPodGroupResourceClaimListMap, T]) {
 	diebase.ObserveLocation(l, fn)
 }
 
 // Remove removes the element with key k.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Remove(k string) {
-	diefields.RemoveKey(&l.ListMapMutBase, k)
+	diefields.RemoveKey((*diefields.ListMapMutBase)(l), k)
 }
 
 // Set sets the element with c's key to a copy of c, as intent.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Set(c dieschedulingv1.WorkloadPodGroupResourceClaim) {
-	diefields.SetByKey(&l.ListMapMutBase, &c)
+	diefields.SetByKey((*diefields.ListMapMutBase)(l), &c)
 }
 
 // Replace replaces the list with a copy of src's, or removes it when src is
 // absent, as intent.
-func (l *WorkloadPodGroupResourceClaimListMapMut) Replace(src diebase.LocatedAs[[]dieschedulingv1.WorkloadPodGroupResourceClaim]) {
-	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+func (l *WorkloadPodGroupResourceClaimListMapMut) Replace(src die.LocatedAs[[]dieschedulingv1.WorkloadPodGroupResourceClaim]) {
+	diefields.ReplaceListMap((*diefields.ListMapMutBase)(l), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // CompletionModeOptional is the handle of a pointer leaf of type CompletionMode of an immutable die: see
-// [diefields.Optional].
-type CompletionModeOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type CompletionModeOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*CompletionModeOptional) DieValue(**CompletionMode) {}
@@ -5741,7 +5736,7 @@ func (v *CompletionModeOptional) Get() (x CompletionMode) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *CompletionModeOptional) Ptr() *CompletionMode {
-	return diefields.ReadValue(&v.ValueBase).(*CompletionMode)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*CompletionMode)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5751,8 +5746,8 @@ func (v *CompletionModeOptional) Lookup() (CompletionMode, bool) { return v.Get(
 // +k8s:deepcopy-gen=false
 
 // CompletionModeOptionalMut is the handle of a pointer leaf of type CompletionMode of a mutable die: see
-// [diefields.OptionalMut].
-type CompletionModeOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type CompletionModeOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*CompletionModeOptionalMut) DieValue(**CompletionMode) {}
@@ -5767,7 +5762,7 @@ func (v *CompletionModeOptionalMut) Get() (x CompletionMode) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *CompletionModeOptionalMut) Ptr() *CompletionMode {
-	return diefields.ReadValue(&v.ValueBase).(*CompletionMode)
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*CompletionMode)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5775,38 +5770,38 @@ func (v *CompletionModeOptionalMut) Lookup() (CompletionMode, bool) { return v.G
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *CompletionModeOptionalMut) DieReadOnly() *CompletionModeOptional {
-	return &CompletionModeOptional{ValueBase: v.ValueBase}
+	return (*CompletionModeOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *CompletionModeOptionalMut) DieObserve[F ~func(v *CompletionModeOptionalMut, c diebase.Change[*CompletionModeOptional])](fn F) {
+func (v *CompletionModeOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*CompletionModeOptionalMut, *CompletionModeOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *CompletionModeOptionalMut) Set(x CompletionMode) {
-	diefields.SetOptional(&v.OptionalMutBase, &x)
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *CompletionModeOptionalMut) Replace(src diebase.LocatedAs[*CompletionMode]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *CompletionModeOptionalMut) Replace(src die.LocatedAs[*CompletionMode]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // ConcurrencyPolicyValue is the handle of a leaf of type ConcurrencyPolicy of an immutable die: see
-// [diefields.Value].
-type ConcurrencyPolicyValue struct{ diefields.ValueBase }
+// [die.Value].
+type ConcurrencyPolicyValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ConcurrencyPolicyValue) DieValue(*ConcurrencyPolicy) {}
 
 // Get returns a copy of the current value.
 func (v *ConcurrencyPolicyValue) Get() ConcurrencyPolicy {
-	return diefields.ReadValue(&v.ValueBase).(ConcurrencyPolicy)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(ConcurrencyPolicy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5816,15 +5811,15 @@ func (v *ConcurrencyPolicyValue) Lookup() (ConcurrencyPolicy, bool) { return v.G
 // +k8s:deepcopy-gen=false
 
 // ConcurrencyPolicyValueMut is the handle of a leaf of type ConcurrencyPolicy of a mutable die: see
-// [diefields.ValueMut].
-type ConcurrencyPolicyValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type ConcurrencyPolicyValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*ConcurrencyPolicyValueMut) DieValue(*ConcurrencyPolicy) {}
 
 // Get returns a copy of the current value.
 func (v *ConcurrencyPolicyValueMut) Get() ConcurrencyPolicy {
-	return diefields.ReadValue(&v.ValueBase).(ConcurrencyPolicy)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(ConcurrencyPolicy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5832,36 +5827,38 @@ func (v *ConcurrencyPolicyValueMut) Lookup() (ConcurrencyPolicy, bool) { return 
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ConcurrencyPolicyValueMut) DieReadOnly() *ConcurrencyPolicyValue {
-	return &ConcurrencyPolicyValue{ValueBase: v.ValueBase}
+	return (*ConcurrencyPolicyValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *ConcurrencyPolicyValueMut) DieObserve[F ~func(v *ConcurrencyPolicyValueMut, c diebase.Change[*ConcurrencyPolicyValue])](fn F) {
+func (v *ConcurrencyPolicyValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*ConcurrencyPolicyValueMut, *ConcurrencyPolicyValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *ConcurrencyPolicyValueMut) Set(x ConcurrencyPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *ConcurrencyPolicyValueMut) Set(x ConcurrencyPolicy) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *ConcurrencyPolicyValueMut) Replace(src diebase.LocatedAs[ConcurrencyPolicy]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *ConcurrencyPolicyValueMut) Replace(src die.LocatedAs[ConcurrencyPolicy]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // JobConditionTypeValue is the handle of a leaf of type JobConditionType of an immutable die: see
-// [diefields.Value].
-type JobConditionTypeValue struct{ diefields.ValueBase }
+// [die.Value].
+type JobConditionTypeValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JobConditionTypeValue) DieValue(*JobConditionType) {}
 
 // Get returns a copy of the current value.
 func (v *JobConditionTypeValue) Get() JobConditionType {
-	return diefields.ReadValue(&v.ValueBase).(JobConditionType)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(JobConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5871,15 +5868,15 @@ func (v *JobConditionTypeValue) Lookup() (JobConditionType, bool) { return v.Get
 // +k8s:deepcopy-gen=false
 
 // JobConditionTypeValueMut is the handle of a leaf of type JobConditionType of a mutable die: see
-// [diefields.ValueMut].
-type JobConditionTypeValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type JobConditionTypeValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*JobConditionTypeValueMut) DieValue(*JobConditionType) {}
 
 // Get returns a copy of the current value.
 func (v *JobConditionTypeValueMut) Get() JobConditionType {
-	return diefields.ReadValue(&v.ValueBase).(JobConditionType)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(JobConditionType)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5887,36 +5884,38 @@ func (v *JobConditionTypeValueMut) Lookup() (JobConditionType, bool) { return v.
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JobConditionTypeValueMut) DieReadOnly() *JobConditionTypeValue {
-	return &JobConditionTypeValue{ValueBase: v.ValueBase}
+	return (*JobConditionTypeValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *JobConditionTypeValueMut) DieObserve[F ~func(v *JobConditionTypeValueMut, c diebase.Change[*JobConditionTypeValue])](fn F) {
+func (v *JobConditionTypeValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*JobConditionTypeValueMut, *JobConditionTypeValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
-func (v *JobConditionTypeValueMut) Set(x JobConditionType) { diefields.SetValue(&v.ValueMutBase, &x) }
+func (v *JobConditionTypeValueMut) Set(x JobConditionType) {
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
+}
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *JobConditionTypeValueMut) Replace(src diebase.LocatedAs[JobConditionType]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *JobConditionTypeValueMut) Replace(src die.LocatedAs[JobConditionType]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyActionValue is the handle of a leaf of type PodFailurePolicyAction of an immutable die: see
-// [diefields.Value].
-type PodFailurePolicyActionValue struct{ diefields.ValueBase }
+// [die.Value].
+type PodFailurePolicyActionValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PodFailurePolicyActionValue) DieValue(*PodFailurePolicyAction) {}
 
 // Get returns a copy of the current value.
 func (v *PodFailurePolicyActionValue) Get() PodFailurePolicyAction {
-	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyAction)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(PodFailurePolicyAction)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5928,15 +5927,15 @@ func (v *PodFailurePolicyActionValue) Lookup() (PodFailurePolicyAction, bool) {
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyActionValueMut is the handle of a leaf of type PodFailurePolicyAction of a mutable die: see
-// [diefields.ValueMut].
-type PodFailurePolicyActionValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type PodFailurePolicyActionValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PodFailurePolicyActionValueMut) DieValue(*PodFailurePolicyAction) {}
 
 // Get returns a copy of the current value.
 func (v *PodFailurePolicyActionValueMut) Get() PodFailurePolicyAction {
-	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyAction)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(PodFailurePolicyAction)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5946,38 +5945,38 @@ func (v *PodFailurePolicyActionValueMut) Lookup() (PodFailurePolicyAction, bool)
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PodFailurePolicyActionValueMut) DieReadOnly() *PodFailurePolicyActionValue {
-	return &PodFailurePolicyActionValue{ValueBase: v.ValueBase}
+	return (*PodFailurePolicyActionValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *PodFailurePolicyActionValueMut) DieObserve[F ~func(v *PodFailurePolicyActionValueMut, c diebase.Change[*PodFailurePolicyActionValue])](fn F) {
+func (v *PodFailurePolicyActionValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyActionValueMut, *PodFailurePolicyActionValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *PodFailurePolicyActionValueMut) Set(x PodFailurePolicyAction) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *PodFailurePolicyActionValueMut) Replace(src diebase.LocatedAs[PodFailurePolicyAction]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *PodFailurePolicyActionValueMut) Replace(src die.LocatedAs[PodFailurePolicyAction]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyOnExitCodesOperatorValue is the handle of a leaf of type PodFailurePolicyOnExitCodesOperator of an immutable die: see
-// [diefields.Value].
-type PodFailurePolicyOnExitCodesOperatorValue struct{ diefields.ValueBase }
+// [die.Value].
+type PodFailurePolicyOnExitCodesOperatorValue diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PodFailurePolicyOnExitCodesOperatorValue) DieValue(*PodFailurePolicyOnExitCodesOperator) {}
 
 // Get returns a copy of the current value.
 func (v *PodFailurePolicyOnExitCodesOperatorValue) Get() PodFailurePolicyOnExitCodesOperator {
-	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyOnExitCodesOperator)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(PodFailurePolicyOnExitCodesOperator)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -5989,15 +5988,15 @@ func (v *PodFailurePolicyOnExitCodesOperatorValue) Lookup() (PodFailurePolicyOnE
 // +k8s:deepcopy-gen=false
 
 // PodFailurePolicyOnExitCodesOperatorValueMut is the handle of a leaf of type PodFailurePolicyOnExitCodesOperator of a mutable die: see
-// [diefields.ValueMut].
-type PodFailurePolicyOnExitCodesOperatorValueMut struct{ diefields.ValueMutBase }
+// [die.ValueMut].
+type PodFailurePolicyOnExitCodesOperatorValueMut diefields.ValueMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PodFailurePolicyOnExitCodesOperatorValueMut) DieValue(*PodFailurePolicyOnExitCodesOperator) {}
 
 // Get returns a copy of the current value.
 func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Get() PodFailurePolicyOnExitCodesOperator {
-	return diefields.ReadValue(&v.ValueBase).(PodFailurePolicyOnExitCodesOperator)
+	return diefields.ReadValue(diefields.ValueOfMut((*diefields.ValueMutBase)(v))).(PodFailurePolicyOnExitCodesOperator)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -6007,31 +6006,31 @@ func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Lookup() (PodFailurePolicy
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PodFailurePolicyOnExitCodesOperatorValueMut) DieReadOnly() *PodFailurePolicyOnExitCodesOperatorValue {
-	return &PodFailurePolicyOnExitCodesOperatorValue{ValueBase: v.ValueBase}
+	return (*PodFailurePolicyOnExitCodesOperatorValue)(diefields.ValueOfMut((*diefields.ValueMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *PodFailurePolicyOnExitCodesOperatorValueMut) DieObserve[F ~func(v *PodFailurePolicyOnExitCodesOperatorValueMut, c diebase.Change[*PodFailurePolicyOnExitCodesOperatorValue])](fn F) {
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodFailurePolicyOnExitCodesOperatorValueMut, *PodFailurePolicyOnExitCodesOperatorValue, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Set(x PodFailurePolicyOnExitCodesOperator) {
-	diefields.SetValue(&v.ValueMutBase, &x)
+	diefields.SetValue((*diefields.ValueMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Replace(src diebase.LocatedAs[PodFailurePolicyOnExitCodesOperator]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Replace(src die.LocatedAs[PodFailurePolicyOnExitCodesOperator]) {
+	diefields.ReplaceValue(diefields.OptionalOfMut((*diefields.ValueMutBase)(v)), src)
 }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
 // PodReplacementPolicyOptional is the handle of a pointer leaf of type PodReplacementPolicy of an immutable die: see
-// [diefields.Optional].
-type PodReplacementPolicyOptional struct{ diefields.ValueBase }
+// [die.Optional].
+type PodReplacementPolicyOptional diefields.ValueBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PodReplacementPolicyOptional) DieValue(**PodReplacementPolicy) {}
@@ -6046,7 +6045,7 @@ func (v *PodReplacementPolicyOptional) Get() (x PodReplacementPolicy) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *PodReplacementPolicyOptional) Ptr() *PodReplacementPolicy {
-	return diefields.ReadValue(&v.ValueBase).(*PodReplacementPolicy)
+	return diefields.ReadValue((*diefields.ValueBase)(v)).(*PodReplacementPolicy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -6056,8 +6055,8 @@ func (v *PodReplacementPolicyOptional) Lookup() (PodReplacementPolicy, bool) { r
 // +k8s:deepcopy-gen=false
 
 // PodReplacementPolicyOptionalMut is the handle of a pointer leaf of type PodReplacementPolicy of a mutable die: see
-// [diefields.OptionalMut].
-type PodReplacementPolicyOptionalMut struct{ diefields.OptionalMutBase }
+// [die.OptionalMut].
+type PodReplacementPolicyOptionalMut diefields.OptionalMutBase
 
 // DieValue marks the handle as a location of its value. It does nothing.
 func (*PodReplacementPolicyOptionalMut) DieValue(**PodReplacementPolicy) {}
@@ -6072,7 +6071,7 @@ func (v *PodReplacementPolicyOptionalMut) Get() (x PodReplacementPolicy) {
 
 // Ptr returns a copy of the current value, or nil when absent.
 func (v *PodReplacementPolicyOptionalMut) Ptr() *PodReplacementPolicy {
-	return diefields.ReadValue(&v.ValueBase).(*PodReplacementPolicy)
+	return diefields.ReadValue(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v))).(*PodReplacementPolicy)
 }
 
 // Lookup returns the current value, and whether the leaf is present.
@@ -6082,23 +6081,23 @@ func (v *PodReplacementPolicyOptionalMut) Lookup() (PodReplacementPolicy, bool) 
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PodReplacementPolicyOptionalMut) DieReadOnly() *PodReplacementPolicyOptional {
-	return &PodReplacementPolicyOptional{ValueBase: v.ValueBase}
+	return (*PodReplacementPolicyOptional)(diefields.ValueOfOptional((*diefields.OptionalMutBase)(v)))
 }
 
 // DieObserve observes the value: after each mutation that changes it, fn is
 // called with it and the change.
-func (v *PodReplacementPolicyOptionalMut) DieObserve[F ~func(v *PodReplacementPolicyOptionalMut, c diebase.Change[*PodReplacementPolicyOptional])](fn F) {
+func (v *PodReplacementPolicyOptionalMut) DieObserve[T struct{}](fn die.ObserveFunc[*PodReplacementPolicyOptionalMut, *PodReplacementPolicyOptional, T]) {
 	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
 func (v *PodReplacementPolicyOptionalMut) Set(x PodReplacementPolicy) {
-	diefields.SetOptional(&v.OptionalMutBase, &x)
+	diefields.SetOptional((*diefields.OptionalMutBase)(v), &x)
 }
 
 // Replace records src's value, or that the leaf is absent, as intent.
-func (v *PodReplacementPolicyOptionalMut) Replace(src diebase.LocatedAs[*PodReplacementPolicy]) {
-	diefields.ReplaceValue(&v.OptionalMutBase, src)
+func (v *PodReplacementPolicyOptionalMut) Replace(src die.LocatedAs[*PodReplacementPolicy]) {
+	diefields.ReplaceValue((*diefields.OptionalMutBase)(v), src)
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{
