@@ -1725,15 +1725,19 @@ var cloudEventOverridesFields = diefields.Table{Of: (*CloudEventOverrides)(nil),
 // Extensions specify what attribute are added or overridden on the
 // outbound event. Each `Extensions` key-value pair are set on the event as
 // an attribute extension independently.
-func (d *CloudEventOverridesDie) Extensions() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &cloudEventOverridesFields, 0)
+func (d *CloudEventOverridesDie) Extensions() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &cloudEventOverridesFields, 0)
+	return m
 }
 
 // Extensions specify what attribute are added or overridden on the
 // outbound event. Each `Extensions` key-value pair are set on the event as
 // an attribute extension independently.
-func (d *CloudEventOverridesDieMut) Extensions() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &cloudEventOverridesFields, 0)
+func (d *CloudEventOverridesDieMut) Extensions() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &cloudEventOverridesFields, 0)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -3550,8 +3554,10 @@ func (d *SourceStatusDie) Conditions() *ConditionItems {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *SourceStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &sourceStatusFields, 2)
+func (d *SourceStatusDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &sourceStatusFields, 2)
+	return m
 }
 
 // SinkURI is the current active sink URI that has been configured for the
@@ -3616,8 +3622,10 @@ func (d *SourceStatusDieMut) Conditions() *ConditionItemsMut {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *SourceStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &sourceStatusFields, 2)
+func (d *SourceStatusDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &sourceStatusFields, 2)
+	return m
 }
 
 // SinkURI is the current active sink URI that has been configured for the
@@ -3767,8 +3775,10 @@ func (d *StatusDie) Conditions() *ConditionItems {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *StatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &statusFields, 2)
+func (d *StatusDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &statusFields, 2)
+	return m
 }
 
 // ObservedGeneration is the 'Generation' of the Service that
@@ -3788,8 +3798,10 @@ func (d *StatusDieMut) Conditions() *ConditionItemsMut {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *StatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &statusFields, 2)
+func (d *StatusDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &statusFields, 2)
+	return m
 }
 
 // +kubebuilder:object:generate=false

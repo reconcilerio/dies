@@ -89,7 +89,9 @@ limitations under the License.
 // types of the handles of its dies' leaves, <Type>Value and <Type>ValueMut, or
 // <Type>Optional and <Type>OptionalMut of a pointer, other than those of common
 // types, which are package fields', and those of a type of another die package
-// that declares them.
+// that declares them. Alike, it declares those of its dies' maps, <Elem>Map and
+// <Elem>MapMut, or <Elem>MapBy<Key> and <Elem>MapBy<Key>Mut of keys that aren't
+// strings; maps of strings to strings are fields.StringMap.
 //
 // Markers that validate and default a field, rather than shape its die, are
 // read for die.ValidateCreate, die.ValidateUpdate and die.Default: declarative validation's, such as

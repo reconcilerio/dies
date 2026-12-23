@@ -551,8 +551,10 @@ func (d *ConfigurationStatusDie) Conditions() *ConditionItems {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *ConfigurationStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &configurationStatusFields, 2)
+func (d *ConfigurationStatusDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &configurationStatusFields, 2)
+	return m
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
@@ -598,8 +600,10 @@ func (d *ConfigurationStatusDieMut) Conditions() *ConditionItemsMut {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *ConfigurationStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &configurationStatusFields, 2)
+func (d *ConfigurationStatusDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &configurationStatusFields, 2)
+	return m
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
@@ -1588,8 +1592,10 @@ func (d *RevisionSpecDie) PreemptionPolicy() *diecorev1.PreemptionPolicyOptional
 // set. If RuntimeClass is configured and selected in the PodSpec, Overhead will be set to the value
 // defined in the corresponding RuntimeClass, otherwise it will remain unset and treated as zero.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
-func (d *RevisionSpecDie) Overhead() *diefields.Map[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapOf[diecorev1.ResourceName, resource.Quantity](d, &revisionSpecFields, 32)
+func (d *RevisionSpecDie) Overhead() *diecorev1.QuantityMapByResourceName {
+	m := new(diecorev1.QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &revisionSpecFields, 32)
+	return m
 }
 
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
@@ -2104,8 +2110,10 @@ func (d *RevisionSpecDieMut) PreemptionPolicy() *diecorev1.PreemptionPolicyOptio
 // set. If RuntimeClass is configured and selected in the PodSpec, Overhead will be set to the value
 // defined in the corresponding RuntimeClass, otherwise it will remain unset and treated as zero.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
-func (d *RevisionSpecDieMut) Overhead() *diefields.MapMut[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[diecorev1.ResourceName, resource.Quantity](d, &revisionSpecFields, 32)
+func (d *RevisionSpecDieMut) Overhead() *diecorev1.QuantityMapByResourceNameMut {
+	m := new(diecorev1.QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &revisionSpecFields, 32)
+	return m
 }
 
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
@@ -2428,8 +2436,10 @@ func (d *RevisionStatusDie) Conditions() *ConditionItems {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *RevisionStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &revisionStatusFields, 2)
+func (d *RevisionStatusDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &revisionStatusFields, 2)
+	return m
 }
 
 // LogURL specifies the generated logging url for this particular revision
@@ -2496,8 +2506,10 @@ func (d *RevisionStatusDieMut) Conditions() *ConditionItemsMut {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *RevisionStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &revisionStatusFields, 2)
+func (d *RevisionStatusDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &revisionStatusFields, 2)
+	return m
 }
 
 // LogURL specifies the generated logging url for this particular revision
@@ -3148,8 +3160,10 @@ func (d *RouteStatusDie) Conditions() *ConditionItems {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *RouteStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &routeStatusFields, 2)
+func (d *RouteStatusDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &routeStatusFields, 2)
+	return m
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
@@ -3200,8 +3214,10 @@ func (d *RouteStatusDieMut) Conditions() *ConditionItemsMut {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *RouteStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &routeStatusFields, 2)
+func (d *RouteStatusDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &routeStatusFields, 2)
+	return m
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
@@ -3922,8 +3938,10 @@ func (d *ServiceStatusDie) Conditions() *ConditionItems {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *ServiceStatusDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &serviceStatusFields, 2)
+func (d *ServiceStatusDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &serviceStatusFields, 2)
+	return m
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out
@@ -3999,8 +4017,10 @@ func (d *ServiceStatusDieMut) Conditions() *ConditionItemsMut {
 // additional State as well as convey more information to the user. This is
 // roughly akin to Annotations on any k8s resource, just the reconciler conveying
 // richer information outwards.
-func (d *ServiceStatusDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &serviceStatusFields, 2)
+func (d *ServiceStatusDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &serviceStatusFields, 2)
+	return m
 }
 
 // LatestReadyRevisionName holds the name of the latest Revision stamped out

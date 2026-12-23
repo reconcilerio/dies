@@ -65,31 +65,46 @@ func (pg *pkgGen) listType(elem types.Type, keys []string) string {
 		p := n.Obj().Pkg().Name()
 		candidates = append(candidates, strings.ToUpper(p[:1])+p[1:]+name+suffix)
 	}
-	for _, c := range candidates {
-		if declared(pg.p, c) || declared(pg.p, c+"Mut") {
-			continue
-		}
-		if l, ok := pg.lists[c]; !ok {
+	return pg.handleName("a list of "+types.TypeString(elem, nil), candidates, func(c string) bool {
+		l, ok := pg.lists[c]
+		if !ok {
 			pg.lists[c] = &listType{elem: elem, keys: keys}
-		} else if !types.Identical(l.elem, elem) || !slices.Equal(l.keys, keys) {
-			continue
+			return true
 		}
-		return c
+		return types.Identical(l.elem, elem) && slices.Equal(l.keys, keys)
+	})
+}
+
+// handleName returns the first of the names a handle type could have that the
+// package doesn't declare by hand, and that take declares as the type, or has
+// already. It is an error if there is none.
+func (pg *pkgGen) handleName(of string, candidates []string, take func(name string) bool) string {
+	for _, c := range candidates {
+		if !declared(pg.p, c) && !declared(pg.p, c+"Mut") && take(c) {
+			return c
+		}
 	}
-	pg.err = errors.Join(pg.err, fmt.Errorf("%s: a list of %s needs a handle type, and the package already declares each name it could have, or that name with Mut: %s; rename one", pg.p.PkgPath, elem, strings.Join(candidates, ", ")))
+	pg.err = errors.Join(pg.err, fmt.Errorf("%s: %s needs a handle type, and the package already declares each name it could have, or that name with Mut: %s; rename one", pg.p.PkgPath, of, strings.Join(candidates, ", ")))
 	return candidates[0]
 }
 
-// elemName names a list's element type.
+func upperFirst(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+
+// elemName names a list's element type, a map's key or element type, or a
+// leaf's type. Identical types have the same name.
 func elemName(t types.Type) string {
 	switch t := types.Unalias(t).(type) {
 	case *types.Named:
 		return t.Obj().Name()
 	case *types.Basic:
-		return strings.ToUpper(t.Name()[:1]) + t.Name()[1:]
+		// by its kind, as byte and rune are other names of uint8 and int32
+		return upperFirst(types.Typ[t.Kind()].Name())
 	case *types.Pointer:
 		return elemName(t.Elem())
 	case *types.Slice:
+		if types.Identical(t.Elem(), types.Typ[types.Uint8]) {
+			return "ByteSlice"
+		}
 		return elemName(t.Elem()) + "Slice"
 	case *types.Map:
 		return elemName(t.Elem()) + "Map"

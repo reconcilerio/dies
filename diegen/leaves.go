@@ -17,8 +17,6 @@ limitations under the License.
 package main
 
 import (
-	"errors"
-	"fmt"
 	"go/token"
 	"go/types"
 	"maps"
@@ -76,13 +74,14 @@ func libraryLeafName(t types.Type) (string, bool) {
 }
 
 // libraryHandles returns the file of the handle types the die API declares:
-// those of libraryLeaves, and of a list of strings. TestLibraryHandles writes
-// it.
+// those of libraryLeaves, and of a list and a map of strings.
+// TestLibraryHandles writes it.
 func libraryHandles() *file {
 	f := newFile(path.Base(fieldsPackage))
 	f.self = fieldsPackage
 	pg := &pkgGen{pkgMeta: &pkgMeta{p: &packages.Package{PkgPath: fieldsPackage}}, f: f}
 	pg.emitListType("StringItems", &listType{elem: types.Typ[types.String]})
+	pg.emitMapType("StringMap", &mapType{key: types.Typ[types.String], elem: types.Typ[types.String]})
 	for _, l := range libraryLeaves {
 		pg.emitLeafType(l.name+leafSuffix(false), &leafType{typ: l.typ})
 		pg.emitLeafType(l.name+leafSuffix(true), &leafType{typ: l.typ, optional: true})
@@ -116,19 +115,14 @@ func (pg *pkgGen) leafType(t types.Type, optional bool) string {
 	} else {
 		candidates = append(candidates, name+"Leaf"+suffix)
 	}
-	for _, c := range candidates {
-		if declared(pg.p, c) || declared(pg.p, c+"Mut") {
-			continue
-		}
-		if l, ok := pg.leaves[c]; !ok {
+	return pg.handleName("a field of type "+types.TypeString(t, nil), candidates, func(c string) bool {
+		l, ok := pg.leaves[c]
+		if !ok {
 			pg.leaves[c] = &leafType{typ: t, optional: optional}
-		} else if !types.Identical(l.typ, t) || l.optional != optional {
-			continue
+			return true
 		}
-		return c
-	}
-	pg.err = errors.Join(pg.err, fmt.Errorf("%s: a field of type %s needs a handle type, and the package already declares each name it could have, or that name with Mut: %s; rename one", pg.p.PkgPath, t, strings.Join(candidates, ", ")))
-	return candidates[0]
+		return types.Identical(l.typ, t) && l.optional == optional
+	})
 }
 
 func leafSuffix(optional bool) string {
@@ -155,7 +149,7 @@ func (pg *pkgGen) ownerOf(t types.Type) string {
 }
 
 // leavesOf returns the names of the handle types another die package declares
-// for leaves of its own types, which its dies have.
+// for leaves of its own types, which its dies have, and for maps of them.
 func (g *generator) leavesOf(pkgPath string) map[string]bool {
 	if out, ok := g.leaves[pkgPath]; ok {
 		return out
@@ -180,7 +174,13 @@ func (g *generator) leavesOf(pkgPath string) map[string]bool {
 		for _, wf := range other.flatten(tg.named, tg.st) {
 			ft := types.Unalias(wf.v.Type())
 			switch other.kind(wf) {
-			case fChild, fListMap, fMap:
+			case fChild, fListMap:
+			case fMap:
+				m := ft.Underlying().(*types.Map)
+				add(m.Elem(), false)
+				if name := mapName(m.Key(), m.Elem()); (other.ownerOf(m.Key()) == pkgPath || other.ownerOf(m.Elem()) == pkgPath) && !declared(other.p, name) && !declared(other.p, name+"Mut") {
+					out[name] = true
+				}
 			case fList:
 				if elem := ft.Underlying().(*types.Slice).Elem(); !other.hasDie(elem) {
 					add(elem, false)

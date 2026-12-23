@@ -134,11 +134,12 @@ type ListMap[C, CD, K any] = fields.ListMap[C, CD, K]
 // generic code.
 type ListMapMut[C, CD, CDM, K any] = fields.ListMapMut[C, CD, CDM, K]
 
-// Map is the collection for a map field of an immutable die, with K keys and
-// V values.
+// Map is the handle of a map field of an immutable die, with K keys and V
+// values, for generic code: an accessor returns the type declared for its
+// field's, such as *fields.StringMap.
 type Map[K ~string, V any] = fields.Map[K, V]
 
-// MapMut is the collection for a map field of a mutable die.
+// MapMut is the handle of a map field of a mutable die, for generic code.
 type MapMut[K ~string, V any] = fields.MapMut[K, V]
 
 // Error is a die's error. Functions that take content from elsewhere return

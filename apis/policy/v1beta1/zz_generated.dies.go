@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -971,8 +972,10 @@ func (d *PodDisruptionBudgetStatusDie) ObservedGeneration() *diefields.Int64Valu
 // the list automatically by PodDisruptionBudget controller after some time.
 // If everything goes smooth this map should be empty for the most of the time.
 // Large number of entries in the map may indicate problems with pod deletions.
-func (d *PodDisruptionBudgetStatusDie) DisruptedPods() *diefields.Map[string, diemetav1.Time] {
-	return diefields.MapOf[string, diemetav1.Time](d, &podDisruptionBudgetStatusFields, 1)
+func (d *PodDisruptionBudgetStatusDie) DisruptedPods() *TimeMap {
+	m := new(TimeMap)
+	diefields.LocateMap(&m.MapBase, d, &podDisruptionBudgetStatusFields, 1)
+	return m
 }
 
 // Number of pod disruptions that are currently allowed.
@@ -1038,8 +1041,10 @@ func (d *PodDisruptionBudgetStatusDieMut) ObservedGeneration() *diefields.Int64V
 // the list automatically by PodDisruptionBudget controller after some time.
 // If everything goes smooth this map should be empty for the most of the time.
 // Large number of entries in the map may indicate problems with pod deletions.
-func (d *PodDisruptionBudgetStatusDieMut) DisruptedPods() *diefields.MapMut[string, diemetav1.Time] {
-	return diefields.MapMutOf[string, diemetav1.Time](d, &podDisruptionBudgetStatusFields, 1)
+func (d *PodDisruptionBudgetStatusDieMut) DisruptedPods() *TimeMapMut {
+	m := new(TimeMapMut)
+	diefields.LocateMap(&m.MapBase, d, &podDisruptionBudgetStatusFields, 1)
+	return m
 }
 
 // Number of pod disruptions that are currently allowed.
@@ -1132,6 +1137,121 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Eviction":            {Plural: "evictions", Singular: "eviction", Namespaced: true},
 	"PodDisruptionBudget": {Plural: "poddisruptionbudgets", Singular: "poddisruptionbudget", Namespaced: true, Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TimeMap is the handle of a map of string to diemetav1.Time of an immutable die: see
+// [diefields.Map].
+type TimeMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*TimeMap) DieValue(*map[string]diemetav1.Time) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *TimeMap) Get() (out map[string]diemetav1.Time) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *TimeMap) At(k string) diemetav1.Time {
+	return diefields.ReadEntry(&m.MapBase, k).(diemetav1.Time)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *TimeMap) Entry(k string) *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *TimeMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *TimeMap) Lookup(k string) (diemetav1.Time, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *TimeMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *TimeMap) All() iter.Seq2[string, diemetav1.Time] {
+	return func(yield func(string, diemetav1.Time) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TimeMapMut is the handle of a map of string to diemetav1.Time of a mutable die: see
+// [diefields.MapMut].
+type TimeMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*TimeMapMut) DieValue(*map[string]diemetav1.Time) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *TimeMapMut) Get() (out map[string]diemetav1.Time) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *TimeMapMut) At(k string) diemetav1.Time {
+	return diefields.ReadEntry(&m.MapBase, k).(diemetav1.Time)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *TimeMapMut) Entry(k string) *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *TimeMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *TimeMapMut) Lookup(k string) (diemetav1.Time, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *TimeMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *TimeMapMut) All() iter.Seq2[string, diemetav1.Time] {
+	return func(yield func(string, diemetav1.Time) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *TimeMapMut) DieReadOnly() *TimeMap { return &TimeMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *TimeMapMut) Set(k string, v diemetav1.Time) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *TimeMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *TimeMapMut) Replace(src diebase.LocatedAs[map[string]diemetav1.Time]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false

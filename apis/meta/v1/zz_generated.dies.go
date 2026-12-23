@@ -2901,8 +2901,10 @@ var labelSelectorFields = diefields.Table{Of: (*LabelSelector)(nil), Annotated: 
 // matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
 // map is equivalent to an element of matchExpressions, whose key field is "key", the
 // operator is "In", and the values array contains only "value". The requirements are ANDed.
-func (d *LabelSelectorDie) MatchLabels() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &labelSelectorFields, 0)
+func (d *LabelSelectorDie) MatchLabels() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &labelSelectorFields, 0)
+	return m
 }
 
 // matchExpressions is a list of label selector requirements. The requirements are ANDed.
@@ -2913,8 +2915,10 @@ func (d *LabelSelectorDie) MatchExpressions() *LabelSelectorRequirementItems {
 // matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
 // map is equivalent to an element of matchExpressions, whose key field is "key", the
 // operator is "In", and the values array contains only "value". The requirements are ANDed.
-func (d *LabelSelectorDieMut) MatchLabels() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &labelSelectorFields, 0)
+func (d *LabelSelectorDieMut) MatchLabels() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &labelSelectorFields, 0)
+	return m
 }
 
 // matchExpressions is a list of label selector requirements. The requirements are ANDed.
@@ -4347,16 +4351,20 @@ func (d *ObjectMetaDie) DeletionGracePeriodSeconds() *diefields.Int64Optional {
 // (scope and select) objects. May match selectors of replication controllers
 // and services.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
-func (d *ObjectMetaDie) Labels() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &objectMetaFields, 10)
+func (d *ObjectMetaDie) Labels() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &objectMetaFields, 10)
+	return m
 }
 
 // Annotations is an unstructured key value map stored with a resource that may be
 // set by external tools to store and retrieve arbitrary metadata. They are not
 // queryable and should be preserved when modifying objects.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
-func (d *ObjectMetaDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &objectMetaFields, 11)
+func (d *ObjectMetaDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &objectMetaFields, 11)
+	return m
 }
 
 // List of objects depended by this object. If ALL objects in the list have
@@ -4535,16 +4543,20 @@ func (d *ObjectMetaDieMut) DeletionGracePeriodSeconds() *diefields.Int64Optional
 // (scope and select) objects. May match selectors of replication controllers
 // and services.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
-func (d *ObjectMetaDieMut) Labels() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &objectMetaFields, 10)
+func (d *ObjectMetaDieMut) Labels() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &objectMetaFields, 10)
+	return m
 }
 
 // Annotations is an unstructured key value map stored with a resource that may be
 // set by external tools to store and retrieve arbitrary metadata. They are not
 // queryable and should be preserved when modifying objects.
 // More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
-func (d *ObjectMetaDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &objectMetaFields, 11)
+func (d *ObjectMetaDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &objectMetaFields, 11)
+	return m
 }
 
 // List of objects depended by this object. If ALL objects in the list have

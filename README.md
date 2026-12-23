@@ -117,7 +117,7 @@ Each field has one accessor method, named after the field. What it returns depen
 | A struct with a die                    | The child die                                      | `d.Spec().Template()`                       |
 | A list map, such as containers by name | A `die.ListMap`, whose elements are dies           | `podSpec.Containers().At("app")`            |
 | Any other list, such as an atomic list | A `fields.List`, whose elements are reached by index | `c.Args().SetValue("--verbose")`, `role.Rules().At(0)` |
-| A map with string keys                 | A `die.Map`                                        | `d.Metadata().Labels().Set("tier", "web")`  |
+| A map with string keys                 | A `die.Map`, such as a `*fields.StringMap`         | `d.Metadata().Labels().Set("tier", "web")`  |
 | Anything else, held by value           | A `die.Value`, such as a `*fields.StringValue`     | `c.Image().Get()`, `c.Image().Set("app:2")` |
 | Anything else, held by pointer         | A `die.Optional`, such as a `*fields.Int32Optional`, which reads and writes the value | `d.Spec().Replicas().Set(2)`, `.Ptr()`      |
 
@@ -895,15 +895,16 @@ A die package declares the types of the handles its accessors return, each with 
 - A leaf's is named by its type with `Value`, such as `PullPolicyValue` and `PullPolicyValueMut`, or with `Optional` where the field is a pointer, such as `ContainerRestartPolicyOptional`. Those of common types are the die API's: `fields.StringValue`, `BoolValue`, `Int32Value`, `Int64Value`, `ByteSliceValue`, `StringMapValue`, `IntOrStringValue`, `QuantityValue`, `RawExtensionValue` and `UIDValue`, and the `Optional` of each. A leaf of a type of another die package is that package's, such as `*diemetav1.TimeValue`, where it declares one.
 - A list map's is named by its element type, such as `ContainerListMap` and `ContainerListMapMut`. An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`, where it declares one. The list maps of an element type listed by more than one set of keys are named by their keys too, as in `PortListMapByNameProtocol`.
 - Any other list's is named by its element type with `Items`, such as `TolerationItems` and `TolerationItemsMut`. `List` would collide with Kubernetes' types, such as `PodList`. Lists of strings are all `fields.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
+- A map's is named by its value type with `Map`, and by its key type unless that is a string, such as `QuantityMapByResourceName`, of a `corev1.ResourceList`. Maps of strings to strings are all `fields.StringMap`. A map whose value or key is another die package's type is that package's, such as `*diecorev1.QuantityMapByResourceName`, where it declares one.
 
-A name the package already declares is prefixed with the type's package, and diegen stops with an error when that is declared too. To take any handle of a type, whichever package declares it, take the interface: `die.Value`, `die.Optional`, `fields.List` or `die.ListMap`, or its mutable form:
+A name the package already declares is prefixed with the type's package, and diegen stops with an error when that is declared too. To take any handle of a type, whichever package declares it, take the interface: `die.Value`, `die.Optional`, `fields.List`, `die.ListMap` or `die.Map`, or its mutable form:
 
 ```go
 func setDefault[V any](field die.ValueMut[V], value V)
 func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]) []string
 ```
 
-`die.ObserveAt` takes the declared types, as they know their immutable forms and the interfaces don't. A handle whose type is only known by what finds it, a map's `Entry` or a JSONPath expression's match, is a `*fields.AnyValue[V]`.
+`die.ObserveAt` takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `fields.EntryOf(m, key)`, or `fields.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*fields.AnyValue[V]`, as only `V` is known of its type.
 
 Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 

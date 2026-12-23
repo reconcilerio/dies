@@ -169,8 +169,10 @@ func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
 //     endpoint is located. This should match the corresponding node label.
 //
 // This field is deprecated and will be removed in future api versions.
-func (d *EndpointDie) Topology() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &endpointFields, 4)
+func (d *EndpointDie) Topology() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &endpointFields, 4)
+	return m
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can
@@ -233,8 +235,10 @@ func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
 //     endpoint is located. This should match the corresponding node label.
 //
 // This field is deprecated and will be removed in future api versions.
-func (d *EndpointDieMut) Topology() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &endpointFields, 4)
+func (d *EndpointDieMut) Topology() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &endpointFields, 4)
+	return m
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can

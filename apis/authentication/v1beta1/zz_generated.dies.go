@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -1089,8 +1090,10 @@ func (d *UserInfoDie) Groups() *diefields.StringItems {
 }
 
 // extra is any additional information provided by the authenticator.
-func (d *UserInfoDie) Extra() *diefields.Map[string, ExtraValue] {
-	return diefields.MapOf[string, ExtraValue](d, &userInfoFields, 3)
+func (d *UserInfoDie) Extra() *ExtraValueMap {
+	m := new(ExtraValueMap)
+	diefields.LocateMap(&m.MapBase, d, &userInfoFields, 3)
+	return m
 }
 
 // username is the name that uniquely identifies this user among all active users.
@@ -1115,8 +1118,10 @@ func (d *UserInfoDieMut) Groups() *diefields.StringItemsMut {
 }
 
 // extra is any additional information provided by the authenticator.
-func (d *UserInfoDieMut) Extra() *diefields.MapMut[string, ExtraValue] {
-	return diefields.MapMutOf[string, ExtraValue](d, &userInfoFields, 3)
+func (d *UserInfoDieMut) Extra() *ExtraValueMapMut {
+	m := new(ExtraValueMapMut)
+	diefields.LocateMap(&m.MapBase, d, &userInfoFields, 3)
+	return m
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -1162,6 +1167,166 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"SelfSubjectReview": {Plural: "selfsubjectreviews", Singular: "selfsubjectreview", Subresources: []string{"status"}},
 	"TokenReview":       {Plural: "tokenreviews", Singular: "tokenreview", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueMap is the handle of a map of string to ExtraValue of an immutable die: see
+// [diefields.Map].
+type ExtraValueMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ExtraValueMap) DieValue(*map[string]ExtraValue) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ExtraValueMap) Get() (out map[string]ExtraValue) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ExtraValueMap) At(k string) ExtraValue {
+	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
+	v := new(ExtraValueValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ExtraValueMap) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ExtraValueMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
+	return func(yield func(string, ExtraValue) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueMapMut is the handle of a map of string to ExtraValue of a mutable die: see
+// [diefields.MapMut].
+type ExtraValueMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ExtraValueMapMut) DieValue(*map[string]ExtraValue) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ExtraValueMapMut) Get() (out map[string]ExtraValue) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ExtraValueMapMut) At(k string) ExtraValue {
+	return diefields.ReadEntry(&m.MapBase, k).(ExtraValue)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
+	v := new(ExtraValueValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ExtraValueMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ExtraValueMapMut) Lookup(k string) (ExtraValue, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ExtraValueMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
+	return func(yield func(string, ExtraValue) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap { return &ExtraValueMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *ExtraValueMapMut) Set(k string, v ExtraValue) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *ExtraValueMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *ExtraValueMapMut) Replace(src diebase.LocatedAs[map[string]ExtraValue]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueValue is the handle of a leaf of type ExtraValue of an immutable die: see
+// [diefields.Value].
+type ExtraValueValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ExtraValueValue) DieValue(*ExtraValue) {}
+
+// Get returns a copy of the current value.
+func (v *ExtraValueValue) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ExtraValueValue) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExtraValueValueMut is the handle of a leaf of type ExtraValue of a mutable die: see
+// [diefields.ValueMut].
+type ExtraValueValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ExtraValueValueMut) DieValue(*ExtraValue) {}
+
+// Get returns a copy of the current value.
+func (v *ExtraValueValueMut) Get() ExtraValue { return diefields.ReadValue(&v.ValueBase).(ExtraValue) }
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
+	return &ExtraValueValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue(&v.ValueMutBase, &x) }
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ExtraValueValueMut) Replace(src diebase.LocatedAs[ExtraValue]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

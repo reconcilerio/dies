@@ -55,17 +55,3 @@ func located(d any, t *Table, i int) (*field, *core.Holder, core.Path) {
 	h, at := dies.MustStateOf(d)
 	return f, h, core.ChildPath(at, f.step)
 }
-
-// MapOf returns the collection for a map field of an immutable die, attached
-// to it.
-func MapOf[K ~string, V any](d any, t *Table, i int) *Map[K, V] {
-	_, h, at := located(d, t, i)
-	return &Map[K, V]{h: h, at: at}
-}
-
-// MapMutOf returns the collection for a map field of a mutable die, attached
-// to it.
-func MapMutOf[K ~string, V any](d any, t *Table, i int) *MapMut[K, V] {
-	_, h, at := located(d, t, i)
-	return &MapMut[K, V]{Map[K, V]{h: h, at: at}}
-}

@@ -853,8 +853,10 @@ func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
 // PodAnnotations are the pod template's annotations, not the workload's:
 // a ServiceBinding writes a binding's overridden values there, which a
 // downward API volume projects into the pod.
-func (d *WorkloadDie) PodAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &workloadFields, 1)
+func (d *WorkloadDie) PodAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &workloadFields, 1)
+	return m
 }
 
 func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
@@ -872,8 +874,10 @@ func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // PodAnnotations are the pod template's annotations, not the workload's:
 // a ServiceBinding writes a binding's overridden values there, which a
 // downward API volume projects into the pod.
-func (d *WorkloadDieMut) PodAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &workloadFields, 1)
+func (d *WorkloadDieMut) PodAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &workloadFields, 1)
+	return m
 }
 
 func (d *WorkloadDieMut) Containers() *diecorev1.ContainerListMapMut {

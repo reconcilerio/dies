@@ -517,8 +517,10 @@ func (d *ImageReviewSpecDie) Containers() *ImageReviewContainerSpecItems {
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
 // It only includes keys which match the pattern `*.image-policy.k8s.io/*`.
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
-func (d *ImageReviewSpecDie) Annotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &imageReviewSpecFields, 1)
+func (d *ImageReviewSpecDie) Annotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &imageReviewSpecFields, 1)
+	return m
 }
 
 // namespace is the namespace the pod is being created in.
@@ -536,8 +538,10 @@ func (d *ImageReviewSpecDieMut) Containers() *ImageReviewContainerSpecItemsMut {
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
 // It only includes keys which match the pattern `*.image-policy.k8s.io/*`.
 // It is up to each webhook backend to determine how to interpret these annotations, if at all.
-func (d *ImageReviewSpecDieMut) Annotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &imageReviewSpecFields, 1)
+func (d *ImageReviewSpecDieMut) Annotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &imageReviewSpecFields, 1)
+	return m
 }
 
 // namespace is the namespace the pod is being created in.
@@ -650,8 +654,10 @@ func (d *ImageReviewStatusDie) Reason() *diefields.StringValue {
 // admission controller request using 'AddAnnotation'.  The keys should
 // be prefix-less (i.e., the admission controller will add an
 // appropriate prefix).
-func (d *ImageReviewStatusDie) AuditAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &imageReviewStatusFields, 2)
+func (d *ImageReviewStatusDie) AuditAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &imageReviewStatusFields, 2)
+	return m
 }
 
 // allowed indicates that all images were allowed to be run.
@@ -674,8 +680,10 @@ func (d *ImageReviewStatusDieMut) Reason() *diefields.StringValueMut {
 // admission controller request using 'AddAnnotation'.  The keys should
 // be prefix-less (i.e., the admission controller will add an
 // appropriate prefix).
-func (d *ImageReviewStatusDieMut) AuditAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &imageReviewStatusFields, 2)
+func (d *ImageReviewStatusDieMut) AuditAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &imageReviewStatusFields, 2)
+	return m
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

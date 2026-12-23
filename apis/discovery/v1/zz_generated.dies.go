@@ -162,8 +162,10 @@ func (d *EndpointDie) TargetRef() *diecorev1.ObjectReferenceDie {
 // hold values, it is not writable through the v1 API, and any attempts to
 // write to it will be silently ignored. Topology information can be found
 // in the zone and nodeName fields instead.
-func (d *EndpointDie) DeprecatedTopology() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &endpointFields, 4)
+func (d *EndpointDie) DeprecatedTopology() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &endpointFields, 4)
+	return m
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can
@@ -225,8 +227,10 @@ func (d *EndpointDieMut) TargetRef() *diecorev1.ObjectReferenceDieMut {
 // hold values, it is not writable through the v1 API, and any attempts to
 // write to it will be silently ignored. Topology information can be found
 // in the zone and nodeName fields instead.
-func (d *EndpointDieMut) DeprecatedTopology() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &endpointFields, 4)
+func (d *EndpointDieMut) DeprecatedTopology() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &endpointFields, 4)
+	return m
 }
 
 // nodeName represents the name of the Node hosting this endpoint. This can

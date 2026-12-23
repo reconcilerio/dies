@@ -1009,8 +1009,10 @@ func (d *DeploymentRollbackDie) Name() *diefields.StringValue {
 }
 
 // updatedAnnotations are the annotations to be updated to a deployment
-func (d *DeploymentRollbackDie) UpdatedAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &deploymentRollbackFields, 3)
+func (d *DeploymentRollbackDie) UpdatedAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &deploymentRollbackFields, 3)
+	return m
 }
 
 // rollbackTo is the config of this deployment rollback.
@@ -1047,8 +1049,10 @@ func (d *DeploymentRollbackDieMut) Name() *diefields.StringValueMut {
 }
 
 // updatedAnnotations are the annotations to be updated to a deployment
-func (d *DeploymentRollbackDieMut) UpdatedAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &deploymentRollbackFields, 3)
+func (d *DeploymentRollbackDieMut) UpdatedAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &deploymentRollbackFields, 3)
+	return m
 }
 
 // rollbackTo is the config of this deployment rollback.
@@ -2676,8 +2680,10 @@ func (d *ScaleStatusDie) Replicas() *diefields.Int32Value {
 }
 
 // selector is a label query over pods that should match the replicas count. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-func (d *ScaleStatusDie) Selector() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &scaleStatusFields, 1)
+func (d *ScaleStatusDie) Selector() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &scaleStatusFields, 1)
+	return m
 }
 
 // targetSelector is the label selector for pods that should match the replicas count. This is a serializated
@@ -2700,8 +2706,10 @@ func (d *ScaleStatusDieMut) Replicas() *diefields.Int32ValueMut {
 }
 
 // selector is a label query over pods that should match the replicas count. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-func (d *ScaleStatusDieMut) Selector() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &scaleStatusFields, 1)
+func (d *ScaleStatusDieMut) Selector() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &scaleStatusFields, 1)
+	return m
 }
 
 // targetSelector is the label selector for pods that should match the replicas count. This is a serializated

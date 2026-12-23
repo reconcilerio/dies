@@ -505,8 +505,10 @@ func (d *AdmissionResponseDie) PatchType() *PatchTypeOptional {
 // MutatingAdmissionWebhook and ValidatingAdmissionWebhook admission controller will prefix the keys with
 // admission webhook name (e.g. imagepolicy.example.com/error=image-blacklisted). AuditAnnotations will be provided by
 // the admission webhook to add additional context to the audit log for this request.
-func (d *AdmissionResponseDie) AuditAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &admissionResponseFields, 5)
+func (d *AdmissionResponseDie) AuditAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &admissionResponseFields, 5)
+	return m
 }
 
 // warnings is a list of warning messages to return to the requesting API client.
@@ -556,8 +558,10 @@ func (d *AdmissionResponseDieMut) PatchType() *PatchTypeOptionalMut {
 // MutatingAdmissionWebhook and ValidatingAdmissionWebhook admission controller will prefix the keys with
 // admission webhook name (e.g. imagepolicy.example.com/error=image-blacklisted). AuditAnnotations will be provided by
 // the admission webhook to add additional context to the audit log for this request.
-func (d *AdmissionResponseDieMut) AuditAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &admissionResponseFields, 5)
+func (d *AdmissionResponseDieMut) AuditAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &admissionResponseFields, 5)
+	return m
 }
 
 // warnings is a list of warning messages to return to the requesting API client.

@@ -1543,8 +1543,10 @@ func (d *CSIPersistentVolumeSourceDie) FSType() *diefields.StringValue {
 }
 
 // volumeAttributes of the volume to publish.
-func (d *CSIPersistentVolumeSourceDie) VolumeAttributes() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &cSIPersistentVolumeSourceFields, 4)
+func (d *CSIPersistentVolumeSourceDie) VolumeAttributes() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &cSIPersistentVolumeSourceFields, 4)
+	return m
 }
 
 // controllerPublishSecretRef is a reference to the secret object containing
@@ -1626,8 +1628,10 @@ func (d *CSIPersistentVolumeSourceDieMut) FSType() *diefields.StringValueMut {
 }
 
 // volumeAttributes of the volume to publish.
-func (d *CSIPersistentVolumeSourceDieMut) VolumeAttributes() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &cSIPersistentVolumeSourceFields, 4)
+func (d *CSIPersistentVolumeSourceDieMut) VolumeAttributes() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &cSIPersistentVolumeSourceFields, 4)
+	return m
 }
 
 // controllerPublishSecretRef is a reference to the secret object containing
@@ -1787,8 +1791,10 @@ func (d *CSIVolumeSourceDie) FSType() *diefields.StringOptional {
 
 // volumeAttributes stores driver-specific properties that are passed to the CSI
 // driver. Consult your driver's documentation for supported values.
-func (d *CSIVolumeSourceDie) VolumeAttributes() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &cSIVolumeSourceFields, 3)
+func (d *CSIVolumeSourceDie) VolumeAttributes() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &cSIVolumeSourceFields, 3)
+	return m
 }
 
 // nodePublishSecretRef is a reference to the secret object containing
@@ -1827,8 +1833,10 @@ func (d *CSIVolumeSourceDieMut) FSType() *diefields.StringOptionalMut {
 
 // volumeAttributes stores driver-specific properties that are passed to the CSI
 // driver. Consult your driver's documentation for supported values.
-func (d *CSIVolumeSourceDieMut) VolumeAttributes() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &cSIVolumeSourceFields, 3)
+func (d *CSIVolumeSourceDieMut) VolumeAttributes() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &cSIVolumeSourceFields, 3)
+	return m
 }
 
 // nodePublishSecretRef is a reference to the secret object containing
@@ -3748,8 +3756,10 @@ func (d *ConfigMapDie) Immutable() *diefields.BoolOptional {
 // Values with non-UTF-8 byte sequences must use the BinaryData field.
 // The keys stored in Data must not overlap with the keys in
 // the BinaryData field, this is enforced during validation process.
-func (d *ConfigMapDie) Data() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &configMapFields, 4)
+func (d *ConfigMapDie) Data() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &configMapFields, 4)
+	return m
 }
 
 // binaryData contains the binary data.
@@ -3761,8 +3771,10 @@ func (d *ConfigMapDie) Data() *diefields.Map[string, string] {
 // kubelet.
 // Note: BinaryData keys are not currently propagated to container env vars
 // via ConfigMapKeyRef or ConfigMapRef env sources; only Data keys are used.
-func (d *ConfigMapDie) BinaryData() *diefields.Map[string, []byte] {
-	return diefields.MapOf[string, []byte](d, &configMapFields, 5)
+func (d *ConfigMapDie) BinaryData() *ByteSliceMap {
+	m := new(ByteSliceMap)
+	diefields.LocateMap(&m.MapBase, d, &configMapFields, 5)
+	return m
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3807,8 +3819,10 @@ func (d *ConfigMapDieMut) Immutable() *diefields.BoolOptionalMut {
 // Values with non-UTF-8 byte sequences must use the BinaryData field.
 // The keys stored in Data must not overlap with the keys in
 // the BinaryData field, this is enforced during validation process.
-func (d *ConfigMapDieMut) Data() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &configMapFields, 4)
+func (d *ConfigMapDieMut) Data() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &configMapFields, 4)
+	return m
 }
 
 // binaryData contains the binary data.
@@ -3820,8 +3834,10 @@ func (d *ConfigMapDieMut) Data() *diefields.MapMut[string, string] {
 // kubelet.
 // Note: BinaryData keys are not currently propagated to container env vars
 // via ConfigMapKeyRef or ConfigMapRef env sources; only Data keys are used.
-func (d *ConfigMapDieMut) BinaryData() *diefields.MapMut[string, []byte] {
-	return diefields.MapMutOf[string, []byte](d, &configMapFields, 5)
+func (d *ConfigMapDieMut) BinaryData() *ByteSliceMapMut {
+	m := new(ByteSliceMapMut)
+	diefields.LocateMap(&m.MapBase, d, &configMapFields, 5)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -6824,8 +6840,10 @@ func (d *ContainerStatusDie) Started() *diefields.BoolOptional {
 // allocatedResources represents the compute resources allocated for this container by the
 // node. Kubelet sets this value to Container.Resources.Requests upon successful pod admission
 // and after successfully admitting desired pod resize.
-func (d *ContainerStatusDie) AllocatedResources() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &containerStatusFields, 9)
+func (d *ContainerStatusDie) AllocatedResources() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &containerStatusFields, 9)
+	return m
 }
 
 // resources represents the compute resource requests and limits that have been successfully
@@ -6946,8 +6964,10 @@ func (d *ContainerStatusDieMut) Started() *diefields.BoolOptionalMut {
 // allocatedResources represents the compute resources allocated for this container by the
 // node. Kubelet sets this value to Container.Resources.Requests upon successful pod admission
 // and after successfully admitting desired pod resize.
-func (d *ContainerStatusDieMut) AllocatedResources() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &containerStatusFields, 9)
+func (d *ContainerStatusDieMut) AllocatedResources() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &containerStatusFields, 9)
+	return m
 }
 
 // resources represents the compute resource requests and limits that have been successfully
@@ -11253,8 +11273,10 @@ func (d *ExtraNodeAllocatableResourceDie) ContainerName() *diefields.StringValue
 //     is then used as is and must already include the extra resources.
 //   - Container cgroup: the requests of the container entry are added to the container's spec
 //     requests.
-func (d *ExtraNodeAllocatableResourceDie) Requests() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &extraNodeAllocatableResourceFields, 1)
+func (d *ExtraNodeAllocatableResourceDie) Requests() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &extraNodeAllocatableResourceFields, 1)
+	return m
 }
 
 // limits are added to the limits of the pod or container, as described in containerName.
@@ -11267,8 +11289,10 @@ func (d *ExtraNodeAllocatableResourceDie) Requests() *diefields.Map[ResourceName
 //     not, unless the pod level resources (`spec.resources`) set a hugepages limit.
 //   - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
 //     and the pod's limits that kubelet eviction uses, when the spec sets one.
-func (d *ExtraNodeAllocatableResourceDie) Limits() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &extraNodeAllocatableResourceFields, 2)
+func (d *ExtraNodeAllocatableResourceDie) Limits() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &extraNodeAllocatableResourceFields, 2)
+	return m
 }
 
 // containerName is the name of the init or regular container that these resources are added to.
@@ -11287,8 +11311,10 @@ func (d *ExtraNodeAllocatableResourceDieMut) ContainerName() *diefields.StringVa
 //     is then used as is and must already include the extra resources.
 //   - Container cgroup: the requests of the container entry are added to the container's spec
 //     requests.
-func (d *ExtraNodeAllocatableResourceDieMut) Requests() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &extraNodeAllocatableResourceFields, 1)
+func (d *ExtraNodeAllocatableResourceDieMut) Requests() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &extraNodeAllocatableResourceFields, 1)
+	return m
 }
 
 // limits are added to the limits of the pod or container, as described in containerName.
@@ -11301,8 +11327,10 @@ func (d *ExtraNodeAllocatableResourceDieMut) Requests() *diefields.MapMut[Resour
 //     not, unless the pod level resources (`spec.resources`) set a hugepages limit.
 //   - Ephemeral-storage is not enforced through cgroups. The limits are added to the container's
 //     and the pod's limits that kubelet eviction uses, when the spec sets one.
-func (d *ExtraNodeAllocatableResourceDieMut) Limits() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &extraNodeAllocatableResourceFields, 2)
+func (d *ExtraNodeAllocatableResourceDieMut) Limits() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &extraNodeAllocatableResourceFields, 2)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -11750,8 +11778,10 @@ func (d *FlexPersistentVolumeSourceDie) ReadOnly() *diefields.BoolValue {
 }
 
 // options is Optional: this field holds extra command options if any.
-func (d *FlexPersistentVolumeSourceDie) Options() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &flexPersistentVolumeSourceFields, 4)
+func (d *FlexPersistentVolumeSourceDie) Options() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &flexPersistentVolumeSourceFields, 4)
+	return m
 }
 
 // driver is the name of the driver to use for this volume.
@@ -11788,8 +11818,10 @@ func (d *FlexPersistentVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
 }
 
 // options is Optional: this field holds extra command options if any.
-func (d *FlexPersistentVolumeSourceDieMut) Options() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &flexPersistentVolumeSourceFields, 4)
+func (d *FlexPersistentVolumeSourceDieMut) Options() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &flexPersistentVolumeSourceFields, 4)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -11912,8 +11944,10 @@ func (d *FlexVolumeSourceDie) ReadOnly() *diefields.BoolValue {
 }
 
 // options is Optional: this field holds extra command options if any.
-func (d *FlexVolumeSourceDie) Options() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &flexVolumeSourceFields, 4)
+func (d *FlexVolumeSourceDie) Options() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &flexVolumeSourceFields, 4)
+	return m
 }
 
 // driver is the name of the driver to use for this volume.
@@ -11950,8 +11984,10 @@ func (d *FlexVolumeSourceDieMut) ReadOnly() *diefields.BoolValueMut {
 }
 
 // options is Optional: this field holds extra command options if any.
-func (d *FlexVolumeSourceDieMut) Options() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &flexVolumeSourceFields, 4)
+func (d *FlexVolumeSourceDieMut) Options() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &flexVolumeSourceFields, 4)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -15008,28 +15044,38 @@ func (d *LimitRangeItemDie) Type() *LimitTypeValue {
 }
 
 // max usage constraints on this kind by resource name.
-func (d *LimitRangeItemDie) Max() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 1)
+func (d *LimitRangeItemDie) Max() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 1)
+	return m
 }
 
 // min usage constraints on this kind by resource name.
-func (d *LimitRangeItemDie) Min() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 2)
+func (d *LimitRangeItemDie) Min() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 2)
+	return m
 }
 
 // default specifies resource limit values by resource name. These are applied to containers which do not specify their own limits for those resources.
-func (d *LimitRangeItemDie) Default() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 3)
+func (d *LimitRangeItemDie) Default() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 3)
+	return m
 }
 
 // defaultRequest specifies resource request values by resource name. These are applied to containers which do not specify their own requests for those resources.
-func (d *LimitRangeItemDie) DefaultRequest() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 4)
+func (d *LimitRangeItemDie) DefaultRequest() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 4)
+	return m
 }
 
 // maxLimitRequestRatio if specified, the named resource must have a request and limit that are both non-zero where limit divided by request is less than or equal to the enumerated value; this represents the max burst for the named resource.
-func (d *LimitRangeItemDie) MaxLimitRequestRatio() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 5)
+func (d *LimitRangeItemDie) MaxLimitRequestRatio() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 5)
+	return m
 }
 
 // type of resource that this limit applies to.
@@ -15040,28 +15086,38 @@ func (d *LimitRangeItemDieMut) Type() *LimitTypeValueMut {
 }
 
 // max usage constraints on this kind by resource name.
-func (d *LimitRangeItemDieMut) Max() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 1)
+func (d *LimitRangeItemDieMut) Max() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 1)
+	return m
 }
 
 // min usage constraints on this kind by resource name.
-func (d *LimitRangeItemDieMut) Min() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 2)
+func (d *LimitRangeItemDieMut) Min() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 2)
+	return m
 }
 
 // default specifies resource limit values by resource name. These are applied to containers which do not specify their own limits for those resources.
-func (d *LimitRangeItemDieMut) Default() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 3)
+func (d *LimitRangeItemDieMut) Default() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 3)
+	return m
 }
 
 // defaultRequest specifies resource request values by resource name. These are applied to containers which do not specify their own requests for those resources.
-func (d *LimitRangeItemDieMut) DefaultRequest() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 4)
+func (d *LimitRangeItemDieMut) DefaultRequest() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 4)
+	return m
 }
 
 // maxLimitRequestRatio if specified, the named resource must have a request and limit that are both non-zero where limit divided by request is less than or equal to the enumerated value; this represents the max burst for the named resource.
-func (d *LimitRangeItemDieMut) MaxLimitRequestRatio() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &limitRangeItemFields, 5)
+func (d *LimitRangeItemDieMut) MaxLimitRequestRatio() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &limitRangeItemFields, 5)
+	return m
 }
 
 // LimitRangeList is a list of LimitRange items.
@@ -19213,14 +19269,18 @@ var nodeStatusFields = diefields.Table{Of: (*NodeStatus)(nil), Annotated: &annot
 
 // Capacity represents the total resources of a node.
 // More info: https://kubernetes.io/docs/reference/node/node-status/#capacity
-func (d *NodeStatusDie) Capacity() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &nodeStatusFields, 0)
+func (d *NodeStatusDie) Capacity() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &nodeStatusFields, 0)
+	return m
 }
 
 // Allocatable represents the resources of a node that are available for scheduling.
 // Defaults to Capacity.
-func (d *NodeStatusDie) Allocatable() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &nodeStatusFields, 1)
+func (d *NodeStatusDie) Allocatable() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &nodeStatusFields, 1)
+	return m
 }
 
 // NodePhase is the recently observed lifecycle phase of the node.
@@ -19300,14 +19360,18 @@ func (d *NodeStatusDie) DeclaredFeatures() *diefields.StringItems {
 
 // Capacity represents the total resources of a node.
 // More info: https://kubernetes.io/docs/reference/node/node-status/#capacity
-func (d *NodeStatusDieMut) Capacity() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &nodeStatusFields, 0)
+func (d *NodeStatusDieMut) Capacity() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &nodeStatusFields, 0)
+	return m
 }
 
 // Allocatable represents the resources of a node that are available for scheduling.
 // Defaults to Capacity.
-func (d *NodeStatusDieMut) Allocatable() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &nodeStatusFields, 1)
+func (d *NodeStatusDieMut) Allocatable() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &nodeStatusFields, 1)
+	return m
 }
 
 // NodePhase is the recently observed lifecycle phase of the node.
@@ -21353,8 +21417,10 @@ func (d *PersistentVolumeClaimStatusDie) AccessModes() *PersistentVolumeAccessMo
 }
 
 // capacity represents the actual resources of the underlying volume.
-func (d *PersistentVolumeClaimStatusDie) Capacity() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &persistentVolumeClaimStatusFields, 2)
+func (d *PersistentVolumeClaimStatusDie) Capacity() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeClaimStatusFields, 2)
+	return m
 }
 
 // conditions is the current Condition of persistent volume claim. If underlying persistent volume is being
@@ -21384,8 +21450,10 @@ func (d *PersistentVolumeClaimStatusDie) Conditions() *PersistentVolumeClaimCond
 // should ignore the update for the purpose it was designed. For example - a controller that
 // only is responsible for resizing capacity of the volume, should ignore PVC updates that change other valid
 // resources associated with PVC.
-func (d *PersistentVolumeClaimStatusDie) AllocatedResources() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &persistentVolumeClaimStatusFields, 4)
+func (d *PersistentVolumeClaimStatusDie) AllocatedResources() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeClaimStatusFields, 4)
+	return m
 }
 
 // allocatedResourceStatuses stores status of resource being resized for the given PVC.
@@ -21424,8 +21492,10 @@ func (d *PersistentVolumeClaimStatusDie) AllocatedResources() *diefields.Map[Res
 // should ignore the update for the purpose it was designed. For example - a controller that
 // only is responsible for resizing capacity of the volume, should ignore PVC updates that change other valid
 // resources associated with PVC.
-func (d *PersistentVolumeClaimStatusDie) AllocatedResourceStatuses() *diefields.Map[ResourceName, ClaimResourceStatus] {
-	return diefields.MapOf[ResourceName, ClaimResourceStatus](d, &persistentVolumeClaimStatusFields, 5)
+func (d *PersistentVolumeClaimStatusDie) AllocatedResourceStatuses() *ClaimResourceStatusMapByResourceName {
+	m := new(ClaimResourceStatusMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeClaimStatusFields, 5)
+	return m
 }
 
 // currentVolumeAttributesClassName is the current name of the VolumeAttributesClass the PVC is using.
@@ -21463,8 +21533,10 @@ func (d *PersistentVolumeClaimStatusDieMut) AccessModes() *PersistentVolumeAcces
 }
 
 // capacity represents the actual resources of the underlying volume.
-func (d *PersistentVolumeClaimStatusDieMut) Capacity() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &persistentVolumeClaimStatusFields, 2)
+func (d *PersistentVolumeClaimStatusDieMut) Capacity() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeClaimStatusFields, 2)
+	return m
 }
 
 // conditions is the current Condition of persistent volume claim. If underlying persistent volume is being
@@ -21494,8 +21566,10 @@ func (d *PersistentVolumeClaimStatusDieMut) Conditions() *PersistentVolumeClaimC
 // should ignore the update for the purpose it was designed. For example - a controller that
 // only is responsible for resizing capacity of the volume, should ignore PVC updates that change other valid
 // resources associated with PVC.
-func (d *PersistentVolumeClaimStatusDieMut) AllocatedResources() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &persistentVolumeClaimStatusFields, 4)
+func (d *PersistentVolumeClaimStatusDieMut) AllocatedResources() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeClaimStatusFields, 4)
+	return m
 }
 
 // allocatedResourceStatuses stores status of resource being resized for the given PVC.
@@ -21534,8 +21608,10 @@ func (d *PersistentVolumeClaimStatusDieMut) AllocatedResources() *diefields.MapM
 // should ignore the update for the purpose it was designed. For example - a controller that
 // only is responsible for resizing capacity of the volume, should ignore PVC updates that change other valid
 // resources associated with PVC.
-func (d *PersistentVolumeClaimStatusDieMut) AllocatedResourceStatuses() *diefields.MapMut[ResourceName, ClaimResourceStatus] {
-	return diefields.MapMutOf[ResourceName, ClaimResourceStatus](d, &persistentVolumeClaimStatusFields, 5)
+func (d *PersistentVolumeClaimStatusDieMut) AllocatedResourceStatuses() *ClaimResourceStatusMapByResourceNameMut {
+	m := new(ClaimResourceStatusMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeClaimStatusFields, 5)
+	return m
 }
 
 // currentVolumeAttributesClassName is the current name of the VolumeAttributesClass the PVC is using.
@@ -22392,8 +22468,10 @@ var persistentVolumeSpecFields = diefields.Table{Of: (*PersistentVolumeSpec)(nil
 
 // capacity is the description of the persistent volume's resources and capacity.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#capacity
-func (d *PersistentVolumeSpecDie) Capacity() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &persistentVolumeSpecFields, 0)
+func (d *PersistentVolumeSpecDie) Capacity() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeSpecFields, 0)
+	return m
 }
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
@@ -22636,8 +22714,10 @@ func (d *PersistentVolumeSpecDie) PersistentVolumeSource() *PersistentVolumeSour
 
 // capacity is the description of the persistent volume's resources and capacity.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#capacity
-func (d *PersistentVolumeSpecDieMut) Capacity() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &persistentVolumeSpecFields, 0)
+func (d *PersistentVolumeSpecDieMut) Capacity() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &persistentVolumeSpecFields, 0)
+	return m
 }
 
 // gcePersistentDisk represents a GCE Disk resource that is attached to a
@@ -24330,8 +24410,10 @@ func (d *PodCertificateProjectionDie) CertificateChainPath() *diefields.StringVa
 //
 // Signers should document the keys and values they support. Signers should
 // deny requests that contain keys they do not recognize.
-func (d *PodCertificateProjectionDie) UserAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &podCertificateProjectionFields, 6)
+func (d *PodCertificateProjectionDie) UserAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &podCertificateProjectionFields, 6)
+	return m
 }
 
 // user is Optional: The owner UID of the created file.
@@ -24439,8 +24521,10 @@ func (d *PodCertificateProjectionDieMut) CertificateChainPath() *diefields.Strin
 //
 // Signers should document the keys and values they support. Signers should
 // deny requests that contain keys they do not recognize.
-func (d *PodCertificateProjectionDieMut) UserAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &podCertificateProjectionFields, 6)
+func (d *PodCertificateProjectionDieMut) UserAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &podCertificateProjectionFields, 6)
+	return m
 }
 
 // user is Optional: The owner UID of the created file.
@@ -27649,8 +27733,10 @@ func (d *PodSpecDie) PreemptionPolicy() *PreemptionPolicyOptional {
 // set. If RuntimeClass is configured and selected in the PodSpec, Overhead will be set to the value
 // defined in the corresponding RuntimeClass, otherwise it will remain unset and treated as zero.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
-func (d *PodSpecDie) Overhead() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &podSpecFields, 32)
+func (d *PodSpecDie) Overhead() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &podSpecFields, 32)
+	return m
 }
 
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
@@ -28121,8 +28207,10 @@ func (d *PodSpecDieMut) PreemptionPolicy() *PreemptionPolicyOptionalMut {
 // set. If RuntimeClass is configured and selected in the PodSpec, Overhead will be set to the value
 // defined in the corresponding RuntimeClass, otherwise it will remain unset and treated as zero.
 // More info: https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
-func (d *PodSpecDieMut) Overhead() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &podSpecFields, 32)
+func (d *PodSpecDieMut) Overhead() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &podSpecFields, 32)
+	return m
 }
 
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
@@ -28580,8 +28668,10 @@ func (d *PodStatusDie) ExtendedResourceClaimStatus() *PodExtendedResourceClaimSt
 // AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 // If pod-level requests are not set, this will be the total requests aggregated
 // across containers in the pod, plus pod.spec.overhead if specified.
-func (d *PodStatusDie) AllocatedResources() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &podStatusFields, 18)
+func (d *PodStatusDie) AllocatedResources() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &podStatusFields, 18)
+	return m
 }
 
 // Resources represents the compute resource requests and limits that have been
@@ -28794,8 +28884,10 @@ func (d *PodStatusDieMut) ExtendedResourceClaimStatus() *PodExtendedResourceClai
 // AllocatedResources is the total requests allocated for this pod by the node, including pod.spec.overhead.
 // If pod-level requests are not set, this will be the total requests aggregated
 // across containers in the pod, plus pod.spec.overhead if specified.
-func (d *PodStatusDieMut) AllocatedResources() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &podStatusFields, 18)
+func (d *PodStatusDieMut) AllocatedResources() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &podStatusFields, 18)
+	return m
 }
 
 // Resources represents the compute resource requests and limits that have been
@@ -33164,8 +33256,10 @@ var resourceQuotaSpecFields = diefields.Table{Of: (*ResourceQuotaSpec)(nil), Ann
 
 // hard is the set of desired hard limits for each named resource.
 // More info: https://kubernetes.io/docs/concepts/policy/resource-quotas/
-func (d *ResourceQuotaSpecDie) Hard() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &resourceQuotaSpecFields, 0)
+func (d *ResourceQuotaSpecDie) Hard() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &resourceQuotaSpecFields, 0)
+	return m
 }
 
 // scopes is a collection of filters that must match each object tracked by a quota.
@@ -33183,8 +33277,10 @@ func (d *ResourceQuotaSpecDie) ScopeSelector() *ScopeSelectorDie {
 
 // hard is the set of desired hard limits for each named resource.
 // More info: https://kubernetes.io/docs/concepts/policy/resource-quotas/
-func (d *ResourceQuotaSpecDieMut) Hard() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &resourceQuotaSpecFields, 0)
+func (d *ResourceQuotaSpecDieMut) Hard() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &resourceQuotaSpecFields, 0)
+	return m
 }
 
 // scopes is a collection of filters that must match each object tracked by a quota.
@@ -33288,24 +33384,32 @@ var resourceQuotaStatusFields = diefields.Table{Of: (*ResourceQuotaStatus)(nil),
 
 // hard is the set of enforced hard limits for each named resource.
 // More info: https://kubernetes.io/docs/concepts/policy/resource-quotas/
-func (d *ResourceQuotaStatusDie) Hard() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &resourceQuotaStatusFields, 0)
+func (d *ResourceQuotaStatusDie) Hard() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &resourceQuotaStatusFields, 0)
+	return m
 }
 
 // used is the current observed total usage of the resource in the namespace.
-func (d *ResourceQuotaStatusDie) Used() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &resourceQuotaStatusFields, 1)
+func (d *ResourceQuotaStatusDie) Used() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &resourceQuotaStatusFields, 1)
+	return m
 }
 
 // hard is the set of enforced hard limits for each named resource.
 // More info: https://kubernetes.io/docs/concepts/policy/resource-quotas/
-func (d *ResourceQuotaStatusDieMut) Hard() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &resourceQuotaStatusFields, 0)
+func (d *ResourceQuotaStatusDieMut) Hard() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &resourceQuotaStatusFields, 0)
+	return m
 }
 
 // used is the current observed total usage of the resource in the namespace.
-func (d *ResourceQuotaStatusDieMut) Used() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &resourceQuotaStatusFields, 1)
+func (d *ResourceQuotaStatusDieMut) Used() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &resourceQuotaStatusFields, 1)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -33402,16 +33506,20 @@ var resourceRequirementsFields = diefields.Table{Of: (*ResourceRequirements)(nil
 //   - hugepages: an unspecified limit is treated the same as a limit of 0.
 //
 // More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *ResourceRequirementsDie) Limits() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &resourceRequirementsFields, 0)
+func (d *ResourceRequirementsDie) Limits() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &resourceRequirementsFields, 0)
+	return m
 }
 
 // requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *ResourceRequirementsDie) Requests() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &resourceRequirementsFields, 1)
+func (d *ResourceRequirementsDie) Requests() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &resourceRequirementsFields, 1)
+	return m
 }
 
 // claims lists the names of resources, defined in spec.resourceClaims,
@@ -33429,16 +33537,20 @@ func (d *ResourceRequirementsDie) Claims() *ResourceClaimListMap {
 //   - hugepages: an unspecified limit is treated the same as a limit of 0.
 //
 // More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *ResourceRequirementsDieMut) Limits() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &resourceRequirementsFields, 0)
+func (d *ResourceRequirementsDieMut) Limits() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &resourceRequirementsFields, 0)
+	return m
 }
 
 // requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *ResourceRequirementsDieMut) Requests() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &resourceRequirementsFields, 1)
+func (d *ResourceRequirementsDieMut) Requests() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &resourceRequirementsFields, 1)
+	return m
 }
 
 // claims lists the names of resources, defined in spec.resourceClaims,
@@ -34848,16 +34960,20 @@ func (d *SecretDie) Immutable() *diefields.BoolOptional {
 // characters, '-', '_' or '.'. The serialized form of the secret data is a
 // base64 encoded string, representing the arbitrary (possibly non-string)
 // data value here. Described in https://tools.ietf.org/html/rfc4648#section-4
-func (d *SecretDie) Data() *diefields.Map[string, []byte] {
-	return diefields.MapOf[string, []byte](d, &secretFields, 4)
+func (d *SecretDie) Data() *ByteSliceMap {
+	m := new(ByteSliceMap)
+	diefields.LocateMap(&m.MapBase, d, &secretFields, 4)
+	return m
 }
 
 // stringData allows specifying non-binary secret data in string form.
 // It is provided as a write-only input field for convenience.
 // All keys and values are merged into the data field on write, overwriting any existing values.
 // The stringData field is never output when reading from the API.
-func (d *SecretDie) StringData() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &secretFields, 5)
+func (d *SecretDie) StringData() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &secretFields, 5)
+	return m
 }
 
 // type is used to facilitate programmatic handling of secret data.
@@ -34909,16 +35025,20 @@ func (d *SecretDieMut) Immutable() *diefields.BoolOptionalMut {
 // characters, '-', '_' or '.'. The serialized form of the secret data is a
 // base64 encoded string, representing the arbitrary (possibly non-string)
 // data value here. Described in https://tools.ietf.org/html/rfc4648#section-4
-func (d *SecretDieMut) Data() *diefields.MapMut[string, []byte] {
-	return diefields.MapMutOf[string, []byte](d, &secretFields, 4)
+func (d *SecretDieMut) Data() *ByteSliceMapMut {
+	m := new(ByteSliceMapMut)
+	diefields.LocateMap(&m.MapBase, d, &secretFields, 4)
+	return m
 }
 
 // stringData allows specifying non-binary secret data in string form.
 // It is provided as a write-only input field for convenience.
 // All keys and values are merged into the data field on write, overwriting any existing values.
 // The stringData field is never output when reading from the API.
-func (d *SecretDieMut) StringData() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &secretFields, 5)
+func (d *SecretDieMut) StringData() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &secretFields, 5)
+	return m
 }
 
 // type is used to facilitate programmatic handling of secret data.
@@ -42353,30 +42473,38 @@ var volumeResourceRequirementsFields = diefields.Table{Of: (*VolumeResourceRequi
 
 // limits describes the maximum amount of compute resources allowed.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *VolumeResourceRequirementsDie) Limits() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &volumeResourceRequirementsFields, 0)
+func (d *VolumeResourceRequirementsDie) Limits() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &volumeResourceRequirementsFields, 0)
+	return m
 }
 
 // requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *VolumeResourceRequirementsDie) Requests() *diefields.Map[ResourceName, resource.Quantity] {
-	return diefields.MapOf[ResourceName, resource.Quantity](d, &volumeResourceRequirementsFields, 1)
+func (d *VolumeResourceRequirementsDie) Requests() *QuantityMapByResourceName {
+	m := new(QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &volumeResourceRequirementsFields, 1)
+	return m
 }
 
 // limits describes the maximum amount of compute resources allowed.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *VolumeResourceRequirementsDieMut) Limits() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &volumeResourceRequirementsFields, 0)
+func (d *VolumeResourceRequirementsDieMut) Limits() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeResourceRequirementsFields, 0)
+	return m
 }
 
 // requests describes the minimum amount of compute resources required.
 // If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 // otherwise to an implementation-defined value. Requests cannot exceed Limits.
 // More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-func (d *VolumeResourceRequirementsDieMut) Requests() *diefields.MapMut[ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[ResourceName, resource.Quantity](d, &volumeResourceRequirementsFields, 1)
+func (d *VolumeResourceRequirementsDieMut) Requests() *QuantityMapByResourceNameMut {
+	m := new(QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeResourceRequirementsFields, 1)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -52047,6 +52175,403 @@ func (l *WeightedPodAffinityTermItemsMut) Replace(src diebase.LocatedAs[[]Weight
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
+// ByteSliceMap is the handle of a map of string to []byte of an immutable die: see
+// [diefields.Map].
+type ByteSliceMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ByteSliceMap) DieValue(*map[string][]byte) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ByteSliceMap) Get() (out map[string][]byte) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ByteSliceMap) At(k string) []byte { return diefields.ReadEntry(&m.MapBase, k).([]byte) }
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ByteSliceMap) Entry(k string) *diefields.ByteSliceValue {
+	v := new(diefields.ByteSliceValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ByteSliceMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ByteSliceMap) Lookup(k string) ([]byte, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ByteSliceMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ByteSliceMap) All() iter.Seq2[string, []byte] {
+	return func(yield func(string, []byte) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ByteSliceMapMut is the handle of a map of string to []byte of a mutable die: see
+// [diefields.MapMut].
+type ByteSliceMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ByteSliceMapMut) DieValue(*map[string][]byte) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ByteSliceMapMut) Get() (out map[string][]byte) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ByteSliceMapMut) At(k string) []byte { return diefields.ReadEntry(&m.MapBase, k).([]byte) }
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ByteSliceMapMut) Entry(k string) *diefields.ByteSliceValueMut {
+	v := new(diefields.ByteSliceValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ByteSliceMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ByteSliceMapMut) Lookup(k string) ([]byte, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *ByteSliceMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *ByteSliceMapMut) All() iter.Seq2[string, []byte] {
+	return func(yield func(string, []byte) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *ByteSliceMapMut) DieReadOnly() *ByteSliceMap { return &ByteSliceMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *ByteSliceMapMut) Set(k string, v []byte) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *ByteSliceMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *ByteSliceMapMut) Replace(src diebase.LocatedAs[map[string][]byte]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ClaimResourceStatusMapByResourceName is the handle of a map of ResourceName to ClaimResourceStatus of an immutable die: see
+// [diefields.Map].
+type ClaimResourceStatusMapByResourceName struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ClaimResourceStatusMapByResourceName) DieValue(*map[ResourceName]ClaimResourceStatus) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ClaimResourceStatusMapByResourceName) Get() (out map[ResourceName]ClaimResourceStatus) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ClaimResourceStatusMapByResourceName) At(k ResourceName) ClaimResourceStatus {
+	return diefields.ReadEntry(&m.MapBase, string(k)).(ClaimResourceStatus)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ClaimResourceStatusMapByResourceName) Entry(k ResourceName) *ClaimResourceStatusValue {
+	v := new(ClaimResourceStatusValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ClaimResourceStatusMapByResourceName) Has(k ResourceName) bool {
+	return diefields.HasEntry(&m.MapBase, string(k))
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ClaimResourceStatusMapByResourceName) Lookup(k ResourceName) (ClaimResourceStatus, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *ClaimResourceStatusMapByResourceName) Keys() []ResourceName {
+	names := diefields.MapKeys(&m.MapBase)
+	keys := make([]ResourceName, len(names))
+	for i, name := range names {
+		keys[i] = ResourceName(name)
+	}
+	return keys
+}
+
+// All yields each entry, in sorted key order.
+func (m *ClaimResourceStatusMapByResourceName) All() iter.Seq2[ResourceName, ClaimResourceStatus] {
+	return func(yield func(ResourceName, ClaimResourceStatus) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ClaimResourceStatusMapByResourceNameMut is the handle of a map of ResourceName to ClaimResourceStatus of a mutable die: see
+// [diefields.MapMut].
+type ClaimResourceStatusMapByResourceNameMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*ClaimResourceStatusMapByResourceNameMut) DieValue(*map[ResourceName]ClaimResourceStatus) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *ClaimResourceStatusMapByResourceNameMut) Get() (out map[ResourceName]ClaimResourceStatus) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *ClaimResourceStatusMapByResourceNameMut) At(k ResourceName) ClaimResourceStatus {
+	return diefields.ReadEntry(&m.MapBase, string(k)).(ClaimResourceStatus)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *ClaimResourceStatusMapByResourceNameMut) Entry(k ResourceName) *ClaimResourceStatusValueMut {
+	v := new(ClaimResourceStatusValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *ClaimResourceStatusMapByResourceNameMut) Has(k ResourceName) bool {
+	return diefields.HasEntry(&m.MapBase, string(k))
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *ClaimResourceStatusMapByResourceNameMut) Lookup(k ResourceName) (ClaimResourceStatus, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *ClaimResourceStatusMapByResourceNameMut) Keys() []ResourceName {
+	names := diefields.MapKeys(&m.MapBase)
+	keys := make([]ResourceName, len(names))
+	for i, name := range names {
+		keys[i] = ResourceName(name)
+	}
+	return keys
+}
+
+// All yields each entry, in sorted key order.
+func (m *ClaimResourceStatusMapByResourceNameMut) All() iter.Seq2[ResourceName, ClaimResourceStatus] {
+	return func(yield func(ResourceName, ClaimResourceStatus) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *ClaimResourceStatusMapByResourceNameMut) DieReadOnly() *ClaimResourceStatusMapByResourceName {
+	return &ClaimResourceStatusMapByResourceName{MapBase: m.MapBase}
+}
+
+// Set sets the value for key k.
+func (m *ClaimResourceStatusMapByResourceNameMut) Set(k ResourceName, v ClaimResourceStatus) {
+	diefields.SetEntry(&m.MapMutBase, string(k), &v)
+}
+
+// Remove removes key k.
+func (m *ClaimResourceStatusMapByResourceNameMut) Remove(k ResourceName) {
+	diefields.RemoveEntry(&m.MapMutBase, string(k))
+}
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *ClaimResourceStatusMapByResourceNameMut) Replace(src diebase.LocatedAs[map[ResourceName]ClaimResourceStatus]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityMapByResourceName is the handle of a map of ResourceName to resource.Quantity of an immutable die: see
+// [diefields.Map].
+type QuantityMapByResourceName struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*QuantityMapByResourceName) DieValue(*map[ResourceName]resource.Quantity) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *QuantityMapByResourceName) Get() (out map[ResourceName]resource.Quantity) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *QuantityMapByResourceName) At(k ResourceName) resource.Quantity {
+	return diefields.ReadEntry(&m.MapBase, string(k)).(resource.Quantity)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *QuantityMapByResourceName) Entry(k ResourceName) *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *QuantityMapByResourceName) Has(k ResourceName) bool {
+	return diefields.HasEntry(&m.MapBase, string(k))
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *QuantityMapByResourceName) Lookup(k ResourceName) (resource.Quantity, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *QuantityMapByResourceName) Keys() []ResourceName {
+	names := diefields.MapKeys(&m.MapBase)
+	keys := make([]ResourceName, len(names))
+	for i, name := range names {
+		keys[i] = ResourceName(name)
+	}
+	return keys
+}
+
+// All yields each entry, in sorted key order.
+func (m *QuantityMapByResourceName) All() iter.Seq2[ResourceName, resource.Quantity] {
+	return func(yield func(ResourceName, resource.Quantity) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityMapByResourceNameMut is the handle of a map of ResourceName to resource.Quantity of a mutable die: see
+// [diefields.MapMut].
+type QuantityMapByResourceNameMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*QuantityMapByResourceNameMut) DieValue(*map[ResourceName]resource.Quantity) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *QuantityMapByResourceNameMut) Get() (out map[ResourceName]resource.Quantity) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *QuantityMapByResourceNameMut) At(k ResourceName) resource.Quantity {
+	return diefields.ReadEntry(&m.MapBase, string(k)).(resource.Quantity)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *QuantityMapByResourceNameMut) Entry(k ResourceName) *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *QuantityMapByResourceNameMut) Has(k ResourceName) bool {
+	return diefields.HasEntry(&m.MapBase, string(k))
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *QuantityMapByResourceNameMut) Lookup(k ResourceName) (resource.Quantity, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *QuantityMapByResourceNameMut) Keys() []ResourceName {
+	names := diefields.MapKeys(&m.MapBase)
+	keys := make([]ResourceName, len(names))
+	for i, name := range names {
+		keys[i] = ResourceName(name)
+	}
+	return keys
+}
+
+// All yields each entry, in sorted key order.
+func (m *QuantityMapByResourceNameMut) All() iter.Seq2[ResourceName, resource.Quantity] {
+	return func(yield func(ResourceName, resource.Quantity) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *QuantityMapByResourceNameMut) DieReadOnly() *QuantityMapByResourceName {
+	return &QuantityMapByResourceName{MapBase: m.MapBase}
+}
+
+// Set sets the value for key k.
+func (m *QuantityMapByResourceNameMut) Set(k ResourceName, v resource.Quantity) {
+	diefields.SetEntry(&m.MapMutBase, string(k), &v)
+}
+
+// Remove removes key k.
+func (m *QuantityMapByResourceNameMut) Remove(k ResourceName) {
+	diefields.RemoveEntry(&m.MapMutBase, string(k))
+}
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *QuantityMapByResourceNameMut) Replace(src diebase.LocatedAs[map[ResourceName]resource.Quantity]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
 // AppArmorProfileTypeValue is the handle of a leaf of type AppArmorProfileType of an immutable die: see
 // [diefields.Value].
 type AppArmorProfileTypeValue struct{ diefields.ValueBase }
@@ -52342,6 +52867,57 @@ func (v *CgroupMountModeOptionalMut) Set(x CgroupMountMode) {
 
 // Replace records src's value, or that the leaf is absent, as intent.
 func (v *CgroupMountModeOptionalMut) Replace(src diebase.LocatedAs[*CgroupMountMode]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ClaimResourceStatusValue is the handle of a leaf of type ClaimResourceStatus of an immutable die: see
+// [diefields.Value].
+type ClaimResourceStatusValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ClaimResourceStatusValue) DieValue(*ClaimResourceStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ClaimResourceStatusValue) Get() ClaimResourceStatus {
+	return diefields.ReadValue(&v.ValueBase).(ClaimResourceStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ClaimResourceStatusValue) Lookup() (ClaimResourceStatus, bool) { return v.Get(), v.Has() }
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ClaimResourceStatusValueMut is the handle of a leaf of type ClaimResourceStatus of a mutable die: see
+// [diefields.ValueMut].
+type ClaimResourceStatusValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*ClaimResourceStatusValueMut) DieValue(*ClaimResourceStatus) {}
+
+// Get returns a copy of the current value.
+func (v *ClaimResourceStatusValueMut) Get() ClaimResourceStatus {
+	return diefields.ReadValue(&v.ValueBase).(ClaimResourceStatus)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *ClaimResourceStatusValueMut) Lookup() (ClaimResourceStatus, bool) { return v.Get(), v.Has() }
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *ClaimResourceStatusValueMut) DieReadOnly() *ClaimResourceStatusValue {
+	return &ClaimResourceStatusValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *ClaimResourceStatusValueMut) Set(x ClaimResourceStatus) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *ClaimResourceStatusValueMut) Replace(src diebase.LocatedAs[ClaimResourceStatus]) {
 	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 

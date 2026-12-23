@@ -193,8 +193,8 @@ func ReplaceValue(v *OptionalMutBase, src base.Located) {
 }
 
 // AnyValue is the handle of a value of type V that isn't a field with an
-// accessor, of an immutable die, such as a map's entry or one found by its
-// path. It is a [Value].
+// accessor, of an immutable die, such as one found by its path, or a map's
+// entry in generic code. It is a [Value].
 type AnyValue[V any] struct{ ValueBase }
 
 // AnyValueMut is [AnyValue], of a mutable die. It is a [ValueMut].

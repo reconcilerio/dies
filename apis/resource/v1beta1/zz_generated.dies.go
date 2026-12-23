@@ -1446,8 +1446,10 @@ var capacityRequirementsFields = diefields.Table{Of: (*CapacityRequirements)(nil
 // is recorded in the resource claim's status.devices[*].consumedCapacity field.
 //
 // Requests may have at most 32 entries. The values must not be negative.
-func (d *CapacityRequirementsDie) Requests() *diefields.Map[QualifiedName, resource.Quantity] {
-	return diefields.MapOf[QualifiedName, resource.Quantity](d, &capacityRequirementsFields, 0)
+func (d *CapacityRequirementsDie) Requests() *QuantityMapByQualifiedName {
+	m := new(QuantityMapByQualifiedName)
+	diefields.LocateMap(&m.MapBase, d, &capacityRequirementsFields, 0)
+	return m
 }
 
 // requests represent individual device capacity requests for distinct resources.
@@ -1491,8 +1493,10 @@ func (d *CapacityRequirementsDie) Requests() *diefields.Map[QualifiedName, resou
 // is recorded in the resource claim's status.devices[*].consumedCapacity field.
 //
 // Requests may have at most 32 entries. The values must not be negative.
-func (d *CapacityRequirementsDieMut) Requests() *diefields.MapMut[QualifiedName, resource.Quantity] {
-	return diefields.MapMutOf[QualifiedName, resource.Quantity](d, &capacityRequirementsFields, 0)
+func (d *CapacityRequirementsDieMut) Requests() *QuantityMapByQualifiedNameMut {
+	m := new(QuantityMapByQualifiedNameMut)
+	diefields.LocateMap(&m.MapBase, d, &capacityRequirementsFields, 0)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -1973,8 +1977,10 @@ func (d *CounterSetConsumptionDie) CounterSet() *diefields.StringValue {
 
 // counters records this allocation's resolved quantity for each counter in the set.
 // The map contains at most 32 counters; each quantity must be non-negative.
-func (d *CounterSetConsumptionDie) Counters() *diefields.Map[string, resource.Quantity] {
-	return diefields.MapOf[string, resource.Quantity](d, &counterSetConsumptionFields, 1)
+func (d *CounterSetConsumptionDie) Counters() *QuantityMap {
+	m := new(QuantityMap)
+	diefields.LocateMap(&m.MapBase, d, &counterSetConsumptionFields, 1)
+	return m
 }
 
 // counterSet identifies a counter set in the pool named by the containing
@@ -1987,8 +1993,10 @@ func (d *CounterSetConsumptionDieMut) CounterSet() *diefields.StringValueMut {
 
 // counters records this allocation's resolved quantity for each counter in the set.
 // The map contains at most 32 counters; each quantity must be non-negative.
-func (d *CounterSetConsumptionDieMut) Counters() *diefields.MapMut[string, resource.Quantity] {
-	return diefields.MapMutOf[string, resource.Quantity](d, &counterSetConsumptionFields, 1)
+func (d *CounterSetConsumptionDieMut) Counters() *QuantityMapMut {
+	m := new(QuantityMapMut)
+	diefields.LocateMap(&m.MapBase, d, &counterSetConsumptionFields, 1)
+	return m
 }
 
 // +kubebuilder:object:generate=false
@@ -4984,8 +4992,10 @@ func (d *DeviceRequestAllocationResultDie) ShareID() *diefields.UIDOptional {
 // the same as the driver name.
 //
 // ConsumedCapacity may have at most 32 entries. The values must not be negative.
-func (d *DeviceRequestAllocationResultDie) ConsumedCapacity() *diefields.Map[QualifiedName, resource.Quantity] {
-	return diefields.MapOf[QualifiedName, resource.Quantity](d, &deviceRequestAllocationResultFields, 9)
+func (d *DeviceRequestAllocationResultDie) ConsumedCapacity() *QuantityMapByQualifiedName {
+	m := new(QuantityMapByQualifiedName)
+	diefields.LocateMap(&m.MapBase, d, &deviceRequestAllocationResultFields, 9)
+	return m
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -5153,8 +5163,10 @@ func (d *DeviceRequestAllocationResultDieMut) ShareID() *diefields.UIDOptionalMu
 // the same as the driver name.
 //
 // ConsumedCapacity may have at most 32 entries. The values must not be negative.
-func (d *DeviceRequestAllocationResultDieMut) ConsumedCapacity() *diefields.MapMut[QualifiedName, resource.Quantity] {
-	return diefields.MapMutOf[QualifiedName, resource.Quantity](d, &deviceRequestAllocationResultFields, 9)
+func (d *DeviceRequestAllocationResultDieMut) ConsumedCapacity() *QuantityMapByQualifiedNameMut {
+	m := new(QuantityMapByQualifiedNameMut)
+	diefields.LocateMap(&m.MapBase, d, &deviceRequestAllocationResultFields, 9)
+	return m
 }
 
 // skipNodeOperations lists node-local resource operations (gRPC calls)
@@ -11225,6 +11237,264 @@ func (l *SkipNodeOperationItemsMut) AppendValue(items ...SkipNodeOperation) {
 // absent, as intent.
 func (l *SkipNodeOperationItemsMut) Replace(src diebase.LocatedAs[[]SkipNodeOperation]) {
 	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityMap is the handle of a map of string to resource.Quantity of an immutable die: see
+// [diefields.Map].
+type QuantityMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*QuantityMap) DieValue(*map[string]resource.Quantity) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *QuantityMap) Get() (out map[string]resource.Quantity) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *QuantityMap) At(k string) resource.Quantity {
+	return diefields.ReadEntry(&m.MapBase, k).(resource.Quantity)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *QuantityMap) Entry(k string) *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *QuantityMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *QuantityMap) Lookup(k string) (resource.Quantity, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *QuantityMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *QuantityMap) All() iter.Seq2[string, resource.Quantity] {
+	return func(yield func(string, resource.Quantity) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityMapMut is the handle of a map of string to resource.Quantity of a mutable die: see
+// [diefields.MapMut].
+type QuantityMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*QuantityMapMut) DieValue(*map[string]resource.Quantity) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *QuantityMapMut) Get() (out map[string]resource.Quantity) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *QuantityMapMut) At(k string) resource.Quantity {
+	return diefields.ReadEntry(&m.MapBase, k).(resource.Quantity)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *QuantityMapMut) Entry(k string) *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *QuantityMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *QuantityMapMut) Lookup(k string) (resource.Quantity, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *QuantityMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *QuantityMapMut) All() iter.Seq2[string, resource.Quantity] {
+	return func(yield func(string, resource.Quantity) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *QuantityMapMut) DieReadOnly() *QuantityMap { return &QuantityMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *QuantityMapMut) Set(k string, v resource.Quantity) { diefields.SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *QuantityMapMut) Remove(k string) { diefields.RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *QuantityMapMut) Replace(src diebase.LocatedAs[map[string]resource.Quantity]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityMapByQualifiedName is the handle of a map of QualifiedName to resource.Quantity of an immutable die: see
+// [diefields.Map].
+type QuantityMapByQualifiedName struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*QuantityMapByQualifiedName) DieValue(*map[QualifiedName]resource.Quantity) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *QuantityMapByQualifiedName) Get() (out map[QualifiedName]resource.Quantity) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *QuantityMapByQualifiedName) At(k QualifiedName) resource.Quantity {
+	return diefields.ReadEntry(&m.MapBase, string(k)).(resource.Quantity)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *QuantityMapByQualifiedName) Entry(k QualifiedName) *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *QuantityMapByQualifiedName) Has(k QualifiedName) bool {
+	return diefields.HasEntry(&m.MapBase, string(k))
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *QuantityMapByQualifiedName) Lookup(k QualifiedName) (resource.Quantity, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *QuantityMapByQualifiedName) Keys() []QualifiedName {
+	names := diefields.MapKeys(&m.MapBase)
+	keys := make([]QualifiedName, len(names))
+	for i, name := range names {
+		keys[i] = QualifiedName(name)
+	}
+	return keys
+}
+
+// All yields each entry, in sorted key order.
+func (m *QuantityMapByQualifiedName) All() iter.Seq2[QualifiedName, resource.Quantity] {
+	return func(yield func(QualifiedName, resource.Quantity) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityMapByQualifiedNameMut is the handle of a map of QualifiedName to resource.Quantity of a mutable die: see
+// [diefields.MapMut].
+type QuantityMapByQualifiedNameMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*QuantityMapByQualifiedNameMut) DieValue(*map[QualifiedName]resource.Quantity) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *QuantityMapByQualifiedNameMut) Get() (out map[QualifiedName]resource.Quantity) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *QuantityMapByQualifiedNameMut) At(k QualifiedName) resource.Quantity {
+	return diefields.ReadEntry(&m.MapBase, string(k)).(resource.Quantity)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *QuantityMapByQualifiedNameMut) Entry(k QualifiedName) *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *QuantityMapByQualifiedNameMut) Has(k QualifiedName) bool {
+	return diefields.HasEntry(&m.MapBase, string(k))
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *QuantityMapByQualifiedNameMut) Lookup(k QualifiedName) (resource.Quantity, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *QuantityMapByQualifiedNameMut) Keys() []QualifiedName {
+	names := diefields.MapKeys(&m.MapBase)
+	keys := make([]QualifiedName, len(names))
+	for i, name := range names {
+		keys[i] = QualifiedName(name)
+	}
+	return keys
+}
+
+// All yields each entry, in sorted key order.
+func (m *QuantityMapByQualifiedNameMut) All() iter.Seq2[QualifiedName, resource.Quantity] {
+	return func(yield func(QualifiedName, resource.Quantity) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *QuantityMapByQualifiedNameMut) DieReadOnly() *QuantityMapByQualifiedName {
+	return &QuantityMapByQualifiedName{MapBase: m.MapBase}
+}
+
+// Set sets the value for key k.
+func (m *QuantityMapByQualifiedNameMut) Set(k QualifiedName, v resource.Quantity) {
+	diefields.SetEntry(&m.MapMutBase, string(k), &v)
+}
+
+// Remove removes key k.
+func (m *QuantityMapByQualifiedNameMut) Remove(k QualifiedName) {
+	diefields.RemoveEntry(&m.MapMutBase, string(k))
+}
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *QuantityMapByQualifiedNameMut) Replace(src diebase.LocatedAs[map[QualifiedName]resource.Quantity]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
 }
 
 // +kubebuilder:object:generate=false

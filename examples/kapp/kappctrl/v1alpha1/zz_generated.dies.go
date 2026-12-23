@@ -2009,8 +2009,10 @@ var appFetchInlineFields = diefields.Table{Of: (*AppFetchInline)(nil), Annotated
 
 // Specifies mapping of paths to their content;
 // not recommended for sensitive values as CR is not encrypted (optional)
-func (d *AppFetchInlineDie) Paths() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &appFetchInlineFields, 0)
+func (d *AppFetchInlineDie) Paths() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &appFetchInlineFields, 0)
+	return m
 }
 
 // Specifies content via secrets and config maps;
@@ -2021,8 +2023,10 @@ func (d *AppFetchInlineDie) PathsFrom() *AppFetchInlineSourceItems {
 
 // Specifies mapping of paths to their content;
 // not recommended for sensitive values as CR is not encrypted (optional)
-func (d *AppFetchInlineDieMut) Paths() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &appFetchInlineFields, 0)
+func (d *AppFetchInlineDieMut) Paths() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &appFetchInlineFields, 0)
+	return m
 }
 
 // Specifies content via secrets and config maps;

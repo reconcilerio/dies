@@ -119,13 +119,17 @@ var overheadFields = diefields.Table{Of: (*Overhead)(nil), Annotated: &annotated
 }}
 
 // podFixed represents the fixed resource overhead associated with running a pod.
-func (d *OverheadDie) PodFixed() *diefields.Map[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapOf[diecorev1.ResourceName, resource.Quantity](d, &overheadFields, 0)
+func (d *OverheadDie) PodFixed() *diecorev1.QuantityMapByResourceName {
+	m := new(diecorev1.QuantityMapByResourceName)
+	diefields.LocateMap(&m.MapBase, d, &overheadFields, 0)
+	return m
 }
 
 // podFixed represents the fixed resource overhead associated with running a pod.
-func (d *OverheadDieMut) PodFixed() *diefields.MapMut[diecorev1.ResourceName, resource.Quantity] {
-	return diefields.MapMutOf[diecorev1.ResourceName, resource.Quantity](d, &overheadFields, 0)
+func (d *OverheadDieMut) PodFixed() *diecorev1.QuantityMapByResourceNameMut {
+	m := new(diecorev1.QuantityMapByResourceNameMut)
+	diefields.LocateMap(&m.MapBase, d, &overheadFields, 0)
+	return m
 }
 
 // +kubebuilder:object:generate=false

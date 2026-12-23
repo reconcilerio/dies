@@ -115,6 +115,117 @@ func (l *StringItemsMut) Replace(src diebase.LocatedAs[[]string]) { ReplaceList(
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
+// StringMap is the handle of a map of string to string of an immutable die: see
+// [Map].
+type StringMap struct{ MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*StringMap) DieValue(*map[string]string) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *StringMap) Get() (out map[string]string) {
+	ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *StringMap) At(k string) string { return ReadEntry(&m.MapBase, k).(string) }
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *StringMap) Entry(k string) *StringValue {
+	v := new(StringValue)
+	LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *StringMap) Has(k string) bool { return HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *StringMap) Lookup(k string) (string, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *StringMap) Keys() []string { return MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *StringMap) All() iter.Seq2[string, string] {
+	return func(yield func(string, string) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StringMapMut is the handle of a map of string to string of a mutable die: see
+// [MapMut].
+type StringMapMut struct{ MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*StringMapMut) DieValue(*map[string]string) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *StringMapMut) Get() (out map[string]string) {
+	ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *StringMapMut) At(k string) string { return ReadEntry(&m.MapBase, k).(string) }
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *StringMapMut) Entry(k string) *StringValueMut {
+	v := new(StringValueMut)
+	LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *StringMapMut) Has(k string) bool { return HasEntry(&m.MapBase, k) }
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *StringMapMut) Lookup(k string) (string, bool) { return m.At(k), m.Has(k) }
+
+// Keys returns the keys, in sorted order.
+func (m *StringMapMut) Keys() []string { return MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *StringMapMut) All() iter.Seq2[string, string] {
+	return func(yield func(string, string) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *StringMapMut) DieReadOnly() *StringMap { return &StringMap{MapBase: m.MapBase} }
+
+// Set sets the value for key k.
+func (m *StringMapMut) Set(k string, v string) { SetEntry(&m.MapMutBase, k, &v) }
+
+// Remove removes key k.
+func (m *StringMapMut) Remove(k string) { RemoveEntry(&m.MapMutBase, k) }
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *StringMapMut) Replace(src diebase.LocatedAs[map[string]string]) {
+	ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
 // BoolValue is the handle of a leaf of type bool of an immutable die: see
 // [Value].
 type BoolValue struct{ ValueBase }

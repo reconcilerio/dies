@@ -3004,8 +3004,10 @@ func (d *JSONSchemaPropsDie) PatternProperties() *JSONSchemaPropsMapValue {
 	return v
 }
 
-func (d *JSONSchemaPropsDie) Dependencies() *diefields.Map[string, JSONSchemaPropsOrStringArray] {
-	return diefields.MapOf[string, JSONSchemaPropsOrStringArray](d, &jSONSchemaPropsFields, 31)
+func (d *JSONSchemaPropsDie) Dependencies() *JSONSchemaPropsOrStringArrayMap {
+	m := new(JSONSchemaPropsOrStringArrayMap)
+	diefields.LocateMap(&m.MapBase, d, &jSONSchemaPropsFields, 31)
+	return m
 }
 
 func (d *JSONSchemaPropsDie) AdditionalItems() *JSONSchemaPropsOrBoolOptional {
@@ -3339,8 +3341,10 @@ func (d *JSONSchemaPropsDieMut) PatternProperties() *JSONSchemaPropsMapValueMut 
 	return v
 }
 
-func (d *JSONSchemaPropsDieMut) Dependencies() *diefields.MapMut[string, JSONSchemaPropsOrStringArray] {
-	return diefields.MapMutOf[string, JSONSchemaPropsOrStringArray](d, &jSONSchemaPropsFields, 31)
+func (d *JSONSchemaPropsDieMut) Dependencies() *JSONSchemaPropsOrStringArrayMapMut {
+	m := new(JSONSchemaPropsOrStringArrayMapMut)
+	diefields.LocateMap(&m.MapBase, d, &jSONSchemaPropsFields, 31)
+	return m
 }
 
 func (d *JSONSchemaPropsDieMut) AdditionalItems() *JSONSchemaPropsOrBoolOptionalMut {
@@ -5318,6 +5322,135 @@ func (l *ValidationRuleListMapMut) DieObserveEach(fn func(e *ValidationRuleDieMu
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
+// JSONSchemaPropsOrStringArrayMap is the handle of a map of string to JSONSchemaPropsOrStringArray of an immutable die: see
+// [diefields.Map].
+type JSONSchemaPropsOrStringArrayMap struct{ diefields.MapBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrStringArrayMap) DieValue(*map[string]JSONSchemaPropsOrStringArray) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *JSONSchemaPropsOrStringArrayMap) Get() (out map[string]JSONSchemaPropsOrStringArray) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *JSONSchemaPropsOrStringArrayMap) At(k string) JSONSchemaPropsOrStringArray {
+	return diefields.ReadEntry(&m.MapBase, k).(JSONSchemaPropsOrStringArray)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *JSONSchemaPropsOrStringArrayMap) Entry(k string) *JSONSchemaPropsOrStringArrayValue {
+	v := new(JSONSchemaPropsOrStringArrayValue)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *JSONSchemaPropsOrStringArrayMap) Has(k string) bool {
+	return diefields.HasEntry(&m.MapBase, k)
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *JSONSchemaPropsOrStringArrayMap) Lookup(k string) (JSONSchemaPropsOrStringArray, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *JSONSchemaPropsOrStringArrayMap) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *JSONSchemaPropsOrStringArrayMap) All() iter.Seq2[string, JSONSchemaPropsOrStringArray] {
+	return func(yield func(string, JSONSchemaPropsOrStringArray) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrStringArrayMapMut is the handle of a map of string to JSONSchemaPropsOrStringArray of a mutable die: see
+// [diefields.MapMut].
+type JSONSchemaPropsOrStringArrayMapMut struct{ diefields.MapMutBase }
+
+// DieValue marks the map as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrStringArrayMapMut) DieValue(*map[string]JSONSchemaPropsOrStringArray) {}
+
+// Get returns a copy of the map, or nil when it is absent.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Get() (out map[string]JSONSchemaPropsOrStringArray) {
+	diefields.ReadMap(&m.MapBase, &out)
+	return out
+}
+
+// At returns the value for key k, or the zero value.
+func (m *JSONSchemaPropsOrStringArrayMapMut) At(k string) JSONSchemaPropsOrStringArray {
+	return diefields.ReadEntry(&m.MapBase, k).(JSONSchemaPropsOrStringArray)
+}
+
+// Entry returns the handle of the value for key k, whether or not the map
+// has it.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Entry(k string) *JSONSchemaPropsOrStringArrayValueMut {
+	v := new(JSONSchemaPropsOrStringArrayValueMut)
+	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// Has reports whether the map has key k.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Has(k string) bool {
+	return diefields.HasEntry(&m.MapBase, k)
+}
+
+// Lookup returns the value for key k, and whether the map has it.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Lookup(k string) (JSONSchemaPropsOrStringArray, bool) {
+	return m.At(k), m.Has(k)
+}
+
+// Keys returns the keys, in sorted order.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Keys() []string { return diefields.MapKeys(&m.MapBase) }
+
+// All yields each entry, in sorted key order.
+func (m *JSONSchemaPropsOrStringArrayMapMut) All() iter.Seq2[string, JSONSchemaPropsOrStringArray] {
+	return func(yield func(string, JSONSchemaPropsOrStringArray) bool) {
+		values := m.Get()
+		for _, k := range m.Keys() {
+			if !yield(k, values[k]) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable map that shares this one's state.
+func (m *JSONSchemaPropsOrStringArrayMapMut) DieReadOnly() *JSONSchemaPropsOrStringArrayMap {
+	return &JSONSchemaPropsOrStringArrayMap{MapBase: m.MapBase}
+}
+
+// Set sets the value for key k.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Set(k string, v JSONSchemaPropsOrStringArray) {
+	diefields.SetEntry(&m.MapMutBase, k, &v)
+}
+
+// Remove removes key k.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Remove(k string) {
+	diefields.RemoveEntry(&m.MapMutBase, k)
+}
+
+// Replace replaces the map with a copy of src's, or removes it when src is
+// absent, as intent.
+func (m *JSONSchemaPropsOrStringArrayMapMut) Replace(src diebase.LocatedAs[map[string]JSONSchemaPropsOrStringArray]) {
+	diefields.ReplaceMap(&m.MapMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
 // ConditionStatusValue is the handle of a leaf of type ConditionStatus of an immutable die: see
 // [diefields.Value].
 type ConditionStatusValue struct{ diefields.ValueBase }
@@ -5913,6 +6046,61 @@ func (v *JSONSchemaPropsOrBoolOptionalMut) Set(x JSONSchemaPropsOrBool) {
 
 // Replace records src's value, or that the leaf is absent, as intent.
 func (v *JSONSchemaPropsOrBoolOptionalMut) Replace(src diebase.LocatedAs[*JSONSchemaPropsOrBool]) {
+	diefields.ReplaceValue(&v.OptionalMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrStringArrayValue is the handle of a leaf of type JSONSchemaPropsOrStringArray of an immutable die: see
+// [diefields.Value].
+type JSONSchemaPropsOrStringArrayValue struct{ diefields.ValueBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrStringArrayValue) DieValue(*JSONSchemaPropsOrStringArray) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaPropsOrStringArrayValue) Get() JSONSchemaPropsOrStringArray {
+	return diefields.ReadValue(&v.ValueBase).(JSONSchemaPropsOrStringArray)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsOrStringArrayValue) Lookup() (JSONSchemaPropsOrStringArray, bool) {
+	return v.Get(), v.Has()
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsOrStringArrayValueMut is the handle of a leaf of type JSONSchemaPropsOrStringArray of a mutable die: see
+// [diefields.ValueMut].
+type JSONSchemaPropsOrStringArrayValueMut struct{ diefields.ValueMutBase }
+
+// DieValue marks the handle as a location of its value. It does nothing.
+func (*JSONSchemaPropsOrStringArrayValueMut) DieValue(*JSONSchemaPropsOrStringArray) {}
+
+// Get returns a copy of the current value.
+func (v *JSONSchemaPropsOrStringArrayValueMut) Get() JSONSchemaPropsOrStringArray {
+	return diefields.ReadValue(&v.ValueBase).(JSONSchemaPropsOrStringArray)
+}
+
+// Lookup returns the current value, and whether the leaf is present.
+func (v *JSONSchemaPropsOrStringArrayValueMut) Lookup() (JSONSchemaPropsOrStringArray, bool) {
+	return v.Get(), v.Has()
+}
+
+// DieReadOnly returns the immutable handle that shares this one's state.
+func (v *JSONSchemaPropsOrStringArrayValueMut) DieReadOnly() *JSONSchemaPropsOrStringArrayValue {
+	return &JSONSchemaPropsOrStringArrayValue{ValueBase: v.ValueBase}
+}
+
+// Set records the value as intent, even when it is the zero value.
+func (v *JSONSchemaPropsOrStringArrayValueMut) Set(x JSONSchemaPropsOrStringArray) {
+	diefields.SetValue(&v.ValueMutBase, &x)
+}
+
+// Replace records src's value, or that the leaf is absent, as intent.
+func (v *JSONSchemaPropsOrStringArrayValueMut) Replace(src diebase.LocatedAs[JSONSchemaPropsOrStringArray]) {
 	diefields.ReplaceValue(&v.OptionalMutBase, src)
 }
 

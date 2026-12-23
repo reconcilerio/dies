@@ -58,7 +58,9 @@ type pkgGen struct {
 	lists map[string]*listType
 	// leaves are the leaf handle types the package declares, by name
 	leaves map[string]*leafType
-	err    error
+	// maps are the map handle types the package declares, by name
+	maps map[string]*mapType
+	err  error
 }
 
 // dieCheck is a die's pair of interfaces to satisfy.
@@ -531,7 +533,7 @@ func (pg *pkgGen) emit() error {
 	if err != nil {
 		return err
 	}
-	pg.aliases, pg.lists, pg.leaves = pg.listMapAliases(), map[string]*listType{}, map[string]*leafType{}
+	pg.aliases, pg.lists, pg.leaves, pg.maps = pg.listMapAliases(), map[string]*listType{}, map[string]*leafType{}, map[string]*mapType{}
 	for _, tg := range pg.targets {
 		if items, ok := pg.listItemType(tg); ok {
 			if err := pg.emitList(tg, items); err != nil {
@@ -609,6 +611,7 @@ func (pg *pkgGen) emit() error {
 	}
 	pg.nameListMaps()
 	pg.emitLists()
+	pg.emitMaps()
 	pg.emitLeaves()
 
 	names := slices.Sorted(func(yield func(string) bool) {
@@ -1200,7 +1203,8 @@ func (pg *pkgGen) accessor(dname, table string, wf wfield) {
 		f.p("func (d *%s) %s() *%s { return &%s{ListMapBase: die.ListMapOf(d, %s)} }", dname, wf.accessor, l, l, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		f.p("func (d *%s) %s() *die.Map[%[3]s, %[4]s] { return die.MapOf[%[3]s, %[4]s](d, %[5]s) }", dname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table)
+		l := pg.mapType(m.Key(), m.Elem())
+		f.p("func (d *%s) %s() *%s {\n\tm := new(%s)\n\tdie.LocateMap(&m.MapBase, d, %s)\n\treturn m\n}", dname, wf.accessor, l, l, table)
 	case fList:
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
 		f.p("func (d *%s) %s() *%s { return &%s{ListBase: die.ListOf(d, %s)} }", dname, wf.accessor, l, l, table)
@@ -1227,7 +1231,8 @@ func (pg *pkgGen) accessorMut(mname, table string, wf wfield) {
 		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMapMutBase: die.ListMapMutOf(d, %s)} }", mname, wf.accessor, l, l, table)
 	case fMap:
 		m := ft.Underlying().(*types.Map)
-		f.p("func (d *%s) %s() *die.MapMut[%[3]s, %[4]s] { return die.MapMutOf[%[3]s, %[4]s](d, %[5]s) }", mname, wf.accessor, pg.typeExpr(m.Key()), pg.typeExpr(m.Elem()), table)
+		l := pg.mapType(m.Key(), m.Elem())
+		f.p("func (d *%s) %s() *%sMut {\n\tm := new(%sMut)\n\tdie.LocateMap(&m.MapBase, d, %s)\n\treturn m\n}", mname, wf.accessor, l, l, table)
 	case fList:
 		l := pg.listType(ft.Underlying().(*types.Slice).Elem(), nil)
 		f.p("func (d *%s) %s() *%sMut { return &%sMut{ListMutBase: die.ListMutOf(d, %s)} }", mname, wf.accessor, l, l, table)

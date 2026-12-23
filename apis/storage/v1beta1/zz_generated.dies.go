@@ -2440,8 +2440,10 @@ func (d *StorageClassDie) Provisioner() *diefields.StringValue {
 
 // parameters holds the parameters for the provisioner that should
 // create volumes of this storage class.
-func (d *StorageClassDie) Parameters() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &storageClassFields, 4)
+func (d *StorageClassDie) Parameters() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &storageClassFields, 4)
+	return m
 }
 
 // reclaimPolicy controls the reclaimPolicy for dynamically provisioned PersistentVolumes of this storage class.
@@ -2519,8 +2521,10 @@ func (d *StorageClassDieMut) Provisioner() *diefields.StringValueMut {
 
 // parameters holds the parameters for the provisioner that should
 // create volumes of this storage class.
-func (d *StorageClassDieMut) Parameters() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &storageClassFields, 4)
+func (d *StorageClassDieMut) Parameters() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &storageClassFields, 4)
+	return m
 }
 
 // reclaimPolicy controls the reclaimPolicy for dynamically provisioned PersistentVolumes of this storage class.
@@ -3711,8 +3715,10 @@ func (d *VolumeAttachmentStatusDie) Attached() *diefields.BoolValue {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &volumeAttachmentStatusFields, 1)
+func (d *VolumeAttachmentStatusDie) AttachmentMetadata() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+	return m
 }
 
 // attachError represents the last error encountered during attach operation, if any.
@@ -3743,8 +3749,10 @@ func (d *VolumeAttachmentStatusDieMut) Attached() *diefields.BoolValueMut {
 // into subsequent WaitForAttach or Mount calls.
 // This field must only be set by the entity completing the attach
 // operation, i.e. the external-attacher.
-func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &volumeAttachmentStatusFields, 1)
+func (d *VolumeAttachmentStatusDieMut) AttachmentMetadata() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttachmentStatusFields, 1)
+	return m
 }
 
 // attachError represents the last error encountered during attach operation, if any.
@@ -4070,8 +4078,10 @@ func (d *VolumeAttributesClassDie) DriverName() *diefields.StringValue {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDie) Parameters() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &volumeAttributesClassFields, 4)
+func (d *VolumeAttributesClassDie) Parameters() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+	return m
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -4122,8 +4132,10 @@ func (d *VolumeAttributesClassDieMut) DriverName() *diefields.StringValueMut {
 // a cumulative max size of 256K. If the CSI driver rejects invalid parameters,
 // the target PersistentVolumeClaim will be set to an "Infeasible" state in the
 // modifyVolumeStatus field.
-func (d *VolumeAttributesClassDieMut) Parameters() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &volumeAttributesClassFields, 4)
+func (d *VolumeAttributesClassDieMut) Parameters() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &volumeAttributesClassFields, 4)
+	return m
 }
 
 // VolumeAttributesClassList is a collection of VolumeAttributesClass objects.

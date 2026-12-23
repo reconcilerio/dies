@@ -1696,8 +1696,10 @@ func (d *DeploymentRollbackDie) Name() *diefields.StringValue {
 }
 
 // updatedAnnotations are the annotations to be updated to a deployment
-func (d *DeploymentRollbackDie) UpdatedAnnotations() *diefields.Map[string, string] {
-	return diefields.MapOf[string, string](d, &deploymentRollbackFields, 3)
+func (d *DeploymentRollbackDie) UpdatedAnnotations() *diefields.StringMap {
+	m := new(diefields.StringMap)
+	diefields.LocateMap(&m.MapBase, d, &deploymentRollbackFields, 3)
+	return m
 }
 
 // rollbackTo is the config of this deployment rollback.
@@ -1734,8 +1736,10 @@ func (d *DeploymentRollbackDieMut) Name() *diefields.StringValueMut {
 }
 
 // updatedAnnotations are the annotations to be updated to a deployment
-func (d *DeploymentRollbackDieMut) UpdatedAnnotations() *diefields.MapMut[string, string] {
-	return diefields.MapMutOf[string, string](d, &deploymentRollbackFields, 3)
+func (d *DeploymentRollbackDieMut) UpdatedAnnotations() *diefields.StringMapMut {
+	m := new(diefields.StringMapMut)
+	diefields.LocateMap(&m.MapBase, d, &deploymentRollbackFields, 3)
+	return m
 }
 
 // rollbackTo is the config of this deployment rollback.
