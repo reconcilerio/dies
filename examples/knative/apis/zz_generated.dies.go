@@ -662,6 +662,12 @@ func (v *ConditionSeverityValueMut) DieReadOnly() *ConditionSeverityValue {
 	return &ConditionSeverityValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ConditionSeverityValueMut) DieObserve[F ~func(v *ConditionSeverityValueMut, c diebase.Change[*ConditionSeverityValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *ConditionSeverityValueMut) Set(x ConditionSeverity) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -711,6 +717,12 @@ func (v *ConditionTypeValueMut) DieReadOnly() *ConditionTypeValue {
 	return &ConditionTypeValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ConditionTypeValueMut) DieObserve[F ~func(v *ConditionTypeValueMut, c diebase.Change[*ConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *ConditionTypeValueMut) Set(x ConditionType) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -758,6 +770,12 @@ func (v *DiagnosticLevelValueMut) Lookup() (DiagnosticLevel, bool) { return v.Ge
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DiagnosticLevelValueMut) DieReadOnly() *DiagnosticLevelValue {
 	return &DiagnosticLevelValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DiagnosticLevelValueMut) DieObserve[F ~func(v *DiagnosticLevelValueMut, c diebase.Change[*DiagnosticLevelValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

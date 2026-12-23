@@ -983,6 +983,12 @@ func (v *OperationValueMut) DieReadOnly() *OperationValue {
 	return &OperationValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *OperationValueMut) DieObserve[F ~func(v *OperationValueMut, c diebase.Change[*OperationValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *OperationValueMut) Set(x Operation) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -1044,6 +1050,12 @@ func (v *PatchTypeOptionalMut) Lookup() (PatchType, bool) { return v.Get(), v.Ha
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PatchTypeOptionalMut) DieReadOnly() *PatchTypeOptional {
 	return &PatchTypeOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PatchTypeOptionalMut) DieObserve[F ~func(v *PatchTypeOptionalMut, c diebase.Change[*PatchTypeOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

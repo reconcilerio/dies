@@ -1223,6 +1223,14 @@ func (l *APIResourceDiscoveryListMap) All() iter.Seq2[string, *APIResourceDiscov
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APIResourceDiscoveryListMap) AtEach() *APIResourceDiscoveryDie {
+	d := new(APIResourceDiscoveryDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *APIResourceDiscoveryListMap) Map[R any](fn func(*APIResourceDiscoveryDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIResourceDiscoveryDie) R { return fn(e) })
@@ -1309,6 +1317,14 @@ func (l *APIResourceDiscoveryListMapMut) All() iter.Seq2[string, *APIResourceDis
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APIResourceDiscoveryListMapMut) AtEach() *APIResourceDiscoveryDieMut {
+	d := new(APIResourceDiscoveryDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *APIResourceDiscoveryListMapMut) Map[R any](fn func(*APIResourceDiscoveryDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIResourceDiscoveryDieMut) R { return fn(e) })
@@ -1347,6 +1363,12 @@ func (l *APIResourceDiscoveryListMapMut) DieReadOnly() *APIResourceDiscoveryList
 	return &APIResourceDiscoveryListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *APIResourceDiscoveryListMapMut) DieObserve[F ~func(l *APIResourceDiscoveryListMapMut, c diebase.Change[*APIResourceDiscoveryListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *APIResourceDiscoveryListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -1359,16 +1381,6 @@ func (l *APIResourceDiscoveryListMapMut) Set(c APIResourceDiscovery) {
 // absent, as intent.
 func (l *APIResourceDiscoveryListMapMut) Replace(src diebase.LocatedAs[[]APIResourceDiscovery]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *APIResourceDiscoveryListMapMut) DieObserveEach(fn func(e *APIResourceDiscoveryDieMut, c diebase.Change[*APIResourceDiscoveryDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(APIResourceDiscoveryDieMut), new(APIResourceDiscoveryDie), new(APIResourceDiscoveryDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*APIResourceDiscoveryDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -1422,6 +1434,14 @@ func (l *APISubresourceDiscoveryListMap) All() iter.Seq2[string, *APISubresource
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APISubresourceDiscoveryListMap) AtEach() *APISubresourceDiscoveryDie {
+	d := new(APISubresourceDiscoveryDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -1510,6 +1530,14 @@ func (l *APISubresourceDiscoveryListMapMut) All() iter.Seq2[string, *APISubresou
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APISubresourceDiscoveryListMapMut) AtEach() *APISubresourceDiscoveryDieMut {
+	d := new(APISubresourceDiscoveryDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *APISubresourceDiscoveryListMapMut) Map[R any](fn func(*APISubresourceDiscoveryDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APISubresourceDiscoveryDieMut) R { return fn(e) })
@@ -1548,6 +1576,12 @@ func (l *APISubresourceDiscoveryListMapMut) DieReadOnly() *APISubresourceDiscove
 	return &APISubresourceDiscoveryListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *APISubresourceDiscoveryListMapMut) DieObserve[F ~func(l *APISubresourceDiscoveryListMapMut, c diebase.Change[*APISubresourceDiscoveryListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *APISubresourceDiscoveryListMapMut) Remove(k string) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -1562,16 +1596,6 @@ func (l *APISubresourceDiscoveryListMapMut) Set(c APISubresourceDiscovery) {
 // absent, as intent.
 func (l *APISubresourceDiscoveryListMapMut) Replace(src diebase.LocatedAs[[]APISubresourceDiscovery]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *APISubresourceDiscoveryListMapMut) DieObserveEach(fn func(e *APISubresourceDiscoveryDieMut, c diebase.Change[*APISubresourceDiscoveryDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(APISubresourceDiscoveryDieMut), new(APISubresourceDiscoveryDie), new(APISubresourceDiscoveryDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*APISubresourceDiscoveryDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -1623,6 +1647,14 @@ func (l *APIVersionDiscoveryListMap) All() iter.Seq2[string, *APIVersionDiscover
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APIVersionDiscoveryListMap) AtEach() *APIVersionDiscoveryDie {
+	d := new(APIVersionDiscoveryDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -1711,6 +1743,14 @@ func (l *APIVersionDiscoveryListMapMut) All() iter.Seq2[string, *APIVersionDisco
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APIVersionDiscoveryListMapMut) AtEach() *APIVersionDiscoveryDieMut {
+	d := new(APIVersionDiscoveryDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *APIVersionDiscoveryListMapMut) Map[R any](fn func(*APIVersionDiscoveryDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *APIVersionDiscoveryDieMut) R { return fn(e) })
@@ -1749,6 +1789,12 @@ func (l *APIVersionDiscoveryListMapMut) DieReadOnly() *APIVersionDiscoveryListMa
 	return &APIVersionDiscoveryListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *APIVersionDiscoveryListMapMut) DieObserve[F ~func(l *APIVersionDiscoveryListMapMut, c diebase.Change[*APIVersionDiscoveryListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *APIVersionDiscoveryListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -1761,16 +1807,6 @@ func (l *APIVersionDiscoveryListMapMut) Set(c APIVersionDiscovery) {
 // absent, as intent.
 func (l *APIVersionDiscoveryListMapMut) Replace(src diebase.LocatedAs[[]APIVersionDiscovery]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *APIVersionDiscoveryListMapMut) DieObserveEach(fn func(e *APIVersionDiscoveryDieMut, c diebase.Change[*APIVersionDiscoveryDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(APIVersionDiscoveryDieMut), new(APIVersionDiscoveryDie), new(APIVersionDiscoveryDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*APIVersionDiscoveryDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -1824,6 +1860,14 @@ func (l *GroupVersionKindListMap) All() iter.Seq2[GroupVersionKindKey, *diemetav
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *GroupVersionKindListMap) AtEach() *diemetav1.GroupVersionKindDie {
+	d := new(diemetav1.GroupVersionKindDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -1912,6 +1956,14 @@ func (l *GroupVersionKindListMapMut) All() iter.Seq2[GroupVersionKindKey, *dieme
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *GroupVersionKindListMapMut) AtEach() *diemetav1.GroupVersionKindDieMut {
+	d := new(diemetav1.GroupVersionKindDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *GroupVersionKindListMapMut) Map[R any](fn func(*diemetav1.GroupVersionKindDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ GroupVersionKindKey, e *diemetav1.GroupVersionKindDieMut) R { return fn(e) })
@@ -1950,6 +2002,12 @@ func (l *GroupVersionKindListMapMut) DieReadOnly() *GroupVersionKindListMap {
 	return &GroupVersionKindListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *GroupVersionKindListMapMut) DieObserve[F ~func(l *GroupVersionKindListMapMut, c diebase.Change[*GroupVersionKindListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *GroupVersionKindListMapMut) Remove(k GroupVersionKindKey) {
 	diefields.RemoveKey(&l.ListMapMutBase, k.Group, k.Version, k.Kind)
@@ -1964,16 +2022,6 @@ func (l *GroupVersionKindListMapMut) Set(c diemetav1.GroupVersionKind) {
 // absent, as intent.
 func (l *GroupVersionKindListMapMut) Replace(src diebase.LocatedAs[[]diemetav1.GroupVersionKind]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *GroupVersionKindListMapMut) DieObserveEach(fn func(e *diemetav1.GroupVersionKindDieMut, c diebase.Change[*diemetav1.GroupVersionKindDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(diemetav1.GroupVersionKindDieMut), new(diemetav1.GroupVersionKindDie), new(diemetav1.GroupVersionKindDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*diemetav1.GroupVersionKindDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -2015,6 +2063,12 @@ func (v *DiscoveryFreshnessValueMut) Lookup() (DiscoveryFreshness, bool) { retur
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DiscoveryFreshnessValueMut) DieReadOnly() *DiscoveryFreshnessValue {
 	return &DiscoveryFreshnessValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DiscoveryFreshnessValueMut) DieObserve[F ~func(v *DiscoveryFreshnessValueMut, c diebase.Change[*DiscoveryFreshnessValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -2066,6 +2120,12 @@ func (v *ResourceScopeValueMut) Lookup() (ResourceScope, bool) { return v.Get(),
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ResourceScopeValueMut) DieReadOnly() *ResourceScopeValue {
 	return &ResourceScopeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ResourceScopeValueMut) DieObserve[F ~func(v *ResourceScopeValueMut, c diebase.Change[*ResourceScopeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

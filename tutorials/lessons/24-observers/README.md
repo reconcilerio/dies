@@ -37,20 +37,20 @@ The observer gets the die, mutable, to write, and a `die.Change` of immutable di
 | Register                                   | Observes                                         |
 | ------------------------------------------ | ------------------------------------------------ |
 | `m.DieObserve(fn)`                         | a die                                            |
-| `m.DieObserveAt(location, fn)`             | a location within a die: a field, a list map, a map |
-| `listMap.DieObserveEach(fn)`               | each element of a list map: called once for each element added, removed or changed |
+| `location.DieObserve(fn)`                  | a location within a die: a field, a list map, a map |
+| `listMap.AtEach().DieObserve(fn)`          | each element of a list map: called once for each element added, removed or changed |
 
-`DieObserveAt` takes the location, a handle of the die, and its observer gets the location's mutable handle, such as a list map of conditions:
+A location's observer gets its mutable handle, such as a list map of conditions:
 
 ```go
-m.DieObserveAt(m.Status().Conditions(), func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
+m.Status().Conditions().DieObserve(func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
 	// …
 })
 ```
 
-Generic code has them as functions: `die.ObserveMut(m, fn)` and `die.ObserveAt(m, location, fn)`.
+`m.DieObserveAt(location, fn)` does the same, registered on the die `m`, and generic code has functions: `die.ObserveMut(m, fn)` and `die.ObserveAt(m, location, fn)`.
 
-`DieObserveEach`'s change is of one element: for an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is.
+`AtEach` is a location of every element, and one within it, such as `AtEach().Status()`, is of a field of each. The observer gets one element's, and its change: for an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is.
 
 **Task 2.** `ReadyWhen` keeps a gizmo's `Ready` condition the aggregate of its `Configured` and `Deployed` conditions: True when both are True, False when either is False, and Unknown otherwise.
 

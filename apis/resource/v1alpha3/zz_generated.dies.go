@@ -3831,6 +3831,12 @@ func (l *PartitionTypeStatusItemsMut) DieReadOnly() *PartitionTypeStatusItems {
 	return &PartitionTypeStatusItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PartitionTypeStatusItemsMut) DieObserve[F ~func(l *PartitionTypeStatusItemsMut, c diebase.Change[*PartitionTypeStatusItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *PartitionTypeStatusItemsMut) Set(items ...diebase.LocatedAs[PartitionTypeStatus]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -3992,6 +3998,12 @@ func (l *PoolStatusItemsMut) Every[B ~bool](fn func(int, *PoolStatusDieMut) B) b
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *PoolStatusItemsMut) DieReadOnly() *PoolStatusItems {
 	return &PoolStatusItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PoolStatusItemsMut) DieObserve[F ~func(l *PoolStatusItemsMut, c diebase.Change[*PoolStatusItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -4163,6 +4175,12 @@ func (l *ShareableCapacityStatusItemsMut) DieReadOnly() *ShareableCapacityStatus
 	return &ShareableCapacityStatusItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ShareableCapacityStatusItemsMut) DieObserve[F ~func(l *ShareableCapacityStatusItemsMut, c diebase.Change[*ShareableCapacityStatusItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ShareableCapacityStatusItemsMut) Set(items ...diebase.LocatedAs[ShareableCapacityStatus]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -4228,6 +4246,12 @@ func (v *DeviceTaintEffectValueMut) Lookup() (DeviceTaintEffect, bool) { return 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DeviceTaintEffectValueMut) DieReadOnly() *DeviceTaintEffectValue {
 	return &DeviceTaintEffectValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DeviceTaintEffectValueMut) DieObserve[F ~func(v *DeviceTaintEffectValueMut, c diebase.Change[*DeviceTaintEffectValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

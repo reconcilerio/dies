@@ -6867,6 +6867,12 @@ func (l *HTTPIngressPathItemsMut) DieReadOnly() *HTTPIngressPathItems {
 	return &HTTPIngressPathItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *HTTPIngressPathItemsMut) DieObserve[F ~func(l *HTTPIngressPathItemsMut, c diebase.Change[*HTTPIngressPathItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *HTTPIngressPathItemsMut) Set(items ...diebase.LocatedAs[HTTPIngressPath]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -7036,6 +7042,12 @@ func (l *IngressLoadBalancerIngressItemsMut) DieReadOnly() *IngressLoadBalancerI
 	return &IngressLoadBalancerIngressItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *IngressLoadBalancerIngressItemsMut) DieObserve[F ~func(l *IngressLoadBalancerIngressItemsMut, c diebase.Change[*IngressLoadBalancerIngressItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *IngressLoadBalancerIngressItemsMut) Set(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -7199,6 +7211,12 @@ func (l *IngressPortStatusItemsMut) Every[B ~bool](fn func(int, *IngressPortStat
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *IngressPortStatusItemsMut) DieReadOnly() *IngressPortStatusItems {
 	return &IngressPortStatusItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *IngressPortStatusItemsMut) DieObserve[F ~func(l *IngressPortStatusItemsMut, c diebase.Change[*IngressPortStatusItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -7366,6 +7384,12 @@ func (l *IngressRuleItemsMut) DieReadOnly() *IngressRuleItems {
 	return &IngressRuleItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *IngressRuleItemsMut) DieObserve[F ~func(l *IngressRuleItemsMut, c diebase.Change[*IngressRuleItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *IngressRuleItemsMut) Set(items ...diebase.LocatedAs[IngressRule]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -7527,6 +7551,12 @@ func (l *IngressTLSItemsMut) Every[B ~bool](fn func(int, *IngressTLSDieMut) B) b
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *IngressTLSItemsMut) DieReadOnly() *IngressTLSItems {
 	return &IngressTLSItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *IngressTLSItemsMut) DieObserve[F ~func(l *IngressTLSItemsMut, c diebase.Change[*IngressTLSItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -7698,6 +7728,12 @@ func (l *NetworkPolicyEgressRuleItemsMut) DieReadOnly() *NetworkPolicyEgressRule
 	return &NetworkPolicyEgressRuleItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *NetworkPolicyEgressRuleItemsMut) DieObserve[F ~func(l *NetworkPolicyEgressRuleItemsMut, c diebase.Change[*NetworkPolicyEgressRuleItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *NetworkPolicyEgressRuleItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyEgressRule]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -7867,6 +7903,12 @@ func (l *NetworkPolicyIngressRuleItemsMut) DieReadOnly() *NetworkPolicyIngressRu
 	return &NetworkPolicyIngressRuleItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *NetworkPolicyIngressRuleItemsMut) DieObserve[F ~func(l *NetworkPolicyIngressRuleItemsMut, c diebase.Change[*NetworkPolicyIngressRuleItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *NetworkPolicyIngressRuleItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyIngressRule]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -8030,6 +8072,12 @@ func (l *NetworkPolicyPeerItemsMut) Every[B ~bool](fn func(int, *NetworkPolicyPe
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *NetworkPolicyPeerItemsMut) DieReadOnly() *NetworkPolicyPeerItems {
 	return &NetworkPolicyPeerItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *NetworkPolicyPeerItemsMut) DieObserve[F ~func(l *NetworkPolicyPeerItemsMut, c diebase.Change[*NetworkPolicyPeerItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -8197,6 +8245,12 @@ func (l *NetworkPolicyPortItemsMut) DieReadOnly() *NetworkPolicyPortItems {
 	return &NetworkPolicyPortItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *NetworkPolicyPortItemsMut) DieObserve[F ~func(l *NetworkPolicyPortItemsMut, c diebase.Change[*NetworkPolicyPortItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *NetworkPolicyPortItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyPort]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -8356,6 +8410,12 @@ func (l *PolicyTypeItemsMut) DieReadOnly() *PolicyTypeItems {
 	return &PolicyTypeItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PolicyTypeItemsMut) DieObserve[F ~func(l *PolicyTypeItemsMut, c diebase.Change[*PolicyTypeItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *PolicyTypeItemsMut) Set(items ...diebase.LocatedAs[PolicyType]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -8435,6 +8495,12 @@ func (v *PathTypeOptionalMut) DieReadOnly() *PathTypeOptional {
 	return &PathTypeOptional{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PathTypeOptionalMut) DieObserve[F ~func(v *PathTypeOptionalMut, c diebase.Change[*PathTypeOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *PathTypeOptionalMut) Set(x PathType) { diefields.SetOptional(&v.OptionalMutBase, &x) }
 
@@ -8478,6 +8544,12 @@ func (v *PolicyTypeValueMut) Lookup() (PolicyType, bool) { return v.Get(), v.Has
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PolicyTypeValueMut) DieReadOnly() *PolicyTypeValue {
 	return &PolicyTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PolicyTypeValueMut) DieObserve[F ~func(v *PolicyTypeValueMut, c diebase.Change[*PolicyTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -8543,6 +8615,12 @@ func (v *ProtocolOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ProtocolOptionalMut) DieReadOnly() *ProtocolOptional {
 	return &ProtocolOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ProtocolOptionalMut) DieObserve[F ~func(v *ProtocolOptionalMut, c diebase.Change[*ProtocolOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

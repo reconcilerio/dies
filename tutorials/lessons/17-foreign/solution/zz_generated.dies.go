@@ -782,6 +782,14 @@ func (l *RackListMap) All() iter.Seq2[int32, *RackDie] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *RackListMap) AtEach() *RackDie {
+	d := new(RackDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *RackListMap) Map[R any](fn func(*RackDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ int32, e *RackDie) R { return fn(e) })
@@ -862,6 +870,14 @@ func (l *RackListMapMut) All() iter.Seq2[int32, *RackDieMut] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *RackListMapMut) AtEach() *RackDieMut {
+	d := new(RackDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *RackListMapMut) Map[R any](fn func(*RackDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ int32, e *RackDieMut) R { return fn(e) })
@@ -898,6 +914,12 @@ func (l *RackListMapMut) Every[B ~bool](fn func(*RackDieMut) B) bool {
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *RackListMapMut) DieReadOnly() *RackListMap { return &RackListMap{ListMapBase: l.ListMapBase} }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *RackListMapMut) DieObserve[F ~func(l *RackListMapMut, c diebase.Change[*RackListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *RackListMapMut) Remove(k int32) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -908,16 +930,6 @@ func (l *RackListMapMut) Set(c Rack) { diefields.SetByKey(&l.ListMapMutBase, &c)
 // absent, as intent.
 func (l *RackListMapMut) Replace(src diebase.LocatedAs[[]Rack]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *RackListMapMut) DieObserveEach(fn func(e *RackDieMut, c diebase.Change[*RackDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(RackDieMut), new(RackDie), new(RackDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*RackDie]{Before: before, After: after})
-	})
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

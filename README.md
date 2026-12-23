@@ -41,6 +41,7 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 - [Jigs](#jigs)
 - [Conversion](#conversion)
 - [Observers](#observers)
+- [Every element](#every-element)
 - [JSONPath](#jsonpath)
 - [Validation and defaulting](#validation-and-defaulting)
 	- [Checks from markers](#checks-from-markers)
@@ -379,7 +380,7 @@ A patch is released from all of a die's intent, or from the part that scopes kee
 
 - `die.Subresource("status")` keeps only the intent for a subresource.
 - `die.MainResource()` drops the intent for every subresource.
-- `die.Only(locations...)` and `die.Except(locations...)` keep or drop the intent at locations, such as `die.Only(d.Spec().Replicas(), d.Metadata().Labels())`.
+- `die.Only(locations...)` and `die.Except(locations...)` keep or drop the intent at locations, such as `die.Only(d.Spec().Replicas(), d.Metadata().Labels())`, or [in every element](#every-element) of a list, such as `die.Only(podSpec.Containers().AtEach().Image())`.
 
 ```go
 status := die.Subresource("status")
@@ -553,7 +554,7 @@ if ok {
 
 A jig holds nothing of its own. Its writes go to the source, and the source's patches carry them. `Hold` takes a `die.ImmutableDie` and returns an immutable die of the jig's type, which reads; `HoldMut` takes a `die.MutableDie` and returns a mutable one, which also writes. A read-only jig of a mutable die would see its writes, so `Hold` doesn't take one. Either takes unstructured dies too, and `HoldUnstructured` takes an `*unstructured.Unstructured`, which the jig changes in place. `jigs.BindVia` converts between shapes that differ, and `jigs.Elements` lifts a transform of elements to lists of them, matching each element to the source element of the same key, so what the jig doesn't show of each is kept.
 
-`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
+`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from. A source can be within [every element](#every-element) of another list: `jigs.Each(PodBlank.Spec().Containers().AtEach().Ports())` is the ports of all the containers, which can be changed and removed but not added to, as which list to add to is unknown. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
 
 ```go
 container := jigs.NewJig(diecorev1.ContainerBlank).MustClampUnknownKinds(
@@ -614,17 +615,19 @@ deployment.Spec().DieObserve(func(spec *dieappsv1.DeploymentSpecDieMut, c die.Ch
 })
 ```
 
-`DieObserveAt` observes a location within a mutable die, which can be a field or a collection as well as a die. It takes the location, as the die's accessors return it, and panics if it is of another die. The observer is called with a mutable handle to it. The handle's `DieRoot`, or `die.Root` of a die, is the changed die, so the observer can write anywhere in it. The change holds the location's immutable form before and after, as its `DieReadOnly` returns it: an immutable die, or a handle such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present. The callback's types follow from the location's, so an editor can complete them. A function that takes the handle and the change can observe dies of any type:
+A mutable die's fields and collections have `DieObserve` too. The observer is called with the mutable handle, whose `DieRoot`, or `die.Root` of a die, is the changed die, so it can write anywhere in it. The change holds the immutable handles, such as a `die.Value` or `die.ListMap`, whose `Has` says whether it's present:
 
 ```go
-deployment.DieObserveAt(deployment.Spec().MinReadySeconds(), func(v *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
+deployment.Spec().MinReadySeconds().DieObserve(func(v *fields.Int32ValueMut, c die.Change[*fields.Int32Value]) {
 	if !c.After.Has() {
 		v.Set(10) // cleared, not set to zero
 	}
 })
 ```
 
-A mutable list map's `DieObserveEach` observes each of its elements. The observer is called once for each element a change added, removed or changed, with the element's die and its own change, so elements come matched by key, and elements that didn't change aren't called. Its change holds immutable dies of the element: for an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is false and the die it's called with reads as absent. Register it on a mutable die, or for an immutable die, within a stamp of its root.
+`d.DieObserveAt(location, fn)` observes a location within a die, and says which die the observer is registered on. A copy of a die within another, such as of a pod spec, keeps the observers registered at or below it. `DieObserve` registers one at the location, so a copy of any die that has the location keeps it; `DieObserveAt` registers it at `d`, so only a copy of `d`, or of a die `d` is within, does. One registered on `AtEach` is on each element, so a copy of a container keeps the observers of `Containers().AtEach()`. It panics if the location is of another die. The callback's types follow from the location's, so an editor can complete them.
+
+To observe each element of a list map, observe its `AtEach`, a location of every element, or a location within it, such as `Containers().AtEach().Image().DieObserve(fn)`. The observer is called once for each element a change added, removed or changed there, with that element's location and its own change, so elements come matched by key, and elements that didn't change aren't called. For an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is false and the die it's called with reads as absent. See [Every element](#every-element) for what else takes one.
 
 The condition sets in [`examples/conditions`](examples/conditions) keep a happy condition, such as Ready, the aggregate of the conditions it depends on, observing the whole list. `conditions.LastTransitionTime` observes each condition, and updates its `lastTransitionTime` when it changes:
 
@@ -632,8 +635,8 @@ The condition sets in [`examples/conditions`](examples/conditions) keep a happy 
 ready := conditions.NewConditionSet("Ready", "Configured", "Deployed")
 
 blank := widgetv1.WidgetBlank.DieStamp(func(m *widgetv1.WidgetDieMut) {
-	m.DieObserveAt(m.Status().Conditions(), ready.Observe)
-	m.Status().Conditions().DieObserveEach(conditions.LastTransitionTime(metav1.Now))
+	m.Status().Conditions().DieObserve(ready.Observe)
+	m.Status().Conditions().AtEach().DieObserve(conditions.LastTransitionTime(metav1.Now))
 })
 
 widget := blank.DieStamp(func(d *widgetv1.WidgetDieMut) {
@@ -648,7 +651,7 @@ widget := blank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 - **Observers cascade.** An observer's writes notify the die's other observers in turn. With condition sets where A and B make C, and C and D make E, marking B updates C and then E. Observers run in the order they're registered, and the result shouldn't depend on that order.
 - **Observers settle.** An observer isn't called again for its own writes while it runs. Once it returns, it's called again if its location changed since it was called, until the location stops changing. An observer that changes its location every time, or observers that undo each other, make the write panic.
 - **Derived dies keep observers.** A die's observers are copied to its stamps, its mutable and immutable copies, deep copies and tares. Observing an immutable die returns a new die, and its observers run within the dies derived from it, as in `DieStamp` above. A copy of a die within another keeps the observers registered at or below it.
-- **A part of an immutable die is observed through its root.** `die.Observe` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) { m.Status().DieObserve(fn) })`. `DieObserveAt` and `DieObserveEach` are likewise only for mutable dies, so they're registered on an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
+- **A part of an immutable die is observed through its root.** `die.Observe` on an immutable die within another, or on an immutable jig, panics: it would observe a detached copy. Observe the part within a stamp of its root: `root.DieStamp(func(m M) { m.Status().DieObserve(fn) })`. `DieObserve` and `DieObserveAt` are only of mutable dies and handles, so they're registered for an immutable die the same way. A mutable die within another shares its root's state, so it can be observed directly.
 - **A jig's observers see writes through the jig,** not writes made to its source directly.
 
 Observers are notified as each write is made, so they see a change made in several writes part by part. Writing a condition's status and then its reason runs them twice. `die.StampValue` writes several fields as one change. An atomic stamp, `DieStampAtomic`, holds notifications until each of its functions returns, so each function's writes are one change. Within a function, what the observers would write isn't there yet.
@@ -667,6 +670,46 @@ updated, err := current.DieStampAtomic(func(d *widgetv1.WidgetDieMut) error {
 ```
 
 An atomic stamp covers every write to the die while it runs, through any reference to it, not only the die it passes to its functions. A mutable die isn't safe for concurrent use, with or without observers, so write it from one goroutine at a time.
+
+## Every element
+
+A list map's `AtEach` returns its element's die, located at every element rather than one, such as `.containers[*]`. Go on from it to a field of each, or to a list within each:
+
+```go
+podSpec.Containers().AtEach()                  // every container
+podSpec.Containers().AtEach().Image()          // the image of each
+podSpec.Containers().AtEach().Ports().AtEach() // every port of each
+```
+
+A map's `AtEach` is the same, of the value of every entry, such as `Metadata().Labels().AtEach()`.
+
+It's a location to pass on:
+
+| Function                                  | Uses it to                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------ |
+| `die.Values(location)`                    | Copy the values that are present, in list order, such as a `[]string` of images |
+| `die.Locations(location)`                 | List the location in each element, present or not, to read or write             |
+| `location.DieObserve(fn)`                 | [Observe](#observers) each element, including those added later                 |
+| `die.Only(location)`, `die.Except(location)` | Keep or drop the intent in each element, when [choosing what to send](#choosing-what-to-send) |
+| `diecmp.IgnoreFields(location)`           | Ignore it in each element, when comparing dies                                 |
+| `jigs.One(location)`, `jigs.Each(location)` | Bind what each element has to a [jig](#jigs)'s list                            |
+
+```go
+images := die.Values(podSpec.Containers().AtEach().Image())
+
+for _, policy := range die.Locations(podSpec.Containers().AtEach().ImagePullPolicy()) {
+	policy.Set(corev1.PullAlways)
+}
+
+diff := diecmp.DiffRelease(want, got, diecmp.IgnoreFields(
+	WidgetBlank.Status().Conditions().AtEach().LastTransitionTime()))
+```
+
+`Values` and `Locations` take any location, so a function can too: one that isn't of every element has one value, or none if it's absent, and one location, itself. A list is one value, so call its `Get` for a slice of its elements.
+
+An element set whole, such as a new one that `Set` adds, is one piece of intent. So a scope of a field of each element leaves out that element's, and `diecmp.Diff`, which compares intent too, shows it even when `IgnoreFields` ignores a field in it. `diecmp.DiffRelease` compares only values.
+
+Reading or writing it directly panics, as it has no one value, and `jigs.Bind` refuses it, as it binds one location. A list without keys doesn't have `AtEach`, as its elements can't be told apart when it changes.
 
 ## JSONPath
 
@@ -810,6 +853,8 @@ What dies do less often is functions of the `die` package rather than methods, a
 | `die.StampAtomic(d, fns...)` / `die.StampMutAtomic(m, fns...)` | `DieStampAtomic` of an immutable and of a mutable die, for generic code                                                           |
 | `die.DeepCopy(d)`                           | Return a copy of a die, immutable or mutable as the die is                                                                                           |
 | `die.Immutable(m)`                          | Return an immutable copy of a mutable die, as `m.DieImmutable()` does                                                                                |
+| `die.Values(l)`                             | Copy the values present at a location: one, or with `AtEach`, one of each element that has it; see [Every element](#every-element)                   |
+| `die.Locations(l)`                          | List the locations a location is of: itself, or with `AtEach`, the one in each element                                                               |
 | `die.Replace(m, src)`                       | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
 | `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |
 | `die.Tare(d)`                               | Fold the intent into the value: a new die of an immutable die, or a mutable die in place                                                            |
@@ -934,7 +979,7 @@ func setDefault[V any](field die.ValueMut[V], value V)
 func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]) []string
 ```
 
-`DieObserveAt`, and `die.ObserveAt`, which does the same in generic code, take the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `fields.EntryOf(m, key)`, or `fields.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*fields.AnyValue[V]`, as only `V` is known of its type. Nor do the interfaces have `Map`, `Filter` and the like, as an interface can't have generic methods: generic code calls `fields.MapSeq(m.All(), fn)`, `fields.FilterSeq` and so on, which also take what `Filter` returns.
+The interfaces don't have `DieObserve`, a generic method, so generic code calls `die.ObserveAt`, which, as `DieObserveAt`, takes the declared types, as they know their immutable forms and the interfaces don't. A map's `Entry` returns the declared handle of its value, so the interface doesn't have it: generic code calls `fields.EntryOf(m, key)`, or `fields.EntryMutOf` to write. Its handle, like that of a JSONPath expression's match, is a `*fields.AnyValue[V]`, as only `V` is known of its type. Nor do the interfaces have `Map`, `Filter` and the like, as an interface can't have generic methods: generic code calls `fields.MapSeq(m.All(), fn)`, `fields.FilterSeq` and so on, which also take what `Filter` returns.
 
 Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 

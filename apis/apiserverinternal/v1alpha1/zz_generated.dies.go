@@ -1310,6 +1310,14 @@ func (l *ServerStorageVersionListMap) All() iter.Seq2[string, *ServerStorageVers
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *ServerStorageVersionListMap) AtEach() *ServerStorageVersionDie {
+	d := new(ServerStorageVersionDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *ServerStorageVersionListMap) Map[R any](fn func(*ServerStorageVersionDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ServerStorageVersionDie) R { return fn(e) })
@@ -1396,6 +1404,14 @@ func (l *ServerStorageVersionListMapMut) All() iter.Seq2[string, *ServerStorageV
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *ServerStorageVersionListMapMut) AtEach() *ServerStorageVersionDieMut {
+	d := new(ServerStorageVersionDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *ServerStorageVersionListMapMut) Map[R any](fn func(*ServerStorageVersionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ServerStorageVersionDieMut) R { return fn(e) })
@@ -1434,6 +1450,12 @@ func (l *ServerStorageVersionListMapMut) DieReadOnly() *ServerStorageVersionList
 	return &ServerStorageVersionListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ServerStorageVersionListMapMut) DieObserve[F ~func(l *ServerStorageVersionListMapMut, c diebase.Change[*ServerStorageVersionListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *ServerStorageVersionListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -1446,16 +1468,6 @@ func (l *ServerStorageVersionListMapMut) Set(c ServerStorageVersion) {
 // absent, as intent.
 func (l *ServerStorageVersionListMapMut) Replace(src diebase.LocatedAs[[]ServerStorageVersion]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *ServerStorageVersionListMapMut) DieObserveEach(fn func(e *ServerStorageVersionDieMut, c diebase.Change[*ServerStorageVersionDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(ServerStorageVersionDieMut), new(ServerStorageVersionDie), new(ServerStorageVersionDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*ServerStorageVersionDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -1509,6 +1521,14 @@ func (l *StorageVersionConditionListMap) All() iter.Seq2[StorageVersionCondition
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *StorageVersionConditionListMap) AtEach() *StorageVersionConditionDie {
+	d := new(StorageVersionConditionDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -1597,6 +1617,14 @@ func (l *StorageVersionConditionListMapMut) All() iter.Seq2[StorageVersionCondit
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *StorageVersionConditionListMapMut) AtEach() *StorageVersionConditionDieMut {
+	d := new(StorageVersionConditionDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *StorageVersionConditionListMapMut) Map[R any](fn func(*StorageVersionConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDieMut) R { return fn(e) })
@@ -1635,6 +1663,12 @@ func (l *StorageVersionConditionListMapMut) DieReadOnly() *StorageVersionConditi
 	return &StorageVersionConditionListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *StorageVersionConditionListMapMut) DieObserve[F ~func(l *StorageVersionConditionListMapMut, c diebase.Change[*StorageVersionConditionListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *StorageVersionConditionListMapMut) Remove(k StorageVersionConditionType) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -1649,16 +1683,6 @@ func (l *StorageVersionConditionListMapMut) Set(c StorageVersionCondition) {
 // absent, as intent.
 func (l *StorageVersionConditionListMapMut) Replace(src diebase.LocatedAs[[]StorageVersionCondition]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *StorageVersionConditionListMapMut) DieObserveEach(fn func(e *StorageVersionConditionDieMut, c diebase.Change[*StorageVersionConditionDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(StorageVersionConditionDieMut), new(StorageVersionConditionDie), new(StorageVersionConditionDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*StorageVersionConditionDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -1700,6 +1724,12 @@ func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Ge
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
 	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ConditionStatusValueMut) DieObserve[F ~func(v *ConditionStatusValueMut, c diebase.Change[*ConditionStatusValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -1753,6 +1783,12 @@ func (v *StorageVersionConditionTypeValueMut) Lookup() (StorageVersionConditionT
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *StorageVersionConditionTypeValueMut) DieReadOnly() *StorageVersionConditionTypeValue {
 	return &StorageVersionConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *StorageVersionConditionTypeValueMut) DieObserve[F ~func(v *StorageVersionConditionTypeValueMut, c diebase.Change[*StorageVersionConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

@@ -242,6 +242,10 @@ func parsePath(p string) ([]pathStep, error) {
 				return nil, fmt.Errorf("unclosed [ in %q", p)
 			}
 			inner := p[1:end]
+			if inner == "*" {
+				// of every element: the list
+				return steps, nil
+			}
 			p = p[end+1:]
 			if i, err := strconv.Atoi(inner); err == nil {
 				steps = append(steps, pathStep{index: i})

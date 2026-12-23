@@ -55,6 +55,7 @@ status:
 		{".spec.containers", 6, 10},
 		{".spec.containers[name=sidecar]", 9, 10},
 		{".spec.containers[name=sidecar].image", 10, 10},
+		{".spec.containers[*].image", 6, 10},
 		{".spec.containers[0].image", 8, 8},
 		{".spec.script", 11, 13},
 		{".status.conditions[type=Ready]", 16, 16},

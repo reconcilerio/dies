@@ -26,9 +26,9 @@ import (
 
 // Observers: a die can be observed, with Observe and ObserveMut, at a
 // location within it, its target, with die.ObserveAt, or a list map's
-// elements, with its DieObserveEach. The observer is called after each
-// mutation that changes the target, with a mutable handle to the target,
-// within the die as the mutation left it, and the change, a [Change]:
+// elements, or a location within each, with its AtEach. The observer is called
+// after each mutation that changes the target, with a mutable handle to the
+// target, within the die as the mutation left it, and the change, a [Change]:
 // immutable forms of the target as the observer last saw it, and now. The
 // handle's DieRoot is the mutated die, so the observer may write anywhere in
 // it, as well as at its target.
@@ -55,7 +55,8 @@ import (
 //
 // Observers are kept by the die and every die derived from it: its stamps,
 // mutable and immutable copies, deep copies and tares. A copy of a die
-// within another keeps the observers registered at or below it. A jig's
+// within another keeps the observers registered at or below it, and one of an
+// element those registered on every element, or below. A jig's
 // observers are notified of writes through the jig, not of those made to its
 // source directly.
 
@@ -69,9 +70,9 @@ type Change[D any] struct {
 	Before, After D
 }
 
-// ObserverInfo describes an observer of a die: the location of the die it
-// was registered on, and the location it observes, its target, each within
-// the die's root; how many times it has been called, and whether it is being
+// ObserverInfo describes an observer of a die: the location of the die, or the
+// handle, it was registered on, and the location it observes, its target, each
+// within the die's root; how many times it has been called, and whether it is being
 // called now, as code it calls, a write it makes included, sees. A copy of a
 // die keeps its observers' calls; an observer of a copy of a die within
 // another has locations within the copy.
@@ -125,29 +126,51 @@ func ObserveMut[M readable[D], D ImmutableDie](m M, fn func(m M, c Change[D])) {
 	observe[D, M](r.T, r.H, r.At, fn)
 }
 
+// ObserveLocation observes a location, a mutable die or a handle of one, as
+// [ObserveAt] does of the die the location is within. It is registered at the
+// location itself, so a copy of any die with the location in it keeps it.
+func ObserveLocation[L interface {
+	Located
+	DieReadOnly() LI
+}, LI any](l L, fn func(l L, c Change[LI])) {
+	h, at, move := mover(l)
+	observeAt(h, at, at, move, fn)
+}
+
 // ObserveAt observes a mutable die at target, a location within it: a mutable
 // die within it, or a handle of its state. fn is called with the target, within
 // the die as a mutation left it, and the change, as the target's DieReadOnly
 // has it. It panics if the target isn't within the die.
+//
+// A target of every element of a list map, of its AtEach, is observed in each
+// of them: fn is called once for each element's that a mutation changes, adds
+// or removes, matched by the elements' keys, those changed or added in list
+// order and then those removed. The die may be of every element too: it is
+// observed on each, so a copy of one element keeps the observer, as of that
+// element.
 func ObserveAt[L interface {
 	Located
 	DieReadOnly() LI
 }, LI any](m MutableDie, target L, fn func(l L, c Change[LI])) {
 	h, at := dies.MustStateOf(m)
 	full, move := locate(h, target)
-	rel, ok := full.Below(at)
-	if !ok {
+	if !core.HasPrefix(full, at) {
 		panic(core.Errorf("die: the target of an observer, %s, isn't within the die it is observed on, at %s", full, at))
 	}
-	// the target of the die at a location of a holder: of the die, of a copy
-	// of it, or of its frozen states, which are only read
-	on := func(h *core.Holder, at Path) L { return move(h, core.JoinPath(at, rel)).(L) }
+	observeAt(h, at, full, move, fn)
+}
+
+// observeAt registers at a location of a holder an observer of another at or
+// below it, which move returns at a location of any holder: the die, a copy of
+// it, or its frozen states, which are only read.
+func observeAt[L interface{ DieReadOnly() LI }, LI any](h *core.Holder, at, target Path, move func(h *core.Holder, at Path) any, fn func(l L, c Change[LI])) {
 	core.Check(h.Observe(&core.Observer{
 		At:     at,
-		Target: full,
-		Read:   func(h *core.Holder, at Path) (reflect.Value, error) { return h.ValueAt(at) },
-		Fn: func(h *core.Holder, at Path, d core.Delta) error {
-			fn(on(h, at), Change[LI]{Before: on(d.Was, at).DieReadOnly(), After: on(d.Now, at).DieReadOnly()})
+		Target: target,
+		Read:   func(h *core.Holder, target Path) (reflect.Value, error) { return h.ValueAt(target) },
+		Fn: func(h *core.Holder, target Path, d core.Delta) error {
+			on := func(h *core.Holder) L { return move(h, target).(L) }
+			fn(on(h), Change[LI]{Before: on(d.Was).DieReadOnly(), After: on(d.Now).DieReadOnly()})
 			return nil
 		},
 	}))
@@ -156,21 +179,7 @@ func ObserveAt[L interface {
 // locate returns the location of the target of an observer of a die of h, and
 // a function that returns the target at a location of another holder.
 func locate(h *core.Holder, target Located) (Path, func(h *core.Holder, at Path) any) {
-	th, at, isDie := core.StateOf(target)
-	move := func(h *core.Holder, at Path) any { return dies.New(reflect.TypeOf(target).Elem(), h, at) }
-	if !isDie {
-		var ok bool
-		if th, at, ok = core.HandleStateOf(target); ok {
-			_, ok = core.MoveHandle(target, th, at)
-		}
-		if !ok {
-			panic(core.Errorf("die: the target of an observer is a %T, not a die or a handle", target))
-		}
-		move = func(h *core.Holder, at Path) any {
-			l, _ := core.MoveHandle(target, h, at)
-			return l
-		}
-	}
+	th, at, move := mover(target)
 	if th != h {
 		if t := th.Base.Type(); t != h.Base.Type() {
 			panic(core.Errorf("die: the target of an observer is within %s, not %s", t, h.Base.Type()))

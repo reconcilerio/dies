@@ -45,7 +45,7 @@ func ReadyWhen(m *gizmov2.GizmoDieMut) {
 	/*mentor:stub
 	// TODO(2): observe the conditions, with die.ObserveAt.
 	*/
-	die.ObserveAt(m, m.Status().Conditions(), func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
+	m.Status().Conditions().DieObserve(func(conditions *diemetav1.ConditionListMapMut, c die.Change[*diemetav1.ConditionListMap]) {
 		status := metav1.ConditionTrue
 		for _, t := range []string{"Configured", "Deployed"} {
 			switch {
@@ -69,9 +69,9 @@ func ReadyWhen(m *gizmov2.GizmoDieMut) {
 // now when it's added, or its status changes.
 func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) {
 	/*mentor:stub
-	// TODO(3): observe each condition, with DieObserveEach.
+	// TODO(3): observe each condition, at the conditions' AtEach.
 	*/
-	m.Status().Conditions().DieObserveEach(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
+	m.Status().Conditions().AtEach().DieObserve(func(condition *diemetav1.ConditionDieMut, c die.Change[*diemetav1.ConditionDie]) {
 		if !die.Has(c.After) {
 			// removed
 			return

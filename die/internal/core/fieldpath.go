@@ -40,6 +40,8 @@ func FieldPath(h *Holder, p Path) *field.Path {
 			fp = fp.Index(s.index)
 		case stepMapKey:
 			fp = fp.Key(s.name)
+		case stepEach:
+			fp = fp.Key("*")
 		case stepKey:
 			fp = elemPath(fp, h, p[:i], s)
 		}

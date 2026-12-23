@@ -184,33 +184,31 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 		out = append(out, e)
 		return nil
 	}
-	for i := range b.agg.Members {
-		m := &b.agg.Members[i]
-		at := v.At.join(m.Src)
+	from := func(m *Member, at Path) error {
 		if m.Expr != "" {
 			matches, err := v.Src.find(at, m.Expr)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			for _, p := range matches {
 				p = v.keyed(b, m, p)
 				if err := add(m, p, -1, nil); err != nil {
-					return nil, err
+					return err
 				}
 			}
-			continue
+			return nil
 		}
 		if m.Single {
 			has, err := v.Src.has(at)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			if has {
 				if err := add(m, at, -1, nil); err != nil {
-					return nil, err
+					return err
 				}
 			}
-			continue
+			return nil
 		}
 		lt := v.Src.typeAt(at)
 		if lt == nil {
@@ -218,17 +216,17 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 		}
 		list, err := v.Src.valueAt(at, lt)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		listKeys := v.Src.listKeys(at, keys)
 		if len(listKeys) == 0 {
 			// an atomic list's elements are found by index
 			for j := range list.Len() {
 				if err := add(m, at, j, &Holder{Base: DeepCopy(list.Index(j)), Mutable: true}); err != nil {
-					return nil, err
+					return err
 				}
 			}
-			continue
+			return nil
 		}
 		for j := range list.Len() {
 			el := list.Index(j)
@@ -238,6 +236,20 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 				vals[k] = el.FieldByIndex(sd.Field(key).index).Interface()
 			}
 			if err := add(m, at.child(KeyStep(el.Type(), listKeys, vals)), -1, nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	for i := range b.agg.Members {
+		m := &b.agg.Members[i]
+		// a source within every element of a list is one in each
+		ats, err := v.Src.locations(v.At.join(m.Src))
+		if err != nil {
+			return nil, err
+		}
+		for _, at := range ats {
+			if err := from(m, at); err != nil {
 				return nil, err
 			}
 		}
@@ -409,8 +421,9 @@ func (v *Viewing) lists(b Binding, viewed bool) []*Member {
 	var out []*Member
 	for i := range b.agg.Members {
 		m := &b.agg.Members[i]
-		// the matches of an expression are elements, not a list to add to
-		if !m.Single && m.Expr == "" && (viewed || m.View == nil) {
+		// the matches of an expression are elements, not a list to add to, and
+		// a list in every element of another is several
+		if !m.Single && m.Expr == "" && !OfEach(m.Src) && (viewed || m.View == nil) {
 			out = append(out, m)
 		}
 	}

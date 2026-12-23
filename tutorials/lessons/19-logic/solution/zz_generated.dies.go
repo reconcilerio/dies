@@ -771,6 +771,14 @@ func (l *OrderItemListMap) All() iter.Seq2[string, *OrderItemDie] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *OrderItemListMap) AtEach() *OrderItemDie {
+	d := new(OrderItemDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *OrderItemListMap) Map[R any](fn func(*OrderItemDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *OrderItemDie) R { return fn(e) })
@@ -853,6 +861,14 @@ func (l *OrderItemListMapMut) All() iter.Seq2[string, *OrderItemDieMut] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *OrderItemListMapMut) AtEach() *OrderItemDieMut {
+	d := new(OrderItemDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *OrderItemListMapMut) Map[R any](fn func(*OrderItemDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *OrderItemDieMut) R { return fn(e) })
@@ -891,6 +907,12 @@ func (l *OrderItemListMapMut) DieReadOnly() *OrderItemListMap {
 	return &OrderItemListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *OrderItemListMapMut) DieObserve[F ~func(l *OrderItemListMapMut, c diebase.Change[*OrderItemListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *OrderItemListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -901,16 +923,6 @@ func (l *OrderItemListMapMut) Set(c OrderItem) { diefields.SetByKey(&l.ListMapMu
 // absent, as intent.
 func (l *OrderItemListMapMut) Replace(src diebase.LocatedAs[[]OrderItem]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *OrderItemListMapMut) DieObserveEach(fn func(e *OrderItemDieMut, c diebase.Change[*OrderItemDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(OrderItemDieMut), new(OrderItemDie), new(OrderItemDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*OrderItemDie]{Before: before, After: after})
-	})
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

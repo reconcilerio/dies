@@ -1252,6 +1252,12 @@ func (l *ObjectReferenceItemsMut) DieReadOnly() *ObjectReferenceItems {
 	return &ObjectReferenceItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ObjectReferenceItemsMut) DieObserve[F ~func(l *ObjectReferenceItemsMut, c diebase.Change[*ObjectReferenceItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ObjectReferenceItemsMut) Set(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -1317,6 +1323,12 @@ func (v *ConcurrencyPolicyValueMut) Lookup() (ConcurrencyPolicy, bool) { return 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ConcurrencyPolicyValueMut) DieReadOnly() *ConcurrencyPolicyValue {
 	return &ConcurrencyPolicyValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ConcurrencyPolicyValueMut) DieObserve[F ~func(v *ConcurrencyPolicyValueMut, c diebase.Change[*ConcurrencyPolicyValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

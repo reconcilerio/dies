@@ -146,13 +146,28 @@ func ReadLocated(src Located, t reflect.Type) (bool, reflect.Value, error) {
 	if err != nil {
 		return false, reflect.Value{}, err
 	}
+	v, ok, err = asType(v, t)
+	if err != nil {
+		return false, reflect.Value{}, Errorf("die: replacing from %s: %w", src.DiePath(), err)
+	}
+	if !ok {
+		return false, reflect.Value{}, nil
+	}
+	return true, DeepCopy(v), nil
+}
+
+// asType returns the value of a location as a t, or false for a nil pointer
+// to one.
+func asType(v reflect.Value, t reflect.Type) (reflect.Value, bool, error) {
 	switch {
+	case !v.IsValid():
+		return v, false, nil
 	case v.Type() == t:
 	case t.Kind() == reflect.Interface:
 		// unstructured: what a value of any type is, written
 	case v.Kind() == reflect.Pointer && v.Type().Elem() == t:
 		if v.IsNil() {
-			return false, reflect.Value{}, nil
+			return v, false, nil
 		}
 		v = v.Elem()
 	case t.Kind() == reflect.Pointer && t.Elem() == v.Type():
@@ -162,7 +177,7 @@ func ReadLocated(src Located, t reflect.Type) (bool, reflect.Value, error) {
 	case t.Kind() == reflect.Slice && v.Kind() == reflect.Slice && t.Elem() == v.Type().Elem():
 		v = v.Convert(t)
 	default:
-		return false, reflect.Value{}, Errorf("die: replacing a %s from %s, a %s", t, src.DiePath(), v.Type())
+		return v, false, Errorf("die: it is a %s, not a %s", v.Type(), t)
 	}
-	return true, DeepCopy(v), nil
+	return v, true, nil
 }

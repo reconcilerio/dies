@@ -4450,6 +4450,12 @@ func (l *Int32ItemsMut) Every[B ~bool](fn func(int, *diefields.Int32ValueMut) B)
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *Int32ItemsMut) DieReadOnly() *Int32Items { return &Int32Items{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *Int32ItemsMut) DieObserve[F ~func(l *Int32ItemsMut, c diebase.Change[*Int32Items])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *Int32ItemsMut) Set(items ...diebase.LocatedAs[int32]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -4611,6 +4617,12 @@ func (l *JobConditionItemsMut) Every[B ~bool](fn func(int, *JobConditionDieMut) 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *JobConditionItemsMut) DieReadOnly() *JobConditionItems {
 	return &JobConditionItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *JobConditionItemsMut) DieObserve[F ~func(l *JobConditionItemsMut, c diebase.Change[*JobConditionItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -4778,6 +4790,12 @@ func (l *ObjectReferenceItemsMut) Every[B ~bool](fn func(int, *diecorev1.ObjectR
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *ObjectReferenceItemsMut) DieReadOnly() *ObjectReferenceItems {
 	return &ObjectReferenceItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ObjectReferenceItemsMut) DieObserve[F ~func(l *ObjectReferenceItemsMut, c diebase.Change[*ObjectReferenceItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -4951,6 +4969,12 @@ func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) DieReadOnly() *PodFailu
 	return &PodFailurePolicyOnPodConditionsPatternItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) DieObserve[F ~func(l *PodFailurePolicyOnPodConditionsPatternItemsMut, c diebase.Change[*PodFailurePolicyOnPodConditionsPatternItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Set(items ...diebase.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -5118,6 +5142,12 @@ func (l *PodFailurePolicyRuleItemsMut) DieReadOnly() *PodFailurePolicyRuleItems 
 	return &PodFailurePolicyRuleItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PodFailurePolicyRuleItemsMut) DieObserve[F ~func(l *PodFailurePolicyRuleItemsMut, c diebase.Change[*PodFailurePolicyRuleItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *PodFailurePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PodFailurePolicyRule]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -5283,6 +5313,12 @@ func (l *SuccessPolicyRuleItemsMut) DieReadOnly() *SuccessPolicyRuleItems {
 	return &SuccessPolicyRuleItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *SuccessPolicyRuleItemsMut) DieObserve[F ~func(l *SuccessPolicyRuleItemsMut, c diebase.Change[*SuccessPolicyRuleItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *SuccessPolicyRuleItemsMut) Set(items ...diebase.LocatedAs[SuccessPolicyRule]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -5438,6 +5474,12 @@ func (l *UIDItemsMut) Every[B ~bool](fn func(int, *diefields.UIDValueMut) B) boo
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *UIDItemsMut) DieReadOnly() *UIDItems { return &UIDItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *UIDItemsMut) DieObserve[F ~func(l *UIDItemsMut, c diebase.Change[*UIDItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *UIDItemsMut) Set(items ...diebase.LocatedAs[types.UID]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -5514,6 +5556,14 @@ func (l *WorkloadPodGroupResourceClaimListMap) All() iter.Seq2[string, *diesched
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *WorkloadPodGroupResourceClaimListMap) AtEach() *dieschedulingv1.WorkloadPodGroupResourceClaimDie {
+	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -5603,6 +5653,14 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) All() iter.Seq2[string, *diesc
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *WorkloadPodGroupResourceClaimListMapMut) AtEach() *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
+	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Map[R any](fn func(*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) R { return fn(e) })
@@ -5641,6 +5699,12 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) DieReadOnly() *WorkloadPodGrou
 	return &WorkloadPodGroupResourceClaimListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserve[F ~func(l *WorkloadPodGroupResourceClaimListMapMut, c diebase.Change[*WorkloadPodGroupResourceClaimListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Remove(k string) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -5655,16 +5719,6 @@ func (l *WorkloadPodGroupResourceClaimListMapMut) Set(c dieschedulingv1.Workload
 // absent, as intent.
 func (l *WorkloadPodGroupResourceClaimListMapMut) Replace(src diebase.LocatedAs[[]dieschedulingv1.WorkloadPodGroupResourceClaim]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserveEach(fn func(e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, c diebase.Change[*dieschedulingv1.WorkloadPodGroupResourceClaimDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut), new(dieschedulingv1.WorkloadPodGroupResourceClaimDie), new(dieschedulingv1.WorkloadPodGroupResourceClaimDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*dieschedulingv1.WorkloadPodGroupResourceClaimDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -5724,6 +5778,12 @@ func (v *CompletionModeOptionalMut) DieReadOnly() *CompletionModeOptional {
 	return &CompletionModeOptional{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *CompletionModeOptionalMut) DieObserve[F ~func(v *CompletionModeOptionalMut, c diebase.Change[*CompletionModeOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *CompletionModeOptionalMut) Set(x CompletionMode) {
 	diefields.SetOptional(&v.OptionalMutBase, &x)
@@ -5775,6 +5835,12 @@ func (v *ConcurrencyPolicyValueMut) DieReadOnly() *ConcurrencyPolicyValue {
 	return &ConcurrencyPolicyValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ConcurrencyPolicyValueMut) DieObserve[F ~func(v *ConcurrencyPolicyValueMut, c diebase.Change[*ConcurrencyPolicyValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *ConcurrencyPolicyValueMut) Set(x ConcurrencyPolicy) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -5822,6 +5888,12 @@ func (v *JobConditionTypeValueMut) Lookup() (JobConditionType, bool) { return v.
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *JobConditionTypeValueMut) DieReadOnly() *JobConditionTypeValue {
 	return &JobConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *JobConditionTypeValueMut) DieObserve[F ~func(v *JobConditionTypeValueMut, c diebase.Change[*JobConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -5877,6 +5949,12 @@ func (v *PodFailurePolicyActionValueMut) DieReadOnly() *PodFailurePolicyActionVa
 	return &PodFailurePolicyActionValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PodFailurePolicyActionValueMut) DieObserve[F ~func(v *PodFailurePolicyActionValueMut, c diebase.Change[*PodFailurePolicyActionValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *PodFailurePolicyActionValueMut) Set(x PodFailurePolicyAction) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -5930,6 +6008,12 @@ func (v *PodFailurePolicyOnExitCodesOperatorValueMut) Lookup() (PodFailurePolicy
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PodFailurePolicyOnExitCodesOperatorValueMut) DieReadOnly() *PodFailurePolicyOnExitCodesOperatorValue {
 	return &PodFailurePolicyOnExitCodesOperatorValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PodFailurePolicyOnExitCodesOperatorValueMut) DieObserve[F ~func(v *PodFailurePolicyOnExitCodesOperatorValueMut, c diebase.Change[*PodFailurePolicyOnExitCodesOperatorValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -5999,6 +6083,12 @@ func (v *PodReplacementPolicyOptionalMut) Lookup() (PodReplacementPolicy, bool) 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PodReplacementPolicyOptionalMut) DieReadOnly() *PodReplacementPolicyOptional {
 	return &PodReplacementPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PodReplacementPolicyOptionalMut) DieObserve[F ~func(v *PodReplacementPolicyOptionalMut, c diebase.Change[*PodReplacementPolicyOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

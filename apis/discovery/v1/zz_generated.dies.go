@@ -1864,6 +1864,12 @@ func (l *EndpointItemsMut) Every[B ~bool](fn func(int, *EndpointDieMut) B) bool 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *EndpointItemsMut) DieReadOnly() *EndpointItems { return &EndpointItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *EndpointItemsMut) DieObserve[F ~func(l *EndpointItemsMut, c diebase.Change[*EndpointItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *EndpointItemsMut) Set(items ...diebase.LocatedAs[Endpoint]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2029,6 +2035,12 @@ func (l *EndpointPortItemsMut) DieReadOnly() *EndpointPortItems {
 	return &EndpointPortItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *EndpointPortItemsMut) DieObserve[F ~func(l *EndpointPortItemsMut, c diebase.Change[*EndpointPortItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *EndpointPortItemsMut) Set(items ...diebase.LocatedAs[EndpointPort]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2188,6 +2200,12 @@ func (l *ForNodeItemsMut) Every[B ~bool](fn func(int, *ForNodeDieMut) B) bool {
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *ForNodeItemsMut) DieReadOnly() *ForNodeItems { return &ForNodeItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ForNodeItemsMut) DieObserve[F ~func(l *ForNodeItemsMut, c diebase.Change[*ForNodeItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ForNodeItemsMut) Set(items ...diebase.LocatedAs[ForNode]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2345,6 +2363,12 @@ func (l *ForZoneItemsMut) Every[B ~bool](fn func(int, *ForZoneDieMut) B) bool {
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *ForZoneItemsMut) DieReadOnly() *ForZoneItems { return &ForZoneItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ForZoneItemsMut) DieObserve[F ~func(l *ForZoneItemsMut, c diebase.Change[*ForZoneItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ForZoneItemsMut) Set(items ...diebase.LocatedAs[ForZone]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2406,6 +2430,12 @@ func (v *AddressTypeValueMut) Lookup() (AddressType, bool) { return v.Get(), v.H
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *AddressTypeValueMut) DieReadOnly() *AddressTypeValue {
 	return &AddressTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *AddressTypeValueMut) DieObserve[F ~func(v *AddressTypeValueMut, c diebase.Change[*AddressTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -2471,6 +2501,12 @@ func (v *ProtocolOptionalMut) Lookup() (diecorev1.Protocol, bool) { return v.Get
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ProtocolOptionalMut) DieReadOnly() *ProtocolOptional {
 	return &ProtocolOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ProtocolOptionalMut) DieObserve[F ~func(v *ProtocolOptionalMut, c diebase.Change[*ProtocolOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

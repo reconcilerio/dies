@@ -144,7 +144,7 @@ func TestCapstone(t *testing.T) {
 		check.Equal(t, "A reconcile without an error should be Ready.", ready.Status().Get(), metav1.ConditionTrue)
 		check.Equal(t, "Its reason should be ConfigMapApplied.", ready.Reason().Get(), "ConfigMapApplied")
 		check.True(t, "A new condition's lastTransitionTime should be now.", ready.LastTransitionTime().Get().Time.Equal(earlier.Time),
-			"observe each condition with m.Status().Conditions().DieObserveEach, before writing them, as in lesson 24.")
+			"observe each condition with m.Status().Conditions().AtEach().DieObserve, before writing them, as in lesson 24.")
 
 		failed := check.Call(t, func() *gizmov2.GizmoDie {
 			return capstone.Status(got, errors.New("the oven is cold"), clock(later))

@@ -5871,6 +5871,12 @@ func (l *AddressableItemsMut) DieReadOnly() *AddressableItems {
 	return &AddressableItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *AddressableItemsMut) DieObserve[F ~func(l *AddressableItemsMut, c diebase.Change[*AddressableItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *AddressableItemsMut) Set(items ...diebase.LocatedAs[Addressable]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -6038,6 +6044,12 @@ func (l *CloudEventAttributesItemsMut) DieReadOnly() *CloudEventAttributesItems 
 	return &CloudEventAttributesItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *CloudEventAttributesItemsMut) DieObserve[F ~func(l *CloudEventAttributesItemsMut, c diebase.Change[*CloudEventAttributesItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *CloudEventAttributesItemsMut) Set(items ...diebase.LocatedAs[CloudEventAttributes]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -6203,6 +6215,12 @@ func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
 	return &ConditionItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ConditionItemsMut) DieObserve[F ~func(l *ConditionItemsMut, c diebase.Change[*ConditionItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ConditionItemsMut) Set(items ...diebase.LocatedAs[apis.Condition]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -6279,6 +6297,12 @@ func (v *URLOptionalMut) Lookup() (apis.URL, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *URLOptionalMut) DieReadOnly() *URLOptional { return &URLOptional{ValueBase: v.ValueBase} }
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *URLOptionalMut) DieObserve[F ~func(v *URLOptionalMut, c diebase.Change[*URLOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
 
 // Set records the value as intent, even when it is the zero value.
 func (v *URLOptionalMut) Set(x apis.URL) { diefields.SetOptional(&v.OptionalMutBase, &x) }

@@ -865,6 +865,12 @@ func (v *MicroTimeValueMut) DieReadOnly() *MicroTimeValue {
 	return &MicroTimeValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *MicroTimeValueMut) DieObserve[F ~func(v *MicroTimeValueMut, c diebase.Change[*MicroTimeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *MicroTimeValueMut) Set(x diemetav1.MicroTime) { diefields.SetValue(&v.ValueMutBase, &x) }
 

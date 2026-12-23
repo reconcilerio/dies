@@ -17,7 +17,10 @@ limitations under the License.
 package base
 
 import (
+	"reflect"
+
 	"reconciler.io/dies/v2/die/internal/core"
+	"reconciler.io/dies/v2/die/internal/dies"
 )
 
 // Path is a location in an object's wire schema: a sequence of steps, such
@@ -49,4 +52,42 @@ type LocatedAs[X any] = interface {
 type LocatedAsPtr[P any] = interface {
 	Located
 	DieValue(P)
+}
+
+// Locations returns the locations that l, a die or a handle, is of, of its
+// type and within its root: for one through every element of a list map, by
+// its AtEach, one within each element there is now, in list order, and
+// otherwise l's own. A location is returned whether or not anything is present
+// there, so it can be written.
+func Locations[L Located](l L) []L {
+	h, at, move := mover(l)
+	ps := core.Must(h.Locations(at))
+	out := make([]L, len(ps))
+	for i, p := range ps {
+		out[i] = move(h, p).(L)
+	}
+	return out
+}
+
+// Values returns copies of the values present at the [Locations] of l.
+func Values[X any](l LocatedAs[X]) []X {
+	h, at, _ := mover(l)
+	return core.Must(h.Values(at, reflect.TypeFor[X]())).Interface().([]X)
+}
+
+// mover returns the state a die or a handle is of, its location, and a
+// function that returns it at another location, of any holder.
+func mover(l Located) (*core.Holder, Path, func(h *core.Holder, at Path) any) {
+	if h, at, ok := core.StateOf(l); ok {
+		return h, at, func(h *core.Holder, at Path) any { return dies.New(reflect.TypeOf(l).Elem(), h, at) }
+	}
+	if h, at, ok := core.HandleStateOf(l); ok {
+		if _, ok = core.MoveHandle(l, h, at); ok {
+			return h, at, func(h *core.Holder, at Path) any {
+				l, _ := core.MoveHandle(l, h, at)
+				return l
+			}
+		}
+	}
+	panic(core.Errorf("die: %T is not a die or a declared handle", l))
 }

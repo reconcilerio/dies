@@ -2678,6 +2678,12 @@ func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
 	return &ConditionItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ConditionItemsMut) DieObserve[F ~func(l *ConditionItemsMut, c diebase.Change[*ConditionItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ConditionItemsMut) Set(items ...diebase.LocatedAs[kappctrlv1alpha1.Condition]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2845,6 +2851,12 @@ func (l *PackageInstallValuesItemsMut) DieReadOnly() *PackageInstallValuesItems 
 	return &PackageInstallValuesItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PackageInstallValuesItemsMut) DieObserve[F ~func(l *PackageInstallValuesItemsMut, c diebase.Change[*PackageInstallValuesItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *PackageInstallValuesItemsMut) Set(items ...diebase.LocatedAs[PackageInstallValues]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2928,6 +2940,12 @@ func (v *DurationOptionalMut) DieReadOnly() *DurationOptional {
 	return &DurationOptional{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DurationOptionalMut) DieObserve[F ~func(v *DurationOptionalMut, c diebase.Change[*DurationOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *DurationOptionalMut) Set(x diemetav1.Duration) {
 	diefields.SetOptional(&v.OptionalMutBase, &x)
@@ -2972,6 +2990,12 @@ func (v *IntValueMut) Lookup() (int, bool) { return v.Get(), v.Has() }
 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *IntValueMut) DieReadOnly() *IntValue { return &IntValue{ValueBase: v.ValueBase} }
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *IntValueMut) DieObserve[F ~func(v *IntValueMut, c diebase.Change[*IntValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
 
 // Set records the value as intent, even when it is the zero value.
 func (v *IntValueMut) Set(x int) { diefields.SetValue(&v.ValueMutBase, &x) }

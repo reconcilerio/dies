@@ -26,7 +26,7 @@ In one stamp of the gizmo, register an observer of the conditions first, as less
 
 ## Task 3: Transitions, generation, Ready
 
-`m.Status().Conditions().DieObserveEach(…)`, setting `condition.LastTransitionTime()` to `now()`. Then set `m.Status().ObservedGeneration()` to `m.Metadata().Generation().Get()`, and the `Status()`, `Reason()` and `Message()` of `m.Status().Conditions().At("Ready")`, as `reconcileErr` decides.
+`m.Status().Conditions().AtEach().DieObserve(…)`, setting `condition.LastTransitionTime()` to `now()`. Then set `m.Status().ObservedGeneration()` to `m.Metadata().Generation().Get()`, and the `Status()`, `Reason()` and `Message()` of `m.Status().Conditions().At("Ready")`, as `reconcileErr` decides.
 
 ## Task 4: Missing or paused: nothing to do
 

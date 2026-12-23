@@ -781,6 +781,12 @@ func (v *CoordinatedLeaseStrategyValueMut) DieReadOnly() *CoordinatedLeaseStrate
 	return &CoordinatedLeaseStrategyValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *CoordinatedLeaseStrategyValueMut) DieObserve[F ~func(v *CoordinatedLeaseStrategyValueMut, c diebase.Change[*CoordinatedLeaseStrategyValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *CoordinatedLeaseStrategyValueMut) Set(x diecoordinationv1.CoordinatedLeaseStrategy) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -846,6 +852,12 @@ func (v *MicroTimeOptionalMut) Lookup() (diemetav1.MicroTime, bool) { return v.G
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *MicroTimeOptionalMut) DieReadOnly() *MicroTimeOptional {
 	return &MicroTimeOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *MicroTimeOptionalMut) DieObserve[F ~func(v *MicroTimeOptionalMut, c diebase.Change[*MicroTimeOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

@@ -28,7 +28,8 @@ import (
 // K, whose dies are CD, for generic code.
 //
 // A declared handle also has Map, Reduce, Filter, Find, Any and Every, which
-// generic code calls as [MapSeq] and the like, with what All returns.
+// generic code calls as [MapSeq] and the like, with what All returns, and a
+// mutable one DieObserve, which it calls as [base.ObserveAt].
 type ListMap[C, CD, K any] interface {
 	base.LocatedAs[[]C]
 	// Get returns a copy of the list, or nil when it is absent, as a whole
@@ -52,12 +53,26 @@ type ListMap[C, CD, K any] interface {
 	// All yields each element's key and attached die, in list order. Elements
 	// can be removed while ranging.
 	All() iter.Seq2[K, CD]
+	// AtEach returns the die of every element of the list, those it will
+	// have too, as a location: it, or a location within it, such as
+	// AtEach().Image(). It is one to pass on, not to read or write, which
+	// panics, as it isn't one element: a mutable one's DieObserve observes
+	// it, and is called once for each element whose value there a mutation
+	// changes, adds or removes, with that element's location; to die.Values
+	// and die.Locations, for what is there now; to die.Only and die.Except,
+	// for the intent of each; to a comparison's IgnoreFields; and to a jig's
+	// binding, of jigs.One and jigs.Each.
+	//
+	//	d.Spec().Containers().AtEach().DieObserve(fn)
+	//
+	// The change of an element added, or removed, has it absent before, or
+	// after, as base.Has tells; writing to a removed element adds it again.
+	AtEach() CD
 }
 
 // ListMapMut is the handle of the list map of a mutable die, whose element
-// dies, CDM, are mutable, for generic code. CD is the immutable die of an
-// element, which an observer's change has.
-type ListMapMut[C, CD, CDM, K any] interface {
+// dies, CDM, are mutable, for generic code.
+type ListMapMut[C, CDM, K any] interface {
 	ListMap[C, CDM, K]
 	// Remove removes the element with key k.
 	Remove(k K)
@@ -81,25 +96,6 @@ type ListMapMut[C, CD, CDM, K any] interface {
 	//
 	//	current.Status().Conditions().Replace(desired.Status().Conditions())
 	Replace(src base.LocatedAs[[]C])
-	// DieObserveEach observes each element of the list: after each mutation
-	// of the list, fn is called once for each element it changed, added or
-	// removed, with the element's die, mutable, and the element's change, as
-	// immutable dies of the element as the observer last saw it and now, so
-	// the elements come matched by key. Changed and added elements are called
-	// in list order, then removed ones, in the order they were. The die of an
-	// element that was absent, or is, reads as absent, so base.Has tells an
-	// added or removed element; writing through a removed element's die adds
-	// it again.
-	//
-	// It is an observer of the list, as die.ObserveAt registers one: it is
-	// kept by the dies derived from the die, cascades, settles and is held
-	// within an atomic stamp, as other observers are. An element's die reads
-	// it as it is, which another element's observer may have changed since the
-	// change, as the observer is then called again.
-	//
-	// The list of an immutable die is observed within a stamp of its root, as
-	// a die within one is.
-	DieObserveEach(fn func(e CDM, c base.Change[CD]))
 }
 
 // ListMapBase is the base of a [ListMap].
@@ -171,64 +167,7 @@ func ReplaceListMap(l *ListMapMutBase, src base.Located) {
 	core.Check(core.ReplaceAt(l.h, l.at, nil, src))
 }
 
-// ElemChange is a change to an element of a list map.
-type ElemChange struct {
-	h, was, now *core.Holder
-	at          base.Path
-}
-
-// To makes elem, a new mutable die, the element's, and before and after, new
-// immutable dies, the element's as it was and is.
-func (c ElemChange) To(elem, before, after any) {
-	core.SetState(before, c.was, c.at)
-	core.SetState(after, c.now, c.at)
-	core.SetState(elem, c.h, c.at)
-}
-
-// ObserveElems observes each element of a list map.
-func ObserveElems(l *ListMapMutBase, fn func(ElemChange)) {
-	elem, keys := l.elem(), l.f.fd.Keys
-	core.Check(l.h.Observe(&core.Observer{
-		At:     l.at,
-		Target: l.at,
-		Read:   func(h *core.Holder, at core.Path) (reflect.Value, error) { return h.ValueAt(at) },
-		Fn: func(h *core.Holder, at core.Path, d core.Delta) error {
-			was, wasOrder := byKey(elem, keys, d.Before)
-			now, order := byKey(elem, keys, d.After)
-			call := func(s core.Step) {
-				fn(ElemChange{h: h, was: d.Was, now: d.Now, at: core.ChildPath(at, s)})
-			}
-			for _, s := range order {
-				if b, had := was[core.StepID(s)]; had && reflect.DeepEqual(now[core.StepID(s)], b) {
-					continue
-				}
-				call(s)
-			}
-			for _, s := range wasOrder {
-				if _, has := now[core.StepID(s)]; !has {
-					call(s)
-				}
-			}
-			return nil
-		},
-	}))
-}
-
-// byKey returns the elements of a value of a list map by the ids of their
-// steps, with the steps in list order.
-func byKey(elem reflect.Type, keys []string, v reflect.Value) (map[string]any, []core.Step) {
-	for v.IsValid() && (v.Kind() == reflect.Interface || v.Kind() == reflect.Pointer) && !v.IsNil() {
-		v = v.Elem()
-	}
-	out := map[string]any{}
-	var order []core.Step
-	if !v.IsValid() || v.Kind() != reflect.Slice {
-		return out, order
-	}
-	for i := range v.Len() {
-		s := core.KeyStepOf(elem, keys, v.Index(i))
-		out[core.StepID(s)] = v.Index(i).Interface()
-		order = append(order, s)
-	}
-	return out, order
+// EachElem makes to, a new die, the die of every element of a list map.
+func EachElem(l *ListMapBase, to any) {
+	core.SetState(to, l.h, core.ChildPath(l.at, core.EachStep(l.elem(), l.f.fd.Keys)))
 }

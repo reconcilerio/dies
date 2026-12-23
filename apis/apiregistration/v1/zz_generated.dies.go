@@ -1368,6 +1368,14 @@ func (l *APIServiceConditionListMap) All() iter.Seq2[APIServiceConditionType, *A
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APIServiceConditionListMap) AtEach() *APIServiceConditionDie {
+	d := new(APIServiceConditionDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *APIServiceConditionListMap) Map[R any](fn func(*APIServiceConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDie) R { return fn(e) })
@@ -1454,6 +1462,14 @@ func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType,
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *APIServiceConditionListMapMut) AtEach() *APIServiceConditionDieMut {
+	d := new(APIServiceConditionDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *APIServiceConditionListMapMut) Map[R any](fn func(*APIServiceConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) R { return fn(e) })
@@ -1492,6 +1508,12 @@ func (l *APIServiceConditionListMapMut) DieReadOnly() *APIServiceConditionListMa
 	return &APIServiceConditionListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *APIServiceConditionListMapMut) DieObserve[F ~func(l *APIServiceConditionListMapMut, c diebase.Change[*APIServiceConditionListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *APIServiceConditionListMapMut) Remove(k APIServiceConditionType) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -1506,16 +1528,6 @@ func (l *APIServiceConditionListMapMut) Set(c APIServiceCondition) {
 // absent, as intent.
 func (l *APIServiceConditionListMapMut) Replace(src diebase.LocatedAs[[]APIServiceCondition]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *APIServiceConditionListMapMut) DieObserveEach(fn func(e *APIServiceConditionDieMut, c diebase.Change[*APIServiceConditionDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(APIServiceConditionDieMut), new(APIServiceConditionDie), new(APIServiceConditionDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*APIServiceConditionDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -1561,6 +1573,12 @@ func (v *APIServiceConditionTypeValueMut) Lookup() (APIServiceConditionType, boo
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *APIServiceConditionTypeValueMut) DieReadOnly() *APIServiceConditionTypeValue {
 	return &APIServiceConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *APIServiceConditionTypeValueMut) DieObserve[F ~func(v *APIServiceConditionTypeValueMut, c diebase.Change[*APIServiceConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -1612,6 +1630,12 @@ func (v *ConditionStatusValueMut) Lookup() (ConditionStatus, bool) { return v.Ge
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ConditionStatusValueMut) DieReadOnly() *ConditionStatusValue {
 	return &ConditionStatusValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ConditionStatusValueMut) DieObserve[F ~func(v *ConditionStatusValueMut, c diebase.Change[*ConditionStatusValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

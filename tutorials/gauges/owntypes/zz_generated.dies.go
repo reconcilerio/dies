@@ -933,6 +933,14 @@ func (l *IngredientListMap) All() iter.Seq2[string, *IngredientDie] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *IngredientListMap) AtEach() *IngredientDie {
+	d := new(IngredientDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *IngredientListMap) Map[R any](fn func(*IngredientDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDie) R { return fn(e) })
@@ -1015,6 +1023,14 @@ func (l *IngredientListMapMut) All() iter.Seq2[string, *IngredientDieMut] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *IngredientListMapMut) AtEach() *IngredientDieMut {
+	d := new(IngredientDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *IngredientListMapMut) Map[R any](fn func(*IngredientDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *IngredientDieMut) R { return fn(e) })
@@ -1053,6 +1069,12 @@ func (l *IngredientListMapMut) DieReadOnly() *IngredientListMap {
 	return &IngredientListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *IngredientListMapMut) DieObserve[F ~func(l *IngredientListMapMut, c diebase.Change[*IngredientListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *IngredientListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -1063,16 +1085,6 @@ func (l *IngredientListMapMut) Set(c Ingredient) { diefields.SetByKey(&l.ListMap
 // absent, as intent.
 func (l *IngredientListMapMut) Replace(src diebase.LocatedAs[[]Ingredient]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *IngredientListMapMut) DieObserveEach(fn func(e *IngredientDieMut, c diebase.Change[*IngredientDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(IngredientDieMut), new(IngredientDie), new(IngredientDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*IngredientDie]{Before: before, After: after})
-	})
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{
