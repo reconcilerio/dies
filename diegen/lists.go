@@ -161,6 +161,7 @@ func (pg *pkgGen) emitListType(name string, l *listType) {
 		f.p("		}")
 		f.p("	}")
 		f.p("}")
+		pg.emitFuncs("l", on, "int", handle, false)
 	}
 	var ed, edm string
 	if die {
@@ -248,6 +249,7 @@ func (pg *pkgGen) emitListMapType(name string, l *listType) {
 		f.p("		}")
 		f.p("	}")
 		f.p("}")
+		pg.emitFuncs("l", on, k, handle, true)
 	}
 	keys := strings.Join(l.keys, ", ")
 	f.noDeepCopy()

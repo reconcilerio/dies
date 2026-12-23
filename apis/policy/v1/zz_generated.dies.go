@@ -1186,6 +1186,37 @@ func (m *TimeMap) All() iter.Seq2[string, diemetav1.Time] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (m *TimeMap) Map[R any](fn func(string, diemetav1.Time) R) []R {
+	return diefields.MapSeq(m.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (m *TimeMap) Reduce[A any](initial A, fn func(A, string, diemetav1.Time) A) A {
+	return diefields.ReduceSeq(m.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (m *TimeMap) Filter[B ~bool](fn func(string, diemetav1.Time) B) iter.Seq2[string, diemetav1.Time] {
+	return diefields.FilterSeq(m.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (m *TimeMap) Find[B ~bool](fn func(string, diemetav1.Time) B) (string, diemetav1.Time, bool) {
+	return diefields.FindSeq(m.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (m *TimeMap) Any[B ~bool](fn func(string, diemetav1.Time) B) bool {
+	return diefields.AnySeq(m.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (m *TimeMap) Every[B ~bool](fn func(string, diemetav1.Time) B) bool {
+	return diefields.EverySeq(m.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1234,6 +1265,37 @@ func (m *TimeMapMut) All() iter.Seq2[string, diemetav1.Time] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (m *TimeMapMut) Map[R any](fn func(string, diemetav1.Time) R) []R {
+	return diefields.MapSeq(m.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (m *TimeMapMut) Reduce[A any](initial A, fn func(A, string, diemetav1.Time) A) A {
+	return diefields.ReduceSeq(m.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (m *TimeMapMut) Filter[B ~bool](fn func(string, diemetav1.Time) B) iter.Seq2[string, diemetav1.Time] {
+	return diefields.FilterSeq(m.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (m *TimeMapMut) Find[B ~bool](fn func(string, diemetav1.Time) B) (string, diemetav1.Time, bool) {
+	return diefields.FindSeq(m.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (m *TimeMapMut) Any[B ~bool](fn func(string, diemetav1.Time) B) bool {
+	return diefields.AnySeq(m.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (m *TimeMapMut) Every[B ~bool](fn func(string, diemetav1.Time) B) bool {
+	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.

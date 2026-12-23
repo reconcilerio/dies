@@ -1044,6 +1044,39 @@ func (l *APIServiceConditionListMap) All() iter.Seq2[APIServiceConditionType, *A
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *APIServiceConditionListMap) Map[R any](fn func(*APIServiceConditionDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *APIServiceConditionListMap) Reduce[A any](initial A, fn func(A, *APIServiceConditionDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ APIServiceConditionType, e *APIServiceConditionDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *APIServiceConditionListMap) Filter[B ~bool](fn func(*APIServiceConditionDie) B) iter.Seq2[APIServiceConditionType, *APIServiceConditionDie] {
+	return diefields.FilterSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *APIServiceConditionListMap) Find[B ~bool](fn func(*APIServiceConditionDie) B) (*APIServiceConditionDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *APIServiceConditionListMap) Any[B ~bool](fn func(*APIServiceConditionDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *APIServiceConditionListMap) Every[B ~bool](fn func(*APIServiceConditionDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1095,6 +1128,39 @@ func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType,
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *APIServiceConditionListMapMut) Map[R any](fn func(*APIServiceConditionDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *APIServiceConditionListMapMut) Reduce[A any](initial A, fn func(A, *APIServiceConditionDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ APIServiceConditionType, e *APIServiceConditionDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *APIServiceConditionListMapMut) Filter[B ~bool](fn func(*APIServiceConditionDieMut) B) iter.Seq2[APIServiceConditionType, *APIServiceConditionDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *APIServiceConditionListMapMut) Find[B ~bool](fn func(*APIServiceConditionDieMut) B) (*APIServiceConditionDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *APIServiceConditionListMapMut) Any[B ~bool](fn func(*APIServiceConditionDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *APIServiceConditionListMapMut) Every[B ~bool](fn func(*APIServiceConditionDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ APIServiceConditionType, e *APIServiceConditionDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

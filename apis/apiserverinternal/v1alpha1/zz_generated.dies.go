@@ -986,6 +986,39 @@ func (l *ServerStorageVersionListMap) All() iter.Seq2[string, *ServerStorageVers
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *ServerStorageVersionListMap) Map[R any](fn func(*ServerStorageVersionDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ServerStorageVersionDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ServerStorageVersionListMap) Reduce[A any](initial A, fn func(A, *ServerStorageVersionDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ServerStorageVersionDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ServerStorageVersionListMap) Filter[B ~bool](fn func(*ServerStorageVersionDie) B) iter.Seq2[string, *ServerStorageVersionDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ServerStorageVersionDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *ServerStorageVersionListMap) Find[B ~bool](fn func(*ServerStorageVersionDie) B) (*ServerStorageVersionDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ServerStorageVersionDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ServerStorageVersionListMap) Any[B ~bool](fn func(*ServerStorageVersionDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ServerStorageVersionDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ServerStorageVersionListMap) Every[B ~bool](fn func(*ServerStorageVersionDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ServerStorageVersionDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1037,6 +1070,39 @@ func (l *ServerStorageVersionListMapMut) All() iter.Seq2[string, *ServerStorageV
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *ServerStorageVersionListMapMut) Map[R any](fn func(*ServerStorageVersionDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ServerStorageVersionDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ServerStorageVersionListMapMut) Reduce[A any](initial A, fn func(A, *ServerStorageVersionDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ServerStorageVersionDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ServerStorageVersionListMapMut) Filter[B ~bool](fn func(*ServerStorageVersionDieMut) B) iter.Seq2[string, *ServerStorageVersionDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ServerStorageVersionDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *ServerStorageVersionListMapMut) Find[B ~bool](fn func(*ServerStorageVersionDieMut) B) (*ServerStorageVersionDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ServerStorageVersionDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ServerStorageVersionListMapMut) Any[B ~bool](fn func(*ServerStorageVersionDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ServerStorageVersionDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ServerStorageVersionListMapMut) Every[B ~bool](fn func(*ServerStorageVersionDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ServerStorageVersionDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -1121,6 +1187,39 @@ func (l *StorageVersionConditionListMap) All() iter.Seq2[StorageVersionCondition
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *StorageVersionConditionListMap) Map[R any](fn func(*StorageVersionConditionDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *StorageVersionConditionListMap) Reduce[A any](initial A, fn func(A, *StorageVersionConditionDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ StorageVersionConditionType, e *StorageVersionConditionDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *StorageVersionConditionListMap) Filter[B ~bool](fn func(*StorageVersionConditionDie) B) iter.Seq2[StorageVersionConditionType, *StorageVersionConditionDie] {
+	return diefields.FilterSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *StorageVersionConditionListMap) Find[B ~bool](fn func(*StorageVersionConditionDie) B) (*StorageVersionConditionDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *StorageVersionConditionListMap) Any[B ~bool](fn func(*StorageVersionConditionDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *StorageVersionConditionListMap) Every[B ~bool](fn func(*StorageVersionConditionDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1172,6 +1271,39 @@ func (l *StorageVersionConditionListMapMut) All() iter.Seq2[StorageVersionCondit
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *StorageVersionConditionListMapMut) Map[R any](fn func(*StorageVersionConditionDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *StorageVersionConditionListMapMut) Reduce[A any](initial A, fn func(A, *StorageVersionConditionDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ StorageVersionConditionType, e *StorageVersionConditionDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *StorageVersionConditionListMapMut) Filter[B ~bool](fn func(*StorageVersionConditionDieMut) B) iter.Seq2[StorageVersionConditionType, *StorageVersionConditionDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *StorageVersionConditionListMapMut) Find[B ~bool](fn func(*StorageVersionConditionDieMut) B) (*StorageVersionConditionDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *StorageVersionConditionListMapMut) Any[B ~bool](fn func(*StorageVersionConditionDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *StorageVersionConditionListMapMut) Every[B ~bool](fn func(*StorageVersionConditionDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ StorageVersionConditionType, e *StorageVersionConditionDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

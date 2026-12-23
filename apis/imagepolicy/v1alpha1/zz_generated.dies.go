@@ -764,6 +764,37 @@ func (l *ImageReviewContainerSpecItems) All() iter.Seq2[int, *ImageReviewContain
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *ImageReviewContainerSpecItems) Map[R any](fn func(int, *ImageReviewContainerSpecDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ImageReviewContainerSpecItems) Reduce[A any](initial A, fn func(A, int, *ImageReviewContainerSpecDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ImageReviewContainerSpecItems) Filter[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) iter.Seq2[int, *ImageReviewContainerSpecDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *ImageReviewContainerSpecItems) Find[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) (int, *ImageReviewContainerSpecDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ImageReviewContainerSpecItems) Any[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ImageReviewContainerSpecItems) Every[B ~bool](fn func(int, *ImageReviewContainerSpecDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -800,6 +831,37 @@ func (l *ImageReviewContainerSpecItemsMut) All() iter.Seq2[int, *ImageReviewCont
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *ImageReviewContainerSpecItemsMut) Map[R any](fn func(int, *ImageReviewContainerSpecDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ImageReviewContainerSpecItemsMut) Reduce[A any](initial A, fn func(A, int, *ImageReviewContainerSpecDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ImageReviewContainerSpecItemsMut) Filter[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *ImageReviewContainerSpecItemsMut) Find[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) (int, *ImageReviewContainerSpecDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ImageReviewContainerSpecItemsMut) Any[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ImageReviewContainerSpecItemsMut) Every[B ~bool](fn func(int, *ImageReviewContainerSpecDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.

@@ -2431,6 +2431,39 @@ func (l *RequesterListMap) All() iter.Seq2[string, *RequesterDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *RequesterListMap) Map[R any](fn func(*RequesterDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *RequesterListMap) Reduce[A any](initial A, fn func(A, *RequesterDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *RequesterListMap) Filter[B ~bool](fn func(*RequesterDie) B) iter.Seq2[string, *RequesterDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *RequesterListMap) Find[B ~bool](fn func(*RequesterDie) B) (*RequesterDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *RequesterListMap) Any[B ~bool](fn func(*RequesterDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *RequesterListMap) Every[B ~bool](fn func(*RequesterDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2478,6 +2511,39 @@ func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *RequesterListMapMut) Map[R any](fn func(*RequesterDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *RequesterListMapMut) Reduce[A any](initial A, fn func(A, *RequesterDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *RequesterDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *RequesterListMapMut) Filter[B ~bool](fn func(*RequesterDieMut) B) iter.Seq2[string, *RequesterDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *RequesterListMapMut) Find[B ~bool](fn func(*RequesterDieMut) B) (*RequesterDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *RequesterListMapMut) Any[B ~bool](fn func(*RequesterDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *RequesterListMapMut) Every[B ~bool](fn func(*RequesterDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *RequesterDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -2558,6 +2624,39 @@ func (l *ResponderStatusListMap) All() iter.Seq2[string, *ResponderStatusDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *ResponderStatusListMap) Map[R any](fn func(*ResponderStatusDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ResponderStatusListMap) Reduce[A any](initial A, fn func(A, *ResponderStatusDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ResponderStatusListMap) Filter[B ~bool](fn func(*ResponderStatusDie) B) iter.Seq2[string, *ResponderStatusDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *ResponderStatusListMap) Find[B ~bool](fn func(*ResponderStatusDie) B) (*ResponderStatusDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ResponderStatusListMap) Any[B ~bool](fn func(*ResponderStatusDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ResponderStatusListMap) Every[B ~bool](fn func(*ResponderStatusDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2607,6 +2706,39 @@ func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusDieM
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *ResponderStatusListMapMut) Map[R any](fn func(*ResponderStatusDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ResponderStatusListMapMut) Reduce[A any](initial A, fn func(A, *ResponderStatusDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *ResponderStatusDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ResponderStatusListMapMut) Filter[B ~bool](fn func(*ResponderStatusDieMut) B) iter.Seq2[string, *ResponderStatusDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *ResponderStatusListMapMut) Find[B ~bool](fn func(*ResponderStatusDieMut) B) (*ResponderStatusDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ResponderStatusListMapMut) Any[B ~bool](fn func(*ResponderStatusDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ResponderStatusListMapMut) Every[B ~bool](fn func(*ResponderStatusDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *ResponderStatusDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.
@@ -2687,6 +2819,39 @@ func (l *TargetResponderListMap) All() iter.Seq2[string, *TargetResponderDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *TargetResponderListMap) Map[R any](fn func(*TargetResponderDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *TargetResponderListMap) Reduce[A any](initial A, fn func(A, *TargetResponderDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *TargetResponderListMap) Filter[B ~bool](fn func(*TargetResponderDie) B) iter.Seq2[string, *TargetResponderDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *TargetResponderListMap) Find[B ~bool](fn func(*TargetResponderDie) B) (*TargetResponderDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *TargetResponderListMap) Any[B ~bool](fn func(*TargetResponderDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *TargetResponderListMap) Every[B ~bool](fn func(*TargetResponderDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2736,6 +2901,39 @@ func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderDieM
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *TargetResponderListMapMut) Map[R any](fn func(*TargetResponderDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *TargetResponderListMapMut) Reduce[A any](initial A, fn func(A, *TargetResponderDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *TargetResponderDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *TargetResponderListMapMut) Filter[B ~bool](fn func(*TargetResponderDieMut) B) iter.Seq2[string, *TargetResponderDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *TargetResponderListMapMut) Find[B ~bool](fn func(*TargetResponderDieMut) B) (*TargetResponderDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *TargetResponderListMapMut) Any[B ~bool](fn func(*TargetResponderDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *TargetResponderListMapMut) Every[B ~bool](fn func(*TargetResponderDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *TargetResponderDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

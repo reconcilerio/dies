@@ -26,6 +26,9 @@ import (
 
 // ListMap is the handle of a list of C elements, each identified by a key
 // K, whose dies are CD, for generic code.
+//
+// A declared handle also has Map, Reduce, Filter, Find, Any and Every, which
+// generic code calls as [MapSeq] and the like, with what All returns.
 type ListMap[C, CD, K any] interface {
 	base.LocatedAs[[]C]
 	// Get returns a copy of the list, or nil when it is absent, as a whole
@@ -46,7 +49,8 @@ type ListMap[C, CD, K any] interface {
 	// Keys returns the element keys in list order, with defaulted key fields
 	// filled in.
 	Keys() []K
-	// All yields each element's key and attached die, in list order.
+	// All yields each element's key and attached die, in list order. Elements
+	// can be removed while ranging.
 	All() iter.Seq2[K, CD]
 }
 

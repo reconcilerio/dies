@@ -2746,6 +2746,37 @@ func (l *NonResourceRuleItems) All() iter.Seq2[int, *NonResourceRuleDie] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *NonResourceRuleItems) Map[R any](fn func(int, *NonResourceRuleDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *NonResourceRuleItems) Reduce[A any](initial A, fn func(A, int, *NonResourceRuleDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *NonResourceRuleItems) Filter[B ~bool](fn func(int, *NonResourceRuleDie) B) iter.Seq2[int, *NonResourceRuleDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *NonResourceRuleItems) Find[B ~bool](fn func(int, *NonResourceRuleDie) B) (int, *NonResourceRuleDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *NonResourceRuleItems) Any[B ~bool](fn func(int, *NonResourceRuleDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *NonResourceRuleItems) Every[B ~bool](fn func(int, *NonResourceRuleDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2780,6 +2811,37 @@ func (l *NonResourceRuleItemsMut) All() iter.Seq2[int, *NonResourceRuleDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *NonResourceRuleItemsMut) Map[R any](fn func(int, *NonResourceRuleDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *NonResourceRuleItemsMut) Reduce[A any](initial A, fn func(A, int, *NonResourceRuleDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *NonResourceRuleItemsMut) Filter[B ~bool](fn func(int, *NonResourceRuleDieMut) B) iter.Seq2[int, *NonResourceRuleDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *NonResourceRuleItemsMut) Find[B ~bool](fn func(int, *NonResourceRuleDieMut) B) (int, *NonResourceRuleDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *NonResourceRuleItemsMut) Any[B ~bool](fn func(int, *NonResourceRuleDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *NonResourceRuleItemsMut) Every[B ~bool](fn func(int, *NonResourceRuleDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
@@ -2849,6 +2911,37 @@ func (l *ResourceRuleItems) All() iter.Seq2[int, *ResourceRuleDie] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (l *ResourceRuleItems) Map[R any](fn func(int, *ResourceRuleDie) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ResourceRuleItems) Reduce[A any](initial A, fn func(A, int, *ResourceRuleDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ResourceRuleItems) Filter[B ~bool](fn func(int, *ResourceRuleDie) B) iter.Seq2[int, *ResourceRuleDie] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *ResourceRuleItems) Find[B ~bool](fn func(int, *ResourceRuleDie) B) (int, *ResourceRuleDie, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ResourceRuleItems) Any[B ~bool](fn func(int, *ResourceRuleDie) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ResourceRuleItems) Every[B ~bool](fn func(int, *ResourceRuleDie) B) bool {
+	return diefields.EverySeq(l.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2883,6 +2976,37 @@ func (l *ResourceRuleItemsMut) All() iter.Seq2[int, *ResourceRuleDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (l *ResourceRuleItemsMut) Map[R any](fn func(int, *ResourceRuleDieMut) R) []R {
+	return diefields.MapSeq(l.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *ResourceRuleItemsMut) Reduce[A any](initial A, fn func(A, int, *ResourceRuleDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *ResourceRuleItemsMut) Filter[B ~bool](fn func(int, *ResourceRuleDieMut) B) iter.Seq2[int, *ResourceRuleDieMut] {
+	return diefields.FilterSeq(l.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (l *ResourceRuleItemsMut) Find[B ~bool](fn func(int, *ResourceRuleDieMut) B) (int, *ResourceRuleDieMut, bool) {
+	return diefields.FindSeq(l.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (l *ResourceRuleItemsMut) Any[B ~bool](fn func(int, *ResourceRuleDieMut) B) bool {
+	return diefields.AnySeq(l.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *ResourceRuleItemsMut) Every[B ~bool](fn func(int, *ResourceRuleDieMut) B) bool {
+	return diefields.EverySeq(l.All(), fn)
 }
 
 // DieReadOnly returns the immutable list that shares this one's state.
@@ -2966,6 +3090,37 @@ func (m *ExtraValueMap) All() iter.Seq2[string, ExtraValue] {
 	}
 }
 
+// Map returns fn's result for each of All, in order.
+func (m *ExtraValueMap) Map[R any](fn func(string, ExtraValue) R) []R {
+	return diefields.MapSeq(m.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (m *ExtraValueMap) Reduce[A any](initial A, fn func(A, string, ExtraValue) A) A {
+	return diefields.ReduceSeq(m.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (m *ExtraValueMap) Filter[B ~bool](fn func(string, ExtraValue) B) iter.Seq2[string, ExtraValue] {
+	return diefields.FilterSeq(m.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (m *ExtraValueMap) Find[B ~bool](fn func(string, ExtraValue) B) (string, ExtraValue, bool) {
+	return diefields.FindSeq(m.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (m *ExtraValueMap) Any[B ~bool](fn func(string, ExtraValue) B) bool {
+	return diefields.AnySeq(m.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (m *ExtraValueMap) Every[B ~bool](fn func(string, ExtraValue) B) bool {
+	return diefields.EverySeq(m.All(), fn)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -3014,6 +3169,37 @@ func (m *ExtraValueMapMut) All() iter.Seq2[string, ExtraValue] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each of All, in order.
+func (m *ExtraValueMapMut) Map[R any](fn func(string, ExtraValue) R) []R {
+	return diefields.MapSeq(m.All(), fn)
+}
+
+// Reduce calls fn for each of All, in order, with its last result, or
+// initial at first, and returns the last.
+func (m *ExtraValueMapMut) Reduce[A any](initial A, fn func(A, string, ExtraValue) A) A {
+	return diefields.ReduceSeq(m.All(), initial, fn)
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (m *ExtraValueMapMut) Filter[B ~bool](fn func(string, ExtraValue) B) iter.Seq2[string, ExtraValue] {
+	return diefields.FilterSeq(m.All(), fn)
+}
+
+// Find returns the first of All that fn is true for, and whether there is one.
+func (m *ExtraValueMapMut) Find[B ~bool](fn func(string, ExtraValue) B) (string, ExtraValue, bool) {
+	return diefields.FindSeq(m.All(), fn)
+}
+
+// Any reports whether fn is true for any of All.
+func (m *ExtraValueMapMut) Any[B ~bool](fn func(string, ExtraValue) B) bool {
+	return diefields.AnySeq(m.All(), fn)
+}
+
+// Every reports whether fn is true for every one of All.
+func (m *ExtraValueMapMut) Every[B ~bool](fn func(string, ExtraValue) B) bool {
+	return diefields.EverySeq(m.All(), fn)
 }
 
 // DieReadOnly returns the immutable map that shares this one's state.

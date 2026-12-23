@@ -741,6 +741,39 @@ func (l *GearListMap) All() iter.Seq2[string, *GearDie] {
 	}
 }
 
+// Map returns fn's result for each element, in order.
+func (l *GearListMap) Map[R any](fn func(*GearDie) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *GearDie) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *GearListMap) Reduce[A any](initial A, fn func(A, *GearDie) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearDie) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *GearListMap) Filter[B ~bool](fn func(*GearDie) B) iter.Seq2[string, *GearDie] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *GearDie) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *GearListMap) Find[B ~bool](fn func(*GearDie) B) (*GearDie, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearDie) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *GearListMap) Any[B ~bool](fn func(*GearDie) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *GearDie) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *GearListMap) Every[B ~bool](fn func(*GearDie) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *GearDie) B { return fn(e) })
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -786,6 +819,39 @@ func (l *GearListMapMut) All() iter.Seq2[string, *GearDieMut] {
 			}
 		}
 	}
+}
+
+// Map returns fn's result for each element, in order.
+func (l *GearListMapMut) Map[R any](fn func(*GearDieMut) R) []R {
+	return diefields.MapSeq(l.All(), func(_ string, e *GearDieMut) R { return fn(e) })
+}
+
+// Reduce calls fn for each element, in order, with its last result, or
+// initial at first, and returns the last.
+func (l *GearListMapMut) Reduce[A any](initial A, fn func(A, *GearDieMut) A) A {
+	return diefields.ReduceSeq(l.All(), initial, func(a A, _ string, e *GearDieMut) A { return fn(a, e) })
+}
+
+// Filter returns those of All that fn is true for, in order.
+func (l *GearListMapMut) Filter[B ~bool](fn func(*GearDieMut) B) iter.Seq2[string, *GearDieMut] {
+	return diefields.FilterSeq(l.All(), func(_ string, e *GearDieMut) B { return fn(e) })
+}
+
+// Find returns the first element that fn is true for, and whether there is
+// one: if not, the die is nil.
+func (l *GearListMapMut) Find[B ~bool](fn func(*GearDieMut) B) (*GearDieMut, bool) {
+	_, e, ok := diefields.FindSeq(l.All(), func(_ string, e *GearDieMut) B { return fn(e) })
+	return e, ok
+}
+
+// Any reports whether fn is true for any of All.
+func (l *GearListMapMut) Any[B ~bool](fn func(*GearDieMut) B) bool {
+	return diefields.AnySeq(l.All(), func(_ string, e *GearDieMut) B { return fn(e) })
+}
+
+// Every reports whether fn is true for every one of All.
+func (l *GearListMapMut) Every[B ~bool](fn func(*GearDieMut) B) bool {
+	return diefields.EverySeq(l.All(), func(_ string, e *GearDieMut) B { return fn(e) })
 }
 
 // DieReadOnly returns the immutable list map that shares this one's state.

@@ -96,6 +96,9 @@ func (l *listState) write(rel base.Path, o core.Op, union bool) {
 
 // List is the handle of a list of E elements of an immutable die, other
 // than a list map, whose elements' handles are ED, for generic code.
+//
+// A declared handle also has Map, Reduce, Filter, Find, Any and Every, which
+// generic code calls as [MapSeq] and the like, with what All returns.
 type List[E, ED any] interface {
 	base.LocatedAs[[]E]
 	// Has reports whether the list is present.
@@ -115,7 +118,9 @@ type List[E, ED any] interface {
 	// writing through it panics, as Remove does: Append adds elements, and Len
 	// says how many there are. A negative index panics.
 	At(i int) ED
-	// All returns the index and handle of each element, in order.
+	// All returns the index and handle of each element, in order. Removing an
+	// element moves those after it down one, so don't while ranging: collect
+	// the indexes, then remove them from the last to the first.
 	All() iter.Seq2[int, ED]
 }
 
