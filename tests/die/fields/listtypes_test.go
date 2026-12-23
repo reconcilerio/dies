@@ -28,13 +28,13 @@ import (
 
 // The handle types that dies and the library declare are the interfaces.
 var (
-	_ die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]                                = (*diecorev1.ContainerListMap)(nil)
-	_ die.ListMapMut[corev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string] = (*diecorev1.ContainerListMapMut)(nil)
-	_ die.ListMap[corev1.ContainerPort, *diecorev1.ContainerPortDie, diecorev1.ContainerPortKey]    = (*diecorev1.ContainerPortListMap)(nil)
-	_ fields.List[corev1.Toleration, *diecorev1.TolerationDie]                                      = (*diecorev1.TolerationItems)(nil)
-	_ fields.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                                = (*diecorev1.TolerationItemsMut)(nil)
-	_ fields.List[string, *fields.StringValue]                                                      = (*fields.StringItems)(nil)
-	_ fields.ListMut[string, *fields.StringValueMut]                                                = (*fields.StringItemsMut)(nil)
+	_ die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]                             = (*diecorev1.ContainerListMap)(nil)
+	_ die.ListMapMut[corev1.Container, *diecorev1.ContainerDieMut, string]                       = (*diecorev1.ContainerListMapMut)(nil)
+	_ die.ListMap[corev1.ContainerPort, *diecorev1.ContainerPortDie, diecorev1.ContainerPortKey] = (*diecorev1.ContainerPortListMap)(nil)
+	_ fields.List[corev1.Toleration, *diecorev1.TolerationDie]                                   = (*diecorev1.TolerationItems)(nil)
+	_ fields.ListMut[corev1.Toleration, *diecorev1.TolerationDieMut]                             = (*diecorev1.TolerationItemsMut)(nil)
+	_ fields.List[string, *fields.StringValue]                                                   = (*fields.StringItems)(nil)
+	_ fields.ListMut[string, *fields.StringValueMut]                                             = (*fields.StringItemsMut)(nil)
 )
 
 // keysOf and countOf are generic code that takes any package's lists.

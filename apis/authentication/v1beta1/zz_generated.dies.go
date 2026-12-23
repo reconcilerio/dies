@@ -1597,6 +1597,14 @@ func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *ExtraValueMap) AtEach() *ExtraValueValue {
+	v := new(ExtraValueValue)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *ExtraValueMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
 
@@ -1678,6 +1686,14 @@ func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *ExtraValueMapMut) AtEach() *ExtraValueValueMut {
+	v := new(ExtraValueValueMut)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *ExtraValueMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
 
@@ -1733,6 +1749,12 @@ func (m *ExtraValueMapMut) Every[B ~bool](fn func(string, ExtraValue) B) bool {
 // DieReadOnly returns the immutable map that shares this one's state.
 func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap { return &ExtraValueMap{MapBase: m.MapBase} }
 
+// DieObserve observes the map: after each mutation that changes it, fn is
+// called with it and the change.
+func (m *ExtraValueMapMut) DieObserve[F ~func(m *ExtraValueMapMut, c diebase.Change[*ExtraValueMap])](fn F) {
+	diebase.ObserveLocation(m, fn)
+}
+
 // Set sets the value for key k.
 func (m *ExtraValueMapMut) Set(k string, v ExtraValue) { diefields.SetEntry(&m.MapMutBase, k, &v) }
 
@@ -1780,6 +1802,12 @@ func (v *ExtraValueValueMut) Lookup() (ExtraValue, bool) { return v.Get(), v.Has
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
 	return &ExtraValueValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ExtraValueValueMut) DieObserve[F ~func(v *ExtraValueValueMut, c diebase.Change[*ExtraValueValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

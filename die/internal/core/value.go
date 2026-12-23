@@ -78,6 +78,9 @@ func (h *Holder) Root() any {
 // valueAt returns a private copy of the value at p: base with the overlay
 // applied. Only the overlay along p and below it is consulted.
 func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
+	if err := One(p); err != nil {
+		return reflect.Value{}, err
+	}
 	if q, last := p.flat(); len(q) != len(p) {
 		v, err := h.ValueAt(q)
 		if err != nil || last == nil {
@@ -119,6 +122,9 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 }
 
 func (h *Holder) Has(p Path) (bool, error) {
+	if err := One(p); err != nil {
+		return false, err
+	}
 	if q, last := p.flat(); len(q) != len(p) {
 		if last == nil {
 			return h.Has(q)
@@ -194,6 +200,9 @@ func (h *Holder) Has(p Path) (bool, error) {
 // place. An immutable root returns a new holder, while an immutable child
 // cannot be written.
 func (h *Holder) Write(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holder, error) {
+	if OfEach(at) || OfEach(rel) {
+		return nil, One(at.join(rel))
+	}
 	if q, last := at.join(rel).flat(); last != nil {
 		panic(Errorf("die: %s is a struct inlined in %s: write its fields, as WriteInline does", last.inline, q))
 	}
@@ -381,6 +390,9 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 // Replace replaces the overlay of a die at at, notifying observers of the
 // change there.
 func (h *Holder) Replace(at Path, ov *Onode) (*Holder, error) {
+	if err := One(at); err != nil {
+		return nil, err
+	}
 	at = Flat(at)
 	return h.replace(at, at, ov)
 }
@@ -712,6 +724,9 @@ func (h *Holder) shapeError(full Path) error {
 // end of its list. It writes nothing. A value a write can't convert, which
 // isn't the location's, isn't checked.
 func (h *Holder) Writable(p Path) error {
+	if err := One(p); err != nil {
+		return err
+	}
 	full := Flat(p)
 	if err := h.shapeError(full); err != nil {
 		return err

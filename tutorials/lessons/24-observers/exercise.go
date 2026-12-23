@@ -39,7 +39,7 @@ func ReadyWhen(m *gizmov2.GizmoDieMut) {
 // TrackTransitions sets each of a gizmo's conditions' lastTransitionTime to
 // now when it's added, or its status changes.
 func TrackTransitions(m *gizmov2.GizmoDieMut, now func() metav1.Time) {
-	// TODO(3): observe each condition, with DieObserveEach.
+	// TODO(3): observe each condition, at the conditions' AtEach.
 }
 
 // Try runs a function's writes to a gizmo, and its observers' writes, as one

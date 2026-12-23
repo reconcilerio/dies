@@ -21,7 +21,7 @@ Read `Configured` and `Deployed` with `Has` and `At(…).Status().Get()`, and se
 
 ## Task 3: Observe each element
 
-A list map's `DieObserveEach` observes each element: the observer gets the element's mutable die, and its change. An element that's added has no `c.Before`, and one that's removed no `c.After`: `die.Has` tells.
+A list map's `AtEach` is a location of every element, whose `DieObserve` observes each: the observer gets the element's mutable die, and its change. An element that's added has no `c.Before`, and one that's removed no `c.After`: `die.Has` tells.
 
 ## Task 3: Removed has no After
 

@@ -302,6 +302,12 @@ func (v *AnyValueMut[V]) Lookup() (V, bool) { return v.Get(), v.Has() }
 // state.
 func (v *AnyValueMut[V]) DieReadOnly() *AnyValue[V] { return &AnyValue[V]{ValueBase: v.ValueBase} }
 
+// DieObserve observes the leaf: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *AnyValueMut[V]) DieObserve[F ~func(v *AnyValueMut[V], c base.Change[*AnyValue[V]])](fn F) {
+	base.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *AnyValueMut[V]) Set(x V) { SetValue(&v.ValueMutBase, &x) }
 

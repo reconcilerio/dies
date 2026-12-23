@@ -98,7 +98,8 @@ func (l *listState) write(rel base.Path, o core.Op, union bool) {
 // than a list map, whose elements' handles are ED, for generic code.
 //
 // A declared handle also has Map, Reduce, Filter, Find, Any and Every, which
-// generic code calls as [MapSeq] and the like, with what All returns.
+// generic code calls as [MapSeq] and the like, with what All returns, and a
+// mutable one DieObserve, which it calls as [base.ObserveAt].
 type List[E, ED any] interface {
 	base.LocatedAs[[]E]
 	// Has reports whether the list is present.

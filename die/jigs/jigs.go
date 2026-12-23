@@ -81,7 +81,8 @@ func Bind[X any](jig, source base.LocatedAs[X]) Binding { return bind(jig, sourc
 func bind(jig, source base.Located) Binding {
 	vroot, verr := core.RootOf(jig)
 	root, serr := core.RootOf(source)
-	return core.WithErr(core.NewBinding(jig.DiePath(), source.DiePath(), vroot, root, nil, nil), errors.Join(verr, serr))
+	return core.WithErr(core.NewBinding(jig.DiePath(), source.DiePath(), vroot, root, nil, nil),
+		errors.Join(verr, serr, core.One(jig.DiePath()), core.One(source.DiePath())))
 }
 
 // BindPath binds a location of a jig to a path in an unstructured object,

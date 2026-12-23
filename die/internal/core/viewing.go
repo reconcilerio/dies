@@ -406,7 +406,7 @@ func (v *Viewing) intent() *Onode {
 		switch {
 		case b.agg != nil:
 			for _, m := range b.agg.Members {
-				if NodeAt(src, v.At.join(m.Src)) != nil {
+				if NodeAt(src, v.At.join(m.Src.fixed())) != nil {
 					n = v.setsBinding(b)
 					break
 				}
@@ -458,7 +458,7 @@ func (v *Viewing) CheckShapes() error {
 		if b.agg != nil {
 			paths = nil
 			for _, m := range b.agg.Members {
-				paths = append(paths, v.At.join(m.Src))
+				paths = append(paths, v.At.join(m.Src.fixed()))
 			}
 		}
 		for _, p := range paths {

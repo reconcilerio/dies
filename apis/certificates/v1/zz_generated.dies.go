@@ -3278,6 +3278,14 @@ func (l *CertificateSigningRequestConditionListMap) All() iter.Seq2[RequestCondi
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *CertificateSigningRequestConditionListMap) AtEach() *CertificateSigningRequestConditionDie {
+	d := new(CertificateSigningRequestConditionDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *CertificateSigningRequestConditionListMap) Map[R any](fn func(*CertificateSigningRequestConditionDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDie) R { return fn(e) })
@@ -3365,6 +3373,14 @@ func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestCo
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *CertificateSigningRequestConditionListMapMut) AtEach() *CertificateSigningRequestConditionDieMut {
+	d := new(CertificateSigningRequestConditionDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *CertificateSigningRequestConditionListMapMut) Map[R any](fn func(*CertificateSigningRequestConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ RequestConditionType, e *CertificateSigningRequestConditionDieMut) R { return fn(e) })
@@ -3403,6 +3419,12 @@ func (l *CertificateSigningRequestConditionListMapMut) DieReadOnly() *Certificat
 	return &CertificateSigningRequestConditionListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *CertificateSigningRequestConditionListMapMut) DieObserve[F ~func(l *CertificateSigningRequestConditionListMapMut, c diebase.Change[*CertificateSigningRequestConditionListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *CertificateSigningRequestConditionListMapMut) Remove(k RequestConditionType) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -3417,16 +3439,6 @@ func (l *CertificateSigningRequestConditionListMapMut) Set(c CertificateSigningR
 // absent, as intent.
 func (l *CertificateSigningRequestConditionListMapMut) Replace(src diebase.LocatedAs[[]CertificateSigningRequestCondition]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *CertificateSigningRequestConditionListMapMut) DieObserveEach(fn func(e *CertificateSigningRequestConditionDieMut, c diebase.Change[*CertificateSigningRequestConditionDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(CertificateSigningRequestConditionDieMut), new(CertificateSigningRequestConditionDie), new(CertificateSigningRequestConditionDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*CertificateSigningRequestConditionDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -3558,6 +3570,12 @@ func (l *KeyUsageItemsMut) Every[B ~bool](fn func(int, *KeyUsageValueMut) B) boo
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *KeyUsageItemsMut) DieReadOnly() *KeyUsageItems { return &KeyUsageItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *KeyUsageItemsMut) DieObserve[F ~func(l *KeyUsageItemsMut, c diebase.Change[*KeyUsageItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *KeyUsageItemsMut) Set(items ...diebase.LocatedAs[KeyUsage]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -3610,6 +3628,14 @@ func (m *ExtraValueMap) At(k string) ExtraValue {
 func (m *ExtraValueMap) Entry(k string) *ExtraValueValue {
 	v := new(ExtraValueValue)
 	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *ExtraValueMap) AtEach() *ExtraValueValue {
+	v := new(ExtraValueValue)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
 	return v
 }
 
@@ -3694,6 +3720,14 @@ func (m *ExtraValueMapMut) Entry(k string) *ExtraValueValueMut {
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *ExtraValueMapMut) AtEach() *ExtraValueValueMut {
+	v := new(ExtraValueValueMut)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *ExtraValueMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
 
@@ -3749,6 +3783,12 @@ func (m *ExtraValueMapMut) Every[B ~bool](fn func(string, ExtraValue) B) bool {
 // DieReadOnly returns the immutable map that shares this one's state.
 func (m *ExtraValueMapMut) DieReadOnly() *ExtraValueMap { return &ExtraValueMap{MapBase: m.MapBase} }
 
+// DieObserve observes the map: after each mutation that changes it, fn is
+// called with it and the change.
+func (m *ExtraValueMapMut) DieObserve[F ~func(m *ExtraValueMapMut, c diebase.Change[*ExtraValueMap])](fn F) {
+	diebase.ObserveLocation(m, fn)
+}
+
 // Set sets the value for key k.
 func (m *ExtraValueMapMut) Set(k string, v ExtraValue) { diefields.SetEntry(&m.MapMutBase, k, &v) }
 
@@ -3798,6 +3838,12 @@ func (v *ExtraValueValueMut) DieReadOnly() *ExtraValueValue {
 	return &ExtraValueValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ExtraValueValueMut) DieObserve[F ~func(v *ExtraValueValueMut, c diebase.Change[*ExtraValueValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *ExtraValueValueMut) Set(x ExtraValue) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -3841,6 +3887,12 @@ func (v *KeyUsageValueMut) Lookup() (KeyUsage, bool) { return v.Get(), v.Has() }
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *KeyUsageValueMut) DieReadOnly() *KeyUsageValue {
 	return &KeyUsageValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *KeyUsageValueMut) DieObserve[F ~func(v *KeyUsageValueMut, c diebase.Change[*KeyUsageValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -3892,6 +3944,12 @@ func (v *NodeNameValueMut) DieReadOnly() *NodeNameValue {
 	return &NodeNameValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *NodeNameValueMut) DieObserve[F ~func(v *NodeNameValueMut, c diebase.Change[*NodeNameValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *NodeNameValueMut) Set(x types.NodeName) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -3939,6 +3997,12 @@ func (v *RequestConditionTypeValueMut) Lookup() (RequestConditionType, bool) { r
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *RequestConditionTypeValueMut) DieReadOnly() *RequestConditionTypeValue {
 	return &RequestConditionTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *RequestConditionTypeValueMut) DieObserve[F ~func(v *RequestConditionTypeValueMut, c diebase.Change[*RequestConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

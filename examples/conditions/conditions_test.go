@@ -72,7 +72,7 @@ func observes(set conditions.ConditionSet) func(m *widgetv1.WidgetDieMut) {
 // eachTransitions observes each condition's lastTransitionTime.
 func eachTransitions(now func() metav1.Time) func(m *widgetv1.WidgetDieMut) {
 	return func(m *widgetv1.WidgetDieMut) {
-		m.Status().Conditions().DieObserveEach(conditions.LastTransitionTime(now))
+		m.DieObserveAt(m.Status().Conditions().AtEach(), conditions.LastTransitionTime(now))
 	}
 }
 

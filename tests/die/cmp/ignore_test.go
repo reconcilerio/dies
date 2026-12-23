@@ -21,9 +21,12 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	appsv1 "k8s.io/api/apps/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
 	diebatchv1 "reconciler.io/dies/apis/v2/batch/v1"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diecmp "reconciler.io/dies/v2/die/cmp"
 	"reconciler.io/dies/v2/die/unstructured"
 )
@@ -164,4 +167,75 @@ func TestIgnoreFieldsOfUnstructured(t *testing.T) {
 	}
 	assertDiffs(t, "sizes", obj(1), obj(2), "2")
 	assertNoDiffs(t, "sizes, ignored", obj(1), obj(2), diecmp.IgnoreFields(unstructured.Blank.Node().Field("spec").Field("size")))
+}
+
+// A location of every element ignores it in each, and nothing else.
+func TestIgnoreFieldsOfEveryElement(t *testing.T) {
+	blank := dieappsv1.DeploymentBlank
+	each := blank.Spec().Template().Spec().Containers().AtEach()
+	of := func(images map[string]string, fns ...func(d *deploy)) *dieappsv1.DeploymentDie {
+		return named(t, "web").DieStamp(func(d *deploy) {
+			for _, name := range []string{"app", "a]b[*]"} {
+				d.Spec().Template().Spec().Containers().At(name).Image().Set(images[name])
+			}
+			for _, fn := range fns {
+				fn(d)
+			}
+		})
+	}
+	x := of(map[string]string{"app": "app:1", "a]b[*]": "b:1"})
+	y := of(map[string]string{"app": "app:2", "a]b[*]": "b:2"})
+	assertDiffs(t, "images", x, y, "app:2")
+	assertNoDiffs(t, "images, ignored", x, y, diecmp.IgnoreFields(each.Image()))
+	assertNoDiffs(t, "images, by a bare path", x, y, diecmp.IgnoreFields(each.Image().DiePath()))
+	assertNoDiffs(t, "images, containers ignored", x, y, diecmp.IgnoreFields(each))
+	assertDiffs(t, "images, args ignored", x, y, "app:2", diecmp.IgnoreFields(each.Args()))
+	z := of(map[string]string{"app": "app:2", "a]b[*]": "b:2"}, func(d *deploy) {
+		d.Spec().Template().Spec().Containers().At("app").ImagePullPolicy().Set("Always")
+	})
+	assertDiffs(t, "a field whose name the ignored one's starts", x, z, "Always", diecmp.IgnoreFields(each.Image()))
+
+	// nested, on one side
+	port := func(d *deploy) {
+		d.Spec().Template().Spec().Containers().At("app").Ports().At(diecorev1.ContainerPortKey{ContainerPort: 80, Protocol: "TCP"}).Name().Set("http")
+	}
+	p := of(map[string]string{"app": "app:1", "a]b[*]": "b:1"}, port)
+	assertDiffs(t, "ports", x, p, "http")
+	assertNoDiffs(t, "ports, ignored", x, p, diecmp.IgnoreFields(each.Ports()))
+
+	// every entry of a map
+	label := func(v string) func(d *deploy) {
+		return func(d *deploy) { d.Metadata().Labels().Set("x.y/z]", v); d.Metadata().Labels().Set("b", v) }
+	}
+	l1, l2 := of(nil, label("1")), of(nil, label("2"))
+	assertDiffs(t, "labels", l1, l2, "x.y/z]")
+	assertNoDiffs(t, "labels, ignored", l1, l2, diecmp.IgnoreFields(blank.Metadata().Labels().AtEach()))
+	assertDiffs(t, "labels, annotations ignored", l1, l2, "x.y/z]", diecmp.IgnoreFields(blank.Metadata().Annotations().AtEach()))
+}
+
+// When each condition last changed is ignored, however conditions are written,
+// but for the intent of one set whole.
+func TestIgnoreFieldsOfEveryCondition(t *testing.T) {
+	ignore := diecmp.IgnoreFields(dieappsv1.DeploymentBlank.Status().Conditions().AtEach().LastTransitionTime())
+	at := func(s int64, whole bool) *dieappsv1.DeploymentDie {
+		return named(t, "web").DieStamp(func(d *deploy) {
+			for _, ct := range []appsv1.DeploymentConditionType{"Available", "Progressing"} {
+				if whole {
+					d.Status().Conditions().Set(appsv1.DeploymentCondition{Type: ct, Status: "True", LastTransitionTime: metav1.Unix(s, 0)})
+					continue
+				}
+				c := d.Status().Conditions().At(ct)
+				c.Status().Set("True")
+				c.LastTransitionTime().Set(metav1.Unix(s, 0))
+			}
+		})
+	}
+	assertDiffs(t, "times", at(1, false), at(2, false), "Available")
+	assertNoDiffs(t, "times, ignored", at(1, false), at(2, false), ignore)
+	if diff := diecmp.DiffRelease(at(1, true), at(2, true), ignore); diff != "" {
+		t.Errorf("times of conditions set whole, released:\n%s", diff)
+	}
+	if diff := diecmp.Diff(at(1, true), at(2, true), ignore); !strings.Contains(diff, "set .status.conditions") {
+		t.Errorf("the intent of conditions set whole should differ:\n%s", diff)
+	}
 }

@@ -39,6 +39,10 @@ const (
 	// the step is resolved where a path is used, and never recorded: a path
 	// within it is the other's, and its whole value is the fields it has.
 	stepInline
+	// stepEach is every element of a list map, or every entry of a map. A
+	// path through it isn't of one value, so nothing reads or writes there:
+	// it is resolved to those it matches.
+	stepEach
 )
 
 // Step is one element of a wire path: a field, a list-map element selected by
@@ -129,6 +133,57 @@ func KeyStep(elem reflect.Type, keys []string, vals []any) Step {
 	return Step{kind: stepKey, keys: keys, vals: conv, elem: elem}
 }
 
+// EachStep is every element of a list map, or every entry of a map, which has
+// no element type or keys.
+func EachStep(elem reflect.Type, keys []string) Step {
+	return Step{kind: stepEach, keys: keys, elem: elem}
+}
+
+// each returns the position of the first step of every element in a path, or
+// -1.
+func (p Path) each() int {
+	for i := range p {
+		if p[i].kind == stepEach {
+			return i
+		}
+	}
+	return -1
+}
+
+// OfEach reports whether a path passes through every element of a list map.
+func OfEach(p Path) bool { return p.each() >= 0 }
+
+// fixed returns the part of a path before its first step of every element, if
+// it has one: the location of what the path's matches are all within.
+func (p Path) fixed() Path {
+	if k := p.each(); k >= 0 {
+		return p[:k]
+	}
+	return p
+}
+
+// Covers reports whether p is at or below a location that q matches.
+func Covers(q, p Path) bool {
+	if len(q) > len(p) {
+		return false
+	}
+	for i := range q {
+		if q[i].kind != stepEach && q[i].id() != p[i].id() {
+			return false
+		}
+	}
+	return true
+}
+
+// One returns an error for a path through every element of a list map, which
+// isn't of one location.
+func One(p Path) error {
+	if p.each() < 0 {
+		return nil
+	}
+	return Errorf("die: %s is a location of every element, not of one: observe it with DieObserve, or range over the list's All", p)
+}
+
 // StepID identifies a step among those of the same location.
 func StepID(s Step) string { return s.id() }
 
@@ -143,6 +198,8 @@ func (s Step) id() string {
 		return "i" + strconv.Itoa(s.index)
 	case stepInline:
 		return "n" + s.name
+	case stepEach:
+		return "*"
 	}
 	return "f" + s.name
 }
@@ -162,6 +219,8 @@ func (s Step) String() string {
 	case stepInline:
 		// an inlined struct is where it's inlined, on the wire
 		return ""
+	case stepEach:
+		return "[*]"
 	}
 	return "." + s.name
 }
@@ -181,15 +240,6 @@ func UnstructuredKeyStep(keys []string, vals []any) Step {
 
 // DiePath returns the path, so that a [Path] is a [Located].
 func (p Path) DiePath() Path { return p }
-
-// Below returns the path of p from a location at or above it, or false if p
-// isn't at or below it.
-func (p Path) Below(at Path) (Path, bool) {
-	if !p.hasPrefix(at) {
-		return nil, false
-	}
-	return p[len(at):], true
-}
 
 // Path is a location in an object's wire schema. Embedded structs are
 // flattened, so paths match JSON, field sets and patches.

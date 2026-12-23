@@ -18,6 +18,7 @@ package cmp
 
 import (
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/google/go-cmp/cmp"
@@ -52,6 +53,14 @@ import (
 // Field("containers").Item("name", "sidecar"). A location of an element by
 // its index, such as Index(0), ignores its value but not its intent, as
 // intent locates elements by key.
+//
+// A location of every element of a list map, or every entry of a map, by its
+// AtEach, ignores it in each, such as when each condition last changed:
+//
+//	dietest.IgnoreFields(blank.Status().Conditions().AtEach().LastTransitionTime())
+//
+// As above, that isn't the intent of an element set whole, which has its other
+// fields too. [DiffRelease] compares no intent.
 func IgnoreFields(at ...base.Located) cmp.Option {
 	ig := ignoring{}
 	for _, l := range at {
@@ -163,7 +172,7 @@ func dieValueType(s cmp.PathStep) reflect.Type {
 
 func within(p core.Path, paths []core.Path) bool {
 	for _, q := range paths {
-		if core.HasPrefix(p, q) {
+		if core.Covers(q, p) {
 			return true
 		}
 	}
@@ -270,7 +279,7 @@ func keyedLike(at core.Path, paths []core.Path, el reflect.Value) (core.Step, bo
 		return core.Step{}, false
 	}
 	for _, q := range paths {
-		if len(q) <= len(at) || !core.HasPrefix(at, q[:len(at)]) {
+		if len(q) <= len(at) || !core.Covers(q[:len(at)], at) {
 			continue
 		}
 		if st, ok := core.UnstructuredKeyStepOf(q[len(at)], el); ok && core.HasPrefix(core.Path{st}, q[len(at):len(at)+1]) {
@@ -318,7 +327,37 @@ func intentWithin(line string, paths []core.Path) bool {
 	lp, _, _ = strings.Cut(lp, " = ")
 	for _, q := range paths {
 		qs := q.String()
-		if qs == "." || lp == qs || strings.HasPrefix(lp, qs) && (lp[len(qs)] == '.' || lp[len(qs)] == '[') {
+		if qs == "." || prefixes(strings.Split(qs, everyStep), lp) {
+			return true
+		}
+	}
+	return false
+}
+
+// everyStep is a step of every element, or every entry, as a path prints it.
+const everyStep = "[*]"
+
+// prefixes reports whether a printed path is at or below one of the printed
+// parts, between which is a step of any element or entry.
+func prefixes(parts []string, p string) bool {
+	p, ok := strings.CutPrefix(p, parts[0])
+	if !ok {
+		return false
+	}
+	if len(parts) == 1 {
+		return p == "" || p[0] == '.' || p[0] == '['
+	}
+	if !strings.HasPrefix(p, "[") {
+		return false
+	}
+	if q, err := strconv.QuotedPrefix(p[1:]); err == nil {
+		// a map key, which may hold any character
+		rest, ok := strings.CutPrefix(p[1+len(q):], "]")
+		return ok && prefixes(parts[1:], rest)
+	}
+	// a list map's keys aren't quoted, so one may hold a bracket
+	for i := range len(p) {
+		if p[i] == ']' && prefixes(parts[1:], p[i+1:]) {
 			return true
 		}
 	}

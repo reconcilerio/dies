@@ -129,10 +129,39 @@ func NodeAt(n *Onode, p Path) *Onode {
 	return n
 }
 
+// matching returns the paths of a node's intent that p matches: p itself, if
+// it isn't of every element, and otherwise those of the elements there's
+// intent for, including ones removed.
+func (n *Onode) matching(p Path) []Path {
+	k := p.each()
+	if k < 0 {
+		return []Path{p}
+	}
+	at := NodeAt(n, p[:k])
+	if at == nil {
+		return nil
+	}
+	var out []Path
+	for _, id := range at.Order {
+		for _, rest := range at.Kids[id].matching(p[k+1:]) {
+			out = append(out, p[:k].child(at.Steps[id]).join(rest))
+		}
+	}
+	return out
+}
+
+func (n *Onode) matchingAll(paths []Path) []Path {
+	var out []Path
+	for _, p := range paths {
+		out = append(out, n.matching(p)...)
+	}
+	return out
+}
+
 // only keeps the intent at and below the given paths.
 func Only(n *Onode, paths []Path) *Onode {
 	var out *Onode
-	for _, p := range paths {
+	for _, p := range n.matchingAll(paths) {
 		if k := NodeAt(n, p); k != nil {
 			out = with(out, p, func(*Onode) *Onode { return k })
 		}
@@ -142,7 +171,7 @@ func Only(n *Onode, paths []Path) *Onode {
 
 // except drops the intent at and below the given paths.
 func Except(n *Onode, paths []Path) *Onode {
-	for _, p := range paths {
+	for _, p := range n.matchingAll(paths) {
 		if len(p) == 0 {
 			return nil
 		}

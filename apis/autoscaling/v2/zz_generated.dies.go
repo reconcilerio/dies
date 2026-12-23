@@ -5048,6 +5048,12 @@ func (l *HPAScalingPolicyItemsMut) DieReadOnly() *HPAScalingPolicyItems {
 	return &HPAScalingPolicyItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *HPAScalingPolicyItemsMut) DieObserve[F ~func(l *HPAScalingPolicyItemsMut, c diebase.Change[*HPAScalingPolicyItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *HPAScalingPolicyItemsMut) Set(items ...diebase.LocatedAs[HPAScalingPolicy]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -5125,6 +5131,14 @@ func (l *HorizontalPodAutoscalerConditionListMap) All() iter.Seq2[HorizontalPodA
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *HorizontalPodAutoscalerConditionListMap) AtEach() *HorizontalPodAutoscalerConditionDie {
+	d := new(HorizontalPodAutoscalerConditionDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -5215,6 +5229,14 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) All() iter.Seq2[HorizontalP
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *HorizontalPodAutoscalerConditionListMapMut) AtEach() *HorizontalPodAutoscalerConditionDieMut {
+	d := new(HorizontalPodAutoscalerConditionDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *HorizontalPodAutoscalerConditionListMapMut) Map[R any](fn func(*HorizontalPodAutoscalerConditionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ HorizontalPodAutoscalerConditionType, e *HorizontalPodAutoscalerConditionDieMut) R {
@@ -5265,6 +5287,12 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) DieReadOnly() *HorizontalPo
 	return &HorizontalPodAutoscalerConditionListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *HorizontalPodAutoscalerConditionListMapMut) DieObserve[F ~func(l *HorizontalPodAutoscalerConditionListMapMut, c diebase.Change[*HorizontalPodAutoscalerConditionListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *HorizontalPodAutoscalerConditionListMapMut) Remove(k HorizontalPodAutoscalerConditionType) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -5279,16 +5307,6 @@ func (l *HorizontalPodAutoscalerConditionListMapMut) Set(c HorizontalPodAutoscal
 // absent, as intent.
 func (l *HorizontalPodAutoscalerConditionListMapMut) Replace(src diebase.LocatedAs[[]HorizontalPodAutoscalerCondition]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *HorizontalPodAutoscalerConditionListMapMut) DieObserveEach(fn func(e *HorizontalPodAutoscalerConditionDieMut, c diebase.Change[*HorizontalPodAutoscalerConditionDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(HorizontalPodAutoscalerConditionDieMut), new(HorizontalPodAutoscalerConditionDie), new(HorizontalPodAutoscalerConditionDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*HorizontalPodAutoscalerConditionDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -5426,6 +5444,12 @@ func (l *MetricSpecItemsMut) Every[B ~bool](fn func(int, *MetricSpecDieMut) B) b
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *MetricSpecItemsMut) DieReadOnly() *MetricSpecItems {
 	return &MetricSpecItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *MetricSpecItemsMut) DieObserve[F ~func(l *MetricSpecItemsMut, c diebase.Change[*MetricSpecItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -5593,6 +5617,12 @@ func (l *MetricStatusItemsMut) DieReadOnly() *MetricStatusItems {
 	return &MetricStatusItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *MetricStatusItemsMut) DieObserve[F ~func(l *MetricStatusItemsMut, c diebase.Change[*MetricStatusItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *MetricStatusItemsMut) Set(items ...diebase.LocatedAs[MetricStatus]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -5660,6 +5690,12 @@ func (v *HPAScalingPolicyTypeValueMut) DieReadOnly() *HPAScalingPolicyTypeValue 
 	return &HPAScalingPolicyTypeValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *HPAScalingPolicyTypeValueMut) DieObserve[F ~func(v *HPAScalingPolicyTypeValueMut, c diebase.Change[*HPAScalingPolicyTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *HPAScalingPolicyTypeValueMut) Set(x HPAScalingPolicyType) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -5716,6 +5752,12 @@ func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieReadOnly() *Horizontal
 	return &HorizontalPodAutoscalerConditionTypeValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieObserve[F ~func(v *HorizontalPodAutoscalerConditionTypeValueMut, c diebase.Change[*HorizontalPodAutoscalerConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *HorizontalPodAutoscalerConditionTypeValueMut) Set(x HorizontalPodAutoscalerConditionType) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -5767,6 +5809,12 @@ func (v *MetricSourceTypeValueMut) DieReadOnly() *MetricSourceTypeValue {
 	return &MetricSourceTypeValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *MetricSourceTypeValueMut) DieObserve[F ~func(v *MetricSourceTypeValueMut, c diebase.Change[*MetricSourceTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *MetricSourceTypeValueMut) Set(x MetricSourceType) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -5814,6 +5862,12 @@ func (v *MetricTargetTypeValueMut) Lookup() (MetricTargetType, bool) { return v.
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *MetricTargetTypeValueMut) DieReadOnly() *MetricTargetTypeValue {
 	return &MetricTargetTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *MetricTargetTypeValueMut) DieObserve[F ~func(v *MetricTargetTypeValueMut, c diebase.Change[*MetricTargetTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -5881,6 +5935,12 @@ func (v *ScalingPolicySelectOptionalMut) Lookup() (ScalingPolicySelect, bool) {
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ScalingPolicySelectOptionalMut) DieReadOnly() *ScalingPolicySelectOptional {
 	return &ScalingPolicySelectOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ScalingPolicySelectOptionalMut) DieObserve[F ~func(v *ScalingPolicySelectOptionalMut, c diebase.Change[*ScalingPolicySelectOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

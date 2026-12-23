@@ -46,6 +46,8 @@ type source interface {
 	// find returns the paths a JSONPath expression matches, relative to a
 	// path of the source
 	find(at Path, expr string) ([]Path, error)
+	// locations returns the locations a path of the source matches
+	locations(p Path) ([]Path, error)
 	String() string
 }
 
@@ -55,6 +57,8 @@ type HolderSource struct{ H *Holder }
 func (s HolderSource) find(at Path, expr string) ([]Path, error) {
 	return ResolveJSONPath(s.H, at, expr)
 }
+
+func (s HolderSource) locations(p Path) ([]Path, error) { return s.H.Locations(p) }
 
 func (s HolderSource) valueAt(p Path, t reflect.Type) (reflect.Value, error) {
 	v, err := s.H.ValueAt(p)
@@ -103,6 +107,10 @@ func (u UnstructuredSource) find(at Path, expr string) ([]Path, error) {
 func (u UnstructuredSource) typeAt(Path) reflect.Type { return nil }
 
 func (u UnstructuredSource) listKeys(_ Path, view []string) []string { return view }
+
+// locations returns p: a binding into an object with no types is by a parsed
+// path, which has no steps of every element.
+func (u UnstructuredSource) locations(p Path) ([]Path, error) { return []Path{p}, nil }
 
 func (u UnstructuredSource) get(p Path) (any, bool, error) {
 	var cur any = u.Obj.Object
@@ -377,6 +385,8 @@ type DieSource struct{ H *Holder }
 func (s DieSource) find(at Path, expr string) ([]Path, error) {
 	return ResolveJSONPath(s.H, at, expr)
 }
+
+func (s DieSource) locations(p Path) ([]Path, error) { return s.H.Locations(p) }
 
 func (s DieSource) valueAt(p Path, t reflect.Type) (reflect.Value, error) {
 	v, err := s.H.ValueAt(p)

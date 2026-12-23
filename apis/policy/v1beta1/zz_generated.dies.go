@@ -1447,6 +1447,14 @@ func (m *TimeMap) Entry(k string) *diemetav1.TimeValue {
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *TimeMap) AtEach() *diemetav1.TimeValue {
+	v := new(diemetav1.TimeValue)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *TimeMap) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
 
@@ -1528,6 +1536,14 @@ func (m *TimeMapMut) Entry(k string) *diemetav1.TimeValueMut {
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *TimeMapMut) AtEach() *diemetav1.TimeValueMut {
+	v := new(diemetav1.TimeValueMut)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *TimeMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
 
@@ -1582,6 +1598,12 @@ func (m *TimeMapMut) Every[B ~bool](fn func(string, diemetav1.Time) B) bool {
 
 // DieReadOnly returns the immutable map that shares this one's state.
 func (m *TimeMapMut) DieReadOnly() *TimeMap { return &TimeMap{MapBase: m.MapBase} }
+
+// DieObserve observes the map: after each mutation that changes it, fn is
+// called with it and the change.
+func (m *TimeMapMut) DieObserve[F ~func(m *TimeMapMut, c diebase.Change[*TimeMap])](fn F) {
+	diebase.ObserveLocation(m, fn)
+}
 
 // Set sets the value for key k.
 func (m *TimeMapMut) Set(k string, v diemetav1.Time) { diefields.SetEntry(&m.MapMutBase, k, &v) }
@@ -1654,6 +1676,12 @@ func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) Lookup() (UnhealthyPodEvicti
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) DieReadOnly() *UnhealthyPodEvictionPolicyTypeOptional {
 	return &UnhealthyPodEvictionPolicyTypeOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *UnhealthyPodEvictionPolicyTypeOptionalMut) DieObserve[F ~func(v *UnhealthyPodEvictionPolicyTypeOptionalMut, c diebase.Change[*UnhealthyPodEvictionPolicyTypeOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

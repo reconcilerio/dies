@@ -3258,6 +3258,14 @@ func (l *RequesterListMap) All() iter.Seq2[string, *RequesterDie] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *RequesterListMap) AtEach() *RequesterDie {
+	d := new(RequesterDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *RequesterListMap) Map[R any](fn func(*RequesterDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDie) R { return fn(e) })
@@ -3340,6 +3348,14 @@ func (l *RequesterListMapMut) All() iter.Seq2[string, *RequesterDieMut] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *RequesterListMapMut) AtEach() *RequesterDieMut {
+	d := new(RequesterDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *RequesterListMapMut) Map[R any](fn func(*RequesterDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *RequesterDieMut) R { return fn(e) })
@@ -3378,6 +3394,12 @@ func (l *RequesterListMapMut) DieReadOnly() *RequesterListMap {
 	return &RequesterListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *RequesterListMapMut) DieObserve[F ~func(l *RequesterListMapMut, c diebase.Change[*RequesterListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *RequesterListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -3388,16 +3410,6 @@ func (l *RequesterListMapMut) Set(c Requester) { diefields.SetByKey(&l.ListMapMu
 // absent, as intent.
 func (l *RequesterListMapMut) Replace(src diebase.LocatedAs[[]Requester]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *RequesterListMapMut) DieObserveEach(fn func(e *RequesterDieMut, c diebase.Change[*RequesterDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(RequesterDieMut), new(RequesterDie), new(RequesterDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*RequesterDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -3449,6 +3461,14 @@ func (l *ResponderStatusListMap) All() iter.Seq2[string, *ResponderStatusDie] {
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *ResponderStatusListMap) AtEach() *ResponderStatusDie {
+	d := new(ResponderStatusDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -3535,6 +3555,14 @@ func (l *ResponderStatusListMapMut) All() iter.Seq2[string, *ResponderStatusDieM
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *ResponderStatusListMapMut) AtEach() *ResponderStatusDieMut {
+	d := new(ResponderStatusDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *ResponderStatusListMapMut) Map[R any](fn func(*ResponderStatusDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *ResponderStatusDieMut) R { return fn(e) })
@@ -3573,6 +3601,12 @@ func (l *ResponderStatusListMapMut) DieReadOnly() *ResponderStatusListMap {
 	return &ResponderStatusListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ResponderStatusListMapMut) DieObserve[F ~func(l *ResponderStatusListMapMut, c diebase.Change[*ResponderStatusListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *ResponderStatusListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -3583,16 +3617,6 @@ func (l *ResponderStatusListMapMut) Set(c ResponderStatus) { diefields.SetByKey(
 // absent, as intent.
 func (l *ResponderStatusListMapMut) Replace(src diebase.LocatedAs[[]ResponderStatus]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *ResponderStatusListMapMut) DieObserveEach(fn func(e *ResponderStatusDieMut, c diebase.Change[*ResponderStatusDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(ResponderStatusDieMut), new(ResponderStatusDie), new(ResponderStatusDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*ResponderStatusDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -3644,6 +3668,14 @@ func (l *TargetResponderListMap) All() iter.Seq2[string, *TargetResponderDie] {
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *TargetResponderListMap) AtEach() *TargetResponderDie {
+	d := new(TargetResponderDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -3730,6 +3762,14 @@ func (l *TargetResponderListMapMut) All() iter.Seq2[string, *TargetResponderDieM
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *TargetResponderListMapMut) AtEach() *TargetResponderDieMut {
+	d := new(TargetResponderDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *TargetResponderListMapMut) Map[R any](fn func(*TargetResponderDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *TargetResponderDieMut) R { return fn(e) })
@@ -3768,6 +3808,12 @@ func (l *TargetResponderListMapMut) DieReadOnly() *TargetResponderListMap {
 	return &TargetResponderListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *TargetResponderListMapMut) DieObserve[F ~func(l *TargetResponderListMapMut, c diebase.Change[*TargetResponderListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *TargetResponderListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -3778,16 +3824,6 @@ func (l *TargetResponderListMapMut) Set(c TargetResponder) { diefields.SetByKey(
 // absent, as intent.
 func (l *TargetResponderListMapMut) Replace(src diebase.LocatedAs[[]TargetResponder]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *TargetResponderListMapMut) DieObserveEach(fn func(e *TargetResponderDieMut, c diebase.Change[*TargetResponderDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(TargetResponderDieMut), new(TargetResponderDie), new(TargetResponderDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*TargetResponderDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -3831,6 +3867,12 @@ func (v *EvictionRequestIntentValueMut) Lookup() (EvictionRequestIntent, bool) {
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *EvictionRequestIntentValueMut) DieReadOnly() *EvictionRequestIntentValue {
 	return &EvictionRequestIntentValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *EvictionRequestIntentValueMut) DieObserve[F ~func(v *EvictionRequestIntentValueMut, c diebase.Change[*EvictionRequestIntentValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -3884,6 +3926,12 @@ func (v *RequesterIntentValueMut) DieReadOnly() *RequesterIntentValue {
 	return &RequesterIntentValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *RequesterIntentValueMut) DieObserve[F ~func(v *RequesterIntentValueMut, c diebase.Change[*RequesterIntentValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *RequesterIntentValueMut) Set(x RequesterIntent) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -3931,6 +3979,12 @@ func (v *ResponderStateTypeValueMut) Lookup() (ResponderStateType, bool) { retur
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *ResponderStateTypeValueMut) DieReadOnly() *ResponderStateTypeValue {
 	return &ResponderStateTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *ResponderStateTypeValueMut) DieObserve[F ~func(v *ResponderStateTypeValueMut, c diebase.Change[*ResponderStateTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

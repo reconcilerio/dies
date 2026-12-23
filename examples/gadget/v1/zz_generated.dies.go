@@ -477,6 +477,12 @@ func (l *GadgetPartItemsMut) DieReadOnly() *GadgetPartItems {
 	return &GadgetPartItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *GadgetPartItemsMut) DieObserve[F ~func(l *GadgetPartItemsMut, c diebase.Change[*GadgetPartItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *GadgetPartItemsMut) Set(items ...diebase.LocatedAs[GadgetPart]) {
 	diefields.SetElems(&l.ListMutBase, items)

@@ -1507,6 +1507,12 @@ func (l *ContainerItemsMut) DieReadOnly() *ContainerItems {
 	return &ContainerItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ContainerItemsMut) DieObserve[F ~func(l *ContainerItemsMut, c diebase.Change[*ContainerItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ContainerItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Container]) {
 	diefields.SetElems(&l.ListMutBase, items)

@@ -6410,6 +6410,14 @@ func (l *CompositePodGroupTemplateListMap) All() iter.Seq2[string, *CompositePod
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *CompositePodGroupTemplateListMap) AtEach() *CompositePodGroupTemplateDie {
+	d := new(CompositePodGroupTemplateDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *CompositePodGroupTemplateListMap) Map[R any](fn func(*CompositePodGroupTemplateDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *CompositePodGroupTemplateDie) R { return fn(e) })
@@ -6496,6 +6504,14 @@ func (l *CompositePodGroupTemplateListMapMut) All() iter.Seq2[string, *Composite
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *CompositePodGroupTemplateListMapMut) AtEach() *CompositePodGroupTemplateDieMut {
+	d := new(CompositePodGroupTemplateDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *CompositePodGroupTemplateListMapMut) Map[R any](fn func(*CompositePodGroupTemplateDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *CompositePodGroupTemplateDieMut) R { return fn(e) })
@@ -6534,6 +6550,12 @@ func (l *CompositePodGroupTemplateListMapMut) DieReadOnly() *CompositePodGroupTe
 	return &CompositePodGroupTemplateListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *CompositePodGroupTemplateListMapMut) DieObserve[F ~func(l *CompositePodGroupTemplateListMapMut, c diebase.Change[*CompositePodGroupTemplateListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *CompositePodGroupTemplateListMapMut) Remove(k string) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -6548,16 +6570,6 @@ func (l *CompositePodGroupTemplateListMapMut) Set(c CompositePodGroupTemplate) {
 // absent, as intent.
 func (l *CompositePodGroupTemplateListMapMut) Replace(src diebase.LocatedAs[[]CompositePodGroupTemplate]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *CompositePodGroupTemplateListMapMut) DieObserveEach(fn func(e *CompositePodGroupTemplateDieMut, c diebase.Change[*CompositePodGroupTemplateDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(CompositePodGroupTemplateDieMut), new(CompositePodGroupTemplateDie), new(CompositePodGroupTemplateDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*CompositePodGroupTemplateDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -6609,6 +6621,14 @@ func (l *PodGroupResourceClaimListMap) All() iter.Seq2[string, *PodGroupResource
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *PodGroupResourceClaimListMap) AtEach() *PodGroupResourceClaimDie {
+	d := new(PodGroupResourceClaimDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -6697,6 +6717,14 @@ func (l *PodGroupResourceClaimListMapMut) All() iter.Seq2[string, *PodGroupResou
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *PodGroupResourceClaimListMapMut) AtEach() *PodGroupResourceClaimDieMut {
+	d := new(PodGroupResourceClaimDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *PodGroupResourceClaimListMapMut) Map[R any](fn func(*PodGroupResourceClaimDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupResourceClaimDieMut) R { return fn(e) })
@@ -6735,6 +6763,12 @@ func (l *PodGroupResourceClaimListMapMut) DieReadOnly() *PodGroupResourceClaimLi
 	return &PodGroupResourceClaimListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PodGroupResourceClaimListMapMut) DieObserve[F ~func(l *PodGroupResourceClaimListMapMut, c diebase.Change[*PodGroupResourceClaimListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *PodGroupResourceClaimListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -6747,16 +6781,6 @@ func (l *PodGroupResourceClaimListMapMut) Set(c PodGroupResourceClaim) {
 // absent, as intent.
 func (l *PodGroupResourceClaimListMapMut) Replace(src diebase.LocatedAs[[]PodGroupResourceClaim]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *PodGroupResourceClaimListMapMut) DieObserveEach(fn func(e *PodGroupResourceClaimDieMut, c diebase.Change[*PodGroupResourceClaimDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(PodGroupResourceClaimDieMut), new(PodGroupResourceClaimDie), new(PodGroupResourceClaimDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*PodGroupResourceClaimDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -6810,6 +6834,14 @@ func (l *PodGroupResourceClaimStatusListMap) All() iter.Seq2[string, *PodGroupRe
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *PodGroupResourceClaimStatusListMap) AtEach() *PodGroupResourceClaimStatusDie {
+	d := new(PodGroupResourceClaimStatusDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -6898,6 +6930,14 @@ func (l *PodGroupResourceClaimStatusListMapMut) All() iter.Seq2[string, *PodGrou
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *PodGroupResourceClaimStatusListMapMut) AtEach() *PodGroupResourceClaimStatusDieMut {
+	d := new(PodGroupResourceClaimStatusDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *PodGroupResourceClaimStatusListMapMut) Map[R any](fn func(*PodGroupResourceClaimStatusDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupResourceClaimStatusDieMut) R { return fn(e) })
@@ -6936,6 +6976,12 @@ func (l *PodGroupResourceClaimStatusListMapMut) DieReadOnly() *PodGroupResourceC
 	return &PodGroupResourceClaimStatusListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PodGroupResourceClaimStatusListMapMut) DieObserve[F ~func(l *PodGroupResourceClaimStatusListMapMut, c diebase.Change[*PodGroupResourceClaimStatusListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *PodGroupResourceClaimStatusListMapMut) Remove(k string) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -6950,16 +6996,6 @@ func (l *PodGroupResourceClaimStatusListMapMut) Set(c PodGroupResourceClaimStatu
 // absent, as intent.
 func (l *PodGroupResourceClaimStatusListMapMut) Replace(src diebase.LocatedAs[[]PodGroupResourceClaimStatus]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *PodGroupResourceClaimStatusListMapMut) DieObserveEach(fn func(e *PodGroupResourceClaimStatusDieMut, c diebase.Change[*PodGroupResourceClaimStatusDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(PodGroupResourceClaimStatusDieMut), new(PodGroupResourceClaimStatusDie), new(PodGroupResourceClaimStatusDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*PodGroupResourceClaimStatusDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -7011,6 +7047,14 @@ func (l *PodGroupTemplateListMap) All() iter.Seq2[string, *PodGroupTemplateDie] 
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *PodGroupTemplateListMap) AtEach() *PodGroupTemplateDie {
+	d := new(PodGroupTemplateDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -7097,6 +7141,14 @@ func (l *PodGroupTemplateListMapMut) All() iter.Seq2[string, *PodGroupTemplateDi
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *PodGroupTemplateListMapMut) AtEach() *PodGroupTemplateDieMut {
+	d := new(PodGroupTemplateDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *PodGroupTemplateListMapMut) Map[R any](fn func(*PodGroupTemplateDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *PodGroupTemplateDieMut) R { return fn(e) })
@@ -7135,6 +7187,12 @@ func (l *PodGroupTemplateListMapMut) DieReadOnly() *PodGroupTemplateListMap {
 	return &PodGroupTemplateListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PodGroupTemplateListMapMut) DieObserve[F ~func(l *PodGroupTemplateListMapMut, c diebase.Change[*PodGroupTemplateListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *PodGroupTemplateListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -7147,16 +7205,6 @@ func (l *PodGroupTemplateListMapMut) Set(c PodGroupTemplate) {
 // absent, as intent.
 func (l *PodGroupTemplateListMapMut) Replace(src diebase.LocatedAs[[]PodGroupTemplate]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *PodGroupTemplateListMapMut) DieObserveEach(fn func(e *PodGroupTemplateDieMut, c diebase.Change[*PodGroupTemplateDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(PodGroupTemplateDieMut), new(PodGroupTemplateDie), new(PodGroupTemplateDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*PodGroupTemplateDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -7298,6 +7346,12 @@ func (l *TopologyConstraintItemsMut) DieReadOnly() *TopologyConstraintItems {
 	return &TopologyConstraintItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *TopologyConstraintItemsMut) DieObserve[F ~func(l *TopologyConstraintItemsMut, c diebase.Change[*TopologyConstraintItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *TopologyConstraintItemsMut) Set(items ...diebase.LocatedAs[TopologyConstraint]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -7379,6 +7433,12 @@ func (v *PreemptionPolicyOptionalMut) Lookup() (PreemptionPolicy, bool) { return
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *PreemptionPolicyOptionalMut) DieReadOnly() *PreemptionPolicyOptional {
 	return &PreemptionPolicyOptional{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *PreemptionPolicyOptionalMut) DieObserve[F ~func(v *PreemptionPolicyOptionalMut, c diebase.Change[*PreemptionPolicyOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

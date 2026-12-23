@@ -2551,6 +2551,12 @@ func (l *LabelSelectorItemsMut) DieReadOnly() *LabelSelectorItems {
 	return &LabelSelectorItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *LabelSelectorItemsMut) DieObserve[F ~func(l *LabelSelectorItemsMut, c diebase.Change[*LabelSelectorItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *LabelSelectorItemsMut) Set(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2714,6 +2720,12 @@ func (l *PolicyRuleItemsMut) DieReadOnly() *PolicyRuleItems {
 	return &PolicyRuleItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *PolicyRuleItemsMut) DieObserve[F ~func(l *PolicyRuleItemsMut, c diebase.Change[*PolicyRuleItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *PolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PolicyRule]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -2872,6 +2884,12 @@ func (l *SubjectItemsMut) Every[B ~bool](fn func(int, *SubjectDieMut) B) bool {
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *SubjectItemsMut) DieReadOnly() *SubjectItems { return &SubjectItems{ListBase: l.ListBase} }
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *SubjectItemsMut) DieObserve[F ~func(l *SubjectItemsMut, c diebase.Change[*SubjectItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
 
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *SubjectItemsMut) Set(items ...diebase.LocatedAs[Subject]) {

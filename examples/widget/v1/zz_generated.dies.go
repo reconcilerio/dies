@@ -1924,6 +1924,12 @@ func (l *GadgetPartItemsMut) DieReadOnly() *GadgetPartItems {
 	return &GadgetPartItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *GadgetPartItemsMut) DieObserve[F ~func(l *GadgetPartItemsMut, c diebase.Change[*GadgetPartItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *GadgetPartItemsMut) Set(items ...diebase.LocatedAs[gadgetv1.GadgetPart]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -1997,6 +2003,14 @@ func (l *WidgetPortListMap) All() iter.Seq2[string, *WidgetPortDie] {
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *WidgetPortListMap) AtEach() *WidgetPortDie {
+	d := new(WidgetPortDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -2081,6 +2095,14 @@ func (l *WidgetPortListMapMut) All() iter.Seq2[string, *WidgetPortDieMut] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *WidgetPortListMapMut) AtEach() *WidgetPortDieMut {
+	d := new(WidgetPortDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *WidgetPortListMapMut) Map[R any](fn func(*WidgetPortDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *WidgetPortDieMut) R { return fn(e) })
@@ -2119,6 +2141,12 @@ func (l *WidgetPortListMapMut) DieReadOnly() *WidgetPortListMap {
 	return &WidgetPortListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *WidgetPortListMapMut) DieObserve[F ~func(l *WidgetPortListMapMut, c diebase.Change[*WidgetPortListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *WidgetPortListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -2129,16 +2157,6 @@ func (l *WidgetPortListMapMut) Set(c WidgetPort) { diefields.SetByKey(&l.ListMap
 // absent, as intent.
 func (l *WidgetPortListMapMut) Replace(src diebase.LocatedAs[[]WidgetPort]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *WidgetPortListMapMut) DieObserveEach(fn func(e *WidgetPortDieMut, c diebase.Change[*WidgetPortDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(WidgetPortDieMut), new(WidgetPortDie), new(WidgetPortDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*WidgetPortDie]{Before: before, After: after})
-	})
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{

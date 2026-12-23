@@ -36,9 +36,11 @@ import (
 // immutable die, for generic code.
 //
 // A declared handle also has Entry, which returns the declared handle of the
-// value for a key, as [EntryOf] does for generic code, and Map, Reduce, Filter,
-// Find, Any and Every, which generic code calls as [MapSeq] and the like, with
-// what All returns.
+// value for a key, as [EntryOf] does for generic code, AtEach, which returns
+// that of every entry, as a [ListMap]'s does of every element, and Map, Reduce,
+// Filter, Find, Any and Every, which generic code calls as [MapSeq] and the
+// like, with what All returns. A mutable one has DieObserve too, which it calls
+// as [base.ObserveAt].
 type Map[K ~string, V any] interface {
 	base.LocatedAs[map[K]V]
 	// Get returns a copy of the map, or nil when it is absent, as a whole
@@ -178,6 +180,12 @@ func HasEntry(m *MapBase, k string) bool {
 // LocateEntry makes v, of a new handle, the location of a map's value for a
 // key.
 func LocateEntry(v *ValueBase, m *MapBase, k string) { v.l = entryOf(m, k) }
+
+// EachEntry makes v, of a new handle, the location of every entry's value of a
+// map.
+func EachEntry(v *ValueBase, m *MapBase) {
+	v.l = leaf{h: m.h, at: m.at, rel: base.Path{core.EachStep(nil, nil)}}
+}
 
 // SetEntry sets a map's value for a key to a copy of what v points to.
 func SetEntry(m *MapMutBase, k string, v any) {

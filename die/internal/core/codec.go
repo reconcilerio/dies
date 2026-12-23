@@ -291,6 +291,9 @@ func (h *Holder) goStepPresent(root reflect.Type, p Path, i int) (bool, error) {
 // wire had them, written values as Go has them, unknown fields kept, and
 // absent values omitted.
 func (h *Holder) EncodeAt(p Path) (any, error) {
+	if err := One(p); err != nil {
+		return nil, err
+	}
 	if q, last := p.flat(); len(q) != len(p) {
 		enc, err := h.EncodeAt(q)
 		if err != nil || last == nil {

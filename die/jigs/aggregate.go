@@ -90,13 +90,23 @@ func AllInVia[X any, XD base.DieOf[X, XD, XDM], XDM base.DieMutOf[X, XD, XDM]](s
 	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Expr: expr, View: jig.erased(), Err: err}}
 }
 
-// Each is a source list whose elements are the aggregate's elements.
+// Each is a source list whose elements are the aggregate's elements. A list
+// within every element of another, by its AtEach, is each of those lists:
+//
+//	jigs.Each(TeamBlank.Spec().Projects().AtEach().Members())
+//
+// An element can't be added to one, as which is unknown.
 func Each[X any](source base.LocatedAs[[]X]) Member[X] {
 	root, err := core.RootOf(source)
 	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Err: err}}
 }
 
-// One is a single source value that is an element of the aggregate when set.
+// One is a single source value that is an element of the aggregate when set. A
+// location within every element of a list, by its AtEach, is an element for
+// each that has it set, as [AllIn] finds with an expression, checked by the
+// compiler:
+//
+//	jigs.One(GangBlank.Spec().Roles().AtEach().Template())
 func One[X any](source base.LocatedAs[X]) Member[X] {
 	root, err := core.RootOf(source)
 	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Single: true, Err: err}}
@@ -141,6 +151,9 @@ func BindAll[X any](jig base.LocatedAs[[]X], members ...Member[X]) Binding {
 		}
 		sroot = m.m.Root
 		agg.Members = append(agg.Members, m.m)
+	}
+	if err == nil {
+		err = core.One(jig.DiePath())
 	}
 	return core.WithErr(core.NewBinding(jig.DiePath(), nil, root, sroot, nil, agg), err)
 }

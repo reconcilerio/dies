@@ -32,6 +32,11 @@ import (
 // the others in turn, so observers cascade; while an observer runs, it is
 // not called again, but once it returns it is called again if its target
 // changed since it was called, until its target settles.
+//
+// A target may be of every element of a list map, or every entry of a map. The
+// observer then sees each of them, and is called once for each that changed.
+// The die it's registered on may be too: it is registered on each element, so
+// a copy of any one of them keeps it, as an observer of that one.
 
 // maxObserving is how deep observers may cascade, and how many times one may
 // be called again for its own changes, before they are taken not to settle.
@@ -41,22 +46,20 @@ const maxObserving = 32
 type Observer struct {
 	// At is the location of the die it was registered on.
 	At Path
-	// Target is the location it observes.
+	// Target is the location it observes, at or below At.
 	Target Path
-	// Read reads the value at a location of a holder, as the observer sees
-	// it.
-	Read func(h *Holder, at Path) (reflect.Value, error)
-	// Fn is called with the holder, the die's location, and the change.
-	Fn func(h *Holder, at Path, d Delta) error
+	// Read reads the value at a location of a holder, of one element, as the
+	// observer sees it.
+	Read func(h *Holder, target Path) (reflect.Value, error)
+	// Fn is called with the holder, the location that changed, the target or
+	// one that it matches, and the change.
+	Fn func(h *Holder, target Path, d Delta) error
 }
 
-// Delta is a change an observer sees: the target's value, and whether it was
-// present, when the observer last saw it and now, and the die's state then
-// and now, frozen, for immutable dies of them.
+// Delta is a change an observer sees: the die's state when the observer last
+// saw it and now, frozen, for immutable dies of them.
 type Delta struct {
-	Before, After reflect.Value
-	Had, Has      bool
-	Was, Now      *Holder
+	Was, Now *Holder
 }
 
 // ReadOnly returns an immutable die of a die's state, sharing it: the
@@ -89,8 +92,9 @@ func (h *Holder) frozen() (*Holder, error) {
 type observing struct {
 	o          *Observer
 	at, target Path
-	seen       reflect.Value
-	seenHas    bool
+	// seen is the value at the target, or the matches of one of every element
+	seen    reflect.Value
+	seenHas bool
 	// seenAt is the die's state when the observer last saw it, frozen
 	seenAt  *Holder
 	running bool
@@ -113,8 +117,12 @@ func (h *Holder) Observe(o *Observer) error {
 }
 
 // observe reads an observer's target, and whether it is present: a root
-// always is.
+// always is. What it reads of a target of every element is its matches.
 func (h *Holder) observe(o *Observer, target Path) (reflect.Value, bool, error) {
+	if OfEach(target) {
+		ms, err := h.Matches(target)
+		return reflect.ValueOf(ms), true, err
+	}
 	v, err := o.Read(h, target)
 	if err != nil || len(target) == 0 {
 		return v, true, err
@@ -147,16 +155,19 @@ func (h *Holder) Observed() []Observed {
 
 // ObserversOf gives the holder copies of the observers of another, the
 // source of a copy of its die at within: those registered at or below
-// within, rebased onto the copy, whose root is the value there. It records
-// the holder as copied from src: see DerivedFrom.
+// within, rebased onto the copy, whose root is the value there. One registered
+// at or below every element of a list is, of each of them. It records the
+// holder as copied from src: see DerivedFrom.
 func (h *Holder) ObserversOf(src *Holder, within Path) {
 	h.DerivedFrom(src, within)
 	h.observers = nil
 	for _, s := range src.observers {
-		if !s.at.hasPrefix(within) || !s.target.hasPrefix(within) {
+		// the target is at or below at, so it is within too
+		if len(s.at) < len(within) || !Covers(s.at[:len(within)], within) {
 			continue
 		}
-		seenAt := s.seenAt
+		at, target := s.at[len(within):], s.target[len(within):]
+		seen, seenHas, seenAt := s.seen, s.seenHas, s.seenAt
 		if len(within) > 0 {
 			// the copy's root is the value within; so is what it saw
 			v, err := seenAt.ValueAt(within)
@@ -170,8 +181,14 @@ func (h *Holder) ObserversOf(src *Holder, within Path) {
 				}
 				return ReadOnly(h.root(f))
 			}
+			if OfEach(s.at[:len(within)]) {
+				// it saw every element; the copy is of one
+				if seen, seenHas, err = seenAt.observe(s.o, target); err != nil {
+					continue
+				}
+			}
 		}
-		h.observers = append(h.observers, &observing{o: s.o, at: s.at[len(within):], target: s.target[len(within):], seen: s.seen, seenHas: s.seenHas, seenAt: seenAt, calls: s.calls})
+		h.observers = append(h.observers, &observing{o: s.o, at: at, target: target, seen: seen, seenHas: seenHas, seenAt: seenAt, calls: s.calls})
 	}
 }
 
@@ -297,42 +314,68 @@ func (h *Holder) call(s *observing) error {
 		if err != nil {
 			return err
 		}
-		if has == s.seenHas && reflect.DeepEqual(s.seen.Interface(), now.Interface()) {
+		changed := s.changed(now, has)
+		if len(changed) == 0 {
+			// what is there now may be in another order
+			s.seen = now
 			return nil
 		}
 		frozen, err := h.frozen()
 		if err != nil {
 			return err
 		}
-		d := Delta{Before: s.seen, After: now, Had: s.seenHas, Has: has, Was: s.seenAt, Now: frozen}
+		d := Delta{Was: s.seenAt, Now: frozen}
 		s.seen, s.seenHas, s.seenAt = now, has, frozen
 		s.calls++
-		if err := s.run(h, d); err != nil {
+		if err := s.run(h, changed, d); err != nil {
 			return err
 		}
 	}
 	return Errorf("die: the observer of %s changed it %d times; it doesn't settle", s.target, maxObserving)
 }
 
-// run runs an observer once, marked as running while it does, a panic
-// included, so a panic recovered above it leaves it callable.
-func (s *observing) run(h *Holder, d Delta) error {
+// changed returns the locations that differ from what the observer saw: its
+// target, or those of the elements that do.
+func (s *observing) changed(now reflect.Value, has bool) []Path {
+	if !OfEach(s.target) {
+		if has == s.seenHas && reflect.DeepEqual(s.seen.Interface(), now.Interface()) {
+			return nil
+		}
+		return []Path{s.target}
+	}
+	var out []Path
+	for _, m := range changedMatches(s.seen.Interface().([]Match), now.Interface().([]Match)) {
+		out = append(out, m.of(s.target))
+	}
+	return out
+}
+
+// run runs an observer once, of each location that changed, marked as running
+// while it does, a panic included, so a panic recovered above it leaves it
+// callable.
+func (s *observing) run(h *Holder, changed []Path, d Delta) error {
 	s.running = true
 	defer func() { s.running = false }()
-	return s.o.Fn(h, s.at, d)
+	for _, target := range changed {
+		if err := s.o.Fn(h, target, d); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s Step) named() bool { return s.kind == stepField || s.kind == stepMapKey }
 
 // overlaps reports whether a change at one path may change a value at the
-// other: one is within the other. An element found by its index and one
+// other: one is within the other. Every element of a list map is any of them.
+// An element found by its index and one
 // found by its key may be the same element, so they overlap, as do a field
 // and a map entry of the same name.
 func (p Path) overlaps(q Path) bool {
 	for i := range min(len(p), len(q)) {
 		a, b := p[i], q[i]
 		switch {
-		case a.kind == stepIndex || b.kind == stepIndex:
+		case a.kind == stepIndex || b.kind == stepIndex, a.kind == stepEach || b.kind == stepEach:
 			// the same element, perhaps
 		case a.named() && b.named():
 			// a field and a map entry of the same name, as typed and

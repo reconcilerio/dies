@@ -11990,6 +11990,14 @@ func (l *AllocatedDeviceStatusListMap) All() iter.Seq2[AllocatedDeviceStatusKey,
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *AllocatedDeviceStatusListMap) AtEach() *AllocatedDeviceStatusDie {
+	d := new(AllocatedDeviceStatusDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *AllocatedDeviceStatusListMap) Map[R any](fn func(*AllocatedDeviceStatusDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDie) R { return fn(e) })
@@ -12076,6 +12084,14 @@ func (l *AllocatedDeviceStatusListMapMut) All() iter.Seq2[AllocatedDeviceStatusK
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *AllocatedDeviceStatusListMapMut) AtEach() *AllocatedDeviceStatusDieMut {
+	d := new(AllocatedDeviceStatusDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *AllocatedDeviceStatusListMapMut) Map[R any](fn func(*AllocatedDeviceStatusDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ AllocatedDeviceStatusKey, e *AllocatedDeviceStatusDieMut) R { return fn(e) })
@@ -12114,6 +12130,12 @@ func (l *AllocatedDeviceStatusListMapMut) DieReadOnly() *AllocatedDeviceStatusLi
 	return &AllocatedDeviceStatusListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *AllocatedDeviceStatusListMapMut) DieObserve[F ~func(l *AllocatedDeviceStatusListMapMut, c diebase.Change[*AllocatedDeviceStatusListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *AllocatedDeviceStatusListMapMut) Remove(k AllocatedDeviceStatusKey) {
 	diefields.RemoveKey(&l.ListMapMutBase, k.Driver, k.Device, k.Pool, k.ShareID)
@@ -12128,16 +12150,6 @@ func (l *AllocatedDeviceStatusListMapMut) Set(c AllocatedDeviceStatus) {
 // absent, as intent.
 func (l *AllocatedDeviceStatusListMapMut) Replace(src diebase.LocatedAs[[]AllocatedDeviceStatus]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *AllocatedDeviceStatusListMapMut) DieObserveEach(fn func(e *AllocatedDeviceStatusDieMut, c diebase.Change[*AllocatedDeviceStatusDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(AllocatedDeviceStatusDieMut), new(AllocatedDeviceStatusDie), new(AllocatedDeviceStatusDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*AllocatedDeviceStatusDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -12269,6 +12281,12 @@ func (l *BoolItemsMut) Every[B ~bool](fn func(int, *diefields.BoolValueMut) B) b
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *BoolItemsMut) DieReadOnly() *BoolItems { return &BoolItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *BoolItemsMut) DieObserve[F ~func(l *BoolItemsMut, c diebase.Change[*BoolItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *BoolItemsMut) Set(items ...diebase.LocatedAs[bool]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -12340,6 +12358,14 @@ func (l *CounterSetConsumptionListMap) All() iter.Seq2[string, *CounterSetConsum
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *CounterSetConsumptionListMap) AtEach() *CounterSetConsumptionDie {
+	d := new(CounterSetConsumptionDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -12428,6 +12454,14 @@ func (l *CounterSetConsumptionListMapMut) All() iter.Seq2[string, *CounterSetCon
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *CounterSetConsumptionListMapMut) AtEach() *CounterSetConsumptionDieMut {
+	d := new(CounterSetConsumptionDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *CounterSetConsumptionListMapMut) Map[R any](fn func(*CounterSetConsumptionDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *CounterSetConsumptionDieMut) R { return fn(e) })
@@ -12466,6 +12500,12 @@ func (l *CounterSetConsumptionListMapMut) DieReadOnly() *CounterSetConsumptionLi
 	return &CounterSetConsumptionListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *CounterSetConsumptionListMapMut) DieObserve[F ~func(l *CounterSetConsumptionListMapMut, c diebase.Change[*CounterSetConsumptionListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *CounterSetConsumptionListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -12478,16 +12518,6 @@ func (l *CounterSetConsumptionListMapMut) Set(c CounterSetConsumption) {
 // absent, as intent.
 func (l *CounterSetConsumptionListMapMut) Replace(src diebase.LocatedAs[[]CounterSetConsumption]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *CounterSetConsumptionListMapMut) DieObserveEach(fn func(e *CounterSetConsumptionDieMut, c diebase.Change[*CounterSetConsumptionDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(CounterSetConsumptionDieMut), new(CounterSetConsumptionDie), new(CounterSetConsumptionDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*CounterSetConsumptionDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -12625,6 +12655,12 @@ func (l *CounterSetItemsMut) Every[B ~bool](fn func(int, *CounterSetDieMut) B) b
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *CounterSetItemsMut) DieReadOnly() *CounterSetItems {
 	return &CounterSetItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *CounterSetItemsMut) DieObserve[F ~func(l *CounterSetItemsMut, c diebase.Change[*CounterSetItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -12796,6 +12832,12 @@ func (l *DeviceAllocationConfigurationItemsMut) DieReadOnly() *DeviceAllocationC
 	return &DeviceAllocationConfigurationItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceAllocationConfigurationItemsMut) DieObserve[F ~func(l *DeviceAllocationConfigurationItemsMut, c diebase.Change[*DeviceAllocationConfigurationItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceAllocationConfigurationItemsMut) Set(items ...diebase.LocatedAs[DeviceAllocationConfiguration]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -12963,6 +13005,12 @@ func (l *DeviceClaimConfigurationItemsMut) Every[B ~bool](fn func(int, *DeviceCl
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *DeviceClaimConfigurationItemsMut) DieReadOnly() *DeviceClaimConfigurationItems {
 	return &DeviceClaimConfigurationItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceClaimConfigurationItemsMut) DieObserve[F ~func(l *DeviceClaimConfigurationItemsMut, c diebase.Change[*DeviceClaimConfigurationItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -13134,6 +13182,12 @@ func (l *DeviceClassConfigurationItemsMut) DieReadOnly() *DeviceClassConfigurati
 	return &DeviceClassConfigurationItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceClassConfigurationItemsMut) DieObserve[F ~func(l *DeviceClassConfigurationItemsMut, c diebase.Change[*DeviceClassConfigurationItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceClassConfigurationItemsMut) Set(items ...diebase.LocatedAs[DeviceClassConfiguration]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -13297,6 +13351,12 @@ func (l *DeviceConstraintItemsMut) Every[B ~bool](fn func(int, *DeviceConstraint
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *DeviceConstraintItemsMut) DieReadOnly() *DeviceConstraintItems {
 	return &DeviceConstraintItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceConstraintItemsMut) DieObserve[F ~func(l *DeviceConstraintItemsMut, c diebase.Change[*DeviceConstraintItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -13468,6 +13528,12 @@ func (l *DeviceCounterConsumptionItemsMut) DieReadOnly() *DeviceCounterConsumpti
 	return &DeviceCounterConsumptionItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceCounterConsumptionItemsMut) DieObserve[F ~func(l *DeviceCounterConsumptionItemsMut, c diebase.Change[*DeviceCounterConsumptionItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceCounterConsumptionItemsMut) Set(items ...diebase.LocatedAs[DeviceCounterConsumption]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -13637,6 +13703,12 @@ func (l *DeviceDerivedAttributeItemsMut) DieReadOnly() *DeviceDerivedAttributeIt
 	return &DeviceDerivedAttributeItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceDerivedAttributeItemsMut) DieObserve[F ~func(l *DeviceDerivedAttributeItemsMut, c diebase.Change[*DeviceDerivedAttributeItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceDerivedAttributeItemsMut) Set(items ...diebase.LocatedAs[DeviceDerivedAttribute]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -13795,6 +13867,12 @@ func (l *DeviceItemsMut) Every[B ~bool](fn func(int, *DeviceDieMut) B) bool {
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *DeviceItemsMut) DieReadOnly() *DeviceItems { return &DeviceItems{ListBase: l.ListBase} }
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceItemsMut) DieObserve[F ~func(l *DeviceItemsMut, c diebase.Change[*DeviceItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
 
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceItemsMut) Set(items ...diebase.LocatedAs[Device]) {
@@ -13963,6 +14041,12 @@ func (l *DeviceRequestAllocationResultItemsMut) DieReadOnly() *DeviceRequestAllo
 	return &DeviceRequestAllocationResultItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceRequestAllocationResultItemsMut) DieObserve[F ~func(l *DeviceRequestAllocationResultItemsMut, c diebase.Change[*DeviceRequestAllocationResultItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceRequestAllocationResultItemsMut) Set(items ...diebase.LocatedAs[DeviceRequestAllocationResult]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -14126,6 +14210,12 @@ func (l *DeviceRequestItemsMut) Every[B ~bool](fn func(int, *DeviceRequestDieMut
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *DeviceRequestItemsMut) DieReadOnly() *DeviceRequestItems {
 	return &DeviceRequestItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceRequestItemsMut) DieObserve[F ~func(l *DeviceRequestItemsMut, c diebase.Change[*DeviceRequestItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -14293,6 +14383,12 @@ func (l *DeviceSelectorItemsMut) DieReadOnly() *DeviceSelectorItems {
 	return &DeviceSelectorItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceSelectorItemsMut) DieObserve[F ~func(l *DeviceSelectorItemsMut, c diebase.Change[*DeviceSelectorItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceSelectorItemsMut) Set(items ...diebase.LocatedAs[DeviceSelector]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -14456,6 +14552,12 @@ func (l *DeviceSubRequestItemsMut) Every[B ~bool](fn func(int, *DeviceSubRequest
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *DeviceSubRequestItemsMut) DieReadOnly() *DeviceSubRequestItems {
 	return &DeviceSubRequestItems{ListBase: l.ListBase}
+}
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceSubRequestItemsMut) DieObserve[F ~func(l *DeviceSubRequestItemsMut, c diebase.Change[*DeviceSubRequestItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
 }
 
 // Set sets the list to copies of the items, dies or handles of any root.
@@ -14623,6 +14725,12 @@ func (l *DeviceTaintItemsMut) DieReadOnly() *DeviceTaintItems {
 	return &DeviceTaintItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceTaintItemsMut) DieObserve[F ~func(l *DeviceTaintItemsMut, c diebase.Change[*DeviceTaintItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceTaintItemsMut) Set(items ...diebase.LocatedAs[DeviceTaint]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -14788,6 +14896,12 @@ func (l *DeviceTolerationItemsMut) DieReadOnly() *DeviceTolerationItems {
 	return &DeviceTolerationItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *DeviceTolerationItemsMut) DieObserve[F ~func(l *DeviceTolerationItemsMut, c diebase.Change[*DeviceTolerationItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *DeviceTolerationItemsMut) Set(items ...diebase.LocatedAs[DeviceToleration]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -14942,6 +15056,12 @@ func (l *Int64ItemsMut) Every[B ~bool](fn func(int, *diefields.Int64ValueMut) B)
 
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *Int64ItemsMut) DieReadOnly() *Int64Items { return &Int64Items{ListBase: l.ListBase} }
+
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *Int64ItemsMut) DieObserve[F ~func(l *Int64ItemsMut, c diebase.Change[*Int64Items])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
 
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *Int64ItemsMut) Set(items ...diebase.LocatedAs[int64]) {
@@ -15100,6 +15220,12 @@ func (l *QuantityItemsMut) Every[B ~bool](fn func(int, *diefields.QuantityValueM
 // DieReadOnly returns the immutable list that shares this one's state.
 func (l *QuantityItemsMut) DieReadOnly() *QuantityItems { return &QuantityItems{ListBase: l.ListBase} }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *QuantityItemsMut) DieObserve[F ~func(l *QuantityItemsMut, c diebase.Change[*QuantityItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *QuantityItemsMut) Set(items ...diebase.LocatedAs[resource.Quantity]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -15177,6 +15303,14 @@ func (l *ResourceClaimConsumerReferenceListMap) All() iter.Seq2[types.UID, *Reso
 			}
 		}
 	}
+}
+
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *ResourceClaimConsumerReferenceListMap) AtEach() *ResourceClaimConsumerReferenceDie {
+	d := new(ResourceClaimConsumerReferenceDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
 }
 
 // Map returns fn's result for each element, in order.
@@ -15265,6 +15399,14 @@ func (l *ResourceClaimConsumerReferenceListMapMut) All() iter.Seq2[types.UID, *R
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *ResourceClaimConsumerReferenceListMapMut) AtEach() *ResourceClaimConsumerReferenceDieMut {
+	d := new(ResourceClaimConsumerReferenceDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *ResourceClaimConsumerReferenceListMapMut) Map[R any](fn func(*ResourceClaimConsumerReferenceDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ types.UID, e *ResourceClaimConsumerReferenceDieMut) R { return fn(e) })
@@ -15303,6 +15445,12 @@ func (l *ResourceClaimConsumerReferenceListMapMut) DieReadOnly() *ResourceClaimC
 	return &ResourceClaimConsumerReferenceListMap{ListMapBase: l.ListMapBase}
 }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ResourceClaimConsumerReferenceListMapMut) DieObserve[F ~func(l *ResourceClaimConsumerReferenceListMapMut, c diebase.Change[*ResourceClaimConsumerReferenceListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *ResourceClaimConsumerReferenceListMapMut) Remove(k types.UID) {
 	diefields.RemoveKey(&l.ListMapMutBase, k)
@@ -15317,16 +15465,6 @@ func (l *ResourceClaimConsumerReferenceListMapMut) Set(c ResourceClaimConsumerRe
 // absent, as intent.
 func (l *ResourceClaimConsumerReferenceListMapMut) Replace(src diebase.LocatedAs[[]ResourceClaimConsumerReference]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *ResourceClaimConsumerReferenceListMapMut) DieObserveEach(fn func(e *ResourceClaimConsumerReferenceDieMut, c diebase.Change[*ResourceClaimConsumerReferenceDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(ResourceClaimConsumerReferenceDieMut), new(ResourceClaimConsumerReferenceDie), new(ResourceClaimConsumerReferenceDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*ResourceClaimConsumerReferenceDie]{Before: before, After: after})
-	})
 }
 
 // +kubebuilder:object:generate=false
@@ -15464,6 +15602,12 @@ func (l *SkipNodeOperationItemsMut) DieReadOnly() *SkipNodeOperationItems {
 	return &SkipNodeOperationItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *SkipNodeOperationItemsMut) DieObserve[F ~func(l *SkipNodeOperationItemsMut, c diebase.Change[*SkipNodeOperationItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *SkipNodeOperationItemsMut) Set(items ...diebase.LocatedAs[SkipNodeOperation]) {
 	diefields.SetElems(&l.ListMutBase, items)
@@ -15516,6 +15660,14 @@ func (m *QuantityMap) At(k string) resource.Quantity {
 func (m *QuantityMap) Entry(k string) *diefields.QuantityValue {
 	v := new(diefields.QuantityValue)
 	diefields.LocateEntry(&v.ValueBase, &m.MapBase, k)
+	return v
+}
+
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *QuantityMap) AtEach() *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
 	return v
 }
 
@@ -15600,6 +15752,14 @@ func (m *QuantityMapMut) Entry(k string) *diefields.QuantityValueMut {
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *QuantityMapMut) AtEach() *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *QuantityMapMut) Has(k string) bool { return diefields.HasEntry(&m.MapBase, k) }
 
@@ -15655,6 +15815,12 @@ func (m *QuantityMapMut) Every[B ~bool](fn func(string, resource.Quantity) B) bo
 // DieReadOnly returns the immutable map that shares this one's state.
 func (m *QuantityMapMut) DieReadOnly() *QuantityMap { return &QuantityMap{MapBase: m.MapBase} }
 
+// DieObserve observes the map: after each mutation that changes it, fn is
+// called with it and the change.
+func (m *QuantityMapMut) DieObserve[F ~func(m *QuantityMapMut, c diebase.Change[*QuantityMap])](fn F) {
+	diebase.ObserveLocation(m, fn)
+}
+
 // Set sets the value for key k.
 func (m *QuantityMapMut) Set(k string, v resource.Quantity) { diefields.SetEntry(&m.MapMutBase, k, &v) }
 
@@ -15693,6 +15859,14 @@ func (m *QuantityMapByQualifiedName) At(k QualifiedName) resource.Quantity {
 func (m *QuantityMapByQualifiedName) Entry(k QualifiedName) *diefields.QuantityValue {
 	v := new(diefields.QuantityValue)
 	diefields.LocateEntry(&v.ValueBase, &m.MapBase, string(k))
+	return v
+}
+
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *QuantityMapByQualifiedName) AtEach() *diefields.QuantityValue {
+	v := new(diefields.QuantityValue)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
 	return v
 }
 
@@ -15788,6 +15962,14 @@ func (m *QuantityMapByQualifiedNameMut) Entry(k QualifiedName) *diefields.Quanti
 	return v
 }
 
+// AtEach returns the handle of every entry's value, as a location, such as
+// to observe: see [diefields.ListMap].
+func (m *QuantityMapByQualifiedNameMut) AtEach() *diefields.QuantityValueMut {
+	v := new(diefields.QuantityValueMut)
+	diefields.EachEntry(&v.ValueBase, &m.MapBase)
+	return v
+}
+
 // Has reports whether the map has key k.
 func (m *QuantityMapByQualifiedNameMut) Has(k QualifiedName) bool {
 	return diefields.HasEntry(&m.MapBase, string(k))
@@ -15856,6 +16038,12 @@ func (m *QuantityMapByQualifiedNameMut) DieReadOnly() *QuantityMapByQualifiedNam
 	return &QuantityMapByQualifiedName{MapBase: m.MapBase}
 }
 
+// DieObserve observes the map: after each mutation that changes it, fn is
+// called with it and the change.
+func (m *QuantityMapByQualifiedNameMut) DieObserve[F ~func(m *QuantityMapByQualifiedNameMut, c diebase.Change[*QuantityMapByQualifiedName])](fn F) {
+	diebase.ObserveLocation(m, fn)
+}
+
 // Set sets the value for key k.
 func (m *QuantityMapByQualifiedNameMut) Set(k QualifiedName, v resource.Quantity) {
 	diefields.SetEntry(&m.MapMutBase, string(k), &v)
@@ -15917,6 +16105,12 @@ func (v *AllocationConfigSourceValueMut) DieReadOnly() *AllocationConfigSourceVa
 	return &AllocationConfigSourceValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *AllocationConfigSourceValueMut) DieObserve[F ~func(v *AllocationConfigSourceValueMut, c diebase.Change[*AllocationConfigSourceValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *AllocationConfigSourceValueMut) Set(x AllocationConfigSource) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -15966,6 +16160,12 @@ func (v *CounterMapValueMut) Lookup() (map[string]Counter, bool) { return v.Get(
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *CounterMapValueMut) DieReadOnly() *CounterMapValue {
 	return &CounterMapValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *CounterMapValueMut) DieObserve[F ~func(v *CounterMapValueMut, c diebase.Change[*CounterMapValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -16021,6 +16221,12 @@ func (v *CounterRequirementMapValueMut) DieReadOnly() *CounterRequirementMapValu
 	return &CounterRequirementMapValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *CounterRequirementMapValueMut) DieObserve[F ~func(v *CounterRequirementMapValueMut, c diebase.Change[*CounterRequirementMapValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *CounterRequirementMapValueMut) Set(x map[string]CounterRequirement) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -16070,6 +16276,12 @@ func (v *DeviceAllocationModeValueMut) Lookup() (DeviceAllocationMode, bool) { r
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DeviceAllocationModeValueMut) DieReadOnly() *DeviceAllocationModeValue {
 	return &DeviceAllocationModeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DeviceAllocationModeValueMut) DieObserve[F ~func(v *DeviceAllocationModeValueMut, c diebase.Change[*DeviceAllocationModeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -16127,6 +16339,12 @@ func (v *DeviceAttributeMapValueMut) DieReadOnly() *DeviceAttributeMapValue {
 	return &DeviceAttributeMapValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DeviceAttributeMapValueMut) DieObserve[F ~func(v *DeviceAttributeMapValueMut, c diebase.Change[*DeviceAttributeMapValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *DeviceAttributeMapValueMut) Set(x map[QualifiedName]DeviceAttribute) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -16182,6 +16400,12 @@ func (v *DeviceCapacityMapValueMut) DieReadOnly() *DeviceCapacityMapValue {
 	return &DeviceCapacityMapValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DeviceCapacityMapValueMut) DieObserve[F ~func(v *DeviceCapacityMapValueMut, c diebase.Change[*DeviceCapacityMapValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *DeviceCapacityMapValueMut) Set(x map[QualifiedName]DeviceCapacity) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -16231,6 +16455,12 @@ func (v *DeviceTaintEffectValueMut) Lookup() (DeviceTaintEffect, bool) { return 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DeviceTaintEffectValueMut) DieReadOnly() *DeviceTaintEffectValue {
 	return &DeviceTaintEffectValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DeviceTaintEffectValueMut) DieObserve[F ~func(v *DeviceTaintEffectValueMut, c diebase.Change[*DeviceTaintEffectValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -16284,6 +16514,12 @@ func (v *DeviceTolerationOperatorValueMut) Lookup() (DeviceTolerationOperator, b
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *DeviceTolerationOperatorValueMut) DieReadOnly() *DeviceTolerationOperatorValue {
 	return &DeviceTolerationOperatorValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *DeviceTolerationOperatorValueMut) DieObserve[F ~func(v *DeviceTolerationOperatorValueMut, c diebase.Change[*DeviceTolerationOperatorValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -16353,6 +16589,12 @@ func (v *FullyQualifiedNameOptionalMut) DieReadOnly() *FullyQualifiedNameOptiona
 	return &FullyQualifiedNameOptional{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *FullyQualifiedNameOptionalMut) DieObserve[F ~func(v *FullyQualifiedNameOptionalMut, c diebase.Change[*FullyQualifiedNameOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *FullyQualifiedNameOptionalMut) Set(x FullyQualifiedName) {
 	diefields.SetOptional(&v.OptionalMutBase, &x)
@@ -16402,6 +16644,12 @@ func (v *FullyQualifiedNameValueMut) Lookup() (FullyQualifiedName, bool) { retur
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *FullyQualifiedNameValueMut) DieReadOnly() *FullyQualifiedNameValue {
 	return &FullyQualifiedNameValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *FullyQualifiedNameValueMut) DieObserve[F ~func(v *FullyQualifiedNameValueMut, c diebase.Change[*FullyQualifiedNameValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -16459,6 +16707,12 @@ func (v *NodeAllocatableResourceMapValueMut) Lookup() (map[diecorev1.ResourceNam
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *NodeAllocatableResourceMapValueMut) DieReadOnly() *NodeAllocatableResourceMapValue {
 	return &NodeAllocatableResourceMapValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *NodeAllocatableResourceMapValueMut) DieObserve[F ~func(v *NodeAllocatableResourceMapValueMut, c diebase.Change[*NodeAllocatableResourceMapValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.
@@ -16528,6 +16782,12 @@ func (v *QualifiedNameOptionalMut) DieReadOnly() *QualifiedNameOptional {
 	return &QualifiedNameOptional{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *QualifiedNameOptionalMut) DieObserve[F ~func(v *QualifiedNameOptionalMut, c diebase.Change[*QualifiedNameOptional])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *QualifiedNameOptionalMut) Set(x QualifiedName) {
 	diefields.SetOptional(&v.OptionalMutBase, &x)
@@ -16579,6 +16839,12 @@ func (v *QualifiedNameValueMut) DieReadOnly() *QualifiedNameValue {
 	return &QualifiedNameValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *QualifiedNameValueMut) DieObserve[F ~func(v *QualifiedNameValueMut, c diebase.Change[*QualifiedNameValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *QualifiedNameValueMut) Set(x QualifiedName) { diefields.SetValue(&v.ValueMutBase, &x) }
 
@@ -16626,6 +16892,12 @@ func (v *SkipNodeOperationValueMut) Lookup() (SkipNodeOperation, bool) { return 
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *SkipNodeOperationValueMut) DieReadOnly() *SkipNodeOperationValue {
 	return &SkipNodeOperationValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *SkipNodeOperationValueMut) DieObserve[F ~func(v *SkipNodeOperationValueMut, c diebase.Change[*SkipNodeOperationValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

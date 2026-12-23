@@ -38,7 +38,10 @@ type Scope struct {
 }
 
 // Only keeps the intent at and below the locations, such as
-// d.Spec().Replicas(), which are within the die released.
+// d.Spec().Replicas(), which are within the die released. One of every element
+// of a list map, or every entry of a map, by its AtEach, is of each there's
+// intent for. An element set whole is intent for the element, not for its
+// fields.
 func Only(at ...Located) Scope {
 	return Scope{func(h *core.Holder, _ reflect.Type) (*core.Holder, error) { return refs.Keep(h, at, true) }}
 }

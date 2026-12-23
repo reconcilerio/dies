@@ -4737,6 +4737,12 @@ func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieReadOnly() *Horizontal
 	return &HorizontalPodAutoscalerConditionTypeValue{ValueBase: v.ValueBase}
 }
 
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *HorizontalPodAutoscalerConditionTypeValueMut) DieObserve[F ~func(v *HorizontalPodAutoscalerConditionTypeValueMut, c diebase.Change[*HorizontalPodAutoscalerConditionTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
+}
+
 // Set records the value as intent, even when it is the zero value.
 func (v *HorizontalPodAutoscalerConditionTypeValueMut) Set(x HorizontalPodAutoscalerConditionType) {
 	diefields.SetValue(&v.ValueMutBase, &x)
@@ -4786,6 +4792,12 @@ func (v *MetricSourceTypeValueMut) Lookup() (MetricSourceType, bool) { return v.
 // DieReadOnly returns the immutable handle that shares this one's state.
 func (v *MetricSourceTypeValueMut) DieReadOnly() *MetricSourceTypeValue {
 	return &MetricSourceTypeValue{ValueBase: v.ValueBase}
+}
+
+// DieObserve observes the value: after each mutation that changes it, fn is
+// called with it and the change.
+func (v *MetricSourceTypeValueMut) DieObserve[F ~func(v *MetricSourceTypeValueMut, c diebase.Change[*MetricSourceTypeValue])](fn F) {
+	diebase.ObserveLocation(v, fn)
 }
 
 // Set records the value as intent, even when it is the zero value.

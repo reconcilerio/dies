@@ -1132,6 +1132,12 @@ func (l *ImageReviewContainerSpecItemsMut) DieReadOnly() *ImageReviewContainerSp
 	return &ImageReviewContainerSpecItems{ListBase: l.ListBase}
 }
 
+// DieObserve observes the list: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *ImageReviewContainerSpecItemsMut) DieObserve[F ~func(l *ImageReviewContainerSpecItemsMut, c diebase.Change[*ImageReviewContainerSpecItems])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Set sets the list to copies of the items, dies or handles of any root.
 func (l *ImageReviewContainerSpecItemsMut) Set(items ...diebase.LocatedAs[ImageReviewContainerSpec]) {
 	diefields.SetElems(&l.ListMutBase, items)

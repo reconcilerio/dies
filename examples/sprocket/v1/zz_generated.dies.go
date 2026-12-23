@@ -996,6 +996,14 @@ func (l *GearListMap) All() iter.Seq2[string, *GearDie] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *GearListMap) AtEach() *GearDie {
+	d := new(GearDie)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *GearListMap) Map[R any](fn func(*GearDie) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *GearDie) R { return fn(e) })
@@ -1076,6 +1084,14 @@ func (l *GearListMapMut) All() iter.Seq2[string, *GearDieMut] {
 	}
 }
 
+// AtEach returns the die of every element, as a location, such as to observe:
+// see [diefields.ListMap].
+func (l *GearListMapMut) AtEach() *GearDieMut {
+	d := new(GearDieMut)
+	diefields.EachElem(&l.ListMapBase, d)
+	return d
+}
+
 // Map returns fn's result for each element, in order.
 func (l *GearListMapMut) Map[R any](fn func(*GearDieMut) R) []R {
 	return diefields.MapSeq(l.All(), func(_ string, e *GearDieMut) R { return fn(e) })
@@ -1112,6 +1128,12 @@ func (l *GearListMapMut) Every[B ~bool](fn func(*GearDieMut) B) bool {
 // DieReadOnly returns the immutable list map that shares this one's state.
 func (l *GearListMapMut) DieReadOnly() *GearListMap { return &GearListMap{ListMapBase: l.ListMapBase} }
 
+// DieObserve observes the list map: after each mutation that changes it, fn is
+// called with it and the change.
+func (l *GearListMapMut) DieObserve[F ~func(l *GearListMapMut, c diebase.Change[*GearListMap])](fn F) {
+	diebase.ObserveLocation(l, fn)
+}
+
 // Remove removes the element with key k.
 func (l *GearListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
 
@@ -1122,16 +1144,6 @@ func (l *GearListMapMut) Set(c Gear) { diefields.SetByKey(&l.ListMapMutBase, &c)
 // absent, as intent.
 func (l *GearListMapMut) Replace(src diebase.LocatedAs[[]Gear]) {
 	diefields.ReplaceListMap(&l.ListMapMutBase, src)
-}
-
-// DieObserveEach observes each element of the list: fn is called for each
-// element a mutation changes, adds or removes.
-func (l *GearListMapMut) DieObserveEach(fn func(e *GearDieMut, c diebase.Change[*GearDie])) {
-	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
-		e, before, after := new(GearDieMut), new(GearDie), new(GearDie)
-		c.To(e, before, after)
-		fn(e, diebase.Change[*GearDie]{Before: before, After: after})
-	})
 }
 
 var annotated = diecodegen.Register(diecodegen.Package{
