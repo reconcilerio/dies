@@ -21,6 +21,7 @@ limitations under the License.
 package ovens
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -360,7 +361,7 @@ var OvenSpecBlank = diebase.BlankOf(new(OvenSpecDie), nil)
 
 var ovenSpecFields = diefields.Table{Of: (*OvenSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "temperature", Type: (*int32)(nil)},
-	{Wire: "racks", Kind: diefields.KeyedBy, Type: (*Rack)(nil), Die: (*RackDie)(nil), DieMut: (*RackDieMut)(nil), Key: func(k int32) []any { return []any{k} }, KeyOf: func(e Rack) int32 { return e.Level }},
+	{Wire: "racks", Kind: diefields.KeyedBy, Type: (*Rack)(nil), Die: (*RackDie)(nil), DieMut: (*RackDieMut)(nil)},
 }}
 
 // Temperature in Celsius.
@@ -371,7 +372,7 @@ func (d *OvenSpecDie) Temperature() diefields.Value[int32] {
 // Racks, each at a level, which tells them apart: the library doesn't
 // say so with a marker.
 func (d *OvenSpecDie) Racks() *RackListMap {
-	return diefields.ListMapOf[Rack, *RackDie, int32](d, &ovenSpecFields, 1)
+	return &RackListMap{ListMapBase: diefields.ListMapOf(d, &ovenSpecFields, 1)}
 }
 
 // Temperature in Celsius.
@@ -382,7 +383,7 @@ func (d *OvenSpecDieMut) Temperature() diefields.ValueMut[int32] {
 // Racks, each at a level, which tells them apart: the library doesn't
 // say so with a marker.
 func (d *OvenSpecDieMut) Racks() *RackListMapMut {
-	return diefields.ListMapMutOf[Rack, *RackDie, *RackDieMut, int32](d, &ovenSpecFields, 1)
+	return &RackListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &ovenSpecFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -518,11 +519,124 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Oven": {Plural: "ovens", Singular: "oven", Namespaced: true},
 })
 
-// RackListMap is the list map of an immutable die's Rack elements, keyed by level.
-type RackListMap = diefields.ListMap[Rack, *RackDie, int32]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// RackListMapMut is the list map of a mutable die's Rack elements, keyed by level.
-type RackListMapMut = diefields.ListMapMut[Rack, *RackDie, *RackDieMut, int32]
+// RackListMap is the list map of an immutable die's Rack elements, keyed
+// by level: see [diefields.ListMap].
+type RackListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RackListMap) DieValue(*[]Rack) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RackListMap) Get() []Rack { return diefields.ListMapValue(&l.ListMapBase).([]Rack) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *RackListMap) At(k int32) *RackDie {
+	d := new(RackDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *RackListMap) Has(k int32) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *RackListMap) Lookup(k int32) (*RackDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *RackListMap) Keys() []int32 {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Rack)
+	keys := make([]int32, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Level
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *RackListMap) All() iter.Seq2[int32, *RackDie] {
+	return func(yield func(int32, *RackDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RackListMapMut is the list map of a mutable die's Rack elements, keyed
+// by level: see [diefields.ListMapMut].
+type RackListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RackListMapMut) DieValue(*[]Rack) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RackListMapMut) Get() []Rack { return diefields.ListMapValue(&l.ListMapBase).([]Rack) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *RackListMapMut) At(k int32) *RackDieMut {
+	d := new(RackDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *RackListMapMut) Has(k int32) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *RackListMapMut) Lookup(k int32) (*RackDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *RackListMapMut) Keys() []int32 {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Rack)
+	keys := make([]int32, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Level
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *RackListMapMut) All() iter.Seq2[int32, *RackDieMut] {
+	return func(yield func(int32, *RackDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *RackListMapMut) DieReadOnly() *RackListMap { return &RackListMap{ListMapBase: l.ListMapBase} }
+
+// Remove removes the element with key k.
+func (l *RackListMapMut) Remove(k int32) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *RackListMapMut) Set(c Rack) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *RackListMapMut) Replace(src diebase.LocatedAs[[]Rack]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *RackListMapMut) DieObserveEach(fn func(e *RackDieMut, c diebase.Change[*RackDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(RackDieMut), new(RackDie), new(RackDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*RackDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

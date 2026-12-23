@@ -394,8 +394,8 @@ func (d *BookingSpecDie) Seating() diefields.Value[string] {
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
-func (d *BookingSpecDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &bookingSpecFields, 3)
+func (d *BookingSpecDie) Requests() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &bookingSpecFields, 3)}
 }
 
 // Guests is how many are coming: at least 1, and at most 12.
@@ -415,8 +415,8 @@ func (d *BookingSpecDieMut) Seating() diefields.ValueMut[string] {
 }
 
 // Requests are each of the guests' requests, such as vegan, each once.
-func (d *BookingSpecDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &bookingSpecFields, 3)
+func (d *BookingSpecDieMut) Requests() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &bookingSpecFields, 3)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

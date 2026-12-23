@@ -79,11 +79,13 @@ limitations under the License.
 // the same parameters that calls it on a copy in DieStamp, returning the
 // immutable die of the copy in place of the mutable die.
 //
-// A die package names the list maps of the element types its list-map fields
+// A die package declares the list maps of the element types its list-map fields
 // list, <Elem>ListMap and <Elem>ListMapMut, which its accessors return, and
 // those of a type marked with the keys it is listed by elsewhere,
 // +die:listMap:keys=type, as metav1.Condition is. An accessor of another
-// package's elements, keyed by one field, returns that package's.
+// package's elements, keyed by one field, returns that package's. It
+// declares the types of its dies' other lists too, <Elem>Items and
+// <Elem>ItemsMut; lists of strings are fields.StringItems.
 //
 // Markers that validate and default a field, rather than shape its die, are
 // read for die.ValidateCreate, die.ValidateUpdate and die.Default: declarative validation's, such as

@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -753,17 +754,17 @@ func (*APIServiceStatusDieMut) DieValue(*APIServiceStatus) {}
 var APIServiceStatusBlank = diebase.BlankOf(new(APIServiceStatusDie), nil)
 
 var aPIServiceStatusFields = diefields.Table{Of: (*APIServiceStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*APIServiceCondition)(nil), Die: (*APIServiceConditionDie)(nil), DieMut: (*APIServiceConditionDieMut)(nil), Key: func(k APIServiceConditionType) []any { return []any{k} }, KeyOf: func(e APIServiceCondition) APIServiceConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*APIServiceCondition)(nil), Die: (*APIServiceConditionDie)(nil), DieMut: (*APIServiceConditionDieMut)(nil)},
 }}
 
 // Current service state of apiService.
 func (d *APIServiceStatusDie) Conditions() *APIServiceConditionListMap {
-	return diefields.ListMapOf[APIServiceCondition, *APIServiceConditionDie, APIServiceConditionType](d, &aPIServiceStatusFields, 0)
+	return &APIServiceConditionListMap{ListMapBase: diefields.ListMapOf(d, &aPIServiceStatusFields, 0)}
 }
 
 // Current service state of apiService.
 func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
-	return diefields.ListMapMutOf[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType](d, &aPIServiceStatusFields, 0)
+	return &APIServiceConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &aPIServiceStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -926,11 +927,142 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"APIService": {Plural: "apiservices", Singular: "apiservice", Subresources: []string{"status"}},
 })
 
-// APIServiceConditionListMap is the list map of an immutable die's APIServiceCondition elements, keyed by type.
-type APIServiceConditionListMap = diefields.ListMap[APIServiceCondition, *APIServiceConditionDie, APIServiceConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// APIServiceConditionListMapMut is the list map of a mutable die's APIServiceCondition elements, keyed by type.
-type APIServiceConditionListMapMut = diefields.ListMapMut[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType]
+// APIServiceConditionListMap is the list map of an immutable die's APIServiceCondition elements, keyed
+// by type: see [diefields.ListMap].
+type APIServiceConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*APIServiceConditionListMap) DieValue(*[]APIServiceCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *APIServiceConditionListMap) Get() []APIServiceCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]APIServiceCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *APIServiceConditionListMap) At(k APIServiceConditionType) *APIServiceConditionDie {
+	d := new(APIServiceConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *APIServiceConditionListMap) Has(k APIServiceConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *APIServiceConditionListMap) Lookup(k APIServiceConditionType) (*APIServiceConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *APIServiceConditionListMap) Keys() []APIServiceConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIServiceCondition)
+	keys := make([]APIServiceConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *APIServiceConditionListMap) All() iter.Seq2[APIServiceConditionType, *APIServiceConditionDie] {
+	return func(yield func(APIServiceConditionType, *APIServiceConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// APIServiceConditionListMapMut is the list map of a mutable die's APIServiceCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type APIServiceConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*APIServiceConditionListMapMut) DieValue(*[]APIServiceCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *APIServiceConditionListMapMut) Get() []APIServiceCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]APIServiceCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *APIServiceConditionListMapMut) At(k APIServiceConditionType) *APIServiceConditionDieMut {
+	d := new(APIServiceConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *APIServiceConditionListMapMut) Has(k APIServiceConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *APIServiceConditionListMapMut) Lookup(k APIServiceConditionType) (*APIServiceConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *APIServiceConditionListMapMut) Keys() []APIServiceConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]APIServiceCondition)
+	keys := make([]APIServiceConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *APIServiceConditionListMapMut) All() iter.Seq2[APIServiceConditionType, *APIServiceConditionDieMut] {
+	return func(yield func(APIServiceConditionType, *APIServiceConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *APIServiceConditionListMapMut) DieReadOnly() *APIServiceConditionListMap {
+	return &APIServiceConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *APIServiceConditionListMapMut) Remove(k APIServiceConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *APIServiceConditionListMapMut) Set(c APIServiceCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *APIServiceConditionListMapMut) Replace(src diebase.LocatedAs[[]APIServiceCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *APIServiceConditionListMapMut) DieObserveEach(fn func(e *APIServiceConditionDieMut, c diebase.Change[*APIServiceConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(APIServiceConditionDieMut), new(APIServiceConditionDie), new(APIServiceConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*APIServiceConditionDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

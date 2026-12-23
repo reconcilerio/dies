@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -576,8 +577,8 @@ func (d *SchedulingDie) NodeSelector() diefields.Value[map[string]string] {
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
-func (d *SchedulingDie) Tolerations() *diefields.List[diecorev1.Toleration, *diecorev1.TolerationDie] {
-	return diefields.ListOf[diecorev1.Toleration, *diecorev1.TolerationDie](d, &schedulingFields, 1)
+func (d *SchedulingDie) Tolerations() *TolerationItems {
+	return &TolerationItems{ListBase: diefields.ListOf(d, &schedulingFields, 1)}
 }
 
 // nodeSelector lists labels that must be present on nodes that support this
@@ -592,8 +593,8 @@ func (d *SchedulingDieMut) NodeSelector() diefields.ValueMut[map[string]string] 
 // tolerations are appended (excluding duplicates) to pods running with this
 // RuntimeClass during admission, effectively unioning the set of nodes
 // tolerated by the pod and the RuntimeClass.
-func (d *SchedulingDieMut) Tolerations() *diefields.ListMut[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut] {
-	return diefields.ListMutOf[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut](d, &schedulingFields, 1)
+func (d *SchedulingDieMut) Tolerations() *TolerationItemsMut {
+	return &TolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &schedulingFields, 1)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -638,6 +639,109 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"RuntimeClass": {Plural: "runtimeclasses", Singular: "runtimeclass"},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationItems is the handle of a list of diecorev1.Toleration elements of an immutable die: see
+// [diefields.List].
+type TolerationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TolerationItems) DieValue(*[]diecorev1.Toleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TolerationItems) Get() []diecorev1.Toleration {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TolerationItems) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TolerationItems) At(i int) *diecorev1.TolerationDie {
+	d := new(diecorev1.TolerationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TolerationItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
+	return func(yield func(int, *diecorev1.TolerationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationItemsMut is the handle of a list of diecorev1.Toleration elements of a mutable die: see
+// [diefields.ListMut].
+type TolerationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TolerationItemsMut) DieValue(*[]diecorev1.Toleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TolerationItemsMut) Get() []diecorev1.Toleration {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TolerationItemsMut) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TolerationItemsMut) At(i int) *diecorev1.TolerationDieMut {
+	d := new(diecorev1.TolerationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TolerationItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
+	return func(yield func(int, *diecorev1.TolerationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TolerationItemsMut) DieReadOnly() *TolerationItems {
+	return &TolerationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TolerationItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Toleration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TolerationItemsMut) SetValue(items ...diecorev1.Toleration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TolerationItemsMut) Append(items ...diebase.LocatedAs[diecorev1.Toleration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TolerationItemsMut) AppendValue(items ...diecorev1.Toleration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TolerationItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.Toleration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

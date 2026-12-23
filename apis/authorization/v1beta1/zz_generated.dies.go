@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -570,25 +571,25 @@ var nonResourceRuleFields = diefields.Table{Of: (*NonResourceRule)(nil), Annotat
 }}
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
-func (d *NonResourceRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &nonResourceRuleFields, 0)
+func (d *NonResourceRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourceRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full,
 // final step in the path.  "*" means all.
-func (d *NonResourceRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &nonResourceRuleFields, 1)
+func (d *NonResourceRuleDie) NonResourceURLs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourceRuleFields, 1)}
 }
 
 // verbs is a list of kubernetes non-resource API verbs, like: get, post, put, delete, patch, head, options.  "*" means all.
-func (d *NonResourceRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &nonResourceRuleFields, 0)
+func (d *NonResourceRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourceRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full,
 // final step in the path.  "*" means all.
-func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &nonResourceRuleFields, 1)
+func (d *NonResourceRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourceRuleFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -866,49 +867,49 @@ var resourceRuleFields = diefields.Table{Of: (*ResourceRule)(nil), Annotated: &a
 }}
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourceRuleFields, 0)
+func (d *ResourceRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed.  "*" means all.
-func (d *ResourceRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourceRuleFields, 1)
+func (d *ResourceRuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.
 //
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
-func (d *ResourceRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourceRuleFields, 2)
+func (d *ResourceRuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
-func (d *ResourceRuleDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourceRuleFields, 3)
+func (d *ResourceRuleDie) ResourceNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourceRuleFields, 3)}
 }
 
 // verbs is a list of kubernetes resource API verbs, like: get, list, watch, create, update, delete, proxy.  "*" means all.
-func (d *ResourceRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 0)
+func (d *ResourceRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed.  "*" means all.
-func (d *ResourceRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 1)
+func (d *ResourceRuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to.  "*" means all in the specified apiGroups.
 //
 //	"*/foo" represents the subresource 'foo' for all resources in the specified apiGroups.
-func (d *ResourceRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 2)
+func (d *ResourceRuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.  "*" means all.
-func (d *ResourceRuleDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourceRuleFields, 3)
+func (d *ResourceRuleDieMut) ResourceNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceRuleFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2215,8 +2216,8 @@ func (d *SubjectAccessReviewSpecDie) User() diefields.Value[string] {
 }
 
 // group is the groups you're testing for.
-func (d *SubjectAccessReviewSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &subjectAccessReviewSpecFields, 3)
+func (d *SubjectAccessReviewSpecDie) Groups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &subjectAccessReviewSpecFields, 3)}
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
@@ -2247,8 +2248,8 @@ func (d *SubjectAccessReviewSpecDieMut) User() diefields.ValueMut[string] {
 }
 
 // group is the groups you're testing for.
-func (d *SubjectAccessReviewSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &subjectAccessReviewSpecFields, 3)
+func (d *SubjectAccessReviewSpecDieMut) Groups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &subjectAccessReviewSpecFields, 3)}
 }
 
 // extra corresponds to the user.Info.GetExtra() method from the authenticator.  Since that is input to the authorizer
@@ -2501,14 +2502,14 @@ var subjectRulesReviewStatusFields = diefields.Table{Of: (*SubjectRulesReviewSta
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDie) ResourceRules() *diefields.List[ResourceRule, *ResourceRuleDie] {
-	return diefields.ListOf[ResourceRule, *ResourceRuleDie](d, &subjectRulesReviewStatusFields, 0)
+func (d *SubjectRulesReviewStatusDie) ResourceRules() *ResourceRuleItems {
+	return &ResourceRuleItems{ListBase: diefields.ListOf(d, &subjectRulesReviewStatusFields, 0)}
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDie) NonResourceRules() *diefields.List[NonResourceRule, *NonResourceRuleDie] {
-	return diefields.ListOf[NonResourceRule, *NonResourceRuleDie](d, &subjectRulesReviewStatusFields, 1)
+func (d *SubjectRulesReviewStatusDie) NonResourceRules() *NonResourceRuleItems {
+	return &NonResourceRuleItems{ListBase: diefields.ListOf(d, &subjectRulesReviewStatusFields, 1)}
 }
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
@@ -2526,14 +2527,14 @@ func (d *SubjectRulesReviewStatusDie) EvaluationError() diefields.Value[string] 
 
 // resourceRules is the list of actions the subject is allowed to perform on resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *diefields.ListMut[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut] {
-	return diefields.ListMutOf[ResourceRule, *ResourceRuleDie, *ResourceRuleDieMut](d, &subjectRulesReviewStatusFields, 0)
+func (d *SubjectRulesReviewStatusDieMut) ResourceRules() *ResourceRuleItemsMut {
+	return &ResourceRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &subjectRulesReviewStatusFields, 0)}
 }
 
 // nonResourceRules is the list of actions the subject is allowed to perform on non-resources.
 // The list ordering isn't significant, may contain duplicates, and possibly be incomplete.
-func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *diefields.ListMut[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut] {
-	return diefields.ListMutOf[NonResourceRule, *NonResourceRuleDie, *NonResourceRuleDieMut](d, &subjectRulesReviewStatusFields, 1)
+func (d *SubjectRulesReviewStatusDieMut) NonResourceRules() *NonResourceRuleItemsMut {
+	return &NonResourceRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &subjectRulesReviewStatusFields, 1)}
 }
 
 // incomplete is true when the rules returned by this call are incomplete. This is most commonly
@@ -2600,6 +2601,212 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"SelfSubjectRulesReview":   {Plural: "selfsubjectrulesreviews", Singular: "selfsubjectrulesreview", Subresources: []string{"status"}},
 	"SubjectAccessReview":      {Plural: "subjectaccessreviews", Singular: "subjectaccessreview", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourceRuleItems is the handle of a list of NonResourceRule elements of an immutable die: see
+// [diefields.List].
+type NonResourceRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourceRuleItems) DieValue(*[]NonResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourceRuleItems) Get() []NonResourceRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourceRuleItems) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NonResourceRuleItems) At(i int) *NonResourceRuleDie {
+	d := new(NonResourceRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourceRuleItems) All() iter.Seq2[int, *NonResourceRuleDie] {
+	return func(yield func(int, *NonResourceRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourceRuleItemsMut is the handle of a list of NonResourceRule elements of a mutable die: see
+// [diefields.ListMut].
+type NonResourceRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourceRuleItemsMut) DieValue(*[]NonResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourceRuleItemsMut) Get() []NonResourceRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourceRuleItemsMut) Lookup() ([]NonResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NonResourceRuleItemsMut) At(i int) *NonResourceRuleDieMut {
+	d := new(NonResourceRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourceRuleItemsMut) All() iter.Seq2[int, *NonResourceRuleDieMut] {
+	return func(yield func(int, *NonResourceRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NonResourceRuleItemsMut) DieReadOnly() *NonResourceRuleItems {
+	return &NonResourceRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NonResourceRuleItemsMut) Set(items ...diebase.LocatedAs[NonResourceRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NonResourceRuleItemsMut) SetValue(items ...NonResourceRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NonResourceRuleItemsMut) Append(items ...diebase.LocatedAs[NonResourceRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NonResourceRuleItemsMut) AppendValue(items ...NonResourceRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NonResourceRuleItemsMut) Replace(src diebase.LocatedAs[[]NonResourceRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceRuleItems is the handle of a list of ResourceRule elements of an immutable die: see
+// [diefields.List].
+type ResourceRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourceRuleItems) DieValue(*[]ResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourceRuleItems) Get() []ResourceRule {
+	return diefields.ListValue(&l.ListBase).([]ResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourceRuleItems) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourceRuleItems) At(i int) *ResourceRuleDie {
+	d := new(ResourceRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourceRuleItems) All() iter.Seq2[int, *ResourceRuleDie] {
+	return func(yield func(int, *ResourceRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceRuleItemsMut is the handle of a list of ResourceRule elements of a mutable die: see
+// [diefields.ListMut].
+type ResourceRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourceRuleItemsMut) DieValue(*[]ResourceRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourceRuleItemsMut) Get() []ResourceRule {
+	return diefields.ListValue(&l.ListBase).([]ResourceRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourceRuleItemsMut) Lookup() ([]ResourceRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourceRuleItemsMut) At(i int) *ResourceRuleDieMut {
+	d := new(ResourceRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourceRuleItemsMut) All() iter.Seq2[int, *ResourceRuleDieMut] {
+	return func(yield func(int, *ResourceRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ResourceRuleItemsMut) DieReadOnly() *ResourceRuleItems {
+	return &ResourceRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ResourceRuleItemsMut) Set(items ...diebase.LocatedAs[ResourceRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ResourceRuleItemsMut) SetValue(items ...ResourceRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ResourceRuleItemsMut) Append(items ...diebase.LocatedAs[ResourceRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ResourceRuleItemsMut) AppendValue(items ...ResourceRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ResourceRuleItemsMut) Replace(src diebase.LocatedAs[[]ResourceRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

@@ -54,20 +54,6 @@ func located(d any, t *Table, i int) (*field, *core.Holder, core.Path) {
 	return f, h, core.ChildPath(at, f.step)
 }
 
-// ListMapOf returns the collection for a list-map field of an immutable die,
-// attached to it.
-func ListMapOf[C, CD, K any](d any, t *Table, i int) *ListMap[C, CD, K] {
-	f, h, at := located(d, t, i)
-	return &ListMap[C, CD, K]{h: h, at: at, keys: f.fd.Keys, key: f.Key.(func(K) []any), keyOf: f.KeyOf.(func(C) K), wrap: dies.Wrap[CD]}
-}
-
-// ListMapMutOf returns the collection for a list-map field of a mutable die,
-// attached to it.
-func ListMapMutOf[C, CD, CDM, K any](d any, t *Table, i int) *ListMapMut[C, CD, CDM, K] {
-	f, h, at := located(d, t, i)
-	return &ListMapMut[C, CD, CDM, K]{ListMap: ListMap[C, CDM, K]{h: h, at: at, keys: f.fd.Keys, key: f.Key.(func(K) []any), keyOf: f.KeyOf.(func(C) K), wrap: dies.Wrap[CDM]}, readOnly: dies.Wrap[CD]}
-}
-
 // MapOf returns the collection for a map field of an immutable die, attached
 // to it.
 func MapOf[K ~string, V any](d any, t *Table, i int) *Map[K, V] {

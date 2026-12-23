@@ -583,13 +583,13 @@ func (*StorageVersionMigrationStatusDieMut) DieValue(*StorageVersionMigrationSta
 var StorageVersionMigrationStatusBlank = diebase.BlankOf(new(StorageVersionMigrationStatusDie), nil)
 
 var storageVersionMigrationStatusFields = diefields.Table{Of: (*StorageVersionMigrationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 	{Wire: "resourceVersion", Type: (*string)(nil)},
 }}
 
 // conditions is the latest available observations of the migration's current state.
 func (d *StorageVersionMigrationStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &storageVersionMigrationStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &storageVersionMigrationStatusFields, 0)}
 }
 
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.
@@ -601,7 +601,7 @@ func (d *StorageVersionMigrationStatusDie) ResourceVersion() diefields.Value[str
 
 // conditions is the latest available observations of the migration's current state.
 func (d *StorageVersionMigrationStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &storageVersionMigrationStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &storageVersionMigrationStatusFields, 0)}
 }
 
 // resourceVersion is the resource version to compare with the GC cache for performing the migration.

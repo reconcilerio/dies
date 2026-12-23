@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -625,8 +626,8 @@ var cronJobStatusFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: 
 }}
 
 // A list of pointers to currently running jobs.
-func (d *CronJobStatusDie) Active() *diefields.List[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie] {
-	return diefields.ListOf[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie](d, &cronJobStatusFields, 0)
+func (d *CronJobStatusDie) Active() *ObjectReferenceItems {
+	return &ObjectReferenceItems{ListBase: diefields.ListOf(d, &cronJobStatusFields, 0)}
 }
 
 // Information when was the last time the job was successfully scheduled.
@@ -640,8 +641,8 @@ func (d *CronJobStatusDie) LastSuccessfulTime() diefields.Optional[diemetav1.Tim
 }
 
 // A list of pointers to currently running jobs.
-func (d *CronJobStatusDieMut) Active() *diefields.ListMut[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut] {
-	return diefields.ListMutOf[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut](d, &cronJobStatusFields, 0)
+func (d *CronJobStatusDieMut) Active() *ObjectReferenceItemsMut {
+	return &ObjectReferenceItemsMut{ListMutBase: diefields.ListMutOf(d, &cronJobStatusFields, 0)}
 }
 
 // Information when was the last time the job was successfully scheduled.
@@ -1177,7 +1178,7 @@ var jobSchedulingConfigurationFields = diefields.Table{Of: (*JobSchedulingConfig
 	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*dieschedulingv1.WorkloadPodGroupSchedulingPolicyDie)(nil), DieMut: (*dieschedulingv1.WorkloadPodGroupSchedulingPolicyDieMut)(nil)},
 	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDie)(nil), DieMut: (*dieschedulingv1.WorkloadPodGroupSchedulingConstraintsDieMut)(nil)},
 	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*dieschedulingv1.WorkloadPodGroupDisruptionModeDie)(nil), DieMut: (*dieschedulingv1.WorkloadPodGroupDisruptionModeDieMut)(nil)},
-	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*dieschedulingv1.WorkloadPodGroupResourceClaim)(nil), Die: (*dieschedulingv1.WorkloadPodGroupResourceClaimDie)(nil), DieMut: (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e dieschedulingv1.WorkloadPodGroupResourceClaim) string { return e.Name }},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*dieschedulingv1.WorkloadPodGroupResourceClaim)(nil), Die: (*dieschedulingv1.WorkloadPodGroupResourceClaimDie)(nil), DieMut: (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)(nil)},
 }}
 
 // schedulingPolicy defines the scheduling policy for this Job.
@@ -1212,8 +1213,8 @@ func (d *JobSchedulingConfigurationDie) DisruptionMode() *dieschedulingv1.Worklo
 // At most 4 claims may be set, matching the limit on the resulting PodGroup.
 // This list is immutable after creation: entries may neither be added,
 // removed, nor modified.
-func (d *JobSchedulingConfigurationDie) ResourceClaims() *diefields.ListMap[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, string] {
-	return diefields.ListMapOf[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, string](d, &jobSchedulingConfigurationFields, 3)
+func (d *JobSchedulingConfigurationDie) ResourceClaims() *WorkloadPodGroupResourceClaimListMap {
+	return &WorkloadPodGroupResourceClaimListMap{ListMapBase: diefields.ListMapOf(d, &jobSchedulingConfigurationFields, 3)}
 }
 
 // schedulingPolicy defines the scheduling policy for this Job.
@@ -1248,8 +1249,8 @@ func (d *JobSchedulingConfigurationDieMut) DisruptionMode() *dieschedulingv1.Wor
 // At most 4 claims may be set, matching the limit on the resulting PodGroup.
 // This list is immutable after creation: entries may neither be added,
 // removed, nor modified.
-func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *diefields.ListMapMut[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string] {
-	return diefields.ListMapMutOf[dieschedulingv1.WorkloadPodGroupResourceClaim, *dieschedulingv1.WorkloadPodGroupResourceClaimDie, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, string](d, &jobSchedulingConfigurationFields, 3)
+func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *WorkloadPodGroupResourceClaimListMapMut {
+	return &WorkloadPodGroupResourceClaimListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &jobSchedulingConfigurationFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1837,8 +1838,8 @@ var jobStatusFields = diefields.Table{Of: (*JobStatus)(nil), Annotated: &annotat
 // The "Complete", "Failed" and "FailureTarget" conditions cannot be disabled.
 //
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobStatusDie) Conditions() *diefields.List[JobCondition, *JobConditionDie] {
-	return diefields.ListOf[JobCondition, *JobConditionDie](d, &jobStatusFields, 0)
+func (d *JobStatusDie) Conditions() *JobConditionItems {
+	return &JobConditionItems{ListBase: diefields.ListOf(d, &jobStatusFields, 0)}
 }
 
 // Represents time when the job controller started processing a job. When a
@@ -1950,8 +1951,8 @@ func (d *JobStatusDie) Ready() diefields.Optional[int32] {
 // The "Complete", "Failed" and "FailureTarget" conditions cannot be disabled.
 //
 // More info: https://kubernetes.io/docs/concepts/workloads/controllers/jobs-run-to-completion/
-func (d *JobStatusDieMut) Conditions() *diefields.ListMut[JobCondition, *JobConditionDie, *JobConditionDieMut] {
-	return diefields.ListMutOf[JobCondition, *JobConditionDie, *JobConditionDieMut](d, &jobStatusFields, 0)
+func (d *JobStatusDieMut) Conditions() *JobConditionItemsMut {
+	return &JobConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &jobStatusFields, 0)}
 }
 
 // Represents time when the job controller started processing a job. When a
@@ -2242,8 +2243,8 @@ var podFailurePolicyFields = diefields.Table{Of: (*PodFailurePolicy)(nil), Annot
 // When no rule matches the Pod failure, the default handling applies - the
 // counter of pod failures is incremented and it is checked against
 // the backoffLimit. At most 20 elements are allowed.
-func (d *PodFailurePolicyDie) Rules() *diefields.List[PodFailurePolicyRule, *PodFailurePolicyRuleDie] {
-	return diefields.ListOf[PodFailurePolicyRule, *PodFailurePolicyRuleDie](d, &podFailurePolicyFields, 0)
+func (d *PodFailurePolicyDie) Rules() *PodFailurePolicyRuleItems {
+	return &PodFailurePolicyRuleItems{ListBase: diefields.ListOf(d, &podFailurePolicyFields, 0)}
 }
 
 // rules is a list of pod failure policy rules. The rules are evaluated in order.
@@ -2251,8 +2252,8 @@ func (d *PodFailurePolicyDie) Rules() *diefields.List[PodFailurePolicyRule, *Pod
 // When no rule matches the Pod failure, the default handling applies - the
 // counter of pod failures is incremented and it is checked against
 // the backoffLimit. At most 20 elements are allowed.
-func (d *PodFailurePolicyDieMut) Rules() *diefields.ListMut[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut] {
-	return diefields.ListMutOf[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut](d, &podFailurePolicyFields, 0)
+func (d *PodFailurePolicyDieMut) Rules() *PodFailurePolicyRuleItemsMut {
+	return &PodFailurePolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &podFailurePolicyFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2386,8 +2387,8 @@ func (d *PodFailurePolicyOnExitCodesRequirementDie) Operator() diefields.Value[P
 // values with respect to the operator. The list of values must be ordered
 // and must not contain duplicates. Value '0' cannot be used for the In operator.
 // At least one element is required. At most 255 elements are allowed.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) Values() *diefields.List[int32, diefields.Value[int32]] {
-	return diefields.ValueListOf[int32](d, &podFailurePolicyOnExitCodesRequirementFields, 2)
+func (d *PodFailurePolicyOnExitCodesRequirementDie) Values() *Int32Items {
+	return &Int32Items{ListBase: diefields.ListOf(d, &podFailurePolicyOnExitCodesRequirementFields, 2)}
 }
 
 // containerName restricts the check for exit codes to the container with the
@@ -2420,8 +2421,8 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Operator() diefields.Valu
 // values with respect to the operator. The list of values must be ordered
 // and must not contain duplicates. Value '0' cannot be used for the In operator.
 // At least one element is required. At most 255 elements are allowed.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Values() *diefields.ListMut[int32, diefields.Value[int32], diefields.ValueMut[int32]] {
-	return diefields.ValueListMutOf[int32](d, &podFailurePolicyOnExitCodesRequirementFields, 2)
+func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Values() *Int32ItemsMut {
+	return &Int32ItemsMut{ListMutBase: diefields.ListMutOf(d, &podFailurePolicyOnExitCodesRequirementFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2661,8 +2662,8 @@ func (d *PodFailurePolicyRuleDie) OnExitCodes() *PodFailurePolicyOnExitCodesRequ
 // onPodConditions represents the requirement on the pod conditions. The requirement is represented
 // as a list of pod condition patterns. The requirement is satisfied if at
 // least one pattern matches an actual pod condition. At most 20 elements are allowed.
-func (d *PodFailurePolicyRuleDie) OnPodConditions() *diefields.List[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie] {
-	return diefields.ListOf[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie](d, &podFailurePolicyRuleFields, 2)
+func (d *PodFailurePolicyRuleDie) OnPodConditions() *PodFailurePolicyOnPodConditionsPatternItems {
+	return &PodFailurePolicyOnPodConditionsPatternItems{ListBase: diefields.ListOf(d, &podFailurePolicyRuleFields, 2)}
 }
 
 // name of the pod failure policy rule. When a rule with the FailJob action
@@ -2704,8 +2705,8 @@ func (d *PodFailurePolicyRuleDieMut) OnExitCodes() *PodFailurePolicyOnExitCodesR
 // onPodConditions represents the requirement on the pod conditions. The requirement is represented
 // as a list of pod condition patterns. The requirement is satisfied if at
 // least one pattern matches an actual pod condition. At most 20 elements are allowed.
-func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *diefields.ListMut[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut] {
-	return diefields.ListMutOf[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut](d, &podFailurePolicyRuleFields, 2)
+func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *PodFailurePolicyOnPodConditionsPatternItemsMut {
+	return &PodFailurePolicyOnPodConditionsPatternItemsMut{ListMutBase: diefields.ListMutOf(d, &podFailurePolicyRuleFields, 2)}
 }
 
 // name of the pod failure policy rule. When a rule with the FailJob action
@@ -2808,8 +2809,8 @@ var successPolicyFields = diefields.Table{Of: (*SuccessPolicy)(nil), Annotated: 
 // The terminal state for such a Job has the "Complete" condition.
 // Additionally, these rules are evaluated in order; Once the Job meets one of the rules,
 // other rules are ignored. At most 20 elements are allowed.
-func (d *SuccessPolicyDie) Rules() *diefields.List[SuccessPolicyRule, *SuccessPolicyRuleDie] {
-	return diefields.ListOf[SuccessPolicyRule, *SuccessPolicyRuleDie](d, &successPolicyFields, 0)
+func (d *SuccessPolicyDie) Rules() *SuccessPolicyRuleItems {
+	return &SuccessPolicyRuleItems{ListBase: diefields.ListOf(d, &successPolicyFields, 0)}
 }
 
 // rules represents the list of alternative rules for the declaring the Jobs
@@ -2818,8 +2819,8 @@ func (d *SuccessPolicyDie) Rules() *diefields.List[SuccessPolicyRule, *SuccessPo
 // The terminal state for such a Job has the "Complete" condition.
 // Additionally, these rules are evaluated in order; Once the Job meets one of the rules,
 // other rules are ignored. At most 20 elements are allowed.
-func (d *SuccessPolicyDieMut) Rules() *diefields.ListMut[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut] {
-	return diefields.ListMutOf[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut](d, &successPolicyFields, 0)
+func (d *SuccessPolicyDieMut) Rules() *SuccessPolicyRuleItemsMut {
+	return &SuccessPolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &successPolicyFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3055,23 +3056,23 @@ var uncountedTerminatedPodsFields = diefields.Table{Of: (*UncountedTerminatedPod
 }}
 
 // succeeded holds UIDs of succeeded Pods.
-func (d *UncountedTerminatedPodsDie) Succeeded() *diefields.List[types.UID, diefields.Value[types.UID]] {
-	return diefields.ValueListOf[types.UID](d, &uncountedTerminatedPodsFields, 0)
+func (d *UncountedTerminatedPodsDie) Succeeded() *UIDItems {
+	return &UIDItems{ListBase: diefields.ListOf(d, &uncountedTerminatedPodsFields, 0)}
 }
 
 // failed holds UIDs of failed Pods.
-func (d *UncountedTerminatedPodsDie) Failed() *diefields.List[types.UID, diefields.Value[types.UID]] {
-	return diefields.ValueListOf[types.UID](d, &uncountedTerminatedPodsFields, 1)
+func (d *UncountedTerminatedPodsDie) Failed() *UIDItems {
+	return &UIDItems{ListBase: diefields.ListOf(d, &uncountedTerminatedPodsFields, 1)}
 }
 
 // succeeded holds UIDs of succeeded Pods.
-func (d *UncountedTerminatedPodsDieMut) Succeeded() *diefields.ListMut[types.UID, diefields.Value[types.UID], diefields.ValueMut[types.UID]] {
-	return diefields.ValueListMutOf[types.UID](d, &uncountedTerminatedPodsFields, 0)
+func (d *UncountedTerminatedPodsDieMut) Succeeded() *UIDItemsMut {
+	return &UIDItemsMut{ListMutBase: diefields.ListMutOf(d, &uncountedTerminatedPodsFields, 0)}
 }
 
 // failed holds UIDs of failed Pods.
-func (d *UncountedTerminatedPodsDieMut) Failed() *diefields.ListMut[types.UID, diefields.Value[types.UID], diefields.ValueMut[types.UID]] {
-	return diefields.ValueListMutOf[types.UID](d, &uncountedTerminatedPodsFields, 1)
+func (d *UncountedTerminatedPodsDieMut) Failed() *UIDItemsMut {
+	return &UIDItemsMut{ListMutBase: diefields.ListMutOf(d, &uncountedTerminatedPodsFields, 1)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -3123,6 +3124,852 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"CronJob": {Plural: "cronjobs", Singular: "cronjob", Namespaced: true, Subresources: []string{"status"}},
 	"Job":     {Plural: "jobs", Singular: "job", Namespaced: true, Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Int32Items is the handle of a list of int32 elements of an immutable die: see
+// [diefields.List].
+type Int32Items struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*Int32Items) DieValue(*[]int32) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *Int32Items) Get() []int32 { return diefields.ListValue(&l.ListBase).([]int32) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *Int32Items) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *Int32Items) At(i int) diefields.Value[int32] {
+	return diefields.ElemValueAt[int32](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *Int32Items) All() iter.Seq2[int, diefields.Value[int32]] {
+	return func(yield func(int, diefields.Value[int32]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Int32ItemsMut is the handle of a list of int32 elements of a mutable die: see
+// [diefields.ListMut].
+type Int32ItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*Int32ItemsMut) DieValue(*[]int32) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *Int32ItemsMut) Get() []int32 { return diefields.ListValue(&l.ListBase).([]int32) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *Int32ItemsMut) Lookup() ([]int32, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *Int32ItemsMut) At(i int) diefields.ValueMut[int32] {
+	return diefields.ElemValueMutAt[int32](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *Int32ItemsMut) All() iter.Seq2[int, diefields.ValueMut[int32]] {
+	return func(yield func(int, diefields.ValueMut[int32]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *Int32ItemsMut) DieReadOnly() *Int32Items { return &Int32Items{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *Int32ItemsMut) Set(items ...diebase.LocatedAs[int32]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *Int32ItemsMut) SetValue(items ...int32) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *Int32ItemsMut) Append(items ...diebase.LocatedAs[int32]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *Int32ItemsMut) AppendValue(items ...int32) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *Int32ItemsMut) Replace(src diebase.LocatedAs[[]int32]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JobConditionItems is the handle of a list of JobCondition elements of an immutable die: see
+// [diefields.List].
+type JobConditionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*JobConditionItems) DieValue(*[]JobCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *JobConditionItems) Get() []JobCondition {
+	return diefields.ListValue(&l.ListBase).([]JobCondition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *JobConditionItems) Lookup() ([]JobCondition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *JobConditionItems) At(i int) *JobConditionDie {
+	d := new(JobConditionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *JobConditionItems) All() iter.Seq2[int, *JobConditionDie] {
+	return func(yield func(int, *JobConditionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JobConditionItemsMut is the handle of a list of JobCondition elements of a mutable die: see
+// [diefields.ListMut].
+type JobConditionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*JobConditionItemsMut) DieValue(*[]JobCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *JobConditionItemsMut) Get() []JobCondition {
+	return diefields.ListValue(&l.ListBase).([]JobCondition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *JobConditionItemsMut) Lookup() ([]JobCondition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *JobConditionItemsMut) At(i int) *JobConditionDieMut {
+	d := new(JobConditionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *JobConditionItemsMut) All() iter.Seq2[int, *JobConditionDieMut] {
+	return func(yield func(int, *JobConditionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *JobConditionItemsMut) DieReadOnly() *JobConditionItems {
+	return &JobConditionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *JobConditionItemsMut) Set(items ...diebase.LocatedAs[JobCondition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *JobConditionItemsMut) SetValue(items ...JobCondition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *JobConditionItemsMut) Append(items ...diebase.LocatedAs[JobCondition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *JobConditionItemsMut) AppendValue(items ...JobCondition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *JobConditionItemsMut) Replace(src diebase.LocatedAs[[]JobCondition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ObjectReferenceItems is the handle of a list of diecorev1.ObjectReference elements of an immutable die: see
+// [diefields.List].
+type ObjectReferenceItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ObjectReferenceItems) DieValue(*[]diecorev1.ObjectReference) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ObjectReferenceItems) Get() []diecorev1.ObjectReference {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.ObjectReference)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ObjectReferenceItems) Lookup() ([]diecorev1.ObjectReference, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ObjectReferenceItems) At(i int) *diecorev1.ObjectReferenceDie {
+	d := new(diecorev1.ObjectReferenceDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ObjectReferenceItems) All() iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
+	return func(yield func(int, *diecorev1.ObjectReferenceDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ObjectReferenceItemsMut is the handle of a list of diecorev1.ObjectReference elements of a mutable die: see
+// [diefields.ListMut].
+type ObjectReferenceItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ObjectReferenceItemsMut) DieValue(*[]diecorev1.ObjectReference) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ObjectReferenceItemsMut) Get() []diecorev1.ObjectReference {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.ObjectReference)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ObjectReferenceItemsMut) Lookup() ([]diecorev1.ObjectReference, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ObjectReferenceItemsMut) At(i int) *diecorev1.ObjectReferenceDieMut {
+	d := new(diecorev1.ObjectReferenceDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ObjectReferenceItemsMut) All() iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
+	return func(yield func(int, *diecorev1.ObjectReferenceDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ObjectReferenceItemsMut) DieReadOnly() *ObjectReferenceItems {
+	return &ObjectReferenceItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ObjectReferenceItemsMut) Set(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ObjectReferenceItemsMut) SetValue(items ...diecorev1.ObjectReference) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ObjectReferenceItemsMut) Append(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ObjectReferenceItemsMut) AppendValue(items ...diecorev1.ObjectReference) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ObjectReferenceItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.ObjectReference]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyOnPodConditionsPatternItems is the handle of a list of PodFailurePolicyOnPodConditionsPattern elements of an immutable die: see
+// [diefields.List].
+type PodFailurePolicyOnPodConditionsPatternItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodFailurePolicyOnPodConditionsPatternItems) DieValue(*[]PodFailurePolicyOnPodConditionsPattern) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Get() []PodFailurePolicyOnPodConditionsPattern {
+	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyOnPodConditionsPattern)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PodFailurePolicyOnPodConditionsPatternItems) Lookup() ([]PodFailurePolicyOnPodConditionsPattern, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PodFailurePolicyOnPodConditionsPatternItems) At(i int) *PodFailurePolicyOnPodConditionsPatternDie {
+	d := new(PodFailurePolicyOnPodConditionsPatternDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PodFailurePolicyOnPodConditionsPatternItems) All() iter.Seq2[int, *PodFailurePolicyOnPodConditionsPatternDie] {
+	return func(yield func(int, *PodFailurePolicyOnPodConditionsPatternDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyOnPodConditionsPatternItemsMut is the handle of a list of PodFailurePolicyOnPodConditionsPattern elements of a mutable die: see
+// [diefields.ListMut].
+type PodFailurePolicyOnPodConditionsPatternItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodFailurePolicyOnPodConditionsPatternItemsMut) DieValue(*[]PodFailurePolicyOnPodConditionsPattern) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Get() []PodFailurePolicyOnPodConditionsPattern {
+	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyOnPodConditionsPattern)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Lookup() ([]PodFailurePolicyOnPodConditionsPattern, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) At(i int) *PodFailurePolicyOnPodConditionsPatternDieMut {
+	d := new(PodFailurePolicyOnPodConditionsPatternDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) All() iter.Seq2[int, *PodFailurePolicyOnPodConditionsPatternDieMut] {
+	return func(yield func(int, *PodFailurePolicyOnPodConditionsPatternDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) DieReadOnly() *PodFailurePolicyOnPodConditionsPatternItems {
+	return &PodFailurePolicyOnPodConditionsPatternItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Set(items ...diebase.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) SetValue(items ...PodFailurePolicyOnPodConditionsPattern) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Append(items ...diebase.LocatedAs[PodFailurePolicyOnPodConditionsPattern]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) AppendValue(items ...PodFailurePolicyOnPodConditionsPattern) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PodFailurePolicyOnPodConditionsPatternItemsMut) Replace(src diebase.LocatedAs[[]PodFailurePolicyOnPodConditionsPattern]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyRuleItems is the handle of a list of PodFailurePolicyRule elements of an immutable die: see
+// [diefields.List].
+type PodFailurePolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodFailurePolicyRuleItems) DieValue(*[]PodFailurePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodFailurePolicyRuleItems) Get() []PodFailurePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PodFailurePolicyRuleItems) Lookup() ([]PodFailurePolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PodFailurePolicyRuleItems) At(i int) *PodFailurePolicyRuleDie {
+	d := new(PodFailurePolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PodFailurePolicyRuleItems) All() iter.Seq2[int, *PodFailurePolicyRuleDie] {
+	return func(yield func(int, *PodFailurePolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodFailurePolicyRuleItemsMut is the handle of a list of PodFailurePolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type PodFailurePolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodFailurePolicyRuleItemsMut) DieValue(*[]PodFailurePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodFailurePolicyRuleItemsMut) Get() []PodFailurePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]PodFailurePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PodFailurePolicyRuleItemsMut) Lookup() ([]PodFailurePolicyRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PodFailurePolicyRuleItemsMut) At(i int) *PodFailurePolicyRuleDieMut {
+	d := new(PodFailurePolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PodFailurePolicyRuleItemsMut) All() iter.Seq2[int, *PodFailurePolicyRuleDieMut] {
+	return func(yield func(int, *PodFailurePolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PodFailurePolicyRuleItemsMut) DieReadOnly() *PodFailurePolicyRuleItems {
+	return &PodFailurePolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PodFailurePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PodFailurePolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PodFailurePolicyRuleItemsMut) SetValue(items ...PodFailurePolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PodFailurePolicyRuleItemsMut) Append(items ...diebase.LocatedAs[PodFailurePolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PodFailurePolicyRuleItemsMut) AppendValue(items ...PodFailurePolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PodFailurePolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]PodFailurePolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SuccessPolicyRuleItems is the handle of a list of SuccessPolicyRule elements of an immutable die: see
+// [diefields.List].
+type SuccessPolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SuccessPolicyRuleItems) DieValue(*[]SuccessPolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SuccessPolicyRuleItems) Get() []SuccessPolicyRule {
+	return diefields.ListValue(&l.ListBase).([]SuccessPolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SuccessPolicyRuleItems) Lookup() ([]SuccessPolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SuccessPolicyRuleItems) At(i int) *SuccessPolicyRuleDie {
+	d := new(SuccessPolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SuccessPolicyRuleItems) All() iter.Seq2[int, *SuccessPolicyRuleDie] {
+	return func(yield func(int, *SuccessPolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SuccessPolicyRuleItemsMut is the handle of a list of SuccessPolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type SuccessPolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SuccessPolicyRuleItemsMut) DieValue(*[]SuccessPolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SuccessPolicyRuleItemsMut) Get() []SuccessPolicyRule {
+	return diefields.ListValue(&l.ListBase).([]SuccessPolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SuccessPolicyRuleItemsMut) Lookup() ([]SuccessPolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SuccessPolicyRuleItemsMut) At(i int) *SuccessPolicyRuleDieMut {
+	d := new(SuccessPolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SuccessPolicyRuleItemsMut) All() iter.Seq2[int, *SuccessPolicyRuleDieMut] {
+	return func(yield func(int, *SuccessPolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SuccessPolicyRuleItemsMut) DieReadOnly() *SuccessPolicyRuleItems {
+	return &SuccessPolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SuccessPolicyRuleItemsMut) Set(items ...diebase.LocatedAs[SuccessPolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SuccessPolicyRuleItemsMut) SetValue(items ...SuccessPolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SuccessPolicyRuleItemsMut) Append(items ...diebase.LocatedAs[SuccessPolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SuccessPolicyRuleItemsMut) AppendValue(items ...SuccessPolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SuccessPolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]SuccessPolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UIDItems is the handle of a list of types.UID elements of an immutable die: see
+// [diefields.List].
+type UIDItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*UIDItems) DieValue(*[]types.UID) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *UIDItems) Get() []types.UID { return diefields.ListValue(&l.ListBase).([]types.UID) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *UIDItems) Lookup() ([]types.UID, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *UIDItems) At(i int) diefields.Value[types.UID] {
+	return diefields.ElemValueAt[types.UID](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *UIDItems) All() iter.Seq2[int, diefields.Value[types.UID]] {
+	return func(yield func(int, diefields.Value[types.UID]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// UIDItemsMut is the handle of a list of types.UID elements of a mutable die: see
+// [diefields.ListMut].
+type UIDItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*UIDItemsMut) DieValue(*[]types.UID) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *UIDItemsMut) Get() []types.UID { return diefields.ListValue(&l.ListBase).([]types.UID) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *UIDItemsMut) Lookup() ([]types.UID, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *UIDItemsMut) At(i int) diefields.ValueMut[types.UID] {
+	return diefields.ElemValueMutAt[types.UID](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *UIDItemsMut) All() iter.Seq2[int, diefields.ValueMut[types.UID]] {
+	return func(yield func(int, diefields.ValueMut[types.UID]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *UIDItemsMut) DieReadOnly() *UIDItems { return &UIDItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *UIDItemsMut) Set(items ...diebase.LocatedAs[types.UID]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *UIDItemsMut) SetValue(items ...types.UID) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *UIDItemsMut) Append(items ...diebase.LocatedAs[types.UID]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *UIDItemsMut) AppendValue(items ...types.UID) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *UIDItemsMut) Replace(src diebase.LocatedAs[[]types.UID]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadPodGroupResourceClaimListMap is the list map of an immutable die's dieschedulingv1.WorkloadPodGroupResourceClaim elements, keyed
+// by name: see [diefields.ListMap].
+type WorkloadPodGroupResourceClaimListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*WorkloadPodGroupResourceClaimListMap) DieValue(*[]dieschedulingv1.WorkloadPodGroupResourceClaim) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *WorkloadPodGroupResourceClaimListMap) Get() []dieschedulingv1.WorkloadPodGroupResourceClaim {
+	return diefields.ListMapValue(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *WorkloadPodGroupResourceClaimListMap) At(k string) *dieschedulingv1.WorkloadPodGroupResourceClaimDie {
+	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *WorkloadPodGroupResourceClaimListMap) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *WorkloadPodGroupResourceClaimListMap) Lookup(k string) (*dieschedulingv1.WorkloadPodGroupResourceClaimDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *WorkloadPodGroupResourceClaimListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *WorkloadPodGroupResourceClaimListMap) All() iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDie] {
+	return func(yield func(string, *dieschedulingv1.WorkloadPodGroupResourceClaimDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadPodGroupResourceClaimListMapMut is the list map of a mutable die's dieschedulingv1.WorkloadPodGroupResourceClaim elements, keyed
+// by name: see [diefields.ListMapMut].
+type WorkloadPodGroupResourceClaimListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*WorkloadPodGroupResourceClaimListMapMut) DieValue(*[]dieschedulingv1.WorkloadPodGroupResourceClaim) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Get() []dieschedulingv1.WorkloadPodGroupResourceClaim {
+	return diefields.ListMapValue(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *WorkloadPodGroupResourceClaimListMapMut) At(k string) *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut {
+	d := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Lookup(k string) (*dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]dieschedulingv1.WorkloadPodGroupResourceClaim)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *WorkloadPodGroupResourceClaimListMapMut) All() iter.Seq2[string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut] {
+	return func(yield func(string, *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *WorkloadPodGroupResourceClaimListMapMut) DieReadOnly() *WorkloadPodGroupResourceClaimListMap {
+	return &WorkloadPodGroupResourceClaimListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Remove(k string) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Set(c dieschedulingv1.WorkloadPodGroupResourceClaim) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *WorkloadPodGroupResourceClaimListMapMut) Replace(src diebase.LocatedAs[[]dieschedulingv1.WorkloadPodGroupResourceClaim]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *WorkloadPodGroupResourceClaimListMapMut) DieObserveEach(fn func(e *dieschedulingv1.WorkloadPodGroupResourceClaimDieMut, c diebase.Change[*dieschedulingv1.WorkloadPodGroupResourceClaimDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(dieschedulingv1.WorkloadPodGroupResourceClaimDieMut), new(dieschedulingv1.WorkloadPodGroupResourceClaimDie), new(dieschedulingv1.WorkloadPodGroupResourceClaimDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*dieschedulingv1.WorkloadPodGroupResourceClaimDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

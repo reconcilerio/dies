@@ -465,8 +465,8 @@ func (d *AdmissionResponseDie) AuditAnnotations() *diefields.Map[string, string]
 // Warning messages describe a problem the client making the API request should correct or be aware of.
 // Limit warnings to 120 characters if possible.
 // Warnings over 256 characters and large numbers of warnings may be truncated.
-func (d *AdmissionResponseDie) Warnings() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &admissionResponseFields, 6)
+func (d *AdmissionResponseDie) Warnings() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &admissionResponseFields, 6)}
 }
 
 // uid is an identifier for the individual request/response.
@@ -508,8 +508,8 @@ func (d *AdmissionResponseDieMut) AuditAnnotations() *diefields.MapMut[string, s
 // Warning messages describe a problem the client making the API request should correct or be aware of.
 // Limit warnings to 120 characters if possible.
 // Warnings over 256 characters and large numbers of warnings may be truncated.
-func (d *AdmissionResponseDieMut) Warnings() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &admissionResponseFields, 6)
+func (d *AdmissionResponseDieMut) Warnings() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &admissionResponseFields, 6)}
 }
 
 // +kubebuilder:object:generate=false

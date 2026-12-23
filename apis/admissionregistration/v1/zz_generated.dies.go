@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -995,14 +996,14 @@ func (d *MatchResourcesDie) ObjectSelector() *diemetav1.LabelSelectorDie {
 
 // resourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy matches.
 // The policy cares about an operation if it matches _any_ Rule.
-func (d *MatchResourcesDie) ResourceRules() *diefields.List[NamedRuleWithOperations, *NamedRuleWithOperationsDie] {
-	return diefields.ListOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie](d, &matchResourcesFields, 2)
+func (d *MatchResourcesDie) ResourceRules() *NamedRuleWithOperationsItems {
+	return &NamedRuleWithOperationsItems{ListBase: diefields.ListOf(d, &matchResourcesFields, 2)}
 }
 
 // excludeResourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy should not care about.
 // The exclude rules take precedence over include rules (if a resource matches both, it is excluded)
-func (d *MatchResourcesDie) ExcludeResourceRules() *diefields.List[NamedRuleWithOperations, *NamedRuleWithOperationsDie] {
-	return diefields.ListOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie](d, &matchResourcesFields, 3)
+func (d *MatchResourcesDie) ExcludeResourceRules() *NamedRuleWithOperationsItems {
+	return &NamedRuleWithOperationsItems{ListBase: diefields.ListOf(d, &matchResourcesFields, 3)}
 }
 
 // matchPolicy defines how the "MatchResources" list is used to match incoming requests.
@@ -1089,14 +1090,14 @@ func (d *MatchResourcesDieMut) ObjectSelector() *diemetav1.LabelSelectorDieMut {
 
 // resourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy matches.
 // The policy cares about an operation if it matches _any_ Rule.
-func (d *MatchResourcesDieMut) ResourceRules() *diefields.ListMut[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut] {
-	return diefields.ListMutOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut](d, &matchResourcesFields, 2)
+func (d *MatchResourcesDieMut) ResourceRules() *NamedRuleWithOperationsItemsMut {
+	return &NamedRuleWithOperationsItemsMut{ListMutBase: diefields.ListMutOf(d, &matchResourcesFields, 2)}
 }
 
 // excludeResourceRules describes what operations on what resources/subresources the ValidatingAdmissionPolicy should not care about.
 // The exclude rules take precedence over include rules (if a resource matches both, it is excluded)
-func (d *MatchResourcesDieMut) ExcludeResourceRules() *diefields.ListMut[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut] {
-	return diefields.ListMutOf[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut](d, &matchResourcesFields, 3)
+func (d *MatchResourcesDieMut) ExcludeResourceRules() *NamedRuleWithOperationsItemsMut {
+	return &NamedRuleWithOperationsItemsMut{ListMutBase: diefields.ListMutOf(d, &matchResourcesFields, 3)}
 }
 
 // matchPolicy defines how the "MatchResources" list is used to match incoming requests.
@@ -2079,7 +2080,7 @@ var mutatingAdmissionPolicySpecFields = diefields.Table{Of: (*MutatingAdmissionP
 	{Wire: "variables", Kind: diefields.Items, Type: (*Variable)(nil), Die: (*VariableDie)(nil), DieMut: (*VariableDieMut)(nil)},
 	{Wire: "mutations", Kind: diefields.Items, Type: (*Mutation)(nil), Die: (*MutationDie)(nil), DieMut: (*MutationDieMut)(nil)},
 	{Wire: "failurePolicy", Type: (**FailurePolicyType)(nil)},
-	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil)},
 	{Wire: "reinvocationPolicy", Type: (*ReinvocationPolicyType)(nil)},
 }}
 
@@ -2109,8 +2110,8 @@ func (d *MutatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie {
 //
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, variables must be sorted by the order of first appearance and acyclic.
-func (d *MutatingAdmissionPolicySpecDie) Variables() *diefields.List[Variable, *VariableDie] {
-	return diefields.ListOf[Variable, *VariableDie](d, &mutatingAdmissionPolicySpecFields, 2)
+func (d *MutatingAdmissionPolicySpecDie) Variables() *VariableItems {
+	return &VariableItems{ListBase: diefields.ListOf(d, &mutatingAdmissionPolicySpecFields, 2)}
 }
 
 // mutations contain operations to perform on matching objects.
@@ -2119,8 +2120,8 @@ func (d *MutatingAdmissionPolicySpecDie) Variables() *diefields.List[Variable, *
 // the reinvocationPolicy.
 // The mutations of a policy are invoked for each binding of this policy
 // and reinvocation of mutations occurs on a per binding basis.
-func (d *MutatingAdmissionPolicySpecDie) Mutations() *diefields.List[Mutation, *MutationDie] {
-	return diefields.ListOf[Mutation, *MutationDie](d, &mutatingAdmissionPolicySpecFields, 3)
+func (d *MutatingAdmissionPolicySpecDie) Mutations() *MutationItems {
+	return &MutationItems{ListBase: diefields.ListOf(d, &mutatingAdmissionPolicySpecFields, 3)}
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -2152,7 +2153,7 @@ func (d *MutatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[Fail
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *MutatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &mutatingAdmissionPolicySpecFields, 5)
+	return &MatchConditionListMap{ListMapBase: diefields.ListMapOf(d, &mutatingAdmissionPolicySpecFields, 5)}
 }
 
 // reinvocationPolicy indicates whether mutations may be called multiple times per MutatingAdmissionPolicyBinding
@@ -2195,8 +2196,8 @@ func (d *MutatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResourcesDi
 //
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, variables must be sorted by the order of first appearance and acyclic.
-func (d *MutatingAdmissionPolicySpecDieMut) Variables() *diefields.ListMut[Variable, *VariableDie, *VariableDieMut] {
-	return diefields.ListMutOf[Variable, *VariableDie, *VariableDieMut](d, &mutatingAdmissionPolicySpecFields, 2)
+func (d *MutatingAdmissionPolicySpecDieMut) Variables() *VariableItemsMut {
+	return &VariableItemsMut{ListMutBase: diefields.ListMutOf(d, &mutatingAdmissionPolicySpecFields, 2)}
 }
 
 // mutations contain operations to perform on matching objects.
@@ -2205,8 +2206,8 @@ func (d *MutatingAdmissionPolicySpecDieMut) Variables() *diefields.ListMut[Varia
 // the reinvocationPolicy.
 // The mutations of a policy are invoked for each binding of this policy
 // and reinvocation of mutations occurs on a per binding basis.
-func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *diefields.ListMut[Mutation, *MutationDie, *MutationDieMut] {
-	return diefields.ListMutOf[Mutation, *MutationDie, *MutationDieMut](d, &mutatingAdmissionPolicySpecFields, 3)
+func (d *MutatingAdmissionPolicySpecDieMut) Mutations() *MutationItemsMut {
+	return &MutationItemsMut{ListMutBase: diefields.ListMutOf(d, &mutatingAdmissionPolicySpecFields, 3)}
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -2238,7 +2239,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.OptionalMu
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *MutatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &mutatingAdmissionPolicySpecFields, 5)
+	return &MatchConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &mutatingAdmissionPolicySpecFields, 5)}
 }
 
 // reinvocationPolicy indicates whether mutations may be called multiple times per MutatingAdmissionPolicyBinding
@@ -2344,7 +2345,7 @@ var mutatingWebhookFields = diefields.Table{Of: (*MutatingWebhook)(nil), Annotat
 	{Wire: "timeoutSeconds", Type: (**int32)(nil)},
 	{Wire: "admissionReviewVersions", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "reinvocationPolicy", Type: (**ReinvocationPolicyType)(nil)},
-	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil)},
 }}
 
 // name is the name of the admission webhook.
@@ -2368,8 +2369,8 @@ func (d *MutatingWebhookDie) ClientConfig() *WebhookClientConfigDie {
 // from putting the cluster in a state which cannot be recovered from without completely
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
-func (d *MutatingWebhookDie) Rules() *diefields.List[RuleWithOperations, *RuleWithOperationsDie] {
-	return diefields.ListOf[RuleWithOperations, *RuleWithOperationsDie](d, &mutatingWebhookFields, 2)
+func (d *MutatingWebhookDie) Rules() *RuleWithOperationsItems {
+	return &RuleWithOperationsItems{ListBase: diefields.ListOf(d, &mutatingWebhookFields, 2)}
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
@@ -2486,8 +2487,8 @@ func (d *MutatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
 // If a persisted webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
-func (d *MutatingWebhookDie) AdmissionReviewVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &mutatingWebhookFields, 9)
+func (d *MutatingWebhookDie) AdmissionReviewVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &mutatingWebhookFields, 9)}
 }
 
 // reinvocationPolicy indicates whether this webhook should be called multiple times as part of a single admission evaluation.
@@ -2521,7 +2522,7 @@ func (d *MutatingWebhookDie) ReinvocationPolicy() diefields.Optional[Reinvocatio
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *MutatingWebhookDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &mutatingWebhookFields, 11)
+	return &MatchConditionListMap{ListMapBase: diefields.ListMapOf(d, &mutatingWebhookFields, 11)}
 }
 
 // name is the name of the admission webhook.
@@ -2545,8 +2546,8 @@ func (d *MutatingWebhookDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // from putting the cluster in a state which cannot be recovered from without completely
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
-func (d *MutatingWebhookDieMut) Rules() *diefields.ListMut[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut] {
-	return diefields.ListMutOf[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut](d, &mutatingWebhookFields, 2)
+func (d *MutatingWebhookDieMut) Rules() *RuleWithOperationsItemsMut {
+	return &RuleWithOperationsItemsMut{ListMutBase: diefields.ListMutOf(d, &mutatingWebhookFields, 2)}
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
@@ -2663,8 +2664,8 @@ func (d *MutatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] {
 // If a persisted webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
-func (d *MutatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &mutatingWebhookFields, 9)
+func (d *MutatingWebhookDieMut) AdmissionReviewVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &mutatingWebhookFields, 9)}
 }
 
 // reinvocationPolicy indicates whether this webhook should be called multiple times as part of a single admission evaluation.
@@ -2698,7 +2699,7 @@ func (d *MutatingWebhookDieMut) ReinvocationPolicy() diefields.OptionalMut[Reinv
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *MutatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &mutatingWebhookFields, 11)
+	return &MatchConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &mutatingWebhookFields, 11)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2980,7 +2981,7 @@ var mutatingWebhookConfigurationFields = diefields.Table{Of: (*MutatingWebhookCo
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
-	{Wire: "webhooks", Kind: diefields.KeyedBy, Type: (*MutatingWebhook)(nil), Die: (*MutatingWebhookDie)(nil), DieMut: (*MutatingWebhookDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MutatingWebhook) string { return e.Name }},
+	{Wire: "webhooks", Kind: diefields.KeyedBy, Type: (*MutatingWebhook)(nil), Die: (*MutatingWebhookDie)(nil), DieMut: (*MutatingWebhookDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3007,7 +3008,7 @@ func (d *MutatingWebhookConfigurationDie) Metadata() *diemetav1.ObjectMetaDie {
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *MutatingWebhookConfigurationDie) Webhooks() *MutatingWebhookListMap {
-	return diefields.ListMapOf[MutatingWebhook, *MutatingWebhookDie, string](d, &mutatingWebhookConfigurationFields, 3)
+	return &MutatingWebhookListMap{ListMapBase: diefields.ListMapOf(d, &mutatingWebhookConfigurationFields, 3)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -3034,7 +3035,7 @@ func (d *MutatingWebhookConfigurationDieMut) Metadata() *diemetav1.ObjectMetaDie
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *MutatingWebhookConfigurationDieMut) Webhooks() *MutatingWebhookListMapMut {
-	return diefields.ListMapMutOf[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut, string](d, &mutatingWebhookConfigurationFields, 3)
+	return &MutatingWebhookListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &mutatingWebhookConfigurationFields, 3)}
 }
 
 // MutatingWebhookConfigurationList is a list of MutatingWebhookConfiguration.
@@ -3280,30 +3281,30 @@ var namedRuleWithOperationsFields = diefields.Table{Of: (*NamedRuleWithOperation
 }}
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *NamedRuleWithOperationsDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 0)
+func (d *NamedRuleWithOperationsDie) ResourceNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &namedRuleWithOperationsFields, 0)}
 }
 
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDie) Operations() *diefields.List[OperationType, diefields.Value[OperationType]] {
-	return diefields.ValueListOf[OperationType](d, &namedRuleWithOperationsFields, 1)
+func (d *NamedRuleWithOperationsDie) Operations() *OperationTypeItems {
+	return &OperationTypeItems{ListBase: diefields.ListOf(d, &namedRuleWithOperationsFields, 1)}
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 2)
+func (d *NamedRuleWithOperationsDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &namedRuleWithOperationsFields, 2)}
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDie) APIVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 3)
+func (d *NamedRuleWithOperationsDie) APIVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &namedRuleWithOperationsFields, 3)}
 }
 
 // resources is a list of resources this rule applies to.
@@ -3321,8 +3322,8 @@ func (d *NamedRuleWithOperationsDie) APIVersions() *diefields.List[string, diefi
 //
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
-func (d *NamedRuleWithOperationsDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &namedRuleWithOperationsFields, 4)
+func (d *NamedRuleWithOperationsDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &namedRuleWithOperationsFields, 4)}
 }
 
 // scope specifies the scope of this rule.
@@ -3344,30 +3345,30 @@ func (d *NamedRuleWithOperationsDie) RuleWithOperations() *RuleWithOperationsDie
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *NamedRuleWithOperationsDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 0)
+func (d *NamedRuleWithOperationsDieMut) ResourceNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &namedRuleWithOperationsFields, 0)}
 }
 
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDieMut) Operations() *diefields.ListMut[OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]] {
-	return diefields.ValueListMutOf[OperationType](d, &namedRuleWithOperationsFields, 1)
+func (d *NamedRuleWithOperationsDieMut) Operations() *OperationTypeItemsMut {
+	return &OperationTypeItemsMut{ListMutBase: diefields.ListMutOf(d, &namedRuleWithOperationsFields, 1)}
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 2)
+func (d *NamedRuleWithOperationsDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &namedRuleWithOperationsFields, 2)}
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *NamedRuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 3)
+func (d *NamedRuleWithOperationsDieMut) APIVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &namedRuleWithOperationsFields, 3)}
 }
 
 // resources is a list of resources this rule applies to.
@@ -3385,8 +3386,8 @@ func (d *NamedRuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string,
 //
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
-func (d *NamedRuleWithOperationsDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &namedRuleWithOperationsFields, 4)
+func (d *NamedRuleWithOperationsDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &namedRuleWithOperationsFields, 4)}
 }
 
 // scope specifies the scope of this rule.
@@ -3800,15 +3801,15 @@ var ruleFields = diefields.Table{Of: (*Rule)(nil), Annotated: &annotated, Fields
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ruleFields, 0)
+func (d *RuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ruleFields, 0)}
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleDie) APIVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ruleFields, 1)
+func (d *RuleDie) APIVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ruleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to.
@@ -3826,8 +3827,8 @@ func (d *RuleDie) APIVersions() *diefields.List[string, diefields.Value[string]]
 //
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
-func (d *RuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ruleFields, 2)
+func (d *RuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ruleFields, 2)}
 }
 
 // scope specifies the scope of this rule.
@@ -3845,15 +3846,15 @@ func (d *RuleDie) Scope() diefields.Optional[ScopeType] {
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ruleFields, 0)
+func (d *RuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleFields, 0)}
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ruleFields, 1)
+func (d *RuleDieMut) APIVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to.
@@ -3871,8 +3872,8 @@ func (d *RuleDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[st
 //
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
-func (d *RuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ruleFields, 2)
+func (d *RuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleFields, 2)}
 }
 
 // scope specifies the scope of this rule.
@@ -3982,22 +3983,22 @@ var ruleWithOperationsFields = diefields.Table{Of: (*RuleWithOperations)(nil), A
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleWithOperationsDie) Operations() *diefields.List[OperationType, diefields.Value[OperationType]] {
-	return diefields.ValueListOf[OperationType](d, &ruleWithOperationsFields, 0)
+func (d *RuleWithOperationsDie) Operations() *OperationTypeItems {
+	return &OperationTypeItems{ListBase: diefields.ListOf(d, &ruleWithOperationsFields, 0)}
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleWithOperationsDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ruleWithOperationsFields, 1)
+func (d *RuleWithOperationsDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ruleWithOperationsFields, 1)}
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleWithOperationsDie) APIVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ruleWithOperationsFields, 2)
+func (d *RuleWithOperationsDie) APIVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ruleWithOperationsFields, 2)}
 }
 
 // resources is a list of resources this rule applies to.
@@ -4015,8 +4016,8 @@ func (d *RuleWithOperationsDie) APIVersions() *diefields.List[string, diefields.
 //
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
-func (d *RuleWithOperationsDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ruleWithOperationsFields, 3)
+func (d *RuleWithOperationsDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ruleWithOperationsFields, 3)}
 }
 
 // scope specifies the scope of this rule.
@@ -4042,22 +4043,22 @@ func (d *RuleWithOperationsDie) Rule() *RuleDie {
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleWithOperationsDieMut) Operations() *diefields.ListMut[OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]] {
-	return diefields.ValueListMutOf[OperationType](d, &ruleWithOperationsFields, 0)
+func (d *RuleWithOperationsDieMut) Operations() *OperationTypeItemsMut {
+	return &OperationTypeItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleWithOperationsFields, 0)}
 }
 
 // apiGroups is the API groups the resources belong to. '*' is all groups.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleWithOperationsDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ruleWithOperationsFields, 1)
+func (d *RuleWithOperationsDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleWithOperationsFields, 1)}
 }
 
 // apiVersions is the API versions the resources belong to. '*' is all versions.
 // If '*' is present, the length of the slice must be one.
 // Required.
-func (d *RuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ruleWithOperationsFields, 2)
+func (d *RuleWithOperationsDieMut) APIVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleWithOperationsFields, 2)}
 }
 
 // resources is a list of resources this rule applies to.
@@ -4075,8 +4076,8 @@ func (d *RuleWithOperationsDieMut) APIVersions() *diefields.ListMut[string, dief
 //
 // Depending on the enclosing object, subresources might not be allowed.
 // Required.
-func (d *RuleWithOperationsDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ruleWithOperationsFields, 3)
+func (d *RuleWithOperationsDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ruleWithOperationsFields, 3)}
 }
 
 // scope specifies the scope of this rule.
@@ -4315,13 +4316,13 @@ var typeCheckingFields = diefields.Table{Of: (*TypeChecking)(nil), Annotated: &a
 }}
 
 // expressionWarnings contains the type checking warnings for each expression.
-func (d *TypeCheckingDie) ExpressionWarnings() *diefields.List[ExpressionWarning, *ExpressionWarningDie] {
-	return diefields.ListOf[ExpressionWarning, *ExpressionWarningDie](d, &typeCheckingFields, 0)
+func (d *TypeCheckingDie) ExpressionWarnings() *ExpressionWarningItems {
+	return &ExpressionWarningItems{ListBase: diefields.ListOf(d, &typeCheckingFields, 0)}
 }
 
 // expressionWarnings contains the type checking warnings for each expression.
-func (d *TypeCheckingDieMut) ExpressionWarnings() *diefields.ListMut[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut] {
-	return diefields.ListMutOf[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut](d, &typeCheckingFields, 0)
+func (d *TypeCheckingDieMut) ExpressionWarnings() *ExpressionWarningItemsMut {
+	return &ExpressionWarningItemsMut{ListMutBase: diefields.ListMutOf(d, &typeCheckingFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -5208,8 +5209,8 @@ func (d *ValidatingAdmissionPolicyBindingSpecDie) MatchResources() *MatchResourc
 // API response body and the HTTP warning headers.
 //
 // Required.
-func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *diefields.List[ValidationAction, diefields.Value[ValidationAction]] {
-	return diefields.ValueListOf[ValidationAction](d, &validatingAdmissionPolicyBindingSpecFields, 3)
+func (d *ValidatingAdmissionPolicyBindingSpecDie) ValidationActions() *ValidationActionItems {
+	return &ValidationActionItems{ListBase: diefields.ListOf(d, &validatingAdmissionPolicyBindingSpecFields, 3)}
 }
 
 // policyName references a ValidatingAdmissionPolicy name which the ValidatingAdmissionPolicyBinding binds to.
@@ -5275,8 +5276,8 @@ func (d *ValidatingAdmissionPolicyBindingSpecDieMut) MatchResources() *MatchReso
 // API response body and the HTTP warning headers.
 //
 // Required.
-func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ValidationActions() *diefields.ListMut[ValidationAction, diefields.Value[ValidationAction], diefields.ValueMut[ValidationAction]] {
-	return diefields.ValueListMutOf[ValidationAction](d, &validatingAdmissionPolicyBindingSpecFields, 3)
+func (d *ValidatingAdmissionPolicyBindingSpecDieMut) ValidationActions() *ValidationActionItemsMut {
+	return &ValidationActionItemsMut{ListMutBase: diefields.ListMutOf(d, &validatingAdmissionPolicyBindingSpecFields, 3)}
 }
 
 // ValidatingAdmissionPolicyList is a list of ValidatingAdmissionPolicy.
@@ -5394,8 +5395,8 @@ var validatingAdmissionPolicySpecFields = diefields.Table{Of: (*ValidatingAdmiss
 	{Wire: "validations", Kind: diefields.Items, Type: (*Validation)(nil), Die: (*ValidationDie)(nil), DieMut: (*ValidationDieMut)(nil)},
 	{Wire: "failurePolicy", Type: (**FailurePolicyType)(nil)},
 	{Wire: "auditAnnotations", Kind: diefields.Items, Type: (*AuditAnnotation)(nil), Die: (*AuditAnnotationDie)(nil), DieMut: (*AuditAnnotationDieMut)(nil)},
-	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
-	{Wire: "variables", Kind: diefields.KeyedBy, Type: (*Variable)(nil), Die: (*VariableDie)(nil), DieMut: (*VariableDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Variable) string { return e.Name }},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil)},
+	{Wire: "variables", Kind: diefields.KeyedBy, Type: (*Variable)(nil), Die: (*VariableDie)(nil), DieMut: (*VariableDieMut)(nil)},
 }}
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -5418,8 +5419,8 @@ func (d *ValidatingAdmissionPolicySpecDie) MatchConstraints() *MatchResourcesDie
 // validations contain CEL expressions which is used to apply the validation.
 // Validations and AuditAnnotations may not both be empty; a minimum of one Validations or AuditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDie) Validations() *diefields.List[Validation, *ValidationDie] {
-	return diefields.ListOf[Validation, *ValidationDie](d, &validatingAdmissionPolicySpecFields, 2)
+func (d *ValidatingAdmissionPolicySpecDie) Validations() *ValidationItems {
+	return &ValidationItems{ListBase: diefields.ListOf(d, &validatingAdmissionPolicySpecFields, 2)}
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -5443,8 +5444,8 @@ func (d *ValidatingAdmissionPolicySpecDie) FailurePolicy() diefields.Optional[Fa
 // annotations for the audit event of the API request.
 // validations and auditAnnotations may not both be empty; a least one of validations or auditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *diefields.List[AuditAnnotation, *AuditAnnotationDie] {
-	return diefields.ListOf[AuditAnnotation, *AuditAnnotationDie](d, &validatingAdmissionPolicySpecFields, 4)
+func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *AuditAnnotationItems {
+	return &AuditAnnotationItems{ListBase: diefields.ListOf(d, &validatingAdmissionPolicySpecFields, 4)}
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -5462,7 +5463,7 @@ func (d *ValidatingAdmissionPolicySpecDie) AuditAnnotations() *diefields.List[Au
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &validatingAdmissionPolicySpecFields, 5)
+	return &MatchConditionListMap{ListMapBase: diefields.ListMapOf(d, &validatingAdmissionPolicySpecFields, 5)}
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -5473,7 +5474,7 @@ func (d *ValidatingAdmissionPolicySpecDie) MatchConditions() *MatchConditionList
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, Variables must be sorted by the order of first appearance and acyclic.
 func (d *ValidatingAdmissionPolicySpecDie) Variables() *VariableListMap {
-	return diefields.ListMapOf[Variable, *VariableDie, string](d, &validatingAdmissionPolicySpecFields, 6)
+	return &VariableListMap{ListMapBase: diefields.ListMapOf(d, &validatingAdmissionPolicySpecFields, 6)}
 }
 
 // paramKind specifies the kind of resources used to parameterize this policy.
@@ -5496,8 +5497,8 @@ func (d *ValidatingAdmissionPolicySpecDieMut) MatchConstraints() *MatchResources
 // validations contain CEL expressions which is used to apply the validation.
 // Validations and AuditAnnotations may not both be empty; a minimum of one Validations or AuditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *diefields.ListMut[Validation, *ValidationDie, *ValidationDieMut] {
-	return diefields.ListMutOf[Validation, *ValidationDie, *ValidationDieMut](d, &validatingAdmissionPolicySpecFields, 2)
+func (d *ValidatingAdmissionPolicySpecDieMut) Validations() *ValidationItemsMut {
+	return &ValidationItemsMut{ListMutBase: diefields.ListMutOf(d, &validatingAdmissionPolicySpecFields, 2)}
 }
 
 // failurePolicy defines how to handle failures for the admission policy. Failures can
@@ -5521,8 +5522,8 @@ func (d *ValidatingAdmissionPolicySpecDieMut) FailurePolicy() diefields.Optional
 // annotations for the audit event of the API request.
 // validations and auditAnnotations may not both be empty; a least one of validations or auditAnnotations is
 // required.
-func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *diefields.ListMut[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut] {
-	return diefields.ListMutOf[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut](d, &validatingAdmissionPolicySpecFields, 4)
+func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *AuditAnnotationItemsMut {
+	return &AuditAnnotationItemsMut{ListMutBase: diefields.ListMutOf(d, &validatingAdmissionPolicySpecFields, 4)}
 }
 
 // matchConditions is a list of conditions that must be met for a request to be validated.
@@ -5540,7 +5541,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) AuditAnnotations() *diefields.List
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the policy is skipped
 func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &validatingAdmissionPolicySpecFields, 5)
+	return &MatchConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &validatingAdmissionPolicySpecFields, 5)}
 }
 
 // variables contain definitions of variables that can be used in composition of other expressions.
@@ -5551,7 +5552,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) MatchConditions() *MatchConditionL
 // The expression of a variable can refer to other variables defined earlier in the list but not those after.
 // Thus, Variables must be sorted by the order of first appearance and acyclic.
 func (d *ValidatingAdmissionPolicySpecDieMut) Variables() *VariableListMapMut {
-	return diefields.ListMapMutOf[Variable, *VariableDie, *VariableDieMut, string](d, &validatingAdmissionPolicySpecFields, 6)
+	return &VariableListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &validatingAdmissionPolicySpecFields, 6)}
 }
 
 // +kubebuilder:object:generate=false
@@ -5644,7 +5645,7 @@ var ValidatingAdmissionPolicyStatusBlank = diebase.BlankOf(new(ValidatingAdmissi
 var validatingAdmissionPolicyStatusFields = diefields.Table{Of: (*ValidatingAdmissionPolicyStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
 	{Wire: "typeChecking", Kind: diefields.Struct, Die: (*TypeCheckingDie)(nil), DieMut: (*TypeCheckingDieMut)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // observedGeneration is the generation observed by the controller.
@@ -5660,7 +5661,7 @@ func (d *ValidatingAdmissionPolicyStatusDie) TypeChecking() *TypeCheckingDie {
 
 // conditions represent the latest available observations of a policy's current state.
 func (d *ValidatingAdmissionPolicyStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &validatingAdmissionPolicyStatusFields, 2)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &validatingAdmissionPolicyStatusFields, 2)}
 }
 
 // observedGeneration is the generation observed by the controller.
@@ -5676,7 +5677,7 @@ func (d *ValidatingAdmissionPolicyStatusDieMut) TypeChecking() *TypeCheckingDieM
 
 // conditions represent the latest available observations of a policy's current state.
 func (d *ValidatingAdmissionPolicyStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &validatingAdmissionPolicyStatusFields, 2)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &validatingAdmissionPolicyStatusFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -5767,7 +5768,7 @@ var validatingWebhookFields = diefields.Table{Of: (*ValidatingWebhook)(nil), Ann
 	{Wire: "sideEffects", Type: (**SideEffectClass)(nil)},
 	{Wire: "timeoutSeconds", Type: (**int32)(nil)},
 	{Wire: "admissionReviewVersions", Kind: diefields.Items, Type: (*string)(nil)},
-	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e MatchCondition) string { return e.Name }},
+	{Wire: "matchConditions", Kind: diefields.KeyedBy, Type: (*MatchCondition)(nil), Die: (*MatchConditionDie)(nil), DieMut: (*MatchConditionDieMut)(nil)},
 }}
 
 // name is the name of the admission webhook.
@@ -5791,8 +5792,8 @@ func (d *ValidatingWebhookDie) ClientConfig() *WebhookClientConfigDie {
 // from putting the cluster in a state which cannot be recovered from without completely
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
-func (d *ValidatingWebhookDie) Rules() *diefields.List[RuleWithOperations, *RuleWithOperationsDie] {
-	return diefields.ListOf[RuleWithOperations, *RuleWithOperationsDie](d, &validatingWebhookFields, 2)
+func (d *ValidatingWebhookDie) Rules() *RuleWithOperationsItems {
+	return &RuleWithOperationsItems{ListBase: diefields.ListOf(d, &validatingWebhookFields, 2)}
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
@@ -5909,8 +5910,8 @@ func (d *ValidatingWebhookDie) TimeoutSeconds() diefields.Optional[int32] {
 // If a persisted webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
-func (d *ValidatingWebhookDie) AdmissionReviewVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &validatingWebhookFields, 9)
+func (d *ValidatingWebhookDie) AdmissionReviewVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &validatingWebhookFields, 9)}
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -5925,7 +5926,7 @@ func (d *ValidatingWebhookDie) AdmissionReviewVersions() *diefields.List[string,
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *ValidatingWebhookDie) MatchConditions() *MatchConditionListMap {
-	return diefields.ListMapOf[MatchCondition, *MatchConditionDie, string](d, &validatingWebhookFields, 10)
+	return &MatchConditionListMap{ListMapBase: diefields.ListMapOf(d, &validatingWebhookFields, 10)}
 }
 
 // name is the name of the admission webhook.
@@ -5949,8 +5950,8 @@ func (d *ValidatingWebhookDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // from putting the cluster in a state which cannot be recovered from without completely
 // disabling the plugin, ValidatingAdmissionWebhooks and MutatingAdmissionWebhooks are never called
 // on admission requests for ValidatingWebhookConfiguration and MutatingWebhookConfiguration objects.
-func (d *ValidatingWebhookDieMut) Rules() *diefields.ListMut[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut] {
-	return diefields.ListMutOf[RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut](d, &validatingWebhookFields, 2)
+func (d *ValidatingWebhookDieMut) Rules() *RuleWithOperationsItemsMut {
+	return &RuleWithOperationsItemsMut{ListMutBase: diefields.ListMutOf(d, &validatingWebhookFields, 2)}
 }
 
 // failurePolicy defines how unrecognized errors from the admission endpoint are handled -
@@ -6067,8 +6068,8 @@ func (d *ValidatingWebhookDieMut) TimeoutSeconds() diefields.OptionalMut[int32] 
 // If a persisted webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail
 // and be subject to the failure policy.
-func (d *ValidatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &validatingWebhookFields, 9)
+func (d *ValidatingWebhookDieMut) AdmissionReviewVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &validatingWebhookFields, 9)}
 }
 
 // matchConditions is a list of conditions that must be met for a request to be sent to this
@@ -6083,7 +6084,7 @@ func (d *ValidatingWebhookDieMut) AdmissionReviewVersions() *diefields.ListMut[s
 //     - If failurePolicy=Fail, reject the request
 //     - If failurePolicy=Ignore, the error is ignored and the webhook is skipped
 func (d *ValidatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
-	return diefields.ListMapMutOf[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string](d, &validatingWebhookFields, 10)
+	return &MatchConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &validatingWebhookFields, 10)}
 }
 
 // +kubebuilder:object:generate=false
@@ -6373,7 +6374,7 @@ var validatingWebhookConfigurationFields = diefields.Table{Of: (*ValidatingWebho
 	{Wire: "kind", Type: (*string)(nil)},
 	{Wire: "apiVersion", Type: (*string)(nil)},
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
-	{Wire: "webhooks", Kind: diefields.KeyedBy, Type: (*ValidatingWebhook)(nil), Die: (*ValidatingWebhookDie)(nil), DieMut: (*ValidatingWebhookDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ValidatingWebhook) string { return e.Name }},
+	{Wire: "webhooks", Kind: diefields.KeyedBy, Type: (*ValidatingWebhook)(nil), Die: (*ValidatingWebhookDie)(nil), DieMut: (*ValidatingWebhookDieMut)(nil)},
 }}
 
 // Kind is a string value representing the REST resource this object represents.
@@ -6400,7 +6401,7 @@ func (d *ValidatingWebhookConfigurationDie) Metadata() *diemetav1.ObjectMetaDie 
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *ValidatingWebhookConfigurationDie) Webhooks() *ValidatingWebhookListMap {
-	return diefields.ListMapOf[ValidatingWebhook, *ValidatingWebhookDie, string](d, &validatingWebhookConfigurationFields, 3)
+	return &ValidatingWebhookListMap{ListMapBase: diefields.ListMapOf(d, &validatingWebhookConfigurationFields, 3)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -6427,7 +6428,7 @@ func (d *ValidatingWebhookConfigurationDieMut) Metadata() *diemetav1.ObjectMetaD
 
 // webhooks is a list of webhooks and the affected resources and operations.
 func (d *ValidatingWebhookConfigurationDieMut) Webhooks() *ValidatingWebhookListMapMut {
-	return diefields.ListMapMutOf[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut, string](d, &validatingWebhookConfigurationFields, 3)
+	return &ValidatingWebhookListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &validatingWebhookConfigurationFields, 3)}
 }
 
 // ValidatingWebhookConfigurationList is a list of ValidatingWebhookConfiguration.
@@ -7060,29 +7061,1426 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"ValidatingWebhookConfiguration":   {Plural: "validatingwebhookconfigurations", Singular: "validatingwebhookconfiguration"},
 })
 
-// MatchConditionListMap is the list map of an immutable die's MatchCondition elements, keyed by name.
-type MatchConditionListMap = diefields.ListMap[MatchCondition, *MatchConditionDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// MatchConditionListMapMut is the list map of a mutable die's MatchCondition elements, keyed by name.
-type MatchConditionListMapMut = diefields.ListMapMut[MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
+// AuditAnnotationItems is the handle of a list of AuditAnnotation elements of an immutable die: see
+// [diefields.List].
+type AuditAnnotationItems struct{ diefields.ListBase }
 
-// MutatingWebhookListMap is the list map of an immutable die's MutatingWebhook elements, keyed by name.
-type MutatingWebhookListMap = diefields.ListMap[MutatingWebhook, *MutatingWebhookDie, string]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AuditAnnotationItems) DieValue(*[]AuditAnnotation) {}
 
-// MutatingWebhookListMapMut is the list map of a mutable die's MutatingWebhook elements, keyed by name.
-type MutatingWebhookListMapMut = diefields.ListMapMut[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut, string]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AuditAnnotationItems) Get() []AuditAnnotation {
+	return diefields.ListValue(&l.ListBase).([]AuditAnnotation)
+}
 
-// ValidatingWebhookListMap is the list map of an immutable die's ValidatingWebhook elements, keyed by name.
-type ValidatingWebhookListMap = diefields.ListMap[ValidatingWebhook, *ValidatingWebhookDie, string]
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AuditAnnotationItems) Lookup() ([]AuditAnnotation, bool) { return l.Get(), l.Has() }
 
-// ValidatingWebhookListMapMut is the list map of a mutable die's ValidatingWebhook elements, keyed by name.
-type ValidatingWebhookListMapMut = diefields.ListMapMut[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut, string]
+// At returns the handle of the element at index i.
+func (l *AuditAnnotationItems) At(i int) *AuditAnnotationDie {
+	d := new(AuditAnnotationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
 
-// VariableListMap is the list map of an immutable die's Variable elements, keyed by name.
-type VariableListMap = diefields.ListMap[Variable, *VariableDie, string]
+// All returns the index and handle of each element, in order.
+func (l *AuditAnnotationItems) All() iter.Seq2[int, *AuditAnnotationDie] {
+	return func(yield func(int, *AuditAnnotationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
 
-// VariableListMapMut is the list map of a mutable die's Variable elements, keyed by name.
-type VariableListMapMut = diefields.ListMapMut[Variable, *VariableDie, *VariableDieMut, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AuditAnnotationItemsMut is the handle of a list of AuditAnnotation elements of a mutable die: see
+// [diefields.ListMut].
+type AuditAnnotationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AuditAnnotationItemsMut) DieValue(*[]AuditAnnotation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AuditAnnotationItemsMut) Get() []AuditAnnotation {
+	return diefields.ListValue(&l.ListBase).([]AuditAnnotation)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AuditAnnotationItemsMut) Lookup() ([]AuditAnnotation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AuditAnnotationItemsMut) At(i int) *AuditAnnotationDieMut {
+	d := new(AuditAnnotationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AuditAnnotationItemsMut) All() iter.Seq2[int, *AuditAnnotationDieMut] {
+	return func(yield func(int, *AuditAnnotationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AuditAnnotationItemsMut) DieReadOnly() *AuditAnnotationItems {
+	return &AuditAnnotationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AuditAnnotationItemsMut) Set(items ...diebase.LocatedAs[AuditAnnotation]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AuditAnnotationItemsMut) SetValue(items ...AuditAnnotation) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AuditAnnotationItemsMut) Append(items ...diebase.LocatedAs[AuditAnnotation]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AuditAnnotationItemsMut) AppendValue(items ...AuditAnnotation) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AuditAnnotationItemsMut) Replace(src diebase.LocatedAs[[]AuditAnnotation]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExpressionWarningItems is the handle of a list of ExpressionWarning elements of an immutable die: see
+// [diefields.List].
+type ExpressionWarningItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ExpressionWarningItems) DieValue(*[]ExpressionWarning) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ExpressionWarningItems) Get() []ExpressionWarning {
+	return diefields.ListValue(&l.ListBase).([]ExpressionWarning)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ExpressionWarningItems) Lookup() ([]ExpressionWarning, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ExpressionWarningItems) At(i int) *ExpressionWarningDie {
+	d := new(ExpressionWarningDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ExpressionWarningItems) All() iter.Seq2[int, *ExpressionWarningDie] {
+	return func(yield func(int, *ExpressionWarningDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ExpressionWarningItemsMut is the handle of a list of ExpressionWarning elements of a mutable die: see
+// [diefields.ListMut].
+type ExpressionWarningItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ExpressionWarningItemsMut) DieValue(*[]ExpressionWarning) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ExpressionWarningItemsMut) Get() []ExpressionWarning {
+	return diefields.ListValue(&l.ListBase).([]ExpressionWarning)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ExpressionWarningItemsMut) Lookup() ([]ExpressionWarning, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ExpressionWarningItemsMut) At(i int) *ExpressionWarningDieMut {
+	d := new(ExpressionWarningDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ExpressionWarningItemsMut) All() iter.Seq2[int, *ExpressionWarningDieMut] {
+	return func(yield func(int, *ExpressionWarningDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ExpressionWarningItemsMut) DieReadOnly() *ExpressionWarningItems {
+	return &ExpressionWarningItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ExpressionWarningItemsMut) Set(items ...diebase.LocatedAs[ExpressionWarning]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ExpressionWarningItemsMut) SetValue(items ...ExpressionWarning) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ExpressionWarningItemsMut) Append(items ...diebase.LocatedAs[ExpressionWarning]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ExpressionWarningItemsMut) AppendValue(items ...ExpressionWarning) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ExpressionWarningItemsMut) Replace(src diebase.LocatedAs[[]ExpressionWarning]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MatchConditionListMap is the list map of an immutable die's MatchCondition elements, keyed
+// by name: see [diefields.ListMap].
+type MatchConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MatchConditionListMap) DieValue(*[]MatchCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MatchConditionListMap) Get() []MatchCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]MatchCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *MatchConditionListMap) At(k string) *MatchConditionDie {
+	d := new(MatchConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *MatchConditionListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *MatchConditionListMap) Lookup(k string) (*MatchConditionDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *MatchConditionListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]MatchCondition)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *MatchConditionListMap) All() iter.Seq2[string, *MatchConditionDie] {
+	return func(yield func(string, *MatchConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MatchConditionListMapMut is the list map of a mutable die's MatchCondition elements, keyed
+// by name: see [diefields.ListMapMut].
+type MatchConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MatchConditionListMapMut) DieValue(*[]MatchCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MatchConditionListMapMut) Get() []MatchCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]MatchCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *MatchConditionListMapMut) At(k string) *MatchConditionDieMut {
+	d := new(MatchConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *MatchConditionListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *MatchConditionListMapMut) Lookup(k string) (*MatchConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *MatchConditionListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]MatchCondition)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *MatchConditionListMapMut) All() iter.Seq2[string, *MatchConditionDieMut] {
+	return func(yield func(string, *MatchConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *MatchConditionListMapMut) DieReadOnly() *MatchConditionListMap {
+	return &MatchConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *MatchConditionListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *MatchConditionListMapMut) Set(c MatchCondition) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MatchConditionListMapMut) Replace(src diebase.LocatedAs[[]MatchCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *MatchConditionListMapMut) DieObserveEach(fn func(e *MatchConditionDieMut, c diebase.Change[*MatchConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(MatchConditionDieMut), new(MatchConditionDie), new(MatchConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*MatchConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MutatingWebhookListMap is the list map of an immutable die's MutatingWebhook elements, keyed
+// by name: see [diefields.ListMap].
+type MutatingWebhookListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MutatingWebhookListMap) DieValue(*[]MutatingWebhook) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MutatingWebhookListMap) Get() []MutatingWebhook {
+	return diefields.ListMapValue(&l.ListMapBase).([]MutatingWebhook)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *MutatingWebhookListMap) At(k string) *MutatingWebhookDie {
+	d := new(MutatingWebhookDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *MutatingWebhookListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *MutatingWebhookListMap) Lookup(k string) (*MutatingWebhookDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *MutatingWebhookListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]MutatingWebhook)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *MutatingWebhookListMap) All() iter.Seq2[string, *MutatingWebhookDie] {
+	return func(yield func(string, *MutatingWebhookDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MutatingWebhookListMapMut is the list map of a mutable die's MutatingWebhook elements, keyed
+// by name: see [diefields.ListMapMut].
+type MutatingWebhookListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MutatingWebhookListMapMut) DieValue(*[]MutatingWebhook) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MutatingWebhookListMapMut) Get() []MutatingWebhook {
+	return diefields.ListMapValue(&l.ListMapBase).([]MutatingWebhook)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *MutatingWebhookListMapMut) At(k string) *MutatingWebhookDieMut {
+	d := new(MutatingWebhookDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *MutatingWebhookListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *MutatingWebhookListMapMut) Lookup(k string) (*MutatingWebhookDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *MutatingWebhookListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]MutatingWebhook)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *MutatingWebhookListMapMut) All() iter.Seq2[string, *MutatingWebhookDieMut] {
+	return func(yield func(string, *MutatingWebhookDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *MutatingWebhookListMapMut) DieReadOnly() *MutatingWebhookListMap {
+	return &MutatingWebhookListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *MutatingWebhookListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *MutatingWebhookListMapMut) Set(c MutatingWebhook) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MutatingWebhookListMapMut) Replace(src diebase.LocatedAs[[]MutatingWebhook]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *MutatingWebhookListMapMut) DieObserveEach(fn func(e *MutatingWebhookDieMut, c diebase.Change[*MutatingWebhookDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(MutatingWebhookDieMut), new(MutatingWebhookDie), new(MutatingWebhookDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*MutatingWebhookDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MutationItems is the handle of a list of Mutation elements of an immutable die: see
+// [diefields.List].
+type MutationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MutationItems) DieValue(*[]Mutation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MutationItems) Get() []Mutation { return diefields.ListValue(&l.ListBase).([]Mutation) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MutationItems) Lookup() ([]Mutation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MutationItems) At(i int) *MutationDie {
+	d := new(MutationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MutationItems) All() iter.Seq2[int, *MutationDie] {
+	return func(yield func(int, *MutationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MutationItemsMut is the handle of a list of Mutation elements of a mutable die: see
+// [diefields.ListMut].
+type MutationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MutationItemsMut) DieValue(*[]Mutation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MutationItemsMut) Get() []Mutation { return diefields.ListValue(&l.ListBase).([]Mutation) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MutationItemsMut) Lookup() ([]Mutation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MutationItemsMut) At(i int) *MutationDieMut {
+	d := new(MutationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MutationItemsMut) All() iter.Seq2[int, *MutationDieMut] {
+	return func(yield func(int, *MutationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *MutationItemsMut) DieReadOnly() *MutationItems { return &MutationItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *MutationItemsMut) Set(items ...diebase.LocatedAs[Mutation]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *MutationItemsMut) SetValue(items ...Mutation) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *MutationItemsMut) Append(items ...diebase.LocatedAs[Mutation]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *MutationItemsMut) AppendValue(items ...Mutation) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MutationItemsMut) Replace(src diebase.LocatedAs[[]Mutation]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamedRuleWithOperationsItems is the handle of a list of NamedRuleWithOperations elements of an immutable die: see
+// [diefields.List].
+type NamedRuleWithOperationsItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NamedRuleWithOperationsItems) DieValue(*[]NamedRuleWithOperations) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NamedRuleWithOperationsItems) Get() []NamedRuleWithOperations {
+	return diefields.ListValue(&l.ListBase).([]NamedRuleWithOperations)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NamedRuleWithOperationsItems) Lookup() ([]NamedRuleWithOperations, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NamedRuleWithOperationsItems) At(i int) *NamedRuleWithOperationsDie {
+	d := new(NamedRuleWithOperationsDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NamedRuleWithOperationsItems) All() iter.Seq2[int, *NamedRuleWithOperationsDie] {
+	return func(yield func(int, *NamedRuleWithOperationsDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NamedRuleWithOperationsItemsMut is the handle of a list of NamedRuleWithOperations elements of a mutable die: see
+// [diefields.ListMut].
+type NamedRuleWithOperationsItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NamedRuleWithOperationsItemsMut) DieValue(*[]NamedRuleWithOperations) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NamedRuleWithOperationsItemsMut) Get() []NamedRuleWithOperations {
+	return diefields.ListValue(&l.ListBase).([]NamedRuleWithOperations)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NamedRuleWithOperationsItemsMut) Lookup() ([]NamedRuleWithOperations, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NamedRuleWithOperationsItemsMut) At(i int) *NamedRuleWithOperationsDieMut {
+	d := new(NamedRuleWithOperationsDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NamedRuleWithOperationsItemsMut) All() iter.Seq2[int, *NamedRuleWithOperationsDieMut] {
+	return func(yield func(int, *NamedRuleWithOperationsDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NamedRuleWithOperationsItemsMut) DieReadOnly() *NamedRuleWithOperationsItems {
+	return &NamedRuleWithOperationsItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NamedRuleWithOperationsItemsMut) Set(items ...diebase.LocatedAs[NamedRuleWithOperations]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NamedRuleWithOperationsItemsMut) SetValue(items ...NamedRuleWithOperations) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NamedRuleWithOperationsItemsMut) Append(items ...diebase.LocatedAs[NamedRuleWithOperations]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NamedRuleWithOperationsItemsMut) AppendValue(items ...NamedRuleWithOperations) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NamedRuleWithOperationsItemsMut) Replace(src diebase.LocatedAs[[]NamedRuleWithOperations]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OperationTypeItems is the handle of a list of OperationType elements of an immutable die: see
+// [diefields.List].
+type OperationTypeItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*OperationTypeItems) DieValue(*[]OperationType) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *OperationTypeItems) Get() []OperationType {
+	return diefields.ListValue(&l.ListBase).([]OperationType)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *OperationTypeItems) Lookup() ([]OperationType, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *OperationTypeItems) At(i int) diefields.Value[OperationType] {
+	return diefields.ElemValueAt[OperationType](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *OperationTypeItems) All() iter.Seq2[int, diefields.Value[OperationType]] {
+	return func(yield func(int, diefields.Value[OperationType]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OperationTypeItemsMut is the handle of a list of OperationType elements of a mutable die: see
+// [diefields.ListMut].
+type OperationTypeItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*OperationTypeItemsMut) DieValue(*[]OperationType) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *OperationTypeItemsMut) Get() []OperationType {
+	return diefields.ListValue(&l.ListBase).([]OperationType)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *OperationTypeItemsMut) Lookup() ([]OperationType, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *OperationTypeItemsMut) At(i int) diefields.ValueMut[OperationType] {
+	return diefields.ElemValueMutAt[OperationType](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *OperationTypeItemsMut) All() iter.Seq2[int, diefields.ValueMut[OperationType]] {
+	return func(yield func(int, diefields.ValueMut[OperationType]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *OperationTypeItemsMut) DieReadOnly() *OperationTypeItems {
+	return &OperationTypeItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *OperationTypeItemsMut) Set(items ...diebase.LocatedAs[OperationType]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *OperationTypeItemsMut) SetValue(items ...OperationType) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *OperationTypeItemsMut) Append(items ...diebase.LocatedAs[OperationType]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *OperationTypeItemsMut) AppendValue(items ...OperationType) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *OperationTypeItemsMut) Replace(src diebase.LocatedAs[[]OperationType]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RuleWithOperationsItems is the handle of a list of RuleWithOperations elements of an immutable die: see
+// [diefields.List].
+type RuleWithOperationsItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RuleWithOperationsItems) DieValue(*[]RuleWithOperations) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RuleWithOperationsItems) Get() []RuleWithOperations {
+	return diefields.ListValue(&l.ListBase).([]RuleWithOperations)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *RuleWithOperationsItems) Lookup() ([]RuleWithOperations, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *RuleWithOperationsItems) At(i int) *RuleWithOperationsDie {
+	d := new(RuleWithOperationsDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *RuleWithOperationsItems) All() iter.Seq2[int, *RuleWithOperationsDie] {
+	return func(yield func(int, *RuleWithOperationsDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RuleWithOperationsItemsMut is the handle of a list of RuleWithOperations elements of a mutable die: see
+// [diefields.ListMut].
+type RuleWithOperationsItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RuleWithOperationsItemsMut) DieValue(*[]RuleWithOperations) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RuleWithOperationsItemsMut) Get() []RuleWithOperations {
+	return diefields.ListValue(&l.ListBase).([]RuleWithOperations)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *RuleWithOperationsItemsMut) Lookup() ([]RuleWithOperations, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *RuleWithOperationsItemsMut) At(i int) *RuleWithOperationsDieMut {
+	d := new(RuleWithOperationsDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *RuleWithOperationsItemsMut) All() iter.Seq2[int, *RuleWithOperationsDieMut] {
+	return func(yield func(int, *RuleWithOperationsDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *RuleWithOperationsItemsMut) DieReadOnly() *RuleWithOperationsItems {
+	return &RuleWithOperationsItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *RuleWithOperationsItemsMut) Set(items ...diebase.LocatedAs[RuleWithOperations]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *RuleWithOperationsItemsMut) SetValue(items ...RuleWithOperations) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *RuleWithOperationsItemsMut) Append(items ...diebase.LocatedAs[RuleWithOperations]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *RuleWithOperationsItemsMut) AppendValue(items ...RuleWithOperations) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *RuleWithOperationsItemsMut) Replace(src diebase.LocatedAs[[]RuleWithOperations]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidatingWebhookListMap is the list map of an immutable die's ValidatingWebhook elements, keyed
+// by name: see [diefields.ListMap].
+type ValidatingWebhookListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidatingWebhookListMap) DieValue(*[]ValidatingWebhook) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidatingWebhookListMap) Get() []ValidatingWebhook {
+	return diefields.ListMapValue(&l.ListMapBase).([]ValidatingWebhook)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ValidatingWebhookListMap) At(k string) *ValidatingWebhookDie {
+	d := new(ValidatingWebhookDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ValidatingWebhookListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ValidatingWebhookListMap) Lookup(k string) (*ValidatingWebhookDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ValidatingWebhookListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ValidatingWebhook)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ValidatingWebhookListMap) All() iter.Seq2[string, *ValidatingWebhookDie] {
+	return func(yield func(string, *ValidatingWebhookDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidatingWebhookListMapMut is the list map of a mutable die's ValidatingWebhook elements, keyed
+// by name: see [diefields.ListMapMut].
+type ValidatingWebhookListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidatingWebhookListMapMut) DieValue(*[]ValidatingWebhook) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidatingWebhookListMapMut) Get() []ValidatingWebhook {
+	return diefields.ListMapValue(&l.ListMapBase).([]ValidatingWebhook)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ValidatingWebhookListMapMut) At(k string) *ValidatingWebhookDieMut {
+	d := new(ValidatingWebhookDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ValidatingWebhookListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ValidatingWebhookListMapMut) Lookup(k string) (*ValidatingWebhookDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ValidatingWebhookListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ValidatingWebhook)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ValidatingWebhookListMapMut) All() iter.Seq2[string, *ValidatingWebhookDieMut] {
+	return func(yield func(string, *ValidatingWebhookDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *ValidatingWebhookListMapMut) DieReadOnly() *ValidatingWebhookListMap {
+	return &ValidatingWebhookListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *ValidatingWebhookListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *ValidatingWebhookListMapMut) Set(c ValidatingWebhook) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ValidatingWebhookListMapMut) Replace(src diebase.LocatedAs[[]ValidatingWebhook]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *ValidatingWebhookListMapMut) DieObserveEach(fn func(e *ValidatingWebhookDieMut, c diebase.Change[*ValidatingWebhookDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(ValidatingWebhookDieMut), new(ValidatingWebhookDie), new(ValidatingWebhookDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*ValidatingWebhookDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationActionItems is the handle of a list of ValidationAction elements of an immutable die: see
+// [diefields.List].
+type ValidationActionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidationActionItems) DieValue(*[]ValidationAction) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidationActionItems) Get() []ValidationAction {
+	return diefields.ListValue(&l.ListBase).([]ValidationAction)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ValidationActionItems) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ValidationActionItems) At(i int) diefields.Value[ValidationAction] {
+	return diefields.ElemValueAt[ValidationAction](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ValidationActionItems) All() iter.Seq2[int, diefields.Value[ValidationAction]] {
+	return func(yield func(int, diefields.Value[ValidationAction]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationActionItemsMut is the handle of a list of ValidationAction elements of a mutable die: see
+// [diefields.ListMut].
+type ValidationActionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidationActionItemsMut) DieValue(*[]ValidationAction) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidationActionItemsMut) Get() []ValidationAction {
+	return diefields.ListValue(&l.ListBase).([]ValidationAction)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ValidationActionItemsMut) Lookup() ([]ValidationAction, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ValidationActionItemsMut) At(i int) diefields.ValueMut[ValidationAction] {
+	return diefields.ElemValueMutAt[ValidationAction](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ValidationActionItemsMut) All() iter.Seq2[int, diefields.ValueMut[ValidationAction]] {
+	return func(yield func(int, diefields.ValueMut[ValidationAction]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ValidationActionItemsMut) DieReadOnly() *ValidationActionItems {
+	return &ValidationActionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ValidationActionItemsMut) Set(items ...diebase.LocatedAs[ValidationAction]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ValidationActionItemsMut) SetValue(items ...ValidationAction) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ValidationActionItemsMut) Append(items ...diebase.LocatedAs[ValidationAction]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ValidationActionItemsMut) AppendValue(items ...ValidationAction) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ValidationActionItemsMut) Replace(src diebase.LocatedAs[[]ValidationAction]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationItems is the handle of a list of Validation elements of an immutable die: see
+// [diefields.List].
+type ValidationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidationItems) DieValue(*[]Validation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidationItems) Get() []Validation { return diefields.ListValue(&l.ListBase).([]Validation) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ValidationItems) Lookup() ([]Validation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ValidationItems) At(i int) *ValidationDie {
+	d := new(ValidationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ValidationItems) All() iter.Seq2[int, *ValidationDie] {
+	return func(yield func(int, *ValidationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationItemsMut is the handle of a list of Validation elements of a mutable die: see
+// [diefields.ListMut].
+type ValidationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidationItemsMut) DieValue(*[]Validation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidationItemsMut) Get() []Validation {
+	return diefields.ListValue(&l.ListBase).([]Validation)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ValidationItemsMut) Lookup() ([]Validation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ValidationItemsMut) At(i int) *ValidationDieMut {
+	d := new(ValidationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ValidationItemsMut) All() iter.Seq2[int, *ValidationDieMut] {
+	return func(yield func(int, *ValidationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ValidationItemsMut) DieReadOnly() *ValidationItems {
+	return &ValidationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ValidationItemsMut) Set(items ...diebase.LocatedAs[Validation]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ValidationItemsMut) SetValue(items ...Validation) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ValidationItemsMut) Append(items ...diebase.LocatedAs[Validation]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ValidationItemsMut) AppendValue(items ...Validation) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ValidationItemsMut) Replace(src diebase.LocatedAs[[]Validation]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VariableItems is the handle of a list of Variable elements of an immutable die: see
+// [diefields.List].
+type VariableItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*VariableItems) DieValue(*[]Variable) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *VariableItems) Get() []Variable { return diefields.ListValue(&l.ListBase).([]Variable) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *VariableItems) Lookup() ([]Variable, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *VariableItems) At(i int) *VariableDie {
+	d := new(VariableDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *VariableItems) All() iter.Seq2[int, *VariableDie] {
+	return func(yield func(int, *VariableDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VariableItemsMut is the handle of a list of Variable elements of a mutable die: see
+// [diefields.ListMut].
+type VariableItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*VariableItemsMut) DieValue(*[]Variable) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *VariableItemsMut) Get() []Variable { return diefields.ListValue(&l.ListBase).([]Variable) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *VariableItemsMut) Lookup() ([]Variable, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *VariableItemsMut) At(i int) *VariableDieMut {
+	d := new(VariableDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *VariableItemsMut) All() iter.Seq2[int, *VariableDieMut] {
+	return func(yield func(int, *VariableDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *VariableItemsMut) DieReadOnly() *VariableItems { return &VariableItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *VariableItemsMut) Set(items ...diebase.LocatedAs[Variable]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *VariableItemsMut) SetValue(items ...Variable) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *VariableItemsMut) Append(items ...diebase.LocatedAs[Variable]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *VariableItemsMut) AppendValue(items ...Variable) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *VariableItemsMut) Replace(src diebase.LocatedAs[[]Variable]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VariableListMap is the list map of an immutable die's Variable elements, keyed
+// by name: see [diefields.ListMap].
+type VariableListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*VariableListMap) DieValue(*[]Variable) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *VariableListMap) Get() []Variable {
+	return diefields.ListMapValue(&l.ListMapBase).([]Variable)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *VariableListMap) At(k string) *VariableDie {
+	d := new(VariableDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *VariableListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *VariableListMap) Lookup(k string) (*VariableDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *VariableListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Variable)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *VariableListMap) All() iter.Seq2[string, *VariableDie] {
+	return func(yield func(string, *VariableDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// VariableListMapMut is the list map of a mutable die's Variable elements, keyed
+// by name: see [diefields.ListMapMut].
+type VariableListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*VariableListMapMut) DieValue(*[]Variable) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *VariableListMapMut) Get() []Variable {
+	return diefields.ListMapValue(&l.ListMapBase).([]Variable)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *VariableListMapMut) At(k string) *VariableDieMut {
+	d := new(VariableDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *VariableListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *VariableListMapMut) Lookup(k string) (*VariableDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *VariableListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Variable)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *VariableListMapMut) All() iter.Seq2[string, *VariableDieMut] {
+	return func(yield func(string, *VariableDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *VariableListMapMut) DieReadOnly() *VariableListMap {
+	return &VariableListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *VariableListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *VariableListMapMut) Set(c Variable) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *VariableListMapMut) Replace(src diebase.LocatedAs[[]Variable]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *VariableListMapMut) DieObserveEach(fn func(e *VariableDieMut, c diebase.Change[*VariableDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(VariableDieMut), new(VariableDie), new(VariableDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*VariableDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

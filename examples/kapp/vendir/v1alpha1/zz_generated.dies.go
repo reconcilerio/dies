@@ -309,12 +309,12 @@ var versionSelectionSemverPrereleasesFields = diefields.Table{Of: (*VersionSelec
 	{Wire: "identifiers", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
-func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &versionSelectionSemverPrereleasesFields, 0)
+func (d *VersionSelectionSemverPrereleasesDie) Identifiers() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &versionSelectionSemverPrereleasesFields, 0)}
 }
 
-func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &versionSelectionSemverPrereleasesFields, 0)
+func (d *VersionSelectionSemverPrereleasesDieMut) Identifiers() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &versionSelectionSemverPrereleasesFields, 0)}
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it

@@ -890,7 +890,16 @@ A field whose type is from another package uses that type's die: from the built-
 | `+die:listMap:keys=…`                               | type    | Names the list maps of the type, keyed by those fields, for a type listed by another package, as `metav1.Condition` is: `ConditionListMap` and `ConditionListMapMut`                                                                                                                         |
 | `+die:shared`                                       | method  | On a hand-written method of an immutable die, generates the same method on its mutable die, reading through `DieReadOnly`; on one of a mutable die that returns the die, generates the method on its immutable die, writing a copy in `DieStamp` and returning it immutable                  |
 
-A die package names the list maps of the element types its list-map fields list, such as `ContainerListMap` and `ContainerListMapMut`, which its accessors return. An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`. An element type listed by more than one set of keys isn't named.
+A die package declares the types of its list handles, which its accessors return, each with a mutable form whose name ends in `Mut`:
+
+- A list map's is named by its element type, such as `ContainerListMap` and `ContainerListMapMut`. An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`, where it declares one. The list maps of an element type listed by more than one set of keys are named by their keys too, as in `PortListMapByNameProtocol`.
+- Any other list's is named by its element type with `Items`, such as `TolerationItems` and `TolerationItemsMut`. `List` would collide with Kubernetes' types, such as `PodList`. Lists of strings are all `fields.StringItems`. Each package declares its own, so two packages' lists of one element type are different types.
+
+A name the package already declares is prefixed with the element type's package, and diegen stops with an error when that is declared too. To take any list of an element type, whichever package declares it, take the interface, `fields.List`, `fields.ListMut`, `die.ListMap` or `die.ListMapMut`:
+
+```go
+func images(containers die.ListMap[corev1.Container, *diecorev1.ContainerDie, string]) []string
+```
 
 Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 

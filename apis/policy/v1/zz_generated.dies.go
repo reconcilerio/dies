@@ -919,7 +919,7 @@ var podDisruptionBudgetStatusFields = diefields.Table{Of: (*PodDisruptionBudgetS
 	{Wire: "currentHealthy", Type: (*int32)(nil)},
 	{Wire: "desiredHealthy", Type: (*int32)(nil)},
 	{Wire: "expectedPods", Type: (*int32)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // Most recent generation observed when updating this PDB status. DisruptionsAllowed and other
@@ -976,7 +976,7 @@ func (d *PodDisruptionBudgetStatusDie) ExpectedPods() diefields.Value[int32] {
 //     The condition will be True, and the number of allowed
 //     disruptions are provided by the disruptionsAllowed property.
 func (d *PodDisruptionBudgetStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &podDisruptionBudgetStatusFields, 6)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &podDisruptionBudgetStatusFields, 6)}
 }
 
 // Most recent generation observed when updating this PDB status. DisruptionsAllowed and other
@@ -1033,7 +1033,7 @@ func (d *PodDisruptionBudgetStatusDieMut) ExpectedPods() diefields.ValueMut[int3
 //     The condition will be True, and the number of allowed
 //     disruptions are provided by the disruptionsAllowed property.
 func (d *PodDisruptionBudgetStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &podDisruptionBudgetStatusFields, 6)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podDisruptionBudgetStatusFields, 6)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

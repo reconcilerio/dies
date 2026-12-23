@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	diebase "reconciler.io/dies/v2/die/base"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
@@ -197,12 +198,12 @@ var gadgetSpecFields = diefields.Table{Of: (*GadgetSpec)(nil), Annotated: &annot
 	{Wire: "parts", Kind: diefields.Items, Type: (*GadgetPart)(nil), Die: (*GadgetPartDie)(nil), DieMut: (*GadgetPartDieMut)(nil)},
 }}
 
-func (d *GadgetSpecDie) Parts() *diefields.List[GadgetPart, *GadgetPartDie] {
-	return diefields.ListOf[GadgetPart, *GadgetPartDie](d, &gadgetSpecFields, 0)
+func (d *GadgetSpecDie) Parts() *GadgetPartItems {
+	return &GadgetPartItems{ListBase: diefields.ListOf(d, &gadgetSpecFields, 0)}
 }
 
-func (d *GadgetSpecDieMut) Parts() *diefields.ListMut[GadgetPart, *GadgetPartDie, *GadgetPartDieMut] {
-	return diefields.ListMutOf[GadgetPart, *GadgetPartDie, *GadgetPartDieMut](d, &gadgetSpecFields, 0)
+func (d *GadgetSpecDieMut) Parts() *GadgetPartItemsMut {
+	return &GadgetPartItemsMut{ListMutBase: diefields.ListMutOf(d, &gadgetSpecFields, 0)}
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -212,6 +213,107 @@ var SchemeBuilder = dieschemes.NewBuilder()
 // AddToScheme registers this package's mutable dies with a scheme: here,
 // nothing.
 var AddToScheme = SchemeBuilder.AddToScheme
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GadgetPartItems is the handle of a list of GadgetPart elements of an immutable die: see
+// [diefields.List].
+type GadgetPartItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GadgetPartItems) DieValue(*[]GadgetPart) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GadgetPartItems) Get() []GadgetPart { return diefields.ListValue(&l.ListBase).([]GadgetPart) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *GadgetPartItems) Lookup() ([]GadgetPart, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *GadgetPartItems) At(i int) *GadgetPartDie {
+	d := new(GadgetPartDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *GadgetPartItems) All() iter.Seq2[int, *GadgetPartDie] {
+	return func(yield func(int, *GadgetPartDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GadgetPartItemsMut is the handle of a list of GadgetPart elements of a mutable die: see
+// [diefields.ListMut].
+type GadgetPartItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GadgetPartItemsMut) DieValue(*[]GadgetPart) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GadgetPartItemsMut) Get() []GadgetPart {
+	return diefields.ListValue(&l.ListBase).([]GadgetPart)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *GadgetPartItemsMut) Lookup() ([]GadgetPart, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *GadgetPartItemsMut) At(i int) *GadgetPartDieMut {
+	d := new(GadgetPartDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *GadgetPartItemsMut) All() iter.Seq2[int, *GadgetPartDieMut] {
+	return func(yield func(int, *GadgetPartDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *GadgetPartItemsMut) DieReadOnly() *GadgetPartItems {
+	return &GadgetPartItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *GadgetPartItemsMut) Set(items ...diebase.LocatedAs[GadgetPart]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *GadgetPartItemsMut) SetValue(items ...GadgetPart) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *GadgetPartItemsMut) Append(items ...diebase.LocatedAs[GadgetPart]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *GadgetPartItemsMut) AppendValue(items ...GadgetPart) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *GadgetPartItemsMut) Replace(src diebase.LocatedAs[[]GadgetPart]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

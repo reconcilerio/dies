@@ -122,12 +122,14 @@ type Optional[V any] = fields.Optional[V]
 // mutable die, which writes it.
 type OptionalMut[V any] = fields.OptionalMut[V]
 
-// ListMap is the collection for a list-map field of an immutable die, of C
-// elements with CD dies, keyed by K.
+// ListMap is the handle of a list-map field of an immutable die, of C
+// elements with CD dies, keyed by K, for generic code: a die package names
+// its own, such as ContainerListMap.
 type ListMap[C, CD, K any] = fields.ListMap[C, CD, K]
 
-// ListMapMut is the collection for a list-map field of a mutable die, of C
-// elements with mutable CDM dies and immutable CD dies, keyed by K.
+// ListMapMut is the handle of a list-map field of a mutable die, of C
+// elements with mutable CDM dies and immutable CD dies, keyed by K, for
+// generic code.
 type ListMapMut[C, CD, CDM, K any] = fields.ListMapMut[C, CD, CDM, K]
 
 // Map is the collection for a map field of an immutable die, with K keys and

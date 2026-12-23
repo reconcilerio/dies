@@ -358,8 +358,8 @@ func (d *FieldErrorDie) Message() diefields.Value[string] {
 }
 
 // Paths holds a list of paths to which this diagnostic pertains
-func (d *FieldErrorDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &fieldErrorFields, 1)
+func (d *FieldErrorDie) Paths() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &fieldErrorFields, 1)}
 }
 
 // Level holds the severity of the diagnostic.
@@ -379,8 +379,8 @@ func (d *FieldErrorDieMut) Message() diefields.ValueMut[string] {
 }
 
 // Paths holds a list of paths to which this diagnostic pertains
-func (d *FieldErrorDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &fieldErrorFields, 1)
+func (d *FieldErrorDieMut) Paths() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &fieldErrorFields, 1)}
 }
 
 // Level holds the severity of the diagnostic.

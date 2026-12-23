@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -129,8 +130,8 @@ func (d *AddressStatusDie) Address() *AddressableDie {
 
 // Addresses is a list of addresses for different protocols (HTTP and HTTPS)
 // If Addresses is present, Address must be ignored by clients.
-func (d *AddressStatusDie) Addresses() *diefields.List[Addressable, *AddressableDie] {
-	return diefields.ListOf[Addressable, *AddressableDie](d, &addressStatusFields, 1)
+func (d *AddressStatusDie) Addresses() *AddressableItems {
+	return &AddressableItems{ListBase: diefields.ListOf(d, &addressStatusFields, 1)}
 }
 
 // Address is a single Addressable address.
@@ -141,8 +142,8 @@ func (d *AddressStatusDieMut) Address() *AddressableDieMut {
 
 // Addresses is a list of addresses for different protocols (HTTP and HTTPS)
 // If Addresses is present, Address must be ignored by clients.
-func (d *AddressStatusDieMut) Addresses() *diefields.ListMut[Addressable, *AddressableDie, *AddressableDieMut] {
-	return diefields.ListMutOf[Addressable, *AddressableDie, *AddressableDieMut](d, &addressStatusFields, 1)
+func (d *AddressStatusDieMut) Addresses() *AddressableItemsMut {
+	return &AddressableItemsMut{ListMutBase: diefields.ListMutOf(d, &addressStatusFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -667,8 +668,8 @@ func (d *AuthStatusDie) ServiceAccountName() diefields.Optional[string] {
 // ServiceAccountNames is the list of names of the generated service accounts
 // used for this components OIDC authentication. This list can have len() > 1,
 // when the component uses multiple identities (e.g. in case of a Parallel).
-func (d *AuthStatusDie) ServiceAccountNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &authStatusFields, 1)
+func (d *AuthStatusDie) ServiceAccountNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &authStatusFields, 1)}
 }
 
 // ServiceAccountName is the name of the generated service account
@@ -680,8 +681,8 @@ func (d *AuthStatusDieMut) ServiceAccountName() diefields.OptionalMut[string] {
 // ServiceAccountNames is the list of names of the generated service accounts
 // used for this components OIDC authentication. This list can have len() > 1,
 // when the component uses multiple identities (e.g. in case of a Parallel).
-func (d *AuthStatusDieMut) ServiceAccountNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &authStatusFields, 1)
+func (d *AuthStatusDieMut) ServiceAccountNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &authStatusFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3417,8 +3418,8 @@ func (d *SourceStatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *SourceStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &sourceStatusFields, 1)
+func (d *SourceStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &sourceStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -3437,8 +3438,8 @@ func (d *SourceStatusDie) SinkURI() diefields.Optional[apis.URL] {
 
 // CloudEventAttributes are the specific attributes that the Source uses
 // as part of its CloudEvents.
-func (d *SourceStatusDie) CloudEventAttributes() *diefields.List[CloudEventAttributes, *CloudEventAttributesDie] {
-	return diefields.ListOf[CloudEventAttributes, *CloudEventAttributesDie](d, &sourceStatusFields, 4)
+func (d *SourceStatusDie) CloudEventAttributes() *CloudEventAttributesItems {
+	return &CloudEventAttributesItems{ListBase: diefields.ListOf(d, &sourceStatusFields, 4)}
 }
 
 // SinkCACerts are Certification Authority (CA) certificates in PEM format
@@ -3475,8 +3476,8 @@ func (d *SourceStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *SourceStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &sourceStatusFields, 1)
+func (d *SourceStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &sourceStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -3495,8 +3496,8 @@ func (d *SourceStatusDieMut) SinkURI() diefields.OptionalMut[apis.URL] {
 
 // CloudEventAttributes are the specific attributes that the Source uses
 // as part of its CloudEvents.
-func (d *SourceStatusDieMut) CloudEventAttributes() *diefields.ListMut[CloudEventAttributes, *CloudEventAttributesDie, *CloudEventAttributesDieMut] {
-	return diefields.ListMutOf[CloudEventAttributes, *CloudEventAttributesDie, *CloudEventAttributesDieMut](d, &sourceStatusFields, 4)
+func (d *SourceStatusDieMut) CloudEventAttributes() *CloudEventAttributesItemsMut {
+	return &CloudEventAttributesItemsMut{ListMutBase: diefields.ListMutOf(d, &sourceStatusFields, 4)}
 }
 
 // SinkCACerts are Certification Authority (CA) certificates in PEM format
@@ -3618,8 +3619,8 @@ func (d *StatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *StatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &statusFields, 1)
+func (d *StatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &statusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -3637,8 +3638,8 @@ func (d *StatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *StatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &statusFields, 1)
+func (d *StatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &statusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -4096,6 +4097,317 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Source":              {Plural: "sources", Singular: "source", Namespaced: true},
 	"WithPod":             {Plural: "withpods", Singular: "withpod", Namespaced: true},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AddressableItems is the handle of a list of Addressable elements of an immutable die: see
+// [diefields.List].
+type AddressableItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AddressableItems) DieValue(*[]Addressable) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AddressableItems) Get() []Addressable {
+	return diefields.ListValue(&l.ListBase).([]Addressable)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AddressableItems) Lookup() ([]Addressable, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AddressableItems) At(i int) *AddressableDie {
+	d := new(AddressableDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AddressableItems) All() iter.Seq2[int, *AddressableDie] {
+	return func(yield func(int, *AddressableDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AddressableItemsMut is the handle of a list of Addressable elements of a mutable die: see
+// [diefields.ListMut].
+type AddressableItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AddressableItemsMut) DieValue(*[]Addressable) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AddressableItemsMut) Get() []Addressable {
+	return diefields.ListValue(&l.ListBase).([]Addressable)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AddressableItemsMut) Lookup() ([]Addressable, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AddressableItemsMut) At(i int) *AddressableDieMut {
+	d := new(AddressableDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AddressableItemsMut) All() iter.Seq2[int, *AddressableDieMut] {
+	return func(yield func(int, *AddressableDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AddressableItemsMut) DieReadOnly() *AddressableItems {
+	return &AddressableItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AddressableItemsMut) Set(items ...diebase.LocatedAs[Addressable]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AddressableItemsMut) SetValue(items ...Addressable) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AddressableItemsMut) Append(items ...diebase.LocatedAs[Addressable]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AddressableItemsMut) AppendValue(items ...Addressable) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AddressableItemsMut) Replace(src diebase.LocatedAs[[]Addressable]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CloudEventAttributesItems is the handle of a list of CloudEventAttributes elements of an immutable die: see
+// [diefields.List].
+type CloudEventAttributesItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CloudEventAttributesItems) DieValue(*[]CloudEventAttributes) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CloudEventAttributesItems) Get() []CloudEventAttributes {
+	return diefields.ListValue(&l.ListBase).([]CloudEventAttributes)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CloudEventAttributesItems) Lookup() ([]CloudEventAttributes, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *CloudEventAttributesItems) At(i int) *CloudEventAttributesDie {
+	d := new(CloudEventAttributesDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CloudEventAttributesItems) All() iter.Seq2[int, *CloudEventAttributesDie] {
+	return func(yield func(int, *CloudEventAttributesDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CloudEventAttributesItemsMut is the handle of a list of CloudEventAttributes elements of a mutable die: see
+// [diefields.ListMut].
+type CloudEventAttributesItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CloudEventAttributesItemsMut) DieValue(*[]CloudEventAttributes) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CloudEventAttributesItemsMut) Get() []CloudEventAttributes {
+	return diefields.ListValue(&l.ListBase).([]CloudEventAttributes)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CloudEventAttributesItemsMut) Lookup() ([]CloudEventAttributes, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *CloudEventAttributesItemsMut) At(i int) *CloudEventAttributesDieMut {
+	d := new(CloudEventAttributesDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CloudEventAttributesItemsMut) All() iter.Seq2[int, *CloudEventAttributesDieMut] {
+	return func(yield func(int, *CloudEventAttributesDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *CloudEventAttributesItemsMut) DieReadOnly() *CloudEventAttributesItems {
+	return &CloudEventAttributesItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *CloudEventAttributesItemsMut) Set(items ...diebase.LocatedAs[CloudEventAttributes]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *CloudEventAttributesItemsMut) SetValue(items ...CloudEventAttributes) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *CloudEventAttributesItemsMut) Append(items ...diebase.LocatedAs[CloudEventAttributes]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *CloudEventAttributesItemsMut) AppendValue(items ...CloudEventAttributes) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CloudEventAttributesItemsMut) Replace(src diebase.LocatedAs[[]CloudEventAttributes]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItems is the handle of a list of apis.Condition elements of an immutable die: see
+// [diefields.List].
+type ConditionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItems) DieValue(*[]apis.Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItems) Get() []apis.Condition {
+	return diefields.ListValue(&l.ListBase).([]apis.Condition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItems) Lookup() ([]apis.Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItems) At(i int) *apis.ConditionDie {
+	d := new(apis.ConditionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItems) All() iter.Seq2[int, *apis.ConditionDie] {
+	return func(yield func(int, *apis.ConditionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItemsMut is the handle of a list of apis.Condition elements of a mutable die: see
+// [diefields.ListMut].
+type ConditionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItemsMut) DieValue(*[]apis.Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItemsMut) Get() []apis.Condition {
+	return diefields.ListValue(&l.ListBase).([]apis.Condition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItemsMut) Lookup() ([]apis.Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItemsMut) At(i int) *apis.ConditionDieMut {
+	d := new(apis.ConditionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItemsMut) All() iter.Seq2[int, *apis.ConditionDieMut] {
+	return func(yield func(int, *apis.ConditionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
+	return &ConditionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Set(items ...diebase.LocatedAs[apis.Condition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ConditionItemsMut) SetValue(items ...apis.Condition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Append(items ...diebase.LocatedAs[apis.Condition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ConditionItemsMut) AppendValue(items ...apis.Condition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ConditionItemsMut) Replace(src diebase.LocatedAs[[]apis.Condition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

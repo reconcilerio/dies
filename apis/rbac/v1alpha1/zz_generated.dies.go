@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -117,14 +118,14 @@ var aggregationRuleFields = diefields.Table{Of: (*AggregationRule)(nil), Annotat
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
-func (d *AggregationRuleDie) ClusterRoleSelectors() *diefields.List[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie] {
-	return diefields.ListOf[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie](d, &aggregationRuleFields, 0)
+func (d *AggregationRuleDie) ClusterRoleSelectors() *LabelSelectorItems {
+	return &LabelSelectorItems{ListBase: diefields.ListOf(d, &aggregationRuleFields, 0)}
 }
 
 // clusterRoleSelectors holds a list of selectors which will be used to find ClusterRoles and create the rules.
 // If any of the selectors match, then the ClusterRole's permissions will be added
-func (d *AggregationRuleDieMut) ClusterRoleSelectors() *diefields.ListMut[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut] {
-	return diefields.ListMutOf[diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut](d, &aggregationRuleFields, 0)
+func (d *AggregationRuleDieMut) ClusterRoleSelectors() *LabelSelectorItemsMut {
+	return &LabelSelectorItemsMut{ListMutBase: diefields.ListMutOf(d, &aggregationRuleFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -365,8 +366,8 @@ func (d *ClusterRoleDie) Metadata() *diemetav1.ObjectMetaDie {
 }
 
 // rules holds all the PolicyRules for this ClusterRole
-func (d *ClusterRoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
-	return diefields.ListOf[PolicyRule, *PolicyRuleDie](d, &clusterRoleFields, 3)
+func (d *ClusterRoleDie) Rules() *PolicyRuleItems {
+	return &PolicyRuleItems{ListBase: diefields.ListOf(d, &clusterRoleFields, 3)}
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
@@ -399,8 +400,8 @@ func (d *ClusterRoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 }
 
 // rules holds all the PolicyRules for this ClusterRole
-func (d *ClusterRoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut] {
-	return diefields.ListMutOf[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut](d, &clusterRoleFields, 3)
+func (d *ClusterRoleDieMut) Rules() *PolicyRuleItemsMut {
+	return &PolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &clusterRoleFields, 3)}
 }
 
 // aggregationRule is an optional field that describes how to build the Rules for this ClusterRole.
@@ -675,8 +676,8 @@ func (d *ClusterRoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *ClusterRoleBindingDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf[Subject, *SubjectDie](d, &clusterRoleBindingFields, 3)
+func (d *ClusterRoleBindingDie) Subjects() *SubjectItems {
+	return &SubjectItems{ListBase: diefields.ListOf(d, &clusterRoleBindingFields, 3)}
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
@@ -708,8 +709,8 @@ func (d *ClusterRoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *ClusterRoleBindingDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf[Subject, *SubjectDie, *SubjectDieMut](d, &clusterRoleBindingFields, 3)
+func (d *ClusterRoleBindingDieMut) Subjects() *SubjectItemsMut {
+	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &clusterRoleBindingFields, 3)}
 }
 
 // roleRef can only reference a ClusterRole in the global namespace.
@@ -849,59 +850,59 @@ var policyRuleFields = diefields.Table{Of: (*PolicyRule)(nil), Annotated: &annot
 }}
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
-func (d *PolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &policyRuleFields, 0)
+func (d *PolicyRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
-func (d *PolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &policyRuleFields, 1)
+func (d *PolicyRuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to. '*' represents all resources.
-func (d *PolicyRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &policyRuleFields, 2)
+func (d *PolicyRuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *PolicyRuleDie) ResourceNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &policyRuleFields, 3)
+func (d *PolicyRuleDie) ResourceNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 3)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
-func (d *PolicyRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &policyRuleFields, 4)
+func (d *PolicyRuleDie) NonResourceURLs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &policyRuleFields, 4)}
 }
 
 // verbs is a list of Verbs that apply to ALL the ResourceKinds contained in this rule. '*' represents all verbs.
-func (d *PolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &policyRuleFields, 0)
+func (d *PolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 0)}
 }
 
 // apiGroups is the name of the APIGroup that contains the resources.  If multiple API groups are specified, any action requested against one of
 // the enumerated resources in any API group will be allowed. "" represents the core API group and "*" represents all API groups.
-func (d *PolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &policyRuleFields, 1)
+func (d *PolicyRuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 1)}
 }
 
 // resources is a list of resources this rule applies to. '*' represents all resources.
-func (d *PolicyRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &policyRuleFields, 2)
+func (d *PolicyRuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 2)}
 }
 
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
-func (d *PolicyRuleDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &policyRuleFields, 3)
+func (d *PolicyRuleDieMut) ResourceNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 3)}
 }
 
 // nonResourceURLs is a set of partial urls that a user should have access to.  *s are allowed, but only as the full, final step in the path
 // Since non-resource URLs are not namespaced, this field is only applicable for ClusterRoles referenced from a ClusterRoleBinding.
 // Rules can either apply to API resources (such as "pods" or "secrets") or non-resource URL paths (such as "/api"),  but not both.
-func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &policyRuleFields, 4)
+func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRuleFields, 4)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1127,8 +1128,8 @@ func (d *RoleDie) Metadata() *diemetav1.ObjectMetaDie {
 }
 
 // rules holds all the PolicyRules for this Role
-func (d *RoleDie) Rules() *diefields.List[PolicyRule, *PolicyRuleDie] {
-	return diefields.ListOf[PolicyRule, *PolicyRuleDie](d, &roleFields, 3)
+func (d *RoleDie) Rules() *PolicyRuleItems {
+	return &PolicyRuleItems{ListBase: diefields.ListOf(d, &roleFields, 3)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -1154,8 +1155,8 @@ func (d *RoleDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 }
 
 // rules holds all the PolicyRules for this Role
-func (d *RoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut] {
-	return diefields.ListMutOf[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut](d, &roleFields, 3)
+func (d *RoleDieMut) Rules() *PolicyRuleItemsMut {
+	return &PolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &roleFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1398,8 +1399,8 @@ func (d *RoleBindingDie) Metadata() *diemetav1.ObjectMetaDie {
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *RoleBindingDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf[Subject, *SubjectDie](d, &roleBindingFields, 3)
+func (d *RoleBindingDie) Subjects() *SubjectItems {
+	return &SubjectItems{ListBase: diefields.ListOf(d, &roleBindingFields, 3)}
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
@@ -1431,8 +1432,8 @@ func (d *RoleBindingDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 }
 
 // subjects holds references to the objects the role applies to.
-func (d *RoleBindingDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf[Subject, *SubjectDie, *SubjectDieMut](d, &roleBindingFields, 3)
+func (d *RoleBindingDieMut) Subjects() *SubjectItemsMut {
+	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &roleBindingFields, 3)}
 }
 
 // roleRef can reference a Role in the current namespace or a ClusterRole in the global namespace.
@@ -1794,6 +1795,305 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Role":               {Plural: "roles", Singular: "role", Namespaced: true},
 	"RoleBinding":        {Plural: "rolebindings", Singular: "rolebinding", Namespaced: true},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LabelSelectorItems is the handle of a list of diemetav1.LabelSelector elements of an immutable die: see
+// [diefields.List].
+type LabelSelectorItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*LabelSelectorItems) DieValue(*[]diemetav1.LabelSelector) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *LabelSelectorItems) Get() []diemetav1.LabelSelector {
+	return diefields.ListValue(&l.ListBase).([]diemetav1.LabelSelector)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *LabelSelectorItems) Lookup() ([]diemetav1.LabelSelector, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *LabelSelectorItems) At(i int) *diemetav1.LabelSelectorDie {
+	d := new(diemetav1.LabelSelectorDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *LabelSelectorItems) All() iter.Seq2[int, *diemetav1.LabelSelectorDie] {
+	return func(yield func(int, *diemetav1.LabelSelectorDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// LabelSelectorItemsMut is the handle of a list of diemetav1.LabelSelector elements of a mutable die: see
+// [diefields.ListMut].
+type LabelSelectorItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*LabelSelectorItemsMut) DieValue(*[]diemetav1.LabelSelector) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *LabelSelectorItemsMut) Get() []diemetav1.LabelSelector {
+	return diefields.ListValue(&l.ListBase).([]diemetav1.LabelSelector)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *LabelSelectorItemsMut) Lookup() ([]diemetav1.LabelSelector, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *LabelSelectorItemsMut) At(i int) *diemetav1.LabelSelectorDieMut {
+	d := new(diemetav1.LabelSelectorDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *LabelSelectorItemsMut) All() iter.Seq2[int, *diemetav1.LabelSelectorDieMut] {
+	return func(yield func(int, *diemetav1.LabelSelectorDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *LabelSelectorItemsMut) DieReadOnly() *LabelSelectorItems {
+	return &LabelSelectorItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *LabelSelectorItemsMut) Set(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *LabelSelectorItemsMut) SetValue(items ...diemetav1.LabelSelector) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *LabelSelectorItemsMut) Append(items ...diebase.LocatedAs[diemetav1.LabelSelector]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *LabelSelectorItemsMut) AppendValue(items ...diemetav1.LabelSelector) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *LabelSelectorItemsMut) Replace(src diebase.LocatedAs[[]diemetav1.LabelSelector]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRuleItems is the handle of a list of PolicyRule elements of an immutable die: see
+// [diefields.List].
+type PolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRuleItems) DieValue(*[]PolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRuleItems) Get() []PolicyRule { return diefields.ListValue(&l.ListBase).([]PolicyRule) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRuleItems) Lookup() ([]PolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PolicyRuleItems) At(i int) *PolicyRuleDie {
+	d := new(PolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRuleItems) All() iter.Seq2[int, *PolicyRuleDie] {
+	return func(yield func(int, *PolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRuleItemsMut is the handle of a list of PolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type PolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRuleItemsMut) DieValue(*[]PolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRuleItemsMut) Get() []PolicyRule {
+	return diefields.ListValue(&l.ListBase).([]PolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRuleItemsMut) Lookup() ([]PolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PolicyRuleItemsMut) At(i int) *PolicyRuleDieMut {
+	d := new(PolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRuleItemsMut) All() iter.Seq2[int, *PolicyRuleDieMut] {
+	return func(yield func(int, *PolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PolicyRuleItemsMut) DieReadOnly() *PolicyRuleItems {
+	return &PolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PolicyRuleItemsMut) Set(items ...diebase.LocatedAs[PolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PolicyRuleItemsMut) SetValue(items ...PolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PolicyRuleItemsMut) Append(items ...diebase.LocatedAs[PolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PolicyRuleItemsMut) AppendValue(items ...PolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]PolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItems is the handle of a list of Subject elements of an immutable die: see
+// [diefields.List].
+type SubjectItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItems) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItems) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItems) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItems) At(i int) *SubjectDie {
+	d := new(SubjectDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItems) All() iter.Seq2[int, *SubjectDie] {
+	return func(yield func(int, *SubjectDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItemsMut is the handle of a list of Subject elements of a mutable die: see
+// [diefields.ListMut].
+type SubjectItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItemsMut) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItemsMut) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItemsMut) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItemsMut) At(i int) *SubjectDieMut {
+	d := new(SubjectDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItemsMut) All() iter.Seq2[int, *SubjectDieMut] {
+	return func(yield func(int, *SubjectDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SubjectItemsMut) DieReadOnly() *SubjectItems { return &SubjectItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Set(items ...diebase.LocatedAs[Subject]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SubjectItemsMut) SetValue(items ...Subject) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Append(items ...diebase.LocatedAs[Subject]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SubjectItemsMut) AppendValue(items ...Subject) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SubjectItemsMut) Replace(src diebase.LocatedAs[[]Subject]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

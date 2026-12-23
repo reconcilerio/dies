@@ -21,6 +21,7 @@ limitations under the License.
 package v2
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -859,8 +860,8 @@ func (d *HPAScalingRulesDie) SelectPolicy() diefields.Optional[ScalingPolicySele
 // If not set, use the default values:
 // - For scale up: allow doubling the number of pods, or an absolute change of 4 pods in a 15s window.
 // - For scale down: allow all pods to be removed in a 15s window.
-func (d *HPAScalingRulesDie) Policies() *diefields.List[HPAScalingPolicy, *HPAScalingPolicyDie] {
-	return diefields.ListOf[HPAScalingPolicy, *HPAScalingPolicyDie](d, &hPAScalingRulesFields, 2)
+func (d *HPAScalingRulesDie) Policies() *HPAScalingPolicyItems {
+	return &HPAScalingPolicyItems{ListBase: diefields.ListOf(d, &hPAScalingRulesFields, 2)}
 }
 
 // tolerance is the tolerance on the ratio between the current and desired
@@ -895,8 +896,8 @@ func (d *HPAScalingRulesDieMut) SelectPolicy() diefields.OptionalMut[ScalingPoli
 // If not set, use the default values:
 // - For scale up: allow doubling the number of pods, or an absolute change of 4 pods in a 15s window.
 // - For scale down: allow all pods to be removed in a 15s window.
-func (d *HPAScalingRulesDieMut) Policies() *diefields.ListMut[HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut] {
-	return diefields.ListMutOf[HPAScalingPolicy, *HPAScalingPolicyDie, *HPAScalingPolicyDieMut](d, &hPAScalingRulesFields, 2)
+func (d *HPAScalingRulesDieMut) Policies() *HPAScalingPolicyItemsMut {
+	return &HPAScalingPolicyItemsMut{ListMutBase: diefields.ListMutOf(d, &hPAScalingRulesFields, 2)}
 }
 
 // tolerance is the tolerance on the ratio between the current and desired
@@ -1690,8 +1691,8 @@ func (d *HorizontalPodAutoscalerSpecDie) MaxReplicas() diefields.Value[int32] {
 // increased, and vice-versa.  See the individual metric source types for
 // more information about how each type of metric must respond.
 // If not set, the default metric will be set to 80% average CPU utilization.
-func (d *HorizontalPodAutoscalerSpecDie) Metrics() *diefields.List[MetricSpec, *MetricSpecDie] {
-	return diefields.ListOf[MetricSpec, *MetricSpecDie](d, &horizontalPodAutoscalerSpecFields, 3)
+func (d *HorizontalPodAutoscalerSpecDie) Metrics() *MetricSpecItems {
+	return &MetricSpecItems{ListBase: diefields.ListOf(d, &horizontalPodAutoscalerSpecFields, 3)}
 }
 
 // behavior configures the scaling behavior of the target
@@ -1730,8 +1731,8 @@ func (d *HorizontalPodAutoscalerSpecDieMut) MaxReplicas() diefields.ValueMut[int
 // increased, and vice-versa.  See the individual metric source types for
 // more information about how each type of metric must respond.
 // If not set, the default metric will be set to 80% average CPU utilization.
-func (d *HorizontalPodAutoscalerSpecDieMut) Metrics() *diefields.ListMut[MetricSpec, *MetricSpecDie, *MetricSpecDieMut] {
-	return diefields.ListMutOf[MetricSpec, *MetricSpecDie, *MetricSpecDieMut](d, &horizontalPodAutoscalerSpecFields, 3)
+func (d *HorizontalPodAutoscalerSpecDieMut) Metrics() *MetricSpecItemsMut {
+	return &MetricSpecItemsMut{ListMutBase: diefields.ListMutOf(d, &horizontalPodAutoscalerSpecFields, 3)}
 }
 
 // behavior configures the scaling behavior of the target
@@ -1834,7 +1835,7 @@ var horizontalPodAutoscalerStatusFields = diefields.Table{Of: (*HorizontalPodAut
 	{Wire: "currentReplicas", Type: (*int32)(nil)},
 	{Wire: "desiredReplicas", Type: (*int32)(nil)},
 	{Wire: "currentMetrics", Kind: diefields.Items, Type: (*MetricStatus)(nil), Die: (*MetricStatusDie)(nil), DieMut: (*MetricStatusDieMut)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*HorizontalPodAutoscalerCondition)(nil), Die: (*HorizontalPodAutoscalerConditionDie)(nil), DieMut: (*HorizontalPodAutoscalerConditionDieMut)(nil), Key: func(k HorizontalPodAutoscalerConditionType) []any { return []any{k} }, KeyOf: func(e HorizontalPodAutoscalerCondition) HorizontalPodAutoscalerConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*HorizontalPodAutoscalerCondition)(nil), Die: (*HorizontalPodAutoscalerConditionDie)(nil), DieMut: (*HorizontalPodAutoscalerConditionDieMut)(nil)},
 }}
 
 // observedGeneration is the most recent generation observed by this autoscaler.
@@ -1861,14 +1862,14 @@ func (d *HorizontalPodAutoscalerStatusDie) DesiredReplicas() diefields.Value[int
 }
 
 // currentMetrics is the last read state of the metrics used by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDie) CurrentMetrics() *diefields.List[MetricStatus, *MetricStatusDie] {
-	return diefields.ListOf[MetricStatus, *MetricStatusDie](d, &horizontalPodAutoscalerStatusFields, 4)
+func (d *HorizontalPodAutoscalerStatusDie) CurrentMetrics() *MetricStatusItems {
+	return &MetricStatusItems{ListBase: diefields.ListOf(d, &horizontalPodAutoscalerStatusFields, 4)}
 }
 
 // conditions is the set of conditions required for this autoscaler to scale its target,
 // and indicates whether or not those conditions are met.
 func (d *HorizontalPodAutoscalerStatusDie) Conditions() *HorizontalPodAutoscalerConditionListMap {
-	return diefields.ListMapOf[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, HorizontalPodAutoscalerConditionType](d, &horizontalPodAutoscalerStatusFields, 5)
+	return &HorizontalPodAutoscalerConditionListMap{ListMapBase: diefields.ListMapOf(d, &horizontalPodAutoscalerStatusFields, 5)}
 }
 
 // observedGeneration is the most recent generation observed by this autoscaler.
@@ -1895,14 +1896,14 @@ func (d *HorizontalPodAutoscalerStatusDieMut) DesiredReplicas() diefields.ValueM
 }
 
 // currentMetrics is the last read state of the metrics used by this autoscaler.
-func (d *HorizontalPodAutoscalerStatusDieMut) CurrentMetrics() *diefields.ListMut[MetricStatus, *MetricStatusDie, *MetricStatusDieMut] {
-	return diefields.ListMutOf[MetricStatus, *MetricStatusDie, *MetricStatusDieMut](d, &horizontalPodAutoscalerStatusFields, 4)
+func (d *HorizontalPodAutoscalerStatusDieMut) CurrentMetrics() *MetricStatusItemsMut {
+	return &MetricStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &horizontalPodAutoscalerStatusFields, 4)}
 }
 
 // conditions is the set of conditions required for this autoscaler to scale its target,
 // and indicates whether or not those conditions are met.
 func (d *HorizontalPodAutoscalerStatusDieMut) Conditions() *HorizontalPodAutoscalerConditionListMapMut {
-	return diefields.ListMapMutOf[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut, HorizontalPodAutoscalerConditionType](d, &horizontalPodAutoscalerStatusFields, 5)
+	return &HorizontalPodAutoscalerConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &horizontalPodAutoscalerStatusFields, 5)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3328,11 +3329,449 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"HorizontalPodAutoscaler": {Plural: "horizontalpodautoscalers", Singular: "horizontalpodautoscaler", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// HorizontalPodAutoscalerConditionListMap is the list map of an immutable die's HorizontalPodAutoscalerCondition elements, keyed by type.
-type HorizontalPodAutoscalerConditionListMap = diefields.ListMap[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, HorizontalPodAutoscalerConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// HorizontalPodAutoscalerConditionListMapMut is the list map of a mutable die's HorizontalPodAutoscalerCondition elements, keyed by type.
-type HorizontalPodAutoscalerConditionListMapMut = diefields.ListMapMut[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut, HorizontalPodAutoscalerConditionType]
+// HPAScalingPolicyItems is the handle of a list of HPAScalingPolicy elements of an immutable die: see
+// [diefields.List].
+type HPAScalingPolicyItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HPAScalingPolicyItems) DieValue(*[]HPAScalingPolicy) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HPAScalingPolicyItems) Get() []HPAScalingPolicy {
+	return diefields.ListValue(&l.ListBase).([]HPAScalingPolicy)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HPAScalingPolicyItems) Lookup() ([]HPAScalingPolicy, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HPAScalingPolicyItems) At(i int) *HPAScalingPolicyDie {
+	d := new(HPAScalingPolicyDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HPAScalingPolicyItems) All() iter.Seq2[int, *HPAScalingPolicyDie] {
+	return func(yield func(int, *HPAScalingPolicyDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HPAScalingPolicyItemsMut is the handle of a list of HPAScalingPolicy elements of a mutable die: see
+// [diefields.ListMut].
+type HPAScalingPolicyItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HPAScalingPolicyItemsMut) DieValue(*[]HPAScalingPolicy) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HPAScalingPolicyItemsMut) Get() []HPAScalingPolicy {
+	return diefields.ListValue(&l.ListBase).([]HPAScalingPolicy)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HPAScalingPolicyItemsMut) Lookup() ([]HPAScalingPolicy, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HPAScalingPolicyItemsMut) At(i int) *HPAScalingPolicyDieMut {
+	d := new(HPAScalingPolicyDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HPAScalingPolicyItemsMut) All() iter.Seq2[int, *HPAScalingPolicyDieMut] {
+	return func(yield func(int, *HPAScalingPolicyDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *HPAScalingPolicyItemsMut) DieReadOnly() *HPAScalingPolicyItems {
+	return &HPAScalingPolicyItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *HPAScalingPolicyItemsMut) Set(items ...diebase.LocatedAs[HPAScalingPolicy]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *HPAScalingPolicyItemsMut) SetValue(items ...HPAScalingPolicy) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *HPAScalingPolicyItemsMut) Append(items ...diebase.LocatedAs[HPAScalingPolicy]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *HPAScalingPolicyItemsMut) AppendValue(items ...HPAScalingPolicy) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *HPAScalingPolicyItemsMut) Replace(src diebase.LocatedAs[[]HPAScalingPolicy]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionListMap is the list map of an immutable die's HorizontalPodAutoscalerCondition elements, keyed
+// by type: see [diefields.ListMap].
+type HorizontalPodAutoscalerConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionListMap) DieValue(*[]HorizontalPodAutoscalerCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HorizontalPodAutoscalerConditionListMap) Get() []HorizontalPodAutoscalerCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *HorizontalPodAutoscalerConditionListMap) At(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionDie {
+	d := new(HorizontalPodAutoscalerConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *HorizontalPodAutoscalerConditionListMap) Has(k HorizontalPodAutoscalerConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *HorizontalPodAutoscalerConditionListMap) Lookup(k HorizontalPodAutoscalerConditionType) (*HorizontalPodAutoscalerConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *HorizontalPodAutoscalerConditionListMap) Keys() []HorizontalPodAutoscalerConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+	keys := make([]HorizontalPodAutoscalerConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *HorizontalPodAutoscalerConditionListMap) All() iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDie] {
+	return func(yield func(HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HorizontalPodAutoscalerConditionListMapMut is the list map of a mutable die's HorizontalPodAutoscalerCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type HorizontalPodAutoscalerConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HorizontalPodAutoscalerConditionListMapMut) DieValue(*[]HorizontalPodAutoscalerCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Get() []HorizontalPodAutoscalerCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *HorizontalPodAutoscalerConditionListMapMut) At(k HorizontalPodAutoscalerConditionType) *HorizontalPodAutoscalerConditionDieMut {
+	d := new(HorizontalPodAutoscalerConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Has(k HorizontalPodAutoscalerConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Lookup(k HorizontalPodAutoscalerConditionType) (*HorizontalPodAutoscalerConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Keys() []HorizontalPodAutoscalerConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]HorizontalPodAutoscalerCondition)
+	keys := make([]HorizontalPodAutoscalerConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *HorizontalPodAutoscalerConditionListMapMut) All() iter.Seq2[HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut] {
+	return func(yield func(HorizontalPodAutoscalerConditionType, *HorizontalPodAutoscalerConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *HorizontalPodAutoscalerConditionListMapMut) DieReadOnly() *HorizontalPodAutoscalerConditionListMap {
+	return &HorizontalPodAutoscalerConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Remove(k HorizontalPodAutoscalerConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Set(c HorizontalPodAutoscalerCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *HorizontalPodAutoscalerConditionListMapMut) Replace(src diebase.LocatedAs[[]HorizontalPodAutoscalerCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *HorizontalPodAutoscalerConditionListMapMut) DieObserveEach(fn func(e *HorizontalPodAutoscalerConditionDieMut, c diebase.Change[*HorizontalPodAutoscalerConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(HorizontalPodAutoscalerConditionDieMut), new(HorizontalPodAutoscalerConditionDie), new(HorizontalPodAutoscalerConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*HorizontalPodAutoscalerConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSpecItems is the handle of a list of MetricSpec elements of an immutable die: see
+// [diefields.List].
+type MetricSpecItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricSpecItems) DieValue(*[]MetricSpec) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricSpecItems) Get() []MetricSpec { return diefields.ListValue(&l.ListBase).([]MetricSpec) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricSpecItems) Lookup() ([]MetricSpec, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricSpecItems) At(i int) *MetricSpecDie {
+	d := new(MetricSpecDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricSpecItems) All() iter.Seq2[int, *MetricSpecDie] {
+	return func(yield func(int, *MetricSpecDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricSpecItemsMut is the handle of a list of MetricSpec elements of a mutable die: see
+// [diefields.ListMut].
+type MetricSpecItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricSpecItemsMut) DieValue(*[]MetricSpec) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricSpecItemsMut) Get() []MetricSpec {
+	return diefields.ListValue(&l.ListBase).([]MetricSpec)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricSpecItemsMut) Lookup() ([]MetricSpec, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricSpecItemsMut) At(i int) *MetricSpecDieMut {
+	d := new(MetricSpecDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricSpecItemsMut) All() iter.Seq2[int, *MetricSpecDieMut] {
+	return func(yield func(int, *MetricSpecDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *MetricSpecItemsMut) DieReadOnly() *MetricSpecItems {
+	return &MetricSpecItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *MetricSpecItemsMut) Set(items ...diebase.LocatedAs[MetricSpec]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *MetricSpecItemsMut) SetValue(items ...MetricSpec) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *MetricSpecItemsMut) Append(items ...diebase.LocatedAs[MetricSpec]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *MetricSpecItemsMut) AppendValue(items ...MetricSpec) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MetricSpecItemsMut) Replace(src diebase.LocatedAs[[]MetricSpec]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricStatusItems is the handle of a list of MetricStatus elements of an immutable die: see
+// [diefields.List].
+type MetricStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricStatusItems) DieValue(*[]MetricStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricStatusItems) Get() []MetricStatus {
+	return diefields.ListValue(&l.ListBase).([]MetricStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricStatusItems) Lookup() ([]MetricStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricStatusItems) At(i int) *MetricStatusDie {
+	d := new(MetricStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricStatusItems) All() iter.Seq2[int, *MetricStatusDie] {
+	return func(yield func(int, *MetricStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// MetricStatusItemsMut is the handle of a list of MetricStatus elements of a mutable die: see
+// [diefields.ListMut].
+type MetricStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*MetricStatusItemsMut) DieValue(*[]MetricStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *MetricStatusItemsMut) Get() []MetricStatus {
+	return diefields.ListValue(&l.ListBase).([]MetricStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *MetricStatusItemsMut) Lookup() ([]MetricStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *MetricStatusItemsMut) At(i int) *MetricStatusDieMut {
+	d := new(MetricStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *MetricStatusItemsMut) All() iter.Seq2[int, *MetricStatusDieMut] {
+	return func(yield func(int, *MetricStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *MetricStatusItemsMut) DieReadOnly() *MetricStatusItems {
+	return &MetricStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *MetricStatusItemsMut) Set(items ...diebase.LocatedAs[MetricStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *MetricStatusItemsMut) SetValue(items ...MetricStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *MetricStatusItemsMut) Append(items ...diebase.LocatedAs[MetricStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *MetricStatusItemsMut) AppendValue(items ...MetricStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *MetricStatusItemsMut) Replace(src diebase.LocatedAs[[]MetricStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

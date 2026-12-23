@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -137,14 +138,14 @@ func (d *ServerStorageVersionDie) EncodingVersion() diefields.Value[string] {
 // decodableVersions are the encoding versions the API server can handle to decode.
 // The API server can decode objects encoded in these versions.
 // The encodingVersion must be included in the decodableVersions.
-func (d *ServerStorageVersionDie) DecodableVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &serverStorageVersionFields, 2)
+func (d *ServerStorageVersionDie) DecodableVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serverStorageVersionFields, 2)}
 }
 
 // servedVersions lists all versions the API server can serve.
 // DecodableVersions must include all ServedVersions.
-func (d *ServerStorageVersionDie) ServedVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &serverStorageVersionFields, 3)
+func (d *ServerStorageVersionDie) ServedVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serverStorageVersionFields, 3)}
 }
 
 // apiServerID is the ID of the reporting API server.
@@ -161,14 +162,14 @@ func (d *ServerStorageVersionDieMut) EncodingVersion() diefields.ValueMut[string
 // decodableVersions are the encoding versions the API server can handle to decode.
 // The API server can decode objects encoded in these versions.
 // The encodingVersion must be included in the decodableVersions.
-func (d *ServerStorageVersionDieMut) DecodableVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &serverStorageVersionFields, 2)
+func (d *ServerStorageVersionDieMut) DecodableVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serverStorageVersionFields, 2)}
 }
 
 // servedVersions lists all versions the API server can serve.
 // DecodableVersions must include all ServedVersions.
-func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &serverStorageVersionFields, 3)
+func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serverStorageVersionFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -804,14 +805,14 @@ func (*StorageVersionStatusDieMut) DieValue(*StorageVersionStatus) {}
 var StorageVersionStatusBlank = diebase.BlankOf(new(StorageVersionStatusDie), nil)
 
 var storageVersionStatusFields = diefields.Table{Of: (*StorageVersionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "storageVersions", Kind: diefields.KeyedBy, Type: (*ServerStorageVersion)(nil), Die: (*ServerStorageVersionDie)(nil), DieMut: (*ServerStorageVersionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ServerStorageVersion) string { return e.APIServerID }},
+	{Wire: "storageVersions", Kind: diefields.KeyedBy, Type: (*ServerStorageVersion)(nil), Die: (*ServerStorageVersionDie)(nil), DieMut: (*ServerStorageVersionDieMut)(nil)},
 	{Wire: "commonEncodingVersion", Type: (**string)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*StorageVersionCondition)(nil), Die: (*StorageVersionConditionDie)(nil), DieMut: (*StorageVersionConditionDieMut)(nil), Key: func(k StorageVersionConditionType) []any { return []any{k} }, KeyOf: func(e StorageVersionCondition) StorageVersionConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*StorageVersionCondition)(nil), Die: (*StorageVersionConditionDie)(nil), DieMut: (*StorageVersionConditionDieMut)(nil)},
 }}
 
 // storageVersions lists the reported versions per API server instance.
 func (d *StorageVersionStatusDie) StorageVersions() *ServerStorageVersionListMap {
-	return diefields.ListMapOf[ServerStorageVersion, *ServerStorageVersionDie, string](d, &storageVersionStatusFields, 0)
+	return &ServerStorageVersionListMap{ListMapBase: diefields.ListMapOf(d, &storageVersionStatusFields, 0)}
 }
 
 // commonEncodingVersion is set to an encoding storage version if all API server
@@ -825,12 +826,12 @@ func (d *StorageVersionStatusDie) CommonEncodingVersion() diefields.Optional[str
 
 // conditions lists the latest available observations of the storageVersion's state.
 func (d *StorageVersionStatusDie) Conditions() *StorageVersionConditionListMap {
-	return diefields.ListMapOf[StorageVersionCondition, *StorageVersionConditionDie, StorageVersionConditionType](d, &storageVersionStatusFields, 2)
+	return &StorageVersionConditionListMap{ListMapBase: diefields.ListMapOf(d, &storageVersionStatusFields, 2)}
 }
 
 // storageVersions lists the reported versions per API server instance.
 func (d *StorageVersionStatusDieMut) StorageVersions() *ServerStorageVersionListMapMut {
-	return diefields.ListMapMutOf[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string](d, &storageVersionStatusFields, 0)
+	return &ServerStorageVersionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &storageVersionStatusFields, 0)}
 }
 
 // commonEncodingVersion is set to an encoding storage version if all API server
@@ -844,7 +845,7 @@ func (d *StorageVersionStatusDieMut) CommonEncodingVersion() diefields.OptionalM
 
 // conditions lists the latest available observations of the storageVersion's state.
 func (d *StorageVersionStatusDieMut) Conditions() *StorageVersionConditionListMapMut {
-	return diefields.ListMapMutOf[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType](d, &storageVersionStatusFields, 2)
+	return &StorageVersionConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &storageVersionStatusFields, 2)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -890,17 +891,275 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"StorageVersion": {Plural: "storageversions", Singular: "storageversion", Subresources: []string{"status"}},
 })
 
-// ServerStorageVersionListMap is the list map of an immutable die's ServerStorageVersion elements, keyed by apiServerID.
-type ServerStorageVersionListMap = diefields.ListMap[ServerStorageVersion, *ServerStorageVersionDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// ServerStorageVersionListMapMut is the list map of a mutable die's ServerStorageVersion elements, keyed by apiServerID.
-type ServerStorageVersionListMapMut = diefields.ListMapMut[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string]
+// ServerStorageVersionListMap is the list map of an immutable die's ServerStorageVersion elements, keyed
+// by apiServerID: see [diefields.ListMap].
+type ServerStorageVersionListMap struct{ diefields.ListMapBase }
 
-// StorageVersionConditionListMap is the list map of an immutable die's StorageVersionCondition elements, keyed by type.
-type StorageVersionConditionListMap = diefields.ListMap[StorageVersionCondition, *StorageVersionConditionDie, StorageVersionConditionType]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ServerStorageVersionListMap) DieValue(*[]ServerStorageVersion) {}
 
-// StorageVersionConditionListMapMut is the list map of a mutable die's StorageVersionCondition elements, keyed by type.
-type StorageVersionConditionListMapMut = diefields.ListMapMut[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ServerStorageVersionListMap) Get() []ServerStorageVersion {
+	return diefields.ListMapValue(&l.ListMapBase).([]ServerStorageVersion)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ServerStorageVersionListMap) At(k string) *ServerStorageVersionDie {
+	d := new(ServerStorageVersionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ServerStorageVersionListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ServerStorageVersionListMap) Lookup(k string) (*ServerStorageVersionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ServerStorageVersionListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ServerStorageVersion)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].APIServerID
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ServerStorageVersionListMap) All() iter.Seq2[string, *ServerStorageVersionDie] {
+	return func(yield func(string, *ServerStorageVersionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ServerStorageVersionListMapMut is the list map of a mutable die's ServerStorageVersion elements, keyed
+// by apiServerID: see [diefields.ListMapMut].
+type ServerStorageVersionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ServerStorageVersionListMapMut) DieValue(*[]ServerStorageVersion) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ServerStorageVersionListMapMut) Get() []ServerStorageVersion {
+	return diefields.ListMapValue(&l.ListMapBase).([]ServerStorageVersion)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ServerStorageVersionListMapMut) At(k string) *ServerStorageVersionDieMut {
+	d := new(ServerStorageVersionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ServerStorageVersionListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ServerStorageVersionListMapMut) Lookup(k string) (*ServerStorageVersionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ServerStorageVersionListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ServerStorageVersion)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].APIServerID
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ServerStorageVersionListMapMut) All() iter.Seq2[string, *ServerStorageVersionDieMut] {
+	return func(yield func(string, *ServerStorageVersionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *ServerStorageVersionListMapMut) DieReadOnly() *ServerStorageVersionListMap {
+	return &ServerStorageVersionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *ServerStorageVersionListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *ServerStorageVersionListMapMut) Set(c ServerStorageVersion) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ServerStorageVersionListMapMut) Replace(src diebase.LocatedAs[[]ServerStorageVersion]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *ServerStorageVersionListMapMut) DieObserveEach(fn func(e *ServerStorageVersionDieMut, c diebase.Change[*ServerStorageVersionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(ServerStorageVersionDieMut), new(ServerStorageVersionDie), new(ServerStorageVersionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*ServerStorageVersionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionListMap is the list map of an immutable die's StorageVersionCondition elements, keyed
+// by type: see [diefields.ListMap].
+type StorageVersionConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageVersionConditionListMap) DieValue(*[]StorageVersionCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageVersionConditionListMap) Get() []StorageVersionCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]StorageVersionCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *StorageVersionConditionListMap) At(k StorageVersionConditionType) *StorageVersionConditionDie {
+	d := new(StorageVersionConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *StorageVersionConditionListMap) Has(k StorageVersionConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *StorageVersionConditionListMap) Lookup(k StorageVersionConditionType) (*StorageVersionConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *StorageVersionConditionListMap) Keys() []StorageVersionConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]StorageVersionCondition)
+	keys := make([]StorageVersionConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *StorageVersionConditionListMap) All() iter.Seq2[StorageVersionConditionType, *StorageVersionConditionDie] {
+	return func(yield func(StorageVersionConditionType, *StorageVersionConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// StorageVersionConditionListMapMut is the list map of a mutable die's StorageVersionCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type StorageVersionConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*StorageVersionConditionListMapMut) DieValue(*[]StorageVersionCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *StorageVersionConditionListMapMut) Get() []StorageVersionCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]StorageVersionCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *StorageVersionConditionListMapMut) At(k StorageVersionConditionType) *StorageVersionConditionDieMut {
+	d := new(StorageVersionConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *StorageVersionConditionListMapMut) Has(k StorageVersionConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *StorageVersionConditionListMapMut) Lookup(k StorageVersionConditionType) (*StorageVersionConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *StorageVersionConditionListMapMut) Keys() []StorageVersionConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]StorageVersionCondition)
+	keys := make([]StorageVersionConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *StorageVersionConditionListMapMut) All() iter.Seq2[StorageVersionConditionType, *StorageVersionConditionDieMut] {
+	return func(yield func(StorageVersionConditionType, *StorageVersionConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *StorageVersionConditionListMapMut) DieReadOnly() *StorageVersionConditionListMap {
+	return &StorageVersionConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *StorageVersionConditionListMapMut) Remove(k StorageVersionConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *StorageVersionConditionListMapMut) Set(c StorageVersionCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *StorageVersionConditionListMapMut) Replace(src diebase.LocatedAs[[]StorageVersionCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *StorageVersionConditionListMapMut) DieObserveEach(fn func(e *StorageVersionConditionDieMut, c diebase.Change[*StorageVersionConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(StorageVersionConditionDieMut), new(StorageVersionConditionDie), new(StorageVersionConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*StorageVersionConditionDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

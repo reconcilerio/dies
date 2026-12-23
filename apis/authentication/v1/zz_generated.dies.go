@@ -925,8 +925,8 @@ var tokenRequestSpecFields = diefields.Table{Of: (*TokenRequestSpec)(nil), Annot
 // token issued for multiple audiences may be used to authenticate
 // against any of the audiences listed but implies a high degree of
 // trust between the target audiences.
-func (d *TokenRequestSpecDie) Audiences() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &tokenRequestSpecFields, 0)
+func (d *TokenRequestSpecDie) Audiences() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &tokenRequestSpecFields, 0)}
 }
 
 // expirationSeconds is the requested duration of validity of the request. The
@@ -960,8 +960,8 @@ func (d *TokenRequestSpecDie) Attestations() *diefields.Map[string, AttestationV
 // token issued for multiple audiences may be used to authenticate
 // against any of the audiences listed but implies a high degree of
 // trust between the target audiences.
-func (d *TokenRequestSpecDieMut) Audiences() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &tokenRequestSpecFields, 0)
+func (d *TokenRequestSpecDieMut) Audiences() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &tokenRequestSpecFields, 0)}
 }
 
 // expirationSeconds is the requested duration of validity of the request. The
@@ -1470,8 +1470,8 @@ func (d *TokenReviewSpecDie) Token() diefields.Value[string] {
 // verify that the token was intended for at least one of the audiences in
 // this list. If no audiences are provided, the audience will default to the
 // audience of the Kubernetes apiserver.
-func (d *TokenReviewSpecDie) Audiences() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &tokenReviewSpecFields, 1)
+func (d *TokenReviewSpecDie) Audiences() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &tokenReviewSpecFields, 1)}
 }
 
 // token is the opaque bearer token.
@@ -1484,8 +1484,8 @@ func (d *TokenReviewSpecDieMut) Token() diefields.ValueMut[string] {
 // verify that the token was intended for at least one of the audiences in
 // this list. If no audiences are provided, the audience will default to the
 // audience of the Kubernetes apiserver.
-func (d *TokenReviewSpecDieMut) Audiences() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &tokenReviewSpecFields, 1)
+func (d *TokenReviewSpecDieMut) Audiences() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &tokenReviewSpecFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1591,8 +1591,8 @@ func (d *TokenReviewStatusDie) User() *UserInfoDie {
 // server is audience aware. If a TokenReview returns an empty
 // status.audience field where status.authenticated is "true", the token is
 // valid against the audience of the Kubernetes API server.
-func (d *TokenReviewStatusDie) Audiences() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &tokenReviewStatusFields, 2)
+func (d *TokenReviewStatusDie) Audiences() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &tokenReviewStatusFields, 2)}
 }
 
 // error indicates that the token couldn't be checked
@@ -1619,8 +1619,8 @@ func (d *TokenReviewStatusDieMut) User() *UserInfoDieMut {
 // server is audience aware. If a TokenReview returns an empty
 // status.audience field where status.authenticated is "true", the token is
 // valid against the audience of the Kubernetes API server.
-func (d *TokenReviewStatusDieMut) Audiences() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &tokenReviewStatusFields, 2)
+func (d *TokenReviewStatusDieMut) Audiences() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &tokenReviewStatusFields, 2)}
 }
 
 // error indicates that the token couldn't be checked
@@ -1726,8 +1726,8 @@ func (d *UserInfoDie) UID() diefields.Value[string] {
 }
 
 // groups is the names of groups this user is a part of.
-func (d *UserInfoDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &userInfoFields, 2)
+func (d *UserInfoDie) Groups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &userInfoFields, 2)}
 }
 
 // extra is any additional information provided by the authenticator.
@@ -1748,8 +1748,8 @@ func (d *UserInfoDieMut) UID() diefields.ValueMut[string] {
 }
 
 // groups is the names of groups this user is a part of.
-func (d *UserInfoDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &userInfoFields, 2)
+func (d *UserInfoDieMut) Groups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &userInfoFields, 2)}
 }
 
 // extra is any additional information provided by the authenticator.

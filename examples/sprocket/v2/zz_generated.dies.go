@@ -21,6 +21,7 @@ limitations under the License.
 package v2
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -580,7 +581,7 @@ var sprocketSpecFields = diefields.Table{Of: (*SprocketSpec)(nil), Annotated: &a
 	{Wire: "teeth", Type: (*int32)(nil)},
 	{Wire: "image", Kind: diefields.Struct, Die: (*SprocketImageDie)(nil), DieMut: (*SprocketImageDieMut)(nil)},
 	{Wire: "paused", Type: (*bool)(nil)},
-	{Wire: "gears", Kind: diefields.KeyedBy, Type: (*Gear)(nil), Die: (*GearDie)(nil), DieMut: (*GearDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e Gear) string { return e.Name }},
+	{Wire: "gears", Kind: diefields.KeyedBy, Type: (*Gear)(nil), Die: (*GearDie)(nil), DieMut: (*GearDieMut)(nil)},
 }}
 
 // Teeth was size in v1.
@@ -600,7 +601,7 @@ func (d *SprocketSpecDie) Paused() diefields.Value[bool] {
 
 // Gears are a list map, whose elements' material is new in v2.
 func (d *SprocketSpecDie) Gears() *GearListMap {
-	return diefields.ListMapOf[Gear, *GearDie, string](d, &sprocketSpecFields, 3)
+	return &GearListMap{ListMapBase: diefields.ListMapOf(d, &sprocketSpecFields, 3)}
 }
 
 // Teeth was size in v1.
@@ -620,7 +621,7 @@ func (d *SprocketSpecDieMut) Paused() diefields.ValueMut[bool] {
 
 // Gears are a list map, whose elements' material is new in v2.
 func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
-	return diefields.ListMapMutOf[Gear, *GearDie, *GearDieMut, string](d, &sprocketSpecFields, 3)
+	return &GearListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &sprocketSpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -749,11 +750,124 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Sprocket": {Plural: "sprockets", Singular: "sprocket", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// GearListMap is the list map of an immutable die's Gear elements, keyed by name.
-type GearListMap = diefields.ListMap[Gear, *GearDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// GearListMapMut is the list map of a mutable die's Gear elements, keyed by name.
-type GearListMapMut = diefields.ListMapMut[Gear, *GearDie, *GearDieMut, string]
+// GearListMap is the list map of an immutable die's Gear elements, keyed
+// by name: see [diefields.ListMap].
+type GearListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GearListMap) DieValue(*[]Gear) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GearListMap) Get() []Gear { return diefields.ListMapValue(&l.ListMapBase).([]Gear) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *GearListMap) At(k string) *GearDie {
+	d := new(GearDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *GearListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *GearListMap) Lookup(k string) (*GearDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *GearListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Gear)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *GearListMap) All() iter.Seq2[string, *GearDie] {
+	return func(yield func(string, *GearDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GearListMapMut is the list map of a mutable die's Gear elements, keyed
+// by name: see [diefields.ListMapMut].
+type GearListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GearListMapMut) DieValue(*[]Gear) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GearListMapMut) Get() []Gear { return diefields.ListMapValue(&l.ListMapBase).([]Gear) }
+
+// At returns the element with key k, which its die's first write creates.
+func (l *GearListMapMut) At(k string) *GearDieMut {
+	d := new(GearDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *GearListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *GearListMapMut) Lookup(k string) (*GearDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *GearListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]Gear)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *GearListMapMut) All() iter.Seq2[string, *GearDieMut] {
+	return func(yield func(string, *GearDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *GearListMapMut) DieReadOnly() *GearListMap { return &GearListMap{ListMapBase: l.ListMapBase} }
+
+// Remove removes the element with key k.
+func (l *GearListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *GearListMapMut) Set(c Gear) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *GearListMapMut) Replace(src diebase.LocatedAs[[]Gear]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *GearListMapMut) DieObserveEach(fn func(e *GearDieMut, c diebase.Change[*GearDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(GearDieMut), new(GearDie), new(GearDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*GearDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

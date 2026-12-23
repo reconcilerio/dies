@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha3
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -1010,7 +1011,7 @@ func (*DeviceTaintRuleStatusDieMut) DieValue(*DeviceTaintRuleStatus) {}
 var DeviceTaintRuleStatusBlank = diebase.BlankOf(new(DeviceTaintRuleStatusDie), nil)
 
 var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -1034,7 +1035,7 @@ var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(n
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &deviceTaintRuleStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &deviceTaintRuleStatusFields, 0)}
 }
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -1058,7 +1059,7 @@ func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &deviceTaintRuleStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &deviceTaintRuleStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1536,8 +1537,8 @@ func (d *PoolStatusDie) ValidationError() diefields.Optional[string] {
 // declared under different attributes reports each independently. When no
 // slice declares an attribute and the request names no default, the pool
 // reports no partition summary.
-func (d *PoolStatusDie) PartitionSummary() *diefields.List[PartitionTypeStatus, *PartitionTypeStatusDie] {
-	return diefields.ListOf[PartitionTypeStatus, *PartitionTypeStatusDie](d, &poolStatusFields, 10)
+func (d *PoolStatusDie) PartitionSummary() *PartitionTypeStatusItems {
+	return &PartitionTypeStatusItems{ListBase: diefields.ListOf(d, &poolStatusFields, 10)}
 }
 
 // shareableSummary reports aggregate capacity for a pool that contains
@@ -1625,8 +1626,8 @@ func (d *PoolStatusDieMut) ValidationError() diefields.OptionalMut[string] {
 // declared under different attributes reports each independently. When no
 // slice declares an attribute and the request names no default, the pool
 // reports no partition summary.
-func (d *PoolStatusDieMut) PartitionSummary() *diefields.ListMut[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut] {
-	return diefields.ListMutOf[PartitionTypeStatus, *PartitionTypeStatusDie, *PartitionTypeStatusDieMut](d, &poolStatusFields, 10)
+func (d *PoolStatusDieMut) PartitionSummary() *PartitionTypeStatusItemsMut {
+	return &PartitionTypeStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &poolStatusFields, 10)}
 }
 
 // shareableSummary reports aggregate capacity for a pool that contains
@@ -2273,7 +2274,7 @@ var ResourcePoolStatusRequestStatusBlank = diebase.BlankOf(new(ResourcePoolStatu
 var resourcePoolStatusRequestStatusFields = diefields.Table{Of: (*ResourcePoolStatusRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "poolCount", Type: (**int32)(nil)},
 	{Wire: "pools", Kind: diefields.Items, Type: (*PoolStatus)(nil), Die: (*PoolStatusDie)(nil), DieMut: (*PoolStatusDieMut)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // poolCount is the total number of pools that matched the filter criteria,
@@ -2287,8 +2288,8 @@ func (d *ResourcePoolStatusRequestStatusDie) PoolCount() diefields.Optional[int3
 // pools contains the first `spec.limit` matching pools, sorted by driver
 // then pool name. If `len(pools) < poolCount`, the list was truncated.
 // When omitted, no pools matched the request filters.
-func (d *ResourcePoolStatusRequestStatusDie) Pools() *diefields.List[PoolStatus, *PoolStatusDie] {
-	return diefields.ListOf[PoolStatus, *PoolStatusDie](d, &resourcePoolStatusRequestStatusFields, 1)
+func (d *ResourcePoolStatusRequestStatusDie) Pools() *PoolStatusItems {
+	return &PoolStatusItems{ListBase: diefields.ListOf(d, &resourcePoolStatusRequestStatusFields, 1)}
 }
 
 // conditions provide information about the state of the request.
@@ -2301,7 +2302,7 @@ func (d *ResourcePoolStatusRequestStatusDie) Pools() *diefields.List[PoolStatus,
 // - "Failed": True when the request could not be processed
 // - "WaitingForPools": True while the controller waits for incomplete pools
 func (d *ResourcePoolStatusRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &resourcePoolStatusRequestStatusFields, 2)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &resourcePoolStatusRequestStatusFields, 2)}
 }
 
 // poolCount is the total number of pools that matched the filter criteria,
@@ -2315,8 +2316,8 @@ func (d *ResourcePoolStatusRequestStatusDieMut) PoolCount() diefields.OptionalMu
 // pools contains the first `spec.limit` matching pools, sorted by driver
 // then pool name. If `len(pools) < poolCount`, the list was truncated.
 // When omitted, no pools matched the request filters.
-func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *diefields.ListMut[PoolStatus, *PoolStatusDie, *PoolStatusDieMut] {
-	return diefields.ListMutOf[PoolStatus, *PoolStatusDie, *PoolStatusDieMut](d, &resourcePoolStatusRequestStatusFields, 1)
+func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *PoolStatusItemsMut {
+	return &PoolStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePoolStatusRequestStatusFields, 1)}
 }
 
 // conditions provide information about the state of the request.
@@ -2329,7 +2330,7 @@ func (d *ResourcePoolStatusRequestStatusDieMut) Pools() *diefields.ListMut[PoolS
 // - "Failed": True when the request could not be processed
 // - "WaitingForPools": True while the controller waits for incomplete pools
 func (d *ResourcePoolStatusRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &resourcePoolStatusRequestStatusFields, 2)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &resourcePoolStatusRequestStatusFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2572,8 +2573,8 @@ func (d *ShareableSummaryStatusDie) PartiallyAvailableDevices() diefields.Option
 
 // capacity reports aggregate total, consumed, and available amounts per
 // shareable capacity key across the pool.
-func (d *ShareableSummaryStatusDie) Capacity() *diefields.List[ShareableCapacityStatus, *ShareableCapacityStatusDie] {
-	return diefields.ListOf[ShareableCapacityStatus, *ShareableCapacityStatusDie](d, &shareableSummaryStatusFields, 2)
+func (d *ShareableSummaryStatusDie) Capacity() *ShareableCapacityStatusItems {
+	return &ShareableCapacityStatusItems{ListBase: diefields.ListOf(d, &shareableSummaryStatusFields, 2)}
 }
 
 // fullyAvailableDevices is the number of shareable devices with no
@@ -2591,8 +2592,8 @@ func (d *ShareableSummaryStatusDieMut) PartiallyAvailableDevices() diefields.Opt
 
 // capacity reports aggregate total, consumed, and available amounts per
 // shareable capacity key across the pool.
-func (d *ShareableSummaryStatusDieMut) Capacity() *diefields.ListMut[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut] {
-	return diefields.ListMutOf[ShareableCapacityStatus, *ShareableCapacityStatusDie, *ShareableCapacityStatusDieMut](d, &shareableSummaryStatusFields, 2)
+func (d *ShareableSummaryStatusDieMut) Capacity() *ShareableCapacityStatusItemsMut {
+	return &ShareableCapacityStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &shareableSummaryStatusFields, 2)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -2644,6 +2645,317 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"DeviceTaintRule":           {Plural: "devicetaintrules", Singular: "devicetaintrule", Subresources: []string{"status"}},
 	"ResourcePoolStatusRequest": {Plural: "resourcepoolstatusrequests", Singular: "resourcepoolstatusrequest", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PartitionTypeStatusItems is the handle of a list of PartitionTypeStatus elements of an immutable die: see
+// [diefields.List].
+type PartitionTypeStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PartitionTypeStatusItems) DieValue(*[]PartitionTypeStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PartitionTypeStatusItems) Get() []PartitionTypeStatus {
+	return diefields.ListValue(&l.ListBase).([]PartitionTypeStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PartitionTypeStatusItems) Lookup() ([]PartitionTypeStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PartitionTypeStatusItems) At(i int) *PartitionTypeStatusDie {
+	d := new(PartitionTypeStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PartitionTypeStatusItems) All() iter.Seq2[int, *PartitionTypeStatusDie] {
+	return func(yield func(int, *PartitionTypeStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PartitionTypeStatusItemsMut is the handle of a list of PartitionTypeStatus elements of a mutable die: see
+// [diefields.ListMut].
+type PartitionTypeStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PartitionTypeStatusItemsMut) DieValue(*[]PartitionTypeStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PartitionTypeStatusItemsMut) Get() []PartitionTypeStatus {
+	return diefields.ListValue(&l.ListBase).([]PartitionTypeStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PartitionTypeStatusItemsMut) Lookup() ([]PartitionTypeStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PartitionTypeStatusItemsMut) At(i int) *PartitionTypeStatusDieMut {
+	d := new(PartitionTypeStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PartitionTypeStatusItemsMut) All() iter.Seq2[int, *PartitionTypeStatusDieMut] {
+	return func(yield func(int, *PartitionTypeStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PartitionTypeStatusItemsMut) DieReadOnly() *PartitionTypeStatusItems {
+	return &PartitionTypeStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PartitionTypeStatusItemsMut) Set(items ...diebase.LocatedAs[PartitionTypeStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PartitionTypeStatusItemsMut) SetValue(items ...PartitionTypeStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PartitionTypeStatusItemsMut) Append(items ...diebase.LocatedAs[PartitionTypeStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PartitionTypeStatusItemsMut) AppendValue(items ...PartitionTypeStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PartitionTypeStatusItemsMut) Replace(src diebase.LocatedAs[[]PartitionTypeStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PoolStatusItems is the handle of a list of PoolStatus elements of an immutable die: see
+// [diefields.List].
+type PoolStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PoolStatusItems) DieValue(*[]PoolStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PoolStatusItems) Get() []PoolStatus { return diefields.ListValue(&l.ListBase).([]PoolStatus) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PoolStatusItems) Lookup() ([]PoolStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PoolStatusItems) At(i int) *PoolStatusDie {
+	d := new(PoolStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PoolStatusItems) All() iter.Seq2[int, *PoolStatusDie] {
+	return func(yield func(int, *PoolStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PoolStatusItemsMut is the handle of a list of PoolStatus elements of a mutable die: see
+// [diefields.ListMut].
+type PoolStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PoolStatusItemsMut) DieValue(*[]PoolStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PoolStatusItemsMut) Get() []PoolStatus {
+	return diefields.ListValue(&l.ListBase).([]PoolStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PoolStatusItemsMut) Lookup() ([]PoolStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PoolStatusItemsMut) At(i int) *PoolStatusDieMut {
+	d := new(PoolStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PoolStatusItemsMut) All() iter.Seq2[int, *PoolStatusDieMut] {
+	return func(yield func(int, *PoolStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PoolStatusItemsMut) DieReadOnly() *PoolStatusItems {
+	return &PoolStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PoolStatusItemsMut) Set(items ...diebase.LocatedAs[PoolStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PoolStatusItemsMut) SetValue(items ...PoolStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PoolStatusItemsMut) Append(items ...diebase.LocatedAs[PoolStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PoolStatusItemsMut) AppendValue(items ...PoolStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PoolStatusItemsMut) Replace(src diebase.LocatedAs[[]PoolStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ShareableCapacityStatusItems is the handle of a list of ShareableCapacityStatus elements of an immutable die: see
+// [diefields.List].
+type ShareableCapacityStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ShareableCapacityStatusItems) DieValue(*[]ShareableCapacityStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ShareableCapacityStatusItems) Get() []ShareableCapacityStatus {
+	return diefields.ListValue(&l.ListBase).([]ShareableCapacityStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ShareableCapacityStatusItems) Lookup() ([]ShareableCapacityStatus, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ShareableCapacityStatusItems) At(i int) *ShareableCapacityStatusDie {
+	d := new(ShareableCapacityStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ShareableCapacityStatusItems) All() iter.Seq2[int, *ShareableCapacityStatusDie] {
+	return func(yield func(int, *ShareableCapacityStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ShareableCapacityStatusItemsMut is the handle of a list of ShareableCapacityStatus elements of a mutable die: see
+// [diefields.ListMut].
+type ShareableCapacityStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ShareableCapacityStatusItemsMut) DieValue(*[]ShareableCapacityStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ShareableCapacityStatusItemsMut) Get() []ShareableCapacityStatus {
+	return diefields.ListValue(&l.ListBase).([]ShareableCapacityStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ShareableCapacityStatusItemsMut) Lookup() ([]ShareableCapacityStatus, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ShareableCapacityStatusItemsMut) At(i int) *ShareableCapacityStatusDieMut {
+	d := new(ShareableCapacityStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ShareableCapacityStatusItemsMut) All() iter.Seq2[int, *ShareableCapacityStatusDieMut] {
+	return func(yield func(int, *ShareableCapacityStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ShareableCapacityStatusItemsMut) DieReadOnly() *ShareableCapacityStatusItems {
+	return &ShareableCapacityStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ShareableCapacityStatusItemsMut) Set(items ...diebase.LocatedAs[ShareableCapacityStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ShareableCapacityStatusItemsMut) SetValue(items ...ShareableCapacityStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ShareableCapacityStatusItemsMut) Append(items ...diebase.LocatedAs[ShareableCapacityStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ShareableCapacityStatusItemsMut) AppendValue(items ...ShareableCapacityStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ShareableCapacityStatusItemsMut) Replace(src diebase.LocatedAs[[]ShareableCapacityStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

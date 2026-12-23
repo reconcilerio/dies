@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -683,13 +684,13 @@ func (d *AppDeployKappDie) IntoNs() diefields.Value[string] {
 }
 
 // Provide custom namespace override mapping (optional)
-func (d *AppDeployKappDie) MapNs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appDeployKappFields, 1)
+func (d *AppDeployKappDie) MapNs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appDeployKappFields, 1)}
 }
 
 // Pass through options to kapp deploy (optional)
-func (d *AppDeployKappDie) RawOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appDeployKappFields, 2)
+func (d *AppDeployKappDie) RawOptions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appDeployKappFields, 2)}
 }
 
 // Configuration for inspect command (optional)
@@ -710,13 +711,13 @@ func (d *AppDeployKappDieMut) IntoNs() diefields.ValueMut[string] {
 }
 
 // Provide custom namespace override mapping (optional)
-func (d *AppDeployKappDieMut) MapNs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appDeployKappFields, 1)
+func (d *AppDeployKappDieMut) MapNs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appDeployKappFields, 1)}
 }
 
 // Pass through options to kapp deploy (optional)
-func (d *AppDeployKappDieMut) RawOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appDeployKappFields, 2)
+func (d *AppDeployKappDieMut) RawOptions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appDeployKappFields, 2)}
 }
 
 // Configuration for inspect command (optional)
@@ -815,13 +816,13 @@ var appDeployKappDeleteFields = diefields.Table{Of: (*AppDeployKappDelete)(nil),
 }}
 
 // Pass through options to kapp delete (optional)
-func (d *AppDeployKappDeleteDie) RawOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appDeployKappDeleteFields, 0)
+func (d *AppDeployKappDeleteDie) RawOptions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appDeployKappDeleteFields, 0)}
 }
 
 // Pass through options to kapp delete (optional)
-func (d *AppDeployKappDeleteDieMut) RawOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appDeployKappDeleteFields, 0)
+func (d *AppDeployKappDeleteDieMut) RawOptions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appDeployKappDeleteFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -908,13 +909,13 @@ var appDeployKappInspectFields = diefields.Table{Of: (*AppDeployKappInspect)(nil
 }}
 
 // Pass through options to kapp inspect (optional)
-func (d *AppDeployKappInspectDie) RawOptions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appDeployKappInspectFields, 0)
+func (d *AppDeployKappInspectDie) RawOptions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appDeployKappInspectFields, 0)}
 }
 
 // Pass through options to kapp inspect (optional)
-func (d *AppDeployKappInspectDieMut) RawOptions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appDeployKappInspectFields, 0)
+func (d *AppDeployKappInspectDieMut) RawOptions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appDeployKappInspectFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1924,8 +1925,8 @@ func (d *AppFetchInlineDie) Paths() *diefields.Map[string, string] {
 
 // Specifies content via secrets and config maps;
 // data values are recommended to be placed in secrets (optional)
-func (d *AppFetchInlineDie) PathsFrom() *diefields.List[AppFetchInlineSource, *AppFetchInlineSourceDie] {
-	return diefields.ListOf[AppFetchInlineSource, *AppFetchInlineSourceDie](d, &appFetchInlineFields, 1)
+func (d *AppFetchInlineDie) PathsFrom() *AppFetchInlineSourceItems {
+	return &AppFetchInlineSourceItems{ListBase: diefields.ListOf(d, &appFetchInlineFields, 1)}
 }
 
 // Specifies mapping of paths to their content;
@@ -1936,8 +1937,8 @@ func (d *AppFetchInlineDieMut) Paths() *diefields.MapMut[string, string] {
 
 // Specifies content via secrets and config maps;
 // data values are recommended to be placed in secrets (optional)
-func (d *AppFetchInlineDieMut) PathsFrom() *diefields.ListMut[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut] {
-	return diefields.ListMutOf[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut](d, &appFetchInlineFields, 1)
+func (d *AppFetchInlineDieMut) PathsFrom() *AppFetchInlineSourceItemsMut {
+	return &AppFetchInlineSourceItemsMut{ListMutBase: diefields.ListMutOf(d, &appFetchInlineFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2353,16 +2354,16 @@ func (d *AppSpecDie) Cluster() *AppClusterDie {
 	return diefields.Child(d, &appSpecFields, 1).(*AppClusterDie)
 }
 
-func (d *AppSpecDie) Fetch() *diefields.List[AppFetch, *AppFetchDie] {
-	return diefields.ListOf[AppFetch, *AppFetchDie](d, &appSpecFields, 2)
+func (d *AppSpecDie) Fetch() *AppFetchItems {
+	return &AppFetchItems{ListBase: diefields.ListOf(d, &appSpecFields, 2)}
 }
 
-func (d *AppSpecDie) Template() *diefields.List[AppTemplate, *AppTemplateDie] {
-	return diefields.ListOf[AppTemplate, *AppTemplateDie](d, &appSpecFields, 3)
+func (d *AppSpecDie) Template() *AppTemplateItems {
+	return &AppTemplateItems{ListBase: diefields.ListOf(d, &appSpecFields, 3)}
 }
 
-func (d *AppSpecDie) Deploy() *diefields.List[AppDeploy, *AppDeployDie] {
-	return diefields.ListOf[AppDeploy, *AppDeployDie](d, &appSpecFields, 4)
+func (d *AppSpecDie) Deploy() *AppDeployItems {
+	return &AppDeployItems{ListBase: diefields.ListOf(d, &appSpecFields, 4)}
 }
 
 // Pauses _future_ reconciliation; does _not_ affect
@@ -2408,16 +2409,16 @@ func (d *AppSpecDieMut) Cluster() *AppClusterDieMut {
 	return diefields.ChildMut(d, &appSpecFields, 1).(*AppClusterDieMut)
 }
 
-func (d *AppSpecDieMut) Fetch() *diefields.ListMut[AppFetch, *AppFetchDie, *AppFetchDieMut] {
-	return diefields.ListMutOf[AppFetch, *AppFetchDie, *AppFetchDieMut](d, &appSpecFields, 2)
+func (d *AppSpecDieMut) Fetch() *AppFetchItemsMut {
+	return &AppFetchItemsMut{ListMutBase: diefields.ListMutOf(d, &appSpecFields, 2)}
 }
 
-func (d *AppSpecDieMut) Template() *diefields.ListMut[AppTemplate, *AppTemplateDie, *AppTemplateDieMut] {
-	return diefields.ListMutOf[AppTemplate, *AppTemplateDie, *AppTemplateDieMut](d, &appSpecFields, 3)
+func (d *AppSpecDieMut) Template() *AppTemplateItemsMut {
+	return &AppTemplateItemsMut{ListMutBase: diefields.ListMutOf(d, &appSpecFields, 3)}
 }
 
-func (d *AppSpecDieMut) Deploy() *diefields.ListMut[AppDeploy, *AppDeployDie, *AppDeployDieMut] {
-	return diefields.ListMutOf[AppDeploy, *AppDeployDie, *AppDeployDieMut](d, &appSpecFields, 4)
+func (d *AppSpecDieMut) Deploy() *AppDeployItemsMut {
+	return &AppDeployItemsMut{ListMutBase: diefields.ListMutOf(d, &appSpecFields, 4)}
 }
 
 // Pauses _future_ reconciliation; does _not_ affect
@@ -2576,8 +2577,8 @@ func (d *AppStatusDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf[int64](d, &appStatusFields, 7)
 }
 
-func (d *AppStatusDie) Conditions() *diefields.List[Condition, *ConditionDie] {
-	return diefields.ListOf[Condition, *ConditionDie](d, &appStatusFields, 8)
+func (d *AppStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &appStatusFields, 8)}
 }
 
 func (d *AppStatusDie) FriendlyDescription() diefields.Value[string] {
@@ -2628,8 +2629,8 @@ func (d *AppStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf[int64](d, &appStatusFields, 7)
 }
 
-func (d *AppStatusDieMut) Conditions() *diefields.ListMut[Condition, *ConditionDie, *ConditionDieMut] {
-	return diefields.ListMutOf[Condition, *ConditionDie, *ConditionDieMut](d, &appStatusFields, 8)
+func (d *AppStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &appStatusFields, 8)}
 }
 
 func (d *AppStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
@@ -3396,13 +3397,13 @@ var appTemplateCueFields = diefields.Table{Of: (*AppTemplateCue)(nil), Annotated
 }}
 
 // Explicit list of files/directories (optional)
-func (d *AppTemplateCueDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appTemplateCueFields, 0)
+func (d *AppTemplateCueDie) Paths() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appTemplateCueFields, 0)}
 }
 
 // Provide values (optional)
-func (d *AppTemplateCueDie) ValuesFrom() *diefields.List[AppTemplateValuesSource, *AppTemplateValuesSourceDie] {
-	return diefields.ListOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie](d, &appTemplateCueFields, 1)
+func (d *AppTemplateCueDie) ValuesFrom() *AppTemplateValuesSourceItems {
+	return &AppTemplateValuesSourceItems{ListBase: diefields.ListOf(d, &appTemplateCueFields, 1)}
 }
 
 // Cue expression for single path component, can be used to unify ValuesFrom into a given field (optional)
@@ -3416,13 +3417,13 @@ func (d *AppTemplateCueDie) OutputExpression() diefields.Value[string] {
 }
 
 // Explicit list of files/directories (optional)
-func (d *AppTemplateCueDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appTemplateCueFields, 0)
+func (d *AppTemplateCueDieMut) Paths() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateCueFields, 0)}
 }
 
 // Provide values (optional)
-func (d *AppTemplateCueDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut] {
-	return diefields.ListMutOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut](d, &appTemplateCueFields, 1)
+func (d *AppTemplateCueDieMut) ValuesFrom() *AppTemplateValuesSourceItemsMut {
+	return &AppTemplateValuesSourceItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateCueFields, 1)}
 }
 
 // Cue expression for single path component, can be used to unify ValuesFrom into a given field (optional)
@@ -3543,8 +3544,8 @@ func (d *AppTemplateHelmTemplateDie) Path() diefields.Value[string] {
 }
 
 // One or more secrets, config maps, paths that provide values (optional)
-func (d *AppTemplateHelmTemplateDie) ValuesFrom() *diefields.List[AppTemplateValuesSource, *AppTemplateValuesSourceDie] {
-	return diefields.ListOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie](d, &appTemplateHelmTemplateFields, 3)
+func (d *AppTemplateHelmTemplateDie) ValuesFrom() *AppTemplateValuesSourceItems {
+	return &AppTemplateValuesSourceItems{ListBase: diefields.ListOf(d, &appTemplateHelmTemplateFields, 3)}
 }
 
 // Optional: Get Kubernetes version, defaults (empty) to retrieving the version from the cluster.
@@ -3574,8 +3575,8 @@ func (d *AppTemplateHelmTemplateDieMut) Path() diefields.ValueMut[string] {
 }
 
 // One or more secrets, config maps, paths that provide values (optional)
-func (d *AppTemplateHelmTemplateDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut] {
-	return diefields.ListMutOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut](d, &appTemplateHelmTemplateFields, 3)
+func (d *AppTemplateHelmTemplateDieMut) ValuesFrom() *AppTemplateValuesSourceItemsMut {
+	return &AppTemplateValuesSourceItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateHelmTemplateFields, 3)}
 }
 
 // Optional: Get Kubernetes version, defaults (empty) to retrieving the version from the cluster.
@@ -3752,8 +3753,8 @@ var appTemplateKbldFields = diefields.Table{Of: (*AppTemplateKbld)(nil), Annotat
 	{Wire: "platform", Type: (*string)(nil)},
 }}
 
-func (d *AppTemplateKbldDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appTemplateKbldFields, 0)
+func (d *AppTemplateKbldDie) Paths() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appTemplateKbldFields, 0)}
 }
 
 // Resolve to specific platform for image indexes (optional)
@@ -3761,8 +3762,8 @@ func (d *AppTemplateKbldDie) Platform() diefields.Value[string] {
 	return diefields.ValueOf[string](d, &appTemplateKbldFields, 1)
 }
 
-func (d *AppTemplateKbldDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appTemplateKbldFields, 0)
+func (d *AppTemplateKbldDieMut) Paths() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateKbldFields, 0)}
 }
 
 // Resolve to specific platform for image indexes (optional)
@@ -3940,8 +3941,8 @@ func (d *AppTemplateSopsDie) PGP() *AppTemplateSopsPGPDie {
 }
 
 // Lists paths to decrypt explicitly (optional; v0.13.0+)
-func (d *AppTemplateSopsDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appTemplateSopsFields, 1)
+func (d *AppTemplateSopsDie) Paths() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appTemplateSopsFields, 1)}
 }
 
 func (d *AppTemplateSopsDie) Age() *AppTemplateSopsAgeDie {
@@ -3954,8 +3955,8 @@ func (d *AppTemplateSopsDieMut) PGP() *AppTemplateSopsPGPDieMut {
 }
 
 // Lists paths to decrypt explicitly (optional; v0.13.0+)
-func (d *AppTemplateSopsDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appTemplateSopsFields, 1)
+func (d *AppTemplateSopsDieMut) Paths() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateSopsFields, 1)}
 }
 
 func (d *AppTemplateSopsDieMut) Age() *AppTemplateSopsAgeDieMut {
@@ -4334,12 +4335,12 @@ var appTemplateValuesDownwardAPIFields = diefields.Table{Of: (*AppTemplateValues
 	{Wire: "items", Kind: diefields.Items, Type: (*AppTemplateValuesDownwardAPIItem)(nil), Die: (*AppTemplateValuesDownwardAPIItemDie)(nil), DieMut: (*AppTemplateValuesDownwardAPIItemDieMut)(nil)},
 }}
 
-func (d *AppTemplateValuesDownwardAPIDie) Items() *diefields.List[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie] {
-	return diefields.ListOf[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie](d, &appTemplateValuesDownwardAPIFields, 0)
+func (d *AppTemplateValuesDownwardAPIDie) Items() *AppTemplateValuesDownwardAPIItemItems {
+	return &AppTemplateValuesDownwardAPIItemItems{ListBase: diefields.ListOf(d, &appTemplateValuesDownwardAPIFields, 0)}
 }
 
-func (d *AppTemplateValuesDownwardAPIDieMut) Items() *diefields.ListMut[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut] {
-	return diefields.ListMutOf[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut](d, &appTemplateValuesDownwardAPIFields, 0)
+func (d *AppTemplateValuesDownwardAPIDieMut) Items() *AppTemplateValuesDownwardAPIItemItemsMut {
+	return &AppTemplateValuesDownwardAPIItemItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateValuesDownwardAPIFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4810,19 +4811,19 @@ func (d *AppTemplateYttDie) Inline() *AppFetchInlineDie {
 }
 
 // Lists paths to provide to ytt explicitly (optional)
-func (d *AppTemplateYttDie) Paths() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appTemplateYttFields, 3)
+func (d *AppTemplateYttDie) Paths() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appTemplateYttFields, 3)}
 }
 
 // Control metadata about input files passed to ytt (optional; v0.18.0+)
 // see https://carvel.dev/ytt/docs/latest/file-marks/ for more details
-func (d *AppTemplateYttDie) FileMarks() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &appTemplateYttFields, 4)
+func (d *AppTemplateYttDie) FileMarks() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &appTemplateYttFields, 4)}
 }
 
 // Provide values via ytt's --data-values-file (optional; v0.19.0-alpha.9)
-func (d *AppTemplateYttDie) ValuesFrom() *diefields.List[AppTemplateValuesSource, *AppTemplateValuesSourceDie] {
-	return diefields.ListOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie](d, &appTemplateYttFields, 5)
+func (d *AppTemplateYttDie) ValuesFrom() *AppTemplateValuesSourceItems {
+	return &AppTemplateValuesSourceItems{ListBase: diefields.ListOf(d, &appTemplateYttFields, 5)}
 }
 
 // Ignores comments that ytt doesn't recognize
@@ -4843,19 +4844,19 @@ func (d *AppTemplateYttDieMut) Inline() *AppFetchInlineDieMut {
 }
 
 // Lists paths to provide to ytt explicitly (optional)
-func (d *AppTemplateYttDieMut) Paths() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appTemplateYttFields, 3)
+func (d *AppTemplateYttDieMut) Paths() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateYttFields, 3)}
 }
 
 // Control metadata about input files passed to ytt (optional; v0.18.0+)
 // see https://carvel.dev/ytt/docs/latest/file-marks/ for more details
-func (d *AppTemplateYttDieMut) FileMarks() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &appTemplateYttFields, 4)
+func (d *AppTemplateYttDieMut) FileMarks() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateYttFields, 4)}
 }
 
 // Provide values via ytt's --data-values-file (optional; v0.19.0-alpha.9)
-func (d *AppTemplateYttDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut] {
-	return diefields.ListMutOf[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut](d, &appTemplateYttFields, 5)
+func (d *AppTemplateYttDieMut) ValuesFrom() *AppTemplateValuesSourceItemsMut {
+	return &AppTemplateValuesSourceItemsMut{ListMutBase: diefields.ListMutOf(d, &appTemplateYttFields, 5)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4949,24 +4950,24 @@ func (d *AssociatedResourcesDie) Label() diefields.Value[string] {
 	return diefields.ValueOf[string](d, &associatedResourcesFields, 0)
 }
 
-func (d *AssociatedResourcesDie) Namespaces() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &associatedResourcesFields, 1)
+func (d *AssociatedResourcesDie) Namespaces() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &associatedResourcesFields, 1)}
 }
 
-func (d *AssociatedResourcesDie) GroupKinds() *diefields.List[diemetav1.GroupKind, *diemetav1.GroupKindDie] {
-	return diefields.ListOf[diemetav1.GroupKind, *diemetav1.GroupKindDie](d, &associatedResourcesFields, 2)
+func (d *AssociatedResourcesDie) GroupKinds() *GroupKindItems {
+	return &GroupKindItems{ListBase: diefields.ListOf(d, &associatedResourcesFields, 2)}
 }
 
 func (d *AssociatedResourcesDieMut) Label() diefields.ValueMut[string] {
 	return diefields.ValueMutOf[string](d, &associatedResourcesFields, 0)
 }
 
-func (d *AssociatedResourcesDieMut) Namespaces() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &associatedResourcesFields, 1)
+func (d *AssociatedResourcesDieMut) Namespaces() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &associatedResourcesFields, 1)}
 }
 
-func (d *AssociatedResourcesDieMut) GroupKinds() *diefields.ListMut[diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut] {
-	return diefields.ListMutOf[diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut](d, &associatedResourcesFields, 2)
+func (d *AssociatedResourcesDieMut) GroupKinds() *GroupKindItemsMut {
+	return &GroupKindItemsMut{ListMutBase: diefields.ListMutOf(d, &associatedResourcesFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -5180,8 +5181,8 @@ func (d *GenericStatusDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf[int64](d, &genericStatusFields, 0)
 }
 
-func (d *GenericStatusDie) Conditions() *diefields.List[Condition, *ConditionDie] {
-	return diefields.ListOf[Condition, *ConditionDie](d, &genericStatusFields, 1)
+func (d *GenericStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &genericStatusFields, 1)}
 }
 
 func (d *GenericStatusDie) FriendlyDescription() diefields.Value[string] {
@@ -5199,8 +5200,8 @@ func (d *GenericStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 	return diefields.ValueMutOf[int64](d, &genericStatusFields, 0)
 }
 
-func (d *GenericStatusDieMut) Conditions() *diefields.ListMut[Condition, *ConditionDie, *ConditionDieMut] {
-	return diefields.ListMutOf[Condition, *ConditionDie, *ConditionDieMut](d, &genericStatusFields, 1)
+func (d *GenericStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &genericStatusFields, 1)}
 }
 
 func (d *GenericStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
@@ -5379,12 +5380,12 @@ var kubernetesAPIsFields = diefields.Table{Of: (*KubernetesAPIs)(nil), Annotated
 	{Wire: "groupVersions", Kind: diefields.Items, Type: (*string)(nil)},
 }}
 
-func (d *KubernetesAPIsDie) GroupVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &kubernetesAPIsFields, 0)
+func (d *KubernetesAPIsDie) GroupVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &kubernetesAPIsFields, 0)}
 }
 
-func (d *KubernetesAPIsDieMut) GroupVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &kubernetesAPIsFields, 0)
+func (d *KubernetesAPIsDieMut) GroupVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &kubernetesAPIsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -5514,6 +5515,826 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"App": {Plural: "apps", Singular: "app", Namespaced: true, Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppDeployItems is the handle of a list of AppDeploy elements of an immutable die: see
+// [diefields.List].
+type AppDeployItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppDeployItems) DieValue(*[]AppDeploy) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppDeployItems) Get() []AppDeploy { return diefields.ListValue(&l.ListBase).([]AppDeploy) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppDeployItems) Lookup() ([]AppDeploy, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppDeployItems) At(i int) *AppDeployDie {
+	d := new(AppDeployDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppDeployItems) All() iter.Seq2[int, *AppDeployDie] {
+	return func(yield func(int, *AppDeployDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppDeployItemsMut is the handle of a list of AppDeploy elements of a mutable die: see
+// [diefields.ListMut].
+type AppDeployItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppDeployItemsMut) DieValue(*[]AppDeploy) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppDeployItemsMut) Get() []AppDeploy { return diefields.ListValue(&l.ListBase).([]AppDeploy) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppDeployItemsMut) Lookup() ([]AppDeploy, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppDeployItemsMut) At(i int) *AppDeployDieMut {
+	d := new(AppDeployDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppDeployItemsMut) All() iter.Seq2[int, *AppDeployDieMut] {
+	return func(yield func(int, *AppDeployDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AppDeployItemsMut) DieReadOnly() *AppDeployItems {
+	return &AppDeployItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AppDeployItemsMut) Set(items ...diebase.LocatedAs[AppDeploy]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AppDeployItemsMut) SetValue(items ...AppDeploy) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AppDeployItemsMut) Append(items ...diebase.LocatedAs[AppDeploy]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AppDeployItemsMut) AppendValue(items ...AppDeploy) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AppDeployItemsMut) Replace(src diebase.LocatedAs[[]AppDeploy]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppFetchInlineSourceItems is the handle of a list of AppFetchInlineSource elements of an immutable die: see
+// [diefields.List].
+type AppFetchInlineSourceItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppFetchInlineSourceItems) DieValue(*[]AppFetchInlineSource) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppFetchInlineSourceItems) Get() []AppFetchInlineSource {
+	return diefields.ListValue(&l.ListBase).([]AppFetchInlineSource)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppFetchInlineSourceItems) Lookup() ([]AppFetchInlineSource, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppFetchInlineSourceItems) At(i int) *AppFetchInlineSourceDie {
+	d := new(AppFetchInlineSourceDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppFetchInlineSourceItems) All() iter.Seq2[int, *AppFetchInlineSourceDie] {
+	return func(yield func(int, *AppFetchInlineSourceDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppFetchInlineSourceItemsMut is the handle of a list of AppFetchInlineSource elements of a mutable die: see
+// [diefields.ListMut].
+type AppFetchInlineSourceItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppFetchInlineSourceItemsMut) DieValue(*[]AppFetchInlineSource) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppFetchInlineSourceItemsMut) Get() []AppFetchInlineSource {
+	return diefields.ListValue(&l.ListBase).([]AppFetchInlineSource)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppFetchInlineSourceItemsMut) Lookup() ([]AppFetchInlineSource, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *AppFetchInlineSourceItemsMut) At(i int) *AppFetchInlineSourceDieMut {
+	d := new(AppFetchInlineSourceDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppFetchInlineSourceItemsMut) All() iter.Seq2[int, *AppFetchInlineSourceDieMut] {
+	return func(yield func(int, *AppFetchInlineSourceDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AppFetchInlineSourceItemsMut) DieReadOnly() *AppFetchInlineSourceItems {
+	return &AppFetchInlineSourceItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AppFetchInlineSourceItemsMut) Set(items ...diebase.LocatedAs[AppFetchInlineSource]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AppFetchInlineSourceItemsMut) SetValue(items ...AppFetchInlineSource) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AppFetchInlineSourceItemsMut) Append(items ...diebase.LocatedAs[AppFetchInlineSource]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AppFetchInlineSourceItemsMut) AppendValue(items ...AppFetchInlineSource) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AppFetchInlineSourceItemsMut) Replace(src diebase.LocatedAs[[]AppFetchInlineSource]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppFetchItems is the handle of a list of AppFetch elements of an immutable die: see
+// [diefields.List].
+type AppFetchItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppFetchItems) DieValue(*[]AppFetch) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppFetchItems) Get() []AppFetch { return diefields.ListValue(&l.ListBase).([]AppFetch) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppFetchItems) Lookup() ([]AppFetch, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppFetchItems) At(i int) *AppFetchDie {
+	d := new(AppFetchDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppFetchItems) All() iter.Seq2[int, *AppFetchDie] {
+	return func(yield func(int, *AppFetchDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppFetchItemsMut is the handle of a list of AppFetch elements of a mutable die: see
+// [diefields.ListMut].
+type AppFetchItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppFetchItemsMut) DieValue(*[]AppFetch) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppFetchItemsMut) Get() []AppFetch { return diefields.ListValue(&l.ListBase).([]AppFetch) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppFetchItemsMut) Lookup() ([]AppFetch, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppFetchItemsMut) At(i int) *AppFetchDieMut {
+	d := new(AppFetchDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppFetchItemsMut) All() iter.Seq2[int, *AppFetchDieMut] {
+	return func(yield func(int, *AppFetchDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AppFetchItemsMut) DieReadOnly() *AppFetchItems { return &AppFetchItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AppFetchItemsMut) Set(items ...diebase.LocatedAs[AppFetch]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AppFetchItemsMut) SetValue(items ...AppFetch) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AppFetchItemsMut) Append(items ...diebase.LocatedAs[AppFetch]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AppFetchItemsMut) AppendValue(items ...AppFetch) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AppFetchItemsMut) Replace(src diebase.LocatedAs[[]AppFetch]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppTemplateItems is the handle of a list of AppTemplate elements of an immutable die: see
+// [diefields.List].
+type AppTemplateItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppTemplateItems) DieValue(*[]AppTemplate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppTemplateItems) Get() []AppTemplate {
+	return diefields.ListValue(&l.ListBase).([]AppTemplate)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppTemplateItems) Lookup() ([]AppTemplate, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppTemplateItems) At(i int) *AppTemplateDie {
+	d := new(AppTemplateDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppTemplateItems) All() iter.Seq2[int, *AppTemplateDie] {
+	return func(yield func(int, *AppTemplateDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppTemplateItemsMut is the handle of a list of AppTemplate elements of a mutable die: see
+// [diefields.ListMut].
+type AppTemplateItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppTemplateItemsMut) DieValue(*[]AppTemplate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppTemplateItemsMut) Get() []AppTemplate {
+	return diefields.ListValue(&l.ListBase).([]AppTemplate)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppTemplateItemsMut) Lookup() ([]AppTemplate, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *AppTemplateItemsMut) At(i int) *AppTemplateDieMut {
+	d := new(AppTemplateDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppTemplateItemsMut) All() iter.Seq2[int, *AppTemplateDieMut] {
+	return func(yield func(int, *AppTemplateDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AppTemplateItemsMut) DieReadOnly() *AppTemplateItems {
+	return &AppTemplateItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AppTemplateItemsMut) Set(items ...diebase.LocatedAs[AppTemplate]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AppTemplateItemsMut) SetValue(items ...AppTemplate) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AppTemplateItemsMut) Append(items ...diebase.LocatedAs[AppTemplate]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AppTemplateItemsMut) AppendValue(items ...AppTemplate) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AppTemplateItemsMut) Replace(src diebase.LocatedAs[[]AppTemplate]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppTemplateValuesDownwardAPIItemItems is the handle of a list of AppTemplateValuesDownwardAPIItem elements of an immutable die: see
+// [diefields.List].
+type AppTemplateValuesDownwardAPIItemItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppTemplateValuesDownwardAPIItemItems) DieValue(*[]AppTemplateValuesDownwardAPIItem) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppTemplateValuesDownwardAPIItemItems) Get() []AppTemplateValuesDownwardAPIItem {
+	return diefields.ListValue(&l.ListBase).([]AppTemplateValuesDownwardAPIItem)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppTemplateValuesDownwardAPIItemItems) Lookup() ([]AppTemplateValuesDownwardAPIItem, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *AppTemplateValuesDownwardAPIItemItems) At(i int) *AppTemplateValuesDownwardAPIItemDie {
+	d := new(AppTemplateValuesDownwardAPIItemDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppTemplateValuesDownwardAPIItemItems) All() iter.Seq2[int, *AppTemplateValuesDownwardAPIItemDie] {
+	return func(yield func(int, *AppTemplateValuesDownwardAPIItemDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppTemplateValuesDownwardAPIItemItemsMut is the handle of a list of AppTemplateValuesDownwardAPIItem elements of a mutable die: see
+// [diefields.ListMut].
+type AppTemplateValuesDownwardAPIItemItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppTemplateValuesDownwardAPIItemItemsMut) DieValue(*[]AppTemplateValuesDownwardAPIItem) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) Get() []AppTemplateValuesDownwardAPIItem {
+	return diefields.ListValue(&l.ListBase).([]AppTemplateValuesDownwardAPIItem)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) Lookup() ([]AppTemplateValuesDownwardAPIItem, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) At(i int) *AppTemplateValuesDownwardAPIItemDieMut {
+	d := new(AppTemplateValuesDownwardAPIItemDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) All() iter.Seq2[int, *AppTemplateValuesDownwardAPIItemDieMut] {
+	return func(yield func(int, *AppTemplateValuesDownwardAPIItemDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) DieReadOnly() *AppTemplateValuesDownwardAPIItemItems {
+	return &AppTemplateValuesDownwardAPIItemItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) Set(items ...diebase.LocatedAs[AppTemplateValuesDownwardAPIItem]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) SetValue(items ...AppTemplateValuesDownwardAPIItem) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) Append(items ...diebase.LocatedAs[AppTemplateValuesDownwardAPIItem]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) AppendValue(items ...AppTemplateValuesDownwardAPIItem) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AppTemplateValuesDownwardAPIItemItemsMut) Replace(src diebase.LocatedAs[[]AppTemplateValuesDownwardAPIItem]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppTemplateValuesSourceItems is the handle of a list of AppTemplateValuesSource elements of an immutable die: see
+// [diefields.List].
+type AppTemplateValuesSourceItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppTemplateValuesSourceItems) DieValue(*[]AppTemplateValuesSource) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppTemplateValuesSourceItems) Get() []AppTemplateValuesSource {
+	return diefields.ListValue(&l.ListBase).([]AppTemplateValuesSource)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppTemplateValuesSourceItems) Lookup() ([]AppTemplateValuesSource, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *AppTemplateValuesSourceItems) At(i int) *AppTemplateValuesSourceDie {
+	d := new(AppTemplateValuesSourceDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppTemplateValuesSourceItems) All() iter.Seq2[int, *AppTemplateValuesSourceDie] {
+	return func(yield func(int, *AppTemplateValuesSourceDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AppTemplateValuesSourceItemsMut is the handle of a list of AppTemplateValuesSource elements of a mutable die: see
+// [diefields.ListMut].
+type AppTemplateValuesSourceItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AppTemplateValuesSourceItemsMut) DieValue(*[]AppTemplateValuesSource) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AppTemplateValuesSourceItemsMut) Get() []AppTemplateValuesSource {
+	return diefields.ListValue(&l.ListBase).([]AppTemplateValuesSource)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *AppTemplateValuesSourceItemsMut) Lookup() ([]AppTemplateValuesSource, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *AppTemplateValuesSourceItemsMut) At(i int) *AppTemplateValuesSourceDieMut {
+	d := new(AppTemplateValuesSourceDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *AppTemplateValuesSourceItemsMut) All() iter.Seq2[int, *AppTemplateValuesSourceDieMut] {
+	return func(yield func(int, *AppTemplateValuesSourceDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *AppTemplateValuesSourceItemsMut) DieReadOnly() *AppTemplateValuesSourceItems {
+	return &AppTemplateValuesSourceItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *AppTemplateValuesSourceItemsMut) Set(items ...diebase.LocatedAs[AppTemplateValuesSource]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *AppTemplateValuesSourceItemsMut) SetValue(items ...AppTemplateValuesSource) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *AppTemplateValuesSourceItemsMut) Append(items ...diebase.LocatedAs[AppTemplateValuesSource]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *AppTemplateValuesSourceItemsMut) AppendValue(items ...AppTemplateValuesSource) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AppTemplateValuesSourceItemsMut) Replace(src diebase.LocatedAs[[]AppTemplateValuesSource]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItems is the handle of a list of Condition elements of an immutable die: see
+// [diefields.List].
+type ConditionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItems) DieValue(*[]Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItems) Get() []Condition { return diefields.ListValue(&l.ListBase).([]Condition) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItems) Lookup() ([]Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItems) At(i int) *ConditionDie {
+	d := new(ConditionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItems) All() iter.Seq2[int, *ConditionDie] {
+	return func(yield func(int, *ConditionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItemsMut is the handle of a list of Condition elements of a mutable die: see
+// [diefields.ListMut].
+type ConditionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItemsMut) DieValue(*[]Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItemsMut) Get() []Condition { return diefields.ListValue(&l.ListBase).([]Condition) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItemsMut) Lookup() ([]Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItemsMut) At(i int) *ConditionDieMut {
+	d := new(ConditionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItemsMut) All() iter.Seq2[int, *ConditionDieMut] {
+	return func(yield func(int, *ConditionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
+	return &ConditionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Set(items ...diebase.LocatedAs[Condition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ConditionItemsMut) SetValue(items ...Condition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Append(items ...diebase.LocatedAs[Condition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ConditionItemsMut) AppendValue(items ...Condition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ConditionItemsMut) Replace(src diebase.LocatedAs[[]Condition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GroupKindItems is the handle of a list of diemetav1.GroupKind elements of an immutable die: see
+// [diefields.List].
+type GroupKindItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GroupKindItems) DieValue(*[]diemetav1.GroupKind) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GroupKindItems) Get() []diemetav1.GroupKind {
+	return diefields.ListValue(&l.ListBase).([]diemetav1.GroupKind)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *GroupKindItems) Lookup() ([]diemetav1.GroupKind, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *GroupKindItems) At(i int) *diemetav1.GroupKindDie {
+	d := new(diemetav1.GroupKindDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *GroupKindItems) All() iter.Seq2[int, *diemetav1.GroupKindDie] {
+	return func(yield func(int, *diemetav1.GroupKindDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GroupKindItemsMut is the handle of a list of diemetav1.GroupKind elements of a mutable die: see
+// [diefields.ListMut].
+type GroupKindItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*GroupKindItemsMut) DieValue(*[]diemetav1.GroupKind) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *GroupKindItemsMut) Get() []diemetav1.GroupKind {
+	return diefields.ListValue(&l.ListBase).([]diemetav1.GroupKind)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *GroupKindItemsMut) Lookup() ([]diemetav1.GroupKind, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *GroupKindItemsMut) At(i int) *diemetav1.GroupKindDieMut {
+	d := new(diemetav1.GroupKindDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *GroupKindItemsMut) All() iter.Seq2[int, *diemetav1.GroupKindDieMut] {
+	return func(yield func(int, *diemetav1.GroupKindDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *GroupKindItemsMut) DieReadOnly() *GroupKindItems {
+	return &GroupKindItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *GroupKindItemsMut) Set(items ...diebase.LocatedAs[diemetav1.GroupKind]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *GroupKindItemsMut) SetValue(items ...diemetav1.GroupKind) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *GroupKindItemsMut) Append(items ...diebase.LocatedAs[diemetav1.GroupKind]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *GroupKindItemsMut) AppendValue(items ...diemetav1.GroupKind) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *GroupKindItemsMut) Replace(src diebase.LocatedAs[[]diemetav1.GroupKind]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

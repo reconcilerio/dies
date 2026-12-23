@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta3
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -851,8 +852,8 @@ func (d *FlowSchemaSpecDie) DistinguisherMethod() *FlowDistinguisherMethodDie {
 // rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
-func (d *FlowSchemaSpecDie) Rules() *diefields.List[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie] {
-	return diefields.ListOf[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie](d, &flowSchemaSpecFields, 3)
+func (d *FlowSchemaSpecDie) Rules() *PolicyRulesWithSubjectsItems {
+	return &PolicyRulesWithSubjectsItems{ListBase: diefields.ListOf(d, &flowSchemaSpecFields, 3)}
 }
 
 // priorityLevelConfiguration should reference a PriorityLevelConfiguration in the cluster. If the reference cannot
@@ -879,8 +880,8 @@ func (d *FlowSchemaSpecDieMut) DistinguisherMethod() *FlowDistinguisherMethodDie
 // rules describes which requests will match this flow schema. This FlowSchema matches a request if and only if
 // at least one member of rules matches the request.
 // if it is an empty slice, there will be no requests matching the FlowSchema.
-func (d *FlowSchemaSpecDieMut) Rules() *diefields.ListMut[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut] {
-	return diefields.ListMutOf[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut](d, &flowSchemaSpecFields, 3)
+func (d *FlowSchemaSpecDieMut) Rules() *PolicyRulesWithSubjectsItemsMut {
+	return &PolicyRulesWithSubjectsItemsMut{ListMutBase: diefields.ListMutOf(d, &flowSchemaSpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -961,17 +962,17 @@ func (*FlowSchemaStatusDieMut) DieValue(*FlowSchemaStatus) {}
 var FlowSchemaStatusBlank = diebase.BlankOf(new(FlowSchemaStatusDie), nil)
 
 var flowSchemaStatusFields = diefields.Table{Of: (*FlowSchemaStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*FlowSchemaCondition)(nil), Die: (*FlowSchemaConditionDie)(nil), DieMut: (*FlowSchemaConditionDieMut)(nil), Key: func(k FlowSchemaConditionType) []any { return []any{k} }, KeyOf: func(e FlowSchemaCondition) FlowSchemaConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*FlowSchemaCondition)(nil), Die: (*FlowSchemaConditionDie)(nil), DieMut: (*FlowSchemaConditionDieMut)(nil)},
 }}
 
 // `conditions` is a list of the current states of FlowSchema.
 func (d *FlowSchemaStatusDie) Conditions() *FlowSchemaConditionListMap {
-	return diefields.ListMapOf[FlowSchemaCondition, *FlowSchemaConditionDie, FlowSchemaConditionType](d, &flowSchemaStatusFields, 0)
+	return &FlowSchemaConditionListMap{ListMapBase: diefields.ListMapOf(d, &flowSchemaStatusFields, 0)}
 }
 
 // `conditions` is a list of the current states of FlowSchema.
 func (d *FlowSchemaStatusDieMut) Conditions() *FlowSchemaConditionListMapMut {
-	return diefields.ListMapMutOf[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType](d, &flowSchemaStatusFields, 0)
+	return &FlowSchemaConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &flowSchemaStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1489,8 +1490,8 @@ var nonResourcePolicyRuleFields = diefields.Table{Of: (*NonResourcePolicyRule)(n
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &nonResourcePolicyRuleFields, 0)
+func (d *NonResourcePolicyRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourcePolicyRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
@@ -1503,15 +1504,15 @@ func (d *NonResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Val
 //
 // "*" matches all non-resource urls. if it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDie) NonResourceURLs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &nonResourcePolicyRuleFields, 1)
+func (d *NonResourcePolicyRuleDie) NonResourceURLs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &nonResourcePolicyRuleFields, 1)}
 }
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs. If it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &nonResourcePolicyRuleFields, 0)
+func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourcePolicyRuleFields, 0)}
 }
 
 // nonResourceURLs is a set of url prefixes that a user should have access to and may not be empty.
@@ -1524,8 +1525,8 @@ func (d *NonResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefiel
 //
 // "*" matches all non-resource urls. if it is present, it must be the only entry.
 // Required.
-func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &nonResourcePolicyRuleFields, 1)
+func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &nonResourcePolicyRuleFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1626,42 +1627,42 @@ var policyRulesWithSubjectsFields = diefields.Table{Of: (*PolicyRulesWithSubject
 // There must be at least one member in this slice.
 // A slice that includes both the system:authenticated and system:unauthenticated user groups matches every request.
 // Required.
-func (d *PolicyRulesWithSubjectsDie) Subjects() *diefields.List[Subject, *SubjectDie] {
-	return diefields.ListOf[Subject, *SubjectDie](d, &policyRulesWithSubjectsFields, 0)
+func (d *PolicyRulesWithSubjectsDie) Subjects() *SubjectItems {
+	return &SubjectItems{ListBase: diefields.ListOf(d, &policyRulesWithSubjectsFields, 0)}
 }
 
 // resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
-func (d *PolicyRulesWithSubjectsDie) ResourceRules() *diefields.List[ResourcePolicyRule, *ResourcePolicyRuleDie] {
-	return diefields.ListOf[ResourcePolicyRule, *ResourcePolicyRuleDie](d, &policyRulesWithSubjectsFields, 1)
+func (d *PolicyRulesWithSubjectsDie) ResourceRules() *ResourcePolicyRuleItems {
+	return &ResourcePolicyRuleItems{ListBase: diefields.ListOf(d, &policyRulesWithSubjectsFields, 1)}
 }
 
 // nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
-func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *diefields.List[NonResourcePolicyRule, *NonResourcePolicyRuleDie] {
-	return diefields.ListOf[NonResourcePolicyRule, *NonResourcePolicyRuleDie](d, &policyRulesWithSubjectsFields, 2)
+func (d *PolicyRulesWithSubjectsDie) NonResourceRules() *NonResourcePolicyRuleItems {
+	return &NonResourcePolicyRuleItems{ListBase: diefields.ListOf(d, &policyRulesWithSubjectsFields, 2)}
 }
 
 // subjects is the list of normal user, serviceaccount, or group that this rule cares about.
 // There must be at least one member in this slice.
 // A slice that includes both the system:authenticated and system:unauthenticated user groups matches every request.
 // Required.
-func (d *PolicyRulesWithSubjectsDieMut) Subjects() *diefields.ListMut[Subject, *SubjectDie, *SubjectDieMut] {
-	return diefields.ListMutOf[Subject, *SubjectDie, *SubjectDieMut](d, &policyRulesWithSubjectsFields, 0)
+func (d *PolicyRulesWithSubjectsDieMut) Subjects() *SubjectItemsMut {
+	return &SubjectItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRulesWithSubjectsFields, 0)}
 }
 
 // resourceRules is a slice of ResourcePolicyRules that identify matching requests according to their verb and the
 // target resource.
 // At least one of `resourceRules` and `nonResourceRules` has to be non-empty.
-func (d *PolicyRulesWithSubjectsDieMut) ResourceRules() *diefields.ListMut[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut] {
-	return diefields.ListMutOf[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut](d, &policyRulesWithSubjectsFields, 1)
+func (d *PolicyRulesWithSubjectsDieMut) ResourceRules() *ResourcePolicyRuleItemsMut {
+	return &ResourcePolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRulesWithSubjectsFields, 1)}
 }
 
 // nonResourceRules is a list of NonResourcePolicyRules that identify matching requests according to their verb
 // and the target non-resource URL.
-func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *diefields.ListMut[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut] {
-	return diefields.ListMutOf[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut](d, &policyRulesWithSubjectsFields, 2)
+func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *NonResourcePolicyRuleItemsMut {
+	return &NonResourcePolicyRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &policyRulesWithSubjectsFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2530,17 +2531,17 @@ func (*PriorityLevelConfigurationStatusDieMut) DieValue(*PriorityLevelConfigurat
 var PriorityLevelConfigurationStatusBlank = diebase.BlankOf(new(PriorityLevelConfigurationStatusDie), nil)
 
 var priorityLevelConfigurationStatusFields = diefields.Table{Of: (*PriorityLevelConfigurationStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*PriorityLevelConfigurationCondition)(nil), Die: (*PriorityLevelConfigurationConditionDie)(nil), DieMut: (*PriorityLevelConfigurationConditionDieMut)(nil), Key: func(k PriorityLevelConfigurationConditionType) []any { return []any{k} }, KeyOf: func(e PriorityLevelConfigurationCondition) PriorityLevelConfigurationConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*PriorityLevelConfigurationCondition)(nil), Die: (*PriorityLevelConfigurationConditionDie)(nil), DieMut: (*PriorityLevelConfigurationConditionDieMut)(nil)},
 }}
 
 // `conditions` is the current state of "request-priority".
 func (d *PriorityLevelConfigurationStatusDie) Conditions() *PriorityLevelConfigurationConditionListMap {
-	return diefields.ListMapOf[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationStatusFields, 0)
+	return &PriorityLevelConfigurationConditionListMap{ListMapBase: diefields.ListMapOf(d, &priorityLevelConfigurationStatusFields, 0)}
 }
 
 // `conditions` is the current state of "request-priority".
 func (d *PriorityLevelConfigurationStatusDieMut) Conditions() *PriorityLevelConfigurationConditionListMapMut {
-	return diefields.ListMapMutOf[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType](d, &priorityLevelConfigurationStatusFields, 0)
+	return &PriorityLevelConfigurationConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &priorityLevelConfigurationStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2796,15 +2797,15 @@ var resourcePolicyRuleFields = diefields.Table{Of: (*ResourcePolicyRule)(nil), A
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDie) Verbs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 0)
+func (d *ResourcePolicyRuleDie) Verbs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 0)}
 }
 
 // apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 1)
+func (d *ResourcePolicyRuleDie) APIGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 1)}
 }
 
 // resources is a list of matching resources (i.e., lowercase
@@ -2812,8 +2813,8 @@ func (d *ResourcePolicyRuleDie) APIGroups() *diefields.List[string, diefields.Va
 // "services", "nodes/status" ].  This list may not be empty.
 // "*" matches all resources and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDie) Resources() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 2)
+func (d *ResourcePolicyRuleDie) Resources() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 2)}
 }
 
 // clusterScope indicates whether to match requests that do not
@@ -2833,22 +2834,22 @@ func (d *ResourcePolicyRuleDie) ClusterScope() diefields.Value[bool] {
 // not specify_ a namespace (see the `clusterScope` field for
 // that).
 // This list may be empty, but only if `clusterScope` is true.
-func (d *ResourcePolicyRuleDie) Namespaces() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &resourcePolicyRuleFields, 4)
+func (d *ResourcePolicyRuleDie) Namespaces() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &resourcePolicyRuleFields, 4)}
 }
 
 // verbs is a list of matching verbs and may not be empty.
 // "*" matches all verbs and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDieMut) Verbs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 0)
+func (d *ResourcePolicyRuleDieMut) Verbs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 0)}
 }
 
 // apiGroups is a list of matching API groups and may not be empty.
 // "*" matches all API groups and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 1)
+func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 1)}
 }
 
 // resources is a list of matching resources (i.e., lowercase
@@ -2856,8 +2857,8 @@ func (d *ResourcePolicyRuleDieMut) APIGroups() *diefields.ListMut[string, diefie
 // "services", "nodes/status" ].  This list may not be empty.
 // "*" matches all resources and, if present, must be the only entry.
 // Required.
-func (d *ResourcePolicyRuleDieMut) Resources() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 2)
+func (d *ResourcePolicyRuleDieMut) Resources() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 2)}
 }
 
 // clusterScope indicates whether to match requests that do not
@@ -2877,8 +2878,8 @@ func (d *ResourcePolicyRuleDieMut) ClusterScope() diefields.ValueMut[bool] {
 // not specify_ a namespace (see the `clusterScope` field for
 // that).
 // This list may be empty, but only if `clusterScope` is true.
-func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &resourcePolicyRuleFields, 4)
+func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &resourcePolicyRuleFields, 4)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3265,17 +3266,692 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"PriorityLevelConfiguration": {Plural: "prioritylevelconfigurations", Singular: "prioritylevelconfiguration", Subresources: []string{"status"}},
 })
 
-// FlowSchemaConditionListMap is the list map of an immutable die's FlowSchemaCondition elements, keyed by type.
-type FlowSchemaConditionListMap = diefields.ListMap[FlowSchemaCondition, *FlowSchemaConditionDie, FlowSchemaConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// FlowSchemaConditionListMapMut is the list map of a mutable die's FlowSchemaCondition elements, keyed by type.
-type FlowSchemaConditionListMapMut = diefields.ListMapMut[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType]
+// FlowSchemaConditionListMap is the list map of an immutable die's FlowSchemaCondition elements, keyed
+// by type: see [diefields.ListMap].
+type FlowSchemaConditionListMap struct{ diefields.ListMapBase }
 
-// PriorityLevelConfigurationConditionListMap is the list map of an immutable die's PriorityLevelConfigurationCondition elements, keyed by type.
-type PriorityLevelConfigurationConditionListMap = diefields.ListMap[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, PriorityLevelConfigurationConditionType]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*FlowSchemaConditionListMap) DieValue(*[]FlowSchemaCondition) {}
 
-// PriorityLevelConfigurationConditionListMapMut is the list map of a mutable die's PriorityLevelConfigurationCondition elements, keyed by type.
-type PriorityLevelConfigurationConditionListMapMut = diefields.ListMapMut[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *FlowSchemaConditionListMap) Get() []FlowSchemaCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]FlowSchemaCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *FlowSchemaConditionListMap) At(k FlowSchemaConditionType) *FlowSchemaConditionDie {
+	d := new(FlowSchemaConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *FlowSchemaConditionListMap) Has(k FlowSchemaConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *FlowSchemaConditionListMap) Lookup(k FlowSchemaConditionType) (*FlowSchemaConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *FlowSchemaConditionListMap) Keys() []FlowSchemaConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]FlowSchemaCondition)
+	keys := make([]FlowSchemaConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *FlowSchemaConditionListMap) All() iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionDie] {
+	return func(yield func(FlowSchemaConditionType, *FlowSchemaConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// FlowSchemaConditionListMapMut is the list map of a mutable die's FlowSchemaCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type FlowSchemaConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*FlowSchemaConditionListMapMut) DieValue(*[]FlowSchemaCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *FlowSchemaConditionListMapMut) Get() []FlowSchemaCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]FlowSchemaCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *FlowSchemaConditionListMapMut) At(k FlowSchemaConditionType) *FlowSchemaConditionDieMut {
+	d := new(FlowSchemaConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *FlowSchemaConditionListMapMut) Has(k FlowSchemaConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *FlowSchemaConditionListMapMut) Lookup(k FlowSchemaConditionType) (*FlowSchemaConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *FlowSchemaConditionListMapMut) Keys() []FlowSchemaConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]FlowSchemaCondition)
+	keys := make([]FlowSchemaConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *FlowSchemaConditionListMapMut) All() iter.Seq2[FlowSchemaConditionType, *FlowSchemaConditionDieMut] {
+	return func(yield func(FlowSchemaConditionType, *FlowSchemaConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *FlowSchemaConditionListMapMut) DieReadOnly() *FlowSchemaConditionListMap {
+	return &FlowSchemaConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *FlowSchemaConditionListMapMut) Remove(k FlowSchemaConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *FlowSchemaConditionListMapMut) Set(c FlowSchemaCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *FlowSchemaConditionListMapMut) Replace(src diebase.LocatedAs[[]FlowSchemaCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *FlowSchemaConditionListMapMut) DieObserveEach(fn func(e *FlowSchemaConditionDieMut, c diebase.Change[*FlowSchemaConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(FlowSchemaConditionDieMut), new(FlowSchemaConditionDie), new(FlowSchemaConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*FlowSchemaConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourcePolicyRuleItems is the handle of a list of NonResourcePolicyRule elements of an immutable die: see
+// [diefields.List].
+type NonResourcePolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourcePolicyRuleItems) DieValue(*[]NonResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourcePolicyRuleItems) Get() []NonResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourcePolicyRuleItems) Lookup() ([]NonResourcePolicyRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NonResourcePolicyRuleItems) At(i int) *NonResourcePolicyRuleDie {
+	d := new(NonResourcePolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourcePolicyRuleItems) All() iter.Seq2[int, *NonResourcePolicyRuleDie] {
+	return func(yield func(int, *NonResourcePolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NonResourcePolicyRuleItemsMut is the handle of a list of NonResourcePolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type NonResourcePolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NonResourcePolicyRuleItemsMut) DieValue(*[]NonResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NonResourcePolicyRuleItemsMut) Get() []NonResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]NonResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NonResourcePolicyRuleItemsMut) Lookup() ([]NonResourcePolicyRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NonResourcePolicyRuleItemsMut) At(i int) *NonResourcePolicyRuleDieMut {
+	d := new(NonResourcePolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NonResourcePolicyRuleItemsMut) All() iter.Seq2[int, *NonResourcePolicyRuleDieMut] {
+	return func(yield func(int, *NonResourcePolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NonResourcePolicyRuleItemsMut) DieReadOnly() *NonResourcePolicyRuleItems {
+	return &NonResourcePolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NonResourcePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[NonResourcePolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NonResourcePolicyRuleItemsMut) SetValue(items ...NonResourcePolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NonResourcePolicyRuleItemsMut) Append(items ...diebase.LocatedAs[NonResourcePolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NonResourcePolicyRuleItemsMut) AppendValue(items ...NonResourcePolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NonResourcePolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]NonResourcePolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRulesWithSubjectsItems is the handle of a list of PolicyRulesWithSubjects elements of an immutable die: see
+// [diefields.List].
+type PolicyRulesWithSubjectsItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRulesWithSubjectsItems) DieValue(*[]PolicyRulesWithSubjects) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRulesWithSubjectsItems) Get() []PolicyRulesWithSubjects {
+	return diefields.ListValue(&l.ListBase).([]PolicyRulesWithSubjects)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRulesWithSubjectsItems) Lookup() ([]PolicyRulesWithSubjects, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PolicyRulesWithSubjectsItems) At(i int) *PolicyRulesWithSubjectsDie {
+	d := new(PolicyRulesWithSubjectsDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRulesWithSubjectsItems) All() iter.Seq2[int, *PolicyRulesWithSubjectsDie] {
+	return func(yield func(int, *PolicyRulesWithSubjectsDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyRulesWithSubjectsItemsMut is the handle of a list of PolicyRulesWithSubjects elements of a mutable die: see
+// [diefields.ListMut].
+type PolicyRulesWithSubjectsItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyRulesWithSubjectsItemsMut) DieValue(*[]PolicyRulesWithSubjects) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyRulesWithSubjectsItemsMut) Get() []PolicyRulesWithSubjects {
+	return diefields.ListValue(&l.ListBase).([]PolicyRulesWithSubjects)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyRulesWithSubjectsItemsMut) Lookup() ([]PolicyRulesWithSubjects, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PolicyRulesWithSubjectsItemsMut) At(i int) *PolicyRulesWithSubjectsDieMut {
+	d := new(PolicyRulesWithSubjectsDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyRulesWithSubjectsItemsMut) All() iter.Seq2[int, *PolicyRulesWithSubjectsDieMut] {
+	return func(yield func(int, *PolicyRulesWithSubjectsDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PolicyRulesWithSubjectsItemsMut) DieReadOnly() *PolicyRulesWithSubjectsItems {
+	return &PolicyRulesWithSubjectsItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PolicyRulesWithSubjectsItemsMut) Set(items ...diebase.LocatedAs[PolicyRulesWithSubjects]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PolicyRulesWithSubjectsItemsMut) SetValue(items ...PolicyRulesWithSubjects) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PolicyRulesWithSubjectsItemsMut) Append(items ...diebase.LocatedAs[PolicyRulesWithSubjects]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PolicyRulesWithSubjectsItemsMut) AppendValue(items ...PolicyRulesWithSubjects) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PolicyRulesWithSubjectsItemsMut) Replace(src diebase.LocatedAs[[]PolicyRulesWithSubjects]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionListMap is the list map of an immutable die's PriorityLevelConfigurationCondition elements, keyed
+// by type: see [diefields.ListMap].
+type PriorityLevelConfigurationConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionListMap) DieValue(*[]PriorityLevelConfigurationCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PriorityLevelConfigurationConditionListMap) Get() []PriorityLevelConfigurationCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PriorityLevelConfigurationConditionListMap) At(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionDie {
+	d := new(PriorityLevelConfigurationConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PriorityLevelConfigurationConditionListMap) Has(k PriorityLevelConfigurationConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PriorityLevelConfigurationConditionListMap) Lookup(k PriorityLevelConfigurationConditionType) (*PriorityLevelConfigurationConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PriorityLevelConfigurationConditionListMap) Keys() []PriorityLevelConfigurationConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+	keys := make([]PriorityLevelConfigurationConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PriorityLevelConfigurationConditionListMap) All() iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDie] {
+	return func(yield func(PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PriorityLevelConfigurationConditionListMapMut is the list map of a mutable die's PriorityLevelConfigurationCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type PriorityLevelConfigurationConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PriorityLevelConfigurationConditionListMapMut) DieValue(*[]PriorityLevelConfigurationCondition) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Get() []PriorityLevelConfigurationCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PriorityLevelConfigurationConditionListMapMut) At(k PriorityLevelConfigurationConditionType) *PriorityLevelConfigurationConditionDieMut {
+	d := new(PriorityLevelConfigurationConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PriorityLevelConfigurationConditionListMapMut) Has(k PriorityLevelConfigurationConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PriorityLevelConfigurationConditionListMapMut) Lookup(k PriorityLevelConfigurationConditionType) (*PriorityLevelConfigurationConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PriorityLevelConfigurationConditionListMapMut) Keys() []PriorityLevelConfigurationConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PriorityLevelConfigurationCondition)
+	keys := make([]PriorityLevelConfigurationConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PriorityLevelConfigurationConditionListMapMut) All() iter.Seq2[PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut] {
+	return func(yield func(PriorityLevelConfigurationConditionType, *PriorityLevelConfigurationConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *PriorityLevelConfigurationConditionListMapMut) DieReadOnly() *PriorityLevelConfigurationConditionListMap {
+	return &PriorityLevelConfigurationConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *PriorityLevelConfigurationConditionListMapMut) Remove(k PriorityLevelConfigurationConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Set(c PriorityLevelConfigurationCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PriorityLevelConfigurationConditionListMapMut) Replace(src diebase.LocatedAs[[]PriorityLevelConfigurationCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *PriorityLevelConfigurationConditionListMapMut) DieObserveEach(fn func(e *PriorityLevelConfigurationConditionDieMut, c diebase.Change[*PriorityLevelConfigurationConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(PriorityLevelConfigurationConditionDieMut), new(PriorityLevelConfigurationConditionDie), new(PriorityLevelConfigurationConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*PriorityLevelConfigurationConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourcePolicyRuleItems is the handle of a list of ResourcePolicyRule elements of an immutable die: see
+// [diefields.List].
+type ResourcePolicyRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourcePolicyRuleItems) DieValue(*[]ResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourcePolicyRuleItems) Get() []ResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]ResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourcePolicyRuleItems) Lookup() ([]ResourcePolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourcePolicyRuleItems) At(i int) *ResourcePolicyRuleDie {
+	d := new(ResourcePolicyRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourcePolicyRuleItems) All() iter.Seq2[int, *ResourcePolicyRuleDie] {
+	return func(yield func(int, *ResourcePolicyRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourcePolicyRuleItemsMut is the handle of a list of ResourcePolicyRule elements of a mutable die: see
+// [diefields.ListMut].
+type ResourcePolicyRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourcePolicyRuleItemsMut) DieValue(*[]ResourcePolicyRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourcePolicyRuleItemsMut) Get() []ResourcePolicyRule {
+	return diefields.ListValue(&l.ListBase).([]ResourcePolicyRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ResourcePolicyRuleItemsMut) Lookup() ([]ResourcePolicyRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ResourcePolicyRuleItemsMut) At(i int) *ResourcePolicyRuleDieMut {
+	d := new(ResourcePolicyRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ResourcePolicyRuleItemsMut) All() iter.Seq2[int, *ResourcePolicyRuleDieMut] {
+	return func(yield func(int, *ResourcePolicyRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ResourcePolicyRuleItemsMut) DieReadOnly() *ResourcePolicyRuleItems {
+	return &ResourcePolicyRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ResourcePolicyRuleItemsMut) Set(items ...diebase.LocatedAs[ResourcePolicyRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ResourcePolicyRuleItemsMut) SetValue(items ...ResourcePolicyRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ResourcePolicyRuleItemsMut) Append(items ...diebase.LocatedAs[ResourcePolicyRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ResourcePolicyRuleItemsMut) AppendValue(items ...ResourcePolicyRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ResourcePolicyRuleItemsMut) Replace(src diebase.LocatedAs[[]ResourcePolicyRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItems is the handle of a list of Subject elements of an immutable die: see
+// [diefields.List].
+type SubjectItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItems) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItems) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItems) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItems) At(i int) *SubjectDie {
+	d := new(SubjectDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItems) All() iter.Seq2[int, *SubjectDie] {
+	return func(yield func(int, *SubjectDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SubjectItemsMut is the handle of a list of Subject elements of a mutable die: see
+// [diefields.ListMut].
+type SubjectItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SubjectItemsMut) DieValue(*[]Subject) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SubjectItemsMut) Get() []Subject { return diefields.ListValue(&l.ListBase).([]Subject) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SubjectItemsMut) Lookup() ([]Subject, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SubjectItemsMut) At(i int) *SubjectDieMut {
+	d := new(SubjectDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SubjectItemsMut) All() iter.Seq2[int, *SubjectDieMut] {
+	return func(yield func(int, *SubjectDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SubjectItemsMut) DieReadOnly() *SubjectItems { return &SubjectItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Set(items ...diebase.LocatedAs[Subject]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SubjectItemsMut) SetValue(items ...Subject) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SubjectItemsMut) Append(items ...diebase.LocatedAs[Subject]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SubjectItemsMut) AppendValue(items ...Subject) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SubjectItemsMut) Replace(src diebase.LocatedAs[[]Subject]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

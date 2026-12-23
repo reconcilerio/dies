@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -448,8 +449,8 @@ func (d *PackageInstallSpecDie) PackageRef() *PackageRefDie {
 
 // Values to be included in package's templating step
 // (currently only included in the first templating step) (optional)
-func (d *PackageInstallSpecDie) Values() *diefields.List[PackageInstallValues, *PackageInstallValuesDie] {
-	return diefields.ListOf[PackageInstallValues, *PackageInstallValuesDie](d, &packageInstallSpecFields, 3)
+func (d *PackageInstallSpecDie) Values() *PackageInstallValuesItems {
+	return &PackageInstallValuesItems{ListBase: diefields.ListOf(d, &packageInstallSpecFields, 3)}
 }
 
 // Paused when set to true will ignore all pending changes,
@@ -501,8 +502,8 @@ func (d *PackageInstallSpecDieMut) PackageRef() *PackageRefDieMut {
 
 // Values to be included in package's templating step
 // (currently only included in the first templating step) (optional)
-func (d *PackageInstallSpecDieMut) Values() *diefields.ListMut[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut] {
-	return diefields.ListMutOf[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut](d, &packageInstallSpecFields, 3)
+func (d *PackageInstallSpecDieMut) Values() *PackageInstallValuesItemsMut {
+	return &PackageInstallValuesItemsMut{ListMutBase: diefields.ListMutOf(d, &packageInstallSpecFields, 3)}
 }
 
 // Paused when set to true will ignore all pending changes,
@@ -632,8 +633,8 @@ func (d *PackageInstallStatusDie) ObservedGeneration() diefields.Value[int64] {
 	return diefields.ValueOf[int64](d, &packageInstallStatusFields, 0)
 }
 
-func (d *PackageInstallStatusDie) Conditions() *diefields.List[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie] {
-	return diefields.ListOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie](d, &packageInstallStatusFields, 1)
+func (d *PackageInstallStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &packageInstallStatusFields, 1)}
 }
 
 func (d *PackageInstallStatusDie) FriendlyDescription() diefields.Value[string] {
@@ -667,8 +668,8 @@ func (d *PackageInstallStatusDieMut) ObservedGeneration() diefields.ValueMut[int
 	return diefields.ValueMutOf[int64](d, &packageInstallStatusFields, 0)
 }
 
-func (d *PackageInstallStatusDieMut) Conditions() *diefields.ListMut[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut] {
-	return diefields.ListMutOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut](d, &packageInstallStatusFields, 1)
+func (d *PackageInstallStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &packageInstallStatusFields, 1)}
 }
 
 func (d *PackageInstallStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
@@ -1683,8 +1684,8 @@ func (d *PackageRepositoryStatusDie) ObservedGeneration() diefields.Value[int64]
 	return diefields.ValueOf[int64](d, &packageRepositoryStatusFields, 5)
 }
 
-func (d *PackageRepositoryStatusDie) Conditions() *diefields.List[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie] {
-	return diefields.ListOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie](d, &packageRepositoryStatusFields, 6)
+func (d *PackageRepositoryStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &packageRepositoryStatusFields, 6)}
 }
 
 func (d *PackageRepositoryStatusDie) FriendlyDescription() diefields.Value[string] {
@@ -1727,8 +1728,8 @@ func (d *PackageRepositoryStatusDieMut) ObservedGeneration() diefields.ValueMut[
 	return diefields.ValueMutOf[int64](d, &packageRepositoryStatusFields, 5)
 }
 
-func (d *PackageRepositoryStatusDieMut) Conditions() *diefields.ListMut[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut] {
-	return diefields.ListMutOf[kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut](d, &packageRepositoryStatusFields, 6)
+func (d *PackageRepositoryStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &packageRepositoryStatusFields, 6)}
 }
 
 func (d *PackageRepositoryStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
@@ -1789,6 +1790,214 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"PackageInstall":    {Plural: "packageinstalls", Singular: "packageinstall", Namespaced: true, Subresources: []string{"status"}},
 	"PackageRepository": {Plural: "packagerepositories", Singular: "packagerepository", Namespaced: true, Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItems is the handle of a list of kappctrlv1alpha1.Condition elements of an immutable die: see
+// [diefields.List].
+type ConditionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItems) DieValue(*[]kappctrlv1alpha1.Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItems) Get() []kappctrlv1alpha1.Condition {
+	return diefields.ListValue(&l.ListBase).([]kappctrlv1alpha1.Condition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItems) Lookup() ([]kappctrlv1alpha1.Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItems) At(i int) *kappctrlv1alpha1.ConditionDie {
+	d := new(kappctrlv1alpha1.ConditionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItems) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDie] {
+	return func(yield func(int, *kappctrlv1alpha1.ConditionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItemsMut is the handle of a list of kappctrlv1alpha1.Condition elements of a mutable die: see
+// [diefields.ListMut].
+type ConditionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItemsMut) DieValue(*[]kappctrlv1alpha1.Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItemsMut) Get() []kappctrlv1alpha1.Condition {
+	return diefields.ListValue(&l.ListBase).([]kappctrlv1alpha1.Condition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItemsMut) Lookup() ([]kappctrlv1alpha1.Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItemsMut) At(i int) *kappctrlv1alpha1.ConditionDieMut {
+	d := new(kappctrlv1alpha1.ConditionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItemsMut) All() iter.Seq2[int, *kappctrlv1alpha1.ConditionDieMut] {
+	return func(yield func(int, *kappctrlv1alpha1.ConditionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
+	return &ConditionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Set(items ...diebase.LocatedAs[kappctrlv1alpha1.Condition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ConditionItemsMut) SetValue(items ...kappctrlv1alpha1.Condition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Append(items ...diebase.LocatedAs[kappctrlv1alpha1.Condition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ConditionItemsMut) AppendValue(items ...kappctrlv1alpha1.Condition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ConditionItemsMut) Replace(src diebase.LocatedAs[[]kappctrlv1alpha1.Condition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PackageInstallValuesItems is the handle of a list of PackageInstallValues elements of an immutable die: see
+// [diefields.List].
+type PackageInstallValuesItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PackageInstallValuesItems) DieValue(*[]PackageInstallValues) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PackageInstallValuesItems) Get() []PackageInstallValues {
+	return diefields.ListValue(&l.ListBase).([]PackageInstallValues)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PackageInstallValuesItems) Lookup() ([]PackageInstallValues, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PackageInstallValuesItems) At(i int) *PackageInstallValuesDie {
+	d := new(PackageInstallValuesDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PackageInstallValuesItems) All() iter.Seq2[int, *PackageInstallValuesDie] {
+	return func(yield func(int, *PackageInstallValuesDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PackageInstallValuesItemsMut is the handle of a list of PackageInstallValues elements of a mutable die: see
+// [diefields.ListMut].
+type PackageInstallValuesItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PackageInstallValuesItemsMut) DieValue(*[]PackageInstallValues) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PackageInstallValuesItemsMut) Get() []PackageInstallValues {
+	return diefields.ListValue(&l.ListBase).([]PackageInstallValues)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PackageInstallValuesItemsMut) Lookup() ([]PackageInstallValues, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PackageInstallValuesItemsMut) At(i int) *PackageInstallValuesDieMut {
+	d := new(PackageInstallValuesDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PackageInstallValuesItemsMut) All() iter.Seq2[int, *PackageInstallValuesDieMut] {
+	return func(yield func(int, *PackageInstallValuesDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PackageInstallValuesItemsMut) DieReadOnly() *PackageInstallValuesItems {
+	return &PackageInstallValuesItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PackageInstallValuesItemsMut) Set(items ...diebase.LocatedAs[PackageInstallValues]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PackageInstallValuesItemsMut) SetValue(items ...PackageInstallValues) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PackageInstallValuesItemsMut) Append(items ...diebase.LocatedAs[PackageInstallValues]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PackageInstallValuesItemsMut) AppendValue(items ...PackageInstallValues) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PackageInstallValuesItemsMut) Replace(src diebase.LocatedAs[[]PackageInstallValues]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

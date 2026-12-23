@@ -381,8 +381,8 @@ func (d *GizmoSpecDie) Diameter() diefields.Value[int32] {
 }
 
 // Tags were one comma-separated string in v1.
-func (d *GizmoSpecDie) Tags() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &gizmoSpecFields, 1)
+func (d *GizmoSpecDie) Tags() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &gizmoSpecFields, 1)}
 }
 
 // Paused is new in v2.
@@ -396,8 +396,8 @@ func (d *GizmoSpecDieMut) Diameter() diefields.ValueMut[int32] {
 }
 
 // Tags were one comma-separated string in v1.
-func (d *GizmoSpecDieMut) Tags() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &gizmoSpecFields, 1)
+func (d *GizmoSpecDieMut) Tags() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &gizmoSpecFields, 1)}
 }
 
 // Paused is new in v2.
@@ -482,7 +482,7 @@ var GizmoStatusBlank = diebase.BlankOf(new(GizmoStatusDie), nil)
 
 var gizmoStatusFields = diefields.Table{Of: (*GizmoStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 func (d *GizmoStatusDie) ObservedGeneration() diefields.Value[int64] {
@@ -490,7 +490,7 @@ func (d *GizmoStatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 func (d *GizmoStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &gizmoStatusFields, 1)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &gizmoStatusFields, 1)}
 }
 
 func (d *GizmoStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
@@ -498,7 +498,7 @@ func (d *GizmoStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 }
 
 func (d *GizmoStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &gizmoStatusFields, 1)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &gizmoStatusFields, 1)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

@@ -46,8 +46,8 @@ var diePackages = map[string]string{}
 
 func init() {
 	for pkg, names := range map[string][]string{
-		"base":    {"DieBase", "DieMutBase", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "Unmarshal", "DieOf", "DieMutOf"},
-		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "Value", "ValueOf", "ValueMut", "ValueMutOf", "Optional", "OptionalOf", "OptionalMut", "OptionalMutOf", "Child", "ChildMut", "ListMap", "ListMapOf", "ListMapMut", "ListMapMutOf", "Map", "MapOf", "MapMut", "MapMutOf", "ListOf", "ListMut", "ListMutOf", "ValueListOf", "ValueListMutOf", "Table"},
+		"base":    {"DieBase", "DieMutBase", "BlankOf", "CopyTo", "DeepCopy", "Equal", "Marshal", "MetadataOf", "ObjectKindOf", "ShareTo", "Stamp", "StampMut", "Unmarshal", "DieOf", "DieMutOf", "Change", "LocatedAs"},
+		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Decl", "Leaf", "Struct", "Inline", "Items", "KeyedBy", "Entries", "Value", "ValueOf", "ValueMut", "ValueMutOf", "Optional", "OptionalOf", "OptionalMut", "OptionalMutOf", "Child", "ChildMut", "ListMapOf", "ListMapMutOf", "ListMapBase", "ListMapMutBase", "ListMapValue", "ListMapKeyed", "ElemByKey", "HasKey", "RemoveKey", "SetByKey", "ReplaceListMap", "ObserveElems", "ElemChange", "Map", "MapOf", "MapMut", "MapMutOf", "ListOf", "ListMutOf", "ListBase", "ListMutBase", "ListValue", "ElemAt", "ElemValueAt", "ElemValueMutAt", "SetElems", "SetElemValues", "AppendElems", "AppendElemValues", "ReplaceList", "Table"},
 		"lists":   {"List", "NewList", "DieListOf"},
 		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank"},
 		// the root package, die

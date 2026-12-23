@@ -21,6 +21,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -497,8 +498,8 @@ var imageReviewSpecFields = diefields.Table{Of: (*ImageReviewSpec)(nil), Annotat
 }}
 
 // containers is a list of a subset of the information in each container of the Pod being created.
-func (d *ImageReviewSpecDie) Containers() *diefields.List[ImageReviewContainerSpec, *ImageReviewContainerSpecDie] {
-	return diefields.ListOf[ImageReviewContainerSpec, *ImageReviewContainerSpecDie](d, &imageReviewSpecFields, 0)
+func (d *ImageReviewSpecDie) Containers() *ImageReviewContainerSpecItems {
+	return &ImageReviewContainerSpecItems{ListBase: diefields.ListOf(d, &imageReviewSpecFields, 0)}
 }
 
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
@@ -514,8 +515,8 @@ func (d *ImageReviewSpecDie) Namespace() diefields.Value[string] {
 }
 
 // containers is a list of a subset of the information in each container of the Pod being created.
-func (d *ImageReviewSpecDieMut) Containers() *diefields.ListMut[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut] {
-	return diefields.ListMutOf[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut](d, &imageReviewSpecFields, 0)
+func (d *ImageReviewSpecDieMut) Containers() *ImageReviewContainerSpecItemsMut {
+	return &ImageReviewContainerSpecItemsMut{ListMutBase: diefields.ListMutOf(d, &imageReviewSpecFields, 0)}
 }
 
 // annotations is a list of key-value pairs extracted from the Pod's annotations.
@@ -692,6 +693,113 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"ImageReview": {Plural: "imagereviews", Singular: "imagereview", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ImageReviewContainerSpecItems is the handle of a list of ImageReviewContainerSpec elements of an immutable die: see
+// [diefields.List].
+type ImageReviewContainerSpecItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ImageReviewContainerSpecItems) DieValue(*[]ImageReviewContainerSpec) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ImageReviewContainerSpecItems) Get() []ImageReviewContainerSpec {
+	return diefields.ListValue(&l.ListBase).([]ImageReviewContainerSpec)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ImageReviewContainerSpecItems) Lookup() ([]ImageReviewContainerSpec, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ImageReviewContainerSpecItems) At(i int) *ImageReviewContainerSpecDie {
+	d := new(ImageReviewContainerSpecDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ImageReviewContainerSpecItems) All() iter.Seq2[int, *ImageReviewContainerSpecDie] {
+	return func(yield func(int, *ImageReviewContainerSpecDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ImageReviewContainerSpecItemsMut is the handle of a list of ImageReviewContainerSpec elements of a mutable die: see
+// [diefields.ListMut].
+type ImageReviewContainerSpecItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ImageReviewContainerSpecItemsMut) DieValue(*[]ImageReviewContainerSpec) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ImageReviewContainerSpecItemsMut) Get() []ImageReviewContainerSpec {
+	return diefields.ListValue(&l.ListBase).([]ImageReviewContainerSpec)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ImageReviewContainerSpecItemsMut) Lookup() ([]ImageReviewContainerSpec, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ImageReviewContainerSpecItemsMut) At(i int) *ImageReviewContainerSpecDieMut {
+	d := new(ImageReviewContainerSpecDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ImageReviewContainerSpecItemsMut) All() iter.Seq2[int, *ImageReviewContainerSpecDieMut] {
+	return func(yield func(int, *ImageReviewContainerSpecDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ImageReviewContainerSpecItemsMut) DieReadOnly() *ImageReviewContainerSpecItems {
+	return &ImageReviewContainerSpecItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ImageReviewContainerSpecItemsMut) Set(items ...diebase.LocatedAs[ImageReviewContainerSpec]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ImageReviewContainerSpecItemsMut) SetValue(items ...ImageReviewContainerSpec) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ImageReviewContainerSpecItemsMut) Append(items ...diebase.LocatedAs[ImageReviewContainerSpec]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ImageReviewContainerSpecItemsMut) AppendValue(items ...ImageReviewContainerSpec) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ImageReviewContainerSpecItemsMut) Replace(src diebase.LocatedAs[[]ImageReviewContainerSpec]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

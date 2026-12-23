@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -1031,14 +1032,14 @@ var compositePodGroupSchedulingConstraintsFields = diefields.Table{Of: (*Composi
 
 // topology defines the topology constraints for the composite pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
-func (d *CompositePodGroupSchedulingConstraintsDie) Topology() *diefields.List[TopologyConstraint, *TopologyConstraintDie] {
-	return diefields.ListOf[TopologyConstraint, *TopologyConstraintDie](d, &compositePodGroupSchedulingConstraintsFields, 0)
+func (d *CompositePodGroupSchedulingConstraintsDie) Topology() *TopologyConstraintItems {
+	return &TopologyConstraintItems{ListBase: diefields.ListOf(d, &compositePodGroupSchedulingConstraintsFields, 0)}
 }
 
 // topology defines the topology constraints for the composite pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
-func (d *CompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut] {
-	return diefields.ListMutOf[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut](d, &compositePodGroupSchedulingConstraintsFields, 0)
+func (d *CompositePodGroupSchedulingConstraintsDieMut) Topology() *TopologyConstraintItemsMut {
+	return &TopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &compositePodGroupSchedulingConstraintsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1481,7 +1482,7 @@ func (*CompositePodGroupStatusDieMut) DieValue(*CompositePodGroupStatus) {}
 var CompositePodGroupStatusBlank = diebase.BlankOf(new(CompositePodGroupStatusDie), nil)
 
 var compositePodGroupStatusFields = diefields.Table{Of: (*CompositePodGroupStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions represent the latest observations of the CompositePodGroup's state.
@@ -1508,7 +1509,7 @@ var compositePodGroupStatusFields = diefields.Table{Of: (*CompositePodGroupStatu
 //   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &compositePodGroupStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &compositePodGroupStatusFields, 0)}
 }
 
 // conditions represent the latest observations of the CompositePodGroup's state.
@@ -1535,7 +1536,7 @@ func (d *CompositePodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
 //   - "PreemptionByScheduler": The CompositePodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *CompositePodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &compositePodGroupStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &compositePodGroupStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1631,8 +1632,8 @@ var compositePodGroupTemplateFields = diefields.Table{Of: (*CompositePodGroupTem
 	{Wire: "priorityClassName", Type: (*string)(nil)},
 	{Wire: "priority", Type: (**int32)(nil)},
 	{Wire: "preemptionPolicy", Type: (**PreemptionPolicy)(nil)},
-	{Wire: "podGroupTemplates", Kind: diefields.KeyedBy, Type: (*PodGroupTemplate)(nil), Die: (*PodGroupTemplateDie)(nil), DieMut: (*PodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupTemplate) string { return e.Name }},
-	{Wire: "compositePodGroupTemplates", Kind: diefields.KeyedBy, Type: (*CompositePodGroupTemplate)(nil), Die: (*CompositePodGroupTemplateDie)(nil), DieMut: (*CompositePodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e CompositePodGroupTemplate) string { return e.Name }},
+	{Wire: "podGroupTemplates", Kind: diefields.KeyedBy, Type: (*PodGroupTemplate)(nil), Die: (*PodGroupTemplateDie)(nil), DieMut: (*PodGroupTemplateDieMut)(nil)},
+	{Wire: "compositePodGroupTemplates", Kind: diefields.KeyedBy, Type: (*CompositePodGroupTemplate)(nil), Die: (*CompositePodGroupTemplateDie)(nil), DieMut: (*CompositePodGroupTemplateDieMut)(nil)},
 }}
 
 // name is a unique identifier for the CompositePodGroupTemplate within the Workload.
@@ -1685,14 +1686,14 @@ func (d *CompositePodGroupTemplateDie) PreemptionPolicy() diefields.Optional[Pre
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDie) PodGroupTemplates() *PodGroupTemplateListMap {
-	return diefields.ListMapOf[PodGroupTemplate, *PodGroupTemplateDie, string](d, &compositePodGroupTemplateFields, 7)
+	return &PodGroupTemplateListMap{ListMapBase: diefields.ListMapOf(d, &compositePodGroupTemplateFields, 7)}
 }
 
 // compositePodGroupTemplates is the list of templates for children CompositePodGroups.
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDie) CompositePodGroupTemplates() *CompositePodGroupTemplateListMap {
-	return diefields.ListMapOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, string](d, &compositePodGroupTemplateFields, 8)
+	return &CompositePodGroupTemplateListMap{ListMapBase: diefields.ListMapOf(d, &compositePodGroupTemplateFields, 8)}
 }
 
 // name is a unique identifier for the CompositePodGroupTemplate within the Workload.
@@ -1745,14 +1746,14 @@ func (d *CompositePodGroupTemplateDieMut) PreemptionPolicy() diefields.OptionalM
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf[PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string](d, &compositePodGroupTemplateFields, 7)
+	return &PodGroupTemplateListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &compositePodGroupTemplateFields, 7)}
 }
 
 // compositePodGroupTemplates is the list of templates for children CompositePodGroups.
 // The maximum number of templates is 8. At least one entry in CompositePodGroupTemplates
 // or PodGroupTemplates must be set.
 func (d *CompositePodGroupTemplateDieMut) CompositePodGroupTemplates() *CompositePodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string](d, &compositePodGroupTemplateFields, 8)
+	return &CompositePodGroupTemplateListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &compositePodGroupTemplateFields, 8)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2658,14 +2659,14 @@ var podGroupSchedulingConstraintsFields = diefields.Table{Of: (*PodGroupScheduli
 
 // topology defines the topology constraints for the pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
-func (d *PodGroupSchedulingConstraintsDie) Topology() *diefields.List[TopologyConstraint, *TopologyConstraintDie] {
-	return diefields.ListOf[TopologyConstraint, *TopologyConstraintDie](d, &podGroupSchedulingConstraintsFields, 0)
+func (d *PodGroupSchedulingConstraintsDie) Topology() *TopologyConstraintItems {
+	return &TopologyConstraintItems{ListBase: diefields.ListOf(d, &podGroupSchedulingConstraintsFields, 0)}
 }
 
 // topology defines the topology constraints for the pod group.
 // Currently only a single topology constraint can be specified. This may change in the future.
-func (d *PodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut] {
-	return diefields.ListMutOf[TopologyConstraint, *TopologyConstraintDie, *TopologyConstraintDieMut](d, &podGroupSchedulingConstraintsFields, 0)
+func (d *PodGroupSchedulingConstraintsDieMut) Topology() *TopologyConstraintItemsMut {
+	return &TopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &podGroupSchedulingConstraintsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2873,7 +2874,7 @@ var podGroupSpecFields = diefields.Table{Of: (*PodGroupSpec)(nil), Annotated: &a
 	{Wire: "workloadRef", Kind: diefields.Struct, Die: (*WorkloadReferenceDie)(nil), DieMut: (*WorkloadReferenceDieMut)(nil)},
 	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*PodGroupSchedulingPolicyDie)(nil), DieMut: (*PodGroupSchedulingPolicyDieMut)(nil)},
 	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*PodGroupSchedulingConstraintsDie)(nil), DieMut: (*PodGroupSchedulingConstraintsDieMut)(nil)},
-	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaim)(nil), Die: (*PodGroupResourceClaimDie)(nil), DieMut: (*PodGroupResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupResourceClaim) string { return e.Name }},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaim)(nil), Die: (*PodGroupResourceClaimDie)(nil), DieMut: (*PodGroupResourceClaimDieMut)(nil)},
 	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*DisruptionModeDie)(nil), DieMut: (*DisruptionModeDieMut)(nil)},
 	{Wire: "priorityClassName", Type: (*string)(nil)},
 	{Wire: "priority", Type: (**int32)(nil)},
@@ -2921,7 +2922,7 @@ func (d *PodGroupSpecDie) SchedulingConstraints() *PodGroupSchedulingConstraints
 //
 // This field is immutable.
 func (d *PodGroupSpecDie) ResourceClaims() *PodGroupResourceClaimListMap {
-	return diefields.ListMapOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, string](d, &podGroupSpecFields, 4)
+	return &PodGroupResourceClaimListMap{ListMapBase: diefields.ListMapOf(d, &podGroupSpecFields, 4)}
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
@@ -3002,7 +3003,7 @@ func (d *PodGroupSpecDieMut) SchedulingConstraints() *PodGroupSchedulingConstrai
 //
 // This field is immutable.
 func (d *PodGroupSpecDieMut) ResourceClaims() *PodGroupResourceClaimListMapMut {
-	return diefields.ListMapMutOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string](d, &podGroupSpecFields, 4)
+	return &PodGroupResourceClaimListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podGroupSpecFields, 4)}
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
@@ -3120,8 +3121,8 @@ func (*PodGroupStatusDieMut) DieValue(*PodGroupStatus) {}
 var PodGroupStatusBlank = diebase.BlankOf(new(PodGroupStatusDie), nil)
 
 var podGroupStatusFields = diefields.Table{Of: (*PodGroupStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
-	{Wire: "resourceClaimStatuses", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaimStatus)(nil), Die: (*PodGroupResourceClaimStatusDie)(nil), DieMut: (*PodGroupResourceClaimStatusDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupResourceClaimStatus) string { return e.Name }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
+	{Wire: "resourceClaimStatuses", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaimStatus)(nil), Die: (*PodGroupResourceClaimStatusDie)(nil), DieMut: (*PodGroupResourceClaimStatusDieMut)(nil)},
 }}
 
 // conditions represent the latest observations of the PodGroup's state.
@@ -3146,12 +3147,12 @@ var podGroupStatusFields = diefields.Table{Of: (*PodGroupStatus)(nil), Annotated
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &podGroupStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &podGroupStatusFields, 0)}
 }
 
 // resourceClaimStatuses is status of resource claims.
 func (d *PodGroupStatusDie) ResourceClaimStatuses() *PodGroupResourceClaimStatusListMap {
-	return diefields.ListMapOf[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, string](d, &podGroupStatusFields, 1)
+	return &PodGroupResourceClaimStatusListMap{ListMapBase: diefields.ListMapOf(d, &podGroupStatusFields, 1)}
 }
 
 // conditions represent the latest observations of the PodGroup's state.
@@ -3176,12 +3177,12 @@ func (d *PodGroupStatusDie) ResourceClaimStatuses() *PodGroupResourceClaimStatus
 //   - "PreemptionByScheduler": The PodGroup was preempted by the scheduler to make room for
 //     higher-priority CompositePodGroups, PodGroups or Pods.
 func (d *PodGroupStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &podGroupStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podGroupStatusFields, 0)}
 }
 
 // resourceClaimStatuses is status of resource claims.
 func (d *PodGroupStatusDieMut) ResourceClaimStatuses() *PodGroupResourceClaimStatusListMapMut {
-	return diefields.ListMapMutOf[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, *PodGroupResourceClaimStatusDieMut, string](d, &podGroupStatusFields, 1)
+	return &PodGroupResourceClaimStatusListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podGroupStatusFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3265,7 +3266,7 @@ var podGroupTemplateFields = diefields.Table{Of: (*PodGroupTemplate)(nil), Annot
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "schedulingPolicy", Kind: diefields.Struct, Die: (*PodGroupSchedulingPolicyDie)(nil), DieMut: (*PodGroupSchedulingPolicyDieMut)(nil)},
 	{Wire: "schedulingConstraints", Kind: diefields.Struct, Die: (*PodGroupSchedulingConstraintsDie)(nil), DieMut: (*PodGroupSchedulingConstraintsDieMut)(nil)},
-	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaim)(nil), Die: (*PodGroupResourceClaimDie)(nil), DieMut: (*PodGroupResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupResourceClaim) string { return e.Name }},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*PodGroupResourceClaim)(nil), Die: (*PodGroupResourceClaimDie)(nil), DieMut: (*PodGroupResourceClaimDieMut)(nil)},
 	{Wire: "disruptionMode", Kind: diefields.Struct, Die: (*DisruptionModeDie)(nil), DieMut: (*DisruptionModeDieMut)(nil)},
 	{Wire: "priorityClassName", Type: (*string)(nil)},
 	{Wire: "priority", Type: (**int32)(nil)},
@@ -3301,7 +3302,7 @@ func (d *PodGroupTemplateDie) SchedulingConstraints() *PodGroupSchedulingConstra
 //
 // This field is immutable.
 func (d *PodGroupTemplateDie) ResourceClaims() *PodGroupResourceClaimListMap {
-	return diefields.ListMapOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, string](d, &podGroupTemplateFields, 3)
+	return &PodGroupResourceClaimListMap{ListMapBase: diefields.ListMapOf(d, &podGroupTemplateFields, 3)}
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
@@ -3362,7 +3363,7 @@ func (d *PodGroupTemplateDieMut) SchedulingConstraints() *PodGroupSchedulingCons
 //
 // This field is immutable.
 func (d *PodGroupTemplateDieMut) ResourceClaims() *PodGroupResourceClaimListMapMut {
-	return diefields.ListMapMutOf[PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string](d, &podGroupTemplateFields, 3)
+	return &PodGroupResourceClaimListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podGroupTemplateFields, 3)}
 }
 
 // disruptionMode defines the mode in which a given PodGroup can be disrupted.
@@ -4635,8 +4636,8 @@ var WorkloadSpecBlank = diebase.BlankOf(new(WorkloadSpecDie), nil)
 
 var workloadSpecFields = diefields.Table{Of: (*WorkloadSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "controllerRef", Kind: diefields.Struct, Die: (*TypedLocalObjectReferenceDie)(nil), DieMut: (*TypedLocalObjectReferenceDieMut)(nil)},
-	{Wire: "podGroupTemplates", Kind: diefields.KeyedBy, Type: (*PodGroupTemplate)(nil), Die: (*PodGroupTemplateDie)(nil), DieMut: (*PodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e PodGroupTemplate) string { return e.Name }},
-	{Wire: "compositePodGroupTemplates", Kind: diefields.KeyedBy, Type: (*CompositePodGroupTemplate)(nil), Die: (*CompositePodGroupTemplateDie)(nil), DieMut: (*CompositePodGroupTemplateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e CompositePodGroupTemplate) string { return e.Name }},
+	{Wire: "podGroupTemplates", Kind: diefields.KeyedBy, Type: (*PodGroupTemplate)(nil), Die: (*PodGroupTemplateDie)(nil), DieMut: (*PodGroupTemplateDieMut)(nil)},
+	{Wire: "compositePodGroupTemplates", Kind: diefields.KeyedBy, Type: (*CompositePodGroupTemplate)(nil), Die: (*CompositePodGroupTemplateDie)(nil), DieMut: (*CompositePodGroupTemplateDieMut)(nil)},
 }}
 
 // controllerRef is an optional reference to the controlling object, such as a
@@ -4652,7 +4653,7 @@ func (d *WorkloadSpecDie) ControllerRef() *TypedLocalObjectReferenceDie {
 // Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 func (d *WorkloadSpecDie) PodGroupTemplates() *PodGroupTemplateListMap {
-	return diefields.ListMapOf[PodGroupTemplate, *PodGroupTemplateDie, string](d, &workloadSpecFields, 1)
+	return &PodGroupTemplateListMap{ListMapBase: diefields.ListMapOf(d, &workloadSpecFields, 1)}
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
@@ -4662,7 +4663,7 @@ func (d *WorkloadSpecDie) PodGroupTemplates() *PodGroupTemplateListMap {
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
 func (d *WorkloadSpecDie) CompositePodGroupTemplates() *CompositePodGroupTemplateListMap {
-	return diefields.ListMapOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, string](d, &workloadSpecFields, 2)
+	return &CompositePodGroupTemplateListMap{ListMapBase: diefields.ListMapOf(d, &workloadSpecFields, 2)}
 }
 
 // controllerRef is an optional reference to the controlling object, such as a
@@ -4678,7 +4679,7 @@ func (d *WorkloadSpecDieMut) ControllerRef() *TypedLocalObjectReferenceDieMut {
 // Existing templates may still be updated where their individual fields allow it.
 // Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
 func (d *WorkloadSpecDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf[PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string](d, &workloadSpecFields, 1)
+	return &PodGroupTemplateListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &workloadSpecFields, 1)}
 }
 
 // compositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
@@ -4688,7 +4689,7 @@ func (d *WorkloadSpecDieMut) PodGroupTemplates() *PodGroupTemplateListMapMut {
 //
 // This field is used only when the CompositePodGroup feature gate is enabled.
 func (d *WorkloadSpecDieMut) CompositePodGroupTemplates() *CompositePodGroupTemplateListMapMut {
-	return diefields.ListMapMutOf[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string](d, &workloadSpecFields, 2)
+	return &CompositePodGroupTemplateListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &workloadSpecFields, 2)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4755,29 +4756,646 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Workload":          {Plural: "workloads", Singular: "workload", Namespaced: true},
 })
 
-// CompositePodGroupTemplateListMap is the list map of an immutable die's CompositePodGroupTemplate elements, keyed by name.
-type CompositePodGroupTemplateListMap = diefields.ListMap[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// CompositePodGroupTemplateListMapMut is the list map of a mutable die's CompositePodGroupTemplate elements, keyed by name.
-type CompositePodGroupTemplateListMapMut = diefields.ListMapMut[CompositePodGroupTemplate, *CompositePodGroupTemplateDie, *CompositePodGroupTemplateDieMut, string]
+// CompositePodGroupTemplateListMap is the list map of an immutable die's CompositePodGroupTemplate elements, keyed
+// by name: see [diefields.ListMap].
+type CompositePodGroupTemplateListMap struct{ diefields.ListMapBase }
 
-// PodGroupResourceClaimListMap is the list map of an immutable die's PodGroupResourceClaim elements, keyed by name.
-type PodGroupResourceClaimListMap = diefields.ListMap[PodGroupResourceClaim, *PodGroupResourceClaimDie, string]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CompositePodGroupTemplateListMap) DieValue(*[]CompositePodGroupTemplate) {}
 
-// PodGroupResourceClaimListMapMut is the list map of a mutable die's PodGroupResourceClaim elements, keyed by name.
-type PodGroupResourceClaimListMapMut = diefields.ListMapMut[PodGroupResourceClaim, *PodGroupResourceClaimDie, *PodGroupResourceClaimDieMut, string]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CompositePodGroupTemplateListMap) Get() []CompositePodGroupTemplate {
+	return diefields.ListMapValue(&l.ListMapBase).([]CompositePodGroupTemplate)
+}
 
-// PodGroupResourceClaimStatusListMap is the list map of an immutable die's PodGroupResourceClaimStatus elements, keyed by name.
-type PodGroupResourceClaimStatusListMap = diefields.ListMap[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, string]
+// At returns the element with key k, which its die's first write creates.
+func (l *CompositePodGroupTemplateListMap) At(k string) *CompositePodGroupTemplateDie {
+	d := new(CompositePodGroupTemplateDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
 
-// PodGroupResourceClaimStatusListMapMut is the list map of a mutable die's PodGroupResourceClaimStatus elements, keyed by name.
-type PodGroupResourceClaimStatusListMapMut = diefields.ListMapMut[PodGroupResourceClaimStatus, *PodGroupResourceClaimStatusDie, *PodGroupResourceClaimStatusDieMut, string]
+// Has reports whether an element with key k exists.
+func (l *CompositePodGroupTemplateListMap) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
 
-// PodGroupTemplateListMap is the list map of an immutable die's PodGroupTemplate elements, keyed by name.
-type PodGroupTemplateListMap = diefields.ListMap[PodGroupTemplate, *PodGroupTemplateDie, string]
+// Lookup returns the element with key k, and whether it exists.
+func (l *CompositePodGroupTemplateListMap) Lookup(k string) (*CompositePodGroupTemplateDie, bool) {
+	return l.At(k), l.Has(k)
+}
 
-// PodGroupTemplateListMapMut is the list map of a mutable die's PodGroupTemplate elements, keyed by name.
-type PodGroupTemplateListMapMut = diefields.ListMapMut[PodGroupTemplate, *PodGroupTemplateDie, *PodGroupTemplateDieMut, string]
+// Keys returns the element keys, in list order.
+func (l *CompositePodGroupTemplateListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CompositePodGroupTemplate)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CompositePodGroupTemplateListMap) All() iter.Seq2[string, *CompositePodGroupTemplateDie] {
+	return func(yield func(string, *CompositePodGroupTemplateDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CompositePodGroupTemplateListMapMut is the list map of a mutable die's CompositePodGroupTemplate elements, keyed
+// by name: see [diefields.ListMapMut].
+type CompositePodGroupTemplateListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CompositePodGroupTemplateListMapMut) DieValue(*[]CompositePodGroupTemplate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CompositePodGroupTemplateListMapMut) Get() []CompositePodGroupTemplate {
+	return diefields.ListMapValue(&l.ListMapBase).([]CompositePodGroupTemplate)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CompositePodGroupTemplateListMapMut) At(k string) *CompositePodGroupTemplateDieMut {
+	d := new(CompositePodGroupTemplateDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CompositePodGroupTemplateListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CompositePodGroupTemplateListMapMut) Lookup(k string) (*CompositePodGroupTemplateDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CompositePodGroupTemplateListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CompositePodGroupTemplate)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CompositePodGroupTemplateListMapMut) All() iter.Seq2[string, *CompositePodGroupTemplateDieMut] {
+	return func(yield func(string, *CompositePodGroupTemplateDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CompositePodGroupTemplateListMapMut) DieReadOnly() *CompositePodGroupTemplateListMap {
+	return &CompositePodGroupTemplateListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CompositePodGroupTemplateListMapMut) Remove(k string) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CompositePodGroupTemplateListMapMut) Set(c CompositePodGroupTemplate) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CompositePodGroupTemplateListMapMut) Replace(src diebase.LocatedAs[[]CompositePodGroupTemplate]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CompositePodGroupTemplateListMapMut) DieObserveEach(fn func(e *CompositePodGroupTemplateDieMut, c diebase.Change[*CompositePodGroupTemplateDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CompositePodGroupTemplateDieMut), new(CompositePodGroupTemplateDie), new(CompositePodGroupTemplateDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CompositePodGroupTemplateDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupResourceClaimListMap is the list map of an immutable die's PodGroupResourceClaim elements, keyed
+// by name: see [diefields.ListMap].
+type PodGroupResourceClaimListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodGroupResourceClaimListMap) DieValue(*[]PodGroupResourceClaim) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodGroupResourceClaimListMap) Get() []PodGroupResourceClaim {
+	return diefields.ListMapValue(&l.ListMapBase).([]PodGroupResourceClaim)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PodGroupResourceClaimListMap) At(k string) *PodGroupResourceClaimDie {
+	d := new(PodGroupResourceClaimDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PodGroupResourceClaimListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PodGroupResourceClaimListMap) Lookup(k string) (*PodGroupResourceClaimDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PodGroupResourceClaimListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PodGroupResourceClaim)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PodGroupResourceClaimListMap) All() iter.Seq2[string, *PodGroupResourceClaimDie] {
+	return func(yield func(string, *PodGroupResourceClaimDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupResourceClaimListMapMut is the list map of a mutable die's PodGroupResourceClaim elements, keyed
+// by name: see [diefields.ListMapMut].
+type PodGroupResourceClaimListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodGroupResourceClaimListMapMut) DieValue(*[]PodGroupResourceClaim) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodGroupResourceClaimListMapMut) Get() []PodGroupResourceClaim {
+	return diefields.ListMapValue(&l.ListMapBase).([]PodGroupResourceClaim)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PodGroupResourceClaimListMapMut) At(k string) *PodGroupResourceClaimDieMut {
+	d := new(PodGroupResourceClaimDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PodGroupResourceClaimListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PodGroupResourceClaimListMapMut) Lookup(k string) (*PodGroupResourceClaimDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PodGroupResourceClaimListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PodGroupResourceClaim)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PodGroupResourceClaimListMapMut) All() iter.Seq2[string, *PodGroupResourceClaimDieMut] {
+	return func(yield func(string, *PodGroupResourceClaimDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *PodGroupResourceClaimListMapMut) DieReadOnly() *PodGroupResourceClaimListMap {
+	return &PodGroupResourceClaimListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *PodGroupResourceClaimListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *PodGroupResourceClaimListMapMut) Set(c PodGroupResourceClaim) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PodGroupResourceClaimListMapMut) Replace(src diebase.LocatedAs[[]PodGroupResourceClaim]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *PodGroupResourceClaimListMapMut) DieObserveEach(fn func(e *PodGroupResourceClaimDieMut, c diebase.Change[*PodGroupResourceClaimDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(PodGroupResourceClaimDieMut), new(PodGroupResourceClaimDie), new(PodGroupResourceClaimDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*PodGroupResourceClaimDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupResourceClaimStatusListMap is the list map of an immutable die's PodGroupResourceClaimStatus elements, keyed
+// by name: see [diefields.ListMap].
+type PodGroupResourceClaimStatusListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodGroupResourceClaimStatusListMap) DieValue(*[]PodGroupResourceClaimStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodGroupResourceClaimStatusListMap) Get() []PodGroupResourceClaimStatus {
+	return diefields.ListMapValue(&l.ListMapBase).([]PodGroupResourceClaimStatus)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PodGroupResourceClaimStatusListMap) At(k string) *PodGroupResourceClaimStatusDie {
+	d := new(PodGroupResourceClaimStatusDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PodGroupResourceClaimStatusListMap) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PodGroupResourceClaimStatusListMap) Lookup(k string) (*PodGroupResourceClaimStatusDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PodGroupResourceClaimStatusListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PodGroupResourceClaimStatus)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PodGroupResourceClaimStatusListMap) All() iter.Seq2[string, *PodGroupResourceClaimStatusDie] {
+	return func(yield func(string, *PodGroupResourceClaimStatusDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupResourceClaimStatusListMapMut is the list map of a mutable die's PodGroupResourceClaimStatus elements, keyed
+// by name: see [diefields.ListMapMut].
+type PodGroupResourceClaimStatusListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodGroupResourceClaimStatusListMapMut) DieValue(*[]PodGroupResourceClaimStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodGroupResourceClaimStatusListMapMut) Get() []PodGroupResourceClaimStatus {
+	return diefields.ListMapValue(&l.ListMapBase).([]PodGroupResourceClaimStatus)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PodGroupResourceClaimStatusListMapMut) At(k string) *PodGroupResourceClaimStatusDieMut {
+	d := new(PodGroupResourceClaimStatusDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PodGroupResourceClaimStatusListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PodGroupResourceClaimStatusListMapMut) Lookup(k string) (*PodGroupResourceClaimStatusDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PodGroupResourceClaimStatusListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PodGroupResourceClaimStatus)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PodGroupResourceClaimStatusListMapMut) All() iter.Seq2[string, *PodGroupResourceClaimStatusDieMut] {
+	return func(yield func(string, *PodGroupResourceClaimStatusDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *PodGroupResourceClaimStatusListMapMut) DieReadOnly() *PodGroupResourceClaimStatusListMap {
+	return &PodGroupResourceClaimStatusListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *PodGroupResourceClaimStatusListMapMut) Remove(k string) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *PodGroupResourceClaimStatusListMapMut) Set(c PodGroupResourceClaimStatus) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PodGroupResourceClaimStatusListMapMut) Replace(src diebase.LocatedAs[[]PodGroupResourceClaimStatus]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *PodGroupResourceClaimStatusListMapMut) DieObserveEach(fn func(e *PodGroupResourceClaimStatusDieMut, c diebase.Change[*PodGroupResourceClaimStatusDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(PodGroupResourceClaimStatusDieMut), new(PodGroupResourceClaimStatusDie), new(PodGroupResourceClaimStatusDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*PodGroupResourceClaimStatusDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupTemplateListMap is the list map of an immutable die's PodGroupTemplate elements, keyed
+// by name: see [diefields.ListMap].
+type PodGroupTemplateListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodGroupTemplateListMap) DieValue(*[]PodGroupTemplate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodGroupTemplateListMap) Get() []PodGroupTemplate {
+	return diefields.ListMapValue(&l.ListMapBase).([]PodGroupTemplate)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PodGroupTemplateListMap) At(k string) *PodGroupTemplateDie {
+	d := new(PodGroupTemplateDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PodGroupTemplateListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PodGroupTemplateListMap) Lookup(k string) (*PodGroupTemplateDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PodGroupTemplateListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PodGroupTemplate)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PodGroupTemplateListMap) All() iter.Seq2[string, *PodGroupTemplateDie] {
+	return func(yield func(string, *PodGroupTemplateDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodGroupTemplateListMapMut is the list map of a mutable die's PodGroupTemplate elements, keyed
+// by name: see [diefields.ListMapMut].
+type PodGroupTemplateListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodGroupTemplateListMapMut) DieValue(*[]PodGroupTemplate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodGroupTemplateListMapMut) Get() []PodGroupTemplate {
+	return diefields.ListMapValue(&l.ListMapBase).([]PodGroupTemplate)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *PodGroupTemplateListMapMut) At(k string) *PodGroupTemplateDieMut {
+	d := new(PodGroupTemplateDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *PodGroupTemplateListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *PodGroupTemplateListMapMut) Lookup(k string) (*PodGroupTemplateDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *PodGroupTemplateListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]PodGroupTemplate)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *PodGroupTemplateListMapMut) All() iter.Seq2[string, *PodGroupTemplateDieMut] {
+	return func(yield func(string, *PodGroupTemplateDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *PodGroupTemplateListMapMut) DieReadOnly() *PodGroupTemplateListMap {
+	return &PodGroupTemplateListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *PodGroupTemplateListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *PodGroupTemplateListMapMut) Set(c PodGroupTemplate) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PodGroupTemplateListMapMut) Replace(src diebase.LocatedAs[[]PodGroupTemplate]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *PodGroupTemplateListMapMut) DieObserveEach(fn func(e *PodGroupTemplateDieMut, c diebase.Change[*PodGroupTemplateDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(PodGroupTemplateDieMut), new(PodGroupTemplateDie), new(PodGroupTemplateDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*PodGroupTemplateDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologyConstraintItems is the handle of a list of TopologyConstraint elements of an immutable die: see
+// [diefields.List].
+type TopologyConstraintItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TopologyConstraintItems) DieValue(*[]TopologyConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TopologyConstraintItems) Get() []TopologyConstraint {
+	return diefields.ListValue(&l.ListBase).([]TopologyConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TopologyConstraintItems) Lookup() ([]TopologyConstraint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TopologyConstraintItems) At(i int) *TopologyConstraintDie {
+	d := new(TopologyConstraintDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TopologyConstraintItems) All() iter.Seq2[int, *TopologyConstraintDie] {
+	return func(yield func(int, *TopologyConstraintDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologyConstraintItemsMut is the handle of a list of TopologyConstraint elements of a mutable die: see
+// [diefields.ListMut].
+type TopologyConstraintItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TopologyConstraintItemsMut) DieValue(*[]TopologyConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TopologyConstraintItemsMut) Get() []TopologyConstraint {
+	return diefields.ListValue(&l.ListBase).([]TopologyConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TopologyConstraintItemsMut) Lookup() ([]TopologyConstraint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TopologyConstraintItemsMut) At(i int) *TopologyConstraintDieMut {
+	d := new(TopologyConstraintDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TopologyConstraintItemsMut) All() iter.Seq2[int, *TopologyConstraintDieMut] {
+	return func(yield func(int, *TopologyConstraintDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TopologyConstraintItemsMut) DieReadOnly() *TopologyConstraintItems {
+	return &TopologyConstraintItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TopologyConstraintItemsMut) Set(items ...diebase.LocatedAs[TopologyConstraint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TopologyConstraintItemsMut) SetValue(items ...TopologyConstraint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TopologyConstraintItemsMut) Append(items ...diebase.LocatedAs[TopologyConstraint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TopologyConstraintItemsMut) AppendValue(items ...TopologyConstraint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TopologyConstraintItemsMut) Replace(src diebase.LocatedAs[[]TopologyConstraint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

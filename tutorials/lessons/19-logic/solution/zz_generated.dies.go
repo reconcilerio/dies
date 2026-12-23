@@ -21,6 +21,7 @@ limitations under the License.
 package orders
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -457,15 +458,15 @@ func (*OrderSpecDieMut) DieValue(*OrderSpec) {}
 var OrderSpecBlank = diebase.BlankOf(new(OrderSpecDie), nil)
 
 var orderSpecFields = diefields.Table{Of: (*OrderSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "items", Kind: diefields.KeyedBy, Type: (*OrderItem)(nil), Die: (*OrderItemDie)(nil), DieMut: (*OrderItemDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e OrderItem) string { return e.Name }},
+	{Wire: "items", Kind: diefields.KeyedBy, Type: (*OrderItem)(nil), Die: (*OrderItemDie)(nil), DieMut: (*OrderItemDieMut)(nil)},
 }}
 
 func (d *OrderSpecDie) Items() *OrderItemListMap {
-	return diefields.ListMapOf[OrderItem, *OrderItemDie, string](d, &orderSpecFields, 0)
+	return &OrderItemListMap{ListMapBase: diefields.ListMapOf(d, &orderSpecFields, 0)}
 }
 
 func (d *OrderSpecDieMut) Items() *OrderItemListMapMut {
-	return diefields.ListMapMutOf[OrderItem, *OrderItemDie, *OrderItemDieMut, string](d, &orderSpecFields, 0)
+	return &OrderItemListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &orderSpecFields, 0)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -507,11 +508,130 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Order": {Plural: "orders", Singular: "order", Namespaced: true},
 })
 
-// OrderItemListMap is the list map of an immutable die's OrderItem elements, keyed by name.
-type OrderItemListMap = diefields.ListMap[OrderItem, *OrderItemDie, string]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// OrderItemListMapMut is the list map of a mutable die's OrderItem elements, keyed by name.
-type OrderItemListMapMut = diefields.ListMapMut[OrderItem, *OrderItemDie, *OrderItemDieMut, string]
+// OrderItemListMap is the list map of an immutable die's OrderItem elements, keyed
+// by name: see [diefields.ListMap].
+type OrderItemListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*OrderItemListMap) DieValue(*[]OrderItem) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *OrderItemListMap) Get() []OrderItem {
+	return diefields.ListMapValue(&l.ListMapBase).([]OrderItem)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *OrderItemListMap) At(k string) *OrderItemDie {
+	d := new(OrderItemDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *OrderItemListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *OrderItemListMap) Lookup(k string) (*OrderItemDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *OrderItemListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]OrderItem)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *OrderItemListMap) All() iter.Seq2[string, *OrderItemDie] {
+	return func(yield func(string, *OrderItemDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// OrderItemListMapMut is the list map of a mutable die's OrderItem elements, keyed
+// by name: see [diefields.ListMapMut].
+type OrderItemListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*OrderItemListMapMut) DieValue(*[]OrderItem) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *OrderItemListMapMut) Get() []OrderItem {
+	return diefields.ListMapValue(&l.ListMapBase).([]OrderItem)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *OrderItemListMapMut) At(k string) *OrderItemDieMut {
+	d := new(OrderItemDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *OrderItemListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *OrderItemListMapMut) Lookup(k string) (*OrderItemDieMut, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *OrderItemListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]OrderItem)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Name
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *OrderItemListMapMut) All() iter.Seq2[string, *OrderItemDieMut] {
+	return func(yield func(string, *OrderItemDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *OrderItemListMapMut) DieReadOnly() *OrderItemListMap {
+	return &OrderItemListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *OrderItemListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *OrderItemListMapMut) Set(c OrderItem) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *OrderItemListMapMut) Replace(src diebase.LocatedAs[[]OrderItem]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *OrderItemListMapMut) DieObserveEach(fn func(e *OrderItemDieMut, c diebase.Change[*OrderItemDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(OrderItemDieMut), new(OrderItemDie), new(OrderItemDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*OrderItemDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

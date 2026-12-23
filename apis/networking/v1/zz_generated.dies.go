@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -276,13 +277,13 @@ var hTTPIngressRuleValueFields = diefields.Table{Of: (*HTTPIngressRuleValue)(nil
 }}
 
 // paths is a collection of paths that map requests to backends.
-func (d *HTTPIngressRuleValueDie) Paths() *diefields.List[HTTPIngressPath, *HTTPIngressPathDie] {
-	return diefields.ListOf[HTTPIngressPath, *HTTPIngressPathDie](d, &hTTPIngressRuleValueFields, 0)
+func (d *HTTPIngressRuleValueDie) Paths() *HTTPIngressPathItems {
+	return &HTTPIngressPathItems{ListBase: diefields.ListOf(d, &hTTPIngressRuleValueFields, 0)}
 }
 
 // paths is a collection of paths that map requests to backends.
-func (d *HTTPIngressRuleValueDieMut) Paths() *diefields.ListMut[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut] {
-	return diefields.ListMutOf[HTTPIngressPath, *HTTPIngressPathDie, *HTTPIngressPathDieMut](d, &hTTPIngressRuleValueFields, 0)
+func (d *HTTPIngressRuleValueDieMut) Paths() *HTTPIngressPathItemsMut {
+	return &HTTPIngressPathItemsMut{ListMutBase: diefields.ListMutOf(d, &hTTPIngressRuleValueFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -769,8 +770,8 @@ func (d *IPBlockDie) CIDR() diefields.Value[string] {
 // except is a slice of CIDRs that should not be included within an IPBlock
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
 // Except values will be rejected if they are outside the cidr range
-func (d *IPBlockDie) Except() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &iPBlockFields, 1)
+func (d *IPBlockDie) Except() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &iPBlockFields, 1)}
 }
 
 // cidr is a string representing the IPBlock
@@ -782,8 +783,8 @@ func (d *IPBlockDieMut) CIDR() diefields.ValueMut[string] {
 // except is a slice of CIDRs that should not be included within an IPBlock
 // Valid examples are "192.168.1.0/24" or "2001:db8::/64"
 // Except values will be rejected if they are outside the cidr range
-func (d *IPBlockDieMut) Except() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &iPBlockFields, 1)
+func (d *IPBlockDieMut) Except() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &iPBlockFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1878,8 +1879,8 @@ func (d *IngressLoadBalancerIngressDie) Hostname() diefields.Value[string] {
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
-func (d *IngressLoadBalancerIngressDie) Ports() *diefields.List[IngressPortStatus, *IngressPortStatusDie] {
-	return diefields.ListOf[IngressPortStatus, *IngressPortStatusDie](d, &ingressLoadBalancerIngressFields, 2)
+func (d *IngressLoadBalancerIngressDie) Ports() *IngressPortStatusItems {
+	return &IngressPortStatusItems{ListBase: diefields.ListOf(d, &ingressLoadBalancerIngressFields, 2)}
 }
 
 // ip is set for load-balancer ingress points that are IP based.
@@ -1893,8 +1894,8 @@ func (d *IngressLoadBalancerIngressDieMut) Hostname() diefields.ValueMut[string]
 }
 
 // ports provides information about the ports exposed by this LoadBalancer.
-func (d *IngressLoadBalancerIngressDieMut) Ports() *diefields.ListMut[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut] {
-	return diefields.ListMutOf[IngressPortStatus, *IngressPortStatusDie, *IngressPortStatusDieMut](d, &ingressLoadBalancerIngressFields, 2)
+func (d *IngressLoadBalancerIngressDieMut) Ports() *IngressPortStatusItemsMut {
+	return &IngressPortStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressLoadBalancerIngressFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1987,13 +1988,13 @@ var ingressLoadBalancerStatusFields = diefields.Table{Of: (*IngressLoadBalancerS
 }}
 
 // ingress is a list containing ingress points for the load-balancer.
-func (d *IngressLoadBalancerStatusDie) Ingress() *diefields.List[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie] {
-	return diefields.ListOf[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie](d, &ingressLoadBalancerStatusFields, 0)
+func (d *IngressLoadBalancerStatusDie) Ingress() *IngressLoadBalancerIngressItems {
+	return &IngressLoadBalancerIngressItems{ListBase: diefields.ListOf(d, &ingressLoadBalancerStatusFields, 0)}
 }
 
 // ingress is a list containing ingress points for the load-balancer.
-func (d *IngressLoadBalancerStatusDieMut) Ingress() *diefields.ListMut[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut] {
-	return diefields.ListMutOf[IngressLoadBalancerIngress, *IngressLoadBalancerIngressDie, *IngressLoadBalancerIngressDieMut](d, &ingressLoadBalancerStatusFields, 0)
+func (d *IngressLoadBalancerStatusDieMut) Ingress() *IngressLoadBalancerIngressItemsMut {
+	return &IngressLoadBalancerIngressItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressLoadBalancerStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2615,14 +2616,14 @@ func (d *IngressSpecDie) DefaultBackend() *IngressBackendDie {
 // they will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
-func (d *IngressSpecDie) TLS() *diefields.List[IngressTLS, *IngressTLSDie] {
-	return diefields.ListOf[IngressTLS, *IngressTLSDie](d, &ingressSpecFields, 2)
+func (d *IngressSpecDie) TLS() *IngressTLSItems {
+	return &IngressTLSItems{ListBase: diefields.ListOf(d, &ingressSpecFields, 2)}
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified,
 // or no rule matches, all traffic is sent to the default backend.
-func (d *IngressSpecDie) Rules() *diefields.List[IngressRule, *IngressRuleDie] {
-	return diefields.ListOf[IngressRule, *IngressRuleDie](d, &ingressSpecFields, 3)
+func (d *IngressSpecDie) Rules() *IngressRuleItems {
+	return &IngressRuleItems{ListBase: diefields.ListOf(d, &ingressSpecFields, 3)}
 }
 
 // ingressClassName is the name of an IngressClass cluster resource. Ingress
@@ -2652,14 +2653,14 @@ func (d *IngressSpecDieMut) DefaultBackend() *IngressBackendDieMut {
 // they will be multiplexed on the same port according to the hostname specified
 // through the SNI TLS extension, if the ingress controller fulfilling the
 // ingress supports SNI.
-func (d *IngressSpecDieMut) TLS() *diefields.ListMut[IngressTLS, *IngressTLSDie, *IngressTLSDieMut] {
-	return diefields.ListMutOf[IngressTLS, *IngressTLSDie, *IngressTLSDieMut](d, &ingressSpecFields, 2)
+func (d *IngressSpecDieMut) TLS() *IngressTLSItemsMut {
+	return &IngressTLSItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressSpecFields, 2)}
 }
 
 // rules is a list of host rules used to configure the Ingress. If unspecified,
 // or no rule matches, all traffic is sent to the default backend.
-func (d *IngressSpecDieMut) Rules() *diefields.ListMut[IngressRule, *IngressRuleDie, *IngressRuleDieMut] {
-	return diefields.ListMutOf[IngressRule, *IngressRuleDie, *IngressRuleDieMut](d, &ingressSpecFields, 3)
+func (d *IngressSpecDieMut) Rules() *IngressRuleItemsMut {
+	return &IngressRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressSpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2839,8 +2840,8 @@ var ingressTLSFields = diefields.Table{Of: (*IngressTLS)(nil), Annotated: &annot
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
-func (d *IngressTLSDie) Hosts() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &ingressTLSFields, 0)
+func (d *IngressTLSDie) Hosts() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &ingressTLSFields, 0)}
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -2856,8 +2857,8 @@ func (d *IngressTLSDie) SecretName() diefields.Value[string] {
 // this list must match the name/s used in the tlsSecret. Defaults to the
 // wildcard host setting for the loadbalancer controller fulfilling this
 // Ingress, if left unspecified.
-func (d *IngressTLSDieMut) Hosts() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &ingressTLSFields, 0)
+func (d *IngressTLSDieMut) Hosts() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &ingressTLSFields, 0)}
 }
 
 // secretName is the name of the secret used to terminate TLS traffic on
@@ -3242,8 +3243,8 @@ var networkPolicyEgressRuleFields = diefields.Table{Of: (*NetworkPolicyEgressRul
 // empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows
 // traffic only if the traffic matches at least one port in the list.
-func (d *NetworkPolicyEgressRuleDie) Ports() *diefields.List[NetworkPolicyPort, *NetworkPolicyPortDie] {
-	return diefields.ListOf[NetworkPolicyPort, *NetworkPolicyPortDie](d, &networkPolicyEgressRuleFields, 0)
+func (d *NetworkPolicyEgressRuleDie) Ports() *NetworkPolicyPortItems {
+	return &NetworkPolicyPortItems{ListBase: diefields.ListOf(d, &networkPolicyEgressRuleFields, 0)}
 }
 
 // to is a list of destinations for outgoing traffic of pods selected for this rule.
@@ -3251,8 +3252,8 @@ func (d *NetworkPolicyEgressRuleDie) Ports() *diefields.List[NetworkPolicyPort, 
 // empty or missing, this rule matches all destinations (traffic not restricted by
 // destination). If this field is present and contains at least one item, this rule
 // allows traffic only if the traffic matches at least one item in the to list.
-func (d *NetworkPolicyEgressRuleDie) To() *diefields.List[NetworkPolicyPeer, *NetworkPolicyPeerDie] {
-	return diefields.ListOf[NetworkPolicyPeer, *NetworkPolicyPeerDie](d, &networkPolicyEgressRuleFields, 1)
+func (d *NetworkPolicyEgressRuleDie) To() *NetworkPolicyPeerItems {
+	return &NetworkPolicyPeerItems{ListBase: diefields.ListOf(d, &networkPolicyEgressRuleFields, 1)}
 }
 
 // ports is a list of destination ports for outgoing traffic.
@@ -3260,8 +3261,8 @@ func (d *NetworkPolicyEgressRuleDie) To() *diefields.List[NetworkPolicyPeer, *Ne
 // empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows
 // traffic only if the traffic matches at least one port in the list.
-func (d *NetworkPolicyEgressRuleDieMut) Ports() *diefields.ListMut[NetworkPolicyPort, *NetworkPolicyPortDie, *NetworkPolicyPortDieMut] {
-	return diefields.ListMutOf[NetworkPolicyPort, *NetworkPolicyPortDie, *NetworkPolicyPortDieMut](d, &networkPolicyEgressRuleFields, 0)
+func (d *NetworkPolicyEgressRuleDieMut) Ports() *NetworkPolicyPortItemsMut {
+	return &NetworkPolicyPortItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicyEgressRuleFields, 0)}
 }
 
 // to is a list of destinations for outgoing traffic of pods selected for this rule.
@@ -3269,8 +3270,8 @@ func (d *NetworkPolicyEgressRuleDieMut) Ports() *diefields.ListMut[NetworkPolicy
 // empty or missing, this rule matches all destinations (traffic not restricted by
 // destination). If this field is present and contains at least one item, this rule
 // allows traffic only if the traffic matches at least one item in the to list.
-func (d *NetworkPolicyEgressRuleDieMut) To() *diefields.ListMut[NetworkPolicyPeer, *NetworkPolicyPeerDie, *NetworkPolicyPeerDieMut] {
-	return diefields.ListMutOf[NetworkPolicyPeer, *NetworkPolicyPeerDie, *NetworkPolicyPeerDieMut](d, &networkPolicyEgressRuleFields, 1)
+func (d *NetworkPolicyEgressRuleDieMut) To() *NetworkPolicyPeerItemsMut {
+	return &NetworkPolicyPeerItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicyEgressRuleFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3369,8 +3370,8 @@ var networkPolicyIngressRuleFields = diefields.Table{Of: (*NetworkPolicyIngressR
 // empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows
 // traffic only if the traffic matches at least one port in the list.
-func (d *NetworkPolicyIngressRuleDie) Ports() *diefields.List[NetworkPolicyPort, *NetworkPolicyPortDie] {
-	return diefields.ListOf[NetworkPolicyPort, *NetworkPolicyPortDie](d, &networkPolicyIngressRuleFields, 0)
+func (d *NetworkPolicyIngressRuleDie) Ports() *NetworkPolicyPortItems {
+	return &NetworkPolicyPortItems{ListBase: diefields.ListOf(d, &networkPolicyIngressRuleFields, 0)}
 }
 
 // from is a list of sources which should be able to access the pods selected for this rule.
@@ -3378,8 +3379,8 @@ func (d *NetworkPolicyIngressRuleDie) Ports() *diefields.List[NetworkPolicyPort,
 // empty or missing, this rule matches all sources (traffic not restricted by
 // source). If this field is present and contains at least one item, this rule
 // allows traffic only if the traffic matches at least one item in the from list.
-func (d *NetworkPolicyIngressRuleDie) From() *diefields.List[NetworkPolicyPeer, *NetworkPolicyPeerDie] {
-	return diefields.ListOf[NetworkPolicyPeer, *NetworkPolicyPeerDie](d, &networkPolicyIngressRuleFields, 1)
+func (d *NetworkPolicyIngressRuleDie) From() *NetworkPolicyPeerItems {
+	return &NetworkPolicyPeerItems{ListBase: diefields.ListOf(d, &networkPolicyIngressRuleFields, 1)}
 }
 
 // ports is a list of ports which should be made accessible on the pods selected for
@@ -3387,8 +3388,8 @@ func (d *NetworkPolicyIngressRuleDie) From() *diefields.List[NetworkPolicyPeer, 
 // empty or missing, this rule matches all ports (traffic not restricted by port).
 // If this field is present and contains at least one item, then this rule allows
 // traffic only if the traffic matches at least one port in the list.
-func (d *NetworkPolicyIngressRuleDieMut) Ports() *diefields.ListMut[NetworkPolicyPort, *NetworkPolicyPortDie, *NetworkPolicyPortDieMut] {
-	return diefields.ListMutOf[NetworkPolicyPort, *NetworkPolicyPortDie, *NetworkPolicyPortDieMut](d, &networkPolicyIngressRuleFields, 0)
+func (d *NetworkPolicyIngressRuleDieMut) Ports() *NetworkPolicyPortItemsMut {
+	return &NetworkPolicyPortItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicyIngressRuleFields, 0)}
 }
 
 // from is a list of sources which should be able to access the pods selected for this rule.
@@ -3396,8 +3397,8 @@ func (d *NetworkPolicyIngressRuleDieMut) Ports() *diefields.ListMut[NetworkPolic
 // empty or missing, this rule matches all sources (traffic not restricted by
 // source). If this field is present and contains at least one item, this rule
 // allows traffic only if the traffic matches at least one item in the from list.
-func (d *NetworkPolicyIngressRuleDieMut) From() *diefields.ListMut[NetworkPolicyPeer, *NetworkPolicyPeerDie, *NetworkPolicyPeerDieMut] {
-	return diefields.ListMutOf[NetworkPolicyPeer, *NetworkPolicyPeerDie, *NetworkPolicyPeerDieMut](d, &networkPolicyIngressRuleFields, 1)
+func (d *NetworkPolicyIngressRuleDieMut) From() *NetworkPolicyPeerItemsMut {
+	return &NetworkPolicyPeerItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicyIngressRuleFields, 1)}
 }
 
 // NetworkPolicyList is a list of NetworkPolicy objects.
@@ -3786,8 +3787,8 @@ func (d *NetworkPolicySpecDie) PodSelector() *diemetav1.LabelSelectorDie {
 // across all of the NetworkPolicy objects whose podSelector matches the pod. If
 // this field is empty then this NetworkPolicy does not allow any traffic (and serves
 // solely to ensure that the pods it selects are isolated by default)
-func (d *NetworkPolicySpecDie) Ingress() *diefields.List[NetworkPolicyIngressRule, *NetworkPolicyIngressRuleDie] {
-	return diefields.ListOf[NetworkPolicyIngressRule, *NetworkPolicyIngressRuleDie](d, &networkPolicySpecFields, 1)
+func (d *NetworkPolicySpecDie) Ingress() *NetworkPolicyIngressRuleItems {
+	return &NetworkPolicyIngressRuleItems{ListBase: diefields.ListOf(d, &networkPolicySpecFields, 1)}
 }
 
 // egress is a list of egress rules to be applied to the selected pods. Outgoing traffic
@@ -3797,8 +3798,8 @@ func (d *NetworkPolicySpecDie) Ingress() *diefields.List[NetworkPolicyIngressRul
 // this field is empty then this NetworkPolicy limits all outgoing traffic (and serves
 // solely to ensure that the pods it selects are isolated by default).
 // This field is beta-level in 1.8
-func (d *NetworkPolicySpecDie) Egress() *diefields.List[NetworkPolicyEgressRule, *NetworkPolicyEgressRuleDie] {
-	return diefields.ListOf[NetworkPolicyEgressRule, *NetworkPolicyEgressRuleDie](d, &networkPolicySpecFields, 2)
+func (d *NetworkPolicySpecDie) Egress() *NetworkPolicyEgressRuleItems {
+	return &NetworkPolicyEgressRuleItems{ListBase: diefields.ListOf(d, &networkPolicySpecFields, 2)}
 }
 
 // policyTypes is a list of rule types that the NetworkPolicy relates to.
@@ -3811,8 +3812,8 @@ func (d *NetworkPolicySpecDie) Egress() *diefields.List[NetworkPolicyEgressRule,
 // you must specify a policyTypes value that include "Egress" (since such a policy would not include
 // an egress section and would otherwise default to just [ "Ingress" ]).
 // This field is beta-level in 1.8
-func (d *NetworkPolicySpecDie) PolicyTypes() *diefields.List[PolicyType, diefields.Value[PolicyType]] {
-	return diefields.ValueListOf[PolicyType](d, &networkPolicySpecFields, 3)
+func (d *NetworkPolicySpecDie) PolicyTypes() *PolicyTypeItems {
+	return &PolicyTypeItems{ListBase: diefields.ListOf(d, &networkPolicySpecFields, 3)}
 }
 
 // podSelector selects the pods to which this NetworkPolicy object applies.
@@ -3832,8 +3833,8 @@ func (d *NetworkPolicySpecDieMut) PodSelector() *diemetav1.LabelSelectorDieMut {
 // across all of the NetworkPolicy objects whose podSelector matches the pod. If
 // this field is empty then this NetworkPolicy does not allow any traffic (and serves
 // solely to ensure that the pods it selects are isolated by default)
-func (d *NetworkPolicySpecDieMut) Ingress() *diefields.ListMut[NetworkPolicyIngressRule, *NetworkPolicyIngressRuleDie, *NetworkPolicyIngressRuleDieMut] {
-	return diefields.ListMutOf[NetworkPolicyIngressRule, *NetworkPolicyIngressRuleDie, *NetworkPolicyIngressRuleDieMut](d, &networkPolicySpecFields, 1)
+func (d *NetworkPolicySpecDieMut) Ingress() *NetworkPolicyIngressRuleItemsMut {
+	return &NetworkPolicyIngressRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicySpecFields, 1)}
 }
 
 // egress is a list of egress rules to be applied to the selected pods. Outgoing traffic
@@ -3843,8 +3844,8 @@ func (d *NetworkPolicySpecDieMut) Ingress() *diefields.ListMut[NetworkPolicyIngr
 // this field is empty then this NetworkPolicy limits all outgoing traffic (and serves
 // solely to ensure that the pods it selects are isolated by default).
 // This field is beta-level in 1.8
-func (d *NetworkPolicySpecDieMut) Egress() *diefields.ListMut[NetworkPolicyEgressRule, *NetworkPolicyEgressRuleDie, *NetworkPolicyEgressRuleDieMut] {
-	return diefields.ListMutOf[NetworkPolicyEgressRule, *NetworkPolicyEgressRuleDie, *NetworkPolicyEgressRuleDieMut](d, &networkPolicySpecFields, 2)
+func (d *NetworkPolicySpecDieMut) Egress() *NetworkPolicyEgressRuleItemsMut {
+	return &NetworkPolicyEgressRuleItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicySpecFields, 2)}
 }
 
 // policyTypes is a list of rule types that the NetworkPolicy relates to.
@@ -3857,8 +3858,8 @@ func (d *NetworkPolicySpecDieMut) Egress() *diefields.ListMut[NetworkPolicyEgres
 // you must specify a policyTypes value that include "Egress" (since such a policy would not include
 // an egress section and would otherwise default to just [ "Ingress" ]).
 // This field is beta-level in 1.8
-func (d *NetworkPolicySpecDieMut) PolicyTypes() *diefields.ListMut[PolicyType, diefields.Value[PolicyType], diefields.ValueMut[PolicyType]] {
-	return diefields.ValueListMutOf[PolicyType](d, &networkPolicySpecFields, 3)
+func (d *NetworkPolicySpecDieMut) PolicyTypes() *PolicyTypeItemsMut {
+	return &PolicyTypeItemsMut{ListMutBase: diefields.ListMutOf(d, &networkPolicySpecFields, 3)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4487,15 +4488,15 @@ var serviceCIDRSpecFields = diefields.Table{Of: (*ServiceCIDRSpec)(nil), Annotat
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
-func (d *ServiceCIDRSpecDie) CIDRs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &serviceCIDRSpecFields, 0)
+func (d *ServiceCIDRSpecDie) CIDRs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &serviceCIDRSpecFields, 0)}
 }
 
 // cidrs defines the IP blocks in CIDR notation (e.g. "192.168.0.0/24" or "2001:db8::/64")
 // from which to assign service cluster IPs. Max of two CIDRs is allowed, one of each IP family.
 // This field is immutable.
-func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &serviceCIDRSpecFields, 0)
+func (d *ServiceCIDRSpecDieMut) CIDRs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &serviceCIDRSpecFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4576,19 +4577,19 @@ func (*ServiceCIDRStatusDieMut) DieValue(*ServiceCIDRStatus) {}
 var ServiceCIDRStatusBlank = diebase.BlankOf(new(ServiceCIDRStatusDie), nil)
 
 var serviceCIDRStatusFields = diefields.Table{Of: (*ServiceCIDRStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &serviceCIDRStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &serviceCIDRStatusFields, 0)}
 }
 
 // conditions holds an array of metav1.Condition that describe the state of the ServiceCIDR.
 // Current service state
 func (d *ServiceCIDRStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &serviceCIDRStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &serviceCIDRStatusFields, 0)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4661,6 +4662,1040 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"NetworkPolicy": {Plural: "networkpolicies", Singular: "networkpolicy", Namespaced: true},
 	"ServiceCIDR":   {Plural: "servicecidrs", Singular: "servicecidr", Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HTTPIngressPathItems is the handle of a list of HTTPIngressPath elements of an immutable die: see
+// [diefields.List].
+type HTTPIngressPathItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HTTPIngressPathItems) DieValue(*[]HTTPIngressPath) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HTTPIngressPathItems) Get() []HTTPIngressPath {
+	return diefields.ListValue(&l.ListBase).([]HTTPIngressPath)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HTTPIngressPathItems) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HTTPIngressPathItems) At(i int) *HTTPIngressPathDie {
+	d := new(HTTPIngressPathDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HTTPIngressPathItems) All() iter.Seq2[int, *HTTPIngressPathDie] {
+	return func(yield func(int, *HTTPIngressPathDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// HTTPIngressPathItemsMut is the handle of a list of HTTPIngressPath elements of a mutable die: see
+// [diefields.ListMut].
+type HTTPIngressPathItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*HTTPIngressPathItemsMut) DieValue(*[]HTTPIngressPath) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *HTTPIngressPathItemsMut) Get() []HTTPIngressPath {
+	return diefields.ListValue(&l.ListBase).([]HTTPIngressPath)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *HTTPIngressPathItemsMut) Lookup() ([]HTTPIngressPath, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *HTTPIngressPathItemsMut) At(i int) *HTTPIngressPathDieMut {
+	d := new(HTTPIngressPathDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *HTTPIngressPathItemsMut) All() iter.Seq2[int, *HTTPIngressPathDieMut] {
+	return func(yield func(int, *HTTPIngressPathDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *HTTPIngressPathItemsMut) DieReadOnly() *HTTPIngressPathItems {
+	return &HTTPIngressPathItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *HTTPIngressPathItemsMut) Set(items ...diebase.LocatedAs[HTTPIngressPath]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *HTTPIngressPathItemsMut) SetValue(items ...HTTPIngressPath) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *HTTPIngressPathItemsMut) Append(items ...diebase.LocatedAs[HTTPIngressPath]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *HTTPIngressPathItemsMut) AppendValue(items ...HTTPIngressPath) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *HTTPIngressPathItemsMut) Replace(src diebase.LocatedAs[[]HTTPIngressPath]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressLoadBalancerIngressItems is the handle of a list of IngressLoadBalancerIngress elements of an immutable die: see
+// [diefields.List].
+type IngressLoadBalancerIngressItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressLoadBalancerIngressItems) DieValue(*[]IngressLoadBalancerIngress) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressLoadBalancerIngressItems) Get() []IngressLoadBalancerIngress {
+	return diefields.ListValue(&l.ListBase).([]IngressLoadBalancerIngress)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressLoadBalancerIngressItems) Lookup() ([]IngressLoadBalancerIngress, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *IngressLoadBalancerIngressItems) At(i int) *IngressLoadBalancerIngressDie {
+	d := new(IngressLoadBalancerIngressDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressLoadBalancerIngressItems) All() iter.Seq2[int, *IngressLoadBalancerIngressDie] {
+	return func(yield func(int, *IngressLoadBalancerIngressDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressLoadBalancerIngressItemsMut is the handle of a list of IngressLoadBalancerIngress elements of a mutable die: see
+// [diefields.ListMut].
+type IngressLoadBalancerIngressItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressLoadBalancerIngressItemsMut) DieValue(*[]IngressLoadBalancerIngress) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressLoadBalancerIngressItemsMut) Get() []IngressLoadBalancerIngress {
+	return diefields.ListValue(&l.ListBase).([]IngressLoadBalancerIngress)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressLoadBalancerIngressItemsMut) Lookup() ([]IngressLoadBalancerIngress, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *IngressLoadBalancerIngressItemsMut) At(i int) *IngressLoadBalancerIngressDieMut {
+	d := new(IngressLoadBalancerIngressDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressLoadBalancerIngressItemsMut) All() iter.Seq2[int, *IngressLoadBalancerIngressDieMut] {
+	return func(yield func(int, *IngressLoadBalancerIngressDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressLoadBalancerIngressItemsMut) DieReadOnly() *IngressLoadBalancerIngressItems {
+	return &IngressLoadBalancerIngressItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressLoadBalancerIngressItemsMut) Set(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressLoadBalancerIngressItemsMut) SetValue(items ...IngressLoadBalancerIngress) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressLoadBalancerIngressItemsMut) Append(items ...diebase.LocatedAs[IngressLoadBalancerIngress]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressLoadBalancerIngressItemsMut) AppendValue(items ...IngressLoadBalancerIngress) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressLoadBalancerIngressItemsMut) Replace(src diebase.LocatedAs[[]IngressLoadBalancerIngress]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressPortStatusItems is the handle of a list of IngressPortStatus elements of an immutable die: see
+// [diefields.List].
+type IngressPortStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressPortStatusItems) DieValue(*[]IngressPortStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressPortStatusItems) Get() []IngressPortStatus {
+	return diefields.ListValue(&l.ListBase).([]IngressPortStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressPortStatusItems) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressPortStatusItems) At(i int) *IngressPortStatusDie {
+	d := new(IngressPortStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressPortStatusItems) All() iter.Seq2[int, *IngressPortStatusDie] {
+	return func(yield func(int, *IngressPortStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressPortStatusItemsMut is the handle of a list of IngressPortStatus elements of a mutable die: see
+// [diefields.ListMut].
+type IngressPortStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressPortStatusItemsMut) DieValue(*[]IngressPortStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressPortStatusItemsMut) Get() []IngressPortStatus {
+	return diefields.ListValue(&l.ListBase).([]IngressPortStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressPortStatusItemsMut) Lookup() ([]IngressPortStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressPortStatusItemsMut) At(i int) *IngressPortStatusDieMut {
+	d := new(IngressPortStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressPortStatusItemsMut) All() iter.Seq2[int, *IngressPortStatusDieMut] {
+	return func(yield func(int, *IngressPortStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressPortStatusItemsMut) DieReadOnly() *IngressPortStatusItems {
+	return &IngressPortStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressPortStatusItemsMut) Set(items ...diebase.LocatedAs[IngressPortStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressPortStatusItemsMut) SetValue(items ...IngressPortStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressPortStatusItemsMut) Append(items ...diebase.LocatedAs[IngressPortStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressPortStatusItemsMut) AppendValue(items ...IngressPortStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressPortStatusItemsMut) Replace(src diebase.LocatedAs[[]IngressPortStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressRuleItems is the handle of a list of IngressRule elements of an immutable die: see
+// [diefields.List].
+type IngressRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressRuleItems) DieValue(*[]IngressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressRuleItems) Get() []IngressRule {
+	return diefields.ListValue(&l.ListBase).([]IngressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressRuleItems) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressRuleItems) At(i int) *IngressRuleDie {
+	d := new(IngressRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressRuleItems) All() iter.Seq2[int, *IngressRuleDie] {
+	return func(yield func(int, *IngressRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressRuleItemsMut is the handle of a list of IngressRule elements of a mutable die: see
+// [diefields.ListMut].
+type IngressRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressRuleItemsMut) DieValue(*[]IngressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressRuleItemsMut) Get() []IngressRule {
+	return diefields.ListValue(&l.ListBase).([]IngressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressRuleItemsMut) Lookup() ([]IngressRule, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressRuleItemsMut) At(i int) *IngressRuleDieMut {
+	d := new(IngressRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressRuleItemsMut) All() iter.Seq2[int, *IngressRuleDieMut] {
+	return func(yield func(int, *IngressRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressRuleItemsMut) DieReadOnly() *IngressRuleItems {
+	return &IngressRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressRuleItemsMut) Set(items ...diebase.LocatedAs[IngressRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressRuleItemsMut) SetValue(items ...IngressRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressRuleItemsMut) Append(items ...diebase.LocatedAs[IngressRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressRuleItemsMut) AppendValue(items ...IngressRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressRuleItemsMut) Replace(src diebase.LocatedAs[[]IngressRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressTLSItems is the handle of a list of IngressTLS elements of an immutable die: see
+// [diefields.List].
+type IngressTLSItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressTLSItems) DieValue(*[]IngressTLS) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressTLSItems) Get() []IngressTLS { return diefields.ListValue(&l.ListBase).([]IngressTLS) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressTLSItems) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressTLSItems) At(i int) *IngressTLSDie {
+	d := new(IngressTLSDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressTLSItems) All() iter.Seq2[int, *IngressTLSDie] {
+	return func(yield func(int, *IngressTLSDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// IngressTLSItemsMut is the handle of a list of IngressTLS elements of a mutable die: see
+// [diefields.ListMut].
+type IngressTLSItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*IngressTLSItemsMut) DieValue(*[]IngressTLS) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *IngressTLSItemsMut) Get() []IngressTLS {
+	return diefields.ListValue(&l.ListBase).([]IngressTLS)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *IngressTLSItemsMut) Lookup() ([]IngressTLS, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *IngressTLSItemsMut) At(i int) *IngressTLSDieMut {
+	d := new(IngressTLSDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *IngressTLSItemsMut) All() iter.Seq2[int, *IngressTLSDieMut] {
+	return func(yield func(int, *IngressTLSDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *IngressTLSItemsMut) DieReadOnly() *IngressTLSItems {
+	return &IngressTLSItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *IngressTLSItemsMut) Set(items ...diebase.LocatedAs[IngressTLS]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *IngressTLSItemsMut) SetValue(items ...IngressTLS) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *IngressTLSItemsMut) Append(items ...diebase.LocatedAs[IngressTLS]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *IngressTLSItemsMut) AppendValue(items ...IngressTLS) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *IngressTLSItemsMut) Replace(src diebase.LocatedAs[[]IngressTLS]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyEgressRuleItems is the handle of a list of NetworkPolicyEgressRule elements of an immutable die: see
+// [diefields.List].
+type NetworkPolicyEgressRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyEgressRuleItems) DieValue(*[]NetworkPolicyEgressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyEgressRuleItems) Get() []NetworkPolicyEgressRule {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyEgressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyEgressRuleItems) Lookup() ([]NetworkPolicyEgressRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyEgressRuleItems) At(i int) *NetworkPolicyEgressRuleDie {
+	d := new(NetworkPolicyEgressRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyEgressRuleItems) All() iter.Seq2[int, *NetworkPolicyEgressRuleDie] {
+	return func(yield func(int, *NetworkPolicyEgressRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyEgressRuleItemsMut is the handle of a list of NetworkPolicyEgressRule elements of a mutable die: see
+// [diefields.ListMut].
+type NetworkPolicyEgressRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyEgressRuleItemsMut) DieValue(*[]NetworkPolicyEgressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyEgressRuleItemsMut) Get() []NetworkPolicyEgressRule {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyEgressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyEgressRuleItemsMut) Lookup() ([]NetworkPolicyEgressRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyEgressRuleItemsMut) At(i int) *NetworkPolicyEgressRuleDieMut {
+	d := new(NetworkPolicyEgressRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyEgressRuleItemsMut) All() iter.Seq2[int, *NetworkPolicyEgressRuleDieMut] {
+	return func(yield func(int, *NetworkPolicyEgressRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NetworkPolicyEgressRuleItemsMut) DieReadOnly() *NetworkPolicyEgressRuleItems {
+	return &NetworkPolicyEgressRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NetworkPolicyEgressRuleItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyEgressRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NetworkPolicyEgressRuleItemsMut) SetValue(items ...NetworkPolicyEgressRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NetworkPolicyEgressRuleItemsMut) Append(items ...diebase.LocatedAs[NetworkPolicyEgressRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NetworkPolicyEgressRuleItemsMut) AppendValue(items ...NetworkPolicyEgressRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NetworkPolicyEgressRuleItemsMut) Replace(src diebase.LocatedAs[[]NetworkPolicyEgressRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyIngressRuleItems is the handle of a list of NetworkPolicyIngressRule elements of an immutable die: see
+// [diefields.List].
+type NetworkPolicyIngressRuleItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyIngressRuleItems) DieValue(*[]NetworkPolicyIngressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyIngressRuleItems) Get() []NetworkPolicyIngressRule {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyIngressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyIngressRuleItems) Lookup() ([]NetworkPolicyIngressRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyIngressRuleItems) At(i int) *NetworkPolicyIngressRuleDie {
+	d := new(NetworkPolicyIngressRuleDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyIngressRuleItems) All() iter.Seq2[int, *NetworkPolicyIngressRuleDie] {
+	return func(yield func(int, *NetworkPolicyIngressRuleDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyIngressRuleItemsMut is the handle of a list of NetworkPolicyIngressRule elements of a mutable die: see
+// [diefields.ListMut].
+type NetworkPolicyIngressRuleItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyIngressRuleItemsMut) DieValue(*[]NetworkPolicyIngressRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyIngressRuleItemsMut) Get() []NetworkPolicyIngressRule {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyIngressRule)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyIngressRuleItemsMut) Lookup() ([]NetworkPolicyIngressRule, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyIngressRuleItemsMut) At(i int) *NetworkPolicyIngressRuleDieMut {
+	d := new(NetworkPolicyIngressRuleDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyIngressRuleItemsMut) All() iter.Seq2[int, *NetworkPolicyIngressRuleDieMut] {
+	return func(yield func(int, *NetworkPolicyIngressRuleDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NetworkPolicyIngressRuleItemsMut) DieReadOnly() *NetworkPolicyIngressRuleItems {
+	return &NetworkPolicyIngressRuleItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NetworkPolicyIngressRuleItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyIngressRule]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NetworkPolicyIngressRuleItemsMut) SetValue(items ...NetworkPolicyIngressRule) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NetworkPolicyIngressRuleItemsMut) Append(items ...diebase.LocatedAs[NetworkPolicyIngressRule]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NetworkPolicyIngressRuleItemsMut) AppendValue(items ...NetworkPolicyIngressRule) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NetworkPolicyIngressRuleItemsMut) Replace(src diebase.LocatedAs[[]NetworkPolicyIngressRule]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyPeerItems is the handle of a list of NetworkPolicyPeer elements of an immutable die: see
+// [diefields.List].
+type NetworkPolicyPeerItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyPeerItems) DieValue(*[]NetworkPolicyPeer) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyPeerItems) Get() []NetworkPolicyPeer {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyPeer)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyPeerItems) Lookup() ([]NetworkPolicyPeer, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyPeerItems) At(i int) *NetworkPolicyPeerDie {
+	d := new(NetworkPolicyPeerDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyPeerItems) All() iter.Seq2[int, *NetworkPolicyPeerDie] {
+	return func(yield func(int, *NetworkPolicyPeerDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyPeerItemsMut is the handle of a list of NetworkPolicyPeer elements of a mutable die: see
+// [diefields.ListMut].
+type NetworkPolicyPeerItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyPeerItemsMut) DieValue(*[]NetworkPolicyPeer) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyPeerItemsMut) Get() []NetworkPolicyPeer {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyPeer)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyPeerItemsMut) Lookup() ([]NetworkPolicyPeer, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyPeerItemsMut) At(i int) *NetworkPolicyPeerDieMut {
+	d := new(NetworkPolicyPeerDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyPeerItemsMut) All() iter.Seq2[int, *NetworkPolicyPeerDieMut] {
+	return func(yield func(int, *NetworkPolicyPeerDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NetworkPolicyPeerItemsMut) DieReadOnly() *NetworkPolicyPeerItems {
+	return &NetworkPolicyPeerItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NetworkPolicyPeerItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyPeer]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NetworkPolicyPeerItemsMut) SetValue(items ...NetworkPolicyPeer) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NetworkPolicyPeerItemsMut) Append(items ...diebase.LocatedAs[NetworkPolicyPeer]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NetworkPolicyPeerItemsMut) AppendValue(items ...NetworkPolicyPeer) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NetworkPolicyPeerItemsMut) Replace(src diebase.LocatedAs[[]NetworkPolicyPeer]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyPortItems is the handle of a list of NetworkPolicyPort elements of an immutable die: see
+// [diefields.List].
+type NetworkPolicyPortItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyPortItems) DieValue(*[]NetworkPolicyPort) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyPortItems) Get() []NetworkPolicyPort {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyPort)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyPortItems) Lookup() ([]NetworkPolicyPort, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyPortItems) At(i int) *NetworkPolicyPortDie {
+	d := new(NetworkPolicyPortDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyPortItems) All() iter.Seq2[int, *NetworkPolicyPortDie] {
+	return func(yield func(int, *NetworkPolicyPortDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// NetworkPolicyPortItemsMut is the handle of a list of NetworkPolicyPort elements of a mutable die: see
+// [diefields.ListMut].
+type NetworkPolicyPortItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*NetworkPolicyPortItemsMut) DieValue(*[]NetworkPolicyPort) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *NetworkPolicyPortItemsMut) Get() []NetworkPolicyPort {
+	return diefields.ListValue(&l.ListBase).([]NetworkPolicyPort)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *NetworkPolicyPortItemsMut) Lookup() ([]NetworkPolicyPort, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *NetworkPolicyPortItemsMut) At(i int) *NetworkPolicyPortDieMut {
+	d := new(NetworkPolicyPortDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *NetworkPolicyPortItemsMut) All() iter.Seq2[int, *NetworkPolicyPortDieMut] {
+	return func(yield func(int, *NetworkPolicyPortDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *NetworkPolicyPortItemsMut) DieReadOnly() *NetworkPolicyPortItems {
+	return &NetworkPolicyPortItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *NetworkPolicyPortItemsMut) Set(items ...diebase.LocatedAs[NetworkPolicyPort]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *NetworkPolicyPortItemsMut) SetValue(items ...NetworkPolicyPort) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *NetworkPolicyPortItemsMut) Append(items ...diebase.LocatedAs[NetworkPolicyPort]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *NetworkPolicyPortItemsMut) AppendValue(items ...NetworkPolicyPort) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *NetworkPolicyPortItemsMut) Replace(src diebase.LocatedAs[[]NetworkPolicyPort]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyTypeItems is the handle of a list of PolicyType elements of an immutable die: see
+// [diefields.List].
+type PolicyTypeItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyTypeItems) DieValue(*[]PolicyType) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyTypeItems) Get() []PolicyType { return diefields.ListValue(&l.ListBase).([]PolicyType) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyTypeItems) Lookup() ([]PolicyType, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PolicyTypeItems) At(i int) diefields.Value[PolicyType] {
+	return diefields.ElemValueAt[PolicyType](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyTypeItems) All() iter.Seq2[int, diefields.Value[PolicyType]] {
+	return func(yield func(int, diefields.Value[PolicyType]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PolicyTypeItemsMut is the handle of a list of PolicyType elements of a mutable die: see
+// [diefields.ListMut].
+type PolicyTypeItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PolicyTypeItemsMut) DieValue(*[]PolicyType) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PolicyTypeItemsMut) Get() []PolicyType {
+	return diefields.ListValue(&l.ListBase).([]PolicyType)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PolicyTypeItemsMut) Lookup() ([]PolicyType, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *PolicyTypeItemsMut) At(i int) diefields.ValueMut[PolicyType] {
+	return diefields.ElemValueMutAt[PolicyType](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PolicyTypeItemsMut) All() iter.Seq2[int, diefields.ValueMut[PolicyType]] {
+	return func(yield func(int, diefields.ValueMut[PolicyType]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PolicyTypeItemsMut) DieReadOnly() *PolicyTypeItems {
+	return &PolicyTypeItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PolicyTypeItemsMut) Set(items ...diebase.LocatedAs[PolicyType]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PolicyTypeItemsMut) SetValue(items ...PolicyType) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PolicyTypeItemsMut) Append(items ...diebase.LocatedAs[PolicyType]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PolicyTypeItemsMut) AppendValue(items ...PolicyType) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PolicyTypeItemsMut) Replace(src diebase.LocatedAs[[]PolicyType]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

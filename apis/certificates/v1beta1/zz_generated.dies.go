@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -732,8 +733,8 @@ func (d *CertificateSigningRequestSpecDie) ExpirationSeconds() diefields.Optiona
 //	"ocsp signing",
 //	"microsoft sgc",
 //	"netscape sgc"
-func (d *CertificateSigningRequestSpecDie) Usages() *diefields.List[KeyUsage, diefields.Value[KeyUsage]] {
-	return diefields.ValueListOf[KeyUsage](d, &certificateSigningRequestSpecFields, 3)
+func (d *CertificateSigningRequestSpecDie) Usages() *KeyUsageItems {
+	return &KeyUsageItems{ListBase: diefields.ListOf(d, &certificateSigningRequestSpecFields, 3)}
 }
 
 // username is the information about the requesting user.
@@ -750,8 +751,8 @@ func (d *CertificateSigningRequestSpecDie) UID() diefields.Value[string] {
 
 // groups is the Group information about the requesting user.
 // See user.Info interface for details.
-func (d *CertificateSigningRequestSpecDie) Groups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &certificateSigningRequestSpecFields, 6)
+func (d *CertificateSigningRequestSpecDie) Groups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &certificateSigningRequestSpecFields, 6)}
 }
 
 // extra information about the requesting user.
@@ -834,8 +835,8 @@ func (d *CertificateSigningRequestSpecDieMut) ExpirationSeconds() diefields.Opti
 //	"ocsp signing",
 //	"microsoft sgc",
 //	"netscape sgc"
-func (d *CertificateSigningRequestSpecDieMut) Usages() *diefields.ListMut[KeyUsage, diefields.Value[KeyUsage], diefields.ValueMut[KeyUsage]] {
-	return diefields.ValueListMutOf[KeyUsage](d, &certificateSigningRequestSpecFields, 3)
+func (d *CertificateSigningRequestSpecDieMut) Usages() *KeyUsageItemsMut {
+	return &KeyUsageItemsMut{ListMutBase: diefields.ListMutOf(d, &certificateSigningRequestSpecFields, 3)}
 }
 
 // username is the information about the requesting user.
@@ -852,8 +853,8 @@ func (d *CertificateSigningRequestSpecDieMut) UID() diefields.ValueMut[string] {
 
 // groups is the Group information about the requesting user.
 // See user.Info interface for details.
-func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &certificateSigningRequestSpecFields, 6)
+func (d *CertificateSigningRequestSpecDieMut) Groups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &certificateSigningRequestSpecFields, 6)}
 }
 
 // extra information about the requesting user.
@@ -948,13 +949,13 @@ func (*CertificateSigningRequestStatusDieMut) DieValue(*CertificateSigningReques
 var CertificateSigningRequestStatusBlank = diebase.BlankOf(new(CertificateSigningRequestStatusDie), nil)
 
 var certificateSigningRequestStatusFields = diefields.Table{Of: (*CertificateSigningRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CertificateSigningRequestCondition)(nil), Die: (*CertificateSigningRequestConditionDie)(nil), DieMut: (*CertificateSigningRequestConditionDieMut)(nil), Key: func(k RequestConditionType) []any { return []any{k} }, KeyOf: func(e CertificateSigningRequestCondition) RequestConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CertificateSigningRequestCondition)(nil), Die: (*CertificateSigningRequestConditionDie)(nil), DieMut: (*CertificateSigningRequestConditionDieMut)(nil)},
 	{Wire: "certificate", Type: (*[]byte)(nil)},
 }}
 
 // Conditions applied to the request, such as approval or denial.
 func (d *CertificateSigningRequestStatusDie) Conditions() *CertificateSigningRequestConditionListMap {
-	return diefields.ListMapOf[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, RequestConditionType](d, &certificateSigningRequestStatusFields, 0)
+	return &CertificateSigningRequestConditionListMap{ListMapBase: diefields.ListMapOf(d, &certificateSigningRequestStatusFields, 0)}
 }
 
 // If request was approved, the controller will place the issued certificate here.
@@ -964,7 +965,7 @@ func (d *CertificateSigningRequestStatusDie) Certificate() diefields.Value[[]byt
 
 // Conditions applied to the request, such as approval or denial.
 func (d *CertificateSigningRequestStatusDieMut) Conditions() *CertificateSigningRequestConditionListMapMut {
-	return diefields.ListMapMutOf[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut, RequestConditionType](d, &certificateSigningRequestStatusFields, 0)
+	return &CertificateSigningRequestConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &certificateSigningRequestStatusFields, 0)}
 }
 
 // If request was approved, the controller will place the issued certificate here.
@@ -2284,7 +2285,7 @@ func (*PodCertificateRequestStatusDieMut) DieValue(*PodCertificateRequestStatus)
 var PodCertificateRequestStatusBlank = diebase.BlankOf(new(PodCertificateRequestStatusDie), nil)
 
 var podCertificateRequestStatusFields = diefields.Table{Of: (*PodCertificateRequestStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 	{Wire: "certificateChain", Type: (*string)(nil)},
 	{Wire: "notBefore", Type: (**diemetav1.Time)(nil)},
 	{Wire: "beginRefreshAt", Type: (**diemetav1.Time)(nil)},
@@ -2300,7 +2301,7 @@ var podCertificateRequestStatusFields = diefields.Table{Of: (*PodCertificateRequ
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &podCertificateRequestStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &podCertificateRequestStatusFields, 0)}
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -2365,7 +2366,7 @@ func (d *PodCertificateRequestStatusDie) NotAfter() diefields.Optional[diemetav1
 // If the request is denied with `Reason=UnsupportedKeyType`, the signer may
 // suggest a key type that will work in the message field.
 func (d *PodCertificateRequestStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &podCertificateRequestStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &podCertificateRequestStatusFields, 0)}
 }
 
 // certificateChain is populated with an issued certificate by the signer.
@@ -2478,11 +2479,236 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"PodCertificateRequest":     {Plural: "podcertificaterequests", Singular: "podcertificaterequest", Namespaced: true, Subresources: []string{"status"}},
 })
 
-// CertificateSigningRequestConditionListMap is the list map of an immutable die's CertificateSigningRequestCondition elements, keyed by type.
-type CertificateSigningRequestConditionListMap = diefields.ListMap[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, RequestConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// CertificateSigningRequestConditionListMapMut is the list map of a mutable die's CertificateSigningRequestCondition elements, keyed by type.
-type CertificateSigningRequestConditionListMapMut = diefields.ListMapMut[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut, RequestConditionType]
+// CertificateSigningRequestConditionListMap is the list map of an immutable die's CertificateSigningRequestCondition elements, keyed
+// by type: see [diefields.ListMap].
+type CertificateSigningRequestConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionListMap) DieValue(*[]CertificateSigningRequestCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CertificateSigningRequestConditionListMap) Get() []CertificateSigningRequestCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]CertificateSigningRequestCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CertificateSigningRequestConditionListMap) At(k RequestConditionType) *CertificateSigningRequestConditionDie {
+	d := new(CertificateSigningRequestConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CertificateSigningRequestConditionListMap) Has(k RequestConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CertificateSigningRequestConditionListMap) Lookup(k RequestConditionType) (*CertificateSigningRequestConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CertificateSigningRequestConditionListMap) Keys() []RequestConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	keys := make([]RequestConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CertificateSigningRequestConditionListMap) All() iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDie] {
+	return func(yield func(RequestConditionType, *CertificateSigningRequestConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CertificateSigningRequestConditionListMapMut is the list map of a mutable die's CertificateSigningRequestCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type CertificateSigningRequestConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CertificateSigningRequestConditionListMapMut) DieValue(*[]CertificateSigningRequestCondition) {
+}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CertificateSigningRequestConditionListMapMut) Get() []CertificateSigningRequestCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]CertificateSigningRequestCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CertificateSigningRequestConditionListMapMut) At(k RequestConditionType) *CertificateSigningRequestConditionDieMut {
+	d := new(CertificateSigningRequestConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CertificateSigningRequestConditionListMapMut) Has(k RequestConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CertificateSigningRequestConditionListMapMut) Lookup(k RequestConditionType) (*CertificateSigningRequestConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CertificateSigningRequestConditionListMapMut) Keys() []RequestConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CertificateSigningRequestCondition)
+	keys := make([]RequestConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CertificateSigningRequestConditionListMapMut) All() iter.Seq2[RequestConditionType, *CertificateSigningRequestConditionDieMut] {
+	return func(yield func(RequestConditionType, *CertificateSigningRequestConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CertificateSigningRequestConditionListMapMut) DieReadOnly() *CertificateSigningRequestConditionListMap {
+	return &CertificateSigningRequestConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CertificateSigningRequestConditionListMapMut) Remove(k RequestConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CertificateSigningRequestConditionListMapMut) Set(c CertificateSigningRequestCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CertificateSigningRequestConditionListMapMut) Replace(src diebase.LocatedAs[[]CertificateSigningRequestCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CertificateSigningRequestConditionListMapMut) DieObserveEach(fn func(e *CertificateSigningRequestConditionDieMut, c diebase.Change[*CertificateSigningRequestConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CertificateSigningRequestConditionDieMut), new(CertificateSigningRequestConditionDie), new(CertificateSigningRequestConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CertificateSigningRequestConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// KeyUsageItems is the handle of a list of KeyUsage elements of an immutable die: see
+// [diefields.List].
+type KeyUsageItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*KeyUsageItems) DieValue(*[]KeyUsage) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *KeyUsageItems) Get() []KeyUsage { return diefields.ListValue(&l.ListBase).([]KeyUsage) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *KeyUsageItems) Lookup() ([]KeyUsage, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *KeyUsageItems) At(i int) diefields.Value[KeyUsage] {
+	return diefields.ElemValueAt[KeyUsage](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *KeyUsageItems) All() iter.Seq2[int, diefields.Value[KeyUsage]] {
+	return func(yield func(int, diefields.Value[KeyUsage]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// KeyUsageItemsMut is the handle of a list of KeyUsage elements of a mutable die: see
+// [diefields.ListMut].
+type KeyUsageItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*KeyUsageItemsMut) DieValue(*[]KeyUsage) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *KeyUsageItemsMut) Get() []KeyUsage { return diefields.ListValue(&l.ListBase).([]KeyUsage) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *KeyUsageItemsMut) Lookup() ([]KeyUsage, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *KeyUsageItemsMut) At(i int) diefields.ValueMut[KeyUsage] {
+	return diefields.ElemValueMutAt[KeyUsage](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *KeyUsageItemsMut) All() iter.Seq2[int, diefields.ValueMut[KeyUsage]] {
+	return func(yield func(int, diefields.ValueMut[KeyUsage]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *KeyUsageItemsMut) DieReadOnly() *KeyUsageItems { return &KeyUsageItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *KeyUsageItemsMut) Set(items ...diebase.LocatedAs[KeyUsage]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *KeyUsageItemsMut) SetValue(items ...KeyUsage) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *KeyUsageItemsMut) Append(items ...diebase.LocatedAs[KeyUsage]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *KeyUsageItemsMut) AppendValue(items ...KeyUsage) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *KeyUsageItemsMut) Replace(src diebase.LocatedAs[[]KeyUsage]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

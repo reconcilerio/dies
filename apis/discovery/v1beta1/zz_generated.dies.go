@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -128,8 +129,8 @@ var endpointFields = diefields.Table{Of: (*Endpoint)(nil), Annotated: &annotated
 // capabilities. This must contain at least one address but no more than
 // 100. These are all assumed to be fungible and clients may choose to only
 // use the first element. Refer to: https://issue.k8s.io/106267
-func (d *EndpointDie) Addresses() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &endpointFields, 0)
+func (d *EndpointDie) Addresses() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &endpointFields, 0)}
 }
 
 // conditions contains information about the current status of the endpoint.
@@ -188,8 +189,8 @@ func (d *EndpointDie) Hints() *EndpointHintsDie {
 // capabilities. This must contain at least one address but no more than
 // 100. These are all assumed to be fungible and clients may choose to only
 // use the first element. Refer to: https://issue.k8s.io/106267
-func (d *EndpointDieMut) Addresses() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &endpointFields, 0)
+func (d *EndpointDieMut) Addresses() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointFields, 0)}
 }
 
 // conditions contains information about the current status of the endpoint.
@@ -461,26 +462,26 @@ var endpointHintsFields = diefields.Table{Of: (*EndpointHints)(nil), Annotated: 
 
 // forZones indicates the zone(s) this endpoint should be consumed by to
 // enable topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDie) ForZones() *diefields.List[ForZone, *ForZoneDie] {
-	return diefields.ListOf[ForZone, *ForZoneDie](d, &endpointHintsFields, 0)
+func (d *EndpointHintsDie) ForZones() *ForZoneItems {
+	return &ForZoneItems{ListBase: diefields.ListOf(d, &endpointHintsFields, 0)}
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDie) ForNodes() *diefields.List[ForNode, *ForNodeDie] {
-	return diefields.ListOf[ForNode, *ForNodeDie](d, &endpointHintsFields, 1)
+func (d *EndpointHintsDie) ForNodes() *ForNodeItems {
+	return &ForNodeItems{ListBase: diefields.ListOf(d, &endpointHintsFields, 1)}
 }
 
 // forZones indicates the zone(s) this endpoint should be consumed by to
 // enable topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDieMut) ForZones() *diefields.ListMut[ForZone, *ForZoneDie, *ForZoneDieMut] {
-	return diefields.ListMutOf[ForZone, *ForZoneDie, *ForZoneDieMut](d, &endpointHintsFields, 0)
+func (d *EndpointHintsDieMut) ForZones() *ForZoneItemsMut {
+	return &ForZoneItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointHintsFields, 0)}
 }
 
 // forNodes indicates the node(s) this endpoint should be consumed by when
 // using topology aware routing. May contain a maximum of 8 entries.
-func (d *EndpointHintsDieMut) ForNodes() *diefields.ListMut[ForNode, *ForNodeDie, *ForNodeDieMut] {
-	return diefields.ListMutOf[ForNode, *ForNodeDie, *ForNodeDieMut](d, &endpointHintsFields, 1)
+func (d *EndpointHintsDieMut) ForNodes() *ForNodeItemsMut {
+	return &ForNodeItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointHintsFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -896,8 +897,8 @@ func (d *EndpointSliceDie) AddressType() diefields.Value[AddressType] {
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
-func (d *EndpointSliceDie) Endpoints() *diefields.List[Endpoint, *EndpointDie] {
-	return diefields.ListOf[Endpoint, *EndpointDie](d, &endpointSliceFields, 4)
+func (d *EndpointSliceDie) Endpoints() *EndpointItems {
+	return &EndpointItems{ListBase: diefields.ListOf(d, &endpointSliceFields, 4)}
 }
 
 // ports specifies the list of network ports exposed by each endpoint in
@@ -905,8 +906,8 @@ func (d *EndpointSliceDie) Endpoints() *diefields.List[Endpoint, *EndpointDie] {
 // indicates that there are no defined ports. When a port is defined with a
 // nil port value, it indicates "all ports". Each slice may include a
 // maximum of 100 ports.
-func (d *EndpointSliceDie) Ports() *diefields.List[EndpointPort, *EndpointPortDie] {
-	return diefields.ListOf[EndpointPort, *EndpointPortDie](d, &endpointSliceFields, 5)
+func (d *EndpointSliceDie) Ports() *EndpointPortItems {
+	return &EndpointPortItems{ListBase: diefields.ListOf(d, &endpointSliceFields, 5)}
 }
 
 // Kind is a string value representing the REST resource this object represents.
@@ -944,8 +945,8 @@ func (d *EndpointSliceDieMut) AddressType() diefields.ValueMut[AddressType] {
 
 // endpoints is a list of unique endpoints in this slice. Each slice may
 // include a maximum of 1000 endpoints.
-func (d *EndpointSliceDieMut) Endpoints() *diefields.ListMut[Endpoint, *EndpointDie, *EndpointDieMut] {
-	return diefields.ListMutOf[Endpoint, *EndpointDie, *EndpointDieMut](d, &endpointSliceFields, 4)
+func (d *EndpointSliceDieMut) Endpoints() *EndpointItemsMut {
+	return &EndpointItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointSliceFields, 4)}
 }
 
 // ports specifies the list of network ports exposed by each endpoint in
@@ -953,8 +954,8 @@ func (d *EndpointSliceDieMut) Endpoints() *diefields.ListMut[Endpoint, *Endpoint
 // indicates that there are no defined ports. When a port is defined with a
 // nil port value, it indicates "all ports". Each slice may include a
 // maximum of 100 ports.
-func (d *EndpointSliceDieMut) Ports() *diefields.ListMut[EndpointPort, *EndpointPortDie, *EndpointPortDieMut] {
-	return diefields.ListMutOf[EndpointPort, *EndpointPortDie, *EndpointPortDieMut](d, &endpointSliceFields, 5)
+func (d *EndpointSliceDieMut) Ports() *EndpointPortItemsMut {
+	return &EndpointPortItemsMut{ListMutBase: diefields.ListMutOf(d, &endpointSliceFields, 5)}
 }
 
 // EndpointSliceList represents a list of endpoint slices
@@ -1203,6 +1204,396 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"EndpointSlice": {Plural: "endpointslices", Singular: "endpointslice", Namespaced: true},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointItems is the handle of a list of Endpoint elements of an immutable die: see
+// [diefields.List].
+type EndpointItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointItems) DieValue(*[]Endpoint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointItems) Get() []Endpoint { return diefields.ListValue(&l.ListBase).([]Endpoint) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointItems) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointItems) At(i int) *EndpointDie {
+	d := new(EndpointDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointItems) All() iter.Seq2[int, *EndpointDie] {
+	return func(yield func(int, *EndpointDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointItemsMut is the handle of a list of Endpoint elements of a mutable die: see
+// [diefields.ListMut].
+type EndpointItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointItemsMut) DieValue(*[]Endpoint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointItemsMut) Get() []Endpoint { return diefields.ListValue(&l.ListBase).([]Endpoint) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointItemsMut) Lookup() ([]Endpoint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointItemsMut) At(i int) *EndpointDieMut {
+	d := new(EndpointDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointItemsMut) All() iter.Seq2[int, *EndpointDieMut] {
+	return func(yield func(int, *EndpointDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *EndpointItemsMut) DieReadOnly() *EndpointItems { return &EndpointItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *EndpointItemsMut) Set(items ...diebase.LocatedAs[Endpoint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *EndpointItemsMut) SetValue(items ...Endpoint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *EndpointItemsMut) Append(items ...diebase.LocatedAs[Endpoint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *EndpointItemsMut) AppendValue(items ...Endpoint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *EndpointItemsMut) Replace(src diebase.LocatedAs[[]Endpoint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointPortItems is the handle of a list of EndpointPort elements of an immutable die: see
+// [diefields.List].
+type EndpointPortItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointPortItems) DieValue(*[]EndpointPort) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointPortItems) Get() []EndpointPort {
+	return diefields.ListValue(&l.ListBase).([]EndpointPort)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointPortItems) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointPortItems) At(i int) *EndpointPortDie {
+	d := new(EndpointPortDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointPortItems) All() iter.Seq2[int, *EndpointPortDie] {
+	return func(yield func(int, *EndpointPortDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// EndpointPortItemsMut is the handle of a list of EndpointPort elements of a mutable die: see
+// [diefields.ListMut].
+type EndpointPortItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*EndpointPortItemsMut) DieValue(*[]EndpointPort) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *EndpointPortItemsMut) Get() []EndpointPort {
+	return diefields.ListValue(&l.ListBase).([]EndpointPort)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *EndpointPortItemsMut) Lookup() ([]EndpointPort, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *EndpointPortItemsMut) At(i int) *EndpointPortDieMut {
+	d := new(EndpointPortDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *EndpointPortItemsMut) All() iter.Seq2[int, *EndpointPortDieMut] {
+	return func(yield func(int, *EndpointPortDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *EndpointPortItemsMut) DieReadOnly() *EndpointPortItems {
+	return &EndpointPortItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *EndpointPortItemsMut) Set(items ...diebase.LocatedAs[EndpointPort]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *EndpointPortItemsMut) SetValue(items ...EndpointPort) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *EndpointPortItemsMut) Append(items ...diebase.LocatedAs[EndpointPort]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *EndpointPortItemsMut) AppendValue(items ...EndpointPort) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *EndpointPortItemsMut) Replace(src diebase.LocatedAs[[]EndpointPort]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForNodeItems is the handle of a list of ForNode elements of an immutable die: see
+// [diefields.List].
+type ForNodeItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForNodeItems) DieValue(*[]ForNode) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForNodeItems) Get() []ForNode { return diefields.ListValue(&l.ListBase).([]ForNode) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForNodeItems) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForNodeItems) At(i int) *ForNodeDie {
+	d := new(ForNodeDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForNodeItems) All() iter.Seq2[int, *ForNodeDie] {
+	return func(yield func(int, *ForNodeDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForNodeItemsMut is the handle of a list of ForNode elements of a mutable die: see
+// [diefields.ListMut].
+type ForNodeItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForNodeItemsMut) DieValue(*[]ForNode) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForNodeItemsMut) Get() []ForNode { return diefields.ListValue(&l.ListBase).([]ForNode) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForNodeItemsMut) Lookup() ([]ForNode, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForNodeItemsMut) At(i int) *ForNodeDieMut {
+	d := new(ForNodeDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForNodeItemsMut) All() iter.Seq2[int, *ForNodeDieMut] {
+	return func(yield func(int, *ForNodeDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ForNodeItemsMut) DieReadOnly() *ForNodeItems { return &ForNodeItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ForNodeItemsMut) Set(items ...diebase.LocatedAs[ForNode]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ForNodeItemsMut) SetValue(items ...ForNode) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ForNodeItemsMut) Append(items ...diebase.LocatedAs[ForNode]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ForNodeItemsMut) AppendValue(items ...ForNode) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ForNodeItemsMut) Replace(src diebase.LocatedAs[[]ForNode]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForZoneItems is the handle of a list of ForZone elements of an immutable die: see
+// [diefields.List].
+type ForZoneItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForZoneItems) DieValue(*[]ForZone) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForZoneItems) Get() []ForZone { return diefields.ListValue(&l.ListBase).([]ForZone) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForZoneItems) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForZoneItems) At(i int) *ForZoneDie {
+	d := new(ForZoneDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForZoneItems) All() iter.Seq2[int, *ForZoneDie] {
+	return func(yield func(int, *ForZoneDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ForZoneItemsMut is the handle of a list of ForZone elements of a mutable die: see
+// [diefields.ListMut].
+type ForZoneItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ForZoneItemsMut) DieValue(*[]ForZone) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ForZoneItemsMut) Get() []ForZone { return diefields.ListValue(&l.ListBase).([]ForZone) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ForZoneItemsMut) Lookup() ([]ForZone, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ForZoneItemsMut) At(i int) *ForZoneDieMut {
+	d := new(ForZoneDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ForZoneItemsMut) All() iter.Seq2[int, *ForZoneDieMut] {
+	return func(yield func(int, *ForZoneDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ForZoneItemsMut) DieReadOnly() *ForZoneItems { return &ForZoneItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ForZoneItemsMut) Set(items ...diebase.LocatedAs[ForZone]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ForZoneItemsMut) SetValue(items ...ForZone) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ForZoneItemsMut) Append(items ...diebase.LocatedAs[ForZone]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ForZoneItemsMut) AppendValue(items ...ForZone) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ForZoneItemsMut) Replace(src diebase.LocatedAs[[]ForZone]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

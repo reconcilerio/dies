@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -131,8 +132,8 @@ func (d *ConversionRequestDie) DesiredAPIVersion() diefields.Value[string] {
 }
 
 // objects is the list of custom resource objects to be converted.
-func (d *ConversionRequestDie) Objects() *diefields.List[runtime.RawExtension, diefields.Value[runtime.RawExtension]] {
-	return diefields.ValueListOf[runtime.RawExtension](d, &conversionRequestFields, 2)
+func (d *ConversionRequestDie) Objects() *RawExtensionItems {
+	return &RawExtensionItems{ListBase: diefields.ListOf(d, &conversionRequestFields, 2)}
 }
 
 // uid is an identifier for the individual request/response. It allows distinguishing instances of requests which are
@@ -149,8 +150,8 @@ func (d *ConversionRequestDieMut) DesiredAPIVersion() diefields.ValueMut[string]
 }
 
 // objects is the list of custom resource objects to be converted.
-func (d *ConversionRequestDieMut) Objects() *diefields.ListMut[runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]] {
-	return diefields.ValueListMutOf[runtime.RawExtension](d, &conversionRequestFields, 2)
+func (d *ConversionRequestDieMut) Objects() *RawExtensionItemsMut {
+	return &RawExtensionItemsMut{ListMutBase: diefields.ListMutOf(d, &conversionRequestFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -250,8 +251,8 @@ func (d *ConversionResponseDie) UID() diefields.Value[types.UID] {
 // The webhook is expected to set `apiVersion` of these objects to the `request.desiredAPIVersion`. The list
 // must also have the same size as the input list with the same objects in the same order (equal kind, metadata.uid, metadata.name and metadata.namespace).
 // The webhook is allowed to mutate labels and annotations. Any other change to the metadata is silently ignored.
-func (d *ConversionResponseDie) ConvertedObjects() *diefields.List[runtime.RawExtension, diefields.Value[runtime.RawExtension]] {
-	return diefields.ValueListOf[runtime.RawExtension](d, &conversionResponseFields, 1)
+func (d *ConversionResponseDie) ConvertedObjects() *RawExtensionItems {
+	return &RawExtensionItems{ListBase: diefields.ListOf(d, &conversionResponseFields, 1)}
 }
 
 // result contains the result of conversion with extra details if the conversion failed. `result.status` determines if
@@ -273,8 +274,8 @@ func (d *ConversionResponseDieMut) UID() diefields.ValueMut[types.UID] {
 // The webhook is expected to set `apiVersion` of these objects to the `request.desiredAPIVersion`. The list
 // must also have the same size as the input list with the same objects in the same order (equal kind, metadata.uid, metadata.name and metadata.namespace).
 // The webhook is allowed to mutate labels and annotations. Any other change to the metadata is silently ignored.
-func (d *ConversionResponseDieMut) ConvertedObjects() *diefields.ListMut[runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]] {
-	return diefields.ValueListMutOf[runtime.RawExtension](d, &conversionResponseFields, 1)
+func (d *ConversionResponseDieMut) ConvertedObjects() *RawExtensionItemsMut {
+	return &RawExtensionItemsMut{ListMutBase: diefields.ListMutOf(d, &conversionResponseFields, 1)}
 }
 
 // result contains the result of conversion with extra details if the conversion failed. `result.status` determines if
@@ -1358,8 +1359,8 @@ func (d *CustomResourceDefinitionNamesDie) Singular() diefields.Value[string] {
 // shortNames are short names for the resource, exposed in API discovery documents,
 // and used by clients to support invocations like `kubectl get <shortname>`.
 // It must be all lowercase.
-func (d *CustomResourceDefinitionNamesDie) ShortNames() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &customResourceDefinitionNamesFields, 2)
+func (d *CustomResourceDefinitionNamesDie) ShortNames() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &customResourceDefinitionNamesFields, 2)}
 }
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
@@ -1376,8 +1377,8 @@ func (d *CustomResourceDefinitionNamesDie) ListKind() diefields.Value[string] {
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
 // This is published in API discovery documents, and used by clients to support invocations like
 // `kubectl get all`.
-func (d *CustomResourceDefinitionNamesDie) Categories() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &customResourceDefinitionNamesFields, 5)
+func (d *CustomResourceDefinitionNamesDie) Categories() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &customResourceDefinitionNamesFields, 5)}
 }
 
 // plural is the plural name of the resource to serve.
@@ -1396,8 +1397,8 @@ func (d *CustomResourceDefinitionNamesDieMut) Singular() diefields.ValueMut[stri
 // shortNames are short names for the resource, exposed in API discovery documents,
 // and used by clients to support invocations like `kubectl get <shortname>`.
 // It must be all lowercase.
-func (d *CustomResourceDefinitionNamesDieMut) ShortNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &customResourceDefinitionNamesFields, 2)
+func (d *CustomResourceDefinitionNamesDieMut) ShortNames() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionNamesFields, 2)}
 }
 
 // kind is the serialized kind of the resource. It is normally CamelCase and singular.
@@ -1414,8 +1415,8 @@ func (d *CustomResourceDefinitionNamesDieMut) ListKind() diefields.ValueMut[stri
 // categories is a list of grouped resources this custom resource belongs to (e.g. 'all').
 // This is published in API discovery documents, and used by clients to support invocations like
 // `kubectl get all`.
-func (d *CustomResourceDefinitionNamesDieMut) Categories() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &customResourceDefinitionNamesFields, 5)
+func (d *CustomResourceDefinitionNamesDieMut) Categories() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionNamesFields, 5)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1538,8 +1539,8 @@ func (d *CustomResourceDefinitionSpecDie) Scope() diefields.Value[ResourceScope]
 // by GA > beta > alpha (where GA is a version with no suffix such as beta or alpha), and then by comparing
 // major version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
-func (d *CustomResourceDefinitionSpecDie) Versions() *diefields.List[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie] {
-	return diefields.ListOf[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie](d, &customResourceDefinitionSpecFields, 3)
+func (d *CustomResourceDefinitionSpecDie) Versions() *CustomResourceDefinitionVersionItems {
+	return &CustomResourceDefinitionVersionItems{ListBase: diefields.ListOf(d, &customResourceDefinitionSpecFields, 3)}
 }
 
 // conversion defines conversion settings for the CRD.
@@ -1582,8 +1583,8 @@ func (d *CustomResourceDefinitionSpecDieMut) Scope() diefields.ValueMut[Resource
 // by GA > beta > alpha (where GA is a version with no suffix such as beta or alpha), and then by comparing
 // major version, then minor version. An example sorted list of versions:
 // v10, v2, v1, v11beta2, v10beta3, v3beta1, v12alpha1, v11alpha2, foo1, foo10.
-func (d *CustomResourceDefinitionSpecDieMut) Versions() *diefields.ListMut[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut] {
-	return diefields.ListMutOf[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut](d, &customResourceDefinitionSpecFields, 3)
+func (d *CustomResourceDefinitionSpecDieMut) Versions() *CustomResourceDefinitionVersionItemsMut {
+	return &CustomResourceDefinitionVersionItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionSpecFields, 3)}
 }
 
 // conversion defines conversion settings for the CRD.
@@ -1688,7 +1689,7 @@ func (*CustomResourceDefinitionStatusDieMut) DieValue(*CustomResourceDefinitionS
 var CustomResourceDefinitionStatusBlank = diebase.BlankOf(new(CustomResourceDefinitionStatusDie), nil)
 
 var customResourceDefinitionStatusFields = diefields.Table{Of: (*CustomResourceDefinitionStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CustomResourceDefinitionCondition)(nil), Die: (*CustomResourceDefinitionConditionDie)(nil), DieMut: (*CustomResourceDefinitionConditionDieMut)(nil), Key: func(k CustomResourceDefinitionConditionType) []any { return []any{k} }, KeyOf: func(e CustomResourceDefinitionCondition) CustomResourceDefinitionConditionType { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*CustomResourceDefinitionCondition)(nil), Die: (*CustomResourceDefinitionConditionDie)(nil), DieMut: (*CustomResourceDefinitionConditionDieMut)(nil)},
 	{Wire: "acceptedNames", Kind: diefields.Struct, Die: (*CustomResourceDefinitionNamesDie)(nil), DieMut: (*CustomResourceDefinitionNamesDieMut)(nil)},
 	{Wire: "storedVersions", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "observedGeneration", Type: (*int64)(nil)},
@@ -1696,7 +1697,7 @@ var customResourceDefinitionStatusFields = diefields.Table{Of: (*CustomResourceD
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
 func (d *CustomResourceDefinitionStatusDie) Conditions() *CustomResourceDefinitionConditionListMap {
-	return diefields.ListMapOf[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, CustomResourceDefinitionConditionType](d, &customResourceDefinitionStatusFields, 0)
+	return &CustomResourceDefinitionConditionListMap{ListMapBase: diefields.ListMapOf(d, &customResourceDefinitionStatusFields, 0)}
 }
 
 // acceptedNames are the names that are actually being used to serve discovery.
@@ -1711,8 +1712,8 @@ func (d *CustomResourceDefinitionStatusDie) AcceptedNames() *CustomResourceDefin
 // no old objects are left in storage), and then remove the rest of the
 // versions from this list.
 // Versions may not be removed from `spec.versions` while they exist in this list.
-func (d *CustomResourceDefinitionStatusDie) StoredVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &customResourceDefinitionStatusFields, 2)
+func (d *CustomResourceDefinitionStatusDie) StoredVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &customResourceDefinitionStatusFields, 2)}
 }
 
 // The generation observed by the CRD controller.
@@ -1722,7 +1723,7 @@ func (d *CustomResourceDefinitionStatusDie) ObservedGeneration() diefields.Value
 
 // conditions indicate state for particular aspects of a CustomResourceDefinition
 func (d *CustomResourceDefinitionStatusDieMut) Conditions() *CustomResourceDefinitionConditionListMapMut {
-	return diefields.ListMapMutOf[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut, CustomResourceDefinitionConditionType](d, &customResourceDefinitionStatusFields, 0)
+	return &CustomResourceDefinitionConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &customResourceDefinitionStatusFields, 0)}
 }
 
 // acceptedNames are the names that are actually being used to serve discovery.
@@ -1737,8 +1738,8 @@ func (d *CustomResourceDefinitionStatusDieMut) AcceptedNames() *CustomResourceDe
 // no old objects are left in storage), and then remove the rest of the
 // versions from this list.
 // Versions may not be removed from `spec.versions` while they exist in this list.
-func (d *CustomResourceDefinitionStatusDieMut) StoredVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &customResourceDefinitionStatusFields, 2)
+func (d *CustomResourceDefinitionStatusDieMut) StoredVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionStatusFields, 2)}
 }
 
 // The generation observed by the CRD controller.
@@ -1890,15 +1891,15 @@ func (d *CustomResourceDefinitionVersionDie) Subresources() *CustomResourceSubre
 // additionalPrinterColumns specifies additional columns returned in Table output.
 // See https://kubernetes.io/docs/reference/using-api/api-concepts/#receiving-resources-as-tables for details.
 // If no columns are specified, a single column displaying the age of the custom resource is used.
-func (d *CustomResourceDefinitionVersionDie) AdditionalPrinterColumns() *diefields.List[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie] {
-	return diefields.ListOf[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie](d, &customResourceDefinitionVersionFields, 7)
+func (d *CustomResourceDefinitionVersionDie) AdditionalPrinterColumns() *CustomResourceColumnDefinitionItems {
+	return &CustomResourceColumnDefinitionItems{ListBase: diefields.ListOf(d, &customResourceDefinitionVersionFields, 7)}
 }
 
 // selectableFields specifies paths to fields that may be used as field selectors.
 // A maximum of 8 selectable fields are allowed.
 // See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors
-func (d *CustomResourceDefinitionVersionDie) SelectableFields() *diefields.List[SelectableField, *SelectableFieldDie] {
-	return diefields.ListOf[SelectableField, *SelectableFieldDie](d, &customResourceDefinitionVersionFields, 8)
+func (d *CustomResourceDefinitionVersionDie) SelectableFields() *SelectableFieldItems {
+	return &SelectableFieldItems{ListBase: diefields.ListOf(d, &customResourceDefinitionVersionFields, 8)}
 }
 
 // name is the version name, e.g. “v1”, “v2beta1”, etc.
@@ -1946,15 +1947,15 @@ func (d *CustomResourceDefinitionVersionDieMut) Subresources() *CustomResourceSu
 // additionalPrinterColumns specifies additional columns returned in Table output.
 // See https://kubernetes.io/docs/reference/using-api/api-concepts/#receiving-resources-as-tables for details.
 // If no columns are specified, a single column displaying the age of the custom resource is used.
-func (d *CustomResourceDefinitionVersionDieMut) AdditionalPrinterColumns() *diefields.ListMut[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut] {
-	return diefields.ListMutOf[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut](d, &customResourceDefinitionVersionFields, 7)
+func (d *CustomResourceDefinitionVersionDieMut) AdditionalPrinterColumns() *CustomResourceColumnDefinitionItemsMut {
+	return &CustomResourceColumnDefinitionItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionVersionFields, 7)}
 }
 
 // selectableFields specifies paths to fields that may be used as field selectors.
 // A maximum of 8 selectable fields are allowed.
 // See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors
-func (d *CustomResourceDefinitionVersionDieMut) SelectableFields() *diefields.ListMut[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut] {
-	return diefields.ListMutOf[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut](d, &customResourceDefinitionVersionFields, 8)
+func (d *CustomResourceDefinitionVersionDieMut) SelectableFields() *SelectableFieldItemsMut {
+	return &SelectableFieldItemsMut{ListMutBase: diefields.ListMutOf(d, &customResourceDefinitionVersionFields, 8)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2645,7 +2646,7 @@ var jSONSchemaPropsFields = diefields.Table{Of: (*JSONSchemaProps)(nil), Annotat
 	{Wire: "x-kubernetes-list-map-keys", Kind: diefields.Items, Type: (*string)(nil)},
 	{Wire: "x-kubernetes-list-type", Type: (**string)(nil)},
 	{Wire: "x-kubernetes-map-type", Type: (**string)(nil)},
-	{Wire: "x-kubernetes-validations", Kind: diefields.KeyedBy, Type: (*ValidationRule)(nil), Die: (*ValidationRuleDie)(nil), DieMut: (*ValidationRuleDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e ValidationRule) string { return e.Rule }},
+	{Wire: "x-kubernetes-validations", Kind: diefields.KeyedBy, Type: (*ValidationRule)(nil), Die: (*ValidationRuleDie)(nil), DieMut: (*ValidationRuleDieMut)(nil)},
 }}
 
 func (d *JSONSchemaPropsDie) ID() diefields.Value[string] {
@@ -2753,8 +2754,8 @@ func (d *JSONSchemaPropsDie) MultipleOf() diefields.Optional[float64] {
 	return diefields.OptionalOf[float64](d, &jSONSchemaPropsFields, 18)
 }
 
-func (d *JSONSchemaPropsDie) Enum() *diefields.List[JSON, diefields.Value[JSON]] {
-	return diefields.ValueListOf[JSON](d, &jSONSchemaPropsFields, 19)
+func (d *JSONSchemaPropsDie) Enum() *JSONItems {
+	return &JSONItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 19)}
 }
 
 func (d *JSONSchemaPropsDie) MaxProperties() diefields.Optional[int64] {
@@ -2765,24 +2766,24 @@ func (d *JSONSchemaPropsDie) MinProperties() diefields.Optional[int64] {
 	return diefields.OptionalOf[int64](d, &jSONSchemaPropsFields, 21)
 }
 
-func (d *JSONSchemaPropsDie) Required() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &jSONSchemaPropsFields, 22)
+func (d *JSONSchemaPropsDie) Required() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 22)}
 }
 
 func (d *JSONSchemaPropsDie) Items() diefields.Optional[JSONSchemaPropsOrArray] {
 	return diefields.OptionalOf[JSONSchemaPropsOrArray](d, &jSONSchemaPropsFields, 23)
 }
 
-func (d *JSONSchemaPropsDie) AllOf() *diefields.List[JSONSchemaProps, *JSONSchemaPropsDie] {
-	return diefields.ListOf[JSONSchemaProps, *JSONSchemaPropsDie](d, &jSONSchemaPropsFields, 24)
+func (d *JSONSchemaPropsDie) AllOf() *JSONSchemaPropsItems {
+	return &JSONSchemaPropsItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 24)}
 }
 
-func (d *JSONSchemaPropsDie) OneOf() *diefields.List[JSONSchemaProps, *JSONSchemaPropsDie] {
-	return diefields.ListOf[JSONSchemaProps, *JSONSchemaPropsDie](d, &jSONSchemaPropsFields, 25)
+func (d *JSONSchemaPropsDie) OneOf() *JSONSchemaPropsItems {
+	return &JSONSchemaPropsItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 25)}
 }
 
-func (d *JSONSchemaPropsDie) AnyOf() *diefields.List[JSONSchemaProps, *JSONSchemaPropsDie] {
-	return diefields.ListOf[JSONSchemaProps, *JSONSchemaPropsDie](d, &jSONSchemaPropsFields, 26)
+func (d *JSONSchemaPropsDie) AnyOf() *JSONSchemaPropsItems {
+	return &JSONSchemaPropsItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 26)}
 }
 
 func (d *JSONSchemaPropsDie) Not() *JSONSchemaPropsDie {
@@ -2873,8 +2874,8 @@ func (d *JSONSchemaPropsDie) XIntOrString() diefields.Value[bool] {
 //
 // The properties specified must either be required or have a default value,
 // to ensure those properties are present for all list items.
-func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &jSONSchemaPropsFields, 40)
+func (d *JSONSchemaPropsDie) XListMapKeys() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &jSONSchemaPropsFields, 40)}
 }
 
 // x-kubernetes-list-type annotates an array to further describe its topology.
@@ -2912,7 +2913,7 @@ func (d *JSONSchemaPropsDie) XMapType() diefields.Optional[string] {
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
 func (d *JSONSchemaPropsDie) XValidations() *ValidationRuleListMap {
-	return diefields.ListMapOf[ValidationRule, *ValidationRuleDie, string](d, &jSONSchemaPropsFields, 43)
+	return &ValidationRuleListMap{ListMapBase: diefields.ListMapOf(d, &jSONSchemaPropsFields, 43)}
 }
 
 func (d *JSONSchemaPropsDieMut) ID() diefields.ValueMut[string] {
@@ -3020,8 +3021,8 @@ func (d *JSONSchemaPropsDieMut) MultipleOf() diefields.OptionalMut[float64] {
 	return diefields.OptionalMutOf[float64](d, &jSONSchemaPropsFields, 18)
 }
 
-func (d *JSONSchemaPropsDieMut) Enum() *diefields.ListMut[JSON, diefields.Value[JSON], diefields.ValueMut[JSON]] {
-	return diefields.ValueListMutOf[JSON](d, &jSONSchemaPropsFields, 19)
+func (d *JSONSchemaPropsDieMut) Enum() *JSONItemsMut {
+	return &JSONItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 19)}
 }
 
 func (d *JSONSchemaPropsDieMut) MaxProperties() diefields.OptionalMut[int64] {
@@ -3032,24 +3033,24 @@ func (d *JSONSchemaPropsDieMut) MinProperties() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf[int64](d, &jSONSchemaPropsFields, 21)
 }
 
-func (d *JSONSchemaPropsDieMut) Required() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &jSONSchemaPropsFields, 22)
+func (d *JSONSchemaPropsDieMut) Required() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 22)}
 }
 
 func (d *JSONSchemaPropsDieMut) Items() diefields.OptionalMut[JSONSchemaPropsOrArray] {
 	return diefields.OptionalMutOf[JSONSchemaPropsOrArray](d, &jSONSchemaPropsFields, 23)
 }
 
-func (d *JSONSchemaPropsDieMut) AllOf() *diefields.ListMut[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut] {
-	return diefields.ListMutOf[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut](d, &jSONSchemaPropsFields, 24)
+func (d *JSONSchemaPropsDieMut) AllOf() *JSONSchemaPropsItemsMut {
+	return &JSONSchemaPropsItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 24)}
 }
 
-func (d *JSONSchemaPropsDieMut) OneOf() *diefields.ListMut[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut] {
-	return diefields.ListMutOf[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut](d, &jSONSchemaPropsFields, 25)
+func (d *JSONSchemaPropsDieMut) OneOf() *JSONSchemaPropsItemsMut {
+	return &JSONSchemaPropsItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 25)}
 }
 
-func (d *JSONSchemaPropsDieMut) AnyOf() *diefields.ListMut[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut] {
-	return diefields.ListMutOf[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut](d, &jSONSchemaPropsFields, 26)
+func (d *JSONSchemaPropsDieMut) AnyOf() *JSONSchemaPropsItemsMut {
+	return &JSONSchemaPropsItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 26)}
 }
 
 func (d *JSONSchemaPropsDieMut) Not() *JSONSchemaPropsDieMut {
@@ -3140,8 +3141,8 @@ func (d *JSONSchemaPropsDieMut) XIntOrString() diefields.ValueMut[bool] {
 //
 // The properties specified must either be required or have a default value,
 // to ensure those properties are present for all list items.
-func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &jSONSchemaPropsFields, 40)
+func (d *JSONSchemaPropsDieMut) XListMapKeys() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &jSONSchemaPropsFields, 40)}
 }
 
 // x-kubernetes-list-type annotates an array to further describe its topology.
@@ -3179,7 +3180,7 @@ func (d *JSONSchemaPropsDieMut) XMapType() diefields.OptionalMut[string] {
 
 // x-kubernetes-validations describes a list of validation rules written in the CEL expression language.
 func (d *JSONSchemaPropsDieMut) XValidations() *ValidationRuleListMapMut {
-	return diefields.ListMapMutOf[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut, string](d, &jSONSchemaPropsFields, 43)
+	return &ValidationRuleListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &jSONSchemaPropsFields, 43)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4037,8 +4038,8 @@ func (d *WebhookConversionDie) ClientConfig() *WebhookClientConfigDie {
 // are supported by API server, conversion will fail for the custom resource.
 // If a persisted Webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail.
-func (d *WebhookConversionDie) ConversionReviewVersions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &webhookConversionFields, 1)
+func (d *WebhookConversionDie) ConversionReviewVersions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &webhookConversionFields, 1)}
 }
 
 // clientConfig is the instructions for how to call the webhook if strategy is `Webhook`.
@@ -4052,8 +4053,8 @@ func (d *WebhookConversionDieMut) ClientConfig() *WebhookClientConfigDieMut {
 // are supported by API server, conversion will fail for the custom resource.
 // If a persisted Webhook configuration specifies allowed versions and does not
 // include any versions known to the API Server, calls to the webhook will fail.
-func (d *WebhookConversionDieMut) ConversionReviewVersions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &webhookConversionFields, 1)
+func (d *WebhookConversionDieMut) ConversionReviewVersions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &webhookConversionFields, 1)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -4102,17 +4103,877 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"CustomResourceDefinition": {Plural: "customresourcedefinitions", Singular: "customresourcedefinition", Subresources: []string{"status"}},
 })
 
-// CustomResourceDefinitionConditionListMap is the list map of an immutable die's CustomResourceDefinitionCondition elements, keyed by type.
-type CustomResourceDefinitionConditionListMap = diefields.ListMap[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, CustomResourceDefinitionConditionType]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// CustomResourceDefinitionConditionListMapMut is the list map of a mutable die's CustomResourceDefinitionCondition elements, keyed by type.
-type CustomResourceDefinitionConditionListMapMut = diefields.ListMapMut[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut, CustomResourceDefinitionConditionType]
+// CustomResourceColumnDefinitionItems is the handle of a list of CustomResourceColumnDefinition elements of an immutable die: see
+// [diefields.List].
+type CustomResourceColumnDefinitionItems struct{ diefields.ListBase }
 
-// ValidationRuleListMap is the list map of an immutable die's ValidationRule elements, keyed by rule.
-type ValidationRuleListMap = diefields.ListMap[ValidationRule, *ValidationRuleDie, string]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CustomResourceColumnDefinitionItems) DieValue(*[]CustomResourceColumnDefinition) {}
 
-// ValidationRuleListMapMut is the list map of a mutable die's ValidationRule elements, keyed by rule.
-type ValidationRuleListMapMut = diefields.ListMapMut[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut, string]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CustomResourceColumnDefinitionItems) Get() []CustomResourceColumnDefinition {
+	return diefields.ListValue(&l.ListBase).([]CustomResourceColumnDefinition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CustomResourceColumnDefinitionItems) Lookup() ([]CustomResourceColumnDefinition, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *CustomResourceColumnDefinitionItems) At(i int) *CustomResourceColumnDefinitionDie {
+	d := new(CustomResourceColumnDefinitionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CustomResourceColumnDefinitionItems) All() iter.Seq2[int, *CustomResourceColumnDefinitionDie] {
+	return func(yield func(int, *CustomResourceColumnDefinitionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceColumnDefinitionItemsMut is the handle of a list of CustomResourceColumnDefinition elements of a mutable die: see
+// [diefields.ListMut].
+type CustomResourceColumnDefinitionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CustomResourceColumnDefinitionItemsMut) DieValue(*[]CustomResourceColumnDefinition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CustomResourceColumnDefinitionItemsMut) Get() []CustomResourceColumnDefinition {
+	return diefields.ListValue(&l.ListBase).([]CustomResourceColumnDefinition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CustomResourceColumnDefinitionItemsMut) Lookup() ([]CustomResourceColumnDefinition, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *CustomResourceColumnDefinitionItemsMut) At(i int) *CustomResourceColumnDefinitionDieMut {
+	d := new(CustomResourceColumnDefinitionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CustomResourceColumnDefinitionItemsMut) All() iter.Seq2[int, *CustomResourceColumnDefinitionDieMut] {
+	return func(yield func(int, *CustomResourceColumnDefinitionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *CustomResourceColumnDefinitionItemsMut) DieReadOnly() *CustomResourceColumnDefinitionItems {
+	return &CustomResourceColumnDefinitionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *CustomResourceColumnDefinitionItemsMut) Set(items ...diebase.LocatedAs[CustomResourceColumnDefinition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *CustomResourceColumnDefinitionItemsMut) SetValue(items ...CustomResourceColumnDefinition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *CustomResourceColumnDefinitionItemsMut) Append(items ...diebase.LocatedAs[CustomResourceColumnDefinition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *CustomResourceColumnDefinitionItemsMut) AppendValue(items ...CustomResourceColumnDefinition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CustomResourceColumnDefinitionItemsMut) Replace(src diebase.LocatedAs[[]CustomResourceColumnDefinition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionConditionListMap is the list map of an immutable die's CustomResourceDefinitionCondition elements, keyed
+// by type: see [diefields.ListMap].
+type CustomResourceDefinitionConditionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CustomResourceDefinitionConditionListMap) DieValue(*[]CustomResourceDefinitionCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CustomResourceDefinitionConditionListMap) Get() []CustomResourceDefinitionCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CustomResourceDefinitionConditionListMap) At(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionDie {
+	d := new(CustomResourceDefinitionConditionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CustomResourceDefinitionConditionListMap) Has(k CustomResourceDefinitionConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CustomResourceDefinitionConditionListMap) Lookup(k CustomResourceDefinitionConditionType) (*CustomResourceDefinitionConditionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CustomResourceDefinitionConditionListMap) Keys() []CustomResourceDefinitionConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+	keys := make([]CustomResourceDefinitionConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CustomResourceDefinitionConditionListMap) All() iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDie] {
+	return func(yield func(CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionConditionListMapMut is the list map of a mutable die's CustomResourceDefinitionCondition elements, keyed
+// by type: see [diefields.ListMapMut].
+type CustomResourceDefinitionConditionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CustomResourceDefinitionConditionListMapMut) DieValue(*[]CustomResourceDefinitionCondition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CustomResourceDefinitionConditionListMapMut) Get() []CustomResourceDefinitionCondition {
+	return diefields.ListMapValue(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CustomResourceDefinitionConditionListMapMut) At(k CustomResourceDefinitionConditionType) *CustomResourceDefinitionConditionDieMut {
+	d := new(CustomResourceDefinitionConditionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CustomResourceDefinitionConditionListMapMut) Has(k CustomResourceDefinitionConditionType) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CustomResourceDefinitionConditionListMapMut) Lookup(k CustomResourceDefinitionConditionType) (*CustomResourceDefinitionConditionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CustomResourceDefinitionConditionListMapMut) Keys() []CustomResourceDefinitionConditionType {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CustomResourceDefinitionCondition)
+	keys := make([]CustomResourceDefinitionConditionType, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Type
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CustomResourceDefinitionConditionListMapMut) All() iter.Seq2[CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut] {
+	return func(yield func(CustomResourceDefinitionConditionType, *CustomResourceDefinitionConditionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CustomResourceDefinitionConditionListMapMut) DieReadOnly() *CustomResourceDefinitionConditionListMap {
+	return &CustomResourceDefinitionConditionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CustomResourceDefinitionConditionListMapMut) Remove(k CustomResourceDefinitionConditionType) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CustomResourceDefinitionConditionListMapMut) Set(c CustomResourceDefinitionCondition) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CustomResourceDefinitionConditionListMapMut) Replace(src diebase.LocatedAs[[]CustomResourceDefinitionCondition]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CustomResourceDefinitionConditionListMapMut) DieObserveEach(fn func(e *CustomResourceDefinitionConditionDieMut, c diebase.Change[*CustomResourceDefinitionConditionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CustomResourceDefinitionConditionDieMut), new(CustomResourceDefinitionConditionDie), new(CustomResourceDefinitionConditionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CustomResourceDefinitionConditionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionVersionItems is the handle of a list of CustomResourceDefinitionVersion elements of an immutable die: see
+// [diefields.List].
+type CustomResourceDefinitionVersionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CustomResourceDefinitionVersionItems) DieValue(*[]CustomResourceDefinitionVersion) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CustomResourceDefinitionVersionItems) Get() []CustomResourceDefinitionVersion {
+	return diefields.ListValue(&l.ListBase).([]CustomResourceDefinitionVersion)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CustomResourceDefinitionVersionItems) Lookup() ([]CustomResourceDefinitionVersion, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *CustomResourceDefinitionVersionItems) At(i int) *CustomResourceDefinitionVersionDie {
+	d := new(CustomResourceDefinitionVersionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CustomResourceDefinitionVersionItems) All() iter.Seq2[int, *CustomResourceDefinitionVersionDie] {
+	return func(yield func(int, *CustomResourceDefinitionVersionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CustomResourceDefinitionVersionItemsMut is the handle of a list of CustomResourceDefinitionVersion elements of a mutable die: see
+// [diefields.ListMut].
+type CustomResourceDefinitionVersionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CustomResourceDefinitionVersionItemsMut) DieValue(*[]CustomResourceDefinitionVersion) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CustomResourceDefinitionVersionItemsMut) Get() []CustomResourceDefinitionVersion {
+	return diefields.ListValue(&l.ListBase).([]CustomResourceDefinitionVersion)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CustomResourceDefinitionVersionItemsMut) Lookup() ([]CustomResourceDefinitionVersion, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *CustomResourceDefinitionVersionItemsMut) At(i int) *CustomResourceDefinitionVersionDieMut {
+	d := new(CustomResourceDefinitionVersionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CustomResourceDefinitionVersionItemsMut) All() iter.Seq2[int, *CustomResourceDefinitionVersionDieMut] {
+	return func(yield func(int, *CustomResourceDefinitionVersionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *CustomResourceDefinitionVersionItemsMut) DieReadOnly() *CustomResourceDefinitionVersionItems {
+	return &CustomResourceDefinitionVersionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *CustomResourceDefinitionVersionItemsMut) Set(items ...diebase.LocatedAs[CustomResourceDefinitionVersion]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *CustomResourceDefinitionVersionItemsMut) SetValue(items ...CustomResourceDefinitionVersion) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *CustomResourceDefinitionVersionItemsMut) Append(items ...diebase.LocatedAs[CustomResourceDefinitionVersion]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *CustomResourceDefinitionVersionItemsMut) AppendValue(items ...CustomResourceDefinitionVersion) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CustomResourceDefinitionVersionItemsMut) Replace(src diebase.LocatedAs[[]CustomResourceDefinitionVersion]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONItems is the handle of a list of JSON elements of an immutable die: see
+// [diefields.List].
+type JSONItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*JSONItems) DieValue(*[]JSON) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *JSONItems) Get() []JSON { return diefields.ListValue(&l.ListBase).([]JSON) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *JSONItems) Lookup() ([]JSON, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *JSONItems) At(i int) diefields.Value[JSON] {
+	return diefields.ElemValueAt[JSON](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *JSONItems) All() iter.Seq2[int, diefields.Value[JSON]] {
+	return func(yield func(int, diefields.Value[JSON]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONItemsMut is the handle of a list of JSON elements of a mutable die: see
+// [diefields.ListMut].
+type JSONItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*JSONItemsMut) DieValue(*[]JSON) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *JSONItemsMut) Get() []JSON { return diefields.ListValue(&l.ListBase).([]JSON) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *JSONItemsMut) Lookup() ([]JSON, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *JSONItemsMut) At(i int) diefields.ValueMut[JSON] {
+	return diefields.ElemValueMutAt[JSON](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *JSONItemsMut) All() iter.Seq2[int, diefields.ValueMut[JSON]] {
+	return func(yield func(int, diefields.ValueMut[JSON]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *JSONItemsMut) DieReadOnly() *JSONItems { return &JSONItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *JSONItemsMut) Set(items ...diebase.LocatedAs[JSON]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *JSONItemsMut) SetValue(items ...JSON) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *JSONItemsMut) Append(items ...diebase.LocatedAs[JSON]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *JSONItemsMut) AppendValue(items ...JSON) { diefields.AppendElemValues(&l.ListMutBase, items) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *JSONItemsMut) Replace(src diebase.LocatedAs[[]JSON]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsItems is the handle of a list of JSONSchemaProps elements of an immutable die: see
+// [diefields.List].
+type JSONSchemaPropsItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*JSONSchemaPropsItems) DieValue(*[]JSONSchemaProps) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *JSONSchemaPropsItems) Get() []JSONSchemaProps {
+	return diefields.ListValue(&l.ListBase).([]JSONSchemaProps)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *JSONSchemaPropsItems) Lookup() ([]JSONSchemaProps, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *JSONSchemaPropsItems) At(i int) *JSONSchemaPropsDie {
+	d := new(JSONSchemaPropsDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *JSONSchemaPropsItems) All() iter.Seq2[int, *JSONSchemaPropsDie] {
+	return func(yield func(int, *JSONSchemaPropsDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// JSONSchemaPropsItemsMut is the handle of a list of JSONSchemaProps elements of a mutable die: see
+// [diefields.ListMut].
+type JSONSchemaPropsItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*JSONSchemaPropsItemsMut) DieValue(*[]JSONSchemaProps) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *JSONSchemaPropsItemsMut) Get() []JSONSchemaProps {
+	return diefields.ListValue(&l.ListBase).([]JSONSchemaProps)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *JSONSchemaPropsItemsMut) Lookup() ([]JSONSchemaProps, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *JSONSchemaPropsItemsMut) At(i int) *JSONSchemaPropsDieMut {
+	d := new(JSONSchemaPropsDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *JSONSchemaPropsItemsMut) All() iter.Seq2[int, *JSONSchemaPropsDieMut] {
+	return func(yield func(int, *JSONSchemaPropsDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *JSONSchemaPropsItemsMut) DieReadOnly() *JSONSchemaPropsItems {
+	return &JSONSchemaPropsItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *JSONSchemaPropsItemsMut) Set(items ...diebase.LocatedAs[JSONSchemaProps]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *JSONSchemaPropsItemsMut) SetValue(items ...JSONSchemaProps) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *JSONSchemaPropsItemsMut) Append(items ...diebase.LocatedAs[JSONSchemaProps]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *JSONSchemaPropsItemsMut) AppendValue(items ...JSONSchemaProps) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *JSONSchemaPropsItemsMut) Replace(src diebase.LocatedAs[[]JSONSchemaProps]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RawExtensionItems is the handle of a list of runtime.RawExtension elements of an immutable die: see
+// [diefields.List].
+type RawExtensionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RawExtensionItems) DieValue(*[]runtime.RawExtension) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RawExtensionItems) Get() []runtime.RawExtension {
+	return diefields.ListValue(&l.ListBase).([]runtime.RawExtension)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *RawExtensionItems) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *RawExtensionItems) At(i int) diefields.Value[runtime.RawExtension] {
+	return diefields.ElemValueAt[runtime.RawExtension](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *RawExtensionItems) All() iter.Seq2[int, diefields.Value[runtime.RawExtension]] {
+	return func(yield func(int, diefields.Value[runtime.RawExtension]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// RawExtensionItemsMut is the handle of a list of runtime.RawExtension elements of a mutable die: see
+// [diefields.ListMut].
+type RawExtensionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*RawExtensionItemsMut) DieValue(*[]runtime.RawExtension) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *RawExtensionItemsMut) Get() []runtime.RawExtension {
+	return diefields.ListValue(&l.ListBase).([]runtime.RawExtension)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *RawExtensionItemsMut) Lookup() ([]runtime.RawExtension, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *RawExtensionItemsMut) At(i int) diefields.ValueMut[runtime.RawExtension] {
+	return diefields.ElemValueMutAt[runtime.RawExtension](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *RawExtensionItemsMut) All() iter.Seq2[int, diefields.ValueMut[runtime.RawExtension]] {
+	return func(yield func(int, diefields.ValueMut[runtime.RawExtension]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *RawExtensionItemsMut) DieReadOnly() *RawExtensionItems {
+	return &RawExtensionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *RawExtensionItemsMut) Set(items ...diebase.LocatedAs[runtime.RawExtension]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *RawExtensionItemsMut) SetValue(items ...runtime.RawExtension) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *RawExtensionItemsMut) Append(items ...diebase.LocatedAs[runtime.RawExtension]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *RawExtensionItemsMut) AppendValue(items ...runtime.RawExtension) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *RawExtensionItemsMut) Replace(src diebase.LocatedAs[[]runtime.RawExtension]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SelectableFieldItems is the handle of a list of SelectableField elements of an immutable die: see
+// [diefields.List].
+type SelectableFieldItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SelectableFieldItems) DieValue(*[]SelectableField) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SelectableFieldItems) Get() []SelectableField {
+	return diefields.ListValue(&l.ListBase).([]SelectableField)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SelectableFieldItems) Lookup() ([]SelectableField, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SelectableFieldItems) At(i int) *SelectableFieldDie {
+	d := new(SelectableFieldDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SelectableFieldItems) All() iter.Seq2[int, *SelectableFieldDie] {
+	return func(yield func(int, *SelectableFieldDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SelectableFieldItemsMut is the handle of a list of SelectableField elements of a mutable die: see
+// [diefields.ListMut].
+type SelectableFieldItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SelectableFieldItemsMut) DieValue(*[]SelectableField) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SelectableFieldItemsMut) Get() []SelectableField {
+	return diefields.ListValue(&l.ListBase).([]SelectableField)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SelectableFieldItemsMut) Lookup() ([]SelectableField, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SelectableFieldItemsMut) At(i int) *SelectableFieldDieMut {
+	d := new(SelectableFieldDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SelectableFieldItemsMut) All() iter.Seq2[int, *SelectableFieldDieMut] {
+	return func(yield func(int, *SelectableFieldDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SelectableFieldItemsMut) DieReadOnly() *SelectableFieldItems {
+	return &SelectableFieldItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SelectableFieldItemsMut) Set(items ...diebase.LocatedAs[SelectableField]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SelectableFieldItemsMut) SetValue(items ...SelectableField) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SelectableFieldItemsMut) Append(items ...diebase.LocatedAs[SelectableField]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SelectableFieldItemsMut) AppendValue(items ...SelectableField) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SelectableFieldItemsMut) Replace(src diebase.LocatedAs[[]SelectableField]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationRuleListMap is the list map of an immutable die's ValidationRule elements, keyed
+// by rule: see [diefields.ListMap].
+type ValidationRuleListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidationRuleListMap) DieValue(*[]ValidationRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidationRuleListMap) Get() []ValidationRule {
+	return diefields.ListMapValue(&l.ListMapBase).([]ValidationRule)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ValidationRuleListMap) At(k string) *ValidationRuleDie {
+	d := new(ValidationRuleDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ValidationRuleListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ValidationRuleListMap) Lookup(k string) (*ValidationRuleDie, bool) { return l.At(k), l.Has(k) }
+
+// Keys returns the element keys, in list order.
+func (l *ValidationRuleListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ValidationRule)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Rule
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ValidationRuleListMap) All() iter.Seq2[string, *ValidationRuleDie] {
+	return func(yield func(string, *ValidationRuleDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ValidationRuleListMapMut is the list map of a mutable die's ValidationRule elements, keyed
+// by rule: see [diefields.ListMapMut].
+type ValidationRuleListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ValidationRuleListMapMut) DieValue(*[]ValidationRule) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ValidationRuleListMapMut) Get() []ValidationRule {
+	return diefields.ListMapValue(&l.ListMapBase).([]ValidationRule)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ValidationRuleListMapMut) At(k string) *ValidationRuleDieMut {
+	d := new(ValidationRuleDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ValidationRuleListMapMut) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ValidationRuleListMapMut) Lookup(k string) (*ValidationRuleDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ValidationRuleListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ValidationRule)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].Rule
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ValidationRuleListMapMut) All() iter.Seq2[string, *ValidationRuleDieMut] {
+	return func(yield func(string, *ValidationRuleDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *ValidationRuleListMapMut) DieReadOnly() *ValidationRuleListMap {
+	return &ValidationRuleListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *ValidationRuleListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *ValidationRuleListMapMut) Set(c ValidationRule) { diefields.SetByKey(&l.ListMapMutBase, &c) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ValidationRuleListMapMut) Replace(src diebase.LocatedAs[[]ValidationRule]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *ValidationRuleListMapMut) DieObserveEach(fn func(e *ValidationRuleDieMut, c diebase.Change[*ValidationRuleDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(ValidationRuleDieMut), new(ValidationRuleDie), new(ValidationRuleDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*ValidationRuleDie]{Before: before, After: after})
+	})
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

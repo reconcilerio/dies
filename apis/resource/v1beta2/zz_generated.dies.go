@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta2
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -130,7 +131,7 @@ var allocatedDeviceStatusFields = diefields.Table{Of: (*AllocatedDeviceStatus)(n
 	{Wire: "pool", Type: (*string)(nil)},
 	{Wire: "device", Type: (*string)(nil)},
 	{Wire: "shareID", Type: (**string)(nil)},
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 	{Wire: "data", Type: (**runtime.RawExtension)(nil)},
 	{Wire: "networkData", Kind: diefields.Struct, Die: (*NetworkDeviceDataDie)(nil), DieMut: (*NetworkDeviceDataDieMut)(nil)},
 }}
@@ -171,7 +172,7 @@ func (d *AllocatedDeviceStatusDie) ShareID() diefields.Optional[string] {
 //
 // Must not contain more than 8 entries.
 func (d *AllocatedDeviceStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &allocatedDeviceStatusFields, 4)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &allocatedDeviceStatusFields, 4)}
 }
 
 // Data contains arbitrary driver-specific data.
@@ -222,7 +223,7 @@ func (d *AllocatedDeviceStatusDieMut) ShareID() diefields.OptionalMut[string] {
 //
 // Must not contain more than 8 entries.
 func (d *AllocatedDeviceStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &allocatedDeviceStatusFields, 4)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &allocatedDeviceStatusFields, 4)}
 }
 
 // Data contains arbitrary driver-specific data.
@@ -702,8 +703,8 @@ func (d *CapacityRequestPolicyDie) Default() diefields.Optional[resource.Quantit
 //
 // If the requested amount exceeds all valid values, the request violates the policy,
 // and this device cannot be allocated.
-func (d *CapacityRequestPolicyDie) ValidValues() *diefields.List[resource.Quantity, diefields.Value[resource.Quantity]] {
-	return diefields.ValueListOf[resource.Quantity](d, &capacityRequestPolicyFields, 1)
+func (d *CapacityRequestPolicyDie) ValidValues() *QuantityItems {
+	return &QuantityItems{ListBase: diefields.ListOf(d, &capacityRequestPolicyFields, 1)}
 }
 
 // validRange defines an acceptable quantity value range in consuming requests.
@@ -739,8 +740,8 @@ func (d *CapacityRequestPolicyDieMut) Default() diefields.OptionalMut[resource.Q
 //
 // If the requested amount exceeds all valid values, the request violates the policy,
 // and this device cannot be allocated.
-func (d *CapacityRequestPolicyDieMut) ValidValues() *diefields.ListMut[resource.Quantity, diefields.Value[resource.Quantity], diefields.ValueMut[resource.Quantity]] {
-	return diefields.ValueListMutOf[resource.Quantity](d, &capacityRequestPolicyFields, 1)
+func (d *CapacityRequestPolicyDieMut) ValidValues() *QuantityItemsMut {
+	return &QuantityItemsMut{ListMutBase: diefields.ListMutOf(d, &capacityRequestPolicyFields, 1)}
 }
 
 // validRange defines an acceptable quantity value range in consuming requests.
@@ -1796,8 +1797,8 @@ func (d *DeviceDie) Capacity() diefields.Value[map[QualifiedName]DeviceCapacity]
 //
 // The maximum number of device counter consumptions per
 // device is 2.
-func (d *DeviceDie) ConsumesCounters() *diefields.List[DeviceCounterConsumption, *DeviceCounterConsumptionDie] {
-	return diefields.ListOf[DeviceCounterConsumption, *DeviceCounterConsumptionDie](d, &deviceFields, 3)
+func (d *DeviceDie) ConsumesCounters() *DeviceCounterConsumptionItems {
+	return &DeviceCounterConsumptionItems{ListBase: diefields.ListOf(d, &deviceFields, 3)}
 }
 
 // nodeName identifies the node where the device is available.
@@ -1834,8 +1835,8 @@ func (d *DeviceDie) AllNodes() diefields.Optional[bool] {
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *DeviceDie) Taints() *diefields.List[DeviceTaint, *DeviceTaintDie] {
-	return diefields.ListOf[DeviceTaint, *DeviceTaintDie](d, &deviceFields, 7)
+func (d *DeviceDie) Taints() *DeviceTaintItems {
+	return &DeviceTaintItems{ListBase: diefields.ListOf(d, &deviceFields, 7)}
 }
 
 // bindsToNode indicates if the usage of an allocation involving this device
@@ -1854,8 +1855,8 @@ func (d *DeviceDie) BindsToNode() diefields.Optional[bool] {
 // The maximum number of binding conditions is 4.
 //
 // The conditions must be a valid condition type string.
-func (d *DeviceDie) BindingConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceFields, 9)
+func (d *DeviceDie) BindingConditions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceFields, 9)}
 }
 
 // bindingFailureConditions defines the conditions for binding failure.
@@ -1865,8 +1866,8 @@ func (d *DeviceDie) BindingConditions() *diefields.List[string, diefields.Value[
 // The maximum number of binding failure conditions is 4.
 //
 // The conditions must be a valid condition type string.
-func (d *DeviceDie) BindingFailureConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceFields, 10)
+func (d *DeviceDie) BindingFailureConditions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceFields, 10)}
 }
 
 // allowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
@@ -1924,8 +1925,8 @@ func (d *DeviceDieMut) Capacity() diefields.ValueMut[map[QualifiedName]DeviceCap
 //
 // The maximum number of device counter consumptions per
 // device is 2.
-func (d *DeviceDieMut) ConsumesCounters() *diefields.ListMut[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut] {
-	return diefields.ListMutOf[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut](d, &deviceFields, 3)
+func (d *DeviceDieMut) ConsumesCounters() *DeviceCounterConsumptionItemsMut {
+	return &DeviceCounterConsumptionItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceFields, 3)}
 }
 
 // nodeName identifies the node where the device is available.
@@ -1962,8 +1963,8 @@ func (d *DeviceDieMut) AllNodes() diefields.OptionalMut[bool] {
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *DeviceDieMut) Taints() *diefields.ListMut[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut] {
-	return diefields.ListMutOf[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut](d, &deviceFields, 7)
+func (d *DeviceDieMut) Taints() *DeviceTaintItemsMut {
+	return &DeviceTaintItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceFields, 7)}
 }
 
 // bindsToNode indicates if the usage of an allocation involving this device
@@ -1982,8 +1983,8 @@ func (d *DeviceDieMut) BindsToNode() diefields.OptionalMut[bool] {
 // The maximum number of binding conditions is 4.
 //
 // The conditions must be a valid condition type string.
-func (d *DeviceDieMut) BindingConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceFields, 9)
+func (d *DeviceDieMut) BindingConditions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceFields, 9)}
 }
 
 // bindingFailureConditions defines the conditions for binding failure.
@@ -1993,8 +1994,8 @@ func (d *DeviceDieMut) BindingConditions() *diefields.ListMut[string, diefields.
 // The maximum number of binding failure conditions is 4.
 //
 // The conditions must be a valid condition type string.
-func (d *DeviceDieMut) BindingFailureConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceFields, 10)
+func (d *DeviceDieMut) BindingFailureConditions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceFields, 10)}
 }
 
 // allowMultipleAllocations marks whether the device is allowed to be allocated to multiple DeviceRequests.
@@ -2129,8 +2130,8 @@ func (d *DeviceAllocationConfigurationDie) Source() diefields.Value[AllocationCo
 // References to subrequests must include the name of the main request
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
-func (d *DeviceAllocationConfigurationDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceAllocationConfigurationFields, 1)
+func (d *DeviceAllocationConfigurationDie) Requests() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceAllocationConfigurationFields, 1)}
 }
 
 // opaque provides driver-specific configuration parameters.
@@ -2156,8 +2157,8 @@ func (d *DeviceAllocationConfigurationDieMut) Source() diefields.ValueMut[Alloca
 // References to subrequests must include the name of the main request
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
-func (d *DeviceAllocationConfigurationDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceAllocationConfigurationFields, 1)
+func (d *DeviceAllocationConfigurationDieMut) Requests() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAllocationConfigurationFields, 1)}
 }
 
 // opaque provides driver-specific configuration parameters.
@@ -2261,8 +2262,8 @@ var deviceAllocationResultFields = diefields.Table{Of: (*DeviceAllocationResult)
 }}
 
 // results lists all allocated devices.
-func (d *DeviceAllocationResultDie) Results() *diefields.List[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie] {
-	return diefields.ListOf[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie](d, &deviceAllocationResultFields, 0)
+func (d *DeviceAllocationResultDie) Results() *DeviceRequestAllocationResultItems {
+	return &DeviceRequestAllocationResultItems{ListBase: diefields.ListOf(d, &deviceAllocationResultFields, 0)}
 }
 
 // config is a combination of all the claim and class configuration parameters.
@@ -2272,13 +2273,13 @@ func (d *DeviceAllocationResultDie) Results() *diefields.List[DeviceRequestAlloc
 // devices in the result because it is up to the drivers which configuration
 // parameters they support. They can silently ignore unknown configuration
 // parameters.
-func (d *DeviceAllocationResultDie) Config() *diefields.List[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie] {
-	return diefields.ListOf[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie](d, &deviceAllocationResultFields, 1)
+func (d *DeviceAllocationResultDie) Config() *DeviceAllocationConfigurationItems {
+	return &DeviceAllocationConfigurationItems{ListBase: diefields.ListOf(d, &deviceAllocationResultFields, 1)}
 }
 
 // results lists all allocated devices.
-func (d *DeviceAllocationResultDieMut) Results() *diefields.ListMut[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut] {
-	return diefields.ListMutOf[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut](d, &deviceAllocationResultFields, 0)
+func (d *DeviceAllocationResultDieMut) Results() *DeviceRequestAllocationResultItemsMut {
+	return &DeviceRequestAllocationResultItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAllocationResultFields, 0)}
 }
 
 // config is a combination of all the claim and class configuration parameters.
@@ -2288,8 +2289,8 @@ func (d *DeviceAllocationResultDieMut) Results() *diefields.ListMut[DeviceReques
 // devices in the result because it is up to the drivers which configuration
 // parameters they support. They can silently ignore unknown configuration
 // parameters.
-func (d *DeviceAllocationResultDieMut) Config() *diefields.ListMut[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut] {
-	return diefields.ListMutOf[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut](d, &deviceAllocationResultFields, 1)
+func (d *DeviceAllocationResultDieMut) Config() *DeviceAllocationConfigurationItemsMut {
+	return &DeviceAllocationConfigurationItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAllocationResultFields, 1)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2404,31 +2405,31 @@ func (d *DeviceAttributeDie) VersionValue() diefields.Optional[string] {
 // ints is a non-empty list of numbers.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDie) IntValues() *diefields.List[int64, diefields.Value[int64]] {
-	return diefields.ValueListOf[int64](d, &deviceAttributeFields, 4)
+func (d *DeviceAttributeDie) IntValues() *Int64Items {
+	return &Int64Items{ListBase: diefields.ListOf(d, &deviceAttributeFields, 4)}
 }
 
 // bools is a non-empty list of true/false values.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDie) BoolValues() *diefields.List[bool, diefields.Value[bool]] {
-	return diefields.ValueListOf[bool](d, &deviceAttributeFields, 5)
+func (d *DeviceAttributeDie) BoolValues() *BoolItems {
+	return &BoolItems{ListBase: diefields.ListOf(d, &deviceAttributeFields, 5)}
 }
 
 // strings is a non-empty list of strings.
 // Each string must not be longer than 64 characters.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDie) StringValues() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceAttributeFields, 6)
+func (d *DeviceAttributeDie) StringValues() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceAttributeFields, 6)}
 }
 
 // versions is a non-empty list of semantic versions according to semver.org spec 2.0.0.
 // Each version string must not be longer than 64 characters.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDie) VersionValues() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceAttributeFields, 7)
+func (d *DeviceAttributeDie) VersionValues() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceAttributeFields, 7)}
 }
 
 // int is a number.
@@ -2455,31 +2456,31 @@ func (d *DeviceAttributeDieMut) VersionValue() diefields.OptionalMut[string] {
 // ints is a non-empty list of numbers.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDieMut) IntValues() *diefields.ListMut[int64, diefields.Value[int64], diefields.ValueMut[int64]] {
-	return diefields.ValueListMutOf[int64](d, &deviceAttributeFields, 4)
+func (d *DeviceAttributeDieMut) IntValues() *Int64ItemsMut {
+	return &Int64ItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAttributeFields, 4)}
 }
 
 // bools is a non-empty list of true/false values.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDieMut) BoolValues() *diefields.ListMut[bool, diefields.Value[bool], diefields.ValueMut[bool]] {
-	return diefields.ValueListMutOf[bool](d, &deviceAttributeFields, 5)
+func (d *DeviceAttributeDieMut) BoolValues() *BoolItemsMut {
+	return &BoolItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAttributeFields, 5)}
 }
 
 // strings is a non-empty list of strings.
 // Each string must not be longer than 64 characters.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDieMut) StringValues() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceAttributeFields, 6)
+func (d *DeviceAttributeDieMut) StringValues() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAttributeFields, 6)}
 }
 
 // versions is a non-empty list of semantic versions according to semver.org spec 2.0.0.
 // Each version string must not be longer than 64 characters.
 //
 // This is a beta field and requires enabling the DRAListTypeAttributes feature gate (enabled by default).
-func (d *DeviceAttributeDieMut) VersionValues() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceAttributeFields, 7)
+func (d *DeviceAttributeDieMut) VersionValues() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceAttributeFields, 7)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2693,40 +2694,40 @@ var deviceClaimFields = diefields.Table{Of: (*DeviceClaim)(nil), Annotated: &ann
 
 // requests represent individual requests for distinct devices which
 // must all be satisfied. If empty, nothing needs to be allocated.
-func (d *DeviceClaimDie) Requests() *diefields.List[DeviceRequest, *DeviceRequestDie] {
-	return diefields.ListOf[DeviceRequest, *DeviceRequestDie](d, &deviceClaimFields, 0)
+func (d *DeviceClaimDie) Requests() *DeviceRequestItems {
+	return &DeviceRequestItems{ListBase: diefields.ListOf(d, &deviceClaimFields, 0)}
 }
 
 // constraints must be satisfied by the set of devices that get
 // allocated for the claim.
-func (d *DeviceClaimDie) Constraints() *diefields.List[DeviceConstraint, *DeviceConstraintDie] {
-	return diefields.ListOf[DeviceConstraint, *DeviceConstraintDie](d, &deviceClaimFields, 1)
+func (d *DeviceClaimDie) Constraints() *DeviceConstraintItems {
+	return &DeviceConstraintItems{ListBase: diefields.ListOf(d, &deviceClaimFields, 1)}
 }
 
 // config holds configuration for multiple potential drivers which
 // could satisfy requests in this claim. It is ignored while allocating
 // the claim.
-func (d *DeviceClaimDie) Config() *diefields.List[DeviceClaimConfiguration, *DeviceClaimConfigurationDie] {
-	return diefields.ListOf[DeviceClaimConfiguration, *DeviceClaimConfigurationDie](d, &deviceClaimFields, 2)
+func (d *DeviceClaimDie) Config() *DeviceClaimConfigurationItems {
+	return &DeviceClaimConfigurationItems{ListBase: diefields.ListOf(d, &deviceClaimFields, 2)}
 }
 
 // requests represent individual requests for distinct devices which
 // must all be satisfied. If empty, nothing needs to be allocated.
-func (d *DeviceClaimDieMut) Requests() *diefields.ListMut[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut] {
-	return diefields.ListMutOf[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut](d, &deviceClaimFields, 0)
+func (d *DeviceClaimDieMut) Requests() *DeviceRequestItemsMut {
+	return &DeviceRequestItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceClaimFields, 0)}
 }
 
 // constraints must be satisfied by the set of devices that get
 // allocated for the claim.
-func (d *DeviceClaimDieMut) Constraints() *diefields.ListMut[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut] {
-	return diefields.ListMutOf[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut](d, &deviceClaimFields, 1)
+func (d *DeviceClaimDieMut) Constraints() *DeviceConstraintItemsMut {
+	return &DeviceConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceClaimFields, 1)}
 }
 
 // config holds configuration for multiple potential drivers which
 // could satisfy requests in this claim. It is ignored while allocating
 // the claim.
-func (d *DeviceClaimDieMut) Config() *diefields.ListMut[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut] {
-	return diefields.ListMutOf[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut](d, &deviceClaimFields, 2)
+func (d *DeviceClaimDieMut) Config() *DeviceClaimConfigurationItemsMut {
+	return &DeviceClaimConfigurationItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceClaimFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2826,8 +2827,8 @@ var deviceClaimConfigurationFields = diefields.Table{Of: (*DeviceClaimConfigurat
 // References to subrequests must include the name of the main request
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
-func (d *DeviceClaimConfigurationDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceClaimConfigurationFields, 0)
+func (d *DeviceClaimConfigurationDie) Requests() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceClaimConfigurationFields, 0)}
 }
 
 // opaque provides driver-specific configuration parameters.
@@ -2846,8 +2847,8 @@ func (d *DeviceClaimConfigurationDie) DeviceConfiguration() *DeviceConfiguration
 // References to subrequests must include the name of the main request
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the configuration applies to all subrequests.
-func (d *DeviceClaimConfigurationDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceClaimConfigurationFields, 0)
+func (d *DeviceClaimConfigurationDieMut) Requests() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceClaimConfigurationFields, 0)}
 }
 
 // opaque provides driver-specific configuration parameters.
@@ -3363,8 +3364,8 @@ var deviceClassSpecFields = diefields.Table{Of: (*DeviceClassSpec)(nil), Annotat
 }}
 
 // selectors must be satisfied by a device which is claimed via this class.
-func (d *DeviceClassSpecDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
-	return diefields.ListOf[DeviceSelector, *DeviceSelectorDie](d, &deviceClassSpecFields, 0)
+func (d *DeviceClassSpecDie) Selectors() *DeviceSelectorItems {
+	return &DeviceSelectorItems{ListBase: diefields.ListOf(d, &deviceClassSpecFields, 0)}
 }
 
 // config defines configuration parameters that apply to each device that is claimed via this class.
@@ -3372,8 +3373,8 @@ func (d *DeviceClassSpecDie) Selectors() *diefields.List[DeviceSelector, *Device
 // configuration applies to exactly one driver.
 //
 // They are passed to the driver, but are not considered while allocating the claim.
-func (d *DeviceClassSpecDie) Config() *diefields.List[DeviceClassConfiguration, *DeviceClassConfigurationDie] {
-	return diefields.ListOf[DeviceClassConfiguration, *DeviceClassConfigurationDie](d, &deviceClassSpecFields, 1)
+func (d *DeviceClassSpecDie) Config() *DeviceClassConfigurationItems {
+	return &DeviceClassConfigurationItems{ListBase: diefields.ListOf(d, &deviceClassSpecFields, 1)}
 }
 
 // extendedResourceName is the extended resource name for the devices of this class.
@@ -3400,8 +3401,8 @@ func (d *DeviceClassSpecDie) ExtendedResourceRequest() *ExtendedResourceRequestD
 }
 
 // selectors must be satisfied by a device which is claimed via this class.
-func (d *DeviceClassSpecDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
-	return diefields.ListMutOf[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut](d, &deviceClassSpecFields, 0)
+func (d *DeviceClassSpecDieMut) Selectors() *DeviceSelectorItemsMut {
+	return &DeviceSelectorItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceClassSpecFields, 0)}
 }
 
 // config defines configuration parameters that apply to each device that is claimed via this class.
@@ -3409,8 +3410,8 @@ func (d *DeviceClassSpecDieMut) Selectors() *diefields.ListMut[DeviceSelector, *
 // configuration applies to exactly one driver.
 //
 // They are passed to the driver, but are not considered while allocating the claim.
-func (d *DeviceClassSpecDieMut) Config() *diefields.ListMut[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut] {
-	return diefields.ListMutOf[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut](d, &deviceClassSpecFields, 1)
+func (d *DeviceClassSpecDieMut) Config() *DeviceClassConfigurationItemsMut {
+	return &DeviceClassConfigurationItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceClassSpecFields, 1)}
 }
 
 // extendedResourceName is the extended resource name for the devices of this class.
@@ -3625,8 +3626,8 @@ var deviceConstraintFields = diefields.Table{Of: (*DeviceConstraint)(nil), Annot
 // References to subrequests must include the name of the main request
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the constraint applies to all subrequests.
-func (d *DeviceConstraintDie) Requests() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceConstraintFields, 0)
+func (d *DeviceConstraintDie) Requests() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceConstraintFields, 0)}
 }
 
 // matchAttribute requires that all devices in question have this
@@ -3678,8 +3679,8 @@ func (d *DeviceConstraintDie) DistinctAttribute() diefields.Optional[FullyQualif
 // References to subrequests must include the name of the main request
 // and may include the subrequest using the format <main request>[/<subrequest>]. If just
 // the main request is given, the constraint applies to all subrequests.
-func (d *DeviceConstraintDieMut) Requests() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceConstraintFields, 0)
+func (d *DeviceConstraintDieMut) Requests() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceConstraintFields, 0)}
 }
 
 // matchAttribute requires that all devices in question have this
@@ -3846,8 +3847,8 @@ func (d *DeviceCounterConsumptionDie) Counters() diefields.Value[map[string]Coun
 // publishing driver's pool.
 //
 // The maximum number of groups is 2, and the names must be unique.
-func (d *DeviceCounterConsumptionDie) CompatibilityGroups() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceCounterConsumptionFields, 2)
+func (d *DeviceCounterConsumptionDie) CompatibilityGroups() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceCounterConsumptionFields, 2)}
 }
 
 // counterSet is the name of the set from which the
@@ -3882,8 +3883,8 @@ func (d *DeviceCounterConsumptionDieMut) Counters() diefields.ValueMut[map[strin
 // publishing driver's pool.
 //
 // The maximum number of groups is 2, and the names must be unique.
-func (d *DeviceCounterConsumptionDieMut) CompatibilityGroups() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceCounterConsumptionFields, 2)
+func (d *DeviceCounterConsumptionDieMut) CompatibilityGroups() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceCounterConsumptionFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4195,8 +4196,8 @@ func (d *DeviceRequestDie) Exactly() *ExactDeviceRequestDie {
 // will determine which node is chosen. This means that the set of
 // devices allocated to a claim might not be the optimal set
 // available to the cluster. Scoring will be implemented later.
-func (d *DeviceRequestDie) FirstAvailable() *diefields.List[DeviceSubRequest, *DeviceSubRequestDie] {
-	return diefields.ListOf[DeviceSubRequest, *DeviceSubRequestDie](d, &deviceRequestFields, 2)
+func (d *DeviceRequestDie) FirstAvailable() *DeviceSubRequestItems {
+	return &DeviceSubRequestItems{ListBase: diefields.ListOf(d, &deviceRequestFields, 2)}
 }
 
 // name can be used to reference this request in a pod.spec.containers[].resources.claims
@@ -4234,8 +4235,8 @@ func (d *DeviceRequestDieMut) Exactly() *ExactDeviceRequestDieMut {
 // will determine which node is chosen. This means that the set of
 // devices allocated to a claim might not be the optimal set
 // available to the cluster. Scoring will be implemented later.
-func (d *DeviceRequestDieMut) FirstAvailable() *diefields.ListMut[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut] {
-	return diefields.ListMutOf[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut](d, &deviceRequestFields, 2)
+func (d *DeviceRequestDieMut) FirstAvailable() *DeviceSubRequestItemsMut {
+	return &DeviceSubRequestItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceRequestFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4337,7 +4338,7 @@ var deviceRequestAllocationResultFields = diefields.Table{Of: (*DeviceRequestAll
 	{Wire: "shareID", Type: (**types.UID)(nil)},
 	{Wire: "consumedCapacity", Kind: diefields.Entries, Type: (*map[QualifiedName]resource.Quantity)(nil)},
 	{Wire: "skipNodeOperations", Kind: diefields.Items, Type: (*SkipNodeOperation)(nil)},
-	{Wire: "consumedCounters", Kind: diefields.KeyedBy, Type: (*CounterSetConsumption)(nil), Die: (*CounterSetConsumptionDie)(nil), DieMut: (*CounterSetConsumptionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e CounterSetConsumption) string { return e.CounterSet }},
+	{Wire: "consumedCounters", Kind: diefields.KeyedBy, Type: (*CounterSetConsumption)(nil), Die: (*CounterSetConsumptionDie)(nil), DieMut: (*CounterSetConsumptionDieMut)(nil)},
 }}
 
 // request is the name of the request in the claim which caused this
@@ -4394,20 +4395,20 @@ func (d *DeviceRequestAllocationResultDie) AdminAccess() diefields.Optional[bool
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *DeviceRequestAllocationResultDie) Tolerations() *diefields.List[DeviceToleration, *DeviceTolerationDie] {
-	return diefields.ListOf[DeviceToleration, *DeviceTolerationDie](d, &deviceRequestAllocationResultFields, 5)
+func (d *DeviceRequestAllocationResultDie) Tolerations() *DeviceTolerationItems {
+	return &DeviceTolerationItems{ListBase: diefields.ListOf(d, &deviceRequestAllocationResultFields, 5)}
 }
 
 // bindingConditions contains a copy of the BindingConditions
 // from the corresponding ResourceSlice at the time of allocation.
-func (d *DeviceRequestAllocationResultDie) BindingConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceRequestAllocationResultFields, 6)
+func (d *DeviceRequestAllocationResultDie) BindingConditions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceRequestAllocationResultFields, 6)}
 }
 
 // bindingFailureConditions contains a copy of the BindingFailureConditions
 // from the corresponding ResourceSlice at the time of allocation.
-func (d *DeviceRequestAllocationResultDie) BindingFailureConditions() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &deviceRequestAllocationResultFields, 7)
+func (d *DeviceRequestAllocationResultDie) BindingFailureConditions() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &deviceRequestAllocationResultFields, 7)}
 }
 
 // shareID uniquely identifies an individual allocation share of the device,
@@ -4439,8 +4440,8 @@ func (d *DeviceRequestAllocationResultDie) ConsumedCapacity() *diefields.Map[Qua
 // operations are necessary on the node. If all allocated devices for a driver in
 // a claim skip an operation, that gRPC call will be skipped. It is a copy of
 // the ResourceSlice.spec.skipNodeOperations value at the time when the device was allocated.
-func (d *DeviceRequestAllocationResultDie) SkipNodeOperations() *diefields.List[SkipNodeOperation, diefields.Value[SkipNodeOperation]] {
-	return diefields.ValueListOf[SkipNodeOperation](d, &deviceRequestAllocationResultFields, 10)
+func (d *DeviceRequestAllocationResultDie) SkipNodeOperations() *SkipNodeOperationItems {
+	return &SkipNodeOperationItems{ListBase: diefields.ListOf(d, &deviceRequestAllocationResultFields, 10)}
 }
 
 // consumedCounters records resolved valueFrom consumption for the single device
@@ -4494,7 +4495,7 @@ func (d *DeviceRequestAllocationResultDie) SkipNodeOperations() *diefields.List[
 // in a ResourceSlice), keyed by counter set name. Its order has no correspondence
 // to the order of counter sets or devices in ResourceSlices.
 func (d *DeviceRequestAllocationResultDie) ConsumedCounters() *CounterSetConsumptionListMap {
-	return diefields.ListMapOf[CounterSetConsumption, *CounterSetConsumptionDie, string](d, &deviceRequestAllocationResultFields, 11)
+	return &CounterSetConsumptionListMap{ListMapBase: diefields.ListMapOf(d, &deviceRequestAllocationResultFields, 11)}
 }
 
 // request is the name of the request in the claim which caused this
@@ -4551,20 +4552,20 @@ func (d *DeviceRequestAllocationResultDieMut) AdminAccess() diefields.OptionalMu
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *DeviceRequestAllocationResultDieMut) Tolerations() *diefields.ListMut[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut] {
-	return diefields.ListMutOf[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut](d, &deviceRequestAllocationResultFields, 5)
+func (d *DeviceRequestAllocationResultDieMut) Tolerations() *DeviceTolerationItemsMut {
+	return &DeviceTolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceRequestAllocationResultFields, 5)}
 }
 
 // bindingConditions contains a copy of the BindingConditions
 // from the corresponding ResourceSlice at the time of allocation.
-func (d *DeviceRequestAllocationResultDieMut) BindingConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceRequestAllocationResultFields, 6)
+func (d *DeviceRequestAllocationResultDieMut) BindingConditions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceRequestAllocationResultFields, 6)}
 }
 
 // bindingFailureConditions contains a copy of the BindingFailureConditions
 // from the corresponding ResourceSlice at the time of allocation.
-func (d *DeviceRequestAllocationResultDieMut) BindingFailureConditions() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &deviceRequestAllocationResultFields, 7)
+func (d *DeviceRequestAllocationResultDieMut) BindingFailureConditions() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceRequestAllocationResultFields, 7)}
 }
 
 // shareID uniquely identifies an individual allocation share of the device,
@@ -4596,8 +4597,8 @@ func (d *DeviceRequestAllocationResultDieMut) ConsumedCapacity() *diefields.MapM
 // operations are necessary on the node. If all allocated devices for a driver in
 // a claim skip an operation, that gRPC call will be skipped. It is a copy of
 // the ResourceSlice.spec.skipNodeOperations value at the time when the device was allocated.
-func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *diefields.ListMut[SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]] {
-	return diefields.ValueListMutOf[SkipNodeOperation](d, &deviceRequestAllocationResultFields, 10)
+func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *SkipNodeOperationItemsMut {
+	return &SkipNodeOperationItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceRequestAllocationResultFields, 10)}
 }
 
 // consumedCounters records resolved valueFrom consumption for the single device
@@ -4651,7 +4652,7 @@ func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *diefields.Li
 // in a ResourceSlice), keyed by counter set name. Its order has no correspondence
 // to the order of counter sets or devices in ResourceSlices.
 func (d *DeviceRequestAllocationResultDieMut) ConsumedCounters() *CounterSetConsumptionListMapMut {
-	return diefields.ListMapMutOf[CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut, string](d, &deviceRequestAllocationResultFields, 11)
+	return &CounterSetConsumptionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &deviceRequestAllocationResultFields, 11)}
 }
 
 // +kubebuilder:object:generate=false
@@ -4868,8 +4869,8 @@ func (d *DeviceSubRequestDie) DeviceClassName() diefields.Value[string] {
 // device in order for that device to be considered for this
 // subrequest. All selectors must be satisfied for a device to be
 // considered.
-func (d *DeviceSubRequestDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
-	return diefields.ListOf[DeviceSelector, *DeviceSelectorDie](d, &deviceSubRequestFields, 2)
+func (d *DeviceSubRequestDie) Selectors() *DeviceSelectorItems {
+	return &DeviceSelectorItems{ListBase: diefields.ListOf(d, &deviceSubRequestFields, 2)}
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -4916,8 +4917,8 @@ func (d *DeviceSubRequestDie) Count() diefields.Value[int64] {
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *DeviceSubRequestDie) Tolerations() *diefields.List[DeviceToleration, *DeviceTolerationDie] {
-	return diefields.ListOf[DeviceToleration, *DeviceTolerationDie](d, &deviceSubRequestFields, 5)
+func (d *DeviceSubRequestDie) Tolerations() *DeviceTolerationItems {
+	return &DeviceTolerationItems{ListBase: diefields.ListOf(d, &deviceSubRequestFields, 5)}
 }
 
 // capacity define resource requirements against each capacity.
@@ -4956,8 +4957,8 @@ func (d *DeviceSubRequestDie) Capacity() *CapacityRequirementsDie {
 //
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
-func (d *DeviceSubRequestDie) DerivedAttributes() *diefields.List[DeviceDerivedAttribute, *DeviceDerivedAttributeDie] {
-	return diefields.ListOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie](d, &deviceSubRequestFields, 7)
+func (d *DeviceSubRequestDie) DerivedAttributes() *DeviceDerivedAttributeItems {
+	return &DeviceDerivedAttributeItems{ListBase: diefields.ListOf(d, &deviceSubRequestFields, 7)}
 }
 
 // name can be used to reference this subrequest in the list of constraints
@@ -4988,8 +4989,8 @@ func (d *DeviceSubRequestDieMut) DeviceClassName() diefields.ValueMut[string] {
 // device in order for that device to be considered for this
 // subrequest. All selectors must be satisfied for a device to be
 // considered.
-func (d *DeviceSubRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
-	return diefields.ListMutOf[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut](d, &deviceSubRequestFields, 2)
+func (d *DeviceSubRequestDieMut) Selectors() *DeviceSelectorItemsMut {
+	return &DeviceSelectorItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceSubRequestFields, 2)}
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -5036,8 +5037,8 @@ func (d *DeviceSubRequestDieMut) Count() diefields.ValueMut[int64] {
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *DeviceSubRequestDieMut) Tolerations() *diefields.ListMut[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut] {
-	return diefields.ListMutOf[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut](d, &deviceSubRequestFields, 5)
+func (d *DeviceSubRequestDieMut) Tolerations() *DeviceTolerationItemsMut {
+	return &DeviceTolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceSubRequestFields, 5)}
 }
 
 // capacity define resource requirements against each capacity.
@@ -5076,8 +5077,8 @@ func (d *DeviceSubRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 //
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
-func (d *DeviceSubRequestDieMut) DerivedAttributes() *diefields.ListMut[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut] {
-	return diefields.ListMutOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut](d, &deviceSubRequestFields, 7)
+func (d *DeviceSubRequestDieMut) DerivedAttributes() *DeviceDerivedAttributeItemsMut {
+	return &DeviceDerivedAttributeItemsMut{ListMutBase: diefields.ListMutOf(d, &deviceSubRequestFields, 7)}
 }
 
 // +kubebuilder:object:generate=false
@@ -5757,7 +5758,7 @@ func (*DeviceTaintRuleStatusDieMut) DieValue(*DeviceTaintRuleStatus) {}
 var DeviceTaintRuleStatusBlank = diebase.BlankOf(new(DeviceTaintRuleStatusDie), nil)
 
 var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -5781,7 +5782,7 @@ var deviceTaintRuleStatusFields = diefields.Table{Of: (*DeviceTaintRuleStatus)(n
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &deviceTaintRuleStatusFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &deviceTaintRuleStatusFields, 0)}
 }
 
 // conditions provide information about the state of the DeviceTaintRule
@@ -5805,7 +5806,7 @@ func (d *DeviceTaintRuleStatusDie) Conditions() *diemetav1.ConditionListMap {
 //
 // Must have 8 or fewer entries.
 func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &deviceTaintRuleStatusFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &deviceTaintRuleStatusFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -6249,8 +6250,8 @@ func (d *ExactDeviceRequestDie) DeviceClassName() diefields.Value[string] {
 // device in order for that device to be considered for this
 // request. All selectors must be satisfied for a device to be
 // considered.
-func (d *ExactDeviceRequestDie) Selectors() *diefields.List[DeviceSelector, *DeviceSelectorDie] {
-	return diefields.ListOf[DeviceSelector, *DeviceSelectorDie](d, &exactDeviceRequestFields, 1)
+func (d *ExactDeviceRequestDie) Selectors() *DeviceSelectorItems {
+	return &DeviceSelectorItems{ListBase: diefields.ListOf(d, &exactDeviceRequestFields, 1)}
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -6311,8 +6312,8 @@ func (d *ExactDeviceRequestDie) AdminAccess() diefields.Optional[bool] {
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *ExactDeviceRequestDie) Tolerations() *diefields.List[DeviceToleration, *DeviceTolerationDie] {
-	return diefields.ListOf[DeviceToleration, *DeviceTolerationDie](d, &exactDeviceRequestFields, 5)
+func (d *ExactDeviceRequestDie) Tolerations() *DeviceTolerationItems {
+	return &DeviceTolerationItems{ListBase: diefields.ListOf(d, &exactDeviceRequestFields, 5)}
 }
 
 // capacity define resource requirements against each capacity.
@@ -6351,8 +6352,8 @@ func (d *ExactDeviceRequestDie) Capacity() *CapacityRequirementsDie {
 //
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
-func (d *ExactDeviceRequestDie) DerivedAttributes() *diefields.List[DeviceDerivedAttribute, *DeviceDerivedAttributeDie] {
-	return diefields.ListOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie](d, &exactDeviceRequestFields, 7)
+func (d *ExactDeviceRequestDie) DerivedAttributes() *DeviceDerivedAttributeItems {
+	return &DeviceDerivedAttributeItems{ListBase: diefields.ListOf(d, &exactDeviceRequestFields, 7)}
 }
 
 // deviceClassName references a specific DeviceClass, which can define
@@ -6374,8 +6375,8 @@ func (d *ExactDeviceRequestDieMut) DeviceClassName() diefields.ValueMut[string] 
 // device in order for that device to be considered for this
 // request. All selectors must be satisfied for a device to be
 // considered.
-func (d *ExactDeviceRequestDieMut) Selectors() *diefields.ListMut[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut] {
-	return diefields.ListMutOf[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut](d, &exactDeviceRequestFields, 1)
+func (d *ExactDeviceRequestDieMut) Selectors() *DeviceSelectorItemsMut {
+	return &DeviceSelectorItemsMut{ListMutBase: diefields.ListMutOf(d, &exactDeviceRequestFields, 1)}
 }
 
 // allocationMode and its related fields define how devices are allocated
@@ -6436,8 +6437,8 @@ func (d *ExactDeviceRequestDieMut) AdminAccess() diefields.OptionalMut[bool] {
 //
 // This is a beta field and requires enabling the DRADeviceTaints
 // feature gate.
-func (d *ExactDeviceRequestDieMut) Tolerations() *diefields.ListMut[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut] {
-	return diefields.ListMutOf[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut](d, &exactDeviceRequestFields, 5)
+func (d *ExactDeviceRequestDieMut) Tolerations() *DeviceTolerationItemsMut {
+	return &DeviceTolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &exactDeviceRequestFields, 5)}
 }
 
 // capacity define resource requirements against each capacity.
@@ -6476,8 +6477,8 @@ func (d *ExactDeviceRequestDieMut) Capacity() *CapacityRequirementsDieMut {
 //
 // This is an alpha field and requires enabling the DRADerivedAttributes
 // feature gate.
-func (d *ExactDeviceRequestDieMut) DerivedAttributes() *diefields.ListMut[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut] {
-	return diefields.ListMutOf[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut](d, &exactDeviceRequestFields, 7)
+func (d *ExactDeviceRequestDieMut) DerivedAttributes() *DeviceDerivedAttributeItemsMut {
+	return &DeviceDerivedAttributeItemsMut{ListMutBase: diefields.ListMutOf(d, &exactDeviceRequestFields, 7)}
 }
 
 // +kubebuilder:object:generate=false
@@ -6705,8 +6706,8 @@ func (d *NetworkDeviceDataDie) InterfaceName() diefields.Value[string] {
 // The IPs are in the CIDR notation, which includes both the address and the
 // associated subnet mask.
 // e.g.: "192.0.2.5/24" for IPv4 and "2001:db8::5/64" for IPv6.
-func (d *NetworkDeviceDataDie) IPs() *diefields.List[string, diefields.Value[string]] {
-	return diefields.ValueListOf[string](d, &networkDeviceDataFields, 1)
+func (d *NetworkDeviceDataDie) IPs() *diefields.StringItems {
+	return &diefields.StringItems{ListBase: diefields.ListOf(d, &networkDeviceDataFields, 1)}
 }
 
 // hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
@@ -6730,8 +6731,8 @@ func (d *NetworkDeviceDataDieMut) InterfaceName() diefields.ValueMut[string] {
 // The IPs are in the CIDR notation, which includes both the address and the
 // associated subnet mask.
 // e.g.: "192.0.2.5/24" for IPv4 and "2001:db8::5/64" for IPv6.
-func (d *NetworkDeviceDataDieMut) IPs() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
-	return diefields.ValueListMutOf[string](d, &networkDeviceDataFields, 1)
+func (d *NetworkDeviceDataDieMut) IPs() *diefields.StringItemsMut {
+	return &diefields.StringItemsMut{ListMutBase: diefields.ListMutOf(d, &networkDeviceDataFields, 1)}
 }
 
 // hardwareAddress represents the hardware address (e.g. MAC Address) of the device's network interface.
@@ -7958,10 +7959,8 @@ var ResourceClaimStatusBlank = diebase.BlankOf(new(ResourceClaimStatusDie), nil)
 
 var resourceClaimStatusFields = diefields.Table{Of: (*ResourceClaimStatus)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "allocation", Kind: diefields.Struct, Die: (*AllocationResultDie)(nil), DieMut: (*AllocationResultDieMut)(nil)},
-	{Wire: "reservedFor", Kind: diefields.KeyedBy, Type: (*ResourceClaimConsumerReference)(nil), Die: (*ResourceClaimConsumerReferenceDie)(nil), DieMut: (*ResourceClaimConsumerReferenceDieMut)(nil), Key: func(k types.UID) []any { return []any{k} }, KeyOf: func(e ResourceClaimConsumerReference) types.UID { return e.UID }},
-	{Wire: "devices", Kind: diefields.KeyedBy, Type: (*AllocatedDeviceStatus)(nil), Die: (*AllocatedDeviceStatusDie)(nil), DieMut: (*AllocatedDeviceStatusDieMut)(nil), Key: func(k AllocatedDeviceStatusKey) []any { return []any{k.Driver, k.Device, k.Pool, k.ShareID} }, KeyOf: func(e AllocatedDeviceStatus) AllocatedDeviceStatusKey {
-		return AllocatedDeviceStatusKey{Driver: e.Driver, Device: e.Device, Pool: e.Pool, ShareID: e.ShareID}
-	}},
+	{Wire: "reservedFor", Kind: diefields.KeyedBy, Type: (*ResourceClaimConsumerReference)(nil), Die: (*ResourceClaimConsumerReferenceDie)(nil), DieMut: (*ResourceClaimConsumerReferenceDieMut)(nil)},
+	{Wire: "devices", Kind: diefields.KeyedBy, Type: (*AllocatedDeviceStatus)(nil), Die: (*AllocatedDeviceStatusDie)(nil), DieMut: (*AllocatedDeviceStatusDieMut)(nil)},
 }}
 
 // allocation is set once the claim has been allocated successfully.
@@ -7989,14 +7988,14 @@ func (d *ResourceClaimStatusDie) Allocation() *AllocationResultDie {
 // There can be at most 256 such reservations. This may get increased in
 // the future, but not reduced.
 func (d *ResourceClaimStatusDie) ReservedFor() *ResourceClaimConsumerReferenceListMap {
-	return diefields.ListMapOf[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, types.UID](d, &resourceClaimStatusFields, 1)
+	return &ResourceClaimConsumerReferenceListMap{ListMapBase: diefields.ListMapOf(d, &resourceClaimStatusFields, 1)}
 }
 
 // devices contains the status of each device allocated for this
 // claim, as reported by the driver. This can include driver-specific
 // information. Entries are owned by their respective drivers.
 func (d *ResourceClaimStatusDie) Devices() *AllocatedDeviceStatusListMap {
-	return diefields.ListMapOf[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, AllocatedDeviceStatusKey](d, &resourceClaimStatusFields, 2)
+	return &AllocatedDeviceStatusListMap{ListMapBase: diefields.ListMapOf(d, &resourceClaimStatusFields, 2)}
 }
 
 // allocation is set once the claim has been allocated successfully.
@@ -8024,14 +8023,14 @@ func (d *ResourceClaimStatusDieMut) Allocation() *AllocationResultDieMut {
 // There can be at most 256 such reservations. This may get increased in
 // the future, but not reduced.
 func (d *ResourceClaimStatusDieMut) ReservedFor() *ResourceClaimConsumerReferenceListMapMut {
-	return diefields.ListMapMutOf[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut, types.UID](d, &resourceClaimStatusFields, 1)
+	return &ResourceClaimConsumerReferenceListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &resourceClaimStatusFields, 1)}
 }
 
 // devices contains the status of each device allocated for this
 // claim, as reported by the driver. This can include driver-specific
 // information. Entries are owned by their respective drivers.
 func (d *ResourceClaimStatusDieMut) Devices() *AllocatedDeviceStatusListMapMut {
-	return diefields.ListMapMutOf[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey](d, &resourceClaimStatusFields, 2)
+	return &AllocatedDeviceStatusListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &resourceClaimStatusFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -9112,8 +9111,8 @@ func (d *ResourceSliceSpecDie) AllNodes() diefields.Optional[bool] {
 // Must not have more than 128 entries. If any device uses taints or consumes counters the limit is 64.
 //
 // Only one of Devices and SharedCounters can be set in a ResourceSlice.
-func (d *ResourceSliceSpecDie) Devices() *diefields.List[Device, *DeviceDie] {
-	return diefields.ListOf[Device, *DeviceDie](d, &resourceSliceSpecFields, 5)
+func (d *ResourceSliceSpecDie) Devices() *DeviceItems {
+	return &DeviceItems{ListBase: diefields.ListOf(d, &resourceSliceSpecFields, 5)}
 }
 
 // perDeviceNodeSelection defines whether the access from nodes to
@@ -9134,8 +9133,8 @@ func (d *ResourceSliceSpecDie) PerDeviceNodeSelection() diefields.Optional[bool]
 // Only one of Devices and SharedCounters can be set in a ResourceSlice.
 //
 // The maximum number of counter sets is 8.
-func (d *ResourceSliceSpecDie) SharedCounters() *diefields.List[CounterSet, *CounterSetDie] {
-	return diefields.ListOf[CounterSet, *CounterSetDie](d, &resourceSliceSpecFields, 7)
+func (d *ResourceSliceSpecDie) SharedCounters() *CounterSetItems {
+	return &CounterSetItems{ListBase: diefields.ListOf(d, &resourceSliceSpecFields, 7)}
 }
 
 // partitionTypeAttribute names a string device attribute (by fully
@@ -9162,8 +9161,8 @@ func (d *ResourceSliceSpecDie) PartitionTypeAttribute() diefields.Optional[Fully
 //
 // Other values may be added in the future. The kubelet must ignore unknown
 // values.
-func (d *ResourceSliceSpecDie) SkipNodeOperations() *diefields.List[SkipNodeOperation, diefields.Value[SkipNodeOperation]] {
-	return diefields.ValueListOf[SkipNodeOperation](d, &resourceSliceSpecFields, 9)
+func (d *ResourceSliceSpecDie) SkipNodeOperations() *SkipNodeOperationItems {
+	return &SkipNodeOperationItems{ListBase: diefields.ListOf(d, &resourceSliceSpecFields, 9)}
 }
 
 // driver identifies the DRA driver providing the capacity information.
@@ -9219,8 +9218,8 @@ func (d *ResourceSliceSpecDieMut) AllNodes() diefields.OptionalMut[bool] {
 // Must not have more than 128 entries. If any device uses taints or consumes counters the limit is 64.
 //
 // Only one of Devices and SharedCounters can be set in a ResourceSlice.
-func (d *ResourceSliceSpecDieMut) Devices() *diefields.ListMut[Device, *DeviceDie, *DeviceDieMut] {
-	return diefields.ListMutOf[Device, *DeviceDie, *DeviceDieMut](d, &resourceSliceSpecFields, 5)
+func (d *ResourceSliceSpecDieMut) Devices() *DeviceItemsMut {
+	return &DeviceItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceSliceSpecFields, 5)}
 }
 
 // perDeviceNodeSelection defines whether the access from nodes to
@@ -9241,8 +9240,8 @@ func (d *ResourceSliceSpecDieMut) PerDeviceNodeSelection() diefields.OptionalMut
 // Only one of Devices and SharedCounters can be set in a ResourceSlice.
 //
 // The maximum number of counter sets is 8.
-func (d *ResourceSliceSpecDieMut) SharedCounters() *diefields.ListMut[CounterSet, *CounterSetDie, *CounterSetDieMut] {
-	return diefields.ListMutOf[CounterSet, *CounterSetDie, *CounterSetDieMut](d, &resourceSliceSpecFields, 7)
+func (d *ResourceSliceSpecDieMut) SharedCounters() *CounterSetItemsMut {
+	return &CounterSetItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceSliceSpecFields, 7)}
 }
 
 // partitionTypeAttribute names a string device attribute (by fully
@@ -9269,8 +9268,8 @@ func (d *ResourceSliceSpecDieMut) PartitionTypeAttribute() diefields.OptionalMut
 //
 // Other values may be added in the future. The kubelet must ignore unknown
 // values.
-func (d *ResourceSliceSpecDieMut) SkipNodeOperations() *diefields.ListMut[SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]] {
-	return diefields.ValueListMutOf[SkipNodeOperation](d, &resourceSliceSpecFields, 9)
+func (d *ResourceSliceSpecDieMut) SkipNodeOperations() *SkipNodeOperationItemsMut {
+	return &SkipNodeOperationItemsMut{ListMutBase: diefields.ListMutOf(d, &resourceSliceSpecFields, 9)}
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.
@@ -9344,23 +9343,2244 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"ResourceSlice":         {Plural: "resourceslices", Singular: "resourceslice"},
 })
 
-// AllocatedDeviceStatusListMap is the list map of an immutable die's AllocatedDeviceStatus elements, keyed by driver, device, pool, shareID.
-type AllocatedDeviceStatusListMap = diefields.ListMap[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, AllocatedDeviceStatusKey]
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
 
-// AllocatedDeviceStatusListMapMut is the list map of a mutable die's AllocatedDeviceStatus elements, keyed by driver, device, pool, shareID.
-type AllocatedDeviceStatusListMapMut = diefields.ListMapMut[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey]
+// AllocatedDeviceStatusListMap is the list map of an immutable die's AllocatedDeviceStatus elements, keyed
+// by driver, device, pool, shareID: see [diefields.ListMap].
+type AllocatedDeviceStatusListMap struct{ diefields.ListMapBase }
 
-// CounterSetConsumptionListMap is the list map of an immutable die's CounterSetConsumption elements, keyed by counterSet.
-type CounterSetConsumptionListMap = diefields.ListMap[CounterSetConsumption, *CounterSetConsumptionDie, string]
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AllocatedDeviceStatusListMap) DieValue(*[]AllocatedDeviceStatus) {}
 
-// CounterSetConsumptionListMapMut is the list map of a mutable die's CounterSetConsumption elements, keyed by counterSet.
-type CounterSetConsumptionListMapMut = diefields.ListMapMut[CounterSetConsumption, *CounterSetConsumptionDie, *CounterSetConsumptionDieMut, string]
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AllocatedDeviceStatusListMap) Get() []AllocatedDeviceStatus {
+	return diefields.ListMapValue(&l.ListMapBase).([]AllocatedDeviceStatus)
+}
 
-// ResourceClaimConsumerReferenceListMap is the list map of an immutable die's ResourceClaimConsumerReference elements, keyed by uid.
-type ResourceClaimConsumerReferenceListMap = diefields.ListMap[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, types.UID]
+// At returns the element with key k, which its die's first write creates.
+func (l *AllocatedDeviceStatusListMap) At(k AllocatedDeviceStatusKey) *AllocatedDeviceStatusDie {
+	d := new(AllocatedDeviceStatusDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k.Driver, k.Device, k.Pool, k.ShareID)
+	return d
+}
 
-// ResourceClaimConsumerReferenceListMapMut is the list map of a mutable die's ResourceClaimConsumerReference elements, keyed by uid.
-type ResourceClaimConsumerReferenceListMapMut = diefields.ListMapMut[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut, types.UID]
+// Has reports whether an element with key k exists.
+func (l *AllocatedDeviceStatusListMap) Has(k AllocatedDeviceStatusKey) bool {
+	return diefields.HasKey(&l.ListMapBase, k.Driver, k.Device, k.Pool, k.ShareID)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *AllocatedDeviceStatusListMap) Lookup(k AllocatedDeviceStatusKey) (*AllocatedDeviceStatusDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *AllocatedDeviceStatusListMap) Keys() []AllocatedDeviceStatusKey {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]AllocatedDeviceStatus)
+	keys := make([]AllocatedDeviceStatusKey, len(elems))
+	for i := range elems {
+		keys[i] = AllocatedDeviceStatusKey{Driver: elems[i].Driver, Device: elems[i].Device, Pool: elems[i].Pool, ShareID: elems[i].ShareID}
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *AllocatedDeviceStatusListMap) All() iter.Seq2[AllocatedDeviceStatusKey, *AllocatedDeviceStatusDie] {
+	return func(yield func(AllocatedDeviceStatusKey, *AllocatedDeviceStatusDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// AllocatedDeviceStatusListMapMut is the list map of a mutable die's AllocatedDeviceStatus elements, keyed
+// by driver, device, pool, shareID: see [diefields.ListMapMut].
+type AllocatedDeviceStatusListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*AllocatedDeviceStatusListMapMut) DieValue(*[]AllocatedDeviceStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *AllocatedDeviceStatusListMapMut) Get() []AllocatedDeviceStatus {
+	return diefields.ListMapValue(&l.ListMapBase).([]AllocatedDeviceStatus)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *AllocatedDeviceStatusListMapMut) At(k AllocatedDeviceStatusKey) *AllocatedDeviceStatusDieMut {
+	d := new(AllocatedDeviceStatusDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k.Driver, k.Device, k.Pool, k.ShareID)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *AllocatedDeviceStatusListMapMut) Has(k AllocatedDeviceStatusKey) bool {
+	return diefields.HasKey(&l.ListMapBase, k.Driver, k.Device, k.Pool, k.ShareID)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *AllocatedDeviceStatusListMapMut) Lookup(k AllocatedDeviceStatusKey) (*AllocatedDeviceStatusDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *AllocatedDeviceStatusListMapMut) Keys() []AllocatedDeviceStatusKey {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]AllocatedDeviceStatus)
+	keys := make([]AllocatedDeviceStatusKey, len(elems))
+	for i := range elems {
+		keys[i] = AllocatedDeviceStatusKey{Driver: elems[i].Driver, Device: elems[i].Device, Pool: elems[i].Pool, ShareID: elems[i].ShareID}
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *AllocatedDeviceStatusListMapMut) All() iter.Seq2[AllocatedDeviceStatusKey, *AllocatedDeviceStatusDieMut] {
+	return func(yield func(AllocatedDeviceStatusKey, *AllocatedDeviceStatusDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *AllocatedDeviceStatusListMapMut) DieReadOnly() *AllocatedDeviceStatusListMap {
+	return &AllocatedDeviceStatusListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *AllocatedDeviceStatusListMapMut) Remove(k AllocatedDeviceStatusKey) {
+	diefields.RemoveKey(&l.ListMapMutBase, k.Driver, k.Device, k.Pool, k.ShareID)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *AllocatedDeviceStatusListMapMut) Set(c AllocatedDeviceStatus) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *AllocatedDeviceStatusListMapMut) Replace(src diebase.LocatedAs[[]AllocatedDeviceStatus]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *AllocatedDeviceStatusListMapMut) DieObserveEach(fn func(e *AllocatedDeviceStatusDieMut, c diebase.Change[*AllocatedDeviceStatusDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(AllocatedDeviceStatusDieMut), new(AllocatedDeviceStatusDie), new(AllocatedDeviceStatusDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*AllocatedDeviceStatusDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// BoolItems is the handle of a list of bool elements of an immutable die: see
+// [diefields.List].
+type BoolItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*BoolItems) DieValue(*[]bool) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *BoolItems) Get() []bool { return diefields.ListValue(&l.ListBase).([]bool) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *BoolItems) Lookup() ([]bool, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *BoolItems) At(i int) diefields.Value[bool] {
+	return diefields.ElemValueAt[bool](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *BoolItems) All() iter.Seq2[int, diefields.Value[bool]] {
+	return func(yield func(int, diefields.Value[bool]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// BoolItemsMut is the handle of a list of bool elements of a mutable die: see
+// [diefields.ListMut].
+type BoolItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*BoolItemsMut) DieValue(*[]bool) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *BoolItemsMut) Get() []bool { return diefields.ListValue(&l.ListBase).([]bool) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *BoolItemsMut) Lookup() ([]bool, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *BoolItemsMut) At(i int) diefields.ValueMut[bool] {
+	return diefields.ElemValueMutAt[bool](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *BoolItemsMut) All() iter.Seq2[int, diefields.ValueMut[bool]] {
+	return func(yield func(int, diefields.ValueMut[bool]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *BoolItemsMut) DieReadOnly() *BoolItems { return &BoolItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *BoolItemsMut) Set(items ...diebase.LocatedAs[bool]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *BoolItemsMut) SetValue(items ...bool) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *BoolItemsMut) Append(items ...diebase.LocatedAs[bool]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *BoolItemsMut) AppendValue(items ...bool) { diefields.AppendElemValues(&l.ListMutBase, items) }
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *BoolItemsMut) Replace(src diebase.LocatedAs[[]bool]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetConsumptionListMap is the list map of an immutable die's CounterSetConsumption elements, keyed
+// by counterSet: see [diefields.ListMap].
+type CounterSetConsumptionListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CounterSetConsumptionListMap) DieValue(*[]CounterSetConsumption) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CounterSetConsumptionListMap) Get() []CounterSetConsumption {
+	return diefields.ListMapValue(&l.ListMapBase).([]CounterSetConsumption)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CounterSetConsumptionListMap) At(k string) *CounterSetConsumptionDie {
+	d := new(CounterSetConsumptionDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CounterSetConsumptionListMap) Has(k string) bool { return diefields.HasKey(&l.ListMapBase, k) }
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CounterSetConsumptionListMap) Lookup(k string) (*CounterSetConsumptionDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CounterSetConsumptionListMap) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CounterSetConsumption)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].CounterSet
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CounterSetConsumptionListMap) All() iter.Seq2[string, *CounterSetConsumptionDie] {
+	return func(yield func(string, *CounterSetConsumptionDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetConsumptionListMapMut is the list map of a mutable die's CounterSetConsumption elements, keyed
+// by counterSet: see [diefields.ListMapMut].
+type CounterSetConsumptionListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CounterSetConsumptionListMapMut) DieValue(*[]CounterSetConsumption) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CounterSetConsumptionListMapMut) Get() []CounterSetConsumption {
+	return diefields.ListMapValue(&l.ListMapBase).([]CounterSetConsumption)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *CounterSetConsumptionListMapMut) At(k string) *CounterSetConsumptionDieMut {
+	d := new(CounterSetConsumptionDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *CounterSetConsumptionListMapMut) Has(k string) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *CounterSetConsumptionListMapMut) Lookup(k string) (*CounterSetConsumptionDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *CounterSetConsumptionListMapMut) Keys() []string {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]CounterSetConsumption)
+	keys := make([]string, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].CounterSet
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *CounterSetConsumptionListMapMut) All() iter.Seq2[string, *CounterSetConsumptionDieMut] {
+	return func(yield func(string, *CounterSetConsumptionDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *CounterSetConsumptionListMapMut) DieReadOnly() *CounterSetConsumptionListMap {
+	return &CounterSetConsumptionListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *CounterSetConsumptionListMapMut) Remove(k string) { diefields.RemoveKey(&l.ListMapMutBase, k) }
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *CounterSetConsumptionListMapMut) Set(c CounterSetConsumption) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CounterSetConsumptionListMapMut) Replace(src diebase.LocatedAs[[]CounterSetConsumption]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *CounterSetConsumptionListMapMut) DieObserveEach(fn func(e *CounterSetConsumptionDieMut, c diebase.Change[*CounterSetConsumptionDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(CounterSetConsumptionDieMut), new(CounterSetConsumptionDie), new(CounterSetConsumptionDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*CounterSetConsumptionDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetItems is the handle of a list of CounterSet elements of an immutable die: see
+// [diefields.List].
+type CounterSetItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CounterSetItems) DieValue(*[]CounterSet) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CounterSetItems) Get() []CounterSet { return diefields.ListValue(&l.ListBase).([]CounterSet) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CounterSetItems) Lookup() ([]CounterSet, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *CounterSetItems) At(i int) *CounterSetDie {
+	d := new(CounterSetDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CounterSetItems) All() iter.Seq2[int, *CounterSetDie] {
+	return func(yield func(int, *CounterSetDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// CounterSetItemsMut is the handle of a list of CounterSet elements of a mutable die: see
+// [diefields.ListMut].
+type CounterSetItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*CounterSetItemsMut) DieValue(*[]CounterSet) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *CounterSetItemsMut) Get() []CounterSet {
+	return diefields.ListValue(&l.ListBase).([]CounterSet)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *CounterSetItemsMut) Lookup() ([]CounterSet, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *CounterSetItemsMut) At(i int) *CounterSetDieMut {
+	d := new(CounterSetDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *CounterSetItemsMut) All() iter.Seq2[int, *CounterSetDieMut] {
+	return func(yield func(int, *CounterSetDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *CounterSetItemsMut) DieReadOnly() *CounterSetItems {
+	return &CounterSetItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *CounterSetItemsMut) Set(items ...diebase.LocatedAs[CounterSet]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *CounterSetItemsMut) SetValue(items ...CounterSet) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *CounterSetItemsMut) Append(items ...diebase.LocatedAs[CounterSet]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *CounterSetItemsMut) AppendValue(items ...CounterSet) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *CounterSetItemsMut) Replace(src diebase.LocatedAs[[]CounterSet]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceAllocationConfigurationItems is the handle of a list of DeviceAllocationConfiguration elements of an immutable die: see
+// [diefields.List].
+type DeviceAllocationConfigurationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceAllocationConfigurationItems) DieValue(*[]DeviceAllocationConfiguration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceAllocationConfigurationItems) Get() []DeviceAllocationConfiguration {
+	return diefields.ListValue(&l.ListBase).([]DeviceAllocationConfiguration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceAllocationConfigurationItems) Lookup() ([]DeviceAllocationConfiguration, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceAllocationConfigurationItems) At(i int) *DeviceAllocationConfigurationDie {
+	d := new(DeviceAllocationConfigurationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceAllocationConfigurationItems) All() iter.Seq2[int, *DeviceAllocationConfigurationDie] {
+	return func(yield func(int, *DeviceAllocationConfigurationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceAllocationConfigurationItemsMut is the handle of a list of DeviceAllocationConfiguration elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceAllocationConfigurationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceAllocationConfigurationItemsMut) DieValue(*[]DeviceAllocationConfiguration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceAllocationConfigurationItemsMut) Get() []DeviceAllocationConfiguration {
+	return diefields.ListValue(&l.ListBase).([]DeviceAllocationConfiguration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceAllocationConfigurationItemsMut) Lookup() ([]DeviceAllocationConfiguration, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceAllocationConfigurationItemsMut) At(i int) *DeviceAllocationConfigurationDieMut {
+	d := new(DeviceAllocationConfigurationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceAllocationConfigurationItemsMut) All() iter.Seq2[int, *DeviceAllocationConfigurationDieMut] {
+	return func(yield func(int, *DeviceAllocationConfigurationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceAllocationConfigurationItemsMut) DieReadOnly() *DeviceAllocationConfigurationItems {
+	return &DeviceAllocationConfigurationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceAllocationConfigurationItemsMut) Set(items ...diebase.LocatedAs[DeviceAllocationConfiguration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceAllocationConfigurationItemsMut) SetValue(items ...DeviceAllocationConfiguration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceAllocationConfigurationItemsMut) Append(items ...diebase.LocatedAs[DeviceAllocationConfiguration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceAllocationConfigurationItemsMut) AppendValue(items ...DeviceAllocationConfiguration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceAllocationConfigurationItemsMut) Replace(src diebase.LocatedAs[[]DeviceAllocationConfiguration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceClaimConfigurationItems is the handle of a list of DeviceClaimConfiguration elements of an immutable die: see
+// [diefields.List].
+type DeviceClaimConfigurationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceClaimConfigurationItems) DieValue(*[]DeviceClaimConfiguration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceClaimConfigurationItems) Get() []DeviceClaimConfiguration {
+	return diefields.ListValue(&l.ListBase).([]DeviceClaimConfiguration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceClaimConfigurationItems) Lookup() ([]DeviceClaimConfiguration, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceClaimConfigurationItems) At(i int) *DeviceClaimConfigurationDie {
+	d := new(DeviceClaimConfigurationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceClaimConfigurationItems) All() iter.Seq2[int, *DeviceClaimConfigurationDie] {
+	return func(yield func(int, *DeviceClaimConfigurationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceClaimConfigurationItemsMut is the handle of a list of DeviceClaimConfiguration elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceClaimConfigurationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceClaimConfigurationItemsMut) DieValue(*[]DeviceClaimConfiguration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceClaimConfigurationItemsMut) Get() []DeviceClaimConfiguration {
+	return diefields.ListValue(&l.ListBase).([]DeviceClaimConfiguration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceClaimConfigurationItemsMut) Lookup() ([]DeviceClaimConfiguration, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceClaimConfigurationItemsMut) At(i int) *DeviceClaimConfigurationDieMut {
+	d := new(DeviceClaimConfigurationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceClaimConfigurationItemsMut) All() iter.Seq2[int, *DeviceClaimConfigurationDieMut] {
+	return func(yield func(int, *DeviceClaimConfigurationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceClaimConfigurationItemsMut) DieReadOnly() *DeviceClaimConfigurationItems {
+	return &DeviceClaimConfigurationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceClaimConfigurationItemsMut) Set(items ...diebase.LocatedAs[DeviceClaimConfiguration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceClaimConfigurationItemsMut) SetValue(items ...DeviceClaimConfiguration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceClaimConfigurationItemsMut) Append(items ...diebase.LocatedAs[DeviceClaimConfiguration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceClaimConfigurationItemsMut) AppendValue(items ...DeviceClaimConfiguration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceClaimConfigurationItemsMut) Replace(src diebase.LocatedAs[[]DeviceClaimConfiguration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceClassConfigurationItems is the handle of a list of DeviceClassConfiguration elements of an immutable die: see
+// [diefields.List].
+type DeviceClassConfigurationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceClassConfigurationItems) DieValue(*[]DeviceClassConfiguration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceClassConfigurationItems) Get() []DeviceClassConfiguration {
+	return diefields.ListValue(&l.ListBase).([]DeviceClassConfiguration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceClassConfigurationItems) Lookup() ([]DeviceClassConfiguration, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceClassConfigurationItems) At(i int) *DeviceClassConfigurationDie {
+	d := new(DeviceClassConfigurationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceClassConfigurationItems) All() iter.Seq2[int, *DeviceClassConfigurationDie] {
+	return func(yield func(int, *DeviceClassConfigurationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceClassConfigurationItemsMut is the handle of a list of DeviceClassConfiguration elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceClassConfigurationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceClassConfigurationItemsMut) DieValue(*[]DeviceClassConfiguration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceClassConfigurationItemsMut) Get() []DeviceClassConfiguration {
+	return diefields.ListValue(&l.ListBase).([]DeviceClassConfiguration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceClassConfigurationItemsMut) Lookup() ([]DeviceClassConfiguration, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceClassConfigurationItemsMut) At(i int) *DeviceClassConfigurationDieMut {
+	d := new(DeviceClassConfigurationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceClassConfigurationItemsMut) All() iter.Seq2[int, *DeviceClassConfigurationDieMut] {
+	return func(yield func(int, *DeviceClassConfigurationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceClassConfigurationItemsMut) DieReadOnly() *DeviceClassConfigurationItems {
+	return &DeviceClassConfigurationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceClassConfigurationItemsMut) Set(items ...diebase.LocatedAs[DeviceClassConfiguration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceClassConfigurationItemsMut) SetValue(items ...DeviceClassConfiguration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceClassConfigurationItemsMut) Append(items ...diebase.LocatedAs[DeviceClassConfiguration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceClassConfigurationItemsMut) AppendValue(items ...DeviceClassConfiguration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceClassConfigurationItemsMut) Replace(src diebase.LocatedAs[[]DeviceClassConfiguration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceConstraintItems is the handle of a list of DeviceConstraint elements of an immutable die: see
+// [diefields.List].
+type DeviceConstraintItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceConstraintItems) DieValue(*[]DeviceConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceConstraintItems) Get() []DeviceConstraint {
+	return diefields.ListValue(&l.ListBase).([]DeviceConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceConstraintItems) Lookup() ([]DeviceConstraint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceConstraintItems) At(i int) *DeviceConstraintDie {
+	d := new(DeviceConstraintDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceConstraintItems) All() iter.Seq2[int, *DeviceConstraintDie] {
+	return func(yield func(int, *DeviceConstraintDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceConstraintItemsMut is the handle of a list of DeviceConstraint elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceConstraintItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceConstraintItemsMut) DieValue(*[]DeviceConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceConstraintItemsMut) Get() []DeviceConstraint {
+	return diefields.ListValue(&l.ListBase).([]DeviceConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceConstraintItemsMut) Lookup() ([]DeviceConstraint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceConstraintItemsMut) At(i int) *DeviceConstraintDieMut {
+	d := new(DeviceConstraintDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceConstraintItemsMut) All() iter.Seq2[int, *DeviceConstraintDieMut] {
+	return func(yield func(int, *DeviceConstraintDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceConstraintItemsMut) DieReadOnly() *DeviceConstraintItems {
+	return &DeviceConstraintItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceConstraintItemsMut) Set(items ...diebase.LocatedAs[DeviceConstraint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceConstraintItemsMut) SetValue(items ...DeviceConstraint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceConstraintItemsMut) Append(items ...diebase.LocatedAs[DeviceConstraint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceConstraintItemsMut) AppendValue(items ...DeviceConstraint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceConstraintItemsMut) Replace(src diebase.LocatedAs[[]DeviceConstraint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceCounterConsumptionItems is the handle of a list of DeviceCounterConsumption elements of an immutable die: see
+// [diefields.List].
+type DeviceCounterConsumptionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceCounterConsumptionItems) DieValue(*[]DeviceCounterConsumption) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceCounterConsumptionItems) Get() []DeviceCounterConsumption {
+	return diefields.ListValue(&l.ListBase).([]DeviceCounterConsumption)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceCounterConsumptionItems) Lookup() ([]DeviceCounterConsumption, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceCounterConsumptionItems) At(i int) *DeviceCounterConsumptionDie {
+	d := new(DeviceCounterConsumptionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceCounterConsumptionItems) All() iter.Seq2[int, *DeviceCounterConsumptionDie] {
+	return func(yield func(int, *DeviceCounterConsumptionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceCounterConsumptionItemsMut is the handle of a list of DeviceCounterConsumption elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceCounterConsumptionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceCounterConsumptionItemsMut) DieValue(*[]DeviceCounterConsumption) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceCounterConsumptionItemsMut) Get() []DeviceCounterConsumption {
+	return diefields.ListValue(&l.ListBase).([]DeviceCounterConsumption)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceCounterConsumptionItemsMut) Lookup() ([]DeviceCounterConsumption, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceCounterConsumptionItemsMut) At(i int) *DeviceCounterConsumptionDieMut {
+	d := new(DeviceCounterConsumptionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceCounterConsumptionItemsMut) All() iter.Seq2[int, *DeviceCounterConsumptionDieMut] {
+	return func(yield func(int, *DeviceCounterConsumptionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceCounterConsumptionItemsMut) DieReadOnly() *DeviceCounterConsumptionItems {
+	return &DeviceCounterConsumptionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceCounterConsumptionItemsMut) Set(items ...diebase.LocatedAs[DeviceCounterConsumption]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceCounterConsumptionItemsMut) SetValue(items ...DeviceCounterConsumption) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceCounterConsumptionItemsMut) Append(items ...diebase.LocatedAs[DeviceCounterConsumption]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceCounterConsumptionItemsMut) AppendValue(items ...DeviceCounterConsumption) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceCounterConsumptionItemsMut) Replace(src diebase.LocatedAs[[]DeviceCounterConsumption]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceDerivedAttributeItems is the handle of a list of DeviceDerivedAttribute elements of an immutable die: see
+// [diefields.List].
+type DeviceDerivedAttributeItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceDerivedAttributeItems) DieValue(*[]DeviceDerivedAttribute) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceDerivedAttributeItems) Get() []DeviceDerivedAttribute {
+	return diefields.ListValue(&l.ListBase).([]DeviceDerivedAttribute)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceDerivedAttributeItems) Lookup() ([]DeviceDerivedAttribute, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceDerivedAttributeItems) At(i int) *DeviceDerivedAttributeDie {
+	d := new(DeviceDerivedAttributeDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceDerivedAttributeItems) All() iter.Seq2[int, *DeviceDerivedAttributeDie] {
+	return func(yield func(int, *DeviceDerivedAttributeDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceDerivedAttributeItemsMut is the handle of a list of DeviceDerivedAttribute elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceDerivedAttributeItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceDerivedAttributeItemsMut) DieValue(*[]DeviceDerivedAttribute) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceDerivedAttributeItemsMut) Get() []DeviceDerivedAttribute {
+	return diefields.ListValue(&l.ListBase).([]DeviceDerivedAttribute)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceDerivedAttributeItemsMut) Lookup() ([]DeviceDerivedAttribute, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceDerivedAttributeItemsMut) At(i int) *DeviceDerivedAttributeDieMut {
+	d := new(DeviceDerivedAttributeDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceDerivedAttributeItemsMut) All() iter.Seq2[int, *DeviceDerivedAttributeDieMut] {
+	return func(yield func(int, *DeviceDerivedAttributeDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceDerivedAttributeItemsMut) DieReadOnly() *DeviceDerivedAttributeItems {
+	return &DeviceDerivedAttributeItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceDerivedAttributeItemsMut) Set(items ...diebase.LocatedAs[DeviceDerivedAttribute]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceDerivedAttributeItemsMut) SetValue(items ...DeviceDerivedAttribute) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceDerivedAttributeItemsMut) Append(items ...diebase.LocatedAs[DeviceDerivedAttribute]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceDerivedAttributeItemsMut) AppendValue(items ...DeviceDerivedAttribute) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceDerivedAttributeItemsMut) Replace(src diebase.LocatedAs[[]DeviceDerivedAttribute]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceItems is the handle of a list of Device elements of an immutable die: see
+// [diefields.List].
+type DeviceItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceItems) DieValue(*[]Device) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceItems) Get() []Device { return diefields.ListValue(&l.ListBase).([]Device) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceItems) Lookup() ([]Device, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceItems) At(i int) *DeviceDie {
+	d := new(DeviceDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceItems) All() iter.Seq2[int, *DeviceDie] {
+	return func(yield func(int, *DeviceDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceItemsMut is the handle of a list of Device elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceItemsMut) DieValue(*[]Device) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceItemsMut) Get() []Device { return diefields.ListValue(&l.ListBase).([]Device) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceItemsMut) Lookup() ([]Device, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceItemsMut) At(i int) *DeviceDieMut {
+	d := new(DeviceDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceItemsMut) All() iter.Seq2[int, *DeviceDieMut] {
+	return func(yield func(int, *DeviceDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceItemsMut) DieReadOnly() *DeviceItems { return &DeviceItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceItemsMut) Set(items ...diebase.LocatedAs[Device]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceItemsMut) SetValue(items ...Device) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceItemsMut) Append(items ...diebase.LocatedAs[Device]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceItemsMut) AppendValue(items ...Device) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceItemsMut) Replace(src diebase.LocatedAs[[]Device]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceRequestAllocationResultItems is the handle of a list of DeviceRequestAllocationResult elements of an immutable die: see
+// [diefields.List].
+type DeviceRequestAllocationResultItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceRequestAllocationResultItems) DieValue(*[]DeviceRequestAllocationResult) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceRequestAllocationResultItems) Get() []DeviceRequestAllocationResult {
+	return diefields.ListValue(&l.ListBase).([]DeviceRequestAllocationResult)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceRequestAllocationResultItems) Lookup() ([]DeviceRequestAllocationResult, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceRequestAllocationResultItems) At(i int) *DeviceRequestAllocationResultDie {
+	d := new(DeviceRequestAllocationResultDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceRequestAllocationResultItems) All() iter.Seq2[int, *DeviceRequestAllocationResultDie] {
+	return func(yield func(int, *DeviceRequestAllocationResultDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceRequestAllocationResultItemsMut is the handle of a list of DeviceRequestAllocationResult elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceRequestAllocationResultItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceRequestAllocationResultItemsMut) DieValue(*[]DeviceRequestAllocationResult) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceRequestAllocationResultItemsMut) Get() []DeviceRequestAllocationResult {
+	return diefields.ListValue(&l.ListBase).([]DeviceRequestAllocationResult)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceRequestAllocationResultItemsMut) Lookup() ([]DeviceRequestAllocationResult, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *DeviceRequestAllocationResultItemsMut) At(i int) *DeviceRequestAllocationResultDieMut {
+	d := new(DeviceRequestAllocationResultDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceRequestAllocationResultItemsMut) All() iter.Seq2[int, *DeviceRequestAllocationResultDieMut] {
+	return func(yield func(int, *DeviceRequestAllocationResultDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceRequestAllocationResultItemsMut) DieReadOnly() *DeviceRequestAllocationResultItems {
+	return &DeviceRequestAllocationResultItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceRequestAllocationResultItemsMut) Set(items ...diebase.LocatedAs[DeviceRequestAllocationResult]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceRequestAllocationResultItemsMut) SetValue(items ...DeviceRequestAllocationResult) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceRequestAllocationResultItemsMut) Append(items ...diebase.LocatedAs[DeviceRequestAllocationResult]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceRequestAllocationResultItemsMut) AppendValue(items ...DeviceRequestAllocationResult) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceRequestAllocationResultItemsMut) Replace(src diebase.LocatedAs[[]DeviceRequestAllocationResult]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceRequestItems is the handle of a list of DeviceRequest elements of an immutable die: see
+// [diefields.List].
+type DeviceRequestItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceRequestItems) DieValue(*[]DeviceRequest) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceRequestItems) Get() []DeviceRequest {
+	return diefields.ListValue(&l.ListBase).([]DeviceRequest)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceRequestItems) Lookup() ([]DeviceRequest, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceRequestItems) At(i int) *DeviceRequestDie {
+	d := new(DeviceRequestDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceRequestItems) All() iter.Seq2[int, *DeviceRequestDie] {
+	return func(yield func(int, *DeviceRequestDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceRequestItemsMut is the handle of a list of DeviceRequest elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceRequestItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceRequestItemsMut) DieValue(*[]DeviceRequest) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceRequestItemsMut) Get() []DeviceRequest {
+	return diefields.ListValue(&l.ListBase).([]DeviceRequest)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceRequestItemsMut) Lookup() ([]DeviceRequest, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceRequestItemsMut) At(i int) *DeviceRequestDieMut {
+	d := new(DeviceRequestDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceRequestItemsMut) All() iter.Seq2[int, *DeviceRequestDieMut] {
+	return func(yield func(int, *DeviceRequestDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceRequestItemsMut) DieReadOnly() *DeviceRequestItems {
+	return &DeviceRequestItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceRequestItemsMut) Set(items ...diebase.LocatedAs[DeviceRequest]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceRequestItemsMut) SetValue(items ...DeviceRequest) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceRequestItemsMut) Append(items ...diebase.LocatedAs[DeviceRequest]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceRequestItemsMut) AppendValue(items ...DeviceRequest) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceRequestItemsMut) Replace(src diebase.LocatedAs[[]DeviceRequest]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceSelectorItems is the handle of a list of DeviceSelector elements of an immutable die: see
+// [diefields.List].
+type DeviceSelectorItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceSelectorItems) DieValue(*[]DeviceSelector) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceSelectorItems) Get() []DeviceSelector {
+	return diefields.ListValue(&l.ListBase).([]DeviceSelector)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceSelectorItems) Lookup() ([]DeviceSelector, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceSelectorItems) At(i int) *DeviceSelectorDie {
+	d := new(DeviceSelectorDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceSelectorItems) All() iter.Seq2[int, *DeviceSelectorDie] {
+	return func(yield func(int, *DeviceSelectorDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceSelectorItemsMut is the handle of a list of DeviceSelector elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceSelectorItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceSelectorItemsMut) DieValue(*[]DeviceSelector) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceSelectorItemsMut) Get() []DeviceSelector {
+	return diefields.ListValue(&l.ListBase).([]DeviceSelector)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceSelectorItemsMut) Lookup() ([]DeviceSelector, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceSelectorItemsMut) At(i int) *DeviceSelectorDieMut {
+	d := new(DeviceSelectorDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceSelectorItemsMut) All() iter.Seq2[int, *DeviceSelectorDieMut] {
+	return func(yield func(int, *DeviceSelectorDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceSelectorItemsMut) DieReadOnly() *DeviceSelectorItems {
+	return &DeviceSelectorItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceSelectorItemsMut) Set(items ...diebase.LocatedAs[DeviceSelector]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceSelectorItemsMut) SetValue(items ...DeviceSelector) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceSelectorItemsMut) Append(items ...diebase.LocatedAs[DeviceSelector]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceSelectorItemsMut) AppendValue(items ...DeviceSelector) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceSelectorItemsMut) Replace(src diebase.LocatedAs[[]DeviceSelector]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceSubRequestItems is the handle of a list of DeviceSubRequest elements of an immutable die: see
+// [diefields.List].
+type DeviceSubRequestItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceSubRequestItems) DieValue(*[]DeviceSubRequest) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceSubRequestItems) Get() []DeviceSubRequest {
+	return diefields.ListValue(&l.ListBase).([]DeviceSubRequest)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceSubRequestItems) Lookup() ([]DeviceSubRequest, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceSubRequestItems) At(i int) *DeviceSubRequestDie {
+	d := new(DeviceSubRequestDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceSubRequestItems) All() iter.Seq2[int, *DeviceSubRequestDie] {
+	return func(yield func(int, *DeviceSubRequestDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceSubRequestItemsMut is the handle of a list of DeviceSubRequest elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceSubRequestItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceSubRequestItemsMut) DieValue(*[]DeviceSubRequest) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceSubRequestItemsMut) Get() []DeviceSubRequest {
+	return diefields.ListValue(&l.ListBase).([]DeviceSubRequest)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceSubRequestItemsMut) Lookup() ([]DeviceSubRequest, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceSubRequestItemsMut) At(i int) *DeviceSubRequestDieMut {
+	d := new(DeviceSubRequestDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceSubRequestItemsMut) All() iter.Seq2[int, *DeviceSubRequestDieMut] {
+	return func(yield func(int, *DeviceSubRequestDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceSubRequestItemsMut) DieReadOnly() *DeviceSubRequestItems {
+	return &DeviceSubRequestItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceSubRequestItemsMut) Set(items ...diebase.LocatedAs[DeviceSubRequest]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceSubRequestItemsMut) SetValue(items ...DeviceSubRequest) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceSubRequestItemsMut) Append(items ...diebase.LocatedAs[DeviceSubRequest]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceSubRequestItemsMut) AppendValue(items ...DeviceSubRequest) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceSubRequestItemsMut) Replace(src diebase.LocatedAs[[]DeviceSubRequest]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTaintItems is the handle of a list of DeviceTaint elements of an immutable die: see
+// [diefields.List].
+type DeviceTaintItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceTaintItems) DieValue(*[]DeviceTaint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceTaintItems) Get() []DeviceTaint {
+	return diefields.ListValue(&l.ListBase).([]DeviceTaint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceTaintItems) Lookup() ([]DeviceTaint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceTaintItems) At(i int) *DeviceTaintDie {
+	d := new(DeviceTaintDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceTaintItems) All() iter.Seq2[int, *DeviceTaintDie] {
+	return func(yield func(int, *DeviceTaintDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTaintItemsMut is the handle of a list of DeviceTaint elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceTaintItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceTaintItemsMut) DieValue(*[]DeviceTaint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceTaintItemsMut) Get() []DeviceTaint {
+	return diefields.ListValue(&l.ListBase).([]DeviceTaint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceTaintItemsMut) Lookup() ([]DeviceTaint, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceTaintItemsMut) At(i int) *DeviceTaintDieMut {
+	d := new(DeviceTaintDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceTaintItemsMut) All() iter.Seq2[int, *DeviceTaintDieMut] {
+	return func(yield func(int, *DeviceTaintDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceTaintItemsMut) DieReadOnly() *DeviceTaintItems {
+	return &DeviceTaintItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceTaintItemsMut) Set(items ...diebase.LocatedAs[DeviceTaint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceTaintItemsMut) SetValue(items ...DeviceTaint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceTaintItemsMut) Append(items ...diebase.LocatedAs[DeviceTaint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceTaintItemsMut) AppendValue(items ...DeviceTaint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceTaintItemsMut) Replace(src diebase.LocatedAs[[]DeviceTaint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTolerationItems is the handle of a list of DeviceToleration elements of an immutable die: see
+// [diefields.List].
+type DeviceTolerationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceTolerationItems) DieValue(*[]DeviceToleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceTolerationItems) Get() []DeviceToleration {
+	return diefields.ListValue(&l.ListBase).([]DeviceToleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceTolerationItems) Lookup() ([]DeviceToleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceTolerationItems) At(i int) *DeviceTolerationDie {
+	d := new(DeviceTolerationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceTolerationItems) All() iter.Seq2[int, *DeviceTolerationDie] {
+	return func(yield func(int, *DeviceTolerationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// DeviceTolerationItemsMut is the handle of a list of DeviceToleration elements of a mutable die: see
+// [diefields.ListMut].
+type DeviceTolerationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*DeviceTolerationItemsMut) DieValue(*[]DeviceToleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *DeviceTolerationItemsMut) Get() []DeviceToleration {
+	return diefields.ListValue(&l.ListBase).([]DeviceToleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *DeviceTolerationItemsMut) Lookup() ([]DeviceToleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *DeviceTolerationItemsMut) At(i int) *DeviceTolerationDieMut {
+	d := new(DeviceTolerationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *DeviceTolerationItemsMut) All() iter.Seq2[int, *DeviceTolerationDieMut] {
+	return func(yield func(int, *DeviceTolerationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *DeviceTolerationItemsMut) DieReadOnly() *DeviceTolerationItems {
+	return &DeviceTolerationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *DeviceTolerationItemsMut) Set(items ...diebase.LocatedAs[DeviceToleration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *DeviceTolerationItemsMut) SetValue(items ...DeviceToleration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *DeviceTolerationItemsMut) Append(items ...diebase.LocatedAs[DeviceToleration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *DeviceTolerationItemsMut) AppendValue(items ...DeviceToleration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *DeviceTolerationItemsMut) Replace(src diebase.LocatedAs[[]DeviceToleration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Int64Items is the handle of a list of int64 elements of an immutable die: see
+// [diefields.List].
+type Int64Items struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*Int64Items) DieValue(*[]int64) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *Int64Items) Get() []int64 { return diefields.ListValue(&l.ListBase).([]int64) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *Int64Items) Lookup() ([]int64, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *Int64Items) At(i int) diefields.Value[int64] {
+	return diefields.ElemValueAt[int64](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *Int64Items) All() iter.Seq2[int, diefields.Value[int64]] {
+	return func(yield func(int, diefields.Value[int64]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// Int64ItemsMut is the handle of a list of int64 elements of a mutable die: see
+// [diefields.ListMut].
+type Int64ItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*Int64ItemsMut) DieValue(*[]int64) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *Int64ItemsMut) Get() []int64 { return diefields.ListValue(&l.ListBase).([]int64) }
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *Int64ItemsMut) Lookup() ([]int64, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *Int64ItemsMut) At(i int) diefields.ValueMut[int64] {
+	return diefields.ElemValueMutAt[int64](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *Int64ItemsMut) All() iter.Seq2[int, diefields.ValueMut[int64]] {
+	return func(yield func(int, diefields.ValueMut[int64]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *Int64ItemsMut) DieReadOnly() *Int64Items { return &Int64Items{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *Int64ItemsMut) Set(items ...diebase.LocatedAs[int64]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *Int64ItemsMut) SetValue(items ...int64) { diefields.SetElemValues(&l.ListMutBase, items) }
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *Int64ItemsMut) Append(items ...diebase.LocatedAs[int64]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *Int64ItemsMut) AppendValue(items ...int64) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *Int64ItemsMut) Replace(src diebase.LocatedAs[[]int64]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityItems is the handle of a list of resource.Quantity elements of an immutable die: see
+// [diefields.List].
+type QuantityItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*QuantityItems) DieValue(*[]resource.Quantity) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *QuantityItems) Get() []resource.Quantity {
+	return diefields.ListValue(&l.ListBase).([]resource.Quantity)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *QuantityItems) Lookup() ([]resource.Quantity, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *QuantityItems) At(i int) diefields.Value[resource.Quantity] {
+	return diefields.ElemValueAt[resource.Quantity](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *QuantityItems) All() iter.Seq2[int, diefields.Value[resource.Quantity]] {
+	return func(yield func(int, diefields.Value[resource.Quantity]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// QuantityItemsMut is the handle of a list of resource.Quantity elements of a mutable die: see
+// [diefields.ListMut].
+type QuantityItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*QuantityItemsMut) DieValue(*[]resource.Quantity) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *QuantityItemsMut) Get() []resource.Quantity {
+	return diefields.ListValue(&l.ListBase).([]resource.Quantity)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *QuantityItemsMut) Lookup() ([]resource.Quantity, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *QuantityItemsMut) At(i int) diefields.ValueMut[resource.Quantity] {
+	return diefields.ElemValueMutAt[resource.Quantity](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *QuantityItemsMut) All() iter.Seq2[int, diefields.ValueMut[resource.Quantity]] {
+	return func(yield func(int, diefields.ValueMut[resource.Quantity]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *QuantityItemsMut) DieReadOnly() *QuantityItems { return &QuantityItems{ListBase: l.ListBase} }
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *QuantityItemsMut) Set(items ...diebase.LocatedAs[resource.Quantity]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *QuantityItemsMut) SetValue(items ...resource.Quantity) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *QuantityItemsMut) Append(items ...diebase.LocatedAs[resource.Quantity]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *QuantityItemsMut) AppendValue(items ...resource.Quantity) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *QuantityItemsMut) Replace(src diebase.LocatedAs[[]resource.Quantity]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceClaimConsumerReferenceListMap is the list map of an immutable die's ResourceClaimConsumerReference elements, keyed
+// by uid: see [diefields.ListMap].
+type ResourceClaimConsumerReferenceListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourceClaimConsumerReferenceListMap) DieValue(*[]ResourceClaimConsumerReference) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourceClaimConsumerReferenceListMap) Get() []ResourceClaimConsumerReference {
+	return diefields.ListMapValue(&l.ListMapBase).([]ResourceClaimConsumerReference)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ResourceClaimConsumerReferenceListMap) At(k types.UID) *ResourceClaimConsumerReferenceDie {
+	d := new(ResourceClaimConsumerReferenceDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ResourceClaimConsumerReferenceListMap) Has(k types.UID) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ResourceClaimConsumerReferenceListMap) Lookup(k types.UID) (*ResourceClaimConsumerReferenceDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ResourceClaimConsumerReferenceListMap) Keys() []types.UID {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ResourceClaimConsumerReference)
+	keys := make([]types.UID, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].UID
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ResourceClaimConsumerReferenceListMap) All() iter.Seq2[types.UID, *ResourceClaimConsumerReferenceDie] {
+	return func(yield func(types.UID, *ResourceClaimConsumerReferenceDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ResourceClaimConsumerReferenceListMapMut is the list map of a mutable die's ResourceClaimConsumerReference elements, keyed
+// by uid: see [diefields.ListMapMut].
+type ResourceClaimConsumerReferenceListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ResourceClaimConsumerReferenceListMapMut) DieValue(*[]ResourceClaimConsumerReference) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ResourceClaimConsumerReferenceListMapMut) Get() []ResourceClaimConsumerReference {
+	return diefields.ListMapValue(&l.ListMapBase).([]ResourceClaimConsumerReference)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *ResourceClaimConsumerReferenceListMapMut) At(k types.UID) *ResourceClaimConsumerReferenceDieMut {
+	d := new(ResourceClaimConsumerReferenceDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *ResourceClaimConsumerReferenceListMapMut) Has(k types.UID) bool {
+	return diefields.HasKey(&l.ListMapBase, k)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *ResourceClaimConsumerReferenceListMapMut) Lookup(k types.UID) (*ResourceClaimConsumerReferenceDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *ResourceClaimConsumerReferenceListMapMut) Keys() []types.UID {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]ResourceClaimConsumerReference)
+	keys := make([]types.UID, len(elems))
+	for i := range elems {
+		keys[i] = elems[i].UID
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *ResourceClaimConsumerReferenceListMapMut) All() iter.Seq2[types.UID, *ResourceClaimConsumerReferenceDieMut] {
+	return func(yield func(types.UID, *ResourceClaimConsumerReferenceDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *ResourceClaimConsumerReferenceListMapMut) DieReadOnly() *ResourceClaimConsumerReferenceListMap {
+	return &ResourceClaimConsumerReferenceListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *ResourceClaimConsumerReferenceListMapMut) Remove(k types.UID) {
+	diefields.RemoveKey(&l.ListMapMutBase, k)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *ResourceClaimConsumerReferenceListMapMut) Set(c ResourceClaimConsumerReference) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ResourceClaimConsumerReferenceListMapMut) Replace(src diebase.LocatedAs[[]ResourceClaimConsumerReference]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *ResourceClaimConsumerReferenceListMapMut) DieObserveEach(fn func(e *ResourceClaimConsumerReferenceDieMut, c diebase.Change[*ResourceClaimConsumerReferenceDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(ResourceClaimConsumerReferenceDieMut), new(ResourceClaimConsumerReferenceDie), new(ResourceClaimConsumerReferenceDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*ResourceClaimConsumerReferenceDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SkipNodeOperationItems is the handle of a list of SkipNodeOperation elements of an immutable die: see
+// [diefields.List].
+type SkipNodeOperationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SkipNodeOperationItems) DieValue(*[]SkipNodeOperation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SkipNodeOperationItems) Get() []SkipNodeOperation {
+	return diefields.ListValue(&l.ListBase).([]SkipNodeOperation)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SkipNodeOperationItems) Lookup() ([]SkipNodeOperation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SkipNodeOperationItems) At(i int) diefields.Value[SkipNodeOperation] {
+	return diefields.ElemValueAt[SkipNodeOperation](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SkipNodeOperationItems) All() iter.Seq2[int, diefields.Value[SkipNodeOperation]] {
+	return func(yield func(int, diefields.Value[SkipNodeOperation]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// SkipNodeOperationItemsMut is the handle of a list of SkipNodeOperation elements of a mutable die: see
+// [diefields.ListMut].
+type SkipNodeOperationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*SkipNodeOperationItemsMut) DieValue(*[]SkipNodeOperation) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *SkipNodeOperationItemsMut) Get() []SkipNodeOperation {
+	return diefields.ListValue(&l.ListBase).([]SkipNodeOperation)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *SkipNodeOperationItemsMut) Lookup() ([]SkipNodeOperation, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *SkipNodeOperationItemsMut) At(i int) diefields.ValueMut[SkipNodeOperation] {
+	return diefields.ElemValueMutAt[SkipNodeOperation](&l.ListBase, i)
+}
+
+// All returns the index and handle of each element, in order.
+func (l *SkipNodeOperationItemsMut) All() iter.Seq2[int, diefields.ValueMut[SkipNodeOperation]] {
+	return func(yield func(int, diefields.ValueMut[SkipNodeOperation]) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *SkipNodeOperationItemsMut) DieReadOnly() *SkipNodeOperationItems {
+	return &SkipNodeOperationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *SkipNodeOperationItemsMut) Set(items ...diebase.LocatedAs[SkipNodeOperation]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *SkipNodeOperationItemsMut) SetValue(items ...SkipNodeOperation) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *SkipNodeOperationItemsMut) Append(items ...diebase.LocatedAs[SkipNodeOperation]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *SkipNodeOperationItemsMut) AppendValue(items ...SkipNodeOperation) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *SkipNodeOperationItemsMut) Replace(src diebase.LocatedAs[[]SkipNodeOperation]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false

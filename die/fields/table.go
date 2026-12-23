@@ -64,10 +64,6 @@ type Decl struct {
 	// Die and DieMut are the nil dies of a struct, or of a list's elements, if
 	// they have them.
 	Die, DieMut any
-	// Key is a list map's func(K) []any, which returns the key values in the
-	// order of the field's keys, and KeyOf its func(C) K, which returns an
-	// element's key.
-	Key, KeyOf any
 }
 
 // field is a field of a built table.

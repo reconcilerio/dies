@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	diemetav1 "reconciler.io/dies/apis/v2/meta/v1"
 	diebase "reconciler.io/dies/v2/die/base"
@@ -113,16 +114,16 @@ var batchFields = diefields.Table{Of: (*Batch)(nil), Annotated: &annotated, Fiel
 	{Wire: "init", Kind: diefields.Struct, Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 }}
 
-func (d *BatchDie) Containers() *diefields.List[diecorev1.Container, *diecorev1.ContainerDie] {
-	return diefields.ListOf[diecorev1.Container, *diecorev1.ContainerDie](d, &batchFields, 0)
+func (d *BatchDie) Containers() *ContainerItems {
+	return &ContainerItems{ListBase: diefields.ListOf(d, &batchFields, 0)}
 }
 
 func (d *BatchDie) Init() *diecorev1.ContainerDie {
 	return diefields.Child(d, &batchFields, 1).(*diecorev1.ContainerDie)
 }
 
-func (d *BatchDieMut) Containers() *diefields.ListMut[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut] {
-	return diefields.ListMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut](d, &batchFields, 0)
+func (d *BatchDieMut) Containers() *ContainerItemsMut {
+	return &ContainerItemsMut{ListMutBase: diefields.ListMutOf(d, &batchFields, 0)}
 }
 
 func (d *BatchDieMut) Init() *diecorev1.ContainerDieMut {
@@ -207,7 +208,7 @@ var BuilderBlank = diebase.BlankOf(new(BuilderDie), nil)
 var builderFields = diefields.Table{Of: (*Builder)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "name", Type: (*string)(nil)},
 	{Wire: "image", Type: (*string)(nil)},
-	{Wire: "env", Kind: diefields.KeyedBy, Type: (*diecorev1.EnvVar)(nil), Die: (*diecorev1.EnvVarDie)(nil), DieMut: (*diecorev1.EnvVarDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.EnvVar) string { return e.Name }},
+	{Wire: "env", Kind: diefields.KeyedBy, Type: (*diecorev1.EnvVar)(nil), Die: (*diecorev1.EnvVarDie)(nil), DieMut: (*diecorev1.EnvVarDieMut)(nil)},
 }}
 
 func (d *BuilderDie) Name() diefields.Value[string] {
@@ -219,7 +220,7 @@ func (d *BuilderDie) Image() diefields.Value[string] {
 }
 
 func (d *BuilderDie) Env() *diecorev1.EnvVarListMap {
-	return diefields.ListMapOf[diecorev1.EnvVar, *diecorev1.EnvVarDie, string](d, &builderFields, 2)
+	return &diecorev1.EnvVarListMap{ListMapBase: diefields.ListMapOf(d, &builderFields, 2)}
 }
 
 func (d *BuilderDieMut) Name() diefields.ValueMut[string] {
@@ -231,7 +232,7 @@ func (d *BuilderDieMut) Image() diefields.ValueMut[string] {
 }
 
 func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
-	return diefields.ListMapMutOf[diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut, string](d, &builderFields, 2)
+	return &diecorev1.EnvVarListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &builderFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -312,15 +313,15 @@ func (*ConditionedDieMut) DieValue(*Conditioned) {}
 var ConditionedBlank = diebase.BlankOf(new(ConditionedDie), nil)
 
 var conditionedFields = diefields.Table{Of: (*Conditioned)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diemetav1.Condition) string { return e.Type }},
+	{Wire: "conditions", Kind: diefields.KeyedBy, Type: (*diemetav1.Condition)(nil), Die: (*diemetav1.ConditionDie)(nil), DieMut: (*diemetav1.ConditionDieMut)(nil)},
 }}
 
 func (d *ConditionedDie) Conditions() *diemetav1.ConditionListMap {
-	return diefields.ListMapOf[diemetav1.Condition, *diemetav1.ConditionDie, string](d, &conditionedFields, 0)
+	return &diemetav1.ConditionListMap{ListMapBase: diefields.ListMapOf(d, &conditionedFields, 0)}
 }
 
 func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionListMapMut {
-	return diefields.ListMapMutOf[diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string](d, &conditionedFields, 0)
+	return &diemetav1.ConditionListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &conditionedFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -608,13 +609,13 @@ func (*PipelineDieMut) DieValue(*Pipeline) {}
 var PipelineBlank = diebase.BlankOf(new(PipelineDie), nil)
 
 var pipelineFields = diefields.Table{Of: (*Pipeline)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "steps", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
+	{Wire: "steps", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 	{Wire: "sidecar", Kind: diefields.Struct, Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
 	{Wire: "builder", Kind: diefields.Struct, Die: (*BuilderDie)(nil), DieMut: (*BuilderDieMut)(nil)},
 }}
 
 func (d *PipelineDie) Steps() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &pipelineFields, 0)
+	return &diecorev1.ContainerListMap{ListMapBase: diefields.ListMapOf(d, &pipelineFields, 0)}
 }
 
 func (d *PipelineDie) Sidecar() *diecorev1.ContainerDie {
@@ -626,7 +627,7 @@ func (d *PipelineDie) Builder() *BuilderDie {
 }
 
 func (d *PipelineDieMut) Steps() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &pipelineFields, 0)
+	return &diecorev1.ContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &pipelineFields, 0)}
 }
 
 func (d *PipelineDieMut) Sidecar() *diecorev1.ContainerDieMut {
@@ -817,8 +818,8 @@ var WorkloadBlank = diebase.BlankOf(new(WorkloadDie), nil)
 var workloadFields = diefields.Table{Of: (*Workload)(nil), Annotated: &annotated, Fields: []diefields.Decl{
 	{Wire: "metadata", Kind: diefields.Struct, Die: (*diemetav1.ObjectMetaDie)(nil), DieMut: (*diemetav1.ObjectMetaDieMut)(nil)},
 	{Wire: "podAnnotations", Kind: diefields.Entries, Type: (*map[string]string)(nil)},
-	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
-	{Wire: "volumes", Kind: diefields.KeyedBy, Type: (*diecorev1.Volume)(nil), Die: (*diecorev1.VolumeDie)(nil), DieMut: (*diecorev1.VolumeDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Volume) string { return e.Name }},
+	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
+	{Wire: "volumes", Kind: diefields.KeyedBy, Type: (*diecorev1.Volume)(nil), Die: (*diecorev1.VolumeDie)(nil), DieMut: (*diecorev1.VolumeDieMut)(nil)},
 }}
 
 func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
@@ -833,11 +834,11 @@ func (d *WorkloadDie) PodAnnotations() *diefields.Map[string, string] {
 }
 
 func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &workloadFields, 2)
+	return &diecorev1.ContainerListMap{ListMapBase: diefields.ListMapOf(d, &workloadFields, 2)}
 }
 
 func (d *WorkloadDie) Volumes() *diecorev1.VolumeListMap {
-	return diefields.ListMapOf[diecorev1.Volume, *diecorev1.VolumeDie, string](d, &workloadFields, 3)
+	return &diecorev1.VolumeListMap{ListMapBase: diefields.ListMapOf(d, &workloadFields, 3)}
 }
 
 func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
@@ -852,11 +853,11 @@ func (d *WorkloadDieMut) PodAnnotations() *diefields.MapMut[string, string] {
 }
 
 func (d *WorkloadDieMut) Containers() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &workloadFields, 2)
+	return &diecorev1.ContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &workloadFields, 2)}
 }
 
 func (d *WorkloadDieMut) Volumes() *diecorev1.VolumeListMapMut {
-	return diefields.ListMapMutOf[diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string](d, &workloadFields, 3)
+	return &diecorev1.VolumeListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &workloadFields, 3)}
 }
 
 // SchemeBuilder registers this package's objects and lists, of which it
@@ -866,6 +867,109 @@ var SchemeBuilder = dieschemes.NewBuilder()
 // AddToScheme registers this package's mutable dies with a scheme: here,
 // nothing.
 var AddToScheme = SchemeBuilder.AddToScheme
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerItems is the handle of a list of diecorev1.Container elements of an immutable die: see
+// [diefields.List].
+type ContainerItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ContainerItems) DieValue(*[]diecorev1.Container) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ContainerItems) Get() []diecorev1.Container {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Container)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ContainerItems) Lookup() ([]diecorev1.Container, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ContainerItems) At(i int) *diecorev1.ContainerDie {
+	d := new(diecorev1.ContainerDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ContainerItems) All() iter.Seq2[int, *diecorev1.ContainerDie] {
+	return func(yield func(int, *diecorev1.ContainerDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerItemsMut is the handle of a list of diecorev1.Container elements of a mutable die: see
+// [diefields.ListMut].
+type ContainerItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ContainerItemsMut) DieValue(*[]diecorev1.Container) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ContainerItemsMut) Get() []diecorev1.Container {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Container)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ContainerItemsMut) Lookup() ([]diecorev1.Container, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ContainerItemsMut) At(i int) *diecorev1.ContainerDieMut {
+	d := new(diecorev1.ContainerDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ContainerItemsMut) All() iter.Seq2[int, *diecorev1.ContainerDieMut] {
+	return func(yield func(int, *diecorev1.ContainerDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ContainerItemsMut) DieReadOnly() *ContainerItems {
+	return &ContainerItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ContainerItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Container]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ContainerItemsMut) SetValue(items ...diecorev1.Container) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ContainerItemsMut) Append(items ...diebase.LocatedAs[diecorev1.Container]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ContainerItemsMut) AppendValue(items ...diecorev1.Container) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ContainerItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.Container]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

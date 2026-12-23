@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -950,15 +951,15 @@ var workloadCompositePodGroupSchedulingConstraintsFields = diefields.Table{Of: (
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *diefields.List[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie] {
-	return diefields.ListOf[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie](d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
+	return &WorkloadTopologyConstraintItems{ListBase: diefields.ListOf(d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)}
 }
 
 // topology specifies desired topological placements for all child groups
 // within the composite group.
 // If unset, no topology placement is requested.
-func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut] {
-	return diefields.ListMutOf[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut](d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadCompositePodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
+	return &WorkloadTopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &workloadCompositePodGroupSchedulingConstraintsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -1914,15 +1915,15 @@ var workloadPodGroupSchedulingConstraintsFields = diefields.Table{Of: (*Workload
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *diefields.List[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie] {
-	return diefields.ListOf[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie](d, &workloadPodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadPodGroupSchedulingConstraintsDie) Topology() *WorkloadTopologyConstraintItems {
+	return &WorkloadTopologyConstraintItems{ListBase: diefields.ListOf(d, &workloadPodGroupSchedulingConstraintsFields, 0)}
 }
 
 // topology specifies desired topological placements for all pods
 // within the pod group.
 // If unset, no topology placement is requested.
-func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *diefields.ListMut[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut] {
-	return diefields.ListMutOf[WorkloadTopologyConstraint, *WorkloadTopologyConstraintDie, *WorkloadTopologyConstraintDieMut](d, &workloadPodGroupSchedulingConstraintsFields, 0)
+func (d *WorkloadPodGroupSchedulingConstraintsDieMut) Topology() *WorkloadTopologyConstraintItemsMut {
+	return &WorkloadTopologyConstraintItemsMut{ListMutBase: diefields.ListMutOf(d, &workloadPodGroupSchedulingConstraintsFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2314,6 +2315,113 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"PriorityClass": {Plural: "priorityclasses", Singular: "priorityclass"},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadTopologyConstraintItems is the handle of a list of WorkloadTopologyConstraint elements of an immutable die: see
+// [diefields.List].
+type WorkloadTopologyConstraintItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*WorkloadTopologyConstraintItems) DieValue(*[]WorkloadTopologyConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *WorkloadTopologyConstraintItems) Get() []WorkloadTopologyConstraint {
+	return diefields.ListValue(&l.ListBase).([]WorkloadTopologyConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *WorkloadTopologyConstraintItems) Lookup() ([]WorkloadTopologyConstraint, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *WorkloadTopologyConstraintItems) At(i int) *WorkloadTopologyConstraintDie {
+	d := new(WorkloadTopologyConstraintDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *WorkloadTopologyConstraintItems) All() iter.Seq2[int, *WorkloadTopologyConstraintDie] {
+	return func(yield func(int, *WorkloadTopologyConstraintDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// WorkloadTopologyConstraintItemsMut is the handle of a list of WorkloadTopologyConstraint elements of a mutable die: see
+// [diefields.ListMut].
+type WorkloadTopologyConstraintItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*WorkloadTopologyConstraintItemsMut) DieValue(*[]WorkloadTopologyConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *WorkloadTopologyConstraintItemsMut) Get() []WorkloadTopologyConstraint {
+	return diefields.ListValue(&l.ListBase).([]WorkloadTopologyConstraint)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *WorkloadTopologyConstraintItemsMut) Lookup() ([]WorkloadTopologyConstraint, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *WorkloadTopologyConstraintItemsMut) At(i int) *WorkloadTopologyConstraintDieMut {
+	d := new(WorkloadTopologyConstraintDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *WorkloadTopologyConstraintItemsMut) All() iter.Seq2[int, *WorkloadTopologyConstraintDieMut] {
+	return func(yield func(int, *WorkloadTopologyConstraintDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *WorkloadTopologyConstraintItemsMut) DieReadOnly() *WorkloadTopologyConstraintItems {
+	return &WorkloadTopologyConstraintItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *WorkloadTopologyConstraintItemsMut) Set(items ...diebase.LocatedAs[WorkloadTopologyConstraint]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *WorkloadTopologyConstraintItemsMut) SetValue(items ...WorkloadTopologyConstraint) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *WorkloadTopologyConstraintItemsMut) Append(items ...diebase.LocatedAs[WorkloadTopologyConstraint]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *WorkloadTopologyConstraintItemsMut) AppendValue(items ...WorkloadTopologyConstraint) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *WorkloadTopologyConstraintItemsMut) Replace(src diebase.LocatedAs[[]WorkloadTopologyConstraint]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

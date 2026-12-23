@@ -1,0 +1,271 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package main
+
+import (
+	"errors"
+	"fmt"
+	"go/types"
+	"maps"
+	"slices"
+	"strings"
+)
+
+// listType is a handle type the package declares for its list fields: a list
+// map if it has keys.
+type listType struct {
+	elem types.Type
+	keys []string
+}
+
+// listType returns the name of the immutable handle type of a list of elem,
+// keyed by keys if it is a list map, qualified if it is another package's: its
+// mutable handle's is the name with Mut. A type that no package has yet is
+// declared by this one.
+func (pg *pkgGen) listType(elem types.Type, keys []string) string {
+	suffix := "Items"
+	if len(keys) > 0 {
+		if name, ok := pg.listMapAlias(elem, keys); ok {
+			if !strings.Contains(name, ".") {
+				pg.lists[name] = &listType{elem: elem, keys: keys}
+			}
+			return name
+		}
+		suffix = "ListMap"
+	} else if b, ok := types.Unalias(elem).(*types.Basic); ok && b.Kind() == types.String {
+		return pg.f.use(fieldsPackage) + ".StringItems"
+	}
+	name := elemName(elem)
+	candidates := []string{name + suffix}
+	if len(keys) > 0 {
+		by := name + suffix + "By"
+		for _, k := range keys {
+			by += strings.ToUpper(k[:1]) + k[1:]
+		}
+		if a, ok := pg.aliases[name]; ok && a.ambiguous {
+			candidates = nil
+		}
+		candidates = append(candidates, by)
+	}
+	if n, ok := types.Unalias(elem).(*types.Named); ok && n.Obj().Pkg() != nil {
+		p := n.Obj().Pkg().Name()
+		candidates = append(candidates, strings.ToUpper(p[:1])+p[1:]+name+suffix)
+	}
+	for _, c := range candidates {
+		if declared(pg.p, c) || declared(pg.p, c+"Mut") {
+			continue
+		}
+		if l, ok := pg.lists[c]; !ok {
+			pg.lists[c] = &listType{elem: elem, keys: keys}
+		} else if !types.Identical(l.elem, elem) || !slices.Equal(l.keys, keys) {
+			continue
+		}
+		return c
+	}
+	pg.err = errors.Join(pg.err, fmt.Errorf("%s: a list of %s needs a handle type, and the package already declares each name it could have, or that name with Mut: %s; rename one", pg.p.PkgPath, elem, strings.Join(candidates, ", ")))
+	return candidates[0]
+}
+
+// elemName names a list's element type.
+func elemName(t types.Type) string {
+	switch t := types.Unalias(t).(type) {
+	case *types.Named:
+		return t.Obj().Name()
+	case *types.Basic:
+		return strings.ToUpper(t.Name()[:1]) + t.Name()[1:]
+	case *types.Pointer:
+		return elemName(t.Elem())
+	case *types.Slice:
+		return elemName(t.Elem()) + "Slice"
+	case *types.Map:
+		return elemName(t.Elem()) + "Map"
+	}
+	return "Any"
+}
+
+// emitLists writes the package's list handle types.
+func (pg *pkgGen) emitLists() {
+	for _, name := range slices.Sorted(maps.Keys(pg.lists)) {
+		if l := pg.lists[name]; len(l.keys) > 0 {
+			pg.emitListMapType(name, l)
+		} else {
+			pg.emitListType(name, l)
+		}
+	}
+}
+
+func (pg *pkgGen) emitListType(name string, l *listType) {
+	f, iter := pg.f, pg.f.use("iter")
+	e, die := pg.typeExpr(l.elem), pg.hasDie(l.elem)
+	each := func(on, handle string) {
+		f.p("")
+		f.p("// DieValue marks the list as a location of its value. It does nothing.")
+		f.p("func (*%s) DieValue(*[]%s) {}", on, e)
+		f.p("")
+		f.p("// Get returns a copy of the list, or nil when it is absent.")
+		f.p("func (l *%s) Get() []%s { return die.ListValue(&l.ListBase).([]%s) }", on, e, e)
+		f.p("")
+		f.p("// Lookup returns a copy of the list, and whether it is present.")
+		f.p("func (l *%s) Lookup() ([]%s, bool) { return l.Get(), l.Has() }", on, e)
+		f.p("")
+		f.p("// At returns the handle of the element at index i.")
+		switch {
+		case die:
+			f.p("func (l *%s) At(i int) %s {", on, handle)
+			f.p("	d := new(%s)", handle[1:])
+			f.p("	die.ElemAt(&l.ListBase, d, i)")
+			f.p("	return d")
+			f.p("}")
+		case strings.HasPrefix(handle, "die.ValueMut"):
+			f.p("func (l *%s) At(i int) %s { return die.ElemValueMutAt[%s](&l.ListBase, i) }", on, handle, e)
+		default:
+			f.p("func (l *%s) At(i int) %s { return die.ElemValueAt[%s](&l.ListBase, i) }", on, handle, e)
+		}
+		f.p("")
+		f.p("// All returns the index and handle of each element, in order.")
+		f.p("func (l *%s) All() %s.Seq2[int, %s] {", on, iter, handle)
+		f.p("	return func(yield func(int, %s) bool) {", handle)
+		f.p("		for i := range l.Len() {")
+		f.p("			if !yield(i, l.At(i)) {")
+		f.p("				return")
+		f.p("			}")
+		f.p("		}")
+		f.p("	}")
+		f.p("}")
+	}
+	ed, edm := "die.Value["+e+"]", "die.ValueMut["+e+"]"
+	if die {
+		ed, edm = pg.dieExpr(l.elem), pg.dieMutExpr(l.elem)
+	}
+	f.noDeepCopy()
+	f.p("// %s is the handle of a list of %s elements of an immutable die: see", name, e)
+	f.p("// [%s.List].", f.use(fieldsPackage))
+	f.p("type %s struct{ die.ListBase }", name)
+	each(name, ed)
+	f.p("")
+	mut := name + "Mut"
+	f.noDeepCopy()
+	f.p("// %s is the handle of a list of %s elements of a mutable die: see", mut, e)
+	f.p("// [%s.ListMut].", f.use(fieldsPackage))
+	f.p("type %s struct{ die.ListMutBase }", mut)
+	each(mut, edm)
+	f.p("")
+	f.p("// DieReadOnly returns the immutable list that shares this one's state.")
+	f.p("func (l *%s) DieReadOnly() *%s { return &%s{ListBase: l.ListBase} }", mut, name, name)
+	f.p("")
+	f.p("// Set sets the list to copies of the items, dies or handles of any root.")
+	f.p("func (l *%s) Set(items ...die.LocatedAs[%s]) { die.SetElems(&l.ListMutBase, items) }", mut, e)
+	f.p("")
+	f.p("// SetValue sets the list to copies of the values.")
+	f.p("func (l *%s) SetValue(items ...%s) { die.SetElemValues(&l.ListMutBase, items) }", mut, e)
+	f.p("")
+	f.p("// Append appends copies of the items, dies or handles of any root.")
+	f.p("func (l *%s) Append(items ...die.LocatedAs[%s]) { die.AppendElems(&l.ListMutBase, items) }", mut, e)
+	f.p("")
+	f.p("// AppendValue appends copies of the values.")
+	f.p("func (l *%s) AppendValue(items ...%s) { die.AppendElemValues(&l.ListMutBase, items) }", mut, e)
+	f.p("")
+	f.p("// Replace replaces the list with a copy of src's, or removes it when src is")
+	f.p("// absent, as intent.")
+	f.p("func (l *%s) Replace(src die.LocatedAs[[]%s]) { die.ReplaceList(&l.ListMutBase, src) }", mut, e)
+	f.p("")
+}
+
+func (pg *pkgGen) emitListMapType(name string, l *listType) {
+	f, iter := pg.f, pg.f.use("iter")
+	k, vals, keyOf := pg.listMapKey(l.elem, l.keys)
+	e, d, m := pg.typeExpr(l.elem), pg.dieExpr(l.elem), pg.dieMutExpr(l.elem)
+	each := func(on, handle string) {
+		f.p("")
+		f.p("// DieValue marks the list as a location of its value. It does nothing.")
+		f.p("func (*%s) DieValue(*[]%s) {}", on, e)
+		f.p("")
+		f.p("// Get returns a copy of the list, or nil when it is absent.")
+		f.p("func (l *%s) Get() []%s { return die.ListMapValue(&l.ListMapBase).([]%s) }", on, e, e)
+		f.p("")
+		f.p("// At returns the element with key k, which its die's first write creates.")
+		f.p("func (l *%s) At(k %s) %s {", on, k, handle)
+		f.p("	d := new(%s)", handle[1:])
+		f.p("	die.ElemByKey(&l.ListMapBase, d, %s)", vals)
+		f.p("	return d")
+		f.p("}")
+		f.p("")
+		f.p("// Has reports whether an element with key k exists.")
+		f.p("func (l *%s) Has(k %s) bool { return die.HasKey(&l.ListMapBase, %s) }", on, k, vals)
+		f.p("")
+		f.p("// Lookup returns the element with key k, and whether it exists.")
+		f.p("func (l *%s) Lookup(k %s) (%s, bool) { return l.At(k), l.Has(k) }", on, k, handle)
+		f.p("")
+		f.p("// Keys returns the element keys, in list order.")
+		f.p("func (l *%s) Keys() []%s {", on, k)
+		f.p("	elems := die.ListMapKeyed(&l.ListMapBase).([]%s)", e)
+		f.p("	keys := make([]%s, len(elems))", k)
+		f.p("	for i := range elems {")
+		f.p("		keys[i] = %s", keyOf)
+		f.p("	}")
+		f.p("	return keys")
+		f.p("}")
+		f.p("")
+		f.p("// All yields each element's key and die, in list order.")
+		f.p("func (l *%s) All() %s.Seq2[%s, %s] {", on, iter, k, handle)
+		f.p("	return func(yield func(%s, %s) bool) {", k, handle)
+		f.p("		for _, k := range l.Keys() {")
+		f.p("			if !yield(k, l.At(k)) {")
+		f.p("				return")
+		f.p("			}")
+		f.p("		}")
+		f.p("	}")
+		f.p("}")
+	}
+	keys := strings.Join(l.keys, ", ")
+	f.noDeepCopy()
+	f.p("// %s is the list map of an immutable die's %s elements, keyed", name, e)
+	f.p("// by %s: see [%s.ListMap].", keys, f.use(fieldsPackage))
+	f.p("type %s struct{ die.ListMapBase }", name)
+	each(name, d)
+	f.p("")
+	mut := name + "Mut"
+	f.noDeepCopy()
+	f.p("// %s is the list map of a mutable die's %s elements, keyed", mut, e)
+	f.p("// by %s: see [%s.ListMapMut].", keys, f.use(fieldsPackage))
+	f.p("type %s struct{ die.ListMapMutBase }", mut)
+	each(mut, m)
+	f.p("")
+	f.p("// DieReadOnly returns the immutable list map that shares this one's state.")
+	f.p("func (l *%s) DieReadOnly() *%s { return &%s{ListMapBase: l.ListMapBase} }", mut, name, name)
+	f.p("")
+	f.p("// Remove removes the element with key k.")
+	f.p("func (l *%s) Remove(k %s) { die.RemoveKey(&l.ListMapMutBase, %s) }", mut, k, vals)
+	f.p("")
+	f.p("// Set sets the element with c's key to a copy of c, as intent.")
+	f.p("func (l *%s) Set(c %s) { die.SetByKey(&l.ListMapMutBase, &c) }", mut, e)
+	f.p("")
+	f.p("// Replace replaces the list with a copy of src's, or removes it when src is")
+	f.p("// absent, as intent.")
+	f.p("func (l *%s) Replace(src die.LocatedAs[[]%s]) { die.ReplaceListMap(&l.ListMapMutBase, src) }", mut, e)
+	f.p("")
+	f.p("// DieObserveEach observes each element of the list: fn is called for each")
+	f.p("// element a mutation changes, adds or removes.")
+	f.p("func (l *%s) DieObserveEach(fn func(e %s, c die.Change[%s])) {", mut, m, d)
+	f.p("	die.ObserveElems(&l.ListMapMutBase, func(c die.ElemChange) {")
+	f.p("		e, before, after := new(%s), new(%s), new(%s)", m[1:], d[1:], d[1:])
+	f.p("		c.To(e, before, after)")
+	f.p("		fn(e, die.Change[%s]{Before: before, After: after})", d)
+	f.p("	})")
+	f.p("}")
+	f.p("")
+}

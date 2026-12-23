@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	iter "iter"
 	resource "k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -532,8 +533,8 @@ func (d *ConfigurationStatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *ConfigurationStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &configurationStatusFields, 1)
+func (d *ConfigurationStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &configurationStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -573,8 +574,8 @@ func (d *ConfigurationStatusDieMut) ObservedGeneration() diefields.ValueMut[int6
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *ConfigurationStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &configurationStatusFields, 1)
+func (d *ConfigurationStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &configurationStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -1194,10 +1195,10 @@ func (*RevisionSpecDieMut) DieValue(*RevisionSpec) {}
 var RevisionSpecBlank = diebase.BlankOf(new(RevisionSpecDie), nil)
 
 var revisionSpecFields = diefields.Table{Of: (*RevisionSpec)(nil), Annotated: &annotated, Fields: []diefields.Decl{
-	{Wire: "volumes", Kind: diefields.KeyedBy, Type: (*diecorev1.Volume)(nil), Die: (*diecorev1.VolumeDie)(nil), DieMut: (*diecorev1.VolumeDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Volume) string { return e.Name }},
-	{Wire: "initContainers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
-	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.Container) string { return e.Name }},
-	{Wire: "ephemeralContainers", Kind: diefields.KeyedBy, Type: (*diecorev1.EphemeralContainer)(nil), Die: (*diecorev1.EphemeralContainerDie)(nil), DieMut: (*diecorev1.EphemeralContainerDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.EphemeralContainer) string { return e.Name }},
+	{Wire: "volumes", Kind: diefields.KeyedBy, Type: (*diecorev1.Volume)(nil), Die: (*diecorev1.VolumeDie)(nil), DieMut: (*diecorev1.VolumeDieMut)(nil)},
+	{Wire: "initContainers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
+	{Wire: "containers", Kind: diefields.KeyedBy, Type: (*diecorev1.Container)(nil), Die: (*diecorev1.ContainerDie)(nil), DieMut: (*diecorev1.ContainerDieMut)(nil)},
+	{Wire: "ephemeralContainers", Kind: diefields.KeyedBy, Type: (*diecorev1.EphemeralContainer)(nil), Die: (*diecorev1.EphemeralContainerDie)(nil), DieMut: (*diecorev1.EphemeralContainerDieMut)(nil)},
 	{Wire: "restartPolicy", Type: (*diecorev1.RestartPolicy)(nil)},
 	{Wire: "terminationGracePeriodSeconds", Type: (**int64)(nil)},
 	{Wire: "activeDeadlineSeconds", Type: (**int64)(nil)},
@@ -1212,13 +1213,13 @@ var revisionSpecFields = diefields.Table{Of: (*RevisionSpec)(nil), Annotated: &a
 	{Wire: "hostIPC", Type: (*bool)(nil)},
 	{Wire: "shareProcessNamespace", Type: (**bool)(nil)},
 	{Wire: "securityContext", Kind: diefields.Struct, Die: (*diecorev1.PodSecurityContextDie)(nil), DieMut: (*diecorev1.PodSecurityContextDieMut)(nil)},
-	{Wire: "imagePullSecrets", Kind: diefields.KeyedBy, Type: (*diecorev1.LocalObjectReference)(nil), Die: (*diecorev1.LocalObjectReferenceDie)(nil), DieMut: (*diecorev1.LocalObjectReferenceDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.LocalObjectReference) string { return e.Name }},
+	{Wire: "imagePullSecrets", Kind: diefields.KeyedBy, Type: (*diecorev1.LocalObjectReference)(nil), Die: (*diecorev1.LocalObjectReferenceDie)(nil), DieMut: (*diecorev1.LocalObjectReferenceDieMut)(nil)},
 	{Wire: "hostname", Type: (*string)(nil)},
 	{Wire: "subdomain", Type: (*string)(nil)},
 	{Wire: "affinity", Kind: diefields.Struct, Die: (*diecorev1.AffinityDie)(nil), DieMut: (*diecorev1.AffinityDieMut)(nil)},
 	{Wire: "schedulerName", Type: (*string)(nil)},
 	{Wire: "tolerations", Kind: diefields.Items, Type: (*diecorev1.Toleration)(nil), Die: (*diecorev1.TolerationDie)(nil), DieMut: (*diecorev1.TolerationDieMut)(nil)},
-	{Wire: "hostAliases", Kind: diefields.KeyedBy, Type: (*diecorev1.HostAlias)(nil), Die: (*diecorev1.HostAliasDie)(nil), DieMut: (*diecorev1.HostAliasDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.HostAlias) string { return e.IP }},
+	{Wire: "hostAliases", Kind: diefields.KeyedBy, Type: (*diecorev1.HostAlias)(nil), Die: (*diecorev1.HostAliasDie)(nil), DieMut: (*diecorev1.HostAliasDieMut)(nil)},
 	{Wire: "priorityClassName", Type: (*string)(nil)},
 	{Wire: "priority", Type: (**int32)(nil)},
 	{Wire: "dnsConfig", Kind: diefields.Struct, Die: (*diecorev1.PodDNSConfigDie)(nil), DieMut: (*diecorev1.PodDNSConfigDieMut)(nil)},
@@ -1227,18 +1228,16 @@ var revisionSpecFields = diefields.Table{Of: (*RevisionSpec)(nil), Annotated: &a
 	{Wire: "enableServiceLinks", Type: (**bool)(nil)},
 	{Wire: "preemptionPolicy", Type: (**diecorev1.PreemptionPolicy)(nil)},
 	{Wire: "overhead", Kind: diefields.Entries, Type: (*map[diecorev1.ResourceName]resource.Quantity)(nil)},
-	{Wire: "topologySpreadConstraints", Kind: diefields.KeyedBy, Type: (*diecorev1.TopologySpreadConstraint)(nil), Die: (*diecorev1.TopologySpreadConstraintDie)(nil), DieMut: (*diecorev1.TopologySpreadConstraintDieMut)(nil), Key: func(k TopologySpreadConstraintKey) []any { return []any{k.TopologyKey, k.WhenUnsatisfiable} }, KeyOf: func(e diecorev1.TopologySpreadConstraint) TopologySpreadConstraintKey {
-		return TopologySpreadConstraintKey{TopologyKey: e.TopologyKey, WhenUnsatisfiable: e.WhenUnsatisfiable}
-	}},
+	{Wire: "topologySpreadConstraints", Kind: diefields.KeyedBy, Type: (*diecorev1.TopologySpreadConstraint)(nil), Die: (*diecorev1.TopologySpreadConstraintDie)(nil), DieMut: (*diecorev1.TopologySpreadConstraintDieMut)(nil)},
 	{Wire: "setHostnameAsFQDN", Type: (**bool)(nil)},
 	{Wire: "os", Kind: diefields.Struct, Die: (*diecorev1.PodOSDie)(nil), DieMut: (*diecorev1.PodOSDieMut)(nil)},
 	{Wire: "hostUsers", Type: (**bool)(nil)},
-	{Wire: "schedulingGates", Kind: diefields.KeyedBy, Type: (*diecorev1.PodSchedulingGate)(nil), Die: (*diecorev1.PodSchedulingGateDie)(nil), DieMut: (*diecorev1.PodSchedulingGateDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.PodSchedulingGate) string { return e.Name }},
-	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*diecorev1.PodResourceClaim)(nil), Die: (*diecorev1.PodResourceClaimDie)(nil), DieMut: (*diecorev1.PodResourceClaimDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.PodResourceClaim) string { return e.Name }},
+	{Wire: "schedulingGates", Kind: diefields.KeyedBy, Type: (*diecorev1.PodSchedulingGate)(nil), Die: (*diecorev1.PodSchedulingGateDie)(nil), DieMut: (*diecorev1.PodSchedulingGateDieMut)(nil)},
+	{Wire: "resourceClaims", Kind: diefields.KeyedBy, Type: (*diecorev1.PodResourceClaim)(nil), Die: (*diecorev1.PodResourceClaimDie)(nil), DieMut: (*diecorev1.PodResourceClaimDieMut)(nil)},
 	{Wire: "resources", Kind: diefields.Struct, Die: (*diecorev1.ResourceRequirementsDie)(nil), DieMut: (*diecorev1.ResourceRequirementsDieMut)(nil)},
 	{Wire: "hostnameOverride", Type: (**string)(nil)},
 	{Wire: "schedulingGroup", Kind: diefields.Struct, Die: (*diecorev1.PodSchedulingGroupDie)(nil), DieMut: (*diecorev1.PodSchedulingGroupDieMut)(nil)},
-	{Wire: "evictionResponders", Kind: diefields.KeyedBy, Type: (*diecorev1.EvictionResponder)(nil), Die: (*diecorev1.EvictionResponderDie)(nil), DieMut: (*diecorev1.EvictionResponderDieMut)(nil), Key: func(k string) []any { return []any{k} }, KeyOf: func(e diecorev1.EvictionResponder) string { return e.Name }},
+	{Wire: "evictionResponders", Kind: diefields.KeyedBy, Type: (*diecorev1.EvictionResponder)(nil), Die: (*diecorev1.EvictionResponderDie)(nil), DieMut: (*diecorev1.EvictionResponderDieMut)(nil)},
 	{Wire: "podNetwork", Type: (**diecorev1.PodNetwork)(nil)},
 	{Wire: "containerConcurrency", Type: (**int64)(nil)},
 	{Wire: "timeoutSeconds", Type: (**int64)(nil)},
@@ -1250,7 +1249,7 @@ var revisionSpecFields = diefields.Table{Of: (*RevisionSpec)(nil), Annotated: &a
 // volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDie) Volumes() *diecorev1.VolumeListMap {
-	return diefields.ListMapOf[diecorev1.Volume, *diecorev1.VolumeDie, string](d, &revisionSpecFields, 0)
+	return &diecorev1.VolumeListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 0)}
 }
 
 // initContainers is the list of initialization containers belonging to the pod.
@@ -1267,7 +1266,7 @@ func (d *RevisionSpecDie) Volumes() *diecorev1.VolumeListMap {
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
 func (d *RevisionSpecDie) InitContainers() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &revisionSpecFields, 1)
+	return &diecorev1.ContainerListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 1)}
 }
 
 // containers is the list of containers belonging to the pod.
@@ -1275,7 +1274,7 @@ func (d *RevisionSpecDie) InitContainers() *diecorev1.ContainerListMap {
 // There must be at least one container in a Pod.
 // Cannot be updated.
 func (d *RevisionSpecDie) Containers() *diecorev1.ContainerListMap {
-	return diefields.ListMapOf[diecorev1.Container, *diecorev1.ContainerDie, string](d, &revisionSpecFields, 2)
+	return &diecorev1.ContainerListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 2)}
 }
 
 // ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
@@ -1283,7 +1282,7 @@ func (d *RevisionSpecDie) Containers() *diecorev1.ContainerListMap {
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
 func (d *RevisionSpecDie) EphemeralContainers() *diecorev1.EphemeralContainerListMap {
-	return diefields.ListMapOf[diecorev1.EphemeralContainer, *diecorev1.EphemeralContainerDie, string](d, &revisionSpecFields, 3)
+	return &diecorev1.EphemeralContainerListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 3)}
 }
 
 // restartPolicy is the restart policy for all containers within the pod.
@@ -1399,7 +1398,7 @@ func (d *RevisionSpecDie) SecurityContext() *diecorev1.PodSecurityContextDie {
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *RevisionSpecDie) ImagePullSecrets() *diecorev1.LocalObjectReferenceListMap {
-	return diefields.ListMapOf[diecorev1.LocalObjectReference, *diecorev1.LocalObjectReferenceDie, string](d, &revisionSpecFields, 18)
+	return &diecorev1.LocalObjectReferenceListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 18)}
 }
 
 // hostname specifies the hostname of the Pod
@@ -1427,14 +1426,14 @@ func (d *RevisionSpecDie) SchedulerName() diefields.Value[string] {
 }
 
 // tolerations specifies the pod's tolerations.
-func (d *RevisionSpecDie) Tolerations() *diefields.List[diecorev1.Toleration, *diecorev1.TolerationDie] {
-	return diefields.ListOf[diecorev1.Toleration, *diecorev1.TolerationDie](d, &revisionSpecFields, 23)
+func (d *RevisionSpecDie) Tolerations() *TolerationItems {
+	return &TolerationItems{ListBase: diefields.ListOf(d, &revisionSpecFields, 23)}
 }
 
 // hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *RevisionSpecDie) HostAliases() *diecorev1.HostAliasListMap {
-	return diefields.ListMapOf[diecorev1.HostAlias, *diecorev1.HostAliasDie, string](d, &revisionSpecFields, 24)
+	return &diecorev1.HostAliasListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 24)}
 }
 
 // priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
@@ -1467,8 +1466,8 @@ func (d *RevisionSpecDie) DNSConfig() *diecorev1.PodDNSConfigDie {
 // A pod is ready when all its containers are ready AND
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
-func (d *RevisionSpecDie) ReadinessGates() *diefields.List[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie] {
-	return diefields.ListOf[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie](d, &revisionSpecFields, 28)
+func (d *RevisionSpecDie) ReadinessGates() *PodReadinessGateItems {
+	return &PodReadinessGateItems{ListBase: diefields.ListOf(d, &revisionSpecFields, 28)}
 }
 
 // runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
@@ -1510,8 +1509,8 @@ func (d *RevisionSpecDie) Overhead() *diefields.Map[diecorev1.ResourceName, reso
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
-func (d *RevisionSpecDie) TopologySpreadConstraints() *diefields.ListMap[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, TopologySpreadConstraintKey] {
-	return diefields.ListMapOf[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, TopologySpreadConstraintKey](d, &revisionSpecFields, 33)
+func (d *RevisionSpecDie) TopologySpreadConstraints() *TopologySpreadConstraintListMap {
+	return &TopologySpreadConstraintListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 33)}
 }
 
 // setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
@@ -1578,7 +1577,7 @@ func (d *RevisionSpecDie) HostUsers() diefields.Optional[bool] {
 //
 // SchedulingGates can only be set at pod creation time, and be removed only afterwards.
 func (d *RevisionSpecDie) SchedulingGates() *diecorev1.PodSchedulingGateListMap {
-	return diefields.ListMapOf[diecorev1.PodSchedulingGate, *diecorev1.PodSchedulingGateDie, string](d, &revisionSpecFields, 37)
+	return &diecorev1.PodSchedulingGateListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 37)}
 }
 
 // resourceClaims defines which ResourceClaims must be allocated
@@ -1587,7 +1586,7 @@ func (d *RevisionSpecDie) SchedulingGates() *diecorev1.PodSchedulingGateListMap 
 // by name.
 // This field is immutable.
 func (d *RevisionSpecDie) ResourceClaims() *diecorev1.PodResourceClaimListMap {
-	return diefields.ListMapOf[diecorev1.PodResourceClaim, *diecorev1.PodResourceClaimDie, string](d, &revisionSpecFields, 38)
+	return &diecorev1.PodResourceClaimListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 38)}
 }
 
 // resources is the total amount of CPU and Memory resources required by all
@@ -1655,7 +1654,7 @@ func (d *RevisionSpecDie) SchedulingGroup() *diecorev1.PodSchedulingGroupDie {
 // Responders are not supported when the pod is part of a PodGroup (.spec.schedulingGroup is set).
 // This field can only be set on creation and is immutable afterwards.
 func (d *RevisionSpecDie) EvictionResponders() *diecorev1.EvictionResponderListMap {
-	return diefields.ListMapOf[diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, string](d, &revisionSpecFields, 42)
+	return &diecorev1.EvictionResponderListMap{ListMapBase: diefields.ListMapOf(d, &revisionSpecFields, 42)}
 }
 
 // podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
@@ -1708,7 +1707,7 @@ func (d *RevisionSpecDie) PodSpec() *diecorev1.PodSpecDie {
 // volumes is the list of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDieMut) Volumes() *diecorev1.VolumeListMapMut {
-	return diefields.ListMapMutOf[diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string](d, &revisionSpecFields, 0)
+	return &diecorev1.VolumeListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 0)}
 }
 
 // initContainers is the list of initialization containers belonging to the pod.
@@ -1725,7 +1724,7 @@ func (d *RevisionSpecDieMut) Volumes() *diecorev1.VolumeListMapMut {
 // Cannot be updated.
 // More info: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
 func (d *RevisionSpecDieMut) InitContainers() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &revisionSpecFields, 1)
+	return &diecorev1.ContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 1)}
 }
 
 // containers is the list of containers belonging to the pod.
@@ -1733,7 +1732,7 @@ func (d *RevisionSpecDieMut) InitContainers() *diecorev1.ContainerListMapMut {
 // There must be at least one container in a Pod.
 // Cannot be updated.
 func (d *RevisionSpecDieMut) Containers() *diecorev1.ContainerListMapMut {
-	return diefields.ListMapMutOf[diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string](d, &revisionSpecFields, 2)
+	return &diecorev1.ContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 2)}
 }
 
 // ephemeralContainers is the list of ephemeral containers run in this pod. Ephemeral containers may be run in an existing
@@ -1741,7 +1740,7 @@ func (d *RevisionSpecDieMut) Containers() *diecorev1.ContainerListMapMut {
 // creating a pod, and it cannot be modified by updating the pod spec. In order to add an
 // ephemeral container to an existing pod, use the pod's ephemeralcontainers subresource.
 func (d *RevisionSpecDieMut) EphemeralContainers() *diecorev1.EphemeralContainerListMapMut {
-	return diefields.ListMapMutOf[diecorev1.EphemeralContainer, *diecorev1.EphemeralContainerDie, *diecorev1.EphemeralContainerDieMut, string](d, &revisionSpecFields, 3)
+	return &diecorev1.EphemeralContainerListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 3)}
 }
 
 // restartPolicy is the restart policy for all containers within the pod.
@@ -1857,7 +1856,7 @@ func (d *RevisionSpecDieMut) SecurityContext() *diecorev1.PodSecurityContextDieM
 // If specified, these secrets will be passed to individual puller implementations for them to use.
 // More info: https://kubernetes.io/docs/concepts/containers/images#specifying-imagepullsecrets-on-a-pod
 func (d *RevisionSpecDieMut) ImagePullSecrets() *diecorev1.LocalObjectReferenceListMapMut {
-	return diefields.ListMapMutOf[diecorev1.LocalObjectReference, *diecorev1.LocalObjectReferenceDie, *diecorev1.LocalObjectReferenceDieMut, string](d, &revisionSpecFields, 18)
+	return &diecorev1.LocalObjectReferenceListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 18)}
 }
 
 // hostname specifies the hostname of the Pod
@@ -1885,14 +1884,14 @@ func (d *RevisionSpecDieMut) SchedulerName() diefields.ValueMut[string] {
 }
 
 // tolerations specifies the pod's tolerations.
-func (d *RevisionSpecDieMut) Tolerations() *diefields.ListMut[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut] {
-	return diefields.ListMutOf[diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut](d, &revisionSpecFields, 23)
+func (d *RevisionSpecDieMut) Tolerations() *TolerationItemsMut {
+	return &TolerationItemsMut{ListMutBase: diefields.ListMutOf(d, &revisionSpecFields, 23)}
 }
 
 // hostAliases is an optional list of hosts and IPs that will be injected into the pod's hosts
 // file if specified.
 func (d *RevisionSpecDieMut) HostAliases() *diecorev1.HostAliasListMapMut {
-	return diefields.ListMapMutOf[diecorev1.HostAlias, *diecorev1.HostAliasDie, *diecorev1.HostAliasDieMut, string](d, &revisionSpecFields, 24)
+	return &diecorev1.HostAliasListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 24)}
 }
 
 // priorityClassName if specified, indicates the pod's priority. "system-node-critical" and
@@ -1925,8 +1924,8 @@ func (d *RevisionSpecDieMut) DNSConfig() *diecorev1.PodDNSConfigDieMut {
 // A pod is ready when all its containers are ready AND
 // all conditions specified in the readiness gates have status equal to "True"
 // More info: https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
-func (d *RevisionSpecDieMut) ReadinessGates() *diefields.ListMut[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie, *diecorev1.PodReadinessGateDieMut] {
-	return diefields.ListMutOf[diecorev1.PodReadinessGate, *diecorev1.PodReadinessGateDie, *diecorev1.PodReadinessGateDieMut](d, &revisionSpecFields, 28)
+func (d *RevisionSpecDieMut) ReadinessGates() *PodReadinessGateItemsMut {
+	return &PodReadinessGateItemsMut{ListMutBase: diefields.ListMutOf(d, &revisionSpecFields, 28)}
 }
 
 // runtimeClassName refers to a RuntimeClass object in the node.k8s.io group, which should be used
@@ -1968,8 +1967,8 @@ func (d *RevisionSpecDieMut) Overhead() *diefields.MapMut[diecorev1.ResourceName
 // topologySpreadConstraints describes how a group of pods ought to spread across topology
 // domains. Scheduler will schedule pods in a way which abides by the constraints.
 // All topologySpreadConstraints are ANDed.
-func (d *RevisionSpecDieMut) TopologySpreadConstraints() *diefields.ListMapMut[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut, TopologySpreadConstraintKey] {
-	return diefields.ListMapMutOf[diecorev1.TopologySpreadConstraint, *diecorev1.TopologySpreadConstraintDie, *diecorev1.TopologySpreadConstraintDieMut, TopologySpreadConstraintKey](d, &revisionSpecFields, 33)
+func (d *RevisionSpecDieMut) TopologySpreadConstraints() *TopologySpreadConstraintListMapMut {
+	return &TopologySpreadConstraintListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 33)}
 }
 
 // setHostnameAsFQDN if true the pod's hostname will be configured as the pod's FQDN, rather than the leaf name (the default).
@@ -2036,7 +2035,7 @@ func (d *RevisionSpecDieMut) HostUsers() diefields.OptionalMut[bool] {
 //
 // SchedulingGates can only be set at pod creation time, and be removed only afterwards.
 func (d *RevisionSpecDieMut) SchedulingGates() *diecorev1.PodSchedulingGateListMapMut {
-	return diefields.ListMapMutOf[diecorev1.PodSchedulingGate, *diecorev1.PodSchedulingGateDie, *diecorev1.PodSchedulingGateDieMut, string](d, &revisionSpecFields, 37)
+	return &diecorev1.PodSchedulingGateListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 37)}
 }
 
 // resourceClaims defines which ResourceClaims must be allocated
@@ -2045,7 +2044,7 @@ func (d *RevisionSpecDieMut) SchedulingGates() *diecorev1.PodSchedulingGateListM
 // by name.
 // This field is immutable.
 func (d *RevisionSpecDieMut) ResourceClaims() *diecorev1.PodResourceClaimListMapMut {
-	return diefields.ListMapMutOf[diecorev1.PodResourceClaim, *diecorev1.PodResourceClaimDie, *diecorev1.PodResourceClaimDieMut, string](d, &revisionSpecFields, 38)
+	return &diecorev1.PodResourceClaimListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 38)}
 }
 
 // resources is the total amount of CPU and Memory resources required by all
@@ -2113,7 +2112,7 @@ func (d *RevisionSpecDieMut) SchedulingGroup() *diecorev1.PodSchedulingGroupDieM
 // Responders are not supported when the pod is part of a PodGroup (.spec.schedulingGroup is set).
 // This field can only be set on creation and is immutable afterwards.
 func (d *RevisionSpecDieMut) EvictionResponders() *diecorev1.EvictionResponderListMapMut {
-	return diefields.ListMapMutOf[diecorev1.EvictionResponder, *diecorev1.EvictionResponderDie, *diecorev1.EvictionResponderDieMut, string](d, &revisionSpecFields, 42)
+	return &diecorev1.EvictionResponderListMapMut{ListMapMutBase: diefields.ListMapMutOf(d, &revisionSpecFields, 42)}
 }
 
 // podNetwork selects whether a non-hostNetwork pod is attached to the pod network.
@@ -2259,8 +2258,8 @@ func (d *RevisionStatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *RevisionStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &revisionStatusFields, 1)
+func (d *RevisionStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &revisionStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2283,8 +2282,8 @@ func (d *RevisionStatusDie) LogURL() diefields.Value[string] {
 // ContainerStatuses holds the container name and image digests
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
-func (d *RevisionStatusDie) ContainerStatuses() *diefields.List[ContainerStatus, *ContainerStatusDie] {
-	return diefields.ListOf[ContainerStatus, *ContainerStatusDie](d, &revisionStatusFields, 4)
+func (d *RevisionStatusDie) ContainerStatuses() *ContainerStatusItems {
+	return &ContainerStatusItems{ListBase: diefields.ListOf(d, &revisionStatusFields, 4)}
 }
 
 // InitContainerStatuses is a slice of images present in .Spec.InitContainer[*].Image
@@ -2293,8 +2292,8 @@ func (d *RevisionStatusDie) ContainerStatuses() *diefields.List[ContainerStatus,
 // ContainerStatuses holds the container name and image digests
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
-func (d *RevisionStatusDie) InitContainerStatuses() *diefields.List[ContainerStatus, *ContainerStatusDie] {
-	return diefields.ListOf[ContainerStatus, *ContainerStatusDie](d, &revisionStatusFields, 5)
+func (d *RevisionStatusDie) InitContainerStatuses() *ContainerStatusItems {
+	return &ContainerStatusItems{ListBase: diefields.ListOf(d, &revisionStatusFields, 5)}
 }
 
 // ActualReplicas reflects the amount of ready pods running this revision.
@@ -2319,8 +2318,8 @@ func (d *RevisionStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *RevisionStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &revisionStatusFields, 1)
+func (d *RevisionStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &revisionStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2343,8 +2342,8 @@ func (d *RevisionStatusDieMut) LogURL() diefields.ValueMut[string] {
 // ContainerStatuses holds the container name and image digests
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
-func (d *RevisionStatusDieMut) ContainerStatuses() *diefields.ListMut[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut] {
-	return diefields.ListMutOf[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut](d, &revisionStatusFields, 4)
+func (d *RevisionStatusDieMut) ContainerStatuses() *ContainerStatusItemsMut {
+	return &ContainerStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &revisionStatusFields, 4)}
 }
 
 // InitContainerStatuses is a slice of images present in .Spec.InitContainer[*].Image
@@ -2353,8 +2352,8 @@ func (d *RevisionStatusDieMut) ContainerStatuses() *diefields.ListMut[ContainerS
 // ContainerStatuses holds the container name and image digests
 // for both serving and non serving containers.
 // ref: https://bit.ly/image-digests
-func (d *RevisionStatusDieMut) InitContainerStatuses() *diefields.ListMut[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut] {
-	return diefields.ListMutOf[ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut](d, &revisionStatusFields, 5)
+func (d *RevisionStatusDieMut) InitContainerStatuses() *ContainerStatusItemsMut {
+	return &ContainerStatusItemsMut{ListMutBase: diefields.ListMutOf(d, &revisionStatusFields, 5)}
 }
 
 // ActualReplicas reflects the amount of ready pods running this revision.
@@ -2850,14 +2849,14 @@ var routeSpecFields = diefields.Table{Of: (*RouteSpec)(nil), Annotated: &annotat
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
-func (d *RouteSpecDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &routeSpecFields, 0)
+func (d *RouteSpecDie) Traffic() *TrafficTargetItems {
+	return &TrafficTargetItems{ListBase: diefields.ListOf(d, &routeSpecFields, 0)}
 }
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
-func (d *RouteSpecDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &routeSpecFields, 0)
+func (d *RouteSpecDieMut) Traffic() *TrafficTargetItemsMut {
+	return &TrafficTargetItemsMut{ListMutBase: diefields.ListMutOf(d, &routeSpecFields, 0)}
 }
 
 // +kubebuilder:object:generate=false
@@ -2955,8 +2954,8 @@ func (d *RouteStatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *RouteStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &routeStatusFields, 1)
+func (d *RouteStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &routeStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -2982,8 +2981,8 @@ func (d *RouteStatusDie) Address() *duckv1.AddressableDie {
 // These entries will always contain RevisionName references.
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
-func (d *RouteStatusDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &routeStatusFields, 5)
+func (d *RouteStatusDie) Traffic() *TrafficTargetItems {
+	return &TrafficTargetItems{ListBase: diefields.ListOf(d, &routeStatusFields, 5)}
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
@@ -3003,8 +3002,8 @@ func (d *RouteStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *RouteStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &routeStatusFields, 1)
+func (d *RouteStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &routeStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -3030,8 +3029,8 @@ func (d *RouteStatusDieMut) Address() *duckv1.AddressableDieMut {
 // These entries will always contain RevisionName references.
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
-func (d *RouteStatusDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &routeStatusFields, 5)
+func (d *RouteStatusDieMut) Traffic() *TrafficTargetItemsMut {
+	return &TrafficTargetItemsMut{ListMutBase: diefields.ListMutOf(d, &routeStatusFields, 5)}
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
@@ -3144,8 +3143,8 @@ func (d *RouteStatusFieldsDie) Address() *duckv1.AddressableDie {
 // These entries will always contain RevisionName references.
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
-func (d *RouteStatusFieldsDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &routeStatusFieldsFields, 2)
+func (d *RouteStatusFieldsDie) Traffic() *TrafficTargetItems {
+	return &TrafficTargetItems{ListBase: diefields.ListOf(d, &routeStatusFieldsFields, 2)}
 }
 
 // URL holds the url that will distribute traffic over the provided traffic targets.
@@ -3163,8 +3162,8 @@ func (d *RouteStatusFieldsDieMut) Address() *duckv1.AddressableDieMut {
 // These entries will always contain RevisionName references.
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
-func (d *RouteStatusFieldsDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &routeStatusFieldsFields, 2)
+func (d *RouteStatusFieldsDieMut) Traffic() *TrafficTargetItemsMut {
+	return &TrafficTargetItemsMut{ListMutBase: diefields.ListMutOf(d, &routeStatusFieldsFields, 2)}
 }
 
 // +kubebuilder:object:generate=false
@@ -3566,8 +3565,8 @@ func (d *ServiceSpecDie) Template() *RevisionTemplateSpecDie {
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
-func (d *ServiceSpecDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &serviceSpecFields, 1)
+func (d *ServiceSpecDie) Traffic() *TrafficTargetItems {
+	return &TrafficTargetItems{ListBase: diefields.ListOf(d, &serviceSpecFields, 1)}
 }
 
 // ConfigurationSpec is the ConfigurationSpec this inlines, whose fields are this one's, on the wire.
@@ -3592,8 +3591,8 @@ func (d *ServiceSpecDieMut) Template() *RevisionTemplateSpecDieMut {
 
 // Traffic specifies how to distribute traffic over a collection of
 // revisions and configurations.
-func (d *ServiceSpecDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &serviceSpecFields, 1)
+func (d *ServiceSpecDieMut) Traffic() *TrafficTargetItemsMut {
+	return &TrafficTargetItemsMut{ListMutBase: diefields.ListMutOf(d, &serviceSpecFields, 1)}
 }
 
 // ConfigurationSpec is the ConfigurationSpec this inlines, whose fields are this one's, on the wire.
@@ -3709,8 +3708,8 @@ func (d *ServiceStatusDie) ObservedGeneration() diefields.Value[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *ServiceStatusDie) Conditions() *diefields.List[apis.Condition, *apis.ConditionDie] {
-	return diefields.ListOf[apis.Condition, *apis.ConditionDie](d, &serviceStatusFields, 1)
+func (d *ServiceStatusDie) Conditions() *ConditionItems {
+	return &ConditionItems{ListBase: diefields.ListOf(d, &serviceStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -3748,8 +3747,8 @@ func (d *ServiceStatusDie) Address() *duckv1.AddressableDie {
 // These entries will always contain RevisionName references.
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
-func (d *ServiceStatusDie) Traffic() *diefields.List[TrafficTarget, *TrafficTargetDie] {
-	return diefields.ListOf[TrafficTarget, *TrafficTargetDie](d, &serviceStatusFields, 7)
+func (d *ServiceStatusDie) Traffic() *TrafficTargetItems {
+	return &TrafficTargetItems{ListBase: diefields.ListOf(d, &serviceStatusFields, 7)}
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
@@ -3778,8 +3777,8 @@ func (d *ServiceStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
 }
 
 // Conditions the latest available observations of a resource's current state.
-func (d *ServiceStatusDieMut) Conditions() *diefields.ListMut[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut] {
-	return diefields.ListMutOf[apis.Condition, *apis.ConditionDie, *apis.ConditionDieMut](d, &serviceStatusFields, 1)
+func (d *ServiceStatusDieMut) Conditions() *ConditionItemsMut {
+	return &ConditionItemsMut{ListMutBase: diefields.ListMutOf(d, &serviceStatusFields, 1)}
 }
 
 // Annotations is additional Status fields for the Resource to save some
@@ -3817,8 +3816,8 @@ func (d *ServiceStatusDieMut) Address() *duckv1.AddressableDieMut {
 // These entries will always contain RevisionName references.
 // When ConfigurationName appears in the spec, this will hold the
 // LatestReadyRevisionName that we last observed.
-func (d *ServiceStatusDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
-	return diefields.ListMutOf[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut](d, &serviceStatusFields, 7)
+func (d *ServiceStatusDieMut) Traffic() *TrafficTargetItemsMut {
+	return &TrafficTargetItemsMut{ListMutBase: diefields.ListMutOf(d, &serviceStatusFields, 7)}
 }
 
 // Status is the Status this inlines, whose fields are this one's, on the wire.
@@ -4079,6 +4078,662 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Route":         {Plural: "routes", Singular: "route", Namespaced: true},
 	"Service":       {Plural: "services", Singular: "service", Namespaced: true},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItems is the handle of a list of apis.Condition elements of an immutable die: see
+// [diefields.List].
+type ConditionItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItems) DieValue(*[]apis.Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItems) Get() []apis.Condition {
+	return diefields.ListValue(&l.ListBase).([]apis.Condition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItems) Lookup() ([]apis.Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItems) At(i int) *apis.ConditionDie {
+	d := new(apis.ConditionDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItems) All() iter.Seq2[int, *apis.ConditionDie] {
+	return func(yield func(int, *apis.ConditionDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ConditionItemsMut is the handle of a list of apis.Condition elements of a mutable die: see
+// [diefields.ListMut].
+type ConditionItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ConditionItemsMut) DieValue(*[]apis.Condition) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ConditionItemsMut) Get() []apis.Condition {
+	return diefields.ListValue(&l.ListBase).([]apis.Condition)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ConditionItemsMut) Lookup() ([]apis.Condition, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ConditionItemsMut) At(i int) *apis.ConditionDieMut {
+	d := new(apis.ConditionDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ConditionItemsMut) All() iter.Seq2[int, *apis.ConditionDieMut] {
+	return func(yield func(int, *apis.ConditionDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ConditionItemsMut) DieReadOnly() *ConditionItems {
+	return &ConditionItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Set(items ...diebase.LocatedAs[apis.Condition]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ConditionItemsMut) SetValue(items ...apis.Condition) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ConditionItemsMut) Append(items ...diebase.LocatedAs[apis.Condition]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ConditionItemsMut) AppendValue(items ...apis.Condition) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ConditionItemsMut) Replace(src diebase.LocatedAs[[]apis.Condition]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerStatusItems is the handle of a list of ContainerStatus elements of an immutable die: see
+// [diefields.List].
+type ContainerStatusItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ContainerStatusItems) DieValue(*[]ContainerStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ContainerStatusItems) Get() []ContainerStatus {
+	return diefields.ListValue(&l.ListBase).([]ContainerStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ContainerStatusItems) Lookup() ([]ContainerStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ContainerStatusItems) At(i int) *ContainerStatusDie {
+	d := new(ContainerStatusDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ContainerStatusItems) All() iter.Seq2[int, *ContainerStatusDie] {
+	return func(yield func(int, *ContainerStatusDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ContainerStatusItemsMut is the handle of a list of ContainerStatus elements of a mutable die: see
+// [diefields.ListMut].
+type ContainerStatusItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ContainerStatusItemsMut) DieValue(*[]ContainerStatus) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ContainerStatusItemsMut) Get() []ContainerStatus {
+	return diefields.ListValue(&l.ListBase).([]ContainerStatus)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ContainerStatusItemsMut) Lookup() ([]ContainerStatus, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ContainerStatusItemsMut) At(i int) *ContainerStatusDieMut {
+	d := new(ContainerStatusDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ContainerStatusItemsMut) All() iter.Seq2[int, *ContainerStatusDieMut] {
+	return func(yield func(int, *ContainerStatusDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ContainerStatusItemsMut) DieReadOnly() *ContainerStatusItems {
+	return &ContainerStatusItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ContainerStatusItemsMut) Set(items ...diebase.LocatedAs[ContainerStatus]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ContainerStatusItemsMut) SetValue(items ...ContainerStatus) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ContainerStatusItemsMut) Append(items ...diebase.LocatedAs[ContainerStatus]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ContainerStatusItemsMut) AppendValue(items ...ContainerStatus) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ContainerStatusItemsMut) Replace(src diebase.LocatedAs[[]ContainerStatus]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodReadinessGateItems is the handle of a list of diecorev1.PodReadinessGate elements of an immutable die: see
+// [diefields.List].
+type PodReadinessGateItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodReadinessGateItems) DieValue(*[]diecorev1.PodReadinessGate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodReadinessGateItems) Get() []diecorev1.PodReadinessGate {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.PodReadinessGate)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PodReadinessGateItems) Lookup() ([]diecorev1.PodReadinessGate, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PodReadinessGateItems) At(i int) *diecorev1.PodReadinessGateDie {
+	d := new(diecorev1.PodReadinessGateDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PodReadinessGateItems) All() iter.Seq2[int, *diecorev1.PodReadinessGateDie] {
+	return func(yield func(int, *diecorev1.PodReadinessGateDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// PodReadinessGateItemsMut is the handle of a list of diecorev1.PodReadinessGate elements of a mutable die: see
+// [diefields.ListMut].
+type PodReadinessGateItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*PodReadinessGateItemsMut) DieValue(*[]diecorev1.PodReadinessGate) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *PodReadinessGateItemsMut) Get() []diecorev1.PodReadinessGate {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.PodReadinessGate)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *PodReadinessGateItemsMut) Lookup() ([]diecorev1.PodReadinessGate, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *PodReadinessGateItemsMut) At(i int) *diecorev1.PodReadinessGateDieMut {
+	d := new(diecorev1.PodReadinessGateDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *PodReadinessGateItemsMut) All() iter.Seq2[int, *diecorev1.PodReadinessGateDieMut] {
+	return func(yield func(int, *diecorev1.PodReadinessGateDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *PodReadinessGateItemsMut) DieReadOnly() *PodReadinessGateItems {
+	return &PodReadinessGateItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *PodReadinessGateItemsMut) Set(items ...diebase.LocatedAs[diecorev1.PodReadinessGate]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *PodReadinessGateItemsMut) SetValue(items ...diecorev1.PodReadinessGate) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *PodReadinessGateItemsMut) Append(items ...diebase.LocatedAs[diecorev1.PodReadinessGate]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *PodReadinessGateItemsMut) AppendValue(items ...diecorev1.PodReadinessGate) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *PodReadinessGateItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.PodReadinessGate]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationItems is the handle of a list of diecorev1.Toleration elements of an immutable die: see
+// [diefields.List].
+type TolerationItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TolerationItems) DieValue(*[]diecorev1.Toleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TolerationItems) Get() []diecorev1.Toleration {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TolerationItems) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TolerationItems) At(i int) *diecorev1.TolerationDie {
+	d := new(diecorev1.TolerationDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TolerationItems) All() iter.Seq2[int, *diecorev1.TolerationDie] {
+	return func(yield func(int, *diecorev1.TolerationDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TolerationItemsMut is the handle of a list of diecorev1.Toleration elements of a mutable die: see
+// [diefields.ListMut].
+type TolerationItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TolerationItemsMut) DieValue(*[]diecorev1.Toleration) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TolerationItemsMut) Get() []diecorev1.Toleration {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.Toleration)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TolerationItemsMut) Lookup() ([]diecorev1.Toleration, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TolerationItemsMut) At(i int) *diecorev1.TolerationDieMut {
+	d := new(diecorev1.TolerationDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TolerationItemsMut) All() iter.Seq2[int, *diecorev1.TolerationDieMut] {
+	return func(yield func(int, *diecorev1.TolerationDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TolerationItemsMut) DieReadOnly() *TolerationItems {
+	return &TolerationItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TolerationItemsMut) Set(items ...diebase.LocatedAs[diecorev1.Toleration]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TolerationItemsMut) SetValue(items ...diecorev1.Toleration) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TolerationItemsMut) Append(items ...diebase.LocatedAs[diecorev1.Toleration]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TolerationItemsMut) AppendValue(items ...diecorev1.Toleration) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TolerationItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.Toleration]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologySpreadConstraintListMap is the list map of an immutable die's diecorev1.TopologySpreadConstraint elements, keyed
+// by topologyKey, whenUnsatisfiable: see [diefields.ListMap].
+type TopologySpreadConstraintListMap struct{ diefields.ListMapBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TopologySpreadConstraintListMap) DieValue(*[]diecorev1.TopologySpreadConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TopologySpreadConstraintListMap) Get() []diecorev1.TopologySpreadConstraint {
+	return diefields.ListMapValue(&l.ListMapBase).([]diecorev1.TopologySpreadConstraint)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *TopologySpreadConstraintListMap) At(k TopologySpreadConstraintKey) *diecorev1.TopologySpreadConstraintDie {
+	d := new(diecorev1.TopologySpreadConstraintDie)
+	diefields.ElemByKey(&l.ListMapBase, d, k.TopologyKey, k.WhenUnsatisfiable)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *TopologySpreadConstraintListMap) Has(k TopologySpreadConstraintKey) bool {
+	return diefields.HasKey(&l.ListMapBase, k.TopologyKey, k.WhenUnsatisfiable)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *TopologySpreadConstraintListMap) Lookup(k TopologySpreadConstraintKey) (*diecorev1.TopologySpreadConstraintDie, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *TopologySpreadConstraintListMap) Keys() []TopologySpreadConstraintKey {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]diecorev1.TopologySpreadConstraint)
+	keys := make([]TopologySpreadConstraintKey, len(elems))
+	for i := range elems {
+		keys[i] = TopologySpreadConstraintKey{TopologyKey: elems[i].TopologyKey, WhenUnsatisfiable: elems[i].WhenUnsatisfiable}
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *TopologySpreadConstraintListMap) All() iter.Seq2[TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDie] {
+	return func(yield func(TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDie) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TopologySpreadConstraintListMapMut is the list map of a mutable die's diecorev1.TopologySpreadConstraint elements, keyed
+// by topologyKey, whenUnsatisfiable: see [diefields.ListMapMut].
+type TopologySpreadConstraintListMapMut struct{ diefields.ListMapMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TopologySpreadConstraintListMapMut) DieValue(*[]diecorev1.TopologySpreadConstraint) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TopologySpreadConstraintListMapMut) Get() []diecorev1.TopologySpreadConstraint {
+	return diefields.ListMapValue(&l.ListMapBase).([]diecorev1.TopologySpreadConstraint)
+}
+
+// At returns the element with key k, which its die's first write creates.
+func (l *TopologySpreadConstraintListMapMut) At(k TopologySpreadConstraintKey) *diecorev1.TopologySpreadConstraintDieMut {
+	d := new(diecorev1.TopologySpreadConstraintDieMut)
+	diefields.ElemByKey(&l.ListMapBase, d, k.TopologyKey, k.WhenUnsatisfiable)
+	return d
+}
+
+// Has reports whether an element with key k exists.
+func (l *TopologySpreadConstraintListMapMut) Has(k TopologySpreadConstraintKey) bool {
+	return diefields.HasKey(&l.ListMapBase, k.TopologyKey, k.WhenUnsatisfiable)
+}
+
+// Lookup returns the element with key k, and whether it exists.
+func (l *TopologySpreadConstraintListMapMut) Lookup(k TopologySpreadConstraintKey) (*diecorev1.TopologySpreadConstraintDieMut, bool) {
+	return l.At(k), l.Has(k)
+}
+
+// Keys returns the element keys, in list order.
+func (l *TopologySpreadConstraintListMapMut) Keys() []TopologySpreadConstraintKey {
+	elems := diefields.ListMapKeyed(&l.ListMapBase).([]diecorev1.TopologySpreadConstraint)
+	keys := make([]TopologySpreadConstraintKey, len(elems))
+	for i := range elems {
+		keys[i] = TopologySpreadConstraintKey{TopologyKey: elems[i].TopologyKey, WhenUnsatisfiable: elems[i].WhenUnsatisfiable}
+	}
+	return keys
+}
+
+// All yields each element's key and die, in list order.
+func (l *TopologySpreadConstraintListMapMut) All() iter.Seq2[TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDieMut] {
+	return func(yield func(TopologySpreadConstraintKey, *diecorev1.TopologySpreadConstraintDieMut) bool) {
+		for _, k := range l.Keys() {
+			if !yield(k, l.At(k)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list map that shares this one's state.
+func (l *TopologySpreadConstraintListMapMut) DieReadOnly() *TopologySpreadConstraintListMap {
+	return &TopologySpreadConstraintListMap{ListMapBase: l.ListMapBase}
+}
+
+// Remove removes the element with key k.
+func (l *TopologySpreadConstraintListMapMut) Remove(k TopologySpreadConstraintKey) {
+	diefields.RemoveKey(&l.ListMapMutBase, k.TopologyKey, k.WhenUnsatisfiable)
+}
+
+// Set sets the element with c's key to a copy of c, as intent.
+func (l *TopologySpreadConstraintListMapMut) Set(c diecorev1.TopologySpreadConstraint) {
+	diefields.SetByKey(&l.ListMapMutBase, &c)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TopologySpreadConstraintListMapMut) Replace(src diebase.LocatedAs[[]diecorev1.TopologySpreadConstraint]) {
+	diefields.ReplaceListMap(&l.ListMapMutBase, src)
+}
+
+// DieObserveEach observes each element of the list: fn is called for each
+// element a mutation changes, adds or removes.
+func (l *TopologySpreadConstraintListMapMut) DieObserveEach(fn func(e *diecorev1.TopologySpreadConstraintDieMut, c diebase.Change[*diecorev1.TopologySpreadConstraintDie])) {
+	diefields.ObserveElems(&l.ListMapMutBase, func(c diefields.ElemChange) {
+		e, before, after := new(diecorev1.TopologySpreadConstraintDieMut), new(diecorev1.TopologySpreadConstraintDie), new(diecorev1.TopologySpreadConstraintDie)
+		c.To(e, before, after)
+		fn(e, diebase.Change[*diecorev1.TopologySpreadConstraintDie]{Before: before, After: after})
+	})
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TrafficTargetItems is the handle of a list of TrafficTarget elements of an immutable die: see
+// [diefields.List].
+type TrafficTargetItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TrafficTargetItems) DieValue(*[]TrafficTarget) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TrafficTargetItems) Get() []TrafficTarget {
+	return diefields.ListValue(&l.ListBase).([]TrafficTarget)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TrafficTargetItems) Lookup() ([]TrafficTarget, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TrafficTargetItems) At(i int) *TrafficTargetDie {
+	d := new(TrafficTargetDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TrafficTargetItems) All() iter.Seq2[int, *TrafficTargetDie] {
+	return func(yield func(int, *TrafficTargetDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// TrafficTargetItemsMut is the handle of a list of TrafficTarget elements of a mutable die: see
+// [diefields.ListMut].
+type TrafficTargetItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*TrafficTargetItemsMut) DieValue(*[]TrafficTarget) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *TrafficTargetItemsMut) Get() []TrafficTarget {
+	return diefields.ListValue(&l.ListBase).([]TrafficTarget)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *TrafficTargetItemsMut) Lookup() ([]TrafficTarget, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *TrafficTargetItemsMut) At(i int) *TrafficTargetDieMut {
+	d := new(TrafficTargetDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *TrafficTargetItemsMut) All() iter.Seq2[int, *TrafficTargetDieMut] {
+	return func(yield func(int, *TrafficTargetDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *TrafficTargetItemsMut) DieReadOnly() *TrafficTargetItems {
+	return &TrafficTargetItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *TrafficTargetItemsMut) Set(items ...diebase.LocatedAs[TrafficTarget]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *TrafficTargetItemsMut) SetValue(items ...TrafficTarget) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *TrafficTargetItemsMut) Append(items ...diebase.LocatedAs[TrafficTarget]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *TrafficTargetItemsMut) AppendValue(items ...TrafficTarget) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *TrafficTargetItemsMut) Replace(src diebase.LocatedAs[[]TrafficTarget]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false

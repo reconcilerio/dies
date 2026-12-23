@@ -21,6 +21,7 @@ limitations under the License.
 package v1beta1
 
 import (
+	iter "iter"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -629,8 +630,8 @@ var cronJobStatusFields = diefields.Table{Of: (*CronJobStatus)(nil), Annotated: 
 }}
 
 // A list of pointers to currently running jobs.
-func (d *CronJobStatusDie) Active() *diefields.List[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie] {
-	return diefields.ListOf[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie](d, &cronJobStatusFields, 0)
+func (d *CronJobStatusDie) Active() *ObjectReferenceItems {
+	return &ObjectReferenceItems{ListBase: diefields.ListOf(d, &cronJobStatusFields, 0)}
 }
 
 // Information when was the last time the job was successfully scheduled.
@@ -644,8 +645,8 @@ func (d *CronJobStatusDie) LastSuccessfulTime() diefields.Optional[diemetav1.Tim
 }
 
 // A list of pointers to currently running jobs.
-func (d *CronJobStatusDieMut) Active() *diefields.ListMut[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut] {
-	return diefields.ListMutOf[diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut](d, &cronJobStatusFields, 0)
+func (d *CronJobStatusDieMut) Active() *ObjectReferenceItemsMut {
+	return &ObjectReferenceItemsMut{ListMutBase: diefields.ListMutOf(d, &cronJobStatusFields, 0)}
 }
 
 // Information when was the last time the job was successfully scheduled.
@@ -806,6 +807,111 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
 	"CronJob": {Plural: "cronjobs", Singular: "cronjob", Namespaced: true, Subresources: []string{"status"}},
 })
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ObjectReferenceItems is the handle of a list of diecorev1.ObjectReference elements of an immutable die: see
+// [diefields.List].
+type ObjectReferenceItems struct{ diefields.ListBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ObjectReferenceItems) DieValue(*[]diecorev1.ObjectReference) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ObjectReferenceItems) Get() []diecorev1.ObjectReference {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.ObjectReference)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ObjectReferenceItems) Lookup() ([]diecorev1.ObjectReference, bool) { return l.Get(), l.Has() }
+
+// At returns the handle of the element at index i.
+func (l *ObjectReferenceItems) At(i int) *diecorev1.ObjectReferenceDie {
+	d := new(diecorev1.ObjectReferenceDie)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ObjectReferenceItems) All() iter.Seq2[int, *diecorev1.ObjectReferenceDie] {
+	return func(yield func(int, *diecorev1.ObjectReferenceDie) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// ObjectReferenceItemsMut is the handle of a list of diecorev1.ObjectReference elements of a mutable die: see
+// [diefields.ListMut].
+type ObjectReferenceItemsMut struct{ diefields.ListMutBase }
+
+// DieValue marks the list as a location of its value. It does nothing.
+func (*ObjectReferenceItemsMut) DieValue(*[]diecorev1.ObjectReference) {}
+
+// Get returns a copy of the list, or nil when it is absent.
+func (l *ObjectReferenceItemsMut) Get() []diecorev1.ObjectReference {
+	return diefields.ListValue(&l.ListBase).([]diecorev1.ObjectReference)
+}
+
+// Lookup returns a copy of the list, and whether it is present.
+func (l *ObjectReferenceItemsMut) Lookup() ([]diecorev1.ObjectReference, bool) {
+	return l.Get(), l.Has()
+}
+
+// At returns the handle of the element at index i.
+func (l *ObjectReferenceItemsMut) At(i int) *diecorev1.ObjectReferenceDieMut {
+	d := new(diecorev1.ObjectReferenceDieMut)
+	diefields.ElemAt(&l.ListBase, d, i)
+	return d
+}
+
+// All returns the index and handle of each element, in order.
+func (l *ObjectReferenceItemsMut) All() iter.Seq2[int, *diecorev1.ObjectReferenceDieMut] {
+	return func(yield func(int, *diecorev1.ObjectReferenceDieMut) bool) {
+		for i := range l.Len() {
+			if !yield(i, l.At(i)) {
+				return
+			}
+		}
+	}
+}
+
+// DieReadOnly returns the immutable list that shares this one's state.
+func (l *ObjectReferenceItemsMut) DieReadOnly() *ObjectReferenceItems {
+	return &ObjectReferenceItems{ListBase: l.ListBase}
+}
+
+// Set sets the list to copies of the items, dies or handles of any root.
+func (l *ObjectReferenceItemsMut) Set(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
+	diefields.SetElems(&l.ListMutBase, items)
+}
+
+// SetValue sets the list to copies of the values.
+func (l *ObjectReferenceItemsMut) SetValue(items ...diecorev1.ObjectReference) {
+	diefields.SetElemValues(&l.ListMutBase, items)
+}
+
+// Append appends copies of the items, dies or handles of any root.
+func (l *ObjectReferenceItemsMut) Append(items ...diebase.LocatedAs[diecorev1.ObjectReference]) {
+	diefields.AppendElems(&l.ListMutBase, items)
+}
+
+// AppendValue appends copies of the values.
+func (l *ObjectReferenceItemsMut) AppendValue(items ...diecorev1.ObjectReference) {
+	diefields.AppendElemValues(&l.ListMutBase, items)
+}
+
+// Replace replaces the list with a copy of src's, or removes it when src is
+// absent, as intent.
+func (l *ObjectReferenceItemsMut) Replace(src diebase.LocatedAs[[]diecorev1.ObjectReference]) {
+	diefields.ReplaceList(&l.ListMutBase, src)
+}
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
